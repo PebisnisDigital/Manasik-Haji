@@ -4,7 +4,11 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "cleanUrls": false,
-  "functions": {"api/threads.js":{"maxDuration":60}},
+  "functions": {
+    "api/threads.js": {
+      "maxDuration": 60
+    }
+  },
   "headers": [
     {
       "source": "/sw.js",
@@ -43,6 +47,16 @@
     }
   ],
   "redirects": [
+    {
+      "source": "/",
+      "destination": "/landing-v2.html",
+      "permanent": false
+    },
+    {
+      "source": "/index.html",
+      "destination": "/landing-v2.html",
+      "permanent": false
+    },
     {
       "source": "/:path((?!api(?:/|$)).*)",
       "has": [
