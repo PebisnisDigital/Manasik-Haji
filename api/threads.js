@@ -1,3 +1,4 @@
+import {autoWorker} from '../server/autojualanWorker.js';
 import {adminBridge} from '../server/autojualanBridge.js';
 import {randomBytes} from 'node:crypto';
 const ORIGIN='https://hajji.digital';
@@ -24,6 +25,7 @@ export default async function handler(req,res){
  res.setHeader('Cache-Control','no-store');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Content-Type-Options','nosniff');
  const op=new URL(req.url,ORIGIN).searchParams.get('action'),reply=(s,d)=>res.status(s).json(d);
  if(op==='admin-bridge')return adminBridge(req,res);
+ if(op==='auto-worker')return autoWorker(req,res);
  if(req.method==='GET'&&op==='callback')return callback(res);
  if(req.method!=='POST'||req.headers.origin!==ORIGIN||req.headers.host!=='hajji.digital'||!String(req.headers['content-type']).startsWith('application/json'))return reply(403,{error:'Permintaan tidak diizinkan.'});
  const secret=String(req.headers.cookie??'').split(';').map(s=>s.trim()).find(s=>s.startsWith('manasik_registration='))?.slice(21)??'';
@@ -31,6 +33,7 @@ export default async function handler(req,res){
  try{
   
   if(op==='status'){const d=await rpc(secret,'status');let status=d.status,username=d.username;if(status==='connected'&&enabled()){try{const a=await repliz('/'+d.account_id);if(a.isConnected===false)status='disconnected';username=a.username??username;}catch(e){if(e.status===404)status='disconnected';}}return reply(200,{enabled:enabled(),status,username,platform:d.platform,targets:d.targets??[],resumable:d.resumable});}
+  if(['auto-status','auto-activate','auto-stop'].includes(op)){const result=await rpc(secret,op,data);return reply(200,result);}
   if(!enabled())return reply(503,{error:'Koneksi AUTOJUALAN belum siap. Silakan hubungi tim support.'});
   if(op==='wa-start'){
    if(data.consent!==true)return reply(400,{error:'Persetujuan diperlukan.'});

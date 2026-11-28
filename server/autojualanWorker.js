@@ -1,0 +1,41 @@
+import {randomBytes} from 'node:crypto';
+const origin='https://hajji.digital';
+const states={pending:'scheduled',process:'publishing',success:'published',error:'failed'};
+export async function autoWorker(req,res){
+ const reply=(s,d)=>res.status(s).json(d);let ticket;
+ if(req.method!=='POST'||req.headers.host!=='hajji.digital')return reply(403,{error:'Forbidden'});
+ try{ticket=(typeof req.body==='string'?JSON.parse(req.body):req.body)?.ticket;if(!/^[a-f0-9]{64}$/.test(ticket??''))throw Error();}catch{return reply(403,{error:'Forbidden'});}
+ const url=process.env.VITE_SUPABASE_URL,key=process.env.VITE_SUPABASE_PUBLISHABLE_KEY,k=process.env.HAJJI_TICKET_GATEWAY,access=process.env.REPLIZ_ACCESS_KEY,secret=process.env.REPLIZ_SECRET_KEY;
+ if(!url||!key||!k||!access||!secret)return reply(503,{error:'Not configured'});
+ const db=async(op,data={})=>{const r=await fetch(url+'/rest/v1/rpc/hajji_autojualan_worker',{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify({k,op,data:{ticket,...data}}),signal:AbortSignal.timeout(5000)});if(!r.ok)throw Error('Database operation failed');return r.json();};
+ const provider=async(path,method='GET',body)=>{const r=await fetch('https://api.repliz.com/public'+path,{method,headers:{Authorization:'Basic '+Buffer.from(access+':'+secret).toString('base64'),'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(7000),redirect:'error'});if(!r.ok)throw Error('Provider HTTP '+r.status);return r.status===204||method==='DELETE'?{}:r.json();};
+ try{await db('open');}catch{return reply(403,{error:'Lease invalid'});}
+ let count=0;const started=Date.now(),accounts=new Map(),groups=new Map();
+ try{while(Date.now()-started<18000&&count<12){
+  const nonce=randomBytes(32).toString('hex'),p=await db('next',{nonce});if(p.empty)break;
+  const finish=(state,note,schedule_id)=>db('finish',{id:p.id,nonce,state,note,schedule_id});let attempted=false;
+  try{
+   if(p.kind==='submit'){
+    let a=accounts.get(p.account_id);if(!a){a=await provider('/account/'+p.account_id);accounts.set(p.account_id,a);}
+    if(a.isConnected!==true||a.type!==p.platform||(a.id??a._id)!==p.account_id)throw Error('Akun tidak aktif atau tidak cocok');
+    let channel;
+    if(p.platform==='whatsapp'&&p.target_id!=='status'){let list=groups.get(p.account_id);if(!list){const r=await provider('/addon/whatsapp/channel?'+new URLSearchParams({accountId:p.account_id}));list=Array.isArray(r)?r:r.docs;groups.set(p.account_id,list);}const g=list?.find(x=>x.id===p.target_id&&x.type==='group');if(!g||typeof g.name!=='string')throw Error('Grup tidak lagi tersedia');channel={id:g.id,name:g.name,type:'group',picture:typeof g.picture==='string'?g.picture:''};}
+    const at=new Date(p.schedule_at),type=p.media_url?p.media_type:'text';
+    if(!Number.isFinite(at.getTime())||at.getTime()<Date.now()+600000||typeof p.body!=='string'||!p.body.trim()||p.platform==='threads'&&p.body.length>500||!['text','image','video'].includes(type)||p.media_url&&!/^https:\/\/[^\s]+$/.test(p.media_url))throw Error('Materi atau waktu tidak valid');
+    const verify=await db('verify',{id:p.id,nonce});if(!verify.ok){await finish('cancelled','Izin berubah sebelum pengiriman.');continue;}
+    attempted=true;const r=await provider('/schedule','POST',{title:'',topic:'HAJJI AUTO '+p.id,accountId:p.account_id,description:p.body,type,medias:p.media_url?[{type,url:p.media_url}]:[],scheduleAt:at.toISOString(),additionalInfo:{isDraft:false,...(channel?{channel}:{})}});
+    if(typeof r.scheduleId!=='string'||!/^[a-f0-9]{24}$/.test(r.scheduleId))throw Error('ID jadwal tidak terverifikasi');
+    await finish('scheduled','Jadwal diterima Repliz.',r.scheduleId);
+   }else{
+    const r=await provider('/schedule/'+p.schedule_id);
+    if((r.id??r._id??r.scheduleId)!==p.schedule_id||!states[r.status])throw Error('Status Repliz tidak terverifikasi');
+    if(p.kind==='cancel'&&r.status==='pending'){attempted=true;await provider('/schedule/'+p.schedule_id,'DELETE');await finish('cancelled','Dibatalkan di Repliz.');}
+    else await finish(states[r.status],'Status Repliz: '+r.status);
+   }
+  }catch(e){try{await finish(p.kind==='submit'&&!attempted?'failed':'uncertain',p.kind==='submit'&&!attempted?'Pemeriksaan akun/materi gagal; belum dikirim.':'Respons Repliz belum pasti; periksa manual, jangan kirim ulang.');}catch{}}
+  count++;await new Promise(r=>setTimeout(r,250));
+ }
+ }catch{console.warn('AUTOJUALAN worker interrupted');}
+ finally{try{await db('release');}catch{}}
+ return reply(200,{processed:count});
+}
