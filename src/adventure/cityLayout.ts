@@ -1,11 +1,14 @@
 import type {Rect} from './districtModel.ts';
-// Compact member hub. The legacy transfer arena keeps its own coordinates.
-export const CITY_BOUNDS={minX:-79,maxX:79,minZ:-63,maxZ:63};
-export const CITY_LAYOUT=[[-16,49,Math.PI],[16,49,Math.PI],[48,49,Math.PI],[65,16,-Math.PI/2],[65,-16,-Math.PI/2],[48,-49,0],[16,-49,0],[-16,-49,0],[-48,-49,0],[-65,-16,Math.PI/2],[-65,16,Math.PI/2],[-48,49,Math.PI]] as const;
+// Closely spaced two-storey mission blocks, with an open central circulation plaza.
+export const CITY_BOUNDS={minX:-65,maxX:65,minZ:-49,maxZ:49};
+export const CITY_LAYOUT=[[-11,37,Math.PI],[11,37,Math.PI],[33,37,Math.PI],[53,11,-Math.PI/2],[53,-11,-Math.PI/2],[33,-37,0],[11,-37,0],[-11,-37,0],[-33,-37,0],[-53,-11,Math.PI/2],[-53,11,Math.PI/2],[-33,37,Math.PI]] as const;
 export const CITY_ROADS:readonly Rect[]=[
- ...[-29,29].map(z=>({x:0,z,w:96,d:8})),
- ...[-44,44].map(x=>({x,z:0,w:8,d:58})),
+ ...[-20,20].map(z=>({x:0,z,w:74,d:7})),
+ ...[-36,36].map(x=>({x,z:0,w:7,d:40})),
 ];
 export const CITY_BOARD_POINT={x:0,z:0} as const;
 export const CITY_BOARD_SPAWN={x:0,z:6.1} as const;
-export const SOUVENIR_POSITION={x:22,z:0} as const;
+export const SOUVENIR_POSITION={x:18,z:-5} as const;
+export const MISSION_BUILDING_HEIGHT=8.4;
+export const SOUVENIR_BUILDING_HEIGHT=10;
+export const CITY_BUILDING_FLOORS=2;
