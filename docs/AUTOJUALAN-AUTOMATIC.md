@@ -1,0 +1,8 @@
+# AUTOJUALAN automatic packages
+
+- OFF by default; admin can enable after testing a consenting test account. No backfill of connected members. Explicit post-connection permission with exact selected destinations and counts. One package per registration; no renewal, no additional targets after activation.
+- Fixed 30-day bank selected by H/S/G title prefix and day number, in title order. Exact 150/120/60 active items; configured times must have 5/4/2 slots per day. Existing content snapshots include media at activation; later edits do not alter Repliz schedules.
+- Database creates future schedules for tomorrow WIB and queues a signed one-time worker ticket via pg_net. Cron fallback runs once a minute; bounded server batches are sent to Repliz with existing environment credentials. No browser dependency. Provider accepts schedules individually. Worker records IDs, syncs due schedules and cancels pending known IDs on opt-out, connection/affiliate eligibility change, or global shutdown. Manual campaign cannot overlap a running automatic package.
+- Stop does not delete published posts. Provider timeout after a write becomes uncertain; never retry automatically. Operator must reconcile in Repliz. Provider rate/capacity not verified; batch may take time. This is not guaranteed delivery.
+- Before enabling: verify production build, cron heartbeat/empty worker, mock tests, then test actual create/get/delete of one explicitly authorized future schedule on a test account. Do not enable on real member accounts without informed consent.
+- Install cron after production deploy: select cron.schedule('hajji-autojualan-dispatch','* * * * *','select hajji_ticket_private.autojualan_wake();');

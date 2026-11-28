@@ -1,0 +1,21 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {autoWorker} from './autojualanWorker.js';
+const account='a'.repeat(24),schedule='b'.repeat(24),id='12345678-1234-1234-1234-123456789012',ticket='c'.repeat(64);
+const plan={id,kind:'submit',account_id:account,platform:'threads',target_id:'feed',schedule_at:new Date(Date.now()+86400000).toISOString(),body:'Test fixture only',media_url:null,media_type:null};
+async function scenario(p,verify=true,providerFailure=false){
+ const original=globalThis.fetch,keys=['VITE_SUPABASE_URL','VITE_SUPABASE_PUBLISHABLE_KEY','HAJJI_TICKET_GATEWAY','REPLIZ_ACCESS_KEY','REPLIZ_SECRET_KEY'],old=keys.map(k=>process.env[k]);keys.forEach(k=>process.env[k]='fixture');process.env.VITE_SUPABASE_URL='https://db.test';
+ let next=0,finish,posted=0,deleted=0;
+ globalThis.fetch=async(u,o)=>{const path=String(u);if(path.startsWith('https://db.test')){const r=JSON.parse(o.body);assert.equal(r.data.ticket,ticket);if(r.op==='open'||r.op==='release')return Response.json({ok:true});if(r.op==='next')return Response.json(next++?{empty:true}:p);if(r.op==='verify')return Response.json({ok:verify});if(r.op==='finish'){finish=r.data;return Response.json({ok:true});}throw Error('Unexpected DB call');}
+ assert.ok(path.startsWith('https://api.repliz.com/public/'));
+ if(path.endsWith('/account/'+account))return Response.json({id:account,type:'threads',isConnected:true});
+ if(path.endsWith('/schedule')&&o.method==='POST'){posted++;const b=JSON.parse(o.body);assert.equal(b.accountId,account);assert.equal(b.scheduleAt,p.schedule_at);if(providerFailure)throw Error('simulated timeout');return Response.json({scheduleId:schedule});}
+ if(path.endsWith('/schedule/'+schedule)){if(o.method==='DELETE'){deleted++;return new Response(null,{status:204});}return Response.json({id:schedule,status:'pending'});}
+ throw Error('Unexpected provider call');};
+ const res={code:0,data:null,status(n){this.code=n;return this;},json(d){this.data=d;return this;}};
+ try{await autoWorker({method:'POST',headers:{host:'hajji.digital'},body:{ticket}},res);return {code:res.code,finish,posted,deleted};}finally{globalThis.fetch=original;keys.forEach((k,i)=>old[i]===undefined?delete process.env[k]:process.env[k]=old[i]);}
+}
+test('automatic dispatcher schedules only after verify, records provider ID',async()=>{const r=await scenario(plan);assert.equal(r.code,200);assert.equal(r.posted,1);assert.equal(r.finish.state,'scheduled');assert.equal(r.finish.schedule_id,schedule);});
+test('withdrawn consent prevents provider request',async()=>{const r=await scenario(plan,false);assert.equal(r.posted,0);assert.equal(r.finish.state,'cancelled');});
+test('uncertain provider response is never retried',async()=>{const r=await scenario(plan,true,true);assert.equal(r.posted,1);assert.equal(r.finish.state,'uncertain');});
+test('cancels only known pending schedule',async()=>{const r=await scenario({...plan,kind:'cancel',schedule_id:schedule});assert.equal(r.deleted,1);assert.equal(r.finish.state,'cancelled');});
