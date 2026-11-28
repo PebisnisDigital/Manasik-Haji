@@ -13,7 +13,7 @@ export async function autoWorker(req,res){
  let count=0;const started=Date.now(),accounts=new Map(),groups=new Map();
  try{while(Date.now()-started<18000&&count<12){
   const nonce=randomBytes(32).toString('hex'),p=await db('next',{nonce});if(p.empty)break;
-  const finish=(state,note,schedule_id)=>db('finish',{id:p.id,nonce,state,note,schedule_id});let attempted=false;
+  const finish=(state,note,schedule_id)=>db('finish',{id:p.id,nonce,state,note,schedule_id});let attempted=false,knownId;
   try{
    if(p.kind==='submit'){
     let a=accounts.get(p.account_id);if(!a){a=await provider('/account/'+p.account_id);accounts.set(p.account_id,a);}
@@ -25,14 +25,16 @@ export async function autoWorker(req,res){
     const verify=await db('verify',{id:p.id,nonce});if(!verify.ok){await finish('cancelled','Izin berubah sebelum pengiriman.');continue;}
     attempted=true;const r=await provider('/schedule','POST',{title:'',topic:'HAJJI AUTO '+p.id,accountId:p.account_id,description:p.body,type,medias:p.media_url?[{type,url:p.media_url}]:[],scheduleAt:at.toISOString(),additionalInfo:{isDraft:false,...(channel?{channel}:{})}});
     if(typeof r.scheduleId!=='string'||!/^[a-f0-9]{24}$/.test(r.scheduleId))throw Error('ID jadwal tidak terverifikasi');
-    await finish('scheduled','Jadwal diterima Repliz.',r.scheduleId);
+    knownId=r.scheduleId;
+    if(p.first_for_target){const saved=await provider('/schedule/'+knownId);const dest=saved.additionalInfo?.channel;const savedAccount=saved.accountId??saved.account?._id??saved.account?.id;if((saved.id??saved._id??saved.scheduleId)!==knownId||savedAccount!==p.account_id||new Date(saved.scheduleAt).getTime()!==at.getTime()||saved.status!=='pending'||saved.description!==p.body||(channel?dest?.id!==channel.id:!!dest?.id))throw Error('Jadwal pertama tidak cocok');}
+    await finish('scheduled','Jadwal diterima Repliz.',knownId);
    }else{
     const r=await provider('/schedule/'+p.schedule_id);
-    if((r.id??r._id??r.scheduleId)!==p.schedule_id||!states[r.status])throw Error('Status Repliz tidak terverifikasi');
+    if((r.id??r._id??r.scheduleId)!==p.schedule_id||(r.accountId??r.account?._id??r.account?.id)!==p.account_id||!states[r.status])throw Error('Status Repliz tidak terverifikasi');
     if(p.kind==='cancel'&&r.status==='pending'){attempted=true;await provider('/schedule/'+p.schedule_id,'DELETE');await finish('cancelled','Dibatalkan di Repliz.');}
     else await finish(states[r.status],'Status Repliz: '+r.status);
    }
-  }catch(e){try{await finish(p.kind==='submit'&&!attempted?'failed':'uncertain',p.kind==='submit'&&!attempted?'Pemeriksaan akun/materi gagal; belum dikirim.':'Respons Repliz belum pasti; periksa manual, jangan kirim ulang.');}catch{}}
+  }catch(e){try{await finish(p.kind==='submit'&&!attempted?'failed':'uncertain',p.kind==='submit'&&!attempted?'Pemeriksaan akun/materi gagal; belum dikirim.':'Respons Repliz belum pasti; periksa manual, jangan kirim ulang.',knownId);}catch{}}
   count++;await new Promise(r=>setTimeout(r,250));
  }
  }catch{console.warn('AUTOJUALAN worker interrupted');}
