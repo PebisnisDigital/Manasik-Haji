@@ -32,7 +32,7 @@ test('release integrity checks JS module references and required chapter entries
  validTree(root);fs.unlinkSync(path.join(root,'hajj-adventure.html'));fs.unlinkSync(path.join(root,'assets','shared.js'));const result=auditRelease(root);assert.equal(result.passed,false);assert(result.issues.some(s=>s==='Missing required file: hajj-adventure.html'));assert(result.issues.some(s=>s.includes('assets/shared.js')));
 }));
 
-import middleware,{classify,readMemberCookie,verifyMember} from '../middleware.js';
+import middleware,{classify,readMemberCookie,verifyMember,referralSlug} from '../middleware.js';
 const base='https://hajidigital.vercel.app';
 const token='a'.repeat(64);
 const env={VITE_SUPABASE_URL:'https://example.invalid',VITE_SUPABASE_PUBLISHABLE_KEY:'test',HAJJI_TICKET_GATEWAY:'test'};
@@ -60,4 +60,14 @@ test('member verification uses database status rather than client claims and fai
  assert.equal(await verifyMember(token,{},async()=>{throw Error('must not fetch')}),'unavailable');
  assert.equal(await verifyMember(token,env,async()=>{throw Error('network')}),'unavailable');
  assert.equal(await verifyMember(token,env,async()=>new Response('',{status:500})),'unavailable');
+});
+
+
+test('LP2 and its static file are public, never interpreted as affiliate codes',async()=>{
+ for(const route of ['/lp2','/LP2','/Lp2/','/landing-v2.html','/LANDING-V2.HTML','/landing-v2.html?view=lp2']){
+  const url=new URL(route,base);assert.equal(classify(url).protected,false,route);assert.equal(referralSlug(url),null,route);
+  for(const method of ['GET','HEAD']){const response=await middleware(new Request(url,{method}));assert.equal(response.headers.get('x-middleware-next'),'1',route);assert.equal(response.headers.get('location'),null,route);}
+ }
+ const ref=await middleware(new Request(base+'/vini'));assert.equal(ref.status,307);assert.equal(new URL(ref.headers.get('location')).searchParams.get('ref'),'VINI');
+ const locked=await middleware(new Request(base+'/district.html'));assert.equal(locked.status,303);
 });
