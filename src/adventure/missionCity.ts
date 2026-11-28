@@ -12,9 +12,9 @@ import {UMRAH_LEVELS} from '../frontModel.ts';
 export type CityKind='motor'|'mobil'|'bus';
 import {CITY_BOUNDS,CITY_ROADS} from './cityNavigation.ts';
 export {CITY_BOUNDS} from './cityNavigation.ts';
-import {CITY_LAYOUT as layout} from './cityLayout.ts';
+import {CITY_LAYOUT as layout,MISSION_BUILDING_HEIGHT,CITY_BUILDING_FLOORS} from './cityLayout.ts';
 const guardNames=['Asep','Dedi','Jajang','Bambang','Eko','Sutrisno','Wawan','Dadang','Agus','Yanto','Rudi','Slamet'] as const;
-export const CITY_BUILDINGS=layout.map(([x,z,yaw],i)=>({x,z,yaw,w:20,d:20,height:18+(i%3)*3,number:i+1,guardName:'Pak '+guardNames[i],door:{x:x+Math.sin(yaw)*10.9,z:z+Math.cos(yaw)*10.9}}));
+export const CITY_BUILDINGS=layout.map(([x,z,yaw],i)=>({x,z,yaw,w:20,d:20,height:MISSION_BUILDING_HEIGHT,floors:CITY_BUILDING_FLOORS,number:i+1,guardName:'Pak '+guardNames[i],door:{x:x+Math.sin(yaw)*10.9,z:z+Math.cos(yaw)*10.9}}));
 const profiles={motor:{label:'Motor',w:.48,d:1.05,wheelbase:1.35,max:14,acc:5},mobil:{label:'Mobil',w:1.0,d:2.25,wheelbase:2.7,max:16,acc:4.2},bus:{label:'Bus',w:1.45,d:4.8,wheelbase:5.1,max:11,acc:3.5}};
 export type CityVehicle=Vehicle&{kind:CityKind};
 const distance=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -35,7 +35,8 @@ export function cityDrive(v:CityVehicle,forward:number,right:number,brake:boolea
 export function createMissionCity(scene:THREE.Scene,program:'hajj'|'umrah',boardSolid:Rect){
  const missions=CITY_BUILDINGS.slice(0,program==='hajj'?12:5),places=program==='hajj'?[...missions,SOUVENIR_BUILDING]:missions;
  const solids:Rect[]=[boardSolid,...places];
- const plazas=createLivePlazas(scene,missions);solids.push(...plazas.solids);const celebration=program==='hajj'?createSouvenirCelebration(scene):null;
+ const plazas=createLivePlazas(scene,missions);solids.push(...plazas.solids);let celebration:ReturnType<typeof createSouvenirCelebration>|null=null;
+ const ensureCelebration=()=>program==='hajj'?(celebration??=createSouvenirCelebration(scene)):null;
  const vehicles=initial();let selected:CityVehicle|null=null;
  const mat=(color:number,roughness=.8)=>new THREE.MeshStandardMaterial({color,roughness});
  const sand=mat(0xc5b597),road=mat(0x444c4d),pave=mat(0xcfc7b2),white=mat(0xfffaf0),gold=mat(0xd6b46b,.36),green=mat(0xe6d2a4,.55),glass=mat(0x41464d,.25),dark=mat(0x564634),rubber=mat(0x252526);
@@ -62,17 +63,17 @@ export function createMissionCity(scene:THREE.Scene,program:'hajj'|'umrah',board
   box(g,20.65,.38,20.65,0,p.height+.18,0,gold);
   box(g,20.25,.18,20.25,0,p.height-.6,0,white);
   // Flush gold belt courses unify the facade without adding any walkable obstruction.
-  for(let y=7.1;y<p.height-3;y+=5.4){box(g,19.8,.10,.12,0,y,10.09,gold);box(g,19.8,.10,.12,0,y,-10.09,gold);for(const side of [-1,1])box(g,.12,.10,19.8,side*10.09,y,0,gold);}
+  for(const y of [p.height/2]){box(g,19.8,.10,.12,0,y,10.09,gold);box(g,19.8,.10,.12,0,y,-10.09,gold);for(const side of [-1,1])box(g,.12,.10,19.8,side*10.09,y,0,gold);}
   box(g,5,.18,4,0,.09,12,pave);
   for(let i=0;i<3;i++)box(g,5,.16,1.1,0,.12+i*.13,11.7-i*.65,pave);
-  for(const x of [-8,-4,4,8])for(let y=2.4;y<p.height-1;y+=2.7){box(g,2.3,1.65,.10,x,y,10.08,glass);box(g,2.5,.10,.32,x,y-.86,10.2,white);}
+  for(const x of [-8,-4,4,8])for(const y of [2.25,p.height*.76]){box(g,2.3,1.65,.10,x,y,10.08,glass);box(g,2.5,.10,.32,x,y-.86,10.2,white);}
   for(const x of [-8.8,8.8])box(g,.55,p.height,.7,x,p.height/2,10.1,white);
   for(const x of [-2.4,2.4])box(g,.55,4,.65,x,2,10.35,gold);
   box(g,5.8,.22,2.4,0,4.13,10.8,green);
   const doorMat=mat(0x82633a,.48),left=box(g,1.8,3.0,.15,-.90,1.58,10.12,doorMat),right=box(g,1.8,3.0,.15,.90,1.58,10.12,doorMat);doors.push({left,right,open:0});
   const c=document.createElement('canvas');c.width=1024;c.height=256;const t=c.getContext('2d')!;
   t.fillStyle=gift?'#0e4739':'#193d31';t.fillRect(0,0,1024,256);t.strokeStyle='#d8b972';t.lineWidth=7;t.strokeRect(9,9,1006,238);t.fillStyle='#f2d18b';t.font=gift?'bold 80px system-ui':'bold 62px system-ui';t.textAlign='center';t.fillText(gift?'GEDUNG OLEH-OLEH':'GEDUNG '+String(p.number).padStart(2,'0'),512,88);t.fillStyle='#fff4d9';t.font='bold 46px system-ui';t.fillText(gift?'12 BINTANG · HADIAH PERJALANAN':names[p.number-1]??'Level '+p.number,512,172,945);
-  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;signs.push(tex);const sign=new THREE.Mesh(new THREE.PlaneGeometry(15,3.75),new THREE.MeshBasicMaterial({map:tex,toneMapped:false}));sign.position.set(0,5.4,10.25);g.add(sign);
+  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;signs.push(tex);const sign=new THREE.Mesh(new THREE.PlaneGeometry(12.6,1.35),new THREE.MeshBasicMaterial({map:tex,toneMapped:false}));sign.position.set(0,p.height/2+.38,10.47);g.add(sign);
   if(gift){
    for(const x of [-9.6,9.6]){box(g,.5,p.height+.15,.85,x,p.height/2,10.3,gold);}
    box(g,20.5,.24,.6,0,p.height-1.2,10.1,gold);
@@ -92,8 +93,6 @@ export function createMissionCity(scene:THREE.Scene,program:'hajj'|'umrah',board
   const badge=box(guard,.13,.09,.025,-.15,1.36,.18,gold);badge.rotation.y=0;
   // A low security podium identifies the checkpoint without obstructing the door.
   box(g,.70,1.05,.55,4.3,.525,11.8,green);box(g,.82,.07,.65,4.3,1.08,11.8,gold);box(g,.38,.025,.26,4.3,1.13,11.8,white);
-  const cap=new THREE.Mesh(new THREE.SphereGeometry(1.65,16,8,0,Math.PI*2,0,Math.PI/2),green);cap.position.set(0,p.height+.38,0);g.add(cap);
-  for(const x of [-9.2,9.2]){box(g,.26,2.7,.26,x,p.height+1.2,9.1,gold);}
   // Batch each facade independently for frustum culling; never merge sliding doors or signs.
   const batches=new Map<THREE.Material,THREE.Mesh[]>();for(const child of g.children){if(!(child instanceof THREE.Mesh)||child===left||child===right||!(child.material instanceof THREE.MeshStandardMaterial))continue;const list=batches.get(child.material)??[];list.push(child);batches.set(child.material,list);}
   for(const [material,parts] of batches){if(parts.length<2)continue;const copies=parts.map(part=>{part.updateMatrix();return part.geometry.clone().applyMatrix4(part.matrix);});const geometry=mergeGeometries(copies,false);copies.forEach(c=>c.dispose());if(!geometry)continue;const merged=new THREE.Mesh(geometry,material);merged.receiveShadow=true;g.add(merged);for(const part of parts){part.removeFromParent();part.geometry.dispose();}}
@@ -129,7 +128,7 @@ export function createMissionCity(scene:THREE.Scene,program:'hajj'|'umrah',board
  }
  function openDoor(number:number,amount:number){const d=doors[number-1];if(!d)return;d.open=amount;const offset=slidingDoorOffset(amount);d.left.position.x=-offset;d.right.position.x=offset;}
  function entrance(p:Point){return places.find(b=>distance(p,b.door)<3.5||guards.some(g=>g.number===b.number&&distance(p,{x:g.root.position.x,z:g.root.position.z})<2.4))??null;}
- function updateGuards(hero:Point,dt:number,camera:THREE.Camera,active:boolean,talking:number|null=null){celebration?.update(hero,dt,active,souvenirUnlocked);for(const g of guards){const p=g.root.position;const gap=distance(hero,p);g.root.visible=gap<29||g.number===talking;if(!g.root.visible)continue;const nearby=gap<8;const desired=nearby?Math.atan2(hero.x-p.x,hero.z-p.z):g.yaw;if(active)g.root.rotation.y+=Math.atan2(Math.sin(desired-g.root.rotation.y),Math.cos(desired-g.root.rotation.y))*(1-Math.exp(-dt*5));g.root.children.forEach(c=>{if(c instanceof THREE.Sprite)c.visible=distance(hero,p)<19;});const q=plazas.guardStatus(g.number);const line=g.number===SOUVENIR_NUMBER?'Periksa 12 bintang':q.phase==='check'?'Periksa progres…':q.phase==='allow'?'Silakan masuk, '+q.name.split(' ')[0]:q.phase==='player'?'Giliran Anda':'Peserta berikutnya';g.status.visible=g.number!==talking&&distance(hero,p)<15&&(g.number===SOUVENIR_NUMBER||q.phase!=='wait');if(g.status.visible&&g.last!==line){g.last=line;drawNamePlate(g.ctx,line);g.tex.needsUpdate=true;}}updateHumanActors(scene,dt,active,camera);}
+ function updateGuards(hero:Point,dt:number,camera:THREE.Camera,active:boolean,talking:number|null=null){if(souvenirUnlocked&&distance(hero,SOUVENIR_BUILDING)<26)ensureCelebration();celebration?.update(hero,dt,active,souvenirUnlocked);for(const g of guards){const p=g.root.position;const gap=distance(hero,p);g.root.visible=gap<22||g.number===talking;if(!g.root.visible)continue;const nearby=gap<8;const desired=nearby?Math.atan2(hero.x-p.x,hero.z-p.z):g.yaw;if(active)g.root.rotation.y+=Math.atan2(Math.sin(desired-g.root.rotation.y),Math.cos(desired-g.root.rotation.y))*(1-Math.exp(-dt*5));g.root.children.forEach(c=>{if(c instanceof THREE.Sprite)c.visible=distance(hero,p)<19;});const q=plazas.guardStatus(g.number);const line=g.number===SOUVENIR_NUMBER?'Periksa 12 bintang':q.phase==='check'?'Periksa progres…':q.phase==='allow'?'Silakan masuk, '+q.name.split(' ')[0]:q.phase==='player'?'Giliran Anda':'Peserta berikutnya';g.status.visible=g.number!==talking&&distance(hero,p)<15&&(g.number===SOUVENIR_NUMBER||q.phase!=='wait');if(g.status.visible&&g.last!==line){g.last=line;drawNamePlate(g.ctx,line);g.tex.needsUpdate=true;}}updateHumanActors(scene,dt,active,camera);}
  function reset(){const fresh=initial();for(const v of fresh)Object.assign(get(v.kind),v);selected=null;}
- return {places,solids,celebrateSouvenir:()=>celebration?.celebrate(),plazaStats:plazas.stats,joinQueue:plazas.join,leaveQueue:plazas.leave,queueAhead:plazas.ahead,queueSlot:plazas.playerSlot,queueApproach:plazas.queueApproach,queueNear:plazas.queueNear,guardPoint:(number:number)=>guards.find(g=>g.number===number)?.root.position.clone()??null,near,take,update,leave,render,openDoor,entrance,advanceQueues:plazas.update,updateGuards,reset,bus:()=>get('bus'),walk:(p:Point)=>cityCanStand(p,walkSolids(p))&&!celebrationSolids().some(s=>inside(p,s,.4))&&!vehicles.some(v=>inside(p,footprint(v),.4)),drive:(v:CityVehicle,f:number,r:number,b:boolean,dt:number)=>cityDrive(v,f,r,b,dt,[...otherSolids(v.kind),...humanBodies(scene).map(p=>({x:p.x,z:p.z,w:p.radius*2,d:p.radius*2}))]),label:(kind:CityKind)=>profiles[kind].label,dispose:()=>{celebration?.dispose();plazas.dispose();disposeHumanActors(scene);signs.forEach(t=>t.dispose());}};
+ return {places,solids,celebrateSouvenir:()=>ensureCelebration()?.celebrate(),plazaStats:plazas.stats,joinQueue:plazas.join,leaveQueue:plazas.leave,queueAhead:plazas.ahead,queueSlot:plazas.playerSlot,queueApproach:plazas.queueApproach,queueNear:plazas.queueNear,guardPoint:(number:number)=>guards.find(g=>g.number===number)?.root.position.clone()??null,near,take,update,leave,render,openDoor,entrance,advanceQueues:plazas.update,updateGuards,reset,bus:()=>get('bus'),walk:(p:Point)=>cityCanStand(p,walkSolids(p))&&!celebrationSolids().some(s=>inside(p,s,.4))&&!vehicles.some(v=>inside(p,footprint(v),.4)),drive:(v:CityVehicle,f:number,r:number,b:boolean,dt:number)=>cityDrive(v,f,r,b,dt,[...otherSolids(v.kind),...humanBodies(scene).map(p=>({x:p.x,z:p.z,w:p.radius*2,d:p.radius*2}))]),label:(kind:CityKind)=>profiles[kind].label,dispose:()=>{celebration?.dispose();plazas.dispose();disposeHumanActors(scene);signs.forEach(t=>t.dispose());}};
 }
