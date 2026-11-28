@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import handler,{normalizeWaQr} from '../api/threads.js';
+const png='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRkYAAAAASUVORK5CYII=';
+test('QR normalization accepts actual PNG and data URI, rejects URLs and non-image',()=>{assert.equal(normalizeWaQr(png),'data:image/png;base64,'+png);assert.equal(normalizeWaQr('data:image/png;base64,'+png),'data:image/png;base64,'+png);assert.equal(normalizeWaQr('https://example.com/qr'),'');assert.equal(normalizeWaQr('SGVsbG8='),'');});
+async function scenario(action,{expired=false,connected=false,providerError=0}={}){
+ const original=globalThis.fetch,keys=['VITE_SUPABASE_URL','VITE_SUPABASE_PUBLISHABLE_KEY','HAJJI_TICKET_GATEWAY','REPLIZ_ACCESS_KEY','REPLIZ_SECRET_KEY'],old=keys.map(k=>process.env[k]);keys.forEach(k=>process.env[k]='fixture');process.env.VITE_SUPABASE_URL='https://db.test';let calls=[];
+ globalThis.fetch=async(url,opts)=>{if(String(url).startsWith('https://db.test')){const d=JSON.parse(opts.body);calls.push(d.op);if(d.op==='wa_get')return Response.json({token:'t'.repeat(160),expired});return Response.json({ok:true});}if(String(url).includes('/whatsapp/session')){calls.push('provider-session');if(opts.method==='POST'){assert.deepEqual(JSON.parse(opts.body),{});if(providerError)return new Response('',{status:providerError});return Response.json({token:'t'.repeat(160)});}return Response.json({isConnected:connected,qrcode:png});}throw Error('unexpected provider');};
+ const res={statusCode:0,data:null,setHeader(){},status(s){this.statusCode=s;return this;},json(d){this.data=d;return this;}};
+ try{await handler({method:'POST',url:'/api/threads?action='+action,headers:{origin:'https://hajji.digital',host:'hajji.digital','content-type':'application/json',cookie:'manasik_registration='+'a'.repeat(64)},body:{consent:true}},res);return {calls,code:res.statusCode,data:res.data};}finally{globalThis.fetch=original;keys.forEach((k,i)=>old[i]===undefined?delete process.env[k]:process.env[k]=old[i]);}
+}
+test('WA starts with JSON body and persists token',async()=>{const r=await scenario('wa-start');assert.equal(r.code,200);assert.deepEqual(r.calls,['start','provider-session','wa_store']);});
+test('WA start failure clears only unstarted session',async()=>{const r=await scenario('wa-start',{providerError:429});assert.equal(r.code,429);assert.deepEqual(r.calls,['start','provider-session','cancel_unstarted']);});
+test('WA poll returns normalized QR',async()=>{const r=await scenario('wa-poll');assert.equal(r.code,200);assert.equal(r.data.qrcode,'data:image/png;base64,'+png);});
+test('expired unscanned WA can restart; scanned session is preserved',async()=>{const a=await scenario('wa-poll',{expired:true});assert.equal(a.data.status,'none');assert.ok(a.calls.includes('wa_expire'));const b=await scenario('wa-poll',{expired:true,connected:true});assert.equal(b.data.scanned,true);assert.ok(!b.calls.includes('wa_expire'));});
