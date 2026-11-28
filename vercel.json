@@ -4,7 +4,11 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "cleanUrls": false,
-  "functions": {"api/threads.js":{"maxDuration":60}},
+  "functions": {
+    "api/threads.js": {
+      "maxDuration": 60
+    }
+  },
   "headers": [
     {
       "source": "/sw.js",
@@ -38,6 +42,19 @@
         {
           "key": "Cache-Control",
           "value": "private, no-store, max-age=0"
+        }
+      ]
+    },
+    {
+      "source": "/lp2",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store, max-age=0"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
         }
       ]
     }
@@ -88,9 +105,19 @@
       "permanent": false
     },
     {
-      "source": "/:code((?!api$|assets$|public$|index$|checkout$|affiliate$|account$|admin$|studio$|peserta$|verify$|offline$|district$|manasik$|player$|sai$|umrah$|hajj$|explore$|legacy$|adventure$|adventure-map$|avatar-preview$|oleh-oleh$|certificate-admin$|voice-admin$|character-preview$|[a-z-]+-adventure$)[A-Za-z0-9][A-Za-z0-9-]{2,29})",
+      "source": "/:code((?!api$|assets$|public$|index$|lp2$|landing-v2$|checkout$|affiliate$|account$|admin$|studio$|peserta$|verify$|offline$|district$|manasik$|player$|sai$|umrah$|hajj$|explore$|legacy$|adventure$|adventure-map$|avatar-preview$|oleh-oleh$|certificate-admin$|voice-admin$|character-preview$|[a-z-]+-adventure$)[A-Za-z0-9][A-Za-z0-9-]{2,29})",
       "destination": "/index.html?ref=:code",
       "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/lp2",
+      "destination": "/landing-v2.html"
+    },
+    {
+      "source": "/lp2/",
+      "destination": "/landing-v2.html"
     }
   ]
 }
