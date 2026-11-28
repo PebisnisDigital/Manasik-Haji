@@ -9,6 +9,7 @@ try {
   for (const viewport of [
     { width: 1440, height: 900 },
     { width: 390, height: 844 },
+    { width: 320, height: 740 },
   ]) {
     const context = await browser.newContext({ viewport, reducedMotion: 'reduce' });
     const page = await context.newPage();
@@ -24,8 +25,25 @@ try {
     assert.equal(page.url(), `${origin}/lp2`);
     assert.equal(await page.locator('canvas').count(), 0);
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-    await page.getByRole('button', { name: 'Gambar berikutnya' }).click();
-    assert.equal(await page.locator('#gallery-type').textContent(), 'Cuplikan gameplay');
+    assert.equal(await page.locator('#gallery-title').innerText(), 'Pelataran tawaf');
+    for (const [name, level] of [['Mina', '04'], ['Arafah', '05'], ['Muzdalifah', '06'], ['Tawaf', '02']]) {
+      const area = page.getByRole('button', { name, exact: true });
+      await area.click();
+      assert.equal(await area.getAttribute('aria-pressed'), 'true');
+      assert.equal(await page.locator('.area-choice[aria-pressed="true"]').count(), 1);
+      assert.equal(await page.locator('#gallery-level').textContent(), `Level ${level} / 12`);
+      assert.equal(await page.locator('#gallery-mission').innerText(), await area.getAttribute('data-mission'));
+      assert.equal(await page.locator('#gallery-title').innerText(), await area.getAttribute('data-title'));
+      await page.locator('#gallery-image').evaluate((image) => image.decode());
+    }
+    assert(!traffic.some((req) => req.url().endsWith('.mp4')), 'Video should load on demand.');
+    await page.locator('#open-trailer').click();
+    await page.waitForFunction(() => document.querySelector('#game-film').currentTime > 0.2);
+    assert.equal(Math.round(await page.locator('video').evaluate((film) => film.duration)), 12);
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => document.querySelector('#game-film').paused);
+    assert.equal(await page.locator('#trailer').isVisible(), false);
+    assert.equal(await page.locator('#open-trailer').evaluate((el) => el === document.activeElement), true);
     await page.getByRole('link', { name: 'Jelajahi 12 level' }).click();
     await page.locator('.chapter summary').nth(1).click();
     assert.equal(await page.locator('.chapter li').count(), 12);

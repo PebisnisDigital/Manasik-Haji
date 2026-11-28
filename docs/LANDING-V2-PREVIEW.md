@@ -1,6 +1,6 @@
 # Landing Page V2 HAJJI.DIGITAL
 
-`/lp2` menyajikan `public/landing-v2.html`. Halaman menggunakan HTML, CSS, JavaScript biasa, font lokal dan gambar statis. Semua harga dalam preview berasal dari satu objek `offer` di `public/lp2-media/landing.js`. Harga resmi kelak mengikuti pengaturan admin.
+`/lp2` menyajikan `public/landing-v2.html`. Halaman menggunakan HTML, CSS, JavaScript biasa, font lokal, gambar statis dan satu rekaman video yang dimuat saat diputar. Semua harga dalam preview berasal dari satu objek `offer` di `public/lp2-media/landing.js`. Harga resmi kelak mengikuti pengaturan admin.
 
 ## Analisis BADAI dan keputusan desain
 
@@ -10,7 +10,7 @@ Pengamatan dilakukan pada viewport 1440 × 900 dan 390 × 844, termasuk membuka 
 | --- | --- | --- |
 | Tampilan dan lebar | Latar gelap memenuhi layar. Kolom isi maksimum 680 px memusatkan perhatian pada pesan, visual dan tindakan berikutnya. Aksen merah muda menghubungkan judul, paket unggulan dan tombol. | Lebar isi maksimum 680 px. Latar putih hangat, teks hitam, logo resmi, dan emas untuk kata yang ditekankan, tindakan utama serta penghematan. |
 | Tipografi | Raleway tebal pada judul dan tombol, Nunito pada paragraf. Judul besar dipotong menjadi beberapa baris pendek. Informasi pendukung tampil lebih kecil. | DM Sans untuk navigasi, formulir dan harga. Instrument Serif miring memberi aksen pada tujuan perjalanan. Ukuran judul menyesuaikan layar. |
-| Urutan section | Janji hasil belajar → contoh karya → masalah pemula → pendekatan, mentor dan materi → pengalaman member → penerapan bisnis → perbandingan paket → FAQ → CTA akhir. | Janji belajar manasik → galeri lokasi dan gameplay → peta 12 level → hadiah penyelesaian → manfaat bisnis opsional → harga → FAQ dan pendaftaran. Produk menyediakan bukti visual dan daftar kegiatan yang dapat diperiksa pengunjung. |
+| Urutan section | Janji hasil belajar → contoh karya → masalah pemula → pendekatan, mentor dan materi → pengalaman member → penerapan bisnis → perbandingan paket → FAQ → CTA akhir. | Janji belajar manasik → galeri area dan cuplikan gameplay → peta 12 level → hadiah penyelesaian → manfaat bisnis opsional → harga → FAQ dan pendaftaran. Produk menyediakan bukti visual dan daftar kegiatan yang dapat diperiksa pengunjung. |
 | Copywriting | Judul menjanjikan hasil yang bisa dikenali pemula. Contoh dan rincian materi menjawab “apa yang akan saya praktikkan?” sebelum ajakan membeli. Bagian bisnis menjelaskan peran peserta. | Pengunjung dapat menelusuri miqat, tawaf, sa’i dan seluruh tahap berikutnya. Bagian bisnis menjelaskan tugas nyata seperti memilih konten, membagikan link dan melihat komisi. |
 | Penawaran | Paket Pemula dan Untung ditampilkan berdampingan. Daftar materi, manfaat tambahan dan perlakuan visual pada paket unggulan membantu perbandingan. | Satu program dengan manfaat yang sama. Harga normal Rp500.000 menjadi pembanding untuk promo Rp75.000. Selisih Rp425.000 dan potongan 85% dihitung dari dua angka tersebut. Hanya harga promo yang dapat dipilih. |
 | CTA dan sticky | Tombol navigasi dan CTA dalam konten mengarah ke harga. Pemilihan paket membuka formulir. Pada lebar hingga 640 px, bilah bawah muncul sesudah hero dan tersembunyi saat harga atau popup terlihat. | Navigasi menuju penawaran, tombol jelajah menuju level, dan CTA promo membuka formulir. Bilah bawah di HP mengikuti kondisi visibilitas yang sama dan menampilkan harga. |
@@ -29,8 +29,8 @@ Buka `http://localhost:4173/lp2`. Gunakan data fiktif. Kupon `MAUHAJJI` menerapk
 
 ## Pemeriksaan
 
-Dengan preview port 4173 berjalan, jalankan `node tools/landing-v2-qa.mjs`. Chromium Playwright harus tersedia. Untuk memakai Chromium sistem, atur `PLAYWRIGHT_CHROMIUM_EXECUTABLE` ke lokasi executable. Tes membuka galeri, peta level, sticky CTA dan checkout, mencoba kedua metode hingga magic link, serta memeriksa aset, referral dan seluruh entry gameplay member. Build proyek dijalankan melalui `npm run build`.
+Dengan preview port 4173 berjalan, jalankan `node tools/landing-v2-qa.mjs`. Chromium Playwright harus tersedia. Untuk memakai Chromium sistem, atur `PLAYWRIGHT_CHROMIUM_EXECUTABLE` ke lokasi executable. Tes memilih empat area, memutar cuplikan 12 detik, membuka peta level, sticky CTA dan checkout, mencoba kedua metode hingga magic link, serta memeriksa aset, referral dan seluruh entry gameplay member. Build proyek dijalankan melalui `npm run build`.
 
 ## Sumber visual
 
-Logo berasal dari gambar putih-emas resmi yang URL dan SHA-256-nya tercatat di `tools/pwa-build.mjs`. Dua gambar WebP adalah tangkapan layar dari simulasi `explore.html` pada kamera `broadcast` dan `mataf`. Gambar pembuka adalah foto lokasi asli dan berlabel terpisah. [Foto Masjid al-Haram 2022, CC0](https://commons.wikimedia.org/wiki/File:Masjid_al-Haram_2022.jpg)
+Logo berasal dari gambar putih-emas resmi yang URL dan SHA-256-nya tercatat di `tools/pwa-build.mjs`. Galeri menampilkan tampilan pelataran tawaf dari kamera `mataf` di `explore.html`, serta tangkapan layar level 4 (Mina), 5 (Arafah) dan 6 (Muzdalifah) dari game. Gedung Oleh-Oleh diambil dari ruang hadiah setelah 12 level. Video tanpa suara berdurasi 12 detik berasal dari rekaman layar level tawaf qudum, Mina, Arafah dan Muzdalifah yang dijalankan dengan data uji lokal. Pengunjung dapat memilih area dan menonton rekamannya langsung di sales page.

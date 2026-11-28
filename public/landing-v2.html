@@ -11,7 +11,7 @@
     />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; script-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'"
+      content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; script-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'"
     />
     <title>HAJJI.DIGITAL — Langkah pertama menuju Baitullah</title>
     <link rel="icon" href="./lp2-media/hajji-logo.png" />
@@ -41,12 +41,12 @@
           <div class="kicker hero-kicker">
             <span></span
             ><svg class="icon" aria-hidden="true"><use href="./lp2-media/icons.svg#compass"></use></svg>
-            Manasik haji virtual<span></span>
+            Game simulasi manasik haji<span></span>
           </div>
           <h1 id="hero-title">Langkah pertama<br /><em>menuju Baitullah.</em></h1>
           <p class="intro">
-            Kenali urutan ibadah haji lewat <strong>12 level simulasi 3D.</strong> Ikuti perjalanannya, dari
-            miqat hingga tawaf wada’, langsung dari rumah.
+            Ambil peran sebagai jemaah dalam <strong>12 level manasik 3D.</strong> Temukan titik awal tawaf,
+            singgahi tenda Mina, dan ikuti perjalanan haji dari rumah.
           </p>
           <div class="hero-actions">
             <button class="btn primary" type="button" data-checkout>
@@ -59,36 +59,47 @@
               Jelajahi 12 level</a
             >
           </div>
-          <figure class="gallery" aria-label="Galeri perjalanan" aria-roledescription="karusel">
-            <img
-              id="gallery-image"
-              src="./lp2-media/masjidil-haram.webp"
-              alt="Jemaah mengelilingi Ka’bah di pelataran Masjidil Haram, Makkah"
-              width="1200"
-              height="620"
-              fetchpriority="high"
-            />
-            <div class="image-shade"></div>
-            <span class="location"
-              ><svg class="icon" aria-hidden="true"><use href="./lp2-media/icons.svg#map-pin"></use></svg>
-              <span id="gallery-place">Makkah, Arab Saudi</span></span
-            >
-            <span class="slide-index" id="gallery-index" aria-hidden="true">01 / 03</span>
-            <figcaption class="caption">
-              <div aria-live="polite" aria-atomic="true">
-                <span class="image-type" id="gallery-type">Foto lokasi</span
-                ><strong id="gallery-title">Masjidil Haram</strong>
-              </div>
-              <div class="gallery-controls">
-                <button type="button" id="prev-image" aria-label="Gambar sebelumnya">
-                  <svg class="icon" aria-hidden="true">
-                    <use href="./lp2-media/icons.svg#chevron-left"></use>
-                  </svg></button
-                ><button type="button" id="next-image" aria-label="Gambar berikutnya">
-                  <svg class="icon" aria-hidden="true">
-                    <use href="./lp2-media/icons.svg#chevron-right"></use>
-                  </svg>
+          <figure class="game-gallery" aria-label="Jelajahi area dalam game">
+            <div class="game-screen">
+              <img id="gallery-image" src="./lp2-media/simulasi-mataf.webp"
+                alt="Ka’bah, Maqam Ibrahim dan jemaah virtual di pelataran tawaf" width="902" height="654" fetchpriority="high" />
+              <div class="game-stamp"><svg class="icon" aria-hidden="true"><use href="./lp2-media/icons.svg#gamepad-2"></use></svg> Di dalam game</div>
+              <span class="game-level" id="gallery-level">Level 02 / 12</span>
+              <div class="game-overlay">
+                <div class="game-place">
+                  <span><svg class="icon" aria-hidden="true"><use href="./lp2-media/icons.svg#map-pin"></use></svg> Area manasik</span>
+                  <strong id="gallery-title">Pelataran tawaf</strong>
+                </div>
+                <button class="film-button" id="open-trailer" type="button" aria-haspopup="dialog">
+                  <svg class="icon" aria-hidden="true"><use href="./lp2-media/icons.svg#play"></use></svg> <span>Tonton cuplikan<small>00:12</small></span>
                 </button>
+              </div>
+            </div>
+            <figcaption>
+              <div class="area-choices" role="group" aria-label="Pilih area manasik">
+                <button type="button" class="area-choice" data-level="02" data-title="Pelataran tawaf"
+                  data-mission="Temukan sudut Hajar Aswad untuk memulai putaran tawaf." data-alt="Ka’bah, Maqam Ibrahim dan jemaah virtual di pelataran tawaf" aria-pressed="true">
+                  <img src="./lp2-media/simulasi-mataf.webp" alt="" width="138" height="48" />
+                  <span>Tawaf</span>
+                </button>
+                <button type="button" class="area-choice" data-level="04" data-title="Tenda di Mina"
+                  data-mission="Temukan tenda rombongan dan ikuti kegiatan Tarwiyah." data-alt="Jemaah berjalan di antara deretan tenda putih di Mina dalam game" aria-pressed="false">
+                  <img src="./lp2-media/area-mina.webp" alt="" width="138" height="48" />
+                  <span>Mina</span>
+                </button>
+                <button type="button" class="area-choice" data-level="05" data-title="Wukuf di Arafah"
+                  data-mission="Kenali batas Arafah dan waktu wukuf bersama pembimbing." data-alt="Jemaah di perkemahan Arafah dengan bukit di bawah langit senja" aria-pressed="false">
+                  <img src="./lp2-media/area-arafah.webp" alt="" width="138" height="48" />
+                  <span>Arafah</span>
+                </button>
+                <button type="button" class="area-choice" data-level="06" data-title="Malam di Muzdalifah"
+                  data-mission="Singgahi area mabit dan kumpulkan kerikil untuk melontar jumrah." data-alt="Jemaah dan pembimbing di area pengumpulan kerikil pada malam hari" aria-pressed="false">
+                  <img src="./lp2-media/area-muzdalifah.webp" alt="" width="138" height="48" />
+                  <span>Muzdalifah</span>
+                </button>
+              </div>
+              <div class="mission" aria-live="polite" aria-atomic="true">
+                <svg class="icon" aria-hidden="true"><use href="./lp2-media/icons.svg#target"></use></svg> <p><b>Misi latihan</b> <span id="gallery-mission">Temukan sudut Hajar Aswad untuk memulai putaran tawaf.</span></p>
               </div>
             </figcaption>
           </figure>
@@ -174,10 +185,9 @@
           </details>
         </div>
         <aside class="souvenir">
-          <span class="tile-icon"
-            ><svg class="icon" aria-hidden="true"><use href="./lp2-media/icons.svg#gift"></use></svg
-          ></span>
+          <img src="./lp2-media/area-oleh-oleh.webp" alt="Pembimbing menyambut jemaah di karpet hijau Gedung Oleh-Oleh dalam game" width="960" height="540" loading="lazy" />
           <div>
+            <small class="reward-label">Setelah level 12</small>
             <h3>Singgah di Gedung Oleh-Oleh</h3>
             <p>Kumpulkan 12 bintang perjalanan untuk membuka hadiah digital setelah latihan selesai.</p>
           </div>
@@ -339,17 +349,7 @@
           >HAJJI<i>.</i>DIGITAL</span
         ></a
       ><small>Preview lokal · Simulasi pendaftaran</small
-      ><small class="credit"
-        >Foto Masjidil Haram oleh
-        <a
-          href="https://commons.wikimedia.org/wiki/File:Masjid_al-Haram_2022.jpg"
-          lang="ar"
-          dir="rtl"
-          rel="noreferrer"
-          >مريم محمد الغلبان</a
-        >
-        (CC0). Cuplikan simulasi dari HAJJI.DIGITAL.</small
-      >
+      ><small class="credit">Gambar dan rekaman gameplay dari HAJJI.DIGITAL.</small>
     </footer>
     <aside class="sticky" id="sticky" hidden aria-label="Penawaran promo">
       <div class="wrap">
@@ -363,6 +363,15 @@
     <noscript
       ><p class="wrap">Aktifkan JavaScript untuk melihat harga dan mencoba simulasi checkout.</p></noscript
     >
+    <dialog id="trailer" aria-labelledby="trailer-title">
+      <div class="dialog-head">
+        <h2 id="trailer-title">Cuplikan perjalanan</h2>
+        <button id="close-trailer" class="icon-button" type="button" aria-label="Tutup cuplikan"><svg class="icon" aria-hidden="true"><use href="./lp2-media/icons.svg#x"></use></svg></button>
+      </div>
+      <video id="game-film" controls playsinline preload="none" src="./lp2-media/perjalanan-game.mp4"
+        aria-label="Rekaman empat area manasik dalam game HAJJI.DIGITAL" aria-describedby="film-description"></video>
+      <p class="film-description" id="film-description">Dari pelataran tawaf, ikuti jemaah melewati tenda Mina, senja di Arafah, lalu bermalam di Muzdalifah. Rekaman 12 detik tanpa suara.</p>
+    </dialog>
     <dialog id="checkout" aria-labelledby="dialog-title">
       <div class="dialog-head">
         <div class="kicker">

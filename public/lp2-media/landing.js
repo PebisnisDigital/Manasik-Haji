@@ -12,42 +12,36 @@ for (const element of document.querySelectorAll('[data-amount]')) {
   element.textContent = prices[element.dataset.amount];
 }
 const byId = (id) => document.getElementById(id);
-const slides = [
-  {
-    file: 'masjidil-haram',
-    type: 'Foto lokasi',
-    title: 'Masjidil Haram',
-    place: 'Makkah, Arab Saudi',
-    alt: 'Jemaah mengelilingi Ka’bah di pelataran Masjidil Haram, Makkah',
-  },
-  {
-    file: 'simulasi-broadcast',
-    type: 'Cuplikan gameplay',
-    title: 'Pelataran tawaf',
-    place: 'Arena virtual',
-    alt: 'Tangkapan layar HAJJI.DIGITAL dari atas, memperlihatkan jemaah mengelilingi Ka’bah virtual',
-  },
-  {
-    file: 'simulasi-mataf',
-    type: 'Cuplikan gameplay',
-    title: 'Di dekat Ka’bah',
-    place: 'Arena virtual',
-    alt: 'Tangkapan layar HAJJI.DIGITAL dari pelataran, dengan jemaah virtual dan Maqam Ibrahim di dekat Ka’bah',
-  },
-];
-let slide = 0;
-function moveSlide(direction) {
-  slide = (slide + direction + slides.length) % slides.length;
-  const item = slides[slide];
-  byId('gallery-image').src = './lp2-media/' + item.file + '.webp';
-  byId('gallery-image').alt = item.alt;
-  byId('gallery-title').textContent = item.title;
-  byId('gallery-type').textContent = item.type;
-  byId('gallery-place').textContent = item.place;
-  byId('gallery-index').textContent = `0${slide + 1} / 0${slides.length}`;
+const areas = document.querySelectorAll('.area-choice');
+for (const area of areas) {
+  area.addEventListener('click', () => {
+    for (const item of areas) item.setAttribute('aria-pressed', String(item === area));
+    const { level, title, mission, alt } = area.dataset;
+    const image = byId('gallery-image');
+    image.src = area.querySelector('img').src;
+    image.alt = alt;
+    byId('gallery-level').textContent = `Level ${level} / 12`;
+    byId('gallery-title').textContent = title;
+    byId('gallery-mission').textContent = mission;
+  });
 }
-byId('prev-image').addEventListener('click', () => moveSlide(-1));
-byId('next-image').addEventListener('click', () => moveSlide(1));
+
+const trailer = byId('trailer');
+const film = byId('game-film');
+const playButton = byId('open-trailer');
+playButton.addEventListener('click', () => {
+  trailer.showModal();
+  updateSticky();
+  // Native video controls stay available if a browser requires a second tap.
+  film.play().catch(() => {});
+});
+byId('close-trailer').addEventListener('click', () => trailer.close());
+trailer.addEventListener('close', () => {
+  film.pause();
+  film.currentTime = 0;
+  updateSticky();
+  playButton.focus({ preventScroll: true });
+});
 
 const dialog = byId('checkout');
 const form = byId('order-form');
@@ -64,6 +58,7 @@ function updateSticky() {
   sticky.hidden =
     !mobile.matches ||
     dialog.open ||
+    trailer.open ||
     hero.getBoundingClientRect().bottom > 0 ||
     (priceRect.bottom > 0 && priceRect.top < innerHeight);
 }
@@ -126,17 +121,19 @@ for (const button of document.querySelectorAll('[data-checkout]')) {
 }
 byId('close-checkout').addEventListener('click', () => dialog.close());
 byId('finish').addEventListener('click', () => dialog.close());
-dialog.addEventListener('click', (event) => {
-  if (event.target !== dialog) return;
-  const rect = dialog.getBoundingClientRect();
+function closeOnBackdrop(event) {
+  const popup = event.currentTarget;
+  if (event.target !== popup) return;
+  const rect = popup.getBoundingClientRect();
   if (
     event.clientX < rect.left ||
     event.clientX > rect.right ||
     event.clientY < rect.top ||
     event.clientY > rect.bottom
   )
-    dialog.close();
-});
+    popup.close();
+}
+for (const popup of [dialog, trailer]) popup.addEventListener('click', closeOnBackdrop);
 dialog.addEventListener('close', () => {
   form.reset();
   nameInput.setCustomValidity('');
