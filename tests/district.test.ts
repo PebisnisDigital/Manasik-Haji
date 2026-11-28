@@ -56,7 +56,7 @@ describe('mission city layout and transport',()=>{
   for(const b of CITY_BUILDINGS){
    expect(cityCanStand(b.door,CITY_BUILDINGS)).toBe(true);
    expect(cityCanStand(b,CITY_BUILDINGS)).toBe(false);
-   for(const other of CITY_BUILDINGS)if(b!==other)expect(Math.hypot(b.x-other.x,b.z-other.z)).toBeGreaterThanOrEqual(32);
+   for(const other of CITY_BUILDINGS)if(b!==other)expect(Math.hypot(b.x-other.x,b.z-other.z)).toBeGreaterThanOrEqual(22);
   }
  });
  it.each(['motor','mobil','bus'] as CityKind[])('allows %s to accelerate, steer, reverse and brake',kind=>{
@@ -135,8 +135,8 @@ describe('compact member city',()=>{
  const solids=[...places,gift,{...CITY_BOARD_POINT,w:10.2,d:.65}];
  const roads=CITY_ROADS;
  const overlap=(a:{x:number;z:number;w:number;d:number},b:{x:number;z:number;w:number;d:number})=>Math.abs(a.x-b.x)<(a.w+b.w)/2-1e-7&&Math.abs(a.z-b.z)<(a.d+b.d)/2-1e-7;
- it('fits all buildings in a map under 53% of the previous compact area without footprint collisions',()=>{
-  expect((CITY_BOUNDS.maxX-CITY_BOUNDS.minX)*(CITY_BOUNDS.maxZ-CITY_BOUNDS.minZ)).toBeLessThan(208*182*.53);
+ it('fits all buildings in a map under 65% of the previous compact area without footprint collisions',()=>{
+  expect((CITY_BOUNDS.maxX-CITY_BOUNDS.minX)*(CITY_BOUNDS.maxZ-CITY_BOUNDS.minZ)).toBeLessThan(158*126*.65);
   for(const a of [...places,gift]){
    expect(a.x-a.w/2).toBeGreaterThan(CITY_BOUNDS.minX);expect(a.x+a.w/2).toBeLessThan(CITY_BOUNDS.maxX);
    expect(a.z-a.d/2).toBeGreaterThan(CITY_BOUNDS.minZ);expect(a.z+a.d/2).toBeLessThan(CITY_BOUNDS.maxZ);
@@ -154,12 +154,17 @@ describe('compact member city',()=>{
   }
  });
  it('keeps the ultra compact coordinates and puts the mission board beside the gift building',()=>{
-  expect(CITY_BOUNDS).toEqual({minX:-79,maxX:79,minZ:-63,maxZ:63});
-  expect(Math.hypot(places[1]!.door.x-places[0]!.door.x,places[1]!.door.z-places[0]!.door.z)).toBeCloseTo(32);
-  expect(CITY_BOARD_POINT).toEqual({x:0,z:0});expect(SOUVENIR_POSITION).toEqual({x:22,z:0});expect(cityCanStand(CITY_BOARD_SPAWN,solids)).toBe(true);
+  expect(CITY_BOUNDS).toEqual({minX:-65,maxX:65,minZ:-49,maxZ:49});
+  expect(Math.hypot(places[1]!.door.x-places[0]!.door.x,places[1]!.door.z-places[0]!.door.z)).toBeCloseTo(22);
+  expect(CITY_BOARD_POINT).toEqual({x:0,z:0});expect(SOUVENIR_POSITION).toEqual({x:18,z:-5});expect(cityCanStand(CITY_BOARD_SPAWN,solids)).toBe(true);
  });
  it('removes all five legacy building obstacles only from the member city',()=>{
   for(const b of BUILDINGS){expect(DISTRICT_SOLIDS).toContain(b);expect(DISTRICT_FURNITURE_SOLIDS).not.toContain(b);expect(solids).not.toContain(b);}
+ });
+ it('keeps all buildings two-storey and clearances for all queue and guard positions',()=>{
+  expect(CITY_BUILDINGS.every(b=>b.floors===2&&b.height===8.4)).toBe(true);
+  expect(SOUVENIR_BUILDING.floors).toBe(2);expect(SOUVENIR_BUILDING.height).toBe(10);
+  for(const b of CITY_BUILDINGS){for(const [x,z] of [[0,10.9],[2.95,11.8],[-9.3,16.6],[-9.3,13],[-10.35,13],[-11.11,13]]){const p={x:b.x+Math.cos(b.yaw)*x+Math.sin(b.yaw)*z,z:b.z-Math.sin(b.yaw)*x+Math.cos(b.yaw)*z};expect(cityCanStand(p,solids)).toBe(true);}}
  });
  it('uses the direct walking route when no solid blocks it',()=>{
   expect(cityRoute(places[0]!.door,places[1]!.door,roads,solids)).toEqual([places[0]!.door,places[1]!.door]);
