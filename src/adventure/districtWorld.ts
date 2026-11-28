@@ -8,7 +8,7 @@ import {graphicsTier} from '../graphicsQuality.ts';
 import {BUS_WHEEL_RADIUS} from './districtPresentation.ts';
 
 export function createDistrictWorld(renderer:THREE.WebGLRenderer,night=false,missionCity=false){
-  const scene=new THREE.Scene();scene.background=new THREE.Color(night?0x172b43:0xadbfc3);scene.fog=new THREE.Fog(night?0x25354c:0xc6c4b6,missionCity?48:75,missionCity?110:175);
+  const scene=new THREE.Scene();scene.background=new THREE.Color(night?0x172b43:0xadbfc3);scene.fog=new THREE.Fog(night?0x25354c:0xc6c4b6,missionCity?40:75,missionCity?92:175);
   const pmrem=new THREE.PMREMGenerator(renderer),room=new RoomEnvironment(),environment=pmrem.fromScene(room,.04);
   scene.environment=environment.texture;scene.environmentIntensity=night?.25:.32;room.dispose();pmrem.dispose();
   scene.add(new THREE.HemisphereLight(night?0xb9d5ff:0xe9f3ff,0x87725a,night?1.4:1.8));
