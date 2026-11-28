@@ -2,7 +2,6 @@ import {drawNamePlate} from '../characters/NamePlate.ts';
 import {joinQueue,serveQueue,type QueueTicket} from '../queueTicket.ts';
 import * as THREE from 'three';
 import {humanActor} from '../characters/HumanActors.ts';
-import {tenantUrl} from '../tenant.ts';
 import type {Point,Rect} from './districtModel.ts';
 
 export const QUEUE_COUNT=10,QUEUE_PERIOD=7.6;
@@ -25,11 +24,8 @@ export function createLivePlazas(scene:THREE.Scene,places:readonly Place[]){
  const materials:THREE.Material[]=[],textures:THREE.Texture[]=[],geometries:THREE.BufferGeometry[]=[],groups:THREE.Group[]=[];
  const solids:Rect[]=[];
  const material=(color:number,glow=0)=>{const m=new THREE.MeshStandardMaterial({color,roughness:.72,emissive:color,emissiveIntensity:glow});materials.push(m);return m;};
- const cream=material(0xfffaf0),gold=material(0xd6b46b,.18),light=material(0xffd88d,1.9),domeIvory=material(0xe1d0aa),glass=material(0x527a83,.20);
- const cube=new THREE.BoxGeometry(1,1,1),domeGeo=new THREE.SphereGeometry(1,24,12,0,Math.PI*2,0,Math.PI/2);geometries.push(cube,domeGeo);
- const logo=new THREE.TextureLoader().load(tenantUrl('./pwa-icon.svg'));logo.colorSpace=THREE.SRGBColorSpace;textures.push(logo);
- const logoMaterial=new THREE.MeshBasicMaterial({map:logo,transparent:true,toneMapped:false,depthWrite:false});materials.push(logoMaterial);
- const logoGeo=new THREE.PlaneGeometry(2.65,2.65);geometries.push(logoGeo);
+ const cream=material(0xfffaf0),gold=material(0xd6b46b,.18),light=material(0xffd88d,1.9);
+ const cube=new THREE.BoxGeometry(1,1,1);geometries.push(cube);
  const signGeo=new THREE.PlaneGeometry(1,1);geometries.push(signGeo);
  const obj=new THREE.Object3D();
  function sign(parent:THREE.Group,title:string,sub:string,x:number,y:number,z:number,w:number,h:number,background='#173d32'){
@@ -46,13 +42,7 @@ export function createLivePlazas(scene:THREE.Scene,places:readonly Place[]){
   const batches=new Map<string,{geo:THREE.BufferGeometry;mat:THREE.Material;matrices:THREE.Matrix4[]}>();
   function shape(geo:THREE.BufferGeometry,m:THREE.Material,x:number,y:number,z:number,w:number,h:number,d:number,rx=0,ry=0,rz=0){obj.position.set(x,y,z);obj.rotation.set(rx,ry,rz);obj.scale.set(w,h,d);obj.updateMatrix();const key=geo.uuid+m.uuid;let b=batches.get(key);if(!b){b={geo,mat:m,matrices:[]};batches.set(key,b);}b.matrices.push(obj.matrix.clone());}
   const box=(m:THREE.Material,x:number,y:number,z:number,w:number,h:number,d:number,ry=0)=>shape(cube,m,x,y,z,w,h,d,0,ry);
-  // Premium illuminated facade, roof crown, pilasters, illuminated brand.
-  for(const x of [-9.5,9.5]){box(cream,x,p.height/2,10.20,.48,p.height,.48);box(light,x,p.height/2,10.48,.085,p.height-.5,.055);box(gold,x,p.height+1.1,9.2,1.02,2.2,1.02);shape(domeGeo,domeIvory,x,p.height+2.2,9.2,.86,1.3,.86);box(light,x,p.height+2.3,10.05,.15,.4,.13);}
-  for(const y of [8.8,p.height-1.1]){box(gold,0,y,10.22,19.6,.18,.48);box(light,0,y+.08,10.49,19.3,.065,.06);}
-  for(const x of [-6.1,-2.1,2.1,6.1]){box(glass,x,p.height-4.3,10.16,2.6,3.5,.12);box(light,x,p.height-4.3,10.26,.065,3.5,.055);}
-  box(domeIvory,0,p.height+.3,0,7,.52,7);shape(domeGeo,domeIvory,0,p.height+.56,0,3.8,3.1,3.8);box(gold,0,p.height+4.0,0,.15,.9,.15);
-  sign(g,'HAJJI.DIGITAL','PUSAT LATIHAN MANASIK',0,p.height-1.7,10.49,11,2.75);
-  const emblem=new THREE.Mesh(logoGeo,logoMaterial);emblem.position.set(7.75,p.height-2.0,10.55);g.add(emblem);
+  // The two-storey facade and mission sign are built by missionCity. Keep only functional queue furniture here.
   box(cream,-3.7,.035,13.0,12.2,.07,4.4);
   for(const z of [12.35,13.75]){for(let i=0;i<6;i++)box(gold,-9.65+i*1.48,.49,z,.08,.95,.08);box(gold,-5.95,.88,z,7.6,.045,.045);}
   sign(g,'ANTREAN PESERTA','SIMULASI',-7.6,2.25,12.0,3.4,.85);
@@ -66,9 +56,9 @@ export function createLivePlazas(scene:THREE.Scene,places:readonly Place[]){
  let cycles=0;
  function update(hero:Point,dt:number){
   for(const lane of lanes){const {place:p,actors}=lane;const distance=Math.hypot(hero.x-p.x,hero.z-p.z);const old=Math.floor(lane.clock/QUEUE_PERIOD);if(lane.ticket?.ahead!==0)lane.clock+=Math.max(0,Math.min(dt,.08));const cycle=Math.floor(lane.clock/QUEUE_PERIOD),t=lane.clock%QUEUE_PERIOD;cycles+=cycle-old;if(lane.ticket&&cycle>old)lane.ticket=serveQueue(lane.ticket);
-   if(distance>37&&!lane.ticket){if(lane.decor.userData.nearby!==false){for(const a of actors)a.root.visible=false;lane.decor.userData.nearby=false;}continue;}lane.decor.userData.nearby=true;
+   if(distance>30&&!lane.ticket){if(lane.decor.userData.nearby!==false){for(const a of actors)a.root.visible=false;lane.decor.userData.nearby=false;}continue;}lane.decor.userData.nearby=true;
    // The building crown stays visible from afar. Only people and labels use distance culling.
-   for(let i=0;i<=QUEUE_COUNT;i++){const a=actors[(i+cycle)%actors.length]!,q=queuePose(i,t),offset=lane.ticket&&i>=lane.ticket.ahead ? .76 : 0,pos=point(p,q.x-offset,q.z);a.root.visible=q.visible&&(distance<28||!!lane.ticket);a.root.position.set(pos.x,.07,pos.z);a.root.rotation.y=p.yaw+q.yaw;a.tag.visible=a.root.visible&&Math.hypot(hero.x-pos.x,hero.z-pos.z)<13;}
+   for(let i=0;i<=QUEUE_COUNT;i++){const a=actors[(i+cycle)%actors.length]!,q=queuePose(i,t),offset=lane.ticket&&i>=lane.ticket.ahead ? .76 : 0,pos=point(p,q.x-offset,q.z);a.root.visible=q.visible&&(distance<24||!!lane.ticket);a.root.position.set(pos.x,.07,pos.z);a.root.rotation.y=p.yaw+q.yaw;a.tag.visible=a.root.visible&&Math.hypot(hero.x-pos.x,hero.z-pos.z)<11;}
   }
  }
  update({x:0,z:0},0);
