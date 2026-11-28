@@ -1,8 +1,9 @@
 import { defineConfig } from 'vite';
+import { landingV2Local } from './tools/landing-v2-local.mjs';
 import {hajjiBrand} from './hajjiBrand.ts';
 
 export default defineConfig({
-  plugins:[hajjiBrand()],
+  plugins:[landingV2Local(), hajjiBrand()],
   // Relative asset URLs so the production build can be opened from any path,
   // including a plain file server or a subdirectory.
   base: './',
