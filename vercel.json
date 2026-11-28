@@ -105,19 +105,26 @@
       "permanent": false
     },
     {
-      "source": "/:code((?!api$|assets$|public$|index$|lp2$|landing-v2$|checkout$|affiliate$|account$|admin$|studio$|peserta$|verify$|offline$|district$|manasik$|player$|sai$|umrah$|hajj$|explore$|legacy$|adventure$|adventure-map$|avatar-preview$|oleh-oleh$|certificate-admin$|voice-admin$|character-preview$|[a-z-]+-adventure$)[A-Za-z0-9][A-Za-z0-9-]{2,29})",
-      "destination": "/index.html?ref=:code",
+      "source": "/:lp([lL][pP]2)",
+      "destination": "/landing-v2.html",
       "permanent": false
-    }
-  ],
-  "rewrites": [
-    {
-      "source": "/lp2",
-      "destination": "/landing-v2.html"
     },
     {
-      "source": "/lp2/",
-      "destination": "/landing-v2.html"
+      "source": "/index.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "ref",
+          "value": "[lL][pP]2"
+        }
+      ],
+      "destination": "/landing-v2.html?view=lp2",
+      "permanent": false
+    },
+    {
+      "source": "/:code((?!api$|assets$|public$|index$|[lL][pP]2$|[lL][aA][nN][dD][iI][nN][gG]-[vV]2$|checkout$|affiliate$|account$|admin$|studio$|peserta$|verify$|offline$|district$|manasik$|player$|sai$|umrah$|hajj$|explore$|legacy$|adventure$|adventure-map$|avatar-preview$|oleh-oleh$|certificate-admin$|voice-admin$|character-preview$|[a-z-]+-adventure$)[A-Za-z0-9][A-Za-z0-9-]{2,29})",
+      "destination": "/index.html?ref=:code",
+      "permanent": false
     }
   ]
 }
