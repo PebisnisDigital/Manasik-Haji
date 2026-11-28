@@ -104,12 +104,7 @@ begin
  if p.delivery_state='cancelling' and x not in ('cancelled','uncertain','publishing','published','failed') then raise exception 'Invalid cancellation result';end if;
  if p.delivery_state in ('scheduled','publishing') and x not in ('scheduled','publishing','published','failed','uncertain') then raise exception 'Invalid sync result';end if;
  if p.delivery_state not in ('sending','cancelling','scheduled','publishing') then raise exception 'Invalid delivery state';end if;
- update hajji_ticket_private.autojualan_plan set delivery_state=x,repliz_id=case when p.delivery_state='sending' and x in ('scheduled','uncertain') and sid~'^[a-f0-9]{24} else repliz_id end,delivery_note=left(data->>'note',300),bridge_nonce=null,delivery_updated_at=now() where id=p.id;
- return jsonb_build_object('ok',true);
-end $$;
-revoke all on function public.hajji_autojualan_worker(text,text,jsonb) from public,anon,authenticated;
-grant execute on function public.hajji_autojualan_worker(text,text,jsonb) to anon;
- then sid else repliz_id end,delivery_note=left(data->>'note',300),bridge_nonce=null,delivery_updated_at=now() where id=p.id;
+ update hajji_ticket_private.autojualan_plan set delivery_state=x,repliz_id=case when p.delivery_state='sending' and x in ('scheduled','uncertain') and sid~'^[a-f0-9]{24}$' then sid else repliz_id end,delivery_note=left(data->>'note',300),bridge_nonce=null,delivery_updated_at=now() where id=p.id;
  return jsonb_build_object('ok',true);
 end $$;
 revoke all on function public.hajji_autojualan_worker(text,text,jsonb) from public,anon,authenticated;
