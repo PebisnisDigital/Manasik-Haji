@@ -1675,7 +1675,7 @@ main section h2.section-impact-hit{
 #sticky .lp2-menu-enter{background:#25231e;color:#fff3d7;border:1px solid #665438;box-shadow:0 3px 0 #0d0d0c}
 #sticky .lp2-menu-enter .icon{color:#efc36e}
 #sticky .btn:focus-visible{outline:3px solid #947035;outline-offset:3px}
-.footer{padding-bottom:calc(115px + env(safe-area-inset-bottom))}
+main > .faq:last-child{padding-bottom:calc(110px + env(safe-area-inset-bottom, 0px))}
 #member-login{width:min(480px,calc(100% - 24px));max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px);overflow-y:auto}
 #member-login form{display:grid;gap:12px;margin:18px 0 10px}
 #member-login label{display:grid;gap:6px;font-weight:700;font-size:14px}
