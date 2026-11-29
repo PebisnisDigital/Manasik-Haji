@@ -1208,3 +1208,49 @@ input:not([type='radio']) {
 #invoice { display: grid; gap: 12px; overflow-wrap: anywhere; }
 #invoice img { width: min(240px, 100%); margin: auto; }
 #invoice form, #invoice label { display: grid; gap: 8px; }
+
+.practice {
+  background: var(--soft);
+  border-bottom: 1px solid var(--line);
+}
+.practice h2 { margin-top: 0; }
+.practice-copy { margin-top: 12px; max-width: 60ch; color: var(--ink); }
+.field-note {
+  margin-top: 23px;
+  padding: clamp(16px, 4vw, 24px);
+  border: 1px solid var(--line);
+  border-left: 3px solid #bd923f;
+  border-radius: 8px;
+  background: white;
+}
+.field-note h3 { margin: 8px 0 4px; max-width: 48ch; }
+.field-note summary { color: var(--gold); font-weight: 700; font-size: 14px; padding-block: 12px; }
+.field-answer { display: grid; grid-template-columns: minmax(110px, 35%) 1fr; align-items: center; gap: 16px; }
+.field-answer img { width: 100%; height: auto; border-radius: 6px; }
+.field-answer p, .start-steps p { font-size: 15px; color: var(--muted); }
+.how { border-top: 1px solid var(--line); }
+.start-steps { list-style: none; counter-reset: step; padding: 0; margin: 24px 0; }
+.start-steps li { display: flex; align-items: flex-start; gap: 14px; counter-increment: step; }
+.start-steps li + li { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+.start-steps li::before { content: counter(step); display: grid; place-items: center; border-radius: 50%; background: #f5efdf; color: var(--gold); font-weight: 750; flex: 0 0 30px; height: 30px; }
+.start-steps p { margin-top: 4px; }
+.guide-offer { width: fit-content; }
+@media (max-width: 460px) {
+  .field-answer { grid-template-columns: 1fr; gap: 10px; }
+}
+.hero-guide {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-bottom: 8px;
+  color: var(--gold);
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.field-note summary { display: flex; align-items: center; gap: 7px; }
+.field-note summary .icon { width: 16px; height: 16px; }
+.field-note .when-open, .field-note details[open] .when-closed { display: none; }
+.field-note details[open] .when-open { display: inline; }
+.field-note details[open] summary .icon { transform: rotate(180deg); }
