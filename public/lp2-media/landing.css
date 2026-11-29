@@ -1664,3 +1664,31 @@ main section h2.section-impact-hit{
 @keyframes pricing-finger-bounce{0%,100%{transform:translateY(4px)}50%{transform:translateY(-7px)}}
 @media(max-width:600px){#harga .pricing-cta{min-height:70px;padding:17px 10px;font-size:19px}#harga .pricing-pointing-hands{gap:10px}#harga .offer{border-radius:15px}}
 @media(prefers-reduced-motion:reduce){#harga .offer,#harga .offer-prices,#harga .pricing-cta,#harga .pricing-cta::after,#harga .pricing-pointing-hands span{animation:none}#harga .pricing-cta::after{display:none}}
+
+/* Persistent bottom navigation and isolated member verification modal. */
+#sticky.lp2-bottom-menu{display:block;background:#fffdf8fa;border-top:1px solid #d9c497;box-shadow:0 -5px 26px #2d220c18;z-index:8;padding:10px 0 max(10px,env(safe-area-inset-bottom));backdrop-filter:blur(12px)}
+#sticky.lp2-bottom-menu[hidden]{display:none!important}
+#sticky .lp2-menu-inner{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:760px}
+#sticky .btn{display:flex;align-items:center;justify-content:center;gap:10px;min-width:0;min-height:55px;font-weight:900;font-size:clamp(14px,2.3vw,18px);letter-spacing:.025em;border-radius:11px;padding:12px 10px;white-space:nowrap}
+#sticky .btn .icon{width:23px;height:23px;flex:none}
+#sticky .lp2-menu-register{background:linear-gradient(110deg,#f5d899,#dcb05c);color:#2a2113;border:1px solid #c1974b;box-shadow:0 3px 0 #a87d37}
+#sticky .lp2-menu-enter{background:#25231e;color:#fff3d7;border:1px solid #665438;box-shadow:0 3px 0 #0d0d0c}
+#sticky .lp2-menu-enter .icon{color:#efc36e}
+#sticky .btn:focus-visible{outline:3px solid #947035;outline-offset:3px}
+.footer{padding-bottom:calc(115px + env(safe-area-inset-bottom))}
+#member-login{width:min(480px,calc(100% - 24px));max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px);overflow-y:auto}
+#member-login form{display:grid;gap:12px;margin:18px 0 10px}
+#member-login label{display:grid;gap:6px;font-weight:700;font-size:14px}
+#member-login input{width:100%;min-width:0;box-sizing:border-box;font:inherit;font-size:16px;padding:13px 11px;border:1px solid #dcd0b7;border-radius:8px;background:#fff}
+#member-login input:focus{outline:2px solid #bd9550;outline-offset:1px}
+#member-login .member-login-submit{min-height:52px;font-weight:850}
+#member-login-status{font-size:14px;line-height:1.55;margin:10px 0;white-space:pre-line}
+#member-login-status[data-state="success"]{color:#205b36;font-weight:750}
+#member-login-status[data-state="error"]{color:#94361e}
+#member-login [hidden]{display:none!important}
+#member-login .member-demo-info{border:1px dashed #bba36f;border-radius:9px;background:#fff8e9;padding:12px;margin-top:14px;font-size:12px}
+#member-login .member-demo-info p{margin:6px 0;font-size:12px}
+#member-login .member-demo-buttons{display:flex;flex-wrap:wrap;gap:6px}
+#member-login .member-demo-buttons button{min-height:34px;padding:7px 9px;font-size:11px}
+#member-login #member-pay,#member-login #member-register{margin:8px 0 0}
+@media(max-width:420px){#sticky .lp2-menu-inner{gap:9px}#sticky .btn{gap:6px;min-height:53px;font-size:14px}#sticky .btn .icon{width:20px;height:20px}}

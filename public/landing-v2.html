@@ -16,10 +16,10 @@
     <title>HAJJI.DIGITAL — Dapat Ibadahnya, Dapat AI-nya, Dapat Cuannya</title>
     <link rel="icon" href="./lp2-media/hajji-logo.png" />
     <link rel="preload" href="./lp2-media/dm-sans.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="./lp2-media/landing.css?v=pricing6" />
+    <link rel="stylesheet" href="./lp2-media/landing.css?v=footer7" />
     <script src="./lp2-media/hero-stamp.js?v=6" defer></script>
     <script src="./lp2-media/section-impact.js?v=1" defer></script>
-    <script src="./lp2-media/landing.js?v=hero7" defer></script>
+    <script src="./lp2-media/landing.js?v=footer7" defer></script>
     <script type="module" src="./lp2-media/checkout.js"></script>
   <script src="./lp2-media/audience-motion.js?v=2" defer></script>
   </head>
@@ -601,15 +601,12 @@
       ><small>Akses peserta HAJJI.DIGITAL</small
       ><small class="credit">Gambar dan rekaman gameplay dari HAJJI.DIGITAL.</small>
     </footer>
-    <aside class="sticky" id="sticky" hidden aria-label="Penawaran promo">
-      <div class="wrap">
-        <div><small>Harga akses</small><b data-amount="promo"></b></div>
-        <button class="btn primary" type="button" data-checkout>
-          Ambil akses
-          <svg class="icon" aria-hidden="true"><use href="./lp2-media/icons.svg#arrow-right"></use></svg>
-        </button>
+    <nav class="sticky lp2-bottom-menu" id="sticky" aria-label="Menu utama">
+      <div class="wrap lp2-menu-inner">
+        <button class="btn primary lp2-menu-register" type="button" data-checkout><svg class="icon" aria-hidden="true"><use href="./lp2-media/icons.svg#ticket"></use></svg><span>DAFTAR</span></button>
+        <button class="btn dark lp2-menu-enter" type="button" id="open-member-login"><svg class="icon" aria-hidden="true"><use href="./lp2-media/icons.svg#gamepad-2"></use></svg><span>MASUK GAME</span></button>
       </div>
-    </aside>
+    </nav>
     <noscript
       ><p class="wrap">Aktifkan JavaScript untuk melihat harga dan membuka checkout.</p></noscript
     >
@@ -654,5 +651,22 @@
       </form>
       <section id="invoice" aria-live="polite" hidden></section>
     </dialog>
+    <dialog id="member-login" aria-labelledby="member-login-title">
+      <div class="dialog-head"><div class="kicker"><svg class="icon" aria-hidden="true"><use href="./lp2-media/icons.svg#lock-keyhole"></use></svg> Akses peserta</div><button class="icon-button" id="close-member-login" type="button" aria-label="Tutup masuk game"><svg class="icon" aria-hidden="true"><use href="./lp2-media/icons.svg#x"></use></svg></button></div>
+      <h2 id="member-login-title">Masuk Game</h2>
+      <p class="dialog-note">Isi data yang kamu gunakan saat mendaftar. Tiket aktif yang terverifikasi dapat langsung masuk ke District City.</p>
+      <div id="member-demo-info" class="member-demo-info" hidden><strong>PREVIEW · DATA FIKTIF</strong><p>Gunakan tombol contoh untuk menguji alur. Jangan gunakan data pribadi atau Magic Link asli.</p><div class="member-demo-buttons"><button class="btn secondary" type="button" data-member-demo="approved">Lunas</button><button class="btn secondary" type="button" data-member-demo="pending">Belum lunas</button><button class="btn secondary" type="button" data-member-demo="suspended">Nonaktif</button><button class="btn secondary" type="button" data-member-demo="new">Belum daftar</button><button class="btn secondary" type="button" data-member-demo="mismatch">Data tidak cocok</button></div></div>
+      <form id="member-login-form">
+        <label>Nama lengkap<input id="member-name" name="name" autocomplete="name" required minlength="2" maxlength="60" placeholder="Nama saat mendaftar"></label>
+        <label>Email<input id="member-email" name="email" type="email" autocomplete="email" required maxlength="150" placeholder="nama@email.com"></label>
+        <label>Nomor WhatsApp<input id="member-phone" name="phone" type="tel" autocomplete="tel" required maxlength="24" placeholder="08xxxxxxxxxx"></label>
+        <div id="member-link-area" hidden><label>Magic Link pribadi<input id="member-link" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="500" placeholder="Tempel Magic Link dari admin"></label><p class="hint">Diperlukan jika membuka dari perangkat baru. Jangan bagikan tautan ini kepada orang lain.</p></div>
+        <button class="btn dark full member-login-submit" type="submit" id="member-submit">CEK DATA &amp; MASUK <svg class="icon" aria-hidden="true"><use href="./lp2-media/icons.svg#arrow-right"></use></svg></button>
+      </form>
+      <p id="member-login-status" role="status" aria-live="polite"></p>
+      <button id="member-pay" class="btn primary full" type="button" hidden>Lanjutkan pembayaran</button>
+      <button id="member-register" class="btn primary full" type="button" hidden>Daftar sekarang</button>
+    </dialog>
+    <script src="./lp2-media/member-login.js?v=1" defer></script>
   </body>
 </html>
