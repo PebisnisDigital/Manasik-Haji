@@ -6,9 +6,9 @@ const plan={id,kind:'submit',account_id:account,platform:'threads',target_id:'fe
 async function scenario(p,verify=true,providerFailure=false,wrongAccount=false){
  const original=globalThis.fetch,keys=['VITE_SUPABASE_URL','VITE_SUPABASE_PUBLISHABLE_KEY','HAJJI_TICKET_GATEWAY','REPLIZ_ACCESS_KEY','REPLIZ_SECRET_KEY'],old=keys.map(k=>process.env[k]);keys.forEach(k=>process.env[k]='fixture');process.env.VITE_SUPABASE_URL='https://db.test';
  let next=0,finish,posted=0,deleted=0;
- globalThis.fetch=async(u,o)=>{const path=String(u);if(path.startsWith('https://db.test')){const r=JSON.parse(o.body);assert.equal(r.data.ticket,ticket);if(r.op==='open'||r.op==='release')return Response.json({ok:true});if(r.op==='next')return Response.json(next++?{empty:true}:p);if(r.op==='verify')return Response.json({ok:verify});if(r.op==='finish'){finish=r.data;return Response.json({ok:true});}throw Error('Unexpected DB call');}
+ globalThis.fetch=async(u,o)=>{const path=String(u);if(path.startsWith('https://db.test')){const r=JSON.parse(o.body);assert.equal(r.data.ticket,ticket);if(r.op==='open'||r.op==='release')return Response.json({ok:true});if(r.op==='next')return Response.json(next++?{empty:true}:p);if(r.op==='verify')return Response.json({ok:verify});if(r.op==='finish'||r.op==='disconnect-result'){finish=r.data;return Response.json({ok:true});}throw Error('Unexpected DB call');}
  assert.ok(path.startsWith('https://api.repliz.com/public/'));
- if(path.endsWith('/account/'+account))return Response.json({id:account,type:'threads',isConnected:true});
+ if(path.endsWith('/account/'+account)){if(o.method==='DELETE'){deleted++;if(providerFailure)throw Error('simulated timeout');return new Response(null,{status:204});}if(p.kind==='disconnect'&&deleted)return new Response(null,{status:404});return Response.json({id:wrongAccount?'wrong':account,type:'threads',isConnected:true});}
  if(path.endsWith('/schedule')&&o.method==='POST'){posted++;const b=JSON.parse(o.body);assert.equal(b.accountId,account);assert.equal(b.scheduleAt,p.schedule_at);if(providerFailure)throw Error('simulated timeout');return Response.json({scheduleId:schedule});}
  if(path.endsWith('/schedule/'+schedule)){if(o.method==='DELETE'){deleted++;return new Response(null,{status:204});}return Response.json({id:schedule,status:'pending',accountId:wrongAccount?'wrong':account,scheduleAt:p.schedule_at,description:p.body});}
  throw Error('Unexpected provider call');};
@@ -23,3 +23,8 @@ test('cancels only known pending schedule',async()=>{const r=await scenario({...
 test('first schedule readback verifies account/time/content',async()=>{const r=await scenario({...plan,first_for_target:true});assert.equal(r.finish.state,'scheduled');assert.equal(r.posted,1);});
 test('first schedule mismatch retains ID and stops retry',async()=>{const r=await scenario({...plan,first_for_target:true},true,false,true);assert.equal(r.finish.state,'uncertain');assert.equal(r.finish.schedule_id,schedule);assert.equal(r.posted,1);});
 test('never deletes a schedule belonging to a different account',async()=>{const r=await scenario({...plan,kind:'cancel',schedule_id:schedule},true,false,true);assert.equal(r.deleted,0);assert.equal(r.finish.state,'uncertain');});
+
+const removal={kind:'disconnect',registration_id:'fixture-member',account_id:account,platform:'threads'};
+test('disconnect deletes only verified account and requires readback 404',async()=>{const r=await scenario(removal);assert.equal(r.deleted,1);assert.equal(r.finish.removed,true);assert.equal(r.finish.account_id,account);});
+test('disconnect never deletes mismatched provider account',async()=>{const r=await scenario(removal,true,false,true);assert.equal(r.deleted,0);assert.equal(r.finish.removed,false);});
+test('disconnect timeout does not release local account',async()=>{const r=await scenario(removal,true,true);assert.equal(r.finish.removed,false);});

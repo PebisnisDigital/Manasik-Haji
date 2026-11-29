@@ -8,11 +8,25 @@ export async function autoWorker(req,res){
  const url=process.env.VITE_SUPABASE_URL,key=process.env.VITE_SUPABASE_PUBLISHABLE_KEY,k=process.env.HAJJI_TICKET_GATEWAY,access=process.env.REPLIZ_ACCESS_KEY,secret=process.env.REPLIZ_SECRET_KEY;
  if(!url||!key||!k||!access||!secret)return reply(503,{error:'Not configured'});
  const db=async(op,data={})=>{const r=await fetch(url+'/rest/v1/rpc/hajji_autojualan_worker',{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify({k,op,data:{ticket,...data}}),signal:AbortSignal.timeout(5000)});if(!r.ok)throw Error('Database operation failed');return r.json();};
- const provider=async(path,method='GET',body)=>{const r=await fetch('https://api.repliz.com/public'+path,{method,headers:{Authorization:'Basic '+Buffer.from(access+':'+secret).toString('base64'),'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(7000),redirect:'error'});if(!r.ok)throw Error('Provider HTTP '+r.status);return r.status===204||method==='DELETE'?{}:r.json();};
+ const provider=async(path,method='GET',body)=>{const r=await fetch('https://api.repliz.com/public'+path,{method,headers:{Authorization:'Basic '+Buffer.from(access+':'+secret).toString('base64'),'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(7000),redirect:'error'});if(!r.ok)throw Object.assign(Error('Provider HTTP '+r.status),{status:r.status});return r.status===204||method==='DELETE'?{}:r.json();};
  try{await db('open');}catch{return reply(403,{error:'Lease invalid'});}
  let count=0;const started=Date.now(),accounts=new Map(),groups=new Map();
  try{while(Date.now()-started<18000&&count<12){
   const nonce=randomBytes(32).toString('hex'),p=await db('next',{nonce});if(p.empty)break;
+  if(p.kind==='disconnect'){
+   const report=(removed,note)=>db('disconnect-result',{registration_id:p.registration_id,account_id:p.account_id,nonce,removed,note});
+   try{
+    if(!/^[a-f0-9]{24}$/.test(p.account_id)||!['threads','whatsapp'].includes(p.platform))throw Error('Invalid account');
+    const path='/account/'+p.account_id;
+    let a;try{a=await provider(path);}catch(e){if(e.status!==404)throw e;}
+    if(a){if((a.id??a._id)!==p.account_id||a.type!==p.platform)throw Error('Account mismatch');
+     try{await provider(path,'DELETE');}catch(e){if(e.status!==404)throw e;}
+     try{await provider(path);throw Error('Account still exists');}catch(e){if(e.status!==404)throw e;}
+    }
+    await report(true,'Akun tidak lagi terdaftar di Repliz.');
+   }catch(e){try{await report(false,'Repliz belum mengonfirmasi pencabutan'+(Number.isInteger(e.status)?' (HTTP '+e.status+')':'')+'. Sistem mencoba kembali.');}catch{}}
+   count++;continue;
+  }
   const finish=(state,note,schedule_id)=>db('finish',{id:p.id,nonce,state,note,schedule_id});let attempted=false,knownId;
   try{
    if(p.kind==='submit'){
