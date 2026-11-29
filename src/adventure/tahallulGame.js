@@ -85,4 +85,4 @@ $('avatar').value=state.avatar;$('avatar').disabled=!!readSetup();$('voice').tex
 
 window.addEventListener('pagehide',e=>{if(!e.persisted){haircut?.visual.dispose();salonLife?.dispose();}if('speechSynthesis'in window)speechSynthesis.cancel();});
 
-mountSimplePlayHud('adventure');
+mountSimplePlayHud('adventure',{getAvatar:()=>state.avatar,canOpen:()=>!haircut});

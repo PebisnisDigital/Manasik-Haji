@@ -1,0 +1,20 @@
+html body #gameCharacterButton{display:grid;place-items:center;flex:0 0 auto;box-sizing:border-box;width:40px;height:40px;min-height:40px;padding:0;border:1px solid #d6b46b;border-radius:10px;background:#fffdf8!important;color:#25211b!important;pointer-events:auto;touch-action:manipulation;cursor:pointer;box-shadow:none}
+html body .simpleTop #gameCharacterButton{width:48px;height:48px;min-height:48px;border-radius:12px}
+html body .simpleTop.memberHudLabeled{gap:8px!important}
+html body .simpleTop.memberHudLabeled>div:first-child{min-width:0;flex:1 1 0!important;max-width:none!important;overflow:hidden}
+html body .simpleTop.memberHudLabeled>button{flex-shrink:0}
+html body .simpleTop.memberHudLabeled #gameAffiliateButton{margin-left:0}
+html body #gameCharacterButton.characterStandalone{position:fixed;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:38}
+html body #gameCharacterDialog{box-sizing:border-box;width:min(420px,calc(100vw - 28px));max-height:calc(100dvh - 24px);overflow:auto;border:1.5px solid #d6b46b;border-radius:18px;padding:18px;background:#fffdf8!important;color:#25211b!important;color-scheme:light;font:15px/1.45 system-ui,sans-serif;text-shadow:none;box-shadow:0 16px 48px #0005}
+#gameCharacterDialog::backdrop{background:#101a1ab0}
+#gameCharacterDialog header{position:static;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0;margin:0;background:none;color:inherit}
+#gameCharacterDialog h2{font-size:22px;margin:0;color:#25211b}
+#gameCharacterDialog header button{width:40px;height:40px;min-height:40px;border:1px solid #d6b46b;border-radius:10px;background:#fff;color:#25211b;font-size:24px;padding:0}
+#gameCharacterDialog p{margin:10px 0;color:#60564a;font-size:13px}
+#gameCharacterDialog .characterChoices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#gameCharacterDialog .characterChoices button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;border:1px solid #ded2b8;border-radius:12px;background:#f7f2e6;color:#25211b;text-align:center;min-width:0}
+#gameCharacterDialog .characterChoices button[aria-pressed=true]{border:2px solid #aa853c;background:#f7e8bd}
+#gameCharacterDialog .characterChoices strong{font-size:15px}
+#gameCharacterDialog .characterChoices small{font-size:11px;color:#6c552a}
+#gameCharacterDialog .characterNotice:empty{display:none}
+@media(max-width:650px),(max-height:500px){html body .simpleTop.memberHudLabeled{gap:4px!important}html body .simpleTop.memberHudLabeled>button:is(#gameCharacterButton,#simpleGear,.gameAffiliateButton){width:36px!important;height:36px!important;min-height:36px!important}html body .simpleTop.memberHudLabeled button svg{width:19px;height:19px}html body .memberHudLabeled #gameCharacterButton{width:36px;height:36px;min-height:36px}}

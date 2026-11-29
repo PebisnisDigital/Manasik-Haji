@@ -98,6 +98,6 @@ window.addEventListener('pagehide',event=>{if(!event.persisted)saiLandmarks?.dis
 
 window.addEventListener('pageshow',event=>{if(event.persisted&&travelling){travelling=false;active=false;input?.clear();$('end').hidden=false;refresh();}});
 
-mountSimplePlayHud('adventure');
+mountSimplePlayHud('adventure',{getAvatar:()=>adventureAvatar(),note:'Arena dimuat ulang dari checkpoint. Rute perpindahan khusus karakter tetap disimpan terpisah.'});
 document.body.append(helpWalk);
 const assistStyle=document.createElement('style');assistStyle.textContent='#saiAssistWalk{position:fixed;z-index:35;left:50%;bottom:18px;transform:translateX(-50%);padding:10px 15px;min-height:42px;background:#fffdf8!important;color:#25211b!important;border:1px solid #d6b46b!important;border-radius:11px;font:750 12px system-ui;box-shadow:0 3px 10px #0002;max-width:40vw}#saiAssistWalk[aria-pressed=true]{background:#d6b46b!important}#saiAssistWalk[hidden]{display:none!important}';document.head.append(assistStyle);

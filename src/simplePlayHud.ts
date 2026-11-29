@@ -1,3 +1,4 @@
+import {mountCharacterMenu,type CharacterMenuOptions} from './characterMenu.ts';
 import {mountAffiliateHud} from './gameAffiliateHud.ts';
 import {worldActionAnchor,isNavigationAction} from './worldInteraction.ts';
 import {choiceActionLabel} from './contextualAction.ts';
@@ -10,7 +11,7 @@ type Kind='field'|'miqat'|'tawaf'|'sai'|'adventure'|'district';
 const text=(s:string)=>document.querySelector<HTMLElement>(s)?.textContent?.trim()??'';
 const shown=(el:Element)=>!el.closest('[hidden]');
 export function notifySimplePlay(message:string){document.dispatchEvent(new CustomEvent('simple-play-notice',{detail:message}));}
-export function mountSimplePlayHud(kind:Kind){
+export function mountSimplePlayHud(kind:Kind,character:CharacterMenuOptions={}){
  if(document.getElementById('simplePlay'))return;
  document.body.classList.add('simplePlay');document.body.dataset.simpleKind=kind;
  const root=document.createElement('div');root.id='simplePlay';root.innerHTML='<header class="simpleTop"><div><strong id="simpleLevel"></strong><small id="simpleCount"></small></div><button id="simpleGear" type="button" aria-label="Pengaturan" aria-haspopup="dialog">⚙</button></header><div id="simpleGuide" class="simpleGuide" role="status" aria-live="polite"></div><div class="simpleButtons"><button id="simpleRun" type="button" aria-pressed="false">Lari</button><button id="simpleAction" type="button" hidden></button></div>';
@@ -70,6 +71,7 @@ export function mountSimplePlayHud(kind:Kind){
  function proxy(source:HTMLElement){const b=document.createElement('button');b.type='button';b.textContent=(source.textContent??'').trim();b.onclick=()=>{close();source.click();queue();};options.append(b);}
  const settingsHost=document.createElement('div');mountGameplaySettings(settingsHost,{affiliate:false});
  mountAffiliateHud(el('simpleGear'),()=>!overlay()&&!simpleMenuOpen());
+ mountCharacterMenu(el('simpleGear'),{...character,canOpen:()=>!overlay()&&!simpleMenuOpen()&&character.canOpen?.()!==false});
  el('simpleGear').onclick=()=>{if(overlay())return;options.replaceChildren(settingsHost);open('Pengaturan');};
  action.onclick=()=>{if(action.disabled)return;const list=candidates();if(list.length>1){options.replaceChildren();list.forEach(proxy);open(kind==='field'?text('#title')||'Pilih kegiatan':'Pilih kegiatan',kind==='field'?[level(),text('#body')].filter(Boolean).join(' — '):'');}else list[0]?.click();queue();};
  run.onclick=()=>{toggleSimpleRun();paint();};

@@ -42,7 +42,7 @@ export async function verifyDistrictBoard():Promise<{program:Program;name:string
  const data=await res.json(),r=data.registration;
  if(!res.ok||r?.status!=='approved'||r.access_suspended||!['hajj','umrah'].includes(r.program)||!['male','female'].includes(r.avatar))throw Error('Tiket belum aktif. Buka kembali magic link pribadi dari admin.');
  bindTicket(r.id,r.name??'',r.program);endReplay();
- if(!saveSetup({...readSetup()??defaultSetup(),program:r.program,avatar:r.avatar}))throw Error('Penyimpanan karakter tidak tersedia.');
+ if(!saveSetup({...readSetup()??defaultSetup(),program:r.program,avatar:readSetup()?.avatar??r.avatar}))throw Error('Penyimpanan karakter tidak tersedia.');
  const name=typeof r.name==='string'&&r.name.trim().length>=2&&r.name.trim().length<=60?r.name.trim():readStory().name;
  await syncTicketProgress(()=>progressRank(r.program));
  if(!saveStory({name,briefed:true}))throw Error('Penyimpanan perjalanan belum tersedia.');

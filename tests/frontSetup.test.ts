@@ -1,6 +1,6 @@
 import {describe,it,expect,vi,afterEach} from 'vitest';
 import {defaultSetup,decodeSetup,umrahLevels} from '../src/frontModel.ts';
-import {readSetup,saveSetup,journeyVolume} from '../src/frontSettings.ts';
+import {readSetup,saveSetup,saveCharacterChoice,journeyVolume} from '../src/frontSettings.ts';
 import {readCore} from '../src/coreProgress.ts';
 class Memory{map=new Map<string,string>();getItem(k:string){return this.map.get(k)??null;}setItem(k:string,v:string){this.map.set(k,v);}removeItem(k:string){this.map.delete(k);}}
 afterEach(()=>vi.unstubAllGlobals());
@@ -38,4 +38,9 @@ describe('landing-specific mission coupons',()=>{
   vi.stubGlobal('fetch',vi.fn(async()=>({ok:false,json:async()=>({error:'Link affiliate tidak aktif atau tidak valid.'})})));
   await expect(resolveLandingCoupon()).rejects.toThrow('Link affiliate tidak aktif');expect(claimedLandingCoupon()).toBe('');
  });
+});
+
+describe('in-game character preference',()=>{
+ it('changes only scoped setup; keeps progress, graphics and audio untouched',()=>{const m=new Memory();vi.stubGlobal('localStorage',m);expect(saveSetup({...defaultSetup(),program:'umrah',graphics:'low',volume:30,voice:false})).toBe(true);m.setItem('manasik-tawaf-quest-v1','keep');m.setItem('hajji-game-audio-v1','{"enabled":false,"volume":0}');const before=Object.fromEntries(m.map);expect(saveCharacterChoice('female')).toBe(true);expect(readSetup()).toMatchObject({avatar:'female',program:'umrah',graphics:'low',volume:30,voice:false});for(const [k,v] of Object.entries(before))if(k!=='manasik-journey-setup-v1')expect(m.getItem(k)).toBe(v);});
+ it('protects future setup and reports write failure',()=>{const m=new Memory();vi.stubGlobal('localStorage',m);const k='manasik-journey-setup-v1';m.setItem(k,JSON.stringify({version:5}));expect(saveCharacterChoice('female')).toBe(false);m.removeItem(k);m.setItem=()=>{throw Error('quota')};expect(saveCharacterChoice('female')).toBe(false);});
 });

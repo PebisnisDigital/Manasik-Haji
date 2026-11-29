@@ -1,0 +1,22 @@
+import {readSetup,saveCharacterChoice} from './frontSettings.ts';
+import type {Avatar,Program} from './coreProgress.ts';
+import {clearSimpleInput,setSimpleMenu,simpleMenuOpen} from './simpleInput.ts';
+import './characterMenu.css';
+export const characterIcon='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="3.2"/><path d="M5 21v-3a7 7 0 0 1 14 0v3"/></svg>';
+const male='<svg viewBox="0 0 64 80" width="64" height="80" aria-hidden="true"><circle cx="32" cy="16" r="11" fill="#d9ac80"/><path d="M14 35Q32 21 50 35L55 70H9Z" fill="#f4f0e7" stroke="#b69a65"/><path d="M20 30L46 65M44 30L18 60" stroke="#b69a65" stroke-width="2" fill="none"/><path d="M22 9Q32 0 42 9" stroke="#59473a" stroke-width="5" fill="none"/></svg>';
+const female='<svg viewBox="0 0 64 80" width="64" height="80" aria-hidden="true"><path d="M32 3Q10 5 12 32L6 73H58L52 32Q54 5 32 3" fill="#294f49"/><ellipse cx="32" cy="20" rx="10" ry="12" fill="#d9ac80"/><path d="M17 33L32 48L47 33" stroke="#bca56e" stroke-width="2" fill="none"/></svg>';
+export type CharacterMenuOptions={getAvatar?:()=>Avatar;program?:Program;apply?:(avatar:Avatar)=>void;canOpen?:()=>boolean;note?:string;onOpen?:()=>void;onClose?:()=>void};
+export function mountCharacterMenu(gear:HTMLElement|null,options:CharacterMenuOptions={}){
+ if(document.getElementById('gameCharacterButton'))return;
+ const btn=document.createElement('button');btn.type='button';btn.id='gameCharacterButton';btn.className='gameCharacterButton'+(gear?.classList.contains('iconButton')?' iconButton secondary':'');btn.innerHTML=characterIcon;btn.title='Ganti karakter';btn.setAttribute('aria-label','Ganti karakter');btn.setAttribute('aria-haspopup','dialog');btn.setAttribute('aria-expanded','false');
+ if(gear?.parentElement){gear.before(btn);if(gear.dataset.hudLabel)btn.dataset.hudLabel='Karakter';}else{btn.classList.add('characterStandalone');document.body.append(btn);}
+ const dialog=document.createElement('dialog');dialog.id='gameCharacterDialog';dialog.setAttribute('aria-labelledby','gameCharacterTitle');const header=document.createElement('header'),h=document.createElement('h2'),x=document.createElement('button');h.id='gameCharacterTitle';h.textContent='Pilih karakter';x.type='button';x.textContent='×';x.setAttribute('aria-label','Tutup pilihan karakter');header.append(h,x);
+ const note=document.createElement('p');note.textContent=options.note??(options.apply?'Ganti karakter tanpa mengulang permainan.':'Karakter tersimpan. Arena dimuat ulang dari checkpoint terakhir; bintang dan misi yang telah tersimpan tidak dihapus.');
+ const cards=document.createElement('div');cards.className='characterChoices';const status=document.createElement('p');status.setAttribute('role','status');status.className='characterNotice';
+ const current=()=>options.getAvatar?.()??readSetup()?.avatar??'male';const buttons:HTMLButtonElement[]=[];
+ for(const a of ['male','female'] as const){const b=document.createElement('button');b.type='button';b.innerHTML=(a==='male'?male:female)+'<strong>'+(a==='male'?'Laki-laki':'Perempuan')+'</strong><small></small>';b.dataset.avatar=a;b.onclick=()=>{if(a===current()){dialog.close();return;}if(!saveCharacterChoice(a,options.program??(new URLSearchParams(location.search).get('program')==='umrah'?'umrah':'hajj'))){status.textContent='Pilihan belum tersimpan. Periksa penyimpanan browser.';return;}dialog.close();if(options.apply)options.apply(a);else location.reload();};buttons.push(b);cards.append(b);}
+ dialog.append(header,note,cards,status);document.body.append(dialog);
+ function open(){if(simpleMenuOpen()||document.querySelector('dialog[open]')||options.canOpen?.()===false)return;status.textContent='';const a=current();buttons.forEach(b=>{const selected=b.dataset.avatar===a;b.setAttribute('aria-pressed',String(selected));b.querySelector('small')!.textContent=selected?'Sedang digunakan':'Pilih karakter';});options.onOpen?.();clearSimpleInput();setSimpleMenu(true);window.dispatchEvent(new Event('blur'));btn.setAttribute('aria-expanded','true');dialog.showModal();}
+ btn.onclick=open;x.onclick=()=>dialog.close();dialog.addEventListener('close',()=>{btn.setAttribute('aria-expanded','false');setSimpleMenu(false);clearSimpleInput();options.onClose?.();window.dispatchEvent(new Event('blur'));btn.focus({preventScroll:true});});
+ window.addEventListener('pagehide',()=>{if(dialog.open)dialog.close();},{once:true});return btn;
+}

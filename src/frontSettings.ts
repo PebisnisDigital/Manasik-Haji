@@ -1,5 +1,5 @@
 import {playerKey} from './playerCloud.ts';
-import {decodeSetup,type JourneySetup} from './frontModel.ts';
+import {decodeSetup,defaultSetup,type JourneySetup} from './frontModel.ts';
 import type {Avatar} from './coreProgress.ts';
 const key=()=>playerKey('manasik-journey-setup-v1');
 export function readSetup():JourneySetup|null{try{return decodeSetup(localStorage.getItem(key()))??decodeSetup(localStorage.getItem(key()+'.backup'));}catch{return null;}}
@@ -12,6 +12,17 @@ export function saveSetup(s:JourneySetup):boolean{
   if(decodeSetup(raw))try{localStorage.setItem(k+'.backup',raw!);}catch{}
   try{for(const [name,value]of Object.entries(updates))localStorage.setItem(name,value);}catch{for(const [name,value]of previous)try{if(value===null)localStorage.removeItem(name);else localStorage.setItem(name,value);}catch{}return false;}
   return true;
+ }catch{return false;}
+}
+/** Avatar-only update: do not touch audio, graphics, ticket or ritual checkpoints. */
+export function saveCharacterChoice(avatar:Avatar,program:JourneySetup['program']='hajj'):boolean{
+ if(avatar!=='male'&&avatar!=='female')return false;
+ try{const k=key(),raw=localStorage.getItem(k),backup=localStorage.getItem(k+'.backup');
+  for(const r of [raw,backup])try{if(JSON.parse(r??'null')?.version>1)return false;}catch{}
+  const prior=decodeSetup(raw)??decodeSetup(backup);
+  const next={...(prior??{...defaultSetup(),program}),avatar};
+  if(!decodeSetup(JSON.stringify(next)))return false;
+  localStorage.setItem(k,JSON.stringify(next));return true;
  }catch{return false;}
 }
 export const journeyAvatar=(fallback:Avatar):Avatar=>readSetup()?.avatar??fallback;

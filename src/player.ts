@@ -8,7 +8,7 @@ import {simpleMenuOpen,simpleSprinting} from './simpleInput.ts';
 import {earlierHajjSaiDone} from './adventure/nusukMode.ts';
 import {nusukNumber} from './adventure/nusukModel.ts';
 import {PlayerRenderer} from './characters/PlayerRenderer.ts';
-import {readSetup} from './frontSettings.ts';
+import {readSetup,journeyAvatar} from './frontSettings.ts';
 import {installLife,lifeOpen,lifeChapter} from './adventure/lifeWorld.ts';
 import {mountCompanion,companionOpen} from './adventure/companionView.ts';
 import {campaignContext} from './adventure/hajjCampaign.ts';
@@ -64,6 +64,7 @@ function updateSaiLink():void{if(core){nextSai.href=coreUrl(core);return;}saiLin
 if(core){if(slug){const label=document.querySelector('.hud .eyebrow');if(label)label.setAttribute('data-tenant-brand','');bootTenant();}document.documentElement.classList.add('corePlay');avatar.value=core.avatar;avatar.disabled=true;nextSai.href=coreUrl(core);nextSai.textContent=core.step===10?'Lanjut sa’i haji':core.step===17?'Selesaikan manasik':'Lanjut salat & Zamzam';const heading=document.querySelector('h1');if(heading)heading.textContent=core.step===10?'Level 09 · Tawaf Ifadah':core.step===17?'Level 11 · Tawaf Wada’':'Level 02 · Tawaf';const back=document.querySelector<HTMLAnchorElement>('.hud > .panel:first-child > a');if(back){back.href=tenantUrl(readSetup()?'./adventure-map.html?journey='+core.program:'./index.html');back.textContent=readSetup()?'Peta petualangan':'Lobby';back.classList.add('coreExit');}portraitOnly=installLandscape(()=>window.dispatchEvent(new Event('blur')));}
 const campaignChapter=campaignContext();if(core&&campaignChapter){const heading=document.querySelector('h1');if(heading)heading.textContent='Level '+nusukNumber(campaignChapter.id)+' · '+campaignChapter.title;const back=document.querySelector<HTMLAnchorElement>('.hud > .panel:first-child > a');if(back){back.href=tenantUrl('./adventure-map.html');back.textContent='Peta 12 level';}nextSai.textContent=core.step===10&&earlierHajjSaiDone()?'Lanjut salat tawaf & Zamzam':core.step===10?'Lanjut sa’i haji':'Selesaikan level '+nusukNumber(campaignChapter.id);}
 nextSai.addEventListener('click',e=>{if(exitOnly||cityArenaLevel()===12&&core?.step===17){e.preventDefault();return;}if(core&&(!coreFinished||isPortrait()||!saveCheckpoint(core,7)||!completeCoreGame(core,core.step as CoreGameStep))){e.preventDefault();status.textContent=coreFinished?'Progress belum tersimpan.':'Selesaikan tujuh putaran dahulu.';return;}if(core?.program==='umrah')nextSai.href=umrahDeparture(core.step+1,coreUrl(core));if((guided&&!completeStage(1,guided.id))||(hajj&&!completeHajj(hajj))){e.preventDefault();status.textContent='Progress belum tersimpan. Periksa penyimpanan browser.';}});
+avatar.value=journeyAvatar(avatar.value==='female'?'female':'male');
 avatar.addEventListener('change',updateSaiLink);updateSaiLink();
 
 const intro=core?.step===17?"Tawaf wada’ sebagai perpisahan sebelum meninggalkan Makkah. Ada pengecualian sesuai ketentuan. Lakukan tujuh putaran latihan dengan Ka’bah di kiri.":core?.step===10?"Tawaf Ifadah adalah rukun haji. Lakukan tujuh putaran, Ka’bah di sebelah kiri.":"Selamat datang di area latihan tawaf. Mulai dari garis Hajar Aswad, berjalan mengelilingi Ka'bah berlawanan arah jarum jam. Jaga Ka'bah di sebelah kiri. Selesaikan tujuh putaran.";
@@ -240,6 +241,6 @@ function boot(): void {
     crowd.endFrame();budget.draw(now,scene,camera,stopped);requestAnimationFrame(frame);
   }
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();loading.hidden=false;loading.textContent='Konteks grafis terputus. Muat ulang halaman.';});
-  mountSimplePlayHud('tawaf');loading.hidden=true;reading?.set('takbir',false);tutorial?.paint();requestAnimationFrame(frame);
+  mountSimplePlayHud('tawaf',{getAvatar:()=>avatar.value==='female'?'female':'male',program:core?.program??(hajj?'hajj':'umrah'),apply:a=>{avatar.value=a;if(core)core.avatar=a;avatar.dispatchEvent(new Event('change'));}});loading.hidden=true;reading?.set('takbir',false);tutorial?.paint();requestAnimationFrame(frame);
 }
 if(core||!new URLSearchParams(location.search).has('core'))requestAnimationFrame(()=>{try{boot();}catch(e){console.error(e);loading.hidden=false;loading.textContent='Simulasi gagal dimulai. Gunakan browser dengan WebGL 2 lalu muat ulang.';}});

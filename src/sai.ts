@@ -5,7 +5,7 @@ import {mountSimplePlayHud} from './simplePlayHud.ts';
 import {simpleMenuOpen,simpleSprinting} from './simpleInput.ts';
 import {nusukNumber} from './adventure/nusukModel.ts';
 import {PlayerRenderer} from './characters/PlayerRenderer.ts';
-import {readSetup} from './frontSettings.ts';
+import {readSetup,journeyAvatar} from './frontSettings.ts';
 import {installLife,lifeOpen,lifeChapter} from './adventure/lifeWorld.ts';
 import {mountCompanion,companionOpen} from './adventure/companionView.ts';
 import {campaignContext} from './adventure/hajjCampaign.ts';
@@ -57,6 +57,7 @@ const hajj=core?null:hajjGame('sai');if(hajj){avatar.value=hajj.avatar;avatar.di
 if(guided){avatar.value=guided.avatar;avatar.disabled=true;nextLink.textContent='Lanjut ke tahallul →';nextLink.href='./umrah.html';}
 if(core){if(slug){const label=document.querySelector('.hud .eyebrow');if(label)label.setAttribute('data-tenant-brand','');bootTenant();}document.documentElement.classList.add('corePlay');avatar.value=core.avatar;avatar.disabled=true;nextLink.href=coreUrl(core);nextLink.textContent=core.step===11?'Lanjut Mina':'Lanjut tahallul';const heading=document.querySelector('h1');if(heading)heading.textContent=core.step===11?'Level 09 · Sa’i Haji':'Level 03 · Sa’i';const back=document.querySelector<HTMLAnchorElement>('.hud > .panel:first-child > a');if(back){back.href=tenantUrl(readSetup()?'./adventure-map.html?journey='+core.program:'./index.html');back.textContent=readSetup()?'Peta petualangan':'Lobby';back.classList.add('coreExit');}portraitOnly=installLandscape(()=>window.dispatchEvent(new Event('blur')));}
 const campaignChapter=campaignContext();if(core&&campaignChapter){const heading=document.querySelector('h1');if(heading)heading.textContent='Level '+nusukNumber(campaignChapter.id)+' · '+campaignChapter.title;const back=document.querySelector<HTMLAnchorElement>('.hud > .panel:first-child > a');if(back){back.href=tenantUrl('./adventure-map.html');back.textContent='Peta 12 level';}nextLink.textContent='Selesaikan level '+nusukNumber(campaignChapter.id);}
+avatar.value=journeyAvatar(avatar.value==='female'?'female':'male');
 nextLink.addEventListener('click',e=>{if(core&&(!coreFinished||isPortrait()||!saveCheckpoint(core,7)||!completeCoreGame(core,core.step as CoreGameStep))){e.preventDefault();status.textContent=coreFinished?'Progress belum tersimpan.':'Selesaikan tujuh lintasan dahulu.';return;}if(core?.program==='umrah')nextLink.href=umrahDeparture(core.step+1,coreUrl(core));if((guided&&!completeStage(3,guided.id))||(hajj&&!completeHajj(hajj))){e.preventDefault();status.textContent='Progress belum tersimpan. Periksa penyimpanan browser.';}});
 
 const intro='Sekarang kita berada di Safa. Berjalan menuju Marwah sebagai lintasan pertama. Lanjutkan bolak-balik hingga tujuh lintasan dan berakhir di Marwah.';
@@ -226,6 +227,6 @@ function boot(): void {
     crowd.endFrame();budget.draw(now,scene,camera,stopped);requestAnimationFrame(frame);
   }
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();loading.hidden=false;loading.textContent='Konteks grafis terputus. Muat ulang halaman.';});
-  mountSimplePlayHud('sai');loading.hidden=true;reading?.set('sai',false);tutorial?.paint();requestAnimationFrame(frame);
+  mountSimplePlayHud('sai',{getAvatar:()=>avatar.value==='female'?'female':'male',program:core?.program??(hajj?'hajj':'umrah'),apply:a=>{avatar.value=a;if(core)core.avatar=a;avatar.dispatchEvent(new Event('change'));}});loading.hidden=true;reading?.set('sai',false);tutorial?.paint();requestAnimationFrame(frame);
 }
 if(core||!new URLSearchParams(location.search).has('core'))requestAnimationFrame(()=>{try{boot();}catch(e){console.error(e);loading.hidden=false;loading.textContent='Simulasi gagal dimulai. Gunakan browser dengan WebGL 2 lalu muat ulang.';}});
