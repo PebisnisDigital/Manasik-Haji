@@ -17,10 +17,10 @@ begin
  -- A pending connection has not yet called the provider's connect endpoint.
  -- Cancel only unclaimed sessions; processing/connected accounts are never reset.
  if c.status='pending' and c.account_id is null and c.provider_identity is null and
-    c.expires_at<=now()-case when c.platform='whatsapp' and c.provider_session is not null then interval '15 minutes' else interval '0 seconds' end and
+    c.expires_at<=now()-(case when c.platform='whatsapp' and c.provider_session is not null then interval '15 minutes' else interval '0 seconds' end) and
     not exists(select 1 from hajji_ticket_private.autojualan_plan q where q.registration_id=rid and q.delivery_state in ('draft','sending','uncertain','scheduled','publishing','cancelling')) then
   delete from hajji_ticket_private.threads_connections where registration_id=rid;
-  c=null;
+  c:=null;
  end if;
  if op='cancel-pending' then
   if data->>'confirm' is distinct from 'true' then return jsonb_build_object('error','Konfirmasi diperlukan.');end if;
