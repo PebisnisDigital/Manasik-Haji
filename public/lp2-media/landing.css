@@ -1692,3 +1692,19 @@ main > .faq:last-child{padding-bottom:calc(110px + env(safe-area-inset-bottom, 0
 #member-login .member-demo-buttons button{min-height:34px;padding:7px 9px;font-size:11px}
 #member-login #member-pay,#member-login #member-register{margin:8px 0 0}
 @media(max-width:420px){#sticky .lp2-menu-inner{gap:9px}#sticky .btn{gap:6px;min-height:53px;font-size:14px}#sticky .btn .icon{width:20px;height:20px}}
+
+/* Pricing motion v9 — visible vertical pointing gesture, independent staggered phases. */
+#harga .pricing-cta-stage{gap:8px;padding-top:8px}
+#harga .pricing-cta{min-height:80px;font-size:clamp(20px,3.5vw,26px);animation:pricing-cta-pulse-v9 1.9s ease-in-out infinite;animation-play-state:running}
+#harga .pricing-pointing-hands{gap:20px;min-height:82px;padding:15px 0 10px;overflow:visible}
+#harga .pricing-pointing-hands span{display:inline-block;flex:none;font-size:clamp(34px,6vw,45px);transform-origin:center bottom;will-change:transform;animation:pricing-finger-point-v9 .9s ease-in-out infinite;animation-play-state:running}
+#harga .pricing-pointing-hands span:nth-child(1){animation-delay:-.6s}
+#harga .pricing-pointing-hands span:nth-child(2){animation-delay:-.3s}
+#harga .pricing-pointing-hands span:nth-child(3){animation-delay:0s}
+#harga .pricing-promo-nudge{font-size:11px;letter-spacing:.08em;font-weight:850;color:#856323;text-align:center;margin:0 0 3px}
+#harga .pricing-promo-nudge[hidden]{display:none!important}
+@keyframes pricing-finger-point-v9{0%,100%{transform:translate3d(0,11px,0) scale(1)}42%,58%{transform:translate3d(0,-17px,0) scale(1.12)}}
+@keyframes pricing-cta-pulse-v9{0%,100%{transform:scale(1);box-shadow:0 6px 0 #946928,0 12px 22px #b7823d45}50%{transform:scale(1.022);box-shadow:0 6px 0 #946928,0 12px 35px #b7823d85}}
+#harga .pricing-cta:active{animation:none;transform:translateY(4px)}
+@media(max-width:600px){#harga .pricing-cta{min-height:74px;font-size:19px}#harga .pricing-pointing-hands{gap:15px;min-height:78px}}
+@media(prefers-reduced-motion:reduce){#harga .pricing-cta,#harga .pricing-pointing-hands span{animation:none;transform:none;will-change:auto}}

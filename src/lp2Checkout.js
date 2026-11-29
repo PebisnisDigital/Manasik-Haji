@@ -59,6 +59,7 @@ function displayOffer() {
   for (const node of document.querySelectorAll('[data-amount]'))
     node.textContent = amounts[node.dataset.amount];
   document.querySelector('.savings').hidden = !offer.discount;
+  for (const n of document.querySelectorAll('[data-promo-nudge]')) n.hidden = !offer.discount;
   document.querySelector('.discount').hidden = !offer.discount;
   document.querySelector('.offer-prices del').parentElement.hidden =
     !offer.discount;

@@ -4,6 +4,7 @@ const money=n=>'Rp'+n.toLocaleString('id-ID');let discount=425000;
 function total(){el('base').textContent=money(500000);el('discount').textContent=money(discount);el('total').textContent=money(500000-discount);}
 const amounts={normal:money(500000),promo:money(75000),saving:money(425000),percent:'−85%'};
 document.querySelectorAll('[data-amount]').forEach(n=>n.textContent=amounts[n.dataset.amount]||'—');
+document.querySelectorAll('[data-promo-nudge]').forEach(n=>n.hidden=false); // Fixed synthetic preview offer.
 function open(){if(dialog.open)return;form.reset();discount=425000;coupon.value='DEMO';method.replaceChildren(new Option('QRIS (simulasi)','qris'),new Option('Transfer bank (simulasi)','bank'));total();form.hidden=false;invoice.hidden=true;el('retry-settings').hidden=true;status.textContent='PREVIEW: gunakan data fiktif. Tidak ada pembayaran asli.';el('dialog-title').textContent='Daftar akses manasik';dialog.showModal();}
 for(const b of document.querySelectorAll('[data-checkout]'))b.addEventListener('click',open);
 el('close-checkout').onclick=()=>dialog.close();
