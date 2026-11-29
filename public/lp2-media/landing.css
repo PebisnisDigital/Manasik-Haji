@@ -1388,3 +1388,25 @@ main section h2.section-impact-hit{
   65%{transform:scale(1.007)}
   100%{opacity:1;transform:none}
 }
+
+/* The first solution offers relief before introducing the practical barriers. */
+.solution-intro{background:#fffdf7;border-bottom:1px solid var(--line);padding-block:clamp(44px,8vw,72px)}
+.solution-intro .wrap{text-align:center}
+.solution-kicker{font-size:clamp(10px,2.4vw,12px);letter-spacing:.12em;font-weight:800;color:var(--gold);margin:0 0 14px}
+.solution-intro h2{font-family:'DM Sans',Arial,sans-serif;font-size:clamp(30px,6.4vw,48px);line-height:1.08;letter-spacing:-.045em;font-weight:800;margin:0 auto 18px;color:var(--ink)}
+.solution-intro h2 span{color:var(--gold)}
+.solution-lead{font-size:clamp(17px,3vw,20px);line-height:1.6;color:var(--muted);max-width:620px;margin:0 auto 24px}
+.solution-name{display:flex;align-items:center;justify-content:center;gap:12px;padding:20px 12px;border:1px solid #c9a25a;border-radius:12px;background:linear-gradient(145deg,#fff2ca,#e6be6d);color:#35260f;font-size:clamp(20px,4.5vw,31px);font-weight:800;line-height:1.18}
+.solution-name .icon{width:30px;height:30px;flex:none}
+.solution-list{list-style:none;display:grid;gap:12px;padding:0;margin:24px 0;text-align:left}
+.solution-list li{display:flex;align-items:flex-start;gap:12px;font-size:clamp(20px,4.3vw,24px);line-height:1.4;font-weight:650;color:var(--ink);padding:12px 14px;border-bottom:1px solid #e9e0ce}
+.solution-list .icon{color:#8b672a;flex:none;width:24px;height:24px;margin-top:3px}
+.solution-turn{font-size:clamp(18px,3.5vw,22px);line-height:1.55;color:var(--muted);margin:26px auto 0;max-width:600px}
+.solution-turn strong{color:var(--ink)}
+.manasik-barriers{background:radial-gradient(ellipse at 50% 0%,#492321 0%,#251718 48%,#161313 100%)}
+.manasik-barriers .danger-list li{background:#352323;border-color:#633a35;border-left-color:#e3735e}
+.manasik-barriers .danger-close h3{font-size:clamp(23px,5vw,34px);line-height:1.27}
+.barrier-bridge{margin:30px 0 0;padding:24px 20px;border-radius:12px;border:1px solid #c9a25a;background:#fff7e2;color:#241d13}
+.barrier-bridge h3{font-family:'DM Sans',Arial,sans-serif;font-size:clamp(23px,5vw,33px);line-height:1.2;letter-spacing:-.035em;margin:0 0 12px;color:#241d13;font-weight:800}
+.barrier-bridge p:not(.solution-kicker){font-size:clamp(15px,3vw,18px);line-height:1.55;color:#5b4a32;margin:0}
+@media(max-width:460px){.solution-list li{padding:10px 5px;gap:10px}.barrier-bridge{padding:22px 13px}.solution-name .icon{width:25px;height:25px}}
