@@ -1254,3 +1254,21 @@ input:not([type='radio']) {
 .field-note .when-open, .field-note details[open] .when-closed { display: none; }
 .field-note details[open] .when-open { display: inline; }
 .field-note details[open] summary .icon { transform: rotate(180deg); }
+
+/* LP2 hero: three bold, readable lines. No moving effects or external assets. */
+.hero h1.hero-impact {
+  font-size: clamp(32px, 6.9vw, 66px);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -.055em;
+  margin: 19px 0 17px;
+}
+.hero-impact > span { display: block; }
+.hero-impact strong { color: var(--gold); font-weight: 800; }
+.hero-impact > span:last-child { margin-top: .04em; }
+@media (max-width: 460px) {
+  .hero h1.hero-impact { font-size: clamp(27px, 8.8vw, 40px); letter-spacing: -.055em; }
+}
+@media (max-width: 350px) {
+  .hero h1.hero-impact { font-size: 27px; }
+}
