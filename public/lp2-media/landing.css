@@ -1294,4 +1294,3 @@ input:not([type='radio']) {
 @keyframes lp2-impact-ring{0%{opacity:0;transform:scale(.72)}25%{opacity:.8;transform:scale(.95)}100%{opacity:0;transform:scale(1.14)}}
 @media(max-width:460px){.hero h1.hero-stamp-title{gap:5px;margin:15px auto 14px}.stamp-word{font-size:clamp(29px,8.6vw,42px);border-radius:12px}.stamp-stage{min-height:91px}}
 
-@media(prefers-reduced-motion:reduce){.stamp-stage.is-hit,.stamp-stage.is-hit::before,.stamp-word.is-stamping{animation:none!important}}
