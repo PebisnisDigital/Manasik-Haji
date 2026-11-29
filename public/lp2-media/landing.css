@@ -1323,8 +1323,8 @@ input:not([type='radio']) {
 .problem h2{font-family:'DM Sans',Arial,sans-serif;font-size:clamp(29px,6.6vw,48px);font-weight:800;line-height:1.07;letter-spacing:-.045em;margin:0 auto 26px}
 .problem h2 span{color:var(--gold)}
 .problem-list{padding:0;margin:0;list-style:none;display:grid;gap:10px;text-align:left}
-.problem-list li{display:flex;gap:13px;align-items:center;background:#fff;border:1px solid #eadfd5;border-left:3px solid #b94c43;border-radius:10px;padding:15px 17px;min-width:0}
-.problem-list li p{font-size:clamp(15px,2.8vw,18px);line-height:1.42;color:var(--ink);font-weight:500}
+.problem-list li{display:flex;gap:13px;align-items:center;background:#fff;border:1px solid #eadfd5;border-left:3px solid #b94c43;border-radius:10px;padding:19px 17px;min-width:0}
+.problem-list li p{font-size:clamp(20px,4.5vw,25px);line-height:1.38;color:var(--ink);font-weight:650}
 .problem-cross{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;color:#ae3d35;background:#fceae7}
 .problem-cross .icon{width:22px;height:22px;stroke-width:2.6}
 .problem-list strong{font-weight:800}
@@ -1333,4 +1333,4 @@ input:not([type='radio']) {
 .problem-turn .problem-bridge{font-weight:800;color:var(--ink);font-size:clamp(17px,3vw,21px);margin-bottom:14px}
 .problem-turn h3{font-family:'DM Sans',Arial,sans-serif;font-size:clamp(27px,6.4vw,45px);font-weight:800;line-height:1.1;color:var(--gold);letter-spacing:-.04em;margin:9px 0 14px}
 .problem-turn strong{color:var(--ink);font-weight:800}
-@media(max-width:460px){.problem-list li{padding:13px 12px;gap:10px}.problem-cross{width:30px;height:30px}.problem-cross .icon{width:19px;height:19px}.problem-turn{margin-top:24px;padding-top:19px}}
+@media(max-width:460px){.problem-list li{padding:16px 12px;gap:10px}.problem-cross{width:30px;height:30px}.problem-cross .icon{width:19px;height:19px}.problem-turn{margin-top:24px;padding-top:19px}}
