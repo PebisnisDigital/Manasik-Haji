@@ -1737,24 +1737,30 @@ main > .faq:last-child{padding-bottom:calc(110px + env(safe-area-inset-bottom, 0
 @keyframes lp2-pricing-point-gentle-v11{0%,100%{transform:translateY(8px)}50%{transform:translateY(-10px)}}
 @keyframes lp2-pricing-pulse-gentle-v11{0%,100%{transform:scale(.985)}50%{transform:scale(1.015)}}
 
-/* Footer v14: fast zoom OUT from the full normal size, never shrinking below it.
-   Space is reserved around the button so its enlarged hit area stays clear of MASUK GAME. */
-#sticky .lp2-menu-inner{gap:42px;padding-block:11px 5px;padding-inline:24px;overflow:visible}
-#sticky .lp2-menu-register{position:relative;transform-origin:center bottom;animation:footer-zoom-v14 .60s cubic-bezier(.25,.7,.35,1) infinite;animation-play-state:running;will-change:transform;z-index:1}
-@keyframes footer-zoom-v14{
- 0%,100%{transform:scale(1);box-shadow:0 3px 0 #a87d37,0 2px 6px #a87d3730}
- 36%,48%{transform:scale(1.24);box-shadow:0 3px 0 #a87d37,0 0 22px #d7a44099}
- 80%{transform:scale(1.04);box-shadow:0 3px 0 #a87d37,0 2px 6px #a87d3730}
+/* Footer v15: headline-inspired impact, CSS only, no competing animation driver. */
+#sticky.lp2-bottom-menu{overflow:visible}
+#sticky .lp2-menu-inner{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:60px;padding-block:12px 7px;padding-inline:46px;overflow:visible}
+#sticky .lp2-menu-register{position:relative;transform-origin:50% 100%;animation:footer-headline-impact-v15 .82s linear infinite;animation-play-state:running;will-change:transform;z-index:2}
+@keyframes footer-headline-impact-v15{
+ 0%,100%{transform:translateY(0) scale(1);box-shadow:0 3px 0 #a87d37}
+ 14%{transform:translateY(-10px) scale(1.30,1.60) rotate(-1deg);box-shadow:0 5px 0 #a87d37,0 0 23px #d7a44099}
+ 27%{transform:translateY(0) scale(1.02,1.02) rotate(.6deg)}
+ 43%{transform:translateY(-5px) scale(1.19,1.36) rotate(-.5deg);box-shadow:0 3px 0 #a87d37,0 0 16px #d7a44088}
+ 59%{transform:translateY(0) scale(1.04,1.06)}
+ 76%{transform:translateY(0) scale(1.08,1.13)}
 }
-#sticky.footer-motion-native .lp2-menu-register{animation:none}
 @media(max-width:600px){
- #sticky .lp2-menu-inner{gap:24px;padding-inline:16px}
- #sticky .lp2-menu-register{animation-name:footer-zoom-mobile-v14}
+ #sticky .lp2-menu-inner{gap:32px;padding-inline:23px}
+ #sticky .lp2-menu-register{animation-name:footer-headline-impact-mobile-v15}
 }
-@keyframes footer-zoom-mobile-v14{
- 0%,100%{transform:scale(1);box-shadow:0 3px 0 #a87d37,0 2px 6px #a87d3730}
- 36%,48%{transform:scale(1.20);box-shadow:0 3px 0 #a87d37,0 0 18px #d7a44099}
- 80%{transform:scale(1.04);box-shadow:0 3px 0 #a87d37,0 2px 6px #a87d3730}
+@keyframes footer-headline-impact-mobile-v15{
+ 0%,100%{transform:translateY(0) scale(1);box-shadow:0 3px 0 #a87d37}
+ 14%{transform:translateY(-9px) scale(1.26,1.54) rotate(-.8deg);box-shadow:0 4px 0 #a87d37,0 0 18px #d7a44099}
+ 27%{transform:translateY(0) scale(1.02)}
+ 43%{transform:translateY(-5px) scale(1.17,1.32) rotate(.4deg)}
+ 59%{transform:translateY(0) scale(1.04)}
+ 76%{transform:translateY(0) scale(1.07,1.12)}
 }
-@media(prefers-reduced-motion:reduce){#sticky .lp2-menu-register{animation:footer-gentle-v14 1.5s ease-in-out infinite}}
-@keyframes footer-gentle-v14{0%,100%{transform:scale(1);box-shadow:0 3px 0 #a87d37}50%{transform:scale(1.05);box-shadow:0 3px 0 #a87d37,0 0 12px #d7a44077}}
+@media(max-width:360px){#sticky .lp2-menu-inner{gap:24px;padding-inline:17px}#sticky .btn{gap:4px;font-size:12px}#sticky .btn .icon{width:17px;height:17px}}
+@media(prefers-reduced-motion:reduce){#sticky .lp2-menu-register{animation:footer-headline-gentle-v15 1.4s ease-in-out infinite}}
+@keyframes footer-headline-gentle-v15{0%,100%{transform:scale(1)}40%{transform:scale(1.12,1.18);box-shadow:0 3px 0 #a87d37,0 0 12px #d7a44077}}
