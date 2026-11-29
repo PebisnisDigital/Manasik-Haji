@@ -1,3 +1,5 @@
+import {mountCharacterMenu} from '../characterMenu.ts';
+import {journeyAvatar} from '../frontSettings.ts';
 import * as THREE from 'three';
 import { createAdventureFeel } from './feel.js';
 import { createAdventureVisuals } from './visuals.js';
@@ -99,5 +101,7 @@ $('start').onclick=begin;$('resume').onclick=begin;$('action').onclick=interact;
 $('sectorA').onclick=()=>sectorChoice('A07');$('sectorB').onclick=()=>sectorChoice('B04');$('sectorC').onclick=()=>sectorChoice('C08');$('sectorBack').onclick=()=>{$('sectorPanel').hidden=true;begin();};
 $('restDone').onclick=restDone;$('restBack').onclick=()=>{$('restPanel').hidden=true;begin();};$('stonePick').onclick=()=>chooseStone(true);$('stoneProvided').onclick=()=>chooseStone(false);$('stoneBack').onclick=()=>{$('stonePanel').hidden=true;begin();};
 $('avatar').onchange=e=>{if(state.stage!==0)return;state.avatar=e.target.value;save();if(world){world.remove(player);player=pilgrim(world,state.avatar==='female'?0x4b826c:0xebe9e0,state.avatar==='female');player.position.set(px,0,pz);}};
-readSave();$('avatar').value=state.avatar;refresh();
+readSave();state.avatar=journeyAvatar(state.avatar);$('avatar').value=state.avatar;refresh();
 try{renderer=new THREE.WebGLRenderer({canvas:$('world'),antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(1.3,devicePixelRatio||1));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=state.stage>=2&&state.stage<7?1.7:1.4;scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(65,1,.1,230);build();const fit=()=>{const w=Math.max(1,innerWidth),h=Math.max(1,innerHeight);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);};fit();addEventListener('resize',fit);controls();requestAnimationFrame(render);if(state.stage===9){$('intro').hidden=true;$('end').hidden=false;}}catch(err){const el=document.createElement('div');el.className='error';el.textContent='Area 3D tidak dapat dibuka. Coba browser yang mendukung WebGL.';document.body.append(el);console.error(err);}
+
+let characterWasActive=false;mountCharacterMenu($('menu'),{getAvatar:()=>state.avatar,program:'hajj',canOpen:()=>active,onOpen:()=>{characterWasActive=active;active=false;},onClose:()=>{active=characterWasActive;}});

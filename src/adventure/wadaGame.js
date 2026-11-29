@@ -1,3 +1,5 @@
+import {mountCharacterMenu} from '../characterMenu.ts';
+import {journeyAvatar} from '../frontSettings.ts';
 import * as THREE from 'three';
 import { createAdventureFeel } from './feel.js';
 import { createAdventureVisuals } from './visuals.js';
@@ -124,5 +126,7 @@ $('uzurConfirm').onclick=confirmUzur;$('uzurBack').onclick=()=>{$('uzurPanel').h
 $('voiceButton').onclick=()=>{voice=!voice;$('voiceButton').textContent=voice?'Suara ON':'Suara OFF';say(target().hint);};
 $('avatar').onchange=e=>{if(state.stage!==0)return;state.avatar=e.target.value;persist();if(player){world.remove(player);player=person(world,state.avatar==='female'?0x4e7e6b:0xf5efe4,state.avatar==='female');player.position.set(px,0,pz);}};
 $('copyBadge').onclick=async()=>{const text='MANASIK ADVENTURE — alur inti Level 03–12 selesai (simulasi edukasi, bukan sertifikasi haji). Jalur Level 12: '+(state.branch==='normal'?'Tawaf Wada’':'Panduan uzur')+'.';try{await navigator.clipboard.writeText(text);$('copyBadge').textContent='Tersalin!';}catch{$('copyBadge').textContent='Salin manual';}};
-load();$('avatar').value=state.avatar;hud();
+load();state.avatar=journeyAvatar(state.avatar);$('avatar').value=state.avatar;hud();
 try{renderer=new THREE.WebGLRenderer({canvas:$('world'),antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(1.35,devicePixelRatio||1));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.3;scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(66,1,.1,220);build();const fit=()=>{const w=Math.max(1,innerWidth),h=Math.max(1,innerHeight);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);};fit();addEventListener('resize',fit);controls();requestAnimationFrame(frame);if(state.stage===9){$('intro').hidden=true;$('ending').hidden=false;showEnding();}}catch(e){const p=document.createElement('div');p.className='error';p.textContent='Game 3D belum dapat dibuka. Coba browser dengan WebGL aktif.';document.body.append(p);console.error(e);}
+
+let characterWasActive=false;mountCharacterMenu($('menu'),{getAvatar:()=>state.avatar,program:'hajj',canOpen:()=>active,onOpen:()=>{characterWasActive=active;active=false;},onClose:()=>{active=characterWasActive;}});

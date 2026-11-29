@@ -1,3 +1,5 @@
+import {mountCharacterMenu} from '../characterMenu.ts';
+import {journeyAvatar} from '../frontSettings.ts';
 import * as THREE from 'three';
 import { createAdventureFeel } from './feel.js';
 import { createAdventureVisuals } from './visuals.js';
@@ -120,5 +122,7 @@ $('laneCorrect').onclick=()=>chooseLane(true);$('laneWrong').onclick=()=>chooseL
 $('wallCorrect').onclick=()=>chooseWall(true);$('wallWrong').onclick=()=>chooseWall(false);$('wallBack').onclick=()=>{$('wallPanel').hidden=true;begin();};
 $('aimSlider').addEventListener('input',e=>{aim=Number(e.target.value);refreshAim();});$('aimLeft').onclick=()=>{aim=Math.max(-100,aim-10);$('aimSlider').value=String(aim);refreshAim();};$('aimRight').onclick=()=>{aim=Math.min(100,aim+10);$('aimSlider').value=String(aim);refreshAim();};$('throwButton').onclick=throwStone;$('aimBack').onclick=closeAim;
 $('avatar').onchange=e=>{if(state.stage!==0)return;state.avatar=e.target.value;save();if(player){world.remove(player);player=person(world,state.avatar==='female'?0x54826f:0xf5eee3,state.avatar==='female');player.position.set(px,0,pz);}};
-restore();$('avatar').value=state.avatar;refresh();
+restore();state.avatar=journeyAvatar(state.avatar);$('avatar').value=state.avatar;refresh();
 try{init();if(state.stage===8){$('intro').hidden=true;$('end').hidden=false;}}catch(error){const el=document.createElement('div');el.className='error';el.textContent='Area Jamarat 3D belum dapat dibuka. Coba browser modern dengan WebGL aktif.';document.body.append(el);console.error(error);}
+
+let characterWasActive=false;mountCharacterMenu($('menu'),{getAvatar:()=>state.avatar,program:'hajj',canOpen:()=>active,onOpen:()=>{characterWasActive=active;active=false;},onClose:()=>{active=characterWasActive;}});

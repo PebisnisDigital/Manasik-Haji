@@ -1,3 +1,5 @@
+import {mountCharacterMenu} from '../characterMenu.ts';
+import {journeyAvatar} from '../frontSettings.ts';
 import * as THREE from 'three';
 import { createAdventureFeel } from './feel.js';
 import { createAdventureVisuals } from './visuals.js';
@@ -126,5 +128,7 @@ $('start').onclick=begin;$('resume').onclick=begin;$('action').onclick=interact;
 $('prayerButton').onclick=()=>{active=false;$('prayer').hidden=false;const isSai=state.stage>=6;$('prayerTitle').textContent=isSai?'Panduan doa Sa’i':'Panduan zikir Tawaf';$('prayerText').textContent=isSai?'Selama Sa’i, berdoa dan berzikir sesuai kemampuan. Perjalanan dimulai dari Safa dan berakhir di Marwah.':'Tawaf dimulai sejajar Hajar Aswad, Ka’bah di sebelah kiri. Perbanyak zikir dan doa; tidak ada doa khusus wajib untuk setiap putaran.';};$('prayerClose').onclick=begin;
 $('voiceButton').onclick=()=>{voice=!voice;$('voiceButton').textContent=voice?'Suara ON':'Suara OFF';say(current().hint);};
 $('avatar').onchange=e=>{if(state.stage!==0)return;state.avatar=e.target.value;persist();if(world){world.remove(player);player=npc(world,state.avatar==='female'?0x56836f:0xf3eee2,state.avatar==='female');player.position.set(px,0,pz);}};
-restore();$('avatar').value=state.avatar;updateHud();
+restore();state.avatar=journeyAvatar(state.avatar);$('avatar').value=state.avatar;updateHud();
 try{renderer=new THREE.WebGLRenderer({canvas:$('world'),antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(1.35,devicePixelRatio||1));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.32;scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(67,1,.1,230);build();function fit(){const w=Math.max(1,innerWidth),h=Math.max(1,innerHeight);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);}fit();addEventListener('resize',fit);controls();requestAnimationFrame(frame);if(state.stage===8){$('intro').hidden=true;$('end').hidden=false;}}catch(e){const box=document.createElement('div');box.className='error';box.textContent='Dunia 3D belum dapat dibuka. Periksa WebGL dan coba browser terbaru.';document.body.append(box);console.error(e);}
+
+let characterWasActive=false;mountCharacterMenu($('menu'),{getAvatar:()=>state.avatar,program:'hajj',canOpen:()=>active,onOpen:()=>{characterWasActive=active;active=false;},onClose:()=>{active=characterWasActive;}});

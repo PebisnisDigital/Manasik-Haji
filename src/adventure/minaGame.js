@@ -1,3 +1,5 @@
+import {mountCharacterMenu} from '../characterMenu.ts';
+import {journeyAvatar} from '../frontSettings.ts';
 import * as THREE from 'three';
 import { createAdventureFeel } from './feel.js';
 import { createAdventureVisuals } from './visuals.js';
@@ -97,4 +99,6 @@ $('start').onclick=begin;$('resume').onclick=begin;$('menu').onclick=pause;$('ac
 $('ihramDone').onclick=ihramDone;$('groupA').onclick=()=>chooseGroup('A07');$('groupB').onclick=()=>chooseGroup('B02');$('groupC').onclick=()=>chooseGroup('C04');$('sectorA').onclick=()=>chooseSector('A07');$('sectorB').onclick=()=>chooseSector('B01');$('sectorC').onclick=()=>chooseSector('C03');$('closeGroup').onclick=()=>{$('groupPanel').hidden=true;begin();};$('closeSector').onclick=()=>{$('sectorPanel').hidden=true;begin();};$('closeIhram').onclick=()=>{$('ihramPanel').hidden=true;begin();};
 $('avatar').onchange=e=>{if(state.stage!==0)return;state.avatar=e.target.value;save();if(player&&worldGroup){worldGroup.remove(player);player=makePerson(worldGroup,state.avatar==='female'?0x608a75:0xf9f2e9,state.avatar==='female');player.position.set(px,0,pz);}};
 $('voice').onclick=()=>{voice=!voice;$('voice').textContent=voice?'Suara ON':'Suara OFF';say(GOALS[state.stage].hint);};
-load();$('avatar').value=state.avatar;refresh();try{init();if(state.stage===8){$('intro').hidden=true;$('finishPanel').hidden=false;}}catch(err){const block=document.createElement('div');block.className='error';block.textContent='Dunia 3D tidak bisa dibuka. Coba browser dengan WebGL aktif.';document.body.append(block);console.error(err);}
+load();state.avatar=journeyAvatar(state.avatar);$('avatar').value=state.avatar;refresh();try{init();if(state.stage===8){$('intro').hidden=true;$('finishPanel').hidden=false;}}catch(err){const block=document.createElement('div');block.className='error';block.textContent='Dunia 3D tidak bisa dibuka. Coba browser dengan WebGL aktif.';document.body.append(block);console.error(err);}
+
+let characterWasActive=false;mountCharacterMenu($('menu'),{getAvatar:()=>state.avatar,program:'hajj',canOpen:()=>active,onOpen:()=>{characterWasActive=active;active=false;},onClose:()=>{active=characterWasActive;}});

@@ -1,3 +1,4 @@
+import {mountCharacterMenu} from './characterMenu.ts';
 import {VoiceGuide} from './audio/VoiceGuide.ts';
 import {STAGES,readHajj,saveHajj,newHajj,advanceHajj,hajjUrl,type HajjState,type HStage} from './hajjProgress.ts';
 import {createSite,type Site,type SiteView} from './hajjScenes.ts';
@@ -40,3 +41,5 @@ function render(){view?.dispose();view=null;const n=STAGES.indexOf(j.stage);bar.
  if(j.stage!=='ihram'&&j.stage!=='done')addButton('Ulangi haji dari awal',()=>{if(confirm('Reset progress latihan haji?')&&persist(newHajj(j.avatar)))render();},'secondary');
 }
 render();window.addEventListener('pageshow',e=>{if(e.persisted){j=readHajj()??newHajj('male');render();}});
+
+mountCharacterMenu(null,{getAvatar:()=>j.avatar,program:'hajj'});

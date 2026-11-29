@@ -1,3 +1,5 @@
+import {mountCharacterMenu} from '../characterMenu.ts';
+import {journeyAvatar} from '../frontSettings.ts';
 import * as THREE from 'three';
 import { createAdventureFeel } from './feel.js';
 import { createAdventureVisuals } from './visuals.js';
@@ -95,5 +97,7 @@ $('start').onclick=begin;$('resume').onclick=begin;$('action').onclick=interacti
 $('briefConfirm').onclick=briefConfirm;$('briefBack').onclick=()=>{$('brief').hidden=true;begin();};$('sectorA').onclick=()=>chooseSector('A07');$('sectorB').onclick=()=>chooseSector('B03');$('sectorC').onclick=()=>chooseSector('C01');$('sectorBack').onclick=()=>{$('sector').hidden=true;begin();};$('wukufDone').onclick=wukufDone;$('wukufBack').onclick=()=>{$('wukuf').hidden=true;begin();};
 $('avatar').onchange=e=>{if(state.stage!==0)return;state.avatar=e.target.value;persist();if(world){world.remove(player);player=person(world,state.avatar==='female'?0x518773:0xf6f3e8,state.avatar==='female');player.position.set(px,0,pz);}};
 $('voiceButton').onclick=()=>{voice=!voice;$('voiceButton').textContent=voice?'Suara ON':'Suara OFF';announce(QUESTS[state.stage].hint);};
-read();$('avatar').value=state.avatar;refresh();
+read();state.avatar=journeyAvatar(state.avatar);$('avatar').value=state.avatar;refresh();
 try{renderer=new THREE.WebGLRenderer({canvas:$('world'),antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(1.4,devicePixelRatio||1));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(65,1,.1,230);build();fit();addEventListener('resize',fit);controls();requestAnimationFrame(render);if(state.stage===9){$('intro').hidden=true;$('end').hidden=false;}}catch(err){const div=document.createElement('div');div.className='error';div.textContent='Dunia 3D tidak dapat dimuat. Coba browser terbaru dengan WebGL aktif.';document.body.append(div);console.error(err);}
+
+let characterWasActive=false;mountCharacterMenu($('menu'),{getAvatar:()=>state.avatar,program:'hajj',canOpen:()=>active,onOpen:()=>{characterWasActive=active;active=false;},onClose:()=>{active=characterWasActive;}});

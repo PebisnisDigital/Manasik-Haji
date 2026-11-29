@@ -1,3 +1,4 @@
+import {mountCharacterMenu} from './characterMenu.ts';
 import { readJourney,writeJourney,newJourney,advance,stageUrl,type Avatar,type Journey,type Stage } from './journey.ts';
 import {VoiceGuide} from './audio/VoiceGuide.ts';
 import {mountMini,type Demo,type DemoKind} from './miniScenes.ts';
@@ -87,3 +88,5 @@ function render():void{
 }
 render();
 window.addEventListener('pageshow',e=>{if(e.persisted){journey=readJourney()??newJourney('male');render();}});
+
+mountCharacterMenu(null,{getAvatar:()=>journey.avatar,program:'umrah'});

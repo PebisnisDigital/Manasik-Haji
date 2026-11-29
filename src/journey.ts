@@ -1,6 +1,7 @@
 export type Avatar='male'|'female';
 export type Stage=0|1|2|3|4|5;
 export interface Journey{version:1;avatar:Avatar;stage:Stage;id:string}
+import {journeyAvatar} from './frontSettings.ts';
 import {scopedKey,tenantUrl,reportProgress} from './tenant.ts';
 const KEY=()=>scopedKey('manasik-umrah-v1');
 export function decodeJourney(raw:string|null):Journey|null{
@@ -12,7 +13,7 @@ export function decodeJourney(raw:string|null):Journey|null{
   }catch{return null;}
 }
 export function readJourney():Journey|null{
-  try{return decodeJourney(localStorage.getItem(KEY()));}catch{return null;}
+  try{const j=decodeJourney(localStorage.getItem(KEY()));return j?{...j,avatar:journeyAvatar(j.avatar)}:null;}catch{return null;}
 }
 export function writeJourney(j:Journey):boolean{
   try{localStorage.setItem(KEY(),JSON.stringify(j));reportProgress('umrah',j.stage);return true;}catch{return false;}

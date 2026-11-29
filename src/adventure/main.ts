@@ -1,3 +1,4 @@
+import {mountCharacterMenu} from '../characterMenu.ts';
 import {journeyAvatar,readSetup} from '../frontSettings.ts';
 import {VoiceGuide} from '../audio/VoiceGuide.ts';
 import {bootTenant,scopedKey} from '../tenant.ts';
@@ -76,4 +77,4 @@ function restart(avatar:Avatar,campaign:Campaign){if(!confirm('Mulai ulang? Koin
 btn('reset').onclick=()=>restart($<HTMLSelectElement>('avatar').value as Avatar,$<HTMLSelectElement>('campaign').value as Campaign);btn('replayMap').onclick=()=>restart(save.avatar,save.campaign);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){ambience.stop();guide.stop();if(taskBusy){if(taskLesson?.npc&&chatVisible)clearTimeout(taskTimer);}else{closeDialogue();world?.setActive(false);}}else{if(sound)void ambience.start();if(taskBusy&&taskLesson?.npc&&chatVisible)taskDialogue();if(transition&&currentLesson&&$('lesson').hidden)showLesson();world?.setActive(!settings&&!transition&&save.quest<3);}});
 window.addEventListener('pagehide',()=>{ambience.stop();if(!taskBusy)world?.setActive(false);});window.addEventListener('pageshow',e=>{if(e.persisted){if(sound)void ambience.start();world?.setActive(!settings&&!transition&&save.quest<3);}});
-bootTenant();mount();
+bootTenant();mount();mountCharacterMenu($('settings'),{getAvatar:()=>save.avatar,canOpen:()=>!transition&&!taskBusy&&!settings&&save.quest<3,onOpen:()=>world?.setActive(false),onClose:()=>{if(!settings&&!transition&&save.quest<3)world?.setActive(true);}});

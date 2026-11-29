@@ -1,3 +1,5 @@
+import {mountCharacterMenu} from '../characterMenu.ts';
+import {journeyAvatar} from '../frontSettings.ts';
 import * as THREE from 'three';
 import { createAdventureFeel } from './feel.js';
 import { createAdventureVisuals } from './visuals.js';
@@ -115,4 +117,6 @@ $('aimSlider').addEventListener('input',refreshAim);$('aimLeft').onclick=()=>{$(
 $('nafarAwal').onclick=()=>{if(state.stage===9&&dayDone(12))finish('awal');};$('nafarTsani').onclick=()=>{if(state.stage===9&&dayDone(12)){$('choice').hidden=true;nextDay(10,13);}};$('choiceBack').onclick=()=>{$('choice').hidden=true;start();};
 $('voiceButton').onclick=()=>{voice=!voice;$('voiceButton').textContent=voice?'Suara ON':'Suara OFF';say(task().hint);};
 $('avatar').onchange=e=>{if(state.stage!==0)return;state.avatar=e.target.value;save();if(player){world.remove(player);player=pilgrim(world,state.avatar==='female'?0x537e68:0xf4efe4,state.avatar==='female');player.position.set(x,0,z);}};
-load();$('avatar').value=state.avatar;hud();try{build();if(state.stage===14){$('intro').hidden=true;$('end').hidden=false;$('endTitle').textContent=state.nafar==='awal'?'Jalur Nafar Awal selesai':'Jalur Nafar Tsani selesai';$('endBody').textContent=state.nafar==='awal'?'42 lontaran pada dua hari Tasyrik.':'63 lontaran pada tiga hari Tasyrik.';}}catch(err){const overlay=document.createElement('div');overlay.className='error';overlay.textContent='Arena Jamarat 3D belum bisa dibuka. Gunakan browser dengan WebGL aktif.';document.body.append(overlay);console.error(err);}
+load();state.avatar=journeyAvatar(state.avatar);$('avatar').value=state.avatar;hud();try{build();if(state.stage===14){$('intro').hidden=true;$('end').hidden=false;$('endTitle').textContent=state.nafar==='awal'?'Jalur Nafar Awal selesai':'Jalur Nafar Tsani selesai';$('endBody').textContent=state.nafar==='awal'?'42 lontaran pada dua hari Tasyrik.':'63 lontaran pada tiga hari Tasyrik.';}}catch(err){const overlay=document.createElement('div');overlay.className='error';overlay.textContent='Arena Jamarat 3D belum bisa dibuka. Gunakan browser dengan WebGL aktif.';document.body.append(overlay);console.error(err);}
+
+let characterWasActive=false;mountCharacterMenu($('menu'),{getAvatar:()=>state.avatar,program:'hajj',canOpen:()=>active,onOpen:()=>{characterWasActive=active;active=false;},onClose:()=>{active=characterWasActive;}});
