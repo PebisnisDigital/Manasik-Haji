@@ -1453,3 +1453,25 @@ main section h2.section-impact-hit{
 #perjalanan .level-preview-media figcaption{font-size:10px;font-weight:650;color:#685635;line-height:1.4;padding:7px 8px;text-align:center}
 @media(max-width:480px){#perjalanan .chapter ol{padding-inline:12px}#perjalanan .chapter .level-preview-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding-block:14px}#perjalanan .level-preview-copy b{font-size:17px}#perjalanan .level-preview-copy span{font-size:13px}#perjalanan .level-preview-media figcaption{font-size:9px;padding:5px 3px}}
 @media(max-width:350px){#perjalanan .chapter .level-preview-row,#perjalanan .chapter .level-preview-row:nth-child(even){grid-template-columns:1fr;grid-template-areas:"copy" "media"}}
+
+/* Complete digital souvenir catalog, staging landing page. */
+.gift-section{background:linear-gradient(180deg,#fffcf4,#fff 35%);border-block:1px solid #e7dcc3}
+.gift-room-preview{margin:24px 0 18px;border:1px solid #d8c497;border-radius:13px;overflow:hidden;background:#253c31}
+.gift-room-preview img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.gift-room-preview figcaption{padding:10px;text-align:center;font-size:12px;color:#fff0c7}
+.gift-catalog-note,.gift-disclaimer{font-size:14px;color:var(--muted);line-height:1.6}
+.gift-category{margin-top:30px}
+.gift-category>h3{font-size:clamp(20px,4vw,26px);font-weight:800;letter-spacing:-.03em;margin:0 0 13px;color:var(--ink)}
+.gift-catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.gift-card{min-width:0;border:1px solid #e4d7b9;border-radius:12px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+.gift-card figure{margin:0;background:#f6eedc}
+.gift-preview-art{display:block;width:100%;height:auto;aspect-ratio:3/2}
+.gift-card figcaption{font-size:10px;color:#6c552b;text-align:center;padding:5px 8px;border-top:1px solid #e9dfc8}
+.gift-copy{padding:15px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;flex:1}
+.gift-copy small{font-size:10px;font-weight:800;letter-spacing:.11em;color:var(--gold)}
+.gift-copy h4{margin:0;font-size:clamp(16px,3vw,21px);font-weight:800;letter-spacing:-.025em;line-height:1.2;color:var(--ink)}
+.gift-copy p{font-size:14px;line-height:1.5;color:var(--muted)}
+.gift-pending{display:inline-block;margin-top:auto;font-size:11px;font-weight:700;border:1px solid #d7c7a3;border-radius:5px;padding:4px 7px;color:#725524;background:#faf4e5}
+.gift-disclaimer{border-top:1px solid #e7dcc3;margin-top:24px;padding-top:15px}
+@media(max-width:480px){.gift-catalog{gap:9px}.gift-copy{padding:11px 9px}.gift-copy p{font-size:13px}.gift-copy h4{font-size:16px}}
+@media(max-width:350px){.gift-catalog{grid-template-columns:1fr}}
