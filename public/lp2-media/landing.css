@@ -1334,3 +1334,22 @@ input:not([type='radio']) {
 .problem-turn h3{font-family:'DM Sans',Arial,sans-serif;font-size:clamp(27px,6.4vw,45px);font-weight:800;line-height:1.1;color:var(--gold);letter-spacing:-.04em;margin:9px 0 14px}
 .problem-turn strong{color:var(--ink);font-weight:800}
 @media(max-width:460px){.problem-list li{padding:16px 12px;gap:10px}.problem-cross{width:30px;height:30px}.problem-cross .icon{width:19px;height:19px}.problem-turn{margin-top:24px;padding-top:19px}}
+
+/* DANGER: distinct dark warning section, with readable large typography. */
+.danger{background:radial-gradient(ellipse at 50% 0%,#402724 0%,#201b19 52%,#171513 100%);color:#fff5e8;padding-block:clamp(44px,8vw,76px);border-block:1px solid #4c3930}
+.danger .wrap{text-align:center}
+.danger-kicker{display:flex;align-items:center;justify-content:center;gap:8px;color:#ffad9e;font-size:clamp(11px,2.5vw,13px);letter-spacing:.12em;font-weight:800;margin:0 0 16px}
+.danger-kicker .icon{width:21px;height:21px;flex:none}
+.danger h2{font-family:'DM Sans',Arial,sans-serif;color:#fff5e8;font-size:clamp(29px,6.4vw,47px);line-height:1.09;letter-spacing:-.045em;font-weight:800;margin:0 auto 17px}
+.danger h2 span{color:#ff9d89}
+.danger-lead{max-width:590px;margin:0 auto 28px;color:#eadbd1;font-size:clamp(16px,3vw,19px);line-height:1.55}
+.danger-list{list-style:none;padding:0;margin:0;display:grid;gap:12px;text-align:left}
+.danger-list li{display:flex;align-items:flex-start;gap:14px;padding:20px 18px;background:#302421;border:1px solid #5a3832;border-left:3px solid #e3735e;border-radius:11px}
+.danger-icon{display:grid;place-items:center;flex:none;width:34px;height:34px;font-size:23px;font-weight:800;color:#ffc6ba;background:#633830;border-radius:50%;line-height:1}
+.danger-list h3{font-family:'DM Sans',Arial,sans-serif;color:#fff5e8;font-weight:800;font-size:clamp(21px,4.5vw,26px);letter-spacing:-.02em;line-height:1.25;margin:1px 0 8px}
+.danger-list p{font-size:clamp(16px,3vw,18px);line-height:1.55;color:#eadbd1;margin:0}
+.danger-close{margin:32px auto 0;padding-top:28px;border-top:1px solid #614538;max-width:620px}
+.danger-close h3{font-family:'DM Sans',Arial,sans-serif;font-size:clamp(25px,5.6vw,37px);line-height:1.14;letter-spacing:-.04em;color:#fff5e8;font-weight:800;margin:0 0 14px}
+.danger-close h3 span{color:#f2c775}
+.danger-close p{font-size:clamp(16px,3vw,19px);line-height:1.6;color:#eadbd1;margin:0}
+@media(max-width:460px){.danger-list li{padding:16px 12px;gap:10px}.danger-icon{width:29px;height:29px;font-size:20px}.danger-close{margin-top:26px;padding-top:22px}}
