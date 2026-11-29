@@ -1737,61 +1737,72 @@ main > .faq:last-child{padding-bottom:calc(110px + env(safe-area-inset-bottom, 0
 @keyframes lp2-pricing-point-gentle-v11{0%,100%{transform:translateY(8px)}50%{transform:translateY(-10px)}}
 @keyframes lp2-pricing-pulse-gentle-v11{0%,100%{transform:scale(.985)}50%{transform:scale(1.015)}}
 
-/* Footer v17: a coherent falling stamp, grounded shadow, motion trail and two shockwaves.
-   CSS runs without JS; the real button and its hit area never move. */
+/* Footer v18 — one shared clock, actual falling stamp and impact wave.
+   Stable click target; independent decoration; no global animation cancellation. */
 #sticky.lp2-bottom-menu{overflow:visible}
 #sticky .lp2-menu-inner{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;padding-block:8px 5px;padding-inline:20px;overflow:visible}
-#sticky .footer-stamp-stage{position:relative;min-width:0;min-height:55px;display:grid;align-items:stretch;isolation:isolate;overflow:visible}
-#sticky .lp2-menu-register{position:relative;width:100%;overflow:visible;transform:none;animation:none;box-shadow:none;background:transparent;border-color:transparent;color:#2a2113;padding:0}
-#sticky .footer-stamp-face{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;border:1px solid #b18332;border-radius:11px;background:linear-gradient(145deg,#fff0b9 0%,#f3cf79 36%,#dbad50 76%,#be8730 100%);box-shadow:0 5px 0 #8d632d,0 8px 12px #78511e50,inset 0 1px 0 #fff7d3;transform-origin:50% 85%;pointer-events:none;z-index:3;animation:footer-slam-v17 1.7s linear infinite;will-change:transform}
+#sticky .footer-stamp-stage{position:relative;min-width:0;min-height:55px;display:grid;align-items:stretch;isolation:isolate;overflow:visible;--stamp-period:1.5s}
+#sticky .lp2-menu-register{position:relative;width:100%;overflow:visible;transform:none;animation:none;box-shadow:none;background:transparent;border-color:transparent;color:#2a2113;padding:0;z-index:2}
+#sticky .footer-stamp-face{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;border:1px solid #9a641c;border-radius:11px;background:linear-gradient(145deg,#fff0b9,#f3cf79 36%,#dbad50 76%,#be8730);box-shadow:0 5px 0 #8d632d,0 8px 12px #78511e50,inset 0 1px 0 #fff7d3;transform-origin:50% 80%;pointer-events:none;animation:footer-slam-v18 var(--stamp-period) linear infinite;will-change:transform}
 #sticky .footer-stamp-face::after{content:"";position:absolute;inset:4px;border:1px dashed #81551d88;border-radius:8px;pointer-events:none}
-#sticky .footer-stamp-shadow{position:absolute;inset:16% 4% -5%;border-radius:50%;background:#60421e;filter:blur(9px);pointer-events:none;z-index:-1;animation:footer-shadow-v17 1.7s linear infinite}
-#sticky .footer-stamp-trail{position:absolute;inset:0;border:2px solid #b47b24;border-radius:11px;background:linear-gradient(0deg,#be842260,transparent);opacity:0;pointer-events:none;z-index:0;animation:footer-trail-v17 1.7s linear infinite}
-#sticky .footer-stamp-ring{position:absolute;inset:1px;border:5px solid #b87812;border-radius:13px;box-shadow:0 0 0 3px #fff0b7,0 0 15px #c28119;opacity:0;pointer-events:none;z-index:2;animation:footer-wave-v17 1.7s linear infinite}
-#sticky .footer-stamp-ring-second{border:3px solid #e5aa32;box-shadow:0 0 0 2px #87530f;animation-name:footer-wave-second-v17}
-#sticky .footer-stamp-rays{position:absolute;inset:-40px -10px -6px;pointer-events:none;z-index:1;opacity:0;animation:footer-rays-v17 1.7s linear infinite;background:linear-gradient(64deg,transparent 47%,#c38725 48%,#ffe3a0 50%,#c38725 52%,transparent 53%) 6% 28%/24px 37px no-repeat,linear-gradient(-64deg,transparent 47%,#c38725 48%,#ffe3a0 50%,#c38725 52%,transparent 53%) 94% 28%/24px 37px no-repeat,linear-gradient(90deg,transparent 40%,#b77816 41%,#ffe0a0 50%,#b77816 59%,transparent 60%) center top/15px 30px no-repeat}
-@keyframes footer-slam-v17{
- 0%,100%{transform:none}
- 8%{transform:translateY(-76px) scale(1.15,1.48) rotate(-6deg);animation-timing-function:linear}
- 18%{transform:translateY(-76px) scale(1.15,1.48) rotate(-6deg);animation-timing-function:cubic-bezier(.65,.05,.95,.5)}
- 29%{transform:translateY(4px) scale(1.06,.72) rotate(2.5deg);animation-timing-function:ease-out}
- 38%{transform:translateY(-14px) scale(1.04,1.22) rotate(-2deg);animation-timing-function:ease-in}
- 45%{transform:translateY(2px) scale(1.02,.92) rotate(.8deg)}
- 53%{transform:translateY(-3px) scale(1,1.06)}
- 61%,100%{transform:none}
+#sticky .footer-stamp-shadow{position:absolute;inset:22% 2% -5%;border-radius:50%;background:#543415;filter:blur(7px);pointer-events:none;z-index:0;animation:footer-shadow-v18 var(--stamp-period) linear infinite}
+#sticky .footer-stamp-trail{position:absolute;inset:0;border:2px solid #9a641c;border-radius:11px;background:linear-gradient(0deg,#c18b38aa,transparent);opacity:0;pointer-events:none;z-index:1;animation:footer-trail-v18 var(--stamp-period) linear infinite}
+#sticky .footer-stamp-ring{position:absolute;inset:0;border:5px solid #a56910;border-radius:13px;box-shadow:0 0 0 3px #ffdd86,0 0 12px #be841f;opacity:0;pointer-events:none;z-index:3;transform-origin:center bottom;animation:footer-wave-v18 var(--stamp-period) linear infinite}
+#sticky .footer-stamp-ring-second{border:3px solid #e4ad3b;box-shadow:0 0 0 2px #9b6518;animation-name:footer-wave-second-v18}
+#sticky .footer-stamp-rays{position:absolute;inset:-64px -12px -4px;pointer-events:none;z-index:1;opacity:0;animation:footer-rays-v18 var(--stamp-period) linear infinite;background:linear-gradient(65deg,transparent 45%,#b57518 46%,#ffe3a0 50%,#b57518 54%,transparent 55%) 3% 35%/28px 54px no-repeat,linear-gradient(-65deg,transparent 45%,#b57518 46%,#ffe3a0 50%,#b57518 54%,transparent 55%) 97% 35%/28px 54px no-repeat,linear-gradient(90deg,transparent 40%,#b77816 41%,#ffe0a0 50%,#b77816 59%,transparent 60%) center top/18px 39px no-repeat}
+@keyframes footer-slam-v18{
+ 0%{transform:translateY(-94px) scale(1.13,1.5) rotate(-6deg);animation-timing-function:linear}
+ 12%{transform:translateY(-94px) scale(1.13,1.5) rotate(-6deg);animation-timing-function:cubic-bezier(.65,.05,.96,.5)}
+ 29%{transform:translateY(3px) scale(1.06,.70) rotate(2deg);animation-timing-function:ease-out}
+ 39%{transform:translateY(-13px) scale(1.04,1.19) rotate(-1.8deg);animation-timing-function:ease-in}
+ 48%{transform:translateY(1px) scale(1.01,.92) rotate(.7deg)}
+ 56%{transform:translateY(-2px) scale(1,1.04)}
+ 63%,100%{transform:none}
 }
-@keyframes footer-shadow-v17{
- 0%,100%{opacity:.38;transform:scale(1,.85)}
- 8%,18%{opacity:.23;transform:scale(1.22,.68);filter:blur(12px)}
- 29%{opacity:.78;transform:scale(.93,.85);filter:blur(3px)}
- 40%{opacity:.38;transform:scale(1.04,.8);filter:blur(8px)}
- 61%{opacity:.38;transform:scale(1,.85);filter:blur(9px)}
+@keyframes footer-shadow-v18{
+ 0%,12%{opacity:.26;transform:scale(1.22,.68);filter:blur(13px)}
+ 29%{opacity:.88;transform:scale(.98,.88);filter:blur(2px)}
+ 42%{opacity:.42;transform:scale(1.03,.85);filter:blur(7px)}
+ 63%,100%{opacity:.4;transform:scale(1,.85);filter:blur(7px)}
 }
-@keyframes footer-trail-v17{
- 0%,17%,36%,100%{opacity:0;transform:translateY(-76px) scale(1.13,1.5) rotate(-6deg)}
- 22%{opacity:.52;transform:translateY(-64px) scale(1.1,1.35) rotate(-5deg)}
- 28%{opacity:.26;transform:translateY(-39px) scale(1.08,1.22) rotate(-3deg)}
+@keyframes footer-trail-v18{
+ 0%,12%{opacity:0;transform:translateY(-94px) scale(1.12,1.46) rotate(-6deg)}
+ 19%{opacity:.6;transform:translateY(-83px) scale(1.10,1.35) rotate(-5deg)}
+ 27%{opacity:.42;transform:translateY(-46px) scale(1.07,1.22) rotate(-3deg)}
+ 37%,100%{opacity:0;transform:translateY(-18px) scale(1.03)}
 }
-@keyframes footer-wave-v17{
+@keyframes footer-wave-v18{
  0%,27%{opacity:0;transform:scale(.94)}
- 29%{opacity:1;transform:scale(1.02)}
- 42%{opacity:.9;transform:scale(1.17,1.48)}
- 56%,100%{opacity:0;transform:scale(1.33,1.92)}
+ 29%{opacity:1;transform:scale(1.03)}
+ 45%{opacity:.86;transform:scale(1.15,1.65)}
+ 64%,100%{opacity:0;transform:scale(1.23,2.18)}
 }
-@keyframes footer-wave-second-v17{
- 0%,32%{opacity:0;transform:scale(1)}
- 34%{opacity:.96;transform:scale(1.05)}
- 49%{opacity:.7;transform:scale(1.21,1.55)}
- 64%,100%{opacity:0;transform:scale(1.36,2.02)}
+@keyframes footer-wave-second-v18{
+ 0%,34%{opacity:0;transform:scale(1)}
+ 36%{opacity:.95;transform:scale(1.05)}
+ 53%{opacity:.75;transform:scale(1.18,1.82)}
+ 72%,100%{opacity:0;transform:scale(1.24,2.35)}
 }
-@keyframes footer-rays-v17{
- 0%,27%{opacity:0;transform:scale(.6)}
+@keyframes footer-rays-v18{
+ 0%,27%{opacity:0;transform:scale(.65)}
  30%{opacity:1;transform:scale(1)}
- 46%{opacity:.55;transform:scale(1.12,1.25) translateY(-9px)}
- 57%,100%{opacity:0;transform:scale(1.18,1.5) translateY(-15px)}
+ 49%{opacity:.65;transform:scale(1.08,1.22) translateY(-8px)}
+ 65%,100%{opacity:0;transform:scale(1.12,1.5) translateY(-15px)}
 }
-#sticky[hidden] .footer-stamp-stage *{animation-play-state:paused}
-#sticky .lp2-menu-register:focus-visible .footer-stamp-face{animation:none;transform:none}
+#sticky .lp2-menu-register:focus-visible{outline:3px solid #372715;outline-offset:3px}
 @media(max-width:600px){#sticky .lp2-menu-inner{gap:23px;padding-inline:14px}#sticky .footer-stamp-face{gap:6px}}
 @media(max-width:360px){#sticky .lp2-menu-inner{gap:18px;padding-inline:9px}#sticky .btn{gap:4px;font-size:12px}#sticky .btn .icon{width:17px;height:17px}}
-@media(prefers-reduced-motion:reduce){#sticky .footer-stamp-stage *{animation:none!important}#sticky .footer-stamp-shadow{opacity:.38}#sticky .footer-stamp-face{transform:none}}
+/* Respect reduced motion without leaving the CTA inert: shorter drop, no tilt,
+   gentler waves, slower repetition, no fast streak or radiating rays. */
+@media(prefers-reduced-motion:reduce){
+ #sticky .footer-stamp-stage{--stamp-period:2.2s}
+ #sticky .footer-stamp-face{animation-name:footer-slam-gentle-v18}
+ #sticky .footer-stamp-shadow{animation-name:footer-shadow-gentle-v18}
+ #sticky .footer-stamp-trail,#sticky .footer-stamp-rays{animation:none;opacity:0}
+ #sticky .footer-stamp-ring{animation-name:footer-wave-gentle-v18}
+ #sticky .footer-stamp-ring-second{animation-name:footer-wave-second-gentle-v18}
+}
+@keyframes footer-slam-gentle-v18{0%,12%{transform:translateY(-10px) scale(1,1.08)}29%{transform:scale(1,.94)}39%{transform:scale(1,1.02)}63%,100%{transform:none}}
+@keyframes footer-shadow-gentle-v18{0%,12%{opacity:.28;transform:scale(1.04,.85)}29%{opacity:.6;transform:scale(.98,.85)}63%,100%{opacity:.4;transform:scale(1,.85)}}
+@keyframes footer-wave-gentle-v18{0%,27%{opacity:0;transform:scale(1)}29%{opacity:.65;transform:scale(1.02)}64%,100%{opacity:0;transform:scale(1.08,1.24)}}
+@keyframes footer-wave-second-gentle-v18{0%,34%{opacity:0;transform:scale(1)}36%{opacity:.5;transform:scale(1.02)}72%,100%{opacity:0;transform:scale(1.09,1.3)}}
