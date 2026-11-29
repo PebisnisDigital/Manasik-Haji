@@ -52,8 +52,9 @@ export default async function handler(req,res){
  let data;try{data=typeof req.body==='string'?JSON.parse(req.body):req.body??{};if(!data||typeof data!=='object'||Array.isArray(data)||JSON.stringify(data).length>10000)throw Error();}catch{return reply(400,{error:'Data tidak valid.'});}
  try{
   
-  if(op==='status'){const d=await rpc(secret,'status');let status=d.status,username=d.username;if(status==='connected'&&enabled()){try{const a=await repliz('/'+d.account_id);if(a.isConnected===false)status='disconnected';username=a.username??username;}catch(e){if(e.status===404)status='disconnected';}}return reply(200,{enabled:enabled(),status,username,platform:d.platform,targets:d.targets??[],resumable:d.resumable});}
-  if(['auto-status','auto-activate','auto-stop'].includes(op)){const result=await rpc(secret,op,data);return reply(200,result);}
+  if(op==='status'){const d=await rpc(secret,'status');let status=d.status,username=d.username;if(status==='connected'&&enabled()){try{const a=await repliz('/'+d.account_id);if(a.isConnected===false)status='disconnected';username=a.username??username;}catch(e){if(e.status===404)status='disconnected';}}return reply(200,{enabled:enabled(),status,username,platform:d.platform,targets:d.targets??[],resumable:d.resumable,cancellable:d.cancellable});}
+  if(op==='cancel-pending'){if(data.confirm!==true||!['threads','whatsapp'].includes(data.platform))return reply(400,{error:'Konfirmasi diperlukan.'});return reply(200,await rpc(secret,op,data));}
+  if(['auto-status','auto-activate','auto-stop'].includes(op)){if(op==='auto-activate'){const d=await rpc(secret,'status');if(d.status!=='connected'||!d.account_id)throw new Err(409,'Hubungkan akun terlebih dahulu.');const a=await repliz('/'+d.account_id);if(a.isConnected!==true||a.type!==d.platform||(a.id??a._id)!==d.account_id)throw new Err(409,'Akun belum aktif di Repliz. Periksa koneksi.');}const result=await rpc(secret,op,data);return reply(200,result);}
   if(!enabled())return reply(503,{error:'Koneksi AUTOJUALAN belum siap. Silakan hubungi tim support.'});
   if(op==='wa-start'){
    if(data.consent!==true)return reply(400,{error:'Persetujuan diperlukan.'});
@@ -62,7 +63,7 @@ export default async function handler(req,res){
    catch(e){await rpc(secret,'cancel_unstarted',{platform:'whatsapp',state}).catch(()=>{});throw e;}
   }
   if(op==='wa-poll'){
-   const pending=await rpc(secret,'wa_get',{platform:'whatsapp'});const token=pending.token;
+   const pending=await rpc(secret,'wa_get',{platform:'whatsapp'});if(pending.status==='none')return reply(200,{status:'none',expired:true});const token=pending.token;
    let session;try{session=await repliz('/whatsapp/session?'+new URLSearchParams({token}));}catch(e){if(e.status===404){await rpc(secret,'wa_expire',{platform:'whatsapp',token});return reply(200,{status:'none',expired:true});}throw e;}
    if(pending.expired){if(session.isConnected===false){await rpc(secret,'wa_expire',{platform:'whatsapp',token});return reply(200,{status:'none',expired:true});}if(!pending.scan_grace)return reply(200,{status:'pending',expired:true,platform:'whatsapp',scanned:true});}
    if(session.isConnected!==true){const qr=normalizeWaQr(session.qrcode);if(session.qrcode&&!qr)console.warn('AUTOJUALAN WA QR invalid format');return reply(200,{status:'pending',platform:'whatsapp',qrcode:qr});}
