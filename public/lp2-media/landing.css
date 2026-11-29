@@ -1638,3 +1638,29 @@ main section h2.section-impact-hit{
 #harga .pricing-recap strong{font-size:20px;color:#302619}
 #harga .pricing-recap span{font-size:13px;color:#6a6258}
 @media(max-width:600px){#harga .pricing-value-grid,#harga .pricing-gifts .pricing-checklist{grid-template-columns:1fr}#harga .pricing-value-group{padding:13px}#harga .pricing-commission{display:block}#harga .pricing-commission p{margin-top:10px}}
+
+/* Pricing spotlight: gold motion, larger CTA, and three staggered pointing fingers. */
+#harga .offer{position:relative;isolation:isolate;border:2px solid #bd9550;border-radius:19px;animation:pricing-gold-halo 3.4s ease-in-out infinite}
+#harga .offer-prices{position:relative;overflow:hidden;background:linear-gradient(112deg,#24241f 10%,#3d3220 54%,#24241f 90%);background-size:200% 100%;animation:pricing-price-lustre 6s ease-in-out infinite}
+#harga .offer-prices>div{position:relative;z-index:1}
+#harga .offer-prices strong{font-weight:900;text-shadow:0 0 18px #eec36c45}
+#harga .pricing-cta-stage{position:relative;display:grid;justify-items:center;gap:10px;padding-top:8px}
+#harga .pricing-cta{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:13px;width:100%;min-height:76px;padding:20px 16px;border:2px solid #e4bf6a;border-radius:14px;background:linear-gradient(110deg,#f8dfa4,#e7bb60 52%,#d6a248);color:#241a0b;font-size:clamp(18px,3.5vw,25px);font-weight:950;line-height:1.25;letter-spacing:.02em;text-align:center;box-shadow:0 6px 0 #946928,0 12px 26px #b7823d55;animation:pricing-cta-pulse 2.8s ease-in-out infinite;cursor:pointer}
+#harga .pricing-cta>span,#harga .pricing-cta>.icon{position:relative;z-index:1}
+#harga .pricing-cta>.icon{width:25px;height:25px;flex:none}
+#harga .pricing-cta::after{content:"";position:absolute;inset:-60% auto -60% -45%;width:28%;background:linear-gradient(90deg,transparent,#fff9df99,transparent);transform:skewX(-24deg) translateX(0);pointer-events:none;animation:pricing-cta-sweep 3.4s ease-in-out infinite}
+#harga .pricing-cta:hover{filter:brightness(1.07)}
+#harga .pricing-cta:focus-visible{outline:3px solid #372715;outline-offset:4px}
+#harga .pricing-cta:active{animation:none;transform:translateY(4px);box-shadow:0 2px 0 #946928}
+#harga .pricing-pointing-hands{display:flex;align-items:center;justify-content:center;gap:12px;min-height:54px;padding:7px 0 2px;pointer-events:none;user-select:none}
+#harga .pricing-pointing-hands span{display:inline-block;font-size:clamp(29px,5.5vw,40px);line-height:1;filter:drop-shadow(0 3px 5px #b7823d65);animation:pricing-finger-bounce 1.1s ease-in-out infinite}
+#harga .pricing-pointing-hands span:nth-child(2){animation-delay:.14s}
+#harga .pricing-pointing-hands span:nth-child(3){animation-delay:.28s}
+#harga .pricing-cta-stage+.small-note{margin-top:5px}
+@keyframes pricing-gold-halo{0%,100%{box-shadow:0 6px 18px #b78b3d24,0 0 0 1px #e1c07845}50%{box-shadow:0 8px 36px #b78b3d52,0 0 0 3px #e1c07873}}
+@keyframes pricing-price-lustre{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes pricing-cta-pulse{0%,100%{transform:scale(1);box-shadow:0 6px 0 #946928,0 12px 22px #b7823d45}50%{transform:scale(1.012);box-shadow:0 6px 0 #946928,0 12px 36px #b7823d85}}
+@keyframes pricing-cta-sweep{0%,18%{transform:skewX(-24deg) translateX(0)}65%,100%{transform:skewX(-24deg) translateX(620%)}}
+@keyframes pricing-finger-bounce{0%,100%{transform:translateY(4px)}50%{transform:translateY(-7px)}}
+@media(max-width:600px){#harga .pricing-cta{min-height:70px;padding:17px 10px;font-size:19px}#harga .pricing-pointing-hands{gap:10px}#harga .offer{border-radius:15px}}
+@media(prefers-reduced-motion:reduce){#harga .offer,#harga .offer-prices,#harga .pricing-cta,#harga .pricing-cta::after,#harga .pricing-pointing-hands span{animation:none}#harga .pricing-cta::after{display:none}}
