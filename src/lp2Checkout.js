@@ -1,3 +1,4 @@
+import { timeoutSignal } from './requestTimeout.ts';
 import { manualConfirmationUrl } from './registrationHandoff.ts';
 
 const el = (id) => document.getElementById(id);
@@ -27,7 +28,7 @@ async function request(action, body) {
     cache: 'no-store',
     headers: body ? { 'Content-Type': 'application/json' } : {},
     body: body ? JSON.stringify(body) : undefined,
-    signal: AbortSignal.timeout(action.startsWith('/qris') ? 30000 : 12000),
+    signal: timeoutSignal(action.startsWith('/qris') ? 30000 : 12000),
   });
   const data = await response.json();
   if (body && version !== revision) throw Error('Checkout telah ditutup.');

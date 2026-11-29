@@ -1,3 +1,4 @@
+import { timeoutSignal } from '../requestTimeout.ts';
 import {CITY_BOARD_POINT,CITY_BOARD_SPAWN} from './cityLayout.ts';
 import {bindTicket,clearTicketOwner,syncTicketProgress,saveTicketProgress,ticketOwner} from '../ticketProgress.ts';
 import {beginReplay,endReplay,replayKey} from './levelReplay.ts';
@@ -38,7 +39,7 @@ export async function verifyDistrictBoard():Promise<{program:Program;name:string
  if(preview){clearTicketOwner();return {program:'hajj',name:'Peserta Demo'};}
  if(example){clearTicketOwner();const current=readSetup()??defaultSetup(),avatar=new URLSearchParams(location.search).get('avatar');if(!saveSetup({...current,program:'hajj',avatar:avatar==='female'||avatar==='male'?avatar:current.avatar})||!saveStory({name:'Peserta Contoh',briefed:true}))throw Error('Penyimpanan demo belum tersedia.');return {program:'hajj',name:'Peserta Contoh'};}
  if(demo){clearTicketOwner();const setup=readSetup()??defaultSetup();return {program:setup.program,name:readStory().name};}
- const res=await fetch(new URL('./api/registration',location.href),{credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(8000)});
+ const res=await fetch(new URL('./api/registration',location.href),{credentials:'same-origin',cache:'no-store',signal:timeoutSignal(8000)});
  const data=await res.json(),r=data.registration;
  if(!res.ok||r?.status!=='approved'||r.access_suspended||!['hajj','umrah'].includes(r.program)||!['male','female'].includes(r.avatar))throw Error('Tiket belum aktif. Buka kembali magic link pribadi dari admin.');
  bindTicket(r.id,r.name??'',r.program);endReplay();

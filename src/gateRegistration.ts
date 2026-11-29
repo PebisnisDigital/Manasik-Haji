@@ -1,3 +1,4 @@
+import { timeoutSignal } from './requestTimeout.ts';
 import {landingAffiliate,claimedLandingCoupon,currentLandingCoupon,resolveLandingCoupon,clearClaimedLandingCoupon} from './landingReferral.ts';
 import {manualConfirmationUrl,registrationSummary} from './registrationHandoff.ts';
 import {readSetup,saveSetup} from './frontSettings.ts';
@@ -10,7 +11,7 @@ type Quote={code:string;amount:number;discount:number;commission:number};
 type BankOption={id:string;bank:string;account:string;holder:string};
 type ResponseData={ticket:{amount:number;bank:string;account:string;holder:string;enabled?:boolean;manual_enabled?:boolean;bank_options?:BankOption[];qris_enabled?:boolean;qris_test?:boolean};qris?:Qris|null;coupon?:Quote;registration:Registration|null;href?:string;lookup?:'verified'|'review'|'new'|'suspended'};
 async function request(action='',body?:unknown):Promise<ResponseData>{
- const response=await fetch(new URL('./api/registration'+action,location.href),{method:body?'POST':'GET',credentials:'same-origin',cache:'no-store',headers:body?{'Content-Type':'application/json'}:{},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(action.startsWith('/qris')?30000:8000)});
+ const response=await fetch(new URL('./api/registration'+action,location.href),{method:body?'POST':'GET',credentials:'same-origin',cache:'no-store',headers:body?{'Content-Type':'application/json'}:{},...(body?{body:JSON.stringify(body)}:{}),signal:timeoutSignal(action.startsWith('/qris')?30000:8000)});
  const data=await response.json();if(!response.ok)throw Error(data.error||'Layanan belum tersedia.');
  if(!Number.isInteger(data?.ticket?.amount)||data.ticket.amount<10000||data.ticket.amount>999999||typeof data.ticket.account!=='string'||data.registration&&!['pending','reported','approved'].includes(data.registration.status))throw Error('Respons pendaftaran tidak valid.');return data;
 }

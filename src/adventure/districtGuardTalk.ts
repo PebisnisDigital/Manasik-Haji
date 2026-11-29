@@ -1,3 +1,4 @@
+import { timeoutSignal } from '../requestTimeout.ts';
 import * as THREE from 'three';
 type Identity={name:string;email:string;phone:string};
 type Anchor={x:number;z:number};
@@ -40,7 +41,7 @@ export function mountDistrictGuard(o:Options){
  return {dispose,layout};
 }
 export async function verifyDistrictIdentity(identity:Identity,program:string){
- const res=await fetch(new URL('./api/registration',location.href),{credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(8000)});
+ const res=await fetch(new URL('./api/registration',location.href),{credentials:'same-origin',cache:'no-store',signal:timeoutSignal(8000)});
  if(!res.ok)throw Error('Pemeriksaan gagal');
  const r=(await res.json()).registration;
  const text=(v:unknown)=>typeof v==='string'?v.trim().toLowerCase().replace(/\s+/g,' '):'';

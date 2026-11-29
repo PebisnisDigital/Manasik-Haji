@@ -1,3 +1,4 @@
+import { timeoutSignal } from './requestTimeout.ts';
 import {mountMemberSupportShortcut} from './memberSupport.ts';
 import {ADMIN_WHATSAPP} from './registrationHandoff.ts';
 type Withdrawal={id:string;amount:number;status:string;created_at:string;reference:string|null;note:string|null};
@@ -58,7 +59,7 @@ async function bootAffiliate(){
  if(location.hash){history.replaceState(null,'',location.pathname+location.search);}
  if(token!==null||new URLSearchParams(location.search).get('access')==='1'){
   if(!token||!/^[a-f0-9]{64}$/.test(token)){notice.textContent='Magic Link affiliate tidak valid. Gunakan tautan lengkap dari admin.';return;}
-  try{const res=await fetch('/api/registration/redeem',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({token}),signal:AbortSignal.timeout(8000)});const data=await res.json();if(!res.ok||data.registration?.status!=='approved'||data.registration.access_suspended)throw Error(data.error||'Magic Link affiliate belum aktif.');history.replaceState(null,'',location.pathname);}
+  try{const res=await fetch('/api/registration/redeem',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({token}),signal:timeoutSignal(8000)});const data=await res.json();if(!res.ok||data.registration?.status!=='approved'||data.registration.access_suspended)throw Error(data.error||'Magic Link affiliate belum aktif.');history.replaceState(null,'',location.pathname);}
   catch(e){notice.textContent=e instanceof Error?e.message:'Akses affiliate gagal. Buka kembali Magic Link dari admin.';return;}
  }
  await run();
