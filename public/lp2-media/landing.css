@@ -1300,3 +1300,18 @@ input:not([type='radio']) {
 .hero .area-choices { padding-bottom:10px; }
 .hero .hero-actions { margin:20px 0 29px; }
 @media(max-width:460px){.hero .game-gallery{margin-top:19px}.hero .area-choices{padding-bottom:8px}.hero .hero-actions{margin:16px 0 24px}}
+
+/* Four hero benefits, with generous mobile spacing. */
+.hero .facts {grid-template-columns:repeat(4,minmax(0,1fr));}
+.hero .facts > div {min-width:0;gap:7px;padding-inline:6px;}
+.hero .facts b {font-size:12px;}
+.hero .facts small {font-size:10px;}
+@media(max-width:600px){
+ .hero .facts {grid-template-columns:repeat(2,minmax(0,1fr));row-gap:16px;}
+ .hero .facts > div {flex-direction:row;justify-content:flex-start;text-align:left;padding-inline:12px;}
+ .hero .facts > div:nth-child(3){border-left:0;}
+}
+@media(max-width:350px){
+ .hero .facts > div {padding-inline:5px;gap:5px;}
+ .hero .facts b {font-size:11px;}
+}
