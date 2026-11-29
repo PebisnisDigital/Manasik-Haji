@@ -1272,3 +1272,83 @@ input:not([type='radio']) {
 @media (max-width: 350px) {
   .hero h1.hero-impact { font-size: 27px; }
 }
+
+/* Rotating stamp hero: a fixed prefix and one impact at a time. */
+.hero h1.hero-stamp-title {
+  display:flex; flex-direction:column; align-items:center; gap:8px;
+  font-family:'DM Sans',Arial,sans-serif; font-weight:800;
+  margin:19px auto 21px; width:100%; line-height:1;
+  letter-spacing:-.055em;
+}
+.stamp-sr {
+  position:absolute; width:1px; height:1px; overflow:hidden;
+  clip-path:inset(50%); white-space:nowrap;
+}
+.stamp-prefix {
+  color:var(--ink); font-size:clamp(35px,7.5vw,60px);
+  font-weight:800; letter-spacing:-.045em;
+}
+.stamp-stage {
+  position:relative; display:grid; place-items:center;
+  width:100%; min-height:clamp(91px,15vw,124px); isolation:isolate;
+}
+.stamp-card {
+  --delay:0s;
+  grid-area:1 / 1; width:min(94%,535px);
+  position:relative; display:grid; place-items:center; isolation:isolate;
+  opacity:0;
+  animation:lp2-stamp-presence 6s linear infinite;
+  animation-delay:var(--delay); animation-fill-mode:backwards;
+}
+.stamp-ai {--delay:2s;}
+.stamp-cuan {--delay:4s;}
+.stamp-word {
+  position:relative; display:grid; place-items:center; width:100%;
+  min-height:clamp(72px,12vw,100px); padding:12px 10px;
+  border:2px solid #8b6228; border-radius:14px;
+  background:linear-gradient(155deg,#fff0bc 0%,#f4ce79 35%,#d9a74e 76%,#b98230 100%);
+  box-shadow:0 5px 0 #8d632d,0 12px 26px #79521b24,inset 0 1px 0 #fff9d9;
+  color:#21190c; font-size:clamp(29px,7.7vw,65px);
+  font-weight:800; letter-spacing:-.045em; line-height:1;
+  white-space:nowrap; transform-origin:50% 75%;
+  animation:lp2-stamp-slam 6s cubic-bezier(.18,.84,.3,1.13) infinite;
+  animation-delay:var(--delay); animation-fill-mode:backwards;
+}
+.stamp-word::before {
+  content:''; position:absolute; inset:5px;
+  border:1px dashed #81551d99; border-radius:9px; pointer-events:none;
+}
+.stamp-card::before {
+  content:''; position:absolute; inset:-5px; z-index:-1;
+  border:2px solid #c48e37; border-radius:19px;
+  pointer-events:none; opacity:0;
+  animation:lp2-impact-ring 6s ease-out infinite;
+  animation-delay:var(--delay); animation-fill-mode:backwards;
+}
+@keyframes lp2-stamp-presence {
+  0%,30% {opacity:1;}
+  33.2%,100% {opacity:0;}
+}
+@keyframes lp2-stamp-slam {
+  0% {transform:translateY(-42px) scale(1.55) rotate(-7deg); opacity:0;}
+  4% {transform:translateY(7px) scale(.86) rotate(2deg); opacity:1;}
+  7% {transform:translateY(-4px) scale(1.09) rotate(-1deg); opacity:1;}
+  10% {transform:translateY(1px) scale(.98) rotate(.5deg); opacity:1;}
+  13%,100% {transform:translateY(0) scale(1) rotate(-1.2deg); opacity:1;}
+}
+@keyframes lp2-impact-ring {
+  0%,3% {opacity:0;transform:scale(.8);}
+  5% {opacity:.85;transform:scale(.97);}
+  13%,100% {opacity:0;transform:scale(1.12);}
+}
+@media(max-width:460px) {
+  .hero h1.hero-stamp-title {gap:5px;margin:15px auto 17px;}
+  .stamp-word {font-size:clamp(29px,8.6vw,42px);border-radius:12px;}
+  .stamp-stage {min-height:91px;}
+}
+@media(prefers-reduced-motion:reduce) {
+  .stamp-stage {display:flex;flex-direction:column;gap:9px;min-height:0;}
+  .stamp-card,.stamp-word,.stamp-card::before {animation:none!important;opacity:1;transform:none;}
+  .stamp-card::before {display:none;}
+  .stamp-word {min-height:0;font-size:clamp(25px,6vw,40px);padding:9px 12px;}
+}
