@@ -1608,3 +1608,33 @@ main section h2.section-impact-hit{
  #siapa-yang-cocok .audience-marquee-right .audience-track{animation-duration:120s}
  #siapa-yang-cocok .audience-komunitas .audience-track{animation-duration:105s}
 }
+
+/* Pricing value stack: responsive, white/gold, fully readable without JavaScript. */
+#harga .pricing-value-intro {border-top:1px solid var(--line); margin:20px 0 16px;padding-top:20px}
+#harga .pricing-value-intro>span,#harga .pricing-commission small{display:block;color:#856323;font-size:11px;font-weight:800;letter-spacing:.09em}
+#harga .pricing-value-intro h3{font-size:clamp(21px,3vw,30px);line-height:1.15;margin:7px 0}
+#harga .pricing-value-intro p{font-size:14px;line-height:1.6}
+#harga .pricing-value-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 20px}
+#harga .pricing-value-group{min-width:0;padding:16px;border:1px solid #e5dcc7;border-radius:12px;background:#fffdfa}
+#harga .pricing-gifts{grid-column:1/-1}
+#harga .pricing-group-head{display:flex;align-items:flex-start;gap:10px}
+#harga .pricing-group-num{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;border-radius:8px;background:#27251e;color:#f4d58d;font-weight:800;font-size:13px}
+#harga .pricing-group-head h3{font-size:15px;line-height:1.3;margin:0;color:#27251e;font-weight:850}
+#harga .pricing-group-head p{font-size:12px;line-height:1.4;margin:3px 0 0}
+#harga .pricing-checklist{margin:12px 0 0;padding-top:2px;display:grid;gap:0;border-top:1px solid #e5dcc7}
+#harga .pricing-gifts .pricing-checklist{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}
+#harga .pricing-checklist li{display:flex;align-items:flex-start;font-size:14px;font-weight:650;line-height:1.45;margin-top:10px;min-width:0}
+#harga .pricing-checklist .icon{flex:none;color:#927126;width:16px;height:20px}
+#harga .pricing-coming{color:#6e665b;font-weight:500}
+#harga .pricing-coming .icon{color:#a29a8d}
+#harga .pricing-coming small{display:inline-block;color:#705f47;font-size:10px;line-height:1.5;border:1px solid #ded4c2;border-radius:4px;padding:0 4px;margin-left:3px;vertical-align:middle}
+#harga .pricing-group-note{font-size:11px;line-height:1.5;color:#6a6258;margin-top:13px}
+#harga .pricing-commission{display:flex;align-items:center;gap:18px;padding:18px;border-radius:12px;background:#26241e;color:white;margin-bottom:16px}
+#harga .pricing-commission small{color:#f2d38a}
+#harga .pricing-commission strong{display:block;color:#f5d48d;font-size:clamp(36px,6vw,55px);line-height:1.05;white-space:nowrap}
+#harga .pricing-commission strong span{font-size:16px}
+#harga .pricing-commission p{margin:0;font-size:12px;line-height:1.55;color:#eee7d8}
+#harga .pricing-recap{text-align:center;margin:20px 0 16px;display:grid;gap:4px}
+#harga .pricing-recap strong{font-size:20px;color:#302619}
+#harga .pricing-recap span{font-size:13px;color:#6a6258}
+@media(max-width:600px){#harga .pricing-value-grid,#harga .pricing-gifts .pricing-checklist{grid-template-columns:1fr}#harga .pricing-value-group{padding:13px}#harga .pricing-commission{display:block}#harga .pricing-commission p{margin-top:10px}}
