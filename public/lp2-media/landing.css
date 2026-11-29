@@ -1737,18 +1737,24 @@ main > .faq:last-child{padding-bottom:calc(110px + env(safe-area-inset-bottom, 0
 @keyframes lp2-pricing-point-gentle-v11{0%,100%{transform:translateY(8px)}50%{transform:translateY(-10px)}}
 @keyframes lp2-pricing-pulse-gentle-v11{0%,100%{transform:scale(.985)}50%{transform:scale(1.015)}}
 
-/* Footer v13: independent automatic motion, no pricing pause coupling. */
-#sticky .lp2-menu-inner{gap:16px;padding-block:6px;overflow:visible}
-#sticky .lp2-menu-register{position:relative;transform-origin:center;animation:footer-urgent-v13 .78s ease-in-out infinite;animation-play-state:running;will-change:transform;z-index:1}
-@keyframes footer-urgent-v13{
- 0%,100%{transform:translateY(2px) scale(.88);box-shadow:0 3px 0 #a87d37,0 2px 6px #a87d3730}
- 28%{transform:translateY(-5px) scale(1.025);box-shadow:0 3px 0 #a87d37,0 0 19px #d7a44099}
- 50%{transform:translateY(1px) scale(.91);box-shadow:0 3px 0 #a87d37,0 2px 6px #a87d3730}
- 72%{transform:translateY(-4px) scale(1.02);box-shadow:0 3px 0 #a87d37,0 0 17px #d7a44088}
+/* Footer v14: fast zoom OUT from the full normal size, never shrinking below it.
+   Space is reserved around the button so its enlarged hit area stays clear of MASUK GAME. */
+#sticky .lp2-menu-inner{gap:42px;padding-block:11px 5px;padding-inline:24px;overflow:visible}
+#sticky .lp2-menu-register{position:relative;transform-origin:center bottom;animation:footer-zoom-v14 .60s cubic-bezier(.25,.7,.35,1) infinite;animation-play-state:running;will-change:transform;z-index:1}
+@keyframes footer-zoom-v14{
+ 0%,100%{transform:scale(1);box-shadow:0 3px 0 #a87d37,0 2px 6px #a87d3730}
+ 36%,48%{transform:scale(1.24);box-shadow:0 3px 0 #a87d37,0 0 22px #d7a44099}
+ 80%{transform:scale(1.04);box-shadow:0 3px 0 #a87d37,0 2px 6px #a87d3730}
 }
 #sticky.footer-motion-native .lp2-menu-register{animation:none}
-@media(max-width:420px){#sticky .lp2-menu-inner{gap:12px}}
-@media(prefers-reduced-motion:reduce){
- #sticky .lp2-menu-register{animation:footer-gentle-v13 1.5s ease-in-out infinite}
+@media(max-width:600px){
+ #sticky .lp2-menu-inner{gap:24px;padding-inline:16px}
+ #sticky .lp2-menu-register{animation-name:footer-zoom-mobile-v14}
 }
-@keyframes footer-gentle-v13{0%,100%{transform:scale(.97);box-shadow:0 3px 0 #a87d37}50%{transform:scale(1.01);box-shadow:0 3px 0 #a87d37,0 0 12px #d7a44077}}
+@keyframes footer-zoom-mobile-v14{
+ 0%,100%{transform:scale(1);box-shadow:0 3px 0 #a87d37,0 2px 6px #a87d3730}
+ 36%,48%{transform:scale(1.20);box-shadow:0 3px 0 #a87d37,0 0 18px #d7a44099}
+ 80%{transform:scale(1.04);box-shadow:0 3px 0 #a87d37,0 2px 6px #a87d3730}
+}
+@media(prefers-reduced-motion:reduce){#sticky .lp2-menu-register{animation:footer-gentle-v14 1.5s ease-in-out infinite}}
+@keyframes footer-gentle-v14{0%,100%{transform:scale(1);box-shadow:0 3px 0 #a87d37}50%{transform:scale(1.05);box-shadow:0 3px 0 #a87d37,0 0 12px #d7a44077}}
