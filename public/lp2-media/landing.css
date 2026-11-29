@@ -1353,3 +1353,38 @@ input:not([type='radio']) {
 .danger-close h3 span{color:#f2c775}
 .danger-close p{font-size:clamp(16px,3vw,19px);line-height:1.6;color:#eadbd1;margin:0}
 @media(max-width:460px){.danger-list li{padding:16px 12px;gap:10px}.danger-icon{width:29px;height:29px;font-size:20px}.danger-close{margin-top:26px;padding-top:22px}}
+
+/* Section headlines: one stamp-like impact on first entry into the viewport.
+   Keep the original type and layout. Content is always visible without JS. */
+main section h2.section-impact-hit{
+  transform-origin:50% 70%;
+  animation:lp2-section-impact .7s cubic-bezier(.18,.84,.3,1.13) both;
+}
+@keyframes lp2-section-impact{
+  0%{opacity:.15;transform:translateY(-24px) scale(1.13) rotate(-1.6deg)}
+  25%{opacity:1;transform:translateY(5px) scale(.91) rotate(.9deg)}
+  45%{transform:translateY(-3px) scale(1.045) rotate(-.55deg)}
+  65%{transform:translateY(2px) scale(.98) rotate(.3deg)}
+  82%{transform:scale(1.012)}
+  100%{opacity:1;transform:none}
+}
+@media(max-width:460px){
+  main section h2.section-impact-hit{animation-name:lp2-section-impact-mobile}
+}
+@keyframes lp2-section-impact-mobile{
+  0%{opacity:.15;transform:translateY(-18px) scale(1.045) rotate(-1deg)}
+  25%{opacity:1;transform:translateY(5px) scale(.92) rotate(.6deg)}
+  45%{transform:translateY(-3px) scale(1.035) rotate(-.4deg)}
+  65%{transform:translateY(2px) scale(.98)}
+  82%{transform:scale(1.01)}
+  100%{opacity:1;transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+  main section h2.section-impact-hit{animation:lp2-section-impact-gentle .45s ease-out both}
+}
+@keyframes lp2-section-impact-gentle{
+  0%{opacity:.7;transform:scale(1.025)}
+  30%{opacity:1;transform:scale(.98)}
+  65%{transform:scale(1.007)}
+  100%{opacity:1;transform:none}
+}
