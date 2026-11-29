@@ -1571,12 +1571,23 @@ main section h2.section-impact-hit{
 .audience-slide-copy small{color:#856022;font-weight:800;font-size:9px;letter-spacing:.09em}
 .audience-slide-copy h4{font-size:18px;font-weight:800;line-height:1.22;margin:5px 0 8px;letter-spacing:-.025em}
 .audience-slide-copy p{font-size:13px;line-height:1.5;color:var(--muted);margin:0}
-@keyframes audience-marquee-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-.audience-marquee:hover .audience-track,.audience-marquee:focus-within .audience-track{animation-play-state:paused}
-.audience-section.audience-paused .audience-marquee,.audience-marquee:focus-within{overflow-x:auto;scrollbar-width:thin}
-.audience-section.audience-paused .audience-track,.audience-marquee:focus-within .audience-track{animation:none;transform:none;will-change:auto}
-.audience-section.audience-paused .audience-clone,.audience-marquee:focus-within .audience-clone{display:none}
+@keyframes audience-marquee-scroll{from{transform:translateX(0)}to{transform:translateX(-33.3333333333%)}}
+/* Motion stays continuous on hover; explicit pause and keyboard access remain available. */
+.audience-section.audience-paused .audience-marquee,.audience-marquee:focus-visible{overflow-x:auto;scrollbar-width:thin}
+.audience-section.audience-paused .audience-track,.audience-marquee:focus-visible .audience-track{animation:none;transform:none;will-change:auto}
+.audience-section.audience-paused .audience-clone,.audience-marquee:focus-visible .audience-clone{display:none}
 .audience-marquee:focus-visible{outline:2px solid #b68c39}
 .audience-section .audience-close{max-width:760px;margin-inline:auto}
 @media(max-width:520px){.audience-marquee{--audience-card-width:190px;--audience-gap:10px}.audience-character{height:152px}.audience-slide-copy h4{font-size:16px}.audience-slide-copy p{font-size:13px}.audience-section .wrap{width:calc(100% - 28px)}}
 @media(prefers-reduced-motion:reduce){.audience-marquee{overflow-x:auto}.audience-track{animation:none!important;transform:none!important;will-change:auto}.audience-clone{display:none}.audience-pause{display:none}}
+
+/* Three continuous tracks, each with a complete 12-card cycle and two seamless copies. */
+.audience-section .audience-group{margin-top:10px}
+.audience-section .audience-group-heading{padding:10px 12px 9px;margin-bottom:6px;background:transparent;color:var(--ink);border-radius:0}
+.audience-section .audience-group-heading>p:first-child{color:var(--gold);margin:0 0 4px}
+.audience-section .audience-group-heading h3{font-size:clamp(17px,3vw,23px);margin:0}
+.audience-marquee{padding-bottom:12px}
+.audience-track{animation-duration:76s}
+.audience-marquee-right .audience-track{animation-duration:83s}
+.audience-komunitas .audience-track{animation-duration:72s}
+@media(prefers-reduced-motion:reduce){.audience-track{animation:none!important}}
