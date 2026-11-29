@@ -1438,3 +1438,18 @@ main section h2.section-impact-hit{
 .product-purpose p.product-disclaimer{border-top:1px solid #dcc69a;margin-top:17px;padding-top:13px;font-size:13px;line-height:1.5}
 .product-intro-cta{margin:0 auto}
 @media(max-width:460px){.product-intro-logo{width:74px;height:74px}.product-pillars article{padding:17px 12px;gap:11px}.pillar-icon{width:39px;height:39px}.pillar-icon .icon{width:22px;height:22px}.product-purpose{padding:22px 13px}.product-intro-visual figcaption{font-size:11px}}
+
+/* LP2 itinerary: alternating level previews, with truthful media captions. */
+#perjalanan .chapter + .chapter{margin-top:16px}
+#perjalanan .chapter ol{list-style:none;border:0;margin:0;padding:0 16px 14px}
+#perjalanan .chapter .level-preview-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"copy media";align-items:center;gap:clamp(12px,3vw,24px);padding:18px 0;margin:0;border-top:1px solid #eee6d6}
+#perjalanan .chapter .level-preview-row:nth-child(even){grid-template-areas:"media copy"}
+#perjalanan .level-preview-copy{grid-area:copy;min-width:0}
+#perjalanan .level-preview-copy small{display:block;margin:0 0 7px;font-size:11px}
+#perjalanan .level-preview-copy b{font-size:clamp(19px,3.6vw,25px);line-height:1.2;letter-spacing:-.025em;margin:0 0 8px}
+#perjalanan .level-preview-copy span{font-size:clamp(14px,2.6vw,17px);line-height:1.5}
+#perjalanan .level-preview-media{grid-area:media;min-width:0;margin:0;border:1px solid #e2d5b9;border-radius:10px;overflow:hidden;background:#faf6ec}
+#perjalanan .level-preview-media img,#perjalanan .level-preview-media svg{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
+#perjalanan .level-preview-media figcaption{font-size:10px;font-weight:650;color:#685635;line-height:1.4;padding:7px 8px;text-align:center}
+@media(max-width:480px){#perjalanan .chapter ol{padding-inline:12px}#perjalanan .chapter .level-preview-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding-block:14px}#perjalanan .level-preview-copy b{font-size:17px}#perjalanan .level-preview-copy span{font-size:13px}#perjalanan .level-preview-media figcaption{font-size:9px;padding:5px 3px}}
+@media(max-width:350px){#perjalanan .chapter .level-preview-row,#perjalanan .chapter .level-preview-row:nth-child(even){grid-template-columns:1fr;grid-template-areas:"copy" "media"}}
