@@ -1294,3 +1294,9 @@ input:not([type='radio']) {
 @keyframes lp2-impact-ring{0%{opacity:0;transform:scale(.72)}25%{opacity:.8;transform:scale(.95)}100%{opacity:0;transform:scale(1.14)}}
 @media(max-width:460px){.hero h1.hero-stamp-title{gap:5px;margin:15px auto 14px}.stamp-word{font-size:clamp(29px,8.6vw,42px);border-radius:12px}.stamp-stage{min-height:91px}}
 
+
+/* Hero layout: preview first, benefit row, then primary actions. */
+.hero .game-gallery { margin-top:24px; }
+.hero .area-choices { padding-bottom:10px; }
+.hero .hero-actions { margin:20px 0 29px; }
+@media(max-width:460px){.hero .game-gallery{margin-top:19px}.hero .area-choices{padding-bottom:8px}.hero .hero-actions{margin:16px 0 24px}}

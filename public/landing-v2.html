@@ -16,9 +16,9 @@
     <title>HAJJI.DIGITAL — Dapat Ibadahnya, Dapat AI-nya, Dapat Cuannya</title>
     <link rel="icon" href="./lp2-media/hajji-logo.png" />
     <link rel="preload" href="./lp2-media/dm-sans.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="./lp2-media/landing.css?v=stamp6" />
+    <link rel="stylesheet" href="./lp2-media/landing.css?v=hero7" />
     <script src="./lp2-media/hero-stamp.js?v=6" defer></script>
-    <script src="./lp2-media/landing.js?v=live1" defer></script>
+    <script src="./lp2-media/landing.js?v=hero7" defer></script>
     <script type="module" src="./lp2-media/checkout.js"></script>
   </head>
   <body>
@@ -55,23 +55,11 @@
           <p class="intro">
             Satu game, tiga manfaat. <strong>Latihan manasik haji, belajar AI, dan buka peluang cuan lewat affiliate.</strong> Bahkan kalau kamu belum pernah jualan atau bikin konten sendiri.
           </p>
-          <div class="hero-actions">
-            <button class="btn primary" type="button" data-checkout>
-              Daftar sekarang
-              <svg class="icon" aria-hidden="true">
-                <use href="./lp2-media/icons.svg#arrow-right"></use>
-              </svg></button
-            ><a class="btn secondary" href="#perjalanan"
-              ><svg class="icon" aria-hidden="true"><use href="./lp2-media/icons.svg#map"></use></svg>
-              Jelajahi 12 level</a
-            >
-          </div>
           <figure class="game-gallery" aria-label="Jelajahi area dalam game">
             <div class="game-screen">
               <img id="gallery-image" src="./lp2-media/simulasi-mataf.webp"
                 alt="Ka’bah, Maqam Ibrahim dan jemaah virtual di pelataran tawaf" width="902" height="654" fetchpriority="high" />
               <div class="game-stamp"><svg class="icon" aria-hidden="true"><use href="./lp2-media/icons.svg#gamepad-2"></use></svg> Di dalam game</div>
-              <span class="game-level" id="gallery-level">Level 02 / 12</span>
               <div class="game-overlay">
                 <div class="game-place">
                   <span><svg class="icon" aria-hidden="true"><use href="./lp2-media/icons.svg#map-pin"></use></svg> Area manasik</span>
@@ -84,29 +72,26 @@
             </div>
             <figcaption>
               <div class="area-choices" role="group" aria-label="Pilih area manasik">
-                <button type="button" class="area-choice" data-level="02" data-title="Pelataran tawaf"
-                  data-mission="Temukan sudut Hajar Aswad untuk memulai putaran tawaf." data-alt="Ka’bah, Maqam Ibrahim dan jemaah virtual di pelataran tawaf" aria-pressed="true">
+                <button type="button" class="area-choice" data-title="Pelataran tawaf"
+                  data-alt="Ka’bah, Maqam Ibrahim dan jemaah virtual di pelataran tawaf" aria-pressed="true">
                   <img src="./lp2-media/simulasi-mataf.webp" alt="" width="138" height="48" />
                   <span>Tawaf</span>
                 </button>
-                <button type="button" class="area-choice" data-level="04" data-title="Tenda di Mina"
-                  data-mission="Temukan tenda rombongan dan ikuti kegiatan Tarwiyah." data-alt="Jemaah berjalan di antara deretan tenda putih di Mina dalam game" aria-pressed="false">
+                <button type="button" class="area-choice" data-title="Tenda di Mina"
+                  data-alt="Jemaah berjalan di antara deretan tenda putih di Mina dalam game" aria-pressed="false">
                   <img src="./lp2-media/area-mina.webp" alt="" width="138" height="48" />
                   <span>Mina</span>
                 </button>
-                <button type="button" class="area-choice" data-level="05" data-title="Wukuf di Arafah"
-                  data-mission="Kenali batas Arafah dan waktu wukuf bersama pembimbing." data-alt="Jemaah di perkemahan Arafah dengan bukit di bawah langit senja" aria-pressed="false">
+                <button type="button" class="area-choice" data-title="Wukuf di Arafah"
+                  data-alt="Jemaah di perkemahan Arafah dengan bukit di bawah langit senja" aria-pressed="false">
                   <img src="./lp2-media/area-arafah.webp" alt="" width="138" height="48" />
                   <span>Arafah</span>
                 </button>
-                <button type="button" class="area-choice" data-level="06" data-title="Malam di Muzdalifah"
-                  data-mission="Singgahi area mabit dan kumpulkan kerikil untuk melontar jumrah." data-alt="Jemaah dan pembimbing di area pengumpulan kerikil pada malam hari" aria-pressed="false">
+                <button type="button" class="area-choice" data-title="Malam di Muzdalifah"
+                  data-alt="Jemaah dan pembimbing di area pengumpulan kerikil pada malam hari" aria-pressed="false">
                   <img src="./lp2-media/area-muzdalifah.webp" alt="" width="138" height="48" />
                   <span>Muzdalifah</span>
                 </button>
-              </div>
-              <div class="mission" aria-live="polite" aria-atomic="true">
-                <svg class="icon" aria-hidden="true"><use href="./lp2-media/icons.svg#target"></use></svg> <p><b>Misi latihan</b> <span id="gallery-mission">Temukan sudut Hajar Aswad untuk memulai putaran tawaf.</span></p>
               </div>
             </figcaption>
           </figure>
@@ -126,7 +111,17 @@
               <span><b>Komunitas</b><small>Dukungan WhatsApp</small></span>
             </div>
           </div>
-          <a class="hero-guide" href="#cara-main">Pertama kali main? Lihat panduan HP dan laptop <span aria-hidden="true">↓</span></a>
+          <div class="hero-actions">
+            <button class="btn primary" type="button" data-checkout>
+              Daftar sekarang
+              <svg class="icon" aria-hidden="true">
+                <use href="./lp2-media/icons.svg#arrow-right"></use>
+              </svg></button
+            ><a class="btn secondary" href="#perjalanan"
+              ><svg class="icon" aria-hidden="true"><use href="./lp2-media/icons.svg#map"></use></svg>
+              Jelajahi 12 level</a
+            >
+          </div>
         </div>
       </section>
       <section class="practice section" aria-labelledby="practice-title">

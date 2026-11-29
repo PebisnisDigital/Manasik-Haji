@@ -3,13 +3,11 @@ const areas = document.querySelectorAll('.area-choice');
 for (const area of areas) {
   area.addEventListener('click', () => {
     for (const item of areas) item.setAttribute('aria-pressed', String(item === area));
-    const { level, title, mission, alt } = area.dataset;
+    const { title, alt } = area.dataset;
     const image = byId('gallery-image');
     image.src = area.querySelector('img').src;
     image.alt = alt;
-    byId('gallery-level').textContent = `Level ${level} / 12`;
     byId('gallery-title').textContent = title;
-    byId('gallery-mission').textContent = mission;
   });
 }
 
