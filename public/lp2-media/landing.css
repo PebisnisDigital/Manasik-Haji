@@ -1736,3 +1736,21 @@ main > .faq:last-child{padding-bottom:calc(110px + env(safe-area-inset-bottom, 0
 }
 @keyframes lp2-pricing-point-gentle-v11{0%,100%{transform:translateY(8px)}50%{transform:translateY(-10px)}}
 @keyframes lp2-pricing-pulse-gentle-v11{0%,100%{transform:scale(.985)}50%{transform:scale(1.015)}}
+
+/* Footer register only: quick double pulse, within its own column. */
+#sticky .lp2-menu-inner{gap:16px;padding-block:3px}
+#sticky .lp2-menu-register{position:relative;transform-origin:center;animation:lp2-footer-register-pulse-v12 .95s ease-in-out infinite;animation-play-state:running;will-change:transform;z-index:1}
+@keyframes lp2-footer-register-pulse-v12{
+ 0%,100%{transform:scale(.94);box-shadow:0 3px 0 #a87d37,0 2px 5px #a87d3730}
+ 22%{transform:scale(1.025);box-shadow:0 3px 0 #a87d37,0 0 14px #d7a44099}
+ 44%{transform:scale(.96);box-shadow:0 3px 0 #a87d37,0 2px 5px #a87d3730}
+ 66%{transform:scale(1.02);box-shadow:0 3px 0 #a87d37,0 0 12px #d7a44088}
+ 84%{transform:scale(.97)}
+}
+#sticky.motion-native .lp2-menu-register{animation:none}
+#sticky.motion-paused .lp2-menu-register{animation-play-state:paused}
+#sticky .lp2-menu-register:focus-visible{animation-play-state:paused}
+@media(max-width:420px){#sticky .lp2-menu-inner{gap:12px}}
+@media(prefers-reduced-motion:reduce){
+ #sticky .lp2-menu-register{animation:none;will-change:auto}
+}
