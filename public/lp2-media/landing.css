@@ -1315,3 +1315,22 @@ input:not([type='radio']) {
  .hero .facts > div {padding-inline:5px;gap:5px;}
  .hero .facts b {font-size:11px;}
 }
+
+/* Problem: emotional lead-in, clear barriers, and a positive preparation message. */
+.problem {background:var(--soft);border-bottom:1px solid var(--line);padding-block:clamp(42px,7vw,66px);}
+.problem .wrap{text-align:center}
+.problem-kicker{font-size:10px;font-weight:800;letter-spacing:.15em;color:var(--gold);margin:0 0 13px}
+.problem h2{font-family:'DM Sans',Arial,sans-serif;font-size:clamp(29px,6.6vw,48px);font-weight:800;line-height:1.07;letter-spacing:-.045em;margin:0 auto 26px}
+.problem h2 span{color:var(--gold)}
+.problem-list{padding:0;margin:0;list-style:none;display:grid;gap:10px;text-align:left}
+.problem-list li{display:flex;gap:13px;align-items:center;background:#fff;border:1px solid #eadfd5;border-left:3px solid #b94c43;border-radius:10px;padding:15px 17px;min-width:0}
+.problem-list li p{font-size:clamp(15px,2.8vw,18px);line-height:1.42;color:var(--ink);font-weight:500}
+.problem-cross{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;color:#ae3d35;background:#fceae7}
+.problem-cross .icon{width:22px;height:22px;stroke-width:2.6}
+.problem-list strong{font-weight:800}
+.problem-turn{margin:30px auto 0;max-width:610px;padding-top:24px;border-top:1px solid #e4d8bf}
+.problem-turn p{font-size:clamp(15px,2.6vw,17px);line-height:1.6;color:var(--muted)}
+.problem-turn .problem-bridge{font-weight:800;color:var(--ink);font-size:clamp(17px,3vw,21px);margin-bottom:14px}
+.problem-turn h3{font-family:'DM Sans',Arial,sans-serif;font-size:clamp(27px,6.4vw,45px);font-weight:800;line-height:1.1;color:var(--gold);letter-spacing:-.04em;margin:9px 0 14px}
+.problem-turn strong{color:var(--ink);font-weight:800}
+@media(max-width:460px){.problem-list li{padding:13px 12px;gap:10px}.problem-cross{width:30px;height:30px}.problem-cross .icon{width:19px;height:19px}.problem-turn{margin-top:24px;padding-top:19px}}
