@@ -1,3 +1,4 @@
+import {installTicketAutosave} from './ticketAutosave.ts';
 import {mountCharacterMenu,type CharacterMenuOptions} from './characterMenu.ts';
 import {mountAffiliateHud} from './gameAffiliateHud.ts';
 import {worldActionAnchor,isNavigationAction} from './worldInteraction.ts';
@@ -82,5 +83,6 @@ export function mountSimplePlayHud(kind:Kind,character:CharacterMenuOptions={}){
  const observer=new MutationObserver(records=>{if(records.some(r=>!(r.target instanceof Element?r.target:r.target.parentElement)?.closest('#simplePlay,#simpleSettings')))queue();});observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden','disabled','class','open']});
  document.addEventListener('close',e=>{if(e.target!==dialog){queue();requestAnimationFrame(()=>{if(!disposed&&!overlay()&&!simpleMenuOpen())el('simpleGear').focus();});}},true);
  window.addEventListener('pageshow',event=>{if(event.persisted&&kind!=='field'&&kind!=='miqat')location.reload();});
+ installTicketAutosave();
  paint();worldFrame=requestAnimationFrame(placeWorldPrompt);window.addEventListener('pagehide',()=>{disposed=true;cancelAnimationFrame(worldFrame);cancelAnimationFrame(raf);clearTimeout(notificationTimer);document.removeEventListener('simple-play-notice',onNotification);observer.disconnect();clearSimpleInput();setSimpleMenu(false);},{once:true});
 }

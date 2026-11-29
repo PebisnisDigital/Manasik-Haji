@@ -1,5 +1,5 @@
 import {CITY_BOARD_POINT,CITY_BOARD_SPAWN} from './cityLayout.ts';
-import {bindTicket,clearTicketOwner,syncTicketProgress,saveTicketProgress,ticketOwner} from '../ticketProgress.ts';
+import {bindTicket,clearTicketOwner,syncTicketProgress,saveTicketProgress,ticketOwner,TICKET_PROGRESS_EVENT} from '../ticketProgress.ts';
 import {beginReplay,endReplay,replayKey} from './levelReplay.ts';
 import {playerKey} from '../playerCloud.ts';
 import {SOUVENIR_NUMBER,canOpenSouvenir} from './citySouvenir.ts';
@@ -130,7 +130,7 @@ export function createWorldJourneyBoard(scene:THREE.Scene,access:DistrictBoardAc
   return true;
  }
  function open(){draw();dialog.hidden=false;if(!dialog.open)dialog.showModal();close.focus();}
- draw();group.updateMatrixWorld(true);window.addEventListener('storage',draw);window.addEventListener('pageshow',e=>{if(e.persisted){launching=false;draw();}});
+ draw();group.updateMatrixWorld(true);window.addEventListener('storage',draw);window.addEventListener(TICKET_PROGRESS_EVENT,draw);window.addEventListener('pageshow',e=>{if(e.persisted){launching=false;draw();}});
  document.documentElement.dataset.districtBoardReady='true';
- return {tap,open,launch,check,bonusReady,bonusMessage,refresh:draw,stars:()=>program==='hajj'&&!preview?readStars(levels(program)):[],claim:(n:number)=>{if(preview||program!=='hajj')return {stars:[],awarded:false,stored:false};const result=claimStar(levels(program),n);draw();return result;},sync:async()=>{if(ticketOwner()&&!demo&&!preview&&!example){await saveTicketProgress(progressRank(program));draw();}},available:()=>[...list.filter(l=>l.available).map(l=>l.number),...(cachedBonusReady?[SOUVENIR_NUMBER]:[])],next:()=>program==='hajj'&&!preview&&readStars(levels(program)).length===12?SOUVENIR_NUMBER:list.find(l=>l.available&&!l.done)?.number??(program==='hajj'?list.find(l=>l.done&&!readStars(list).includes(l.number))?.number:undefined)??list.at(-1)?.number??1,progress:()=>({done:list.filter(l=>l.done).length,total:list.length}),dispose:()=>{window.removeEventListener('storage',draw);dialog.remove();texture.dispose();}};
+ return {tap,open,launch,check,bonusReady,bonusMessage,refresh:draw,stars:()=>program==='hajj'&&!preview?readStars(levels(program)):[],claim:(n:number)=>{if(preview||program!=='hajj')return {stars:[],awarded:false,stored:false};const result=claimStar(levels(program),n);draw();return result;},sync:async()=>{if(ticketOwner()&&!demo&&!preview&&!example){await saveTicketProgress(progressRank(program));draw();}},available:()=>[...list.filter(l=>l.available).map(l=>l.number),...(cachedBonusReady?[SOUVENIR_NUMBER]:[])],next:()=>program==='hajj'&&!preview&&readStars(levels(program)).length===12?SOUVENIR_NUMBER:list.find(l=>l.available&&!l.done)?.number??(program==='hajj'?list.find(l=>l.done&&!readStars(list).includes(l.number))?.number:undefined)??list.at(-1)?.number??1,progress:()=>({done:list.filter(l=>l.done).length,total:list.length}),dispose:()=>{window.removeEventListener('storage',draw);window.removeEventListener(TICKET_PROGRESS_EVENT,draw);dialog.remove();texture.dispose();}};
 }

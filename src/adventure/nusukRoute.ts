@@ -1,10 +1,15 @@
 import {NUSUK_LEVELS,nusukCompletion} from './nusukModel.ts';
 import {loadCampaign} from './campaignProgress.ts';
+import {readAwardedStars} from './cityStars.ts';
+import {activeReplay} from './levelReplay.ts';
 import {readAqabah} from './aqabahModel.ts';
 export function loadNusukRoute(){
  const campaign=loadCampaign(),by=Object.fromEntries(campaign.chapters.map(c=>[c.id,c])),aq=by.aqabah.save;
  const activity=aq?readAqabah(aq.id,aq.step>=9?7:0,aq.step>=9):null;
  const completion=nusukCompletion(Object.fromEntries(campaign.chapters.map(c=>[c.id,c.done])),aq?.step??8,activity?.beat??0);
+ // Replaying a completed chapter does not erase the member's achievement.
+ const permanent=activeReplay()?[]:readAwardedStars();
+ for(const n of permanent)completion[n-1]=true;
  const chapters=NUSUK_LEVELS.map((l,i)=>{
   const source=l.id==='dam'||l.id==='hajj-tahallul'?by.aqabah:by[l.id];
   let href=source.href;

@@ -1,3 +1,5 @@
+import {installTicketAutosave} from '../ticketAutosave.ts';
+import {TICKET_PROGRESS_EVENT} from '../ticketProgress.ts';
 import {mountCharacterMenu} from '../characterMenu.ts';
 import {mountAffiliateHud} from '../gameAffiliateHud.ts';
 import {cameraPrefs} from '../gameplayCamera.ts';
@@ -104,7 +106,7 @@ function boot(hub?:{access:import('./districtBoard.ts').DistrictBoardAccess;modu
   let pendingExit=returning?.number===SOUVENIR_NUMBER?null:returning?.number??null;
   const starCounter=document.createElement('div');starCounter.className='cityStarCounter';starCounter.setAttribute('aria-label','Bintang perjalanan');if(hub?.access.program==='hajj')document.querySelector('.miniMap')?.append(starCounter);
   function refreshStars(){if(!journeyBoard||hub?.access.program!=='hajj')return;const n=journeyBoard.stars().length;starCounter.textContent='★ '+n+' / 12';document.documentElement.dataset.cityStars=String(n);if(isExampleMode())starCounter.textContent='CONTOH · ★ '+n+' / 12';}
-  refreshStars();
+  refreshStars();window.addEventListener(TICKET_PROGRESS_EVENT,refreshStars);window.addEventListener('storage',refreshStars);
   const boardPoint=hub?.module.BOARD_POINT;
   const walkAllowed=(x:number,z:number)=>city?city.walk({x,z}):canStand(x,z)&&(!hub||Math.abs(x-hub.module.BOARD_SOLID.x)>=hub.module.BOARD_SOLID.w/2+.4||Math.abs(z-hub.module.BOARD_SOLID.z)>=hub.module.BOARD_SOLID.d/2+.4);
   function toast(text:string){el('notification').textContent=text;el('notification').hidden=false;clearTimeout(toastTimer);toastTimer=window.setTimeout(()=>el('notification').hidden=true,3500);}
@@ -160,7 +162,7 @@ function boot(hub?:{access:import('./districtBoard.ts').DistrictBoardAccess;modu
     const award=journeyBoard.claim(number);if(!award.stored){showDialog(title,'Bintang belum tersimpan. Periksa penyimpanan browser, lalu coba lagi.',[{text:'Coba lagi',run:()=>receiveStar(number)}],'BINTANG BELUM TERSIMPAN');return;}
     starSaving=true;controls.clear();showDialog(title,'Menyimpan progres dan bintang ke akun pemain…',[],'SIMPAN PROGRES');
     try{await journeyBoard.sync();}catch{showDialog(title,'Bintang tersimpan di perangkat ini. Sinkronisasi akun belum berhasil; coba lagi sebelum keluar agar progres tersedia di perangkat lain.',[{text:'Coba lagi',run:()=>{void receiveStar(number);}}],'SINKRONISASI BELUM BERHASIL');return;}finally{starSaving=false;}
-    refreshStars();targetLevel=journeyBoard.next();pendingExit=null;clearDistrictVisit();
+    award.stars=journeyBoard.stars();refreshStars();targetLevel=journeyBoard.next();pendingExit=null;clearDistrictVisit();
     showDialog(title,(award.awarded?'Alhamdulillah! Level '+number+' telah selesai. Saya berikan satu bintang emas.':'Level '+number+' sudah selesai dan bintangnya sudah tercatat.')+' Total bintang: '+award.stars.length+'/12. '+(award.stars.length===12?'Selamat! Semua bintang terkumpul.':'Silakan lanjutkan perjalanan ke gedung berikutnya.'),[{text:award.stars.length===12?'Menuju Gedung Oleh-Oleh':'Lanjut perjalanan',id:'guardStar',run:()=>{if(award.stars.length===12){targetLevel=SOUVENIR_NUMBER;toast('Ikuti jalur hijau menuju Gedung Oleh-Oleh.');}}}],'★ '+award.stars.length+' / 12 BINTANG PERJALANAN');
   }
   function souvenirEnter(){
@@ -383,6 +385,7 @@ function boot(hub?:{access:import('./districtBoard.ts').DistrictBoardAccess;modu
     if(hub)paintCityPrompt(prompt);else{label('npcFarid',STATIONS.briefing);label('npcSalma',guidePoint);if(magicBoarding&&driving&&save.stage<4)el('npcSalma').hidden=true;label('npcHasan',hasan);label('npcRizal',ERRAND_STATIONS.rizal);if(save.stage!==5){el('npcHasan').hidden=true;el('npcRizal').hidden=true;}}city?.updateGuards(hero,guardTalk?dt:step,camera,active||!!guardTalk,guardNumber);if(hub){for(const id of ['npcFarid','npcSalma','npcHasan','npcRizal'])el(id).hidden=true;}budget.draw(now,world.scene,camera,!active&&!guardTalk);
   }
   if(hub){
+    installTicketAutosave(hub.access.program,true);
     const canChoose=()=>started&&!entering&&!guardTalk&&!dialog.open&&!intro.open&&settingsPanel.hidden&&!cityVehicle&&queuedBuilding===null&&!leavingBuilding;
     mountAffiliateHud(gear,()=>started&&!entering&&!guardTalk&&!dialog.open&&!intro.open);
     mountCharacterMenu(gear,{getAvatar:()=>save.avatar,program:hub.access.program,canOpen:canChoose,apply:a=>{save={...save,avatar:a};avatar.value=a;controls.clear();makePlayer();persist();canvas.focus();}});

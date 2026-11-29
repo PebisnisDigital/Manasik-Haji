@@ -25,7 +25,7 @@ export function directMissionEntry(href:string,avatar:Avatar,name:string,replay:
   const previous=replay?null:readField(chapter),next=previous??{...newCore('hajj',avatar,name),step:chapter.id==='aqabah'&&replay&&replay.number>=8?9 as const:chapter.start};
   if(!validFieldSave(next,chapter))return null;
   if(!previous){if((raw!==null||backup!==null)&&!validFieldSave(decodeCore(raw),chapter)&&!validFieldSave(decodeCore(backup),chapter))return null;localStorage.setItem(key,JSON.stringify(next));}
-  if(replay?.number===9&&chapter.id==='aqabah'){localStorage.setItem(aqabahKey(next.id),JSON.stringify({...initialAqabah(next.id,7,true),beat:8}));}
+  if(replay?.number===9&&chapter.id==='aqabah'){localStorage.setItem(replayKey('manasik-aqabah-activities-v1:'+next.id,aqabahKey(next.id),replay),JSON.stringify({...initialAqabah(next.id,7,true),beat:8}));}
   const url=new URL('./manasik.html',location.href);url.searchParams.set('program','hajj');url.searchParams.set('core',next.id);url.searchParams.set('avatar',next.avatar);url.searchParams.set('campaign','hajj');url.searchParams.set('chapter',chapter.id);
   const segment=new URL(href,location.href).searchParams.get('segment');if(segment)url.searchParams.set('segment',segment);
   return tenantUrl(url.pathname+url.search);

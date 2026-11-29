@@ -19,7 +19,11 @@ export function replayKey(base:string,key=base,r:Replay|null=activeReplay()):str
  const scoped=(chapter&&new RegExp('^manasik-hajj-'+chapter+'(?:-checkpoint)?-v1$').test(base))
  ||(r.number===1&&base.startsWith('manasik-miqat-room-'))
  ||(r.number===2&&(base.startsWith('manasik-arrival-walk-')||base.startsWith('manasik-continuous-tawaf-')||base==='manasik-tawaf-quest-v1'))
- ||(r.number===3&&base==='manasik-sai-quest-v1')
+ ||(r.number===3&&(base==='manasik-sai-quest-v1'||base.startsWith('manasik-sai-approach-')||base.startsWith('manasik-tahallul-approach-')))
+ ||(r.number>=7&&r.number<=9&&base.startsWith('manasik-aqabah-activities-v1:'))
+ ||(r.number===4&&(base.startsWith('manasik-mina-camp-v1:')||base.startsWith('manasik-mina-activity-v1:')))
+ ||(r.number===5&&(base.startsWith('manasik-arafah-activities-v1:')||base.startsWith('manasik-arafah-activity-v1:')))
+ ||(r.number===6&&base.startsWith('manasik-muzdalifah-activities-v1:'))
  ||base==='manasik-player-appearance-v1'||base==='manasik-travel-story-v1';
  return scoped?key+':replay:'+r.id:key;
 }
