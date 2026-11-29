@@ -1709,29 +1709,30 @@ main > .faq:last-child{padding-bottom:calc(110px + env(safe-area-inset-bottom, 0
 @media(max-width:600px){#harga .pricing-cta{min-height:74px;font-size:19px}#harga .pricing-pointing-hands{gap:15px;min-height:78px}}
 @media(prefers-reduced-motion:reduce){#harga .pricing-cta,#harga .pricing-pointing-hands span{animation:none;transform:none;will-change:auto}}
 
-/* Motion v10: explicit automatic playback, native animation driver + CSS fallback.
-   Reduced-motion users get a gentler movement and an explicit pause control. */
-#harga .pricing-cta-stage{padding:12px 5px 0}
+/* Pricing motion v11 — quick pointing thrust and unmistakable double heartbeat. */
+#harga .pricing-cta-stage{padding:14px 10px 0;gap:4px}
 #harga .pricing-motion-row{position:relative;width:100%;display:flex;justify-content:center;align-items:center}
-#harga .pricing-pointing-hands{min-height:95px;padding:22px 0 12px}
-#harga .pricing-pointing-hands span{animation:lp2-pricing-point-auto 1.08s ease-in-out infinite;animation-play-state:running;transform-origin:center bottom}
+#harga .pricing-pointing-hands{gap:20px;min-height:112px;padding:29px 0 15px;overflow:visible}
+#harga .pricing-pointing-hands span{display:inline-block;animation:lp2-pricing-point-v11 .60s linear infinite;animation-play-state:running;transform-origin:center bottom;will-change:transform}
 #harga .pricing-pointing-hands span:nth-child(1){animation-delay:0s}
-#harga .pricing-pointing-hands span:nth-child(2){animation-delay:-.36s}
-#harga .pricing-pointing-hands span:nth-child(3){animation-delay:-.72s}
-#harga .pricing-cta{animation:lp2-pricing-pulse-auto 1.6s ease-in-out infinite;animation-play-state:running;transform-origin:center}
-@keyframes lp2-pricing-point-auto{0%,100%{transform:translateY(13px) scale(1)}45%,55%{transform:translateY(-21px) scale(1.1)}}
-@keyframes lp2-pricing-pulse-auto{0%,100%{transform:scale(.98)}50%{transform:scale(1.025)}}
+#harga .pricing-pointing-hands span:nth-child(2){animation-delay:-.12s}
+#harga .pricing-pointing-hands span:nth-child(3){animation-delay:-.24s}
+#harga .pricing-cta{width:calc(100% - 20px);animation:lp2-pricing-pulse-v11 1.05s ease-in-out infinite;animation-play-state:running;transform-origin:center;will-change:transform}
+#harga .pricing-cta::after{animation-duration:2s}
+@keyframes lp2-pricing-point-v11{0%,100%{transform:translateY(17px) scale(.96)}28%,42%{transform:translateY(-29px) scale(1.14)}68%{transform:translateY(8px) scale(1)}}
+@keyframes lp2-pricing-pulse-v11{0%,100%{transform:scale(.94)}22%{transform:scale(1.055)}44%{transform:scale(.97)}65%{transform:scale(1.04)}85%{transform:scale(.97)}}
 #harga .pricing-motion-toggle{position:absolute;right:0;bottom:8px;display:grid;place-items:center;width:34px;height:34px;min-width:34px;padding:0;border:1px solid #e0d3b7;border-radius:50%;background:#fffdf7;color:#80602c;cursor:pointer;font-size:14px;font-weight:800}
 #harga .pricing-motion-toggle[hidden]{display:none!important}
 #harga .pricing-motion-toggle:focus-visible{outline:2px solid #856323;outline-offset:3px}
 #harga .pricing-cta-stage.motion-native .pricing-cta,#harga .pricing-cta-stage.motion-native .pricing-pointing-hands span{animation:none}
 #harga .pricing-cta-stage.motion-paused .pricing-cta,#harga .pricing-cta-stage.motion-paused .pricing-pointing-hands span,#harga .pricing-cta-stage.motion-paused .pricing-cta::after{animation-play-state:paused}
-#harga .offer:has(.motion-paused),#harga .offer:has(.motion-paused) .offer-prices{animation-play-state:paused}
+#harga .offer.motion-paused,#harga .offer.motion-paused .offer-prices{animation-play-state:paused}
+@media(max-width:600px){#harga .pricing-cta-stage{padding-inline:3px}#harga .pricing-cta{width:calc(100% - 16px)}#harga .pricing-pointing-hands{gap:15px;min-height:104px}}
 @media(prefers-reduced-motion:reduce){
- #harga .pricing-pointing-hands span{animation:lp2-pricing-point-gentle 2.1s ease-in-out infinite}
- #harga .pricing-pointing-hands span:nth-child(2){animation-delay:-.7s}
- #harga .pricing-pointing-hands span:nth-child(3){animation-delay:-1.4s}
- #harga .pricing-cta{animation:lp2-pricing-pulse-gentle 2.5s ease-in-out infinite}
+ #harga .pricing-pointing-hands span{animation:lp2-pricing-point-gentle-v11 1.4s ease-in-out infinite}
+ #harga .pricing-pointing-hands span:nth-child(2){animation-delay:-.2s}
+ #harga .pricing-pointing-hands span:nth-child(3){animation-delay:-.4s}
+ #harga .pricing-cta{animation:lp2-pricing-pulse-gentle-v11 1.8s ease-in-out infinite}
 }
-@keyframes lp2-pricing-point-gentle{0%,100%{transform:translateY(4px)}50%{transform:translateY(-7px)}}
-@keyframes lp2-pricing-pulse-gentle{0%,100%{transform:scale(.995)}50%{transform:scale(1.008)}}
+@keyframes lp2-pricing-point-gentle-v11{0%,100%{transform:translateY(8px)}50%{transform:translateY(-10px)}}
+@keyframes lp2-pricing-pulse-gentle-v11{0%,100%{transform:scale(.985)}50%{transform:scale(1.015)}}

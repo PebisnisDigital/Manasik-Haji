@@ -11,14 +11,14 @@ function clear(){animations.forEach(function(a){a.cancel();});animations=[];stag
 function start(){
  clear();
  if(typeof button.animate!=='function'||typeof hands[0].animate!=='function')return;
- var gentle=!!(reduced&&reduced.matches),period=gentle?2100:1080;
+ var gentle=!!(reduced&&reduced.matches),period=gentle?1400:600;
  try{
   for(var i=0;i<hands.length;i++){
-   var low=gentle?'translateY(4px)':'translateY(13px) scale(1)';
-   var high=gentle?'translateY(-7px)':'translateY(-21px) scale(1.1)';
-   animations.push(hands[i].animate([{transform:low,offset:0},{transform:high,offset:.45},{transform:high,offset:.55},{transform:low,offset:1}],{duration:period,delay:-i*period/3,iterations:Infinity,easing:'ease-in-out'}));
+   var low=gentle?'translateY(8px)':'translateY(17px) scale(.96)';
+   var high=gentle?'translateY(-10px)':'translateY(-29px) scale(1.14)';
+   animations.push(hands[i].animate(gentle?[{transform:low},{transform:high},{transform:low}]:[{transform:low,offset:0},{transform:high,offset:.28},{transform:high,offset:.42},{transform:'translateY(8px) scale(1)',offset:.68},{transform:low,offset:1}],{duration:period,delay:-i*(gentle?200:120),iterations:Infinity,easing:gentle?'ease-in-out':'linear'}));
   }
-  animations.push(button.animate([{transform:gentle?'scale(.995)':'scale(.98)'},{transform:gentle?'scale(1.008)':'scale(1.025)'},{transform:gentle?'scale(.995)':'scale(.98)'}],{duration:gentle?2500:1600,iterations:Infinity,easing:'ease-in-out'}));
+  animations.push(button.animate(gentle?[{transform:'scale(.985)'},{transform:'scale(1.015)'},{transform:'scale(.985)'}]:[{transform:'scale(.94)',offset:0},{transform:'scale(1.055)',offset:.22},{transform:'scale(.97)',offset:.44},{transform:'scale(1.04)',offset:.65},{transform:'scale(.97)',offset:.85},{transform:'scale(.94)',offset:1}],{duration:gentle?1800:1050,iterations:Infinity,easing:'ease-in-out'}));
   stage.classList.add('motion-native');
   if(paused)animations.forEach(function(a){a.pause();});
  }catch(e){clear();}
@@ -27,6 +27,7 @@ toggle.hidden=false;
 toggle.addEventListener('click',function(){
  paused=!paused;
  stage.classList.toggle('motion-paused',paused);
+ var offer=document.querySelector('#harga .offer');if(offer)offer.classList.toggle('motion-paused',paused);
  animations.forEach(function(a){if(paused)a.pause();else a.play();});
  var label=paused?'Lanjutkan animasi penawaran':'Jeda animasi penawaran';
  toggle.setAttribute('aria-label',label);toggle.title=label;toggle.setAttribute('aria-pressed',String(paused));toggle.firstElementChild.textContent=paused?'▶':'Ⅱ';
