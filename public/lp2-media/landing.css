@@ -1573,13 +1573,13 @@ main section h2.section-impact-hit{
 .audience-slide-copy p{font-size:13px;line-height:1.5;color:var(--muted);margin:0}
 @keyframes audience-marquee-scroll{from{transform:translateX(0)}to{transform:translateX(-33.3333333333%)}}
 /* Motion stays continuous on hover; explicit pause and keyboard access remain available. */
-.audience-section.audience-paused .audience-marquee,.audience-marquee:focus-visible{overflow-x:auto;scrollbar-width:thin}
-.audience-section.audience-paused .audience-track,.audience-marquee:focus-visible .audience-track{animation:none;transform:none;will-change:auto}
-.audience-section.audience-paused .audience-clone,.audience-marquee:focus-visible .audience-clone{display:none}
+.audience-section.audience-paused .audience-marquee{overflow-x:auto;scrollbar-width:thin}
+.audience-section.audience-paused .audience-track{animation:none;transform:none;will-change:auto}
+.audience-section.audience-paused .audience-clone{display:none}
 .audience-marquee:focus-visible{outline:2px solid #b68c39}
 .audience-section .audience-close{max-width:760px;margin-inline:auto}
 @media(max-width:520px){.audience-marquee{--audience-card-width:190px;--audience-gap:10px}.audience-character{height:152px}.audience-slide-copy h4{font-size:16px}.audience-slide-copy p{font-size:13px}.audience-section .wrap{width:calc(100% - 28px)}}
-@media(prefers-reduced-motion:reduce){.audience-marquee{overflow-x:auto}.audience-track{animation:none!important;transform:none!important;will-change:auto}.audience-clone{display:none}.audience-pause{display:none}}
+
 
 /* Three continuous tracks, each with a complete 12-card cycle and two seamless copies. */
 .audience-section .audience-group{margin-top:10px}
@@ -1590,4 +1590,21 @@ main section h2.section-impact-hit{
 .audience-track{animation-duration:76s}
 .audience-marquee-right .audience-track{animation-duration:83s}
 .audience-komunitas .audience-track{animation-duration:72s}
-@media(prefers-reduced-motion:reduce){.audience-track{animation:none!important}}
+
+
+/* Continuous audience motion: independent of focus; explicit pause always works. */
+#siapa-yang-cocok .audience-track{display:flex;flex:none;width:max-content;max-width:none;gap:0;animation:lp2-audience-loop-v4 48s linear infinite;animation-play-state:running;will-change:transform}
+#siapa-yang-cocok .audience-slide-set{display:flex;flex:0 0 auto;width:max-content;max-width:none}
+#siapa-yang-cocok .audience-marquee-right .audience-track{animation-duration:53s;animation-direction:reverse}
+#siapa-yang-cocok .audience-komunitas .audience-track{animation-duration:45s;animation-delay:-9s}
+#siapa-yang-cocok .audience-marquee{overflow:hidden}
+#siapa-yang-cocok .audience-clone{display:flex}
+@keyframes lp2-audience-loop-v4{0%{transform:translate3d(0,0,0)}100%{transform:translate3d(-33.3333333333%,0,0)}}
+#siapa-yang-cocok.audience-paused .audience-marquee{overflow-x:auto}
+#siapa-yang-cocok.audience-paused .audience-track{animation:none;transform:none;will-change:auto}
+#siapa-yang-cocok.audience-paused .audience-clone{display:none}
+@media(prefers-reduced-motion:reduce){
+ #siapa-yang-cocok .audience-track{animation-duration:110s}
+ #siapa-yang-cocok .audience-marquee-right .audience-track{animation-duration:120s}
+ #siapa-yang-cocok .audience-komunitas .audience-track{animation-duration:105s}
+}
