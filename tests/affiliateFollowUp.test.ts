@@ -1,0 +1,3 @@
+import {describe,it,expect} from 'vitest';
+import {buyerFollowUpUrl} from '../src/affiliateFollowUp.ts';
+describe('buyer WhatsApp follow up',()=>{it('prepares a personal reminder without sending',()=>{const u=new URL(buyerFollowUpUrl({name:'Pembeli Uji',phone:'6281234567890'}));expect(u.origin).toBe('https://wa.me');expect(u.pathname).toBe('/6281234567890');expect(u.searchParams.get('text')).toContain('Kak Pembeli Uji');expect(u.searchParams.get('text')).toContain('Kalau sudah membayar');});it('rejects missing, malformed or URL-like numbers',()=>{for(const phone of [null,'123','6281234567890?x=1','https://example.com'])expect(()=>buyerFollowUpUrl({phone})).toThrow();});});

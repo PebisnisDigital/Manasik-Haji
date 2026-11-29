@@ -1,4 +1,5 @@
 import {mountMemberSupportShortcut} from './memberSupport.ts';
+import {buyerFollowUpUrl} from './affiliateFollowUp.ts';
 import {ADMIN_WHATSAPP} from './registrationHandoff.ts';
 type Withdrawal={id:string;amount:number;status:string;created_at:string;reference:string|null;note:string|null};
 type Wallet={earned:number;paid:number;reserved:number;available:number;shortfall:number};
@@ -15,6 +16,19 @@ const withdrawForm=$('withdrawForm') as HTMLFormElement;let requestId:string|nul
 const statusLabel:Record<string,string>={pending:'Menunggu admin',processing:'Sedang diproses',paid:'Dibayar',rejected:'Ditolak'};
 async function api(op='affiliate',data:object={}){const res=await fetch('/api/registration/'+op,{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const d=await res.json();if(!res.ok||!d.affiliate)throw Error(d.error||'Buka Magic Link tiket aktif Anda terlebih dahulu.');return d.affiliate as Referral;}
 async function copy(s:string){try{await navigator.clipboard.writeText(s);notice.textContent='Disalin.';}catch{notice.textContent='Salin secara manual: '+s;}}
+async function followUp(b:Buyer,button:HTMLButtonElement,row:HTMLElement){
+ if(button.disabled)return;
+ const tab=window.open('about:blank','_blank');if(tab)tab.opener=null;
+ button.disabled=true;button.textContent='Memeriksa…';
+ try{
+  const res=await fetch('/api/registration/affiliate-follow-up',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({buyer_id:b.id}),signal:AbortSignal.timeout(9000)});
+  const d=await res.json();if(!res.ok||!d.follow_up)throw Error(d.error||'Follow up belum tersedia.');
+  const url=buyerFollowUpUrl(d.follow_up);
+  if(tab&&!tab.closed){tab.location.replace(url);notice.textContent='Chat WhatsApp disiapkan. Periksa pesan lalu tekan Kirim.';}
+  else{row.querySelector('.affiliateFollowUpLink')?.remove();const link=document.createElement('a');link.className='affiliateFollowUp affiliateFollowUpLink';link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Buka Chat WhatsApp';row.append(link);notice.textContent='Klik Buka Chat WhatsApp untuk melanjutkan.';}
+ }catch(e){tab?.close();notice.textContent=e instanceof Error?e.message:'Follow up belum tersedia.';const msg=document.createElement('p');msg.className='muted affiliateFollowUpError';msg.textContent=notice.textContent;row.querySelector('.affiliateFollowUpError')?.remove();row.append(msg);}
+ finally{button.disabled=false;button.textContent='Follow Up WhatsApp';}
+}
 function render(a:Referral){
  const active=a.eligible&&a.enabled,custom=!a.code.startsWith('HJ-');$('affiliateData').hidden=false;
  notice.textContent=active?'Program affiliate aktif.':a.eligible?'Program referral sedang dinonaktifkan admin.':'Affiliate belum aktif. Hubungi admin jika tiket sudah lunas.';
@@ -32,7 +46,7 @@ function render(a:Referral){
  $('walletPaid').textContent=money(w.paid);
  $('walletPolicy').textContent=(a.payout_enabled?'Minimum pencairan '+money(min):'Pencairan melalui formulir sedang ditutup; hubungi admin via WhatsApp jika ada saldo.')+' · Transfer manual oleh admin.';
  const canContact=Boolean(a.eligible&&w.available>0);wa.setAttribute('aria-disabled',String(!canContact));if(canContact){wa.href='https://wa.me/'+ADMIN_WHATSAPP+'?text='+encodeURIComponent('Assalamualaikum Admin HAJJI.DIGITAL, saya ingin mengajukan pencairan komisi.\nNama: '+(a.member_name??'—')+'\nID: '+(a.member_id??'—')+'\nKode affiliate: '+a.code+'\nSaldo tersedia: '+money(w.available)+'\nMohon verifikasi saldo dan panduan pencairan.');}else wa.removeAttribute('href');
- const buyers=$('affiliateBuyers');buyers.replaceChildren();for(const b of a.buyers??[]){const row=document.createElement('article');row.className='affiliateBuyer';const name=document.createElement('strong');name.textContent=b.name;const detail=document.createElement('p');detail.textContent=(b.status==='approved'?'Lunas':'Belum bayar')+' · '+money(b.amount);row.append(name,detail);buyers.append(row);}if(!a.buyers?.length)buyers.textContent='Belum ada pembeli.';
+ const buyers=$('affiliateBuyers');buyers.replaceChildren();for(const b of a.buyers??[]){const row=document.createElement('article');row.className='affiliateBuyer';const name=document.createElement('strong');name.textContent=b.name;const detail=document.createElement('p');detail.textContent=(b.status==='approved'?'Lunas':b.status==='reported'?'Menunggu verifikasi pembayaran':'Belum bayar')+' · '+money(b.amount);row.append(name,detail);if(active&&b.status==='pending'){const follow=document.createElement('button');follow.type='button';follow.className='affiliateFollowUp';follow.textContent='Follow Up WhatsApp';follow.onclick=()=>void followUp(b,follow,row);row.append(follow);}buyers.append(row);}if(!a.buyers?.length)buyers.textContent='Belum ada pembeli.';
  withdrawForm.hidden=!(a.can_withdraw&&a.payout_enabled&&w.available>=min);
  const amount=withdrawForm.elements.namedItem('amount') as HTMLInputElement;amount.min=String(min);amount.max=String(w.available);
  const history=$('withdrawHistory');history.replaceChildren();for(const item of a.withdrawals??[]){const p=document.createElement('p');p.textContent=money(item.amount)+' · '+(statusLabel[item.status]??item.status)+' · '+new Date(item.created_at).toLocaleDateString('id-ID')+(item.reference?' · Ref: '+item.reference:'')+(item.note?' · '+item.note:'');history.append(p);}if(!a.withdrawals?.length)history.textContent='Belum ada pencairan.';
