@@ -24,6 +24,19 @@ export function normalizeWaQr(value){
  if(!b||!(/^[A-Za-z0-9+/]+={0,2}$/.test(b)))return '';
  try{const bytes=Buffer.from(b,'base64');if(bytes.length<16)return '';const png=bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]));const jpeg=bytes[0]===255&&bytes[1]===216&&bytes[2]===255;return png?'data:image/png;base64,'+b:jpeg?'data:image/jpeg;base64,'+b:'';}catch{return '';}
 }
+// Provider-issued user JIDs only. Device suffix is not account identity.
+// LID and phone number namespaces must never be equated by their digits.
+export function normalizeWaIdentity(value){
+ if(typeof value!=='string'||value.length>128)return null;
+ const m=value.trim().match(/^(\d{5,20})(?:_\d{1,3})?(?::\d{1,5})?@(s\.whatsapp\.net|c\.us|lid)$/i);
+ return m?m[1]+'@'+(m[2].toLowerCase()==='lid'?'lid':'s.whatsapp.net'):null;
+}
+function identityShape(value){
+ if(typeof value!=='string')return 'missing';
+ if(!value.trim())return 'empty';
+ const v=normalizeWaIdentity(value);
+ return v?v.endsWith('@lid')?'lid':'phone': 'unsupported';
+}
 function callback(res){
  const nonce=randomBytes(18).toString('base64');res.setHeader('Content-Type','text/html; charset=utf-8');res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'nonce-"+nonce+"'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; style-src 'unsafe-inline'");
  return res.status(200).send('<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AUTOJUALAN</title><style>body{font:16px system-ui;max-width:480px;margin:12vh auto;padding:22px;color:#25211b;background:#fffdf8}a{color:#166534}</style><h1>AUTOJUALAN</h1><p id="note" role="status">Memeriksa otorisasi…</p><a href="/district.html?board=magic">Kembali ke distrik</a><script nonce="'+nonce+'">const q=new URLSearchParams(location.search),code=q.get("code"),state=q.get("flow");history.replaceState(null,"","/api/threads?action=callback");const note=document.getElementById("note");if(!code||!state){note.textContent="Otorisasi dibatalkan atau tidak lengkap.";}else{fetch("/api/threads?action=connect",{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify({code,state})}).then(async r=>{const d=await r.json();if(!r.ok)throw Error(d.error||"Koneksi gagal.");note.textContent="Akun Threads berhasil terhubung. Silakan kembali ke distrik.";}).catch(e=>{note.textContent=e.message||"Koneksi gagal. Hubungi admin.";});}</script></html>');
@@ -51,16 +64,20 @@ export default async function handler(req,res){
   if(op==='wa-poll'){
    const pending=await rpc(secret,'wa_get',{platform:'whatsapp'});const token=pending.token;
    let session;try{session=await repliz('/whatsapp/session?'+new URLSearchParams({token}));}catch(e){if(e.status===404){await rpc(secret,'wa_expire',{platform:'whatsapp',token});return reply(200,{status:'none',expired:true});}throw e;}
-   if(pending.expired){if(session.isConnected===false){await rpc(secret,'wa_expire',{platform:'whatsapp',token});return reply(200,{status:'none',expired:true});}return reply(200,{status:'pending',expired:true,platform:'whatsapp',scanned:true});}
+   if(pending.expired){if(session.isConnected===false){await rpc(secret,'wa_expire',{platform:'whatsapp',token});return reply(200,{status:'none',expired:true});}if(!pending.scan_grace)return reply(200,{status:'pending',expired:true,platform:'whatsapp',scanned:true});}
    if(session.isConnected!==true){const qr=normalizeWaQr(session.qrcode);if(session.qrcode&&!qr)console.warn('AUTOJUALAN WA QR invalid format');return reply(200,{status:'pending',platform:'whatsapp',qrcode:qr});}
-   const identity=session.generatedId;if(typeof identity!=='string'||!/^\d{5,20}@s\.whatsapp\.net$/.test(identity))throw new Err(502,'Nomor hasil scan belum bisa diverifikasi.','wa-identity');
-   console.info('AUTOJUALAN WA scan verified');
-   // Never adopt or update a number already linked in this workspace.
-   for(let page=1;page<=10;page++){const listed=await repliz('?'+new URLSearchParams({page:String(page),limit:'100'}));if(!Array.isArray(listed.docs))throw new Err(502,'Daftar akun belum bisa diverifikasi.');if(listed.docs.some(a=>a.type==='whatsapp'&&a.generatedId===identity))throw new Err(409,'Nomor ini sudah terhubung. Lepas perangkat baru di WhatsApp dan hubungi support.');if(!listed.hasNextPage)break;if(page===10)throw new Err(503,'Daftar akun terlalu banyak. Hubungi support.');}
+   const identity=normalizeWaIdentity(session.generatedId);
+   if(!identity){const shape=identityShape(session.generatedId);console.warn('AUTOJUALAN WA identity not ready',shape);if(shape==='empty'||shape==='missing')return reply(200,{status:'pending',platform:'whatsapp',scanned:true,identityPending:true});throw new Err(502,'QR sudah dipindai, tetapi format identitas dari Repliz belum dikenali. Hubungi support.','wa-identity');}
+   console.info('AUTOJUALAN WA scan verified',identityShape(session.generatedId));
+   // Never adopt an account that existed before this connection, even if the
+   // provider switches between phone and LID identifiers.
+   const existingIds=new Set();
+   for(let page=1;page<=10;page++){const listed=await repliz('?'+new URLSearchParams({page:String(page),limit:'100'}));if(!Array.isArray(listed.docs))throw new Err(502,'Daftar akun belum bisa diverifikasi.');for(const account of listed.docs){const id=account.id??account._id;if(typeof id!=='string'||!/^[a-f0-9]{24}$/.test(id))throw new Err(502,'ID akun workspace belum bisa diverifikasi.');existingIds.add(id);if(account.type==='whatsapp'&&normalizeWaIdentity(account.generatedId)===identity)throw new Err(409,'Akun WhatsApp ini sudah terhubung. Lepas perangkat baru di WhatsApp dan hubungi support.');}if(!listed.hasNextPage)break;if(page===10)throw new Err(503,'Daftar akun terlalu banyak. Hubungi support.');}
    await rpc(secret,'wa_claim',{platform:'whatsapp',token,identity});
    const connected=await repliz('/whatsapp/connect','POST',{token});const aid=connected.accountId??connected.id??connected._id;
    if(typeof aid!=='string'||!/^[a-f0-9]{24}$/.test(aid))throw new Err(502,'Koneksi perlu diperiksa tim support.');
-   const a=await repliz('/'+aid);if(a.type!=='whatsapp'||a.isConnected!==true||a.generatedId!==identity)throw new Err(502,'Koneksi perlu diperiksa tim support.');
+   if(existingIds.has(aid))throw new Err(409,'Repliz mengembalikan akun yang sudah ada. Hubungi support; akun tidak diambil alih.','wa-existing-account');
+   const a=await repliz('/'+aid);if(a.type!=='whatsapp'||a.isConnected!==true||(a.id??a._id)!==aid||normalizeWaIdentity(a.generatedId)!==identity){console.warn('AUTOJUALAN WA account identity mismatch',identityShape(a.generatedId));throw new Err(502,'Koneksi perlu diperiksa tim support.','wa-account-identity');}
    await rpc(secret,'finish',{platform:'whatsapp',account_id:aid,username:a.username??a.name??''});console.info('AUTOJUALAN WA connection verified');
    try{const tags=Array.isArray(a.tags)?a.tags.filter(t=>typeof t==='string'):[];if(!tags.some(t=>t.toLowerCase()==='hajji.digital')&&tags.length<10)await repliz('/'+aid+'/tag','PUT',{tags:[...tags,'HAJJI.DIGITAL']});}catch{console.warn('Autojualan tag needs review');}
    return reply(200,{status:'connected',platform:'whatsapp'});
