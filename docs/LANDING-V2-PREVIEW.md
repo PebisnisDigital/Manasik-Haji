@@ -1,6 +1,6 @@
 # Landing Page V2 HAJJI.DIGITAL
 
-`/lp2` menyajikan `public/landing-v2.html`. Halaman menggunakan HTML, CSS, JavaScript biasa, font lokal, gambar statis dan satu rekaman video yang dimuat saat diputar. Semua harga dalam preview berasal dari satu objek `offer` di `public/lp2-media/landing.js`. Harga resmi kelak mengikuti pengaturan admin.
+`/lp2` menyajikan `public/landing-v2.html`. Halaman menggunakan HTML, CSS, JavaScript biasa, font lokal, gambar statis dan satu rekaman video yang dimuat saat diputar. Checkout menggunakan API pendaftaran produksi. Harga, kupon dan rekening berasal dari konfigurasi admin.
 
 ## Analisis BADAI dan keputusan desain
 
@@ -14,7 +14,7 @@ Pengamatan dilakukan pada viewport 1440 × 900 dan 390 × 844, termasuk membuka 
 | Copywriting | Judul menjanjikan hasil yang bisa dikenali pemula. Contoh dan rincian materi menjawab “apa yang akan saya praktikkan?” sebelum ajakan membeli. Bagian bisnis menjelaskan peran peserta. | Pengunjung dapat menelusuri miqat, tawaf, sa’i dan seluruh tahap berikutnya. Bagian bisnis menjelaskan tugas nyata seperti memilih konten, membagikan link dan melihat komisi. |
 | Penawaran | Paket Pemula dan Untung ditampilkan berdampingan. Daftar materi, manfaat tambahan dan perlakuan visual pada paket unggulan membantu perbandingan. | Satu program dengan manfaat yang sama. Harga normal Rp500.000 menjadi pembanding untuk promo Rp75.000. Selisih Rp425.000 dan potongan 85% dihitung dari dua angka tersebut. Hanya harga promo yang dapat dipilih. |
 | CTA dan sticky | Tombol navigasi dan CTA dalam konten mengarah ke harga. Pemilihan paket membuka formulir. Pada lebar hingga 640 px, bilah bawah muncul sesudah hero dan tersembunyi saat harga atau popup terlihat. | Navigasi menuju penawaran, tombol jelajah menuju level, dan CTA promo membuka formulir. Bilah bawah di HP mengikuti kondisi visibilitas yang sama dan menampilkan harga. |
-| Checkout | Dialog mempertahankan konteks penawaran. Pengunjung mengisi nama, email, WhatsApp, kupon dan memilih pembayaran. Harga paket tetap terlihat. | Dialog menampilkan ringkasan normal, potongan dan total sebelum konfirmasi. QRIS dan transfer manual mempunyai langkah konfirmasi dan verifikasi. Magic link demo muncul sesudah verifikasi dan membuka layar sambutan lokal. |
+| Checkout | Dialog mempertahankan konteks penawaran. Pengunjung mengisi nama, email, WhatsApp, kupon dan memilih pembayaran. Harga paket tetap terlihat. | Dialog menampilkan ringkasan normal, potongan dan total sebelum konfirmasi. QRIS dan transfer manual mempunyai langkah konfirmasi dan verifikasi. Magic link pribadi tersedia setelah server mengonfirmasi persetujuan pembayaran. |
 
 ## Meninjau secara lokal
 
@@ -23,7 +23,7 @@ npm ci
 npm run dev:lp2 -- --port 4173 --strictPort
 ```
 
-Buka `http://localhost:4173/lp2`. Gunakan data fiktif. Kupon `MAUHAJJI` menerapkan potongan promo yang sama, sehingga total tetap Rp75.000. Kembali ke formulir mempertahankan isian. Menutup popup menghapus isian. Simulasi tidak menerbitkan QR pembayaran, memakai nomor rekening aktif, mengirim email atau membuat sesi member.
+Buka `http://localhost:4173/lp2`. Mode lokal menutup API produksi. Pengujian Playwright menyediakan respons API untuk peserta fiktif. Di produksi, pengguna dapat membuka kembali popup dengan identitas yang sama untuk melanjutkan tagihan dan memeriksa verifikasi.
 
 `middleware.js` sudah mencadangkan `lp2` dan `landing-v2`. Di Vercel, rewrite `/lp2` menyajikan dokumen statis pada URL tersebut dan aturan referral mengecualikan slug ini. Mode Vite `lp2` mengikuti keputusan middleware untuk pengunjung anonim serta menutup jalur API selama review. Mode Vite standar juga mengenali alias `/lp2`.
 

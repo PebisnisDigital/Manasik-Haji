@@ -1203,3 +1203,8 @@ input:not([type='radio']) {
     transition: none !important;
   }
 }
+#checkout-status { font-size: 14px; margin: 8px 0 14px; }
+#method, #avatar, #invoice input { font: inherit; width: 100%; padding: 10px; border-radius: 7px; border: 1px solid var(--line); background: #fff; }
+#invoice { display: grid; gap: 12px; overflow-wrap: anywhere; }
+#invoice img { width: min(240px, 100%); margin: auto; }
+#invoice form, #invoice label { display: grid; gap: 8px; }

@@ -11,6 +11,10 @@ export function landingV2Local() {
       try {
         const url = new URL(req.url || '/', 'http://localhost');
         const route = url.pathname.toLowerCase();
+        if (route === '/lp2-media/checkout.js' && server.config.command === 'serve' && !server.config.isPreview && 'moduleGraph' in server) {
+          req.url = '/src/lp2Checkout.js';
+          return next();
+        }
         if (isolated && /^\/api(?:\/|$)/i.test(route)) {
           res.writeHead(404).end();
           return;

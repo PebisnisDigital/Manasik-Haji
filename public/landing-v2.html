@@ -7,17 +7,18 @@
     <meta name="robots" content="noindex,nofollow" />
     <meta
       name="description"
-      content="Kenali perjalanan haji melalui 12 level manasik virtual. Jelajahi isi program dan simulasi pendaftaran HAJJI.DIGITAL."
+      content="Kenali perjalanan haji melalui 12 level manasik virtual. Jelajahi isi program dan pendaftaran HAJJI.DIGITAL."
     />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; script-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'"
+      content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data: https://*.buatqris.site https://buatqris.site; media-src 'self'; script-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'"
     />
     <title>HAJJI.DIGITAL — Langkah pertama menuju Baitullah</title>
     <link rel="icon" href="./lp2-media/hajji-logo.png" />
     <link rel="preload" href="./lp2-media/dm-sans.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="./lp2-media/landing.css" />
-    <script src="./lp2-media/landing.js" defer></script>
+    <script src="./lp2-media/landing.js?v=live1" defer></script>
+    <script type="module" src="./lp2-media/checkout.js"></script>
   </head>
   <body>
     <a class="skip" href="#utama">Langsung ke konten</a>
@@ -50,7 +51,7 @@
           </p>
           <div class="hero-actions">
             <button class="btn primary" type="button" data-checkout>
-              Ambil akses promo
+              Daftar sekarang
               <svg class="icon" aria-hidden="true">
                 <use href="./lp2-media/icons.svg#arrow-right"></use>
               </svg></button
@@ -243,7 +244,7 @@
           <div class="offer-prices">
             <div><span>Harga normal</span><del data-amount="normal"></del></div>
             <div>
-              <span>Harga promo <b class="discount" data-amount="percent"></b></span
+              <span>Harga akses <b class="discount" data-amount="percent"></b></span
               ><strong data-amount="promo"></strong>
             </div>
           </div>
@@ -271,10 +272,10 @@
               </li>
             </ul>
             <button class="btn primary full" type="button" data-checkout>
-              Ambil akses promo
+              Daftar sekarang
               <svg class="icon" aria-hidden="true"><use href="./lp2-media/icons.svg#arrow-right"></use></svg>
             </button>
-            <p class="small-note">Contoh harga untuk preview. Harga akhir mengikuti pengaturan admin.</p>
+            <p class="small-note">Kupon yang berlaku dan total pembayaran ditampilkan sebelum tagihan dibuat.</p>
           </div>
         </div>
       </section>
@@ -320,13 +321,11 @@
             </details>
             <details>
               <summary>
-                Bagaimana cara mencoba pendaftaran?
+                Bagaimana cara mendapatkan akses?
                 <svg class="icon" aria-hidden="true"><use href="./lp2-media/icons.svg#plus"></use></svg>
               </summary>
               <p>
-                Pilih akses promo, isi data contoh, lalu pilih QRIS atau transfer manual. Setelah mencoba
-                verifikasi, kamu bisa membuka contoh magic link di popup yang sama. Seluruh proses ini adalah
-                simulasi lokal.
+                Isi data peserta, periksa total tagihan, lalu pilih metode pembayaran yang tersedia. Setelah pembayaran terverifikasi, buka kembali checkout dengan data yang sama untuk mendapatkan magic link.
               </p>
             </details>
           </div>
@@ -336,7 +335,7 @@
               <p>Langkah pertama bisa dimulai dari rumah.</p>
             </div>
             <button class="btn dark" type="button" data-checkout>
-              Coba pendaftaran
+              Daftar sekarang
               <svg class="icon" aria-hidden="true"><use href="./lp2-media/icons.svg#arrow-right"></use></svg>
             </button>
           </div>
@@ -348,12 +347,12 @@
         ><img src="./lp2-media/hajji-logo.png" alt="" width="28" height="28" /><span
           >HAJJI<i>.</i>DIGITAL</span
         ></a
-      ><small>Preview lokal · Simulasi pendaftaran</small
+      ><small>Akses peserta HAJJI.DIGITAL</small
       ><small class="credit">Gambar dan rekaman gameplay dari HAJJI.DIGITAL.</small>
     </footer>
     <aside class="sticky" id="sticky" hidden aria-label="Penawaran promo">
       <div class="wrap">
-        <div><small>Harga promo</small><b data-amount="promo"></b></div>
+        <div><small>Harga akses</small><b data-amount="promo"></b></div>
         <button class="btn primary" type="button" data-checkout>
           Ambil akses
           <svg class="icon" aria-hidden="true"><use href="./lp2-media/icons.svg#arrow-right"></use></svg>
@@ -361,7 +360,7 @@
       </div>
     </aside>
     <noscript
-      ><p class="wrap">Aktifkan JavaScript untuk melihat harga dan mencoba simulasi checkout.</p></noscript
+      ><p class="wrap">Aktifkan JavaScript untuk melihat harga dan membuka checkout.</p></noscript
     >
     <dialog id="trailer" aria-labelledby="trailer-title">
       <div class="dialog-head">
@@ -375,148 +374,34 @@
     <dialog id="checkout" aria-labelledby="dialog-title">
       <div class="dialog-head">
         <div class="kicker">
-          <svg class="icon" aria-hidden="true"><use href="./lp2-media/icons.svg#ticket"></use></svg> Checkout
-          simulasi
+          <svg class="icon" aria-hidden="true"><use href="./lp2-media/icons.svg#ticket"></use></svg> Pendaftaran peserta
         </div>
         <button id="close-checkout" class="icon-button" type="button" aria-label="Tutup checkout">
           <svg class="icon" aria-hidden="true"><use href="./lp2-media/icons.svg#x"></use></svg>
         </button>
       </div>
-      <h2 id="dialog-title" tabindex="-1">Daftar akses promo</h2>
-      <p class="dialog-note">
-        Gunakan data contoh. Preview ini berlangsung di browser tanpa pembayaran atau pengiriman data.
-      </p>
-      <form id="order-form" autocomplete="off">
-        <label
-          >Nama lengkap<input id="full-name" required maxlength="100" placeholder="Nama peserta"
-        /></label>
+      <h2 id="dialog-title" tabindex="-1">Daftar akses manasik</h2>
+      <p id="checkout-status" role="status" aria-live="polite"></p>
+      <button id="retry-settings" type="button" class="btn secondary" hidden>Muat ulang penawaran</button>
+      <form id="order-form" hidden>
+        <label>Nama lengkap<input id="full-name" autocomplete="name" required minlength="2" maxlength="60"></label>
         <div class="contact-fields">
-          <label
-            >Email<input
-              id="email"
-              type="email"
-              required
-              maxlength="200"
-              placeholder="nama@example.com" /></label
-          ><label
-            >Nomor WhatsApp<input
-              id="whatsapp"
-              type="tel"
-              inputmode="tel"
-              required
-              maxlength="22"
-              placeholder="08… atau +62…"
-          /></label>
+          <label>Email<input id="email" type="email" autocomplete="email" required maxlength="150"></label>
+          <label>Nomor WhatsApp<input id="whatsapp" type="tel" autocomplete="tel" required maxlength="24"></label>
         </div>
-        <label for="coupon">Kode kupon <span>(opsional)</span></label>
-        <div class="coupon">
-          <input
-            id="coupon"
-            maxlength="32"
-            aria-describedby="coupon-help"
-            placeholder="Masukkan kode"
-          /><button type="button" class="btn secondary" id="apply-coupon">Terapkan</button>
-        </div>
-        <p id="coupon-help" class="hint" role="status"></p>
-        <fieldset>
-          <legend>Metode pembayaran</legend>
-          <div class="methods">
-            <label
-              ><input type="radio" name="method" value="qris" checked />
-              <svg class="icon" aria-hidden="true"><use href="./lp2-media/icons.svg#qr-code"></use></svg>
-              QRIS</label
-            ><label
-              ><input type="radio" name="method" value="transfer" />
-              <svg class="icon" aria-hidden="true"><use href="./lp2-media/icons.svg#landmark"></use></svg>
-              Transfer manual</label
-            >
-          </div>
-        </fieldset>
-        <div class="summary">
-          <h3>Ringkasan pembayaran</h3>
-          <dl>
-            <div>
-              <dt>Harga normal</dt>
-              <dd data-amount="normal"></dd>
-            </div>
-            <div>
-              <dt>Potongan promo</dt>
-              <dd id="promo-discount"></dd>
-            </div>
-            <div id="coupon-row" hidden>
-              <dt>Kupon MAUHAJJI</dt>
-              <dd id="coupon-discount"></dd>
-            </div>
-            <div class="total">
-              <dt>Total simulasi</dt>
-              <dd id="total"></dd>
-            </div>
-          </dl>
-        </div>
-        <button class="btn primary full" type="submit">
-          Lanjut ke simulasi
-          <svg class="icon" aria-hidden="true"><use href="./lp2-media/icons.svg#arrow-right"></use></svg>
-        </button>
+        <label for="avatar">Avatar jemaah</label><select id="avatar"><option value="male">Laki-laki</option><option value="female">Perempuan</option></select>
+        <label for="coupon">Kode kupon (opsional)</label>
+        <div class="coupon"><input id="coupon" maxlength="30"><button id="apply-coupon" class="btn secondary" type="button">Terapkan</button></div>
+        <label for="method">Metode pembayaran</label><select id="method" required></select>
+        <div class="summary"><h3>Ringkasan pembayaran</h3><dl>
+          <div><dt>Harga tiket</dt><dd id="base"></dd></div>
+          <div><dt>Potongan kupon</dt><dd id="discount"></dd></div>
+          <div class="total"><dt>Total bayar</dt><dd id="total"></dd></div>
+        </dl></div>
+        <p class="hint">Dengan melanjutkan, Anda menyetujui penggunaan data untuk pendaftaran, pembayaran, dan referral.</p>
+        <button class="btn primary full" type="submit">Lanjut ke pembayaran</button>
       </form>
-      <section id="payment" class="stage" hidden>
-        <span class="stage-icon" id="method-icon"
-          ><svg class="icon" aria-hidden="true"><use href="./lp2-media/icons.svg#ticket"></use></svg
-        ></span>
-        <h3 id="method-title"></h3>
-        <p id="method-info"></p>
-        <div class="payment-example" id="payment-example"></div>
-        <dl class="receipt">
-          <div>
-            <dt>Peserta</dt>
-            <dd id="receipt-name"></dd>
-          </div>
-          <div>
-            <dt>Total simulasi</dt>
-            <dd id="receipt-total"></dd>
-          </div>
-        </dl>
-        <button class="btn primary full" id="confirm-payment" type="button">
-          Simulasikan konfirmasi
-          <svg class="icon" aria-hidden="true">
-            <use href="./lp2-media/icons.svg#arrow-right"></use>
-          </svg></button
-        ><button class="text-btn" id="edit-order" type="button">Kembali ke formulir</button>
-      </section>
-      <section id="verification" class="stage" hidden>
-        <span class="stage-icon"
-          ><svg class="icon" aria-hidden="true"><use href="./lp2-media/icons.svg#lock-keyhole"></use></svg
-        ></span>
-        <h3>Menunggu verifikasi</h3>
-        <p id="verify-info"></p>
-        <button class="btn primary full" id="verify-order" type="button">
-          Simulasikan verifikasi
-          <svg class="icon" aria-hidden="true"><use href="./lp2-media/icons.svg#check"></use></svg>
-        </button>
-      </section>
-      <section id="verified" class="stage" hidden>
-        <span class="stage-icon"
-          ><svg class="icon" aria-hidden="true"><use href="./lp2-media/icons.svg#mail"></use></svg
-        ></span>
-        <h3>Magic link demo siap dibuka</h3>
-        <p>Pembayaran contoh telah terverifikasi. Ini contoh tautan akses untuk <b id="recipient"></b>.</p>
-        <a class="btn primary full" href="#akses-demo" id="magic-link"
-          >Buka magic link demo
-          <svg class="icon" aria-hidden="true"><use href="./lp2-media/icons.svg#key-round"></use></svg
-        ></a>
-      </section>
-      <section id="welcome" class="stage" hidden>
-        <span class="stage-icon"
-          ><svg class="icon" aria-hidden="true"><use href="./lp2-media/icons.svg#compass"></use></svg
-        ></span>
-        <h3>Selamat datang di HAJJI.DIGITAL</h3>
-        <p>
-          Kamu telah mencoba alur akses peserta. Di versi aktif, magic link membawa peserta terverifikasi ke
-          perjalanan mereka.
-        </p>
-        <button class="btn primary full" type="button" id="finish">
-          Selesai <svg class="icon" aria-hidden="true"><use href="./lp2-media/icons.svg#check"></use></svg>
-        </button>
-      </section>
+      <section id="invoice" aria-live="polite" hidden></section>
     </dialog>
   </body>
 </html>
