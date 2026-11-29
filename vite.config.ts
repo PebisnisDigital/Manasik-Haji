@@ -3,7 +3,17 @@ import { landingV2Local } from './tools/landing-v2-local.mjs';
 import {hajjiBrand} from './hajjiBrand.ts';
 
 export default defineConfig({
-  plugins:[landingV2Local(), hajjiBrand()],
+  plugins:[landingV2Local(), hajjiBrand(),{
+    name:'hajji-bound-member-context',
+    apply:'build',
+    transformIndexHtml(html,ctx){
+      const page=ctx.filename.split(/[\\/]/).at(-1)??'';
+      const arena=/^(manasik|player|sai|umrah|hajj|adventure|adventure-map|oleh-oleh|hajj-adventure|tawaf-adventure|sai-adventure|tahallul-adventure|mina-adventure|arafah-adventure|muzdalifah-adventure|aqabah-adventure|ifadah-adventure|tasyrik-adventure|wada-adventure)\.html$/.test(page);
+      if(!arena&&page!=='index.html')return html;
+      const code="(()=>{if(!['hajji.digital','www.hajji.digital','hajidigital.vercel.app','manasik-haji-jualdigital.vercel.app'].includes(location.hostname))return;if("+JSON.stringify(!arena)+"&&!new URLSearchParams(location.search).has('play'))return;try{if(/^HJ-[A-F0-9]{12}$/.test(sessionStorage.getItem('hajji-ticket-progress-owner-v1')||''))return;}catch{}location.replace('/district.html?board=magic');})();";
+      return {html,tags:[{tag:'script',children:code,injectTo:'head-prepend'}]};
+    }
+  }],
   // Relative asset URLs so the production build can be opened from any path,
   // including a plain file server or a subdirectory.
   base: './',

@@ -42,7 +42,7 @@ describe('completed Hajj level replay preserves the original journey',()=>{
   data.set(key,original);
   const href=directMissionEntry('./hajj-adventure.html?campaign=hajj&chapter='+chapter.id,'male','QA',r);
   expect(href).toBeTruthy();const fresh=JSON.parse(data.get(replayKey(key,key,r))!);expect(fresh.id).not.toBe('old-completed');expect(fresh.step).toBe(number===8||number===9?9:chapter.start);expect(data.get(key)).toBe(original);
-  if(number===9)expect(readAqabah(fresh.id,7,true).beat).toBe(8);
+  if(number===9){vi.stubGlobal('sessionStorage',{getItem:(k:string)=>k==='hajji-level-replay-v1'?JSON.stringify(r):null});vi.stubGlobal('location',{pathname:'/manasik.html',search:'?campaign=hajj&chapter=aqabah'});expect(readAqabah(fresh.id,7,true).beat).toBe(8);}
  });
  it('never awards a second star or awards an unfinished level',()=>{
   const levels=[{number:1,done:true},{number:2,done:false}];

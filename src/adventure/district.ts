@@ -106,7 +106,7 @@ function boot(hub?:{access:import('./districtBoard.ts').DistrictBoardAccess;modu
   let pendingExit=returning?.number===SOUVENIR_NUMBER?null:returning?.number??null;
   const starCounter=document.createElement('div');starCounter.className='cityStarCounter';starCounter.setAttribute('aria-label','Bintang perjalanan');if(hub?.access.program==='hajj')document.querySelector('.miniMap')?.append(starCounter);
   function refreshStars(){if(!journeyBoard||hub?.access.program!=='hajj')return;const n=journeyBoard.stars().length;starCounter.textContent='★ '+n+' / 12';document.documentElement.dataset.cityStars=String(n);if(isExampleMode())starCounter.textContent='CONTOH · ★ '+n+' / 12';}
-  refreshStars();window.addEventListener(TICKET_PROGRESS_EVENT,refreshStars);window.addEventListener('storage',refreshStars);
+  refreshStars();window.addEventListener(TICKET_PROGRESS_EVENT,e=>{refreshStars();const state=(e as CustomEvent<string>).detail;starCounter.title=state==='saved'?'Progres tersimpan di akun':state==='saving'?'Menyimpan progres ke akun':'Belum tersinkron · data lokal dipertahankan';starCounter.dataset.sync=state;if(state==='pending')starCounter.textContent+=' · Belum sinkron';});window.addEventListener('storage',refreshStars);
   const boardPoint=hub?.module.BOARD_POINT;
   const walkAllowed=(x:number,z:number)=>city?city.walk({x,z}):canStand(x,z)&&(!hub||Math.abs(x-hub.module.BOARD_SOLID.x)>=hub.module.BOARD_SOLID.w/2+.4||Math.abs(z-hub.module.BOARD_SOLID.z)>=hub.module.BOARD_SOLID.d/2+.4);
   function toast(text:string){el('notification').textContent=text;el('notification').hidden=false;clearTimeout(toastTimer);toastTimer=window.setTimeout(()=>el('notification').hidden=true,3500);}

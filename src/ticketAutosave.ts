@@ -12,7 +12,7 @@ export function ticketProgressRank(program:Program=readSetup()?.program??'hajj')
 /** Only changed data is uploaded. Never import remote state into a live ritual arena. */
 export function installTicketAutosave(program:Program=readSetup()?.program??'hajj',district=false){
  const id=ticketOwner();if(!id||isExampleMode()||activeReplay())return;
- let acknowledged=fingerprint(captureTicketProgress(id)),rankAtSave=ticketProgressRank(program),lastAttempt=0,inFlight=false,exitSent='',timer=0;
+ let acknowledged=district?fingerprint(captureTicketProgress(id)):'',rankAtSave=ticketProgressRank(program),lastAttempt=0,inFlight=false,exitSent='',timer=0;
  const valid=()=>ticketOwner()===id&&!activeReplay()&&!isExampleMode();
  const snapshot=()=>fingerprint(captureTicketProgress(id));
  async function flush(force=false,pull=false){
