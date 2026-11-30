@@ -25,7 +25,7 @@ export function attachAdventureControls(o:Options) {
   const portrait=matchMedia('(orientation:portrait) and (pointer:coarse)');
   const abort=new AbortController(),signal=abort.signal;
   let stickId:number|null=null,lookId:number|null=null,lastX=0,lastY=0;
-  const playable=()=>!simpleMenuOpen()&&o.active()&&!lifeOpen()&&!companionOpen()&&!document.hidden&&!portrait.matches&&!overlays.some(el=>!el.hidden);
+  const playable=()=>!simpleMenuOpen()&&o.active()&&!lifeOpen()&&!companionOpen()&&!document.hidden&&!overlays.some(el=>!el.hidden);
   mountArenaLookPad(playable,(dx,dy)=>o.look(dx*cameraPrefs.sensitivity,dy*cameraPrefs.sensitivity),signal);
   function resetStick(){o.joy.x=o.joy.y=0;knob.style.left=knob.style.top='50%';}
   function release(el:HTMLElement,id:number|null){if(id!==null&&el.hasPointerCapture(id))el.releasePointerCapture(id);}
@@ -52,7 +52,7 @@ export function attachAdventureControls(o:Options) {
   window.addEventListener('keyup',e=>o.keys.delete(e.code),{signal});
   window.addEventListener('blur',clear,{signal});window.addEventListener('pagehide',clear,{signal});
   document.addEventListener('visibilitychange',()=>{clear();if(document.hidden&&'speechSynthesis'in window)speechSynthesis.cancel();},{signal});
-  portrait.addEventListener('change',clear,{signal});
+  if(typeof portrait.addEventListener==='function')portrait.addEventListener('change',clear,{signal});else if(typeof portrait.addListener==='function'){portrait.addListener(clear);signal.addEventListener('abort',()=>portrait.removeListener(clear),{once:true});}
   // Opening a menu or a new task must not carry a held movement key into resume.
   const observer=new MutationObserver(()=>{if(!playable())clear();});
   overlays.forEach(el=>observer.observe(el,{attributes:true,attributeFilter:['hidden']}));

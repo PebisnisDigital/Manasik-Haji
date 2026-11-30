@@ -127,5 +127,12 @@
       "source": "/:lp([lL][pP]2)",
       "destination": "/landing-v2.html"
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "staging": false,
+      "preview/magic-compat": false,
+      "preview/adaptive-screen": false
+    }
+  }
 }

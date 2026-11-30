@@ -17,3 +17,5 @@
 .fieldClock{position:fixed;left:max(16px,env(safe-area-inset-left));top:94px;max-width:min(340px,44vw);padding:9px 12px;background:#183b2fe8;border:1px solid #edce8588;border-radius:10px;font-size:12px;font-weight:800;color:#ffe3a0;pointer-events:none}.coreBlocked .fieldClock{visibility:hidden}@media(max-height:480px){.fieldClock{top:75px;font-size:10px;max-width:39vw;padding:7px}}
 
 .hasHajjField #guideArrival{display:none}
+
+@media(orientation:portrait) and (max-width:720px){.coreTouch .card{bottom:132px;left:10px;right:10px;width:auto;max-height:38vh;padding:12px}.coreTouch .walkJoy{width:88px;height:88px;bottom:16px;left:12px}.coreTouch .walkInfo{bottom:112px;left:12px}.coreTouch .guideArrival,.coreTouch .fieldClock{max-width:75vw;font-size:11px}.coreTouch .top{gap:5px;left:8px;right:8px}.coreTouch .top button,.coreTouch .top a{padding:8px;min-height:44px}}
