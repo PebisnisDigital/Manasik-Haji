@@ -1,0 +1,7 @@
+import {describe,it,expect} from 'vitest';import {followUpPhone,adminFollowUpMessage,adminFollowUpUrl,canAdminFollowUp} from '../src/adminFollowUp.ts';
+describe('admin payment follow-up',()=>{
+ it('shows only for pending nonsuspended members',()=>{expect(canAdminFollowUp({status:'pending',access_suspended:false})).toBe(true);for(const status of ['reported','approved'])expect(canAdminFollowUp({status,access_suspended:false})).toBe(false);expect(canAdminFollowUp({status:'pending',access_suspended:true})).toBe(false);});
+ it('normalizes Indonesian phone formats',()=>{for(const value of ['0812 3456 7890','+62 812-3456-7890','6281234567890'])expect(followUpPhone(value)).toBe('6281234567890');for(const value of ['abc081234567890','123','https://wa.me/6281234567890'])expect(followUpPhone(value)).toBe('');});
+ it('personalizes reminder with actual invoice amount',()=>{const msg=adminFollowUpMessage({name:'Peserta Contoh',amount:75000});expect(msg).toContain('Peserta Contoh');expect(msg).toContain('75.000');expect(msg).not.toContain('token=');});
+ it('encodes the edited message and rejects invalid destinations or empty text',()=>{const msg='Halo & apa kabar?\nSudah bayar?';const url=new URL(adminFollowUpUrl('081234567890',msg));expect(url.origin).toBe('https://wa.me');expect(url.pathname).toBe('/6281234567890');expect(url.searchParams.get('text')).toBe(msg);expect(adminFollowUpUrl('abc',msg)).toBe('');expect(adminFollowUpUrl('081234567890',' ')).toBe('');});
+});

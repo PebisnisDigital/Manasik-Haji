@@ -1,3 +1,4 @@
+import {adminFollowUpMessage,adminFollowUpUrl,canAdminFollowUp,followUpPhone} from './adminFollowUp.ts';
 import {rest} from './commercialApi.ts';
 type Status='pending'|'reported'|'approved';
 type Row={manual_registration?:boolean;delete_block_reason?:'paid'|'real_qris'|'referrals'|null;access_suspended:boolean;updated_at:string;referrer_name?:string;id:string;name:string;phone:string;email?:string;discount?:number;referrer_id?:string;referral_commission?:number;payment_method?:string;transfer_destination?:BankOption|null;program:string;avatar:string;status:Status;amount:number;reference:string|null;bank_reference:string|null;created:string;approved:string|null};
@@ -14,8 +15,22 @@ export function mountTicketAdmin(){
  const form=$<HTMLFormElement>('ticketSettings'),notice=$('ticketNotice'),payment=$('paymentNotice'),rows=$('ticketRows');const dialog=document.createElement('dialog');dialog.className='ticketDialog';document.body.append(dialog);
  const set=(id:string,value:string|number)=>$(id).textContent=String(value);
  const error=(e:unknown)=>e instanceof Error?e.message:'Permintaan gagal.';
- function close(){if(dialog.open)dialog.close();dialog.classList.remove('memberEditDialog');dialog.replaceChildren();}
+ function close(){if(dialog.open)dialog.close();dialog.classList.remove('memberEditDialog','adminFollowUpDialog');dialog.replaceChildren();}
  function popup(title:string){close();const h=document.createElement('h2');h.textContent=title;dialog.append(h);dialog.showModal();}
+ function openFollowUp(r:Row){
+  if(!active||!canAdminFollowUp(r))return;
+  popup('Follow Up WhatsApp');dialog.classList.add('adminFollowUpDialog');
+  const recipient=document.createElement('div');recipient.className='adminFollowUpRecipient';const name=document.createElement('strong');name.textContent=r.name;recipient.append(name,paragraph(r.phone+' · Belum bayar'),paragraph('Tagihan: '+money(r.amount)));
+  const label=document.createElement('label');label.textContent='Isi chat follow-up';const value=document.createElement('textarea');value.rows=10;value.maxLength=2000;value.value=adminFollowUpMessage(r);value.setAttribute('aria-label','Isi chat follow-up');label.append(value);
+  const note=paragraph('Edit pesan sesuai kebutuhan. WhatsApp akan terbuka dengan chat siap dikirim; tekan Kirim di WhatsApp.');note.className='muted';
+  const feedback=paragraph('');feedback.setAttribute('role','status');
+  const actions=actionArea();const copy=button('Salin Chat',async()=>{const message=value.value.trim();if(!message)return;try{if(!navigator.clipboard)throw Error();await navigator.clipboard.writeText(message);feedback.textContent='Chat berhasil disalin.';}catch{value.focus();value.select();try{if(document.execCommand('copy')){feedback.textContent='Chat berhasil disalin.';return;}}catch{}feedback.textContent='Teks sudah dipilih. Gunakan menu Salin atau Ctrl+C.';}});
+  const wa=document.createElement('a');wa.className='primary adminFollowUpSend';wa.target='_blank';wa.rel='noopener noreferrer';wa.textContent='Kirim WA Langsung';
+  function update(){const url=adminFollowUpUrl(r.phone,value.value);copy.disabled=!value.value.trim();wa.setAttribute('aria-disabled',String(!url));if(url)wa.href=url;else wa.removeAttribute('href');}
+  wa.onclick=e=>{if(!active||!adminFollowUpUrl(r.phone,value.value)){e.preventDefault();feedback.textContent='Periksa nomor WhatsApp atau isi chat.';}};
+  value.oninput=update;update();if(!followUpPhone(r.phone))feedback.textContent='Nomor WhatsApp belum valid. Perbaiki melalui EDIT; chat tetap bisa disalin.';
+  actions.append(copy,wa,button('Tutup',close));dialog.append(recipient,label,note,actions,feedback);
+ }
  function paragraph(t:string){const p=document.createElement('p');p.textContent=t;return p;}
  function actionArea(){const a=document.createElement('div');a.className='ticketActions';return a;}
  type Promo={code:string;kind:'fixed'|'percent';value:number;enabled:boolean};
@@ -145,7 +160,7 @@ export function mountTicketAdmin(){
   payment.textContent=data.settings.enabled?'Pendaftaran terbuka · transfer manual.':'Pendaftaran ditutup. Konfirmasi rekening untuk membukanya.';
   for(const [i,r] of data.rows.entries()){const card=document.createElement('article');card.className='ticketCard ticketTableRow';const cell=(title:string,main:string,sub?:string)=>{const box=document.createElement('div');box.className='ticketCell';const lab=document.createElement('small');lab.className='ticketMobileLabel';lab.textContent=title;const value=document.createElement('strong');value.textContent=main;box.append(lab,value);if(sub){const detail=document.createElement('small');detail.textContent=sub;box.append(detail);}return box;};
  const index=cell('No',String(page*25+i+1)),identity=cell('Member',r.name,r.email??'Email belum diisi');const phone=document.createElement('small');phone.textContent=r.phone;identity.append(phone);const rid=document.createElement('small');rid.textContent=r.id;identity.append(rid);const pkg=cell('Paket',r.program==='hajj'?'HAJI DIGITAL':'UMROH DIGITAL',money(r.amount)+' · '+(r.transfer_destination?.bank??r.payment_method?.toUpperCase()??'—'));const affiliation=cell('Afiliasi',r.referrer_name??(r.referrer_id?'Affiliate':'Langsung'),r.referrer_id??'Tanpa afiliasi');const status=cell('Status','',undefined);const badge=document.createElement('span');badge.className='ticketState '+(r.access_suspended?'suspended':r.status);badge.textContent=r.access_suspended?'NONAKTIF':label[r.status];status.append(badge);const sub=document.createElement('small');sub.textContent=r.status==='approved'?'Pembayaran lunas':new Date(r.created).toLocaleDateString('id-ID',{timeZone:'Asia/Jakarta'});status.append(sub);
- const actions=actionArea();actions.append(button('EDIT',()=>edit(r,page*25+i+1),true));const del=button('HAPUS',()=>remove(r));del.classList.add('danger');del.setAttribute('aria-label','Hapus pendaftaran '+r.name);actions.append(del);card.append(index,identity,pkg,affiliation,status,actions);rows.append(card);}
+ const actions=actionArea();actions.append(button('EDIT',()=>edit(r,page*25+i+1),true));if(canAdminFollowUp(r)){const follow=button('FOLLOW UP',()=>openFollowUp(r));follow.classList.add('adminFollowUpButton');follow.setAttribute('aria-label','Follow up WhatsApp '+r.name);actions.append(follow);}const del=button('HAPUS',()=>remove(r));del.classList.add('danger');del.setAttribute('aria-label','Hapus pendaftaran '+r.name);actions.append(del);card.append(index,identity,pkg,affiliation,status,actions);rows.append(card);}
 
   if(!data.rows.length)rows.append(paragraph('Belum ada pendaftaran yang sesuai.'));
   set('ticketPage','Halaman '+(page+1)+' / '+Math.max(1,Math.ceil(total/25)));$<HTMLButtonElement>('ticketPrev').disabled=page===0;$<HTMLButtonElement>('ticketNext').disabled=(page+1)*25>=total;notice.textContent=total+' pendaftaran ditemukan.';

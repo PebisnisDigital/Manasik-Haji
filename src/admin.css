@@ -271,3 +271,11 @@ body.affiliateEmbedded #withdrawWhatsApp{font-size:13px;border-radius:10px}
 body.affiliateDashboard .affiliateBuyer .affiliateFollowUp{display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;min-height:38px;margin:8px 0 2px;padding:8px 10px;background:#167c48!important;color:#fff!important;border:1px solid #126c3e;border-radius:9px;font-size:12px;font-weight:750;text-align:center;text-decoration:none;cursor:pointer;white-space:normal;line-height:1.35}
 body.affiliateDashboard .affiliateBuyer .affiliateFollowUp:disabled{opacity:.65;cursor:wait}
 body.affiliateDashboard .affiliateBuyer .affiliateFollowUp:focus-visible{outline:2px solid #ae873d;outline-offset:2px}
+
+/* Admin payment reminder — explicit user-controlled WhatsApp handoff. */
+.hajjiAdmin .ticketTableRow .ticketActions .adminFollowUpButton{background:#167647;color:white;border:1px solid #12683e;border-radius:9px;white-space:nowrap;font-weight:800}
+.hajjiAdmin .adminFollowUpDialog .adminFollowUpRecipient{background:#f7f2e7;border:1px solid #e4d4b5;border-radius:12px;padding:12px;margin:12px 0}
+.hajjiAdmin .adminFollowUpRecipient p{margin:4px 0;font-size:13px}.hajjiAdmin .adminFollowUpDialog label{display:grid;gap:7px;font-weight:700}
+.hajjiAdmin .adminFollowUpDialog textarea{box-sizing:border-box;width:100%;min-height:180px;max-height:48vh;resize:vertical;font:400 15px/1.55 system-ui,sans-serif;padding:12px;border:1px solid #cbbd9d;border-radius:10px;color:#24211b;background:#fff}
+.hajjiAdmin .adminFollowUpDialog .ticketActions{display:flex;flex-wrap:wrap;gap:8px}.hajjiAdmin .adminFollowUpDialog .ticketActions>*{flex:1 1 120px;min-height:44px;justify-content:center;text-align:center}
+.hajjiAdmin .adminFollowUpDialog .adminFollowUpSend{background:#167647;color:#fff}.hajjiAdmin .adminFollowUpDialog .adminFollowUpSend[aria-disabled=true]{opacity:.5;cursor:not-allowed;pointer-events:none}
