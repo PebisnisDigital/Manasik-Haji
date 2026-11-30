@@ -6,7 +6,7 @@
   "scripts": {
     "registration:server": "node server/registration-server.mjs",
     "registration:admin": "node server/registration-admin.mjs",
-    "test:registration": "node --test server/registration.test.mjs server/buatqris.test.mjs server/autojualanWorker.test.mjs server/waConnection.test.mjs",
+    "test:registration": "node --test server/registration.test.mjs server/buatqris.test.mjs server/autojualanWorker.test.mjs server/waConnection.test.mjs server/threadsConnection.test.mjs",
     "dev": "vite",
     "dev:lp2": "vite --mode lp2",
     "build": "tsc --noEmit && npm run test:core && npm run test:release && npm run test:registration && node tools/pwa-build.mjs prepare && vite build && node tools/pwa-build.mjs finish && node tools/release-check.mjs",
