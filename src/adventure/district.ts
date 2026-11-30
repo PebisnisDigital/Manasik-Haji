@@ -260,7 +260,7 @@ function boot(hub?:{access:import('./districtBoard.ts').DistrictBoardAccess;modu
    else if(boardPoint){point=boardPoint;cityPromptTitle.textContent='PAPAN PERJALANAN';}
    const p=new THREE.Vector3(point.x,height,point.z),view=p.clone().applyMatrix4(camera.matrixWorldInverse);p.project(camera);
    if(view.z>=-camera.near||Math.abs(p.x)>1||Math.abs(p.y)>1){if(!waiting&&!cityVehicle){cityPrompt.hidden=true;return;}p.set(0,-.25,0);}
-   const w=promptWidth,h=promptHeight;cityPrompt.style.left=Math.max(8,Math.min(innerWidth-w-8,(p.x*.5+.5)*innerWidth-w/2))+'px';cityPrompt.style.top=Math.max(64,Math.min(innerHeight-h-16,(.5-p.y*.5)*innerHeight-h-10))+'px';
+   const w=Math.min(promptWidth,innerWidth-16),h=promptHeight;cityPrompt.style.left=Math.max(8,Math.min(innerWidth-w-8,(p.x*.5+.5)*innerWidth-w/2))+'px';cityPrompt.style.top=Math.max(64,Math.min(innerHeight-h-(innerWidth<innerHeight?140:16),(.5-p.y*.5)*innerHeight-h-10))+'px';
   }
   el('cameraButton').onclick=()=>{cameraYaw=driving?bus.yaw:heading;lastLook=0;rig.reset();};
   el('fastButton').onclick=()=>{fast=!fast;el('fastButton').setAttribute('aria-pressed',String(fast));};

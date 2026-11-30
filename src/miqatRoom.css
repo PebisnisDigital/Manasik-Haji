@@ -11,3 +11,5 @@
 .miqatDialog.miqatNpcTalk h2{font-size:16px;margin:4px 0}
 .miqatDialog.miqatNpcTalk p{font-size:13px;line-height:1.4;margin:5px 0}
 .miqatDialog.miqatNpcTalk .miqatDialogActions{display:flex;flex-wrap:wrap;margin-top:8px}
+
+@media(orientation:portrait) and (max-width:720px){.miqatRoomMode .miqatHeader{padding:9px 10px;gap:6px}.miqatHeader b{font-size:17px}.miqatHeader small{font-size:9px}.miqatRoomMode .miqatObjective{left:10px;right:10px;bottom:130px;width:auto;max-height:38vh;overflow:auto;padding:11px}.miqatObjective h1{font-size:18px}.miqatRoomMode .walkControls{bottom:12px;left:12px}.miqatRoomMode .walkJoy{width:88px;height:88px}.miqatRoomMode .walkInfo{font-size:10px;max-width:130px}.miqatRoomMode .tawafRadio{top:70px;left:10px;width:min(235px,65vw);max-height:28vh;overflow:auto;padding:9px}.miqatDialog{max-height:90vh;padding:16px}.miqatRoomMode .coreFull{top:64px;right:8px}}

@@ -9,11 +9,11 @@ export function mountDistrictGuard(o:Options){
  const who=document.createElement('strong'),line=document.createElement('p');bubble.append(who,line);
  const answer=document.createElement('div');answer.className='districtGuardAnswer';
  const close=document.createElement('button');close.type='button';close.className='districtGuardClose';close.textContent='×';close.setAttribute('aria-label','Tutup percakapan');
- root.append(bubble,answer,close);document.body.append(root);
+ root.append(bubble,answer,close);document.body.append(root);document.documentElement.classList.add('districtTalking');
  let disposed=false,timer:ReturnType<typeof setTimeout>|undefined,side:'guard'|'player'='guard',code='';
  const identity:Identity={name:o.playerName,email:'',phone:''};
  function say(text:string,s:'guard'|'player'='guard'){side=s;who.textContent=s==='guard'?o.title:identity.name||'Pemain';line.textContent=text;}
- function dispose(){if(disposed)return;disposed=true;clearTimeout(timer);document.removeEventListener('keydown',escape);root.remove();o.onClose();}
+ function dispose(){if(disposed)return;disposed=true;clearTimeout(timer);document.removeEventListener('keydown',escape);root.remove();document.documentElement.classList.remove('districtTalking');o.onClose();}
  function escape(e:KeyboardEvent){if(e.key==='Escape'){e.preventDefault();dispose();}}
  close.onclick=dispose;document.addEventListener('keydown',escape);
  function choose(label:string,run:()=>void){const b=document.createElement('button');b.type='button';b.className='primary';b.textContent=label;b.onclick=run;answer.append(b);}
@@ -35,7 +35,7 @@ export function mountDistrictGuard(o:Options){
   const p=new THREE.Vector3(guard.x,2.18,guard.z).project(camera),w=innerWidth,h=innerHeight,bw=bubble.offsetWidth,bh=bubble.offsetHeight;
   const clamp=(v:number,a:number,b:number)=>Math.max(a,Math.min(Math.max(a,b),v));
   const x=clamp((p.x*.5+.5)*w-bw/2,12,w-bw-12);
-  const y=side==='player'?clamp(h-answer.offsetHeight-bh-30,60,h-bh-12):clamp((.5-p.y*.5)*h-bh-12,60,h-bh-12);
+  const y=w<h?clamp(h-answer.offsetHeight-bh-30,60,h-bh-12):side==='player'?clamp(h-answer.offsetHeight-bh-30,60,h-bh-12):clamp((.5-p.y*.5)*h-bh-12,60,h-bh-12);
   bubble.style.left=x+'px';bubble.style.top=y+'px';bubble.dataset.side=side;
  }
  return {dispose,layout};
