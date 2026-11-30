@@ -1,3 +1,4 @@
+import { timeoutSignal } from './requestTimeout.ts';
 /** Paid-ticket progress uses the stable registration ID, never the rotating Magic Link token. */
 const OWNER='hajji-ticket-progress-owner-v1';
 const LEGACY='hajji-ticket-legacy-owner-v1';
@@ -34,7 +35,7 @@ export function restoreTicketProgress(snapshot:Snapshot,replace:boolean,id=ticke
  }
 }
 async function request(op:'progress-get'|'progress-save',id:string,extra:object={},keepalive=false):Promise<Remote>{
- const response=await fetch('/api/registration/'+op,{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({member_id:id,...extra}),keepalive,signal:AbortSignal.timeout(9000)});
+ const response=await fetch('/api/registration/'+op,{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({member_id:id,...extra}),keepalive,signal:timeoutSignal(9000)});
  const data=await response.json();if(!response.ok||!('progress' in data))throw Error(data.error||'Sinkronisasi progres belum tersedia.');
  if(ticketOwner()!==id)throw Error('Akun pemain berubah.');
  const p=data.progress;if(p!==null&&(!Number.isInteger(p?.rank)||p.rank<0||p.rank>168||!p.snapshot||typeof p.snapshot!=='object'||Array.isArray(p.snapshot)))throw Error('Cadangan progres tidak valid.');

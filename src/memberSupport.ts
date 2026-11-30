@@ -1,8 +1,9 @@
+import { timeoutSignal } from './requestTimeout.ts';
 import './gameAffiliateHud.css';
 import {mountStandaloneThreads} from './memberThreads.ts';
 export const whatsappIcon='<path d="M20.4 11.7a8.5 8.5 0 0 1-12.6 7.5L3 20.5l1.3-4.7a8.5 8.5 0 1 1 16.1-4.1Z"/><path d="M8.2 7.8c-.7.4-.9 1.3-.6 2.2.8 2.4 2.9 4.5 5.2 5.3.9.3 1.8 0 2.3-.7l.5-.8-2.4-1.2-.8.8c-1.3-.5-2.1-1.3-2.6-2.6l.7-.8-1.1-2.4-.8.2Z"/>';
 export async function getSupportGroup():Promise<string>{
- const res=await fetch('/api/registration/support-group',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(8000)});
+ const res=await fetch('/api/registration/support-group',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:'{}',signal:timeoutSignal(8000)});
  const data=await res.json();if(!res.ok||typeof data.url!=='string'||!/^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]{16,64}$/.test(data.url))throw Error('Grup WhatsApp belum tersedia. Pastikan tiket Anda aktif.');
  return data.url;
 }

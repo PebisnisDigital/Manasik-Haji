@@ -1,3 +1,4 @@
+import { timeoutSignal } from './requestTimeout.ts';
 export const threadsIcon='<path d="M17.8 9.6c-.4-3-2.3-4.7-5.6-4.7-4.4 0-7 3.2-7 7.1s2.5 7.1 7 7.1c3.7 0 6.6-2.1 6.6-5.2 0-2.7-2.1-4.3-5.4-4.3-2.7 0-4.3 1.4-4.3 3.1 0 1.6 1.3 2.7 3 2.7 2.2 0 3.8-2 3.8-5.1 0-2.3-1.3-3.8-3.4-3.8-1.4 0-2.4.5-3.2 1.4"/>';
 export const speakerIcon='<path d="M3 11v2a2 2 0 0 0 2 2h2l3 5h2l-2-5 10 4V5L7 9H5a2 2 0 0 0-2 2Z"/><path d="M22 9v6"/>';
 type Platform='threads'|'whatsapp';
@@ -6,10 +7,10 @@ type Target={id:string;name:string;type:string};
 type Package={id:string;target_id:string;destination:string;dispatch_state:string;start_date:string;duration:number;total:number;accepted:number;published:number;queued:number;issues:number;cancelled:number};
 type State={pilot?:boolean;packages?:Package[];created?:number;already?:boolean;platform?:Platform;resumable?:boolean;cancellable?:boolean;disconnectRequested?:boolean;disconnectNote?:string;expired?:boolean;scanned?:boolean;identityPending?:boolean;qrcode?:string;options?:Target[];targets?:Target[];status?:string;username?:string;enabled?:boolean;url?:string;error?:string};
 async function request(action:string,data:Record<string,unknown>={}):Promise<State>{
- const res=await fetch('/api/threads?action='+action,{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(action==='wa-poll'?55000:25000)});
+ const res=await fetch('/api/threads?action='+action,{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:timeoutSignal(action==='wa-poll'?55000:25000)});
  const d=await res.json();if(!res.ok)throw Object.assign(Error(d.error||'Layanan AUTOJUALAN belum tersedia.'),{status:res.status});return d;
 }
-export async function paidMember(){try{const r=await fetch('/api/registration',{credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(8000)});const d=await r.json();return r.ok&&d.registration?.status==='approved'&&!d.registration.access_suspended;}catch{return false;}}
+export async function paidMember(){try{const r=await fetch('/api/registration',{credentials:'same-origin',cache:'no-store',signal:timeoutSignal(8000)});const d=await r.json();return r.ok&&d.registration?.status==='approved'&&!d.registration.access_suspended;}catch{return false;}}
 export function threadsContent(){
  const body=document.createElement('div');body.className='memberThreadsContent autojualanContent';
  const intro=document.createElement('p');intro.innerHTML='<strong>Nggak jago jualan? Biar kami bantu!</strong><br>Tim HAJJI.DIGITAL menyiapkan materi promosi dan jadwal konten. Hubungkan akun sekali, lalu pilih tujuan promosi.';

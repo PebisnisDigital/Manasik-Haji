@@ -1,3 +1,4 @@
+import { timeoutSignal } from './requestTimeout.ts';
 import {mountMemberSupportShortcut} from './memberSupport.ts';
 import {buyerFollowUpUrl} from './affiliateFollowUp.ts';
 import {ADMIN_WHATSAPP} from './registrationHandoff.ts';
@@ -21,7 +22,7 @@ async function followUp(b:Buyer,button:HTMLButtonElement,row:HTMLElement){
  const tab=window.open('about:blank','_blank');if(tab)tab.opener=null;
  button.disabled=true;button.textContent='Memeriksa…';
  try{
-  const res=await fetch('/api/registration/affiliate-follow-up',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({buyer_id:b.id}),signal:AbortSignal.timeout(9000)});
+  const res=await fetch('/api/registration/affiliate-follow-up',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({buyer_id:b.id}),signal:timeoutSignal(9000)});
   const d=await res.json();if(!res.ok||!d.follow_up)throw Error(d.error||'Follow up belum tersedia.');
   const url=buyerFollowUpUrl(d.follow_up);
   if(tab&&!tab.closed){tab.location.replace(url);notice.textContent='Chat WhatsApp disiapkan. Periksa pesan lalu tekan Kirim.';}
@@ -72,7 +73,7 @@ async function bootAffiliate(){
  if(location.hash){history.replaceState(null,'',location.pathname+location.search);}
  if(token!==null||new URLSearchParams(location.search).get('access')==='1'){
   if(!token||!/^[a-f0-9]{64}$/.test(token)){notice.textContent='Magic Link affiliate tidak valid. Gunakan tautan lengkap dari admin.';return;}
-  try{const res=await fetch('/api/registration/redeem',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({token}),signal:AbortSignal.timeout(8000)});const data=await res.json();if(!res.ok||data.registration?.status!=='approved'||data.registration.access_suspended)throw Error(data.error||'Magic Link affiliate belum aktif.');history.replaceState(null,'',location.pathname);}
+  try{const res=await fetch('/api/registration/redeem',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({token}),signal:timeoutSignal(8000)});const data=await res.json();if(!res.ok||data.registration?.status!=='approved'||data.registration.access_suspended)throw Error(data.error||'Magic Link affiliate belum aktif.');history.replaceState(null,'',location.pathname);}
   catch(e){notice.textContent=e instanceof Error?e.message:'Akses affiliate gagal. Buka kembali Magic Link dari admin.';return;}
  }
  await run();
