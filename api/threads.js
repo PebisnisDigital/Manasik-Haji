@@ -1,5 +1,6 @@
 import {autoWorker} from '../server/autojualanWorker.js';
 import {adminBridge} from '../server/autojualanBridge.js';
+import {capacityAdmin,getCapacity} from '../server/autojualanCapacity.js';
 import {randomBytes} from 'node:crypto';
 const ORIGIN='https://hajji.digital';
 const enabled=()=>Boolean(process.env.REPLIZ_ACCESS_KEY&&process.env.REPLIZ_SECRET_KEY);
@@ -16,6 +17,16 @@ async function repliz(path,method='GET',data,base='/account'){
  const r=await fetch('https://api.repliz.com/public'+base+path,{method,headers:{Authorization:'Basic '+Buffer.from(access+':'+secret).toString('base64'),'Content-Type':'application/json'},...(method==='POST'||method==='PUT'?{body:JSON.stringify(data??{})}:{}),signal:AbortSignal.timeout(10000),redirect:'error'});
  if(!r.ok){const stage=path.startsWith('/whatsapp/session')?'wa-session':path==='/whatsapp/connect'?'wa-connect':base==='/addon'?'wa-groups':'account';console.warn('AUTOJUALAN provider',stage,method,r.status);throw new Err(r.status,r.status===402?'Kapasitas layanan AUTOJUALAN belum tersedia.':r.status===429?'Layanan sedang sibuk. Coba lagi sebentar.':'Repliz belum dapat memproses permintaan ('+stage+', HTTP '+r.status+').',stage);}
  return r.status===204?{}:r.json();
+}
+// A failed quota lookup must never be reported as free capacity.
+async function capacityFull(secret,platform){
+ let queued=false;
+ try{queued=(await rpc(secret,'capacity-wait',{platform})).queued===true;}catch{console.warn('AUTOJUALAN capacity waitlist unavailable');}
+ return new Err(402,queued?'Slot AUTOJUALAN sedang penuh. Kamu tercatat dalam daftar tunggu. Coba lagi setelah kapasitas ditambah.':'Slot AUTOJUALAN sedang penuh. Coba lagi setelah admin menambah kapasitas.','capacity-full');
+}
+async function requireCapacity(secret,platform){
+ let c;try{c=await getCapacity();}catch{throw new Err(503,'Kapasitas AUTOJUALAN belum dapat diperiksa. Coba lagi nanti.','capacity-check');}
+ if(c.remaining===0)throw await capacityFull(secret,platform);
 }
 // Accept only a PNG/JPEG image, never a provider URL or arbitrary markup.
 export function normalizeWaQr(value){
@@ -45,6 +56,7 @@ export default async function handler(req,res){
  res.setHeader('Cache-Control','no-store');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Content-Type-Options','nosniff');
  const op=new URL(req.url,ORIGIN).searchParams.get('action'),reply=(s,d)=>res.status(s).json(d);
  if(op==='admin-bridge')return adminBridge(req,res);
+ if(op==='admin-capacity')return capacityAdmin(req,res);
  if(op==='auto-worker')return autoWorker(req,res);
  if(req.method==='GET'&&op==='callback')return callback(res);
  if(req.method!=='POST'||req.headers.origin!==ORIGIN||req.headers.host!=='hajji.digital'||!String(req.headers['content-type']).startsWith('application/json')){if(op?.startsWith('wa-'))console.warn('AUTOJUALAN rejected request',op,'origin/method/content-type');return reply(403,{error:'Buka game langsung melalui hajji.digital, lalu coba lagi.'});}
@@ -60,6 +72,7 @@ export default async function handler(req,res){
   if(op==='wa-start'){
    if(data.consent!==true)return reply(400,{error:'Persetujuan diperlukan.'});
    if((await rpc(secret,'auto-status')).affiliate_ready!==true)return reply(403,{error:'Atur kode affiliate dan kupon pribadi terlebih dahulu.'});
+   await requireCapacity(secret,'whatsapp');
    const state=randomBytes(32).toString('hex');await rpc(secret,'start',{state,consent:true,platform:'whatsapp'});
    try{const session=await repliz('/whatsapp/session','POST',{});if(typeof session.token!=='string'||session.token.length<16||session.token.length>4096)throw new Err(502,'Sesi QR belum tersedia.','wa-session-token');await rpc(secret,'wa_store',{platform:'whatsapp',state,token:session.token});console.info('AUTOJUALAN WA session created');return reply(200,{status:'pending',platform:'whatsapp'});}
    catch(e){await rpc(secret,'cancel_unstarted',{platform:'whatsapp',state}).catch(()=>{});throw e;}
@@ -72,12 +85,13 @@ export default async function handler(req,res){
    const identity=normalizeWaIdentity(session.generatedId);
    if(!identity){const shape=identityShape(session.generatedId);console.warn('AUTOJUALAN WA identity not ready',shape);if(shape==='empty'||shape==='missing')return reply(200,{status:'pending',platform:'whatsapp',scanned:true,identityPending:true});throw new Err(502,'QR sudah dipindai, tetapi format identitas dari Repliz belum dikenali. Hubungi support.','wa-identity');}
    console.info('AUTOJUALAN WA scan verified',identityShape(session.generatedId));
+   await requireCapacity(secret,'whatsapp');
    // Never adopt an account that existed before this connection, even if the
    // provider switches between phone and LID identifiers.
    const existingIds=new Set();
    for(let page=1;page<=10;page++){const listed=await repliz('?'+new URLSearchParams({page:String(page),limit:'100'}));if(!Array.isArray(listed.docs))throw new Err(502,'Daftar akun belum bisa diverifikasi.');for(const account of listed.docs){const id=account.id??account._id;if(typeof id!=='string'||!/^[a-f0-9]{24}$/.test(id))throw new Err(502,'ID akun workspace belum bisa diverifikasi.');existingIds.add(id);if(account.type==='whatsapp'&&normalizeWaIdentity(account.generatedId)===identity)throw new Err(409,'Akun WhatsApp ini sudah terhubung. Lepas perangkat baru di WhatsApp dan hubungi support.');}if(!listed.hasNextPage)break;if(page===10)throw new Err(503,'Daftar akun terlalu banyak. Hubungi support.');}
    await rpc(secret,'wa_claim',{platform:'whatsapp',token,identity});
-   const connected=await repliz('/whatsapp/connect','POST',{token});const aid=connected.accountId??connected.id??connected._id;
+   let connected;try{connected=await repliz('/whatsapp/connect','POST',{token});}catch(e){if(e.status===402){const full=await capacityFull(secret,'whatsapp');await rpc(secret,'abort',{platform:'whatsapp'}).catch(()=>{});throw full;}throw e;}const aid=connected.accountId??connected.id??connected._id;
    if(typeof aid!=='string'||!/^[a-f0-9]{24}$/.test(aid))throw new Err(502,'Koneksi perlu diperiksa tim support.');
    if(existingIds.has(aid))throw new Err(409,'Repliz mengembalikan akun yang sudah ada. Hubungi support; akun tidak diambil alih.','wa-existing-account');
    const a=await repliz('/'+aid);if(a.type!=='whatsapp'||a.isConnected!==true||(a.id??a._id)!==aid||normalizeWaIdentity(a.generatedId)!==identity){console.warn('AUTOJUALAN WA account identity mismatch',identityShape(a.generatedId));throw new Err(502,'Koneksi perlu diperiksa tim support.','wa-account-identity');}
@@ -101,6 +115,7 @@ export default async function handler(req,res){
   if(op==='start'){
    if(data.consent!==true)return reply(400,{error:'Persetujuan diperlukan.'});
    if((await rpc(secret,'auto-status')).affiliate_ready!==true)return reply(403,{error:'Atur kode affiliate dan kupon pribadi terlebih dahulu.'});
+   await requireCapacity(secret,'threads');
    if(data.retry===true){const previous=await rpc(secret,'status');if(previous.status==='pending'&&previous.platform==='threads'&&previous.cancellable===true){await rpc(secret,'cancel-pending',{confirm:true,platform:'threads'});}else if(previous.status!=='none')throw new Err(409,'Koneksi sedang diproses atau sudah terhubung. Periksa status terlebih dahulu.','threads-retry');}
    const state=randomBytes(32).toString('hex');await rpc(secret,'start',{state,consent:true,platform:'threads'});
    const redirect=ORIGIN+'/api/threads?action=callback&flow='+state;
@@ -114,9 +129,9 @@ export default async function handler(req,res){
    await rpc(secret,'claim',{state:data.state,platform:'threads'});console.info('AUTOJUALAN THREADS state verified');
    // Never claim an account already present in the workspace. Read before connect.
    const existingIds=new Set();
-   try{for(let page=1;page<=10;page++){const listed=await repliz('?'+new URLSearchParams({page:String(page),limit:'100'}));if(!Array.isArray(listed.docs))throw new Err(502,'Daftar akun belum bisa diverifikasi.','threads-list');for(const account of listed.docs){const id=account.id??account._id;if(typeof id!=='string'||!/^[a-f0-9]{24}$/.test(id))throw new Err(502,'ID akun belum bisa diverifikasi.','threads-list');existingIds.add(id);}if(!listed.hasNextPage)break;if(page===10)throw new Err(503,'Daftar akun terlalu banyak.','threads-list');}}
+   try{await requireCapacity(secret,'threads');for(let page=1;page<=10;page++){const listed=await repliz('?'+new URLSearchParams({page:String(page),limit:'100'}));if(!Array.isArray(listed.docs))throw new Err(502,'Daftar akun belum bisa diverifikasi.','threads-list');for(const account of listed.docs){const id=account.id??account._id;if(typeof id!=='string'||!/^[a-f0-9]{24}$/.test(id))throw new Err(502,'ID akun belum bisa diverifikasi.','threads-list');existingIds.add(id);}if(!listed.hasNextPage)break;if(page===10)throw new Err(503,'Daftar akun terlalu banyak.','threads-list');}}
    catch(e){await rpc(secret,'abort',{platform:'threads'}).catch(()=>{});throw e;}
-   let connected;try{connected=await repliz('/threads/connect','POST',{code:data.code});}catch(e){if([400,401,402,403,404,409,422].includes(e.status)){await rpc(secret,'abort',{platform:'threads'}).catch(()=>{});throw new Err(e.status,e.status===409?'Akun Threads sudah terhubung. Pilih akun lain atau hubungi admin.':e.status===402?'Kapasitas layanan belum tersedia.':'Otorisasi Threads ditolak atau kedaluwarsa. Klik Coba Login Lagi dan beri izin kembali.','threads-connect');}throw e;}
+   let connected;try{connected=await repliz('/threads/connect','POST',{code:data.code});}catch(e){if(e.status===402){const full=await capacityFull(secret,'threads');await rpc(secret,'abort',{platform:'threads'}).catch(()=>{});throw full;}if([400,401,403,404,409,422].includes(e.status)){await rpc(secret,'abort',{platform:'threads'}).catch(()=>{});throw new Err(e.status,e.status===409?'Akun Threads sudah terhubung. Pilih akun lain atau hubungi admin.':e.status===402?'Kapasitas layanan belum tersedia.':'Otorisasi Threads ditolak atau kedaluwarsa. Klik Coba Login Lagi dan beri izin kembali.','threads-connect');}throw e;}
    const aid=connected.accountId??connected.id??connected._id;
    if(typeof aid!=='string'||!/^[a-f0-9]{24}$/.test(aid))throw new Err(502,'Koneksi perlu diperiksa admin. Jangan mencoba ulang.','threads-account-id');
    if(existingIds.has(aid)){await rpc(secret,'abort',{platform:'threads'}).catch(()=>{});throw new Err(409,'Akun Threads ini sudah ada di workspace. Pilih akun lain atau hubungi admin.','threads-existing-account');}
