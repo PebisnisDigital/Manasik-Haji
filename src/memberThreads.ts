@@ -5,7 +5,7 @@ type Platform='threads'|'whatsapp';
 type Destination='threads'|'group'|'status';
 type Target={id:string;name:string;type:string};
 type Package={id:string;target_id:string;destination:string;dispatch_state:string;start_date:string;duration:number;total:number;accepted:number;published:number;queued:number;issues:number;cancelled:number};
-type State={restartable?:boolean;pilot?:boolean;packages?:Package[];created?:number;already?:boolean;platform?:Platform;resumable?:boolean;cancellable?:boolean;disconnectRequested?:boolean;disconnectNote?:string;expired?:boolean;scanned?:boolean;identityPending?:boolean;qrcode?:string;options?:Target[];targets?:Target[];status?:string;username?:string;enabled?:boolean;url?:string;error?:string};
+type State={pilot?:boolean;packages?:Package[];created?:number;already?:boolean;platform?:Platform;resumable?:boolean;cancellable?:boolean;disconnectRequested?:boolean;disconnectNote?:string;expired?:boolean;scanned?:boolean;identityPending?:boolean;qrcode?:string;options?:Target[];targets?:Target[];status?:string;username?:string;enabled?:boolean;url?:string;error?:string};
 async function request(action:string,data:Record<string,unknown>={}):Promise<State>{
  const res=await fetch('/api/threads?action='+action,{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:timeoutSignal(action==='wa-poll'?55000:25000)});
  const d=await res.json();if(!res.ok)throw Object.assign(Error(d.error||'Layanan AUTOJUALAN belum tersedia.'),{status:res.status});return d;
@@ -43,31 +43,28 @@ export function threadsContent(){
    const packages=d.packages??[],ids=platform==='threads'?['feed']:targets.filter(t=>t.type==='group'||t.type==='status').map(t=>t.id);
    const count=platform==='threads'?150:ids.reduce((n,t)=>n+(t==='status'?120:60),0);
    const add=(message:string)=>{const p=document.createElement('p');p.textContent=message;autoBox.append(p);};
-   const restart=!!d.restartable&&packages.length>0&&packages.every(p=>p.dispatch_state==='paused'&&p.total>0&&p.cancelled===p.total&&p.accepted===0&&p.issues===0);
    if(packages.length){
     for(const p of packages){
      add((p.destination==='threads'?'Threads':p.destination==='wa_status'?'Status WA':(targets.find(t=>t.id===p.target_id)?.name??'Grup WA'))+' · '+p.accepted+'/'+p.total+' diterima Repliz · '+p.published+' terbit · '+p.queued+' antre · '+p.cancelled+' batal · '+p.issues+' perlu diperiksa');
     }
     if(packages.some(p=>p.dispatch_state==='approved')){
      const stop=make('Hentikan AUTOJUALAN','disconnect');stop.onclick=async()=>{if(!confirm('Cabut izin publikasi? Jadwal tertunda akan dibatalkan; posting yang sudah terbit tidak dihapus.'))return;stop.disabled=true;try{await request('auto-stop',{confirm:true});await loadAuto();say('Penghentian diminta. Periksa progres pembatalan.');}catch(e){say(e instanceof Error?e.message:'Gagal menghentikan.');stop.disabled=false;}};autoBox.append(stop);
-     add('Paket aktif. Jadwal antre dikirim bertahap. Jangan aktifkan ulang.');
-    }else if(restart){
-     add('Seluruh jadwal lama sudah dibatalkan. Aktifkan ulang untuk membuat paket baru dengan kupon dan link affiliate terbaru. Tidak perlu menghubungkan akun lagi.');
-    }else add('Paket dihentikan. Jadwal yang masih aktif atau belum pasti harus diselesaikan sebelum paket baru dibuat. Hubungi admin jika pembatalan tertahan.');
+     add('Paket aktif. Kode affiliate dan kupon terkunci hingga akhir paket. Jadwal dikirim bertahap.');
+    }else add('Paket dihentikan. Jadwal tertunda dibatalkan. Paket hanya dapat diaktifkan sekali; hubungi admin jika ada kendala.');
     autoBox.append(makeRefresh());
-    if(!restart){
+    {
      if(packages.some(p=>p.queued>0||p.issues>0||p.dispatch_state==='paused'&&p.accepted>p.published))autoTimer=setTimeout(()=>{if(id===gen&&body.isConnected&&!document.hidden)void loadAuto();},15000);
      return;
     }
    }
-   add(!d.enabled?'Penjadwalan otomatis belum tersedia untuk akun ini.':!ids.length?'Pilih grup atau aktifkan Status WA dahulu.':'Mulai besok · 30 hari · '+count+' jadwal. Materi menggunakan kupon dan link affiliate terbaru.');
+   add(!d.enabled?'Penjadwalan otomatis belum tersedia untuk akun ini.':!ids.length?'Pilih grup atau aktifkan Status WA dahulu.':'Mulai besok · 30 hari · '+count+' jadwal. Pastikan kode affiliate dan kupon sudah benar. Keduanya dikunci hingga paket 30 hari berakhir.');
    if(d.enabled&&ids.length&&status==='connected'){
-    const activate=make(restart?'Aktifkan Ulang 30 Hari':'Aktifkan 30 Hari');
+    const activate=make('Aktifkan 30 Hari');
     activate.onclick=async()=>{
      const names=platform==='threads'?'Threads':targets.filter(t=>ids.includes(t.id)).map(t=>t.name).join(', ');
-     if(!confirm((restart?'Paket lama telah dibatalkan. ':'')+'Saya mengizinkan '+count+' posting promosi HAJJI.DIGITAL selama 30 hari mulai besok pada '+names+'. Konten memakai link affiliate dan kupon terbaru saya. Jadwal dikirim ke layanan pihak ketiga dan dapat dihentikan dari AUTOJUALAN. Lanjutkan?'))return;
+     if(!confirm('Saya mengizinkan '+count+' posting promosi HAJJI.DIGITAL selama 30 hari mulai besok pada '+names+'. Konten memakai link affiliate dan kupon saya. Kedua kode dikunci selama paket berlangsung. Paket hanya dibuat sekali. Jadwal dikirim ke layanan pihak ketiga dan dapat dihentikan dari AUTOJUALAN. Lanjutkan?'))return;
      activate.disabled=true;stopAutoTimer();
-     try{const result=await request('auto-activate',{consent:true,target_ids:ids,restart});await loadAuto();say(result.already?'Paket sudah ada. Periksa progres.':'Paket dibuat. Jadwal dikirim bertahap; progres diperbarui otomatis. Anda boleh menutup game.');}
+     try{const result=await request('auto-activate',{consent:true,target_ids:ids});await loadAuto();say(result.already?'Paket sudah ada. Periksa progres.':'Paket dibuat. Jadwal dikirim bertahap; progres diperbarui otomatis. Anda boleh menutup game.');}
      catch(e){say(e instanceof Error?e.message:'Aktivasi belum berhasil.');activate.disabled=false;}
     };autoBox.append(activate);
    }
