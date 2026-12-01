@@ -5,7 +5,7 @@ type Platform='threads'|'whatsapp';
 type Destination='threads'|'group'|'status';
 type Target={id:string;name:string;type:string};
 type Package={id:string;target_id:string;destination:string;dispatch_state:string;start_date:string;duration:number;total:number;accepted:number;published:number;queued:number;issues:number;cancelled:number};
-type State={pilot?:boolean;packages?:Package[];created?:number;already?:boolean;platform?:Platform;resumable?:boolean;cancellable?:boolean;disconnectRequested?:boolean;disconnectNote?:string;expired?:boolean;scanned?:boolean;identityPending?:boolean;qrcode?:string;options?:Target[];targets?:Target[];status?:string;username?:string;enabled?:boolean;url?:string;error?:string};
+type State={restartable?:boolean;pilot?:boolean;packages?:Package[];created?:number;already?:boolean;platform?:Platform;resumable?:boolean;cancellable?:boolean;disconnectRequested?:boolean;disconnectNote?:string;expired?:boolean;scanned?:boolean;identityPending?:boolean;qrcode?:string;options?:Target[];targets?:Target[];status?:string;username?:string;enabled?:boolean;url?:string;error?:string};
 async function request(action:string,data:Record<string,unknown>={}):Promise<State>{
  const res=await fetch('/api/threads?action='+action,{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:timeoutSignal(action==='wa-poll'?55000:25000)});
  const d=await res.json();if(!res.ok)throw Object.assign(Error(d.error||'Layanan AUTOJUALAN belum tersedia.'),{status:res.status});return d;
@@ -32,7 +32,47 @@ export function threadsContent(){
  const disconnect=make('Hentikan koneksi','disconnect');disconnect.hidden=true;
  const checkThreads=make('Periksa Koneksi');checkThreads.hidden=true;let wasThreadsPending=false;
  let gen=0,busy=false,platform:Platform|undefined,status='none',timer:ReturnType<typeof setTimeout>|undefined,deadline=0,targets:Target[]=[],pollErrors=0,resumable=false,cancellable=false,disconnectRequested=false;
- async function loadAuto(){const id=gen;autoBox.hidden=true;if(status!=='connected')return;try{const d=await request('auto-status');if(id!==gen)return;autoBox.replaceChildren();autoBox.hidden=false;const h=document.createElement('strong');h.textContent=d.pilot?'UJI AUTOJUALAN 30 HARI':'AUTOJUALAN 30 HARI';autoBox.append(h);const packages=d.packages??[];const ids=platform==='threads'?['feed']:targets.filter(t=>t.type==='group'||t.type==='status').map(t=>t.id);if(packages.length){for(const p of packages){const line=document.createElement('p');line.textContent=(p.destination==='threads'?'Threads':p.destination==='wa_status'?'Status WA':(targets.find(t=>t.id===p.target_id)?.name??'Grup WA'))+' · '+p.accepted+'/'+p.total+' diterima Repliz · '+p.published+' terbit · '+p.cancelled+' batal · '+p.issues+' perlu diperiksa';autoBox.append(line);}if(packages.some(p=>p.dispatch_state==='approved')){const stop=make('Hentikan AUTOJUALAN','disconnect');stop.onclick=async()=>{if(!confirm('Cabut izin publikasi? Sistem akan membatalkan jadwal tertunda; posting yang sudah terbit tidak dihapus.'))return;stop.disabled=true;try{await request('auto-stop',{confirm:true});await loadAuto();say('Penghentian diminta. Periksa progres pembatalan.');}catch(e){say(e instanceof Error?e.message:'Gagal menghentikan.');stop.disabled=false;}};autoBox.append(stop);}else autoBox.append(document.createTextNode('Paket dihentikan. Jadwal tertunda diproses untuk pembatalan.'));autoBox.append(document.createTextNode('Paket ini hanya dijadwalkan sekali. Tujuan baru tidak menambah paket yang sudah dibuat.'),makeRefresh());return;}const p=document.createElement('p');p.textContent=!d.enabled?'Penjadwalan otomatis belum tersedia untuk akun ini.':!ids.length?'Pilih grup atau aktifkan Status WA dahulu.':'Mulai besok · 30 hari · '+(platform==='threads'?150:ids.reduce((n,t)=>n+(t==='status'?120:60),0))+' jadwal. Materi promosi menggunakan kupon dan link affiliate Anda.';autoBox.append(p);if(d.enabled&&ids.length&&status==='connected'){const activate=make('Aktifkan 30 Hari');activate.onclick=async()=>{const count=platform==='threads'?150:ids.reduce((n,t)=>n+(t==='status'?120:60),0);const names=platform==='threads'?'Threads':targets.filter(t=>ids.includes(t.id)).map(t=>t.name).join(', ');if(!confirm('Saya mengizinkan '+count+' posting promosi HAJJI.DIGITAL selama 30 hari mulai besok pada '+names+'. Konten dipersonalisasi dengan link affiliate dan kupon saya. Jadwal dikirim ke layanan pihak ketiga dan dapat dihentikan dari AUTOJUALAN. Lanjutkan?'))return;activate.disabled=true;try{await request('auto-activate',{consent:true,target_ids:ids});await loadAuto();say('Paket dibuat. Jadwal sedang dikirim ke Repliz; Anda boleh menutup game. Gunakan Perbarui Progres untuk melihat jumlah jadwal yang diterima.');}catch(e){say(e instanceof Error?e.message:'Aktivasi belum berhasil.');activate.disabled=false;}};autoBox.append(activate);}}catch(e){if(id===gen){autoBox.hidden=false;autoBox.textContent='Status paket belum tersedia.';}}}
+ let autoTimer:ReturnType<typeof setTimeout>|undefined;
+ function stopAutoTimer(){if(autoTimer!==undefined)clearTimeout(autoTimer);autoTimer=undefined;}
+ async function loadAuto(){
+  stopAutoTimer();const id=gen;if(status!=='connected'){autoBox.hidden=true;return;}
+  try{
+   const d=await request('auto-status');if(id!==gen)return;
+   autoBox.replaceChildren();autoBox.hidden=false;
+   const h=document.createElement('strong');h.textContent=d.pilot?'UJI AUTOJUALAN 30 HARI':'AUTOJUALAN 30 HARI';autoBox.append(h);
+   const packages=d.packages??[],ids=platform==='threads'?['feed']:targets.filter(t=>t.type==='group'||t.type==='status').map(t=>t.id);
+   const count=platform==='threads'?150:ids.reduce((n,t)=>n+(t==='status'?120:60),0);
+   const add=(message:string)=>{const p=document.createElement('p');p.textContent=message;autoBox.append(p);};
+   const restart=!!d.restartable&&packages.length>0&&packages.every(p=>p.dispatch_state==='paused'&&p.total>0&&p.cancelled===p.total&&p.accepted===0&&p.issues===0);
+   if(packages.length){
+    for(const p of packages){
+     add((p.destination==='threads'?'Threads':p.destination==='wa_status'?'Status WA':(targets.find(t=>t.id===p.target_id)?.name??'Grup WA'))+' · '+p.accepted+'/'+p.total+' diterima Repliz · '+p.published+' terbit · '+p.queued+' antre · '+p.cancelled+' batal · '+p.issues+' perlu diperiksa');
+    }
+    if(packages.some(p=>p.dispatch_state==='approved')){
+     const stop=make('Hentikan AUTOJUALAN','disconnect');stop.onclick=async()=>{if(!confirm('Cabut izin publikasi? Jadwal tertunda akan dibatalkan; posting yang sudah terbit tidak dihapus.'))return;stop.disabled=true;try{await request('auto-stop',{confirm:true});await loadAuto();say('Penghentian diminta. Periksa progres pembatalan.');}catch(e){say(e instanceof Error?e.message:'Gagal menghentikan.');stop.disabled=false;}};autoBox.append(stop);
+     add('Paket aktif. Jadwal antre dikirim bertahap. Jangan aktifkan ulang.');
+    }else if(restart){
+     add('Seluruh jadwal lama sudah dibatalkan. Aktifkan ulang untuk membuat paket baru dengan kupon dan link affiliate terbaru. Tidak perlu menghubungkan akun lagi.');
+    }else add('Paket dihentikan. Jadwal yang masih aktif atau belum pasti harus diselesaikan sebelum paket baru dibuat. Hubungi admin jika pembatalan tertahan.');
+    autoBox.append(makeRefresh());
+    if(!restart){
+     if(packages.some(p=>p.queued>0||p.issues>0||p.dispatch_state==='paused'&&p.accepted>p.published))autoTimer=setTimeout(()=>{if(id===gen&&body.isConnected&&!document.hidden)void loadAuto();},15000);
+     return;
+    }
+   }
+   add(!d.enabled?'Penjadwalan otomatis belum tersedia untuk akun ini.':!ids.length?'Pilih grup atau aktifkan Status WA dahulu.':'Mulai besok · 30 hari · '+count+' jadwal. Materi menggunakan kupon dan link affiliate terbaru.');
+   if(d.enabled&&ids.length&&status==='connected'){
+    const activate=make(restart?'Aktifkan Ulang 30 Hari':'Aktifkan 30 Hari');
+    activate.onclick=async()=>{
+     const names=platform==='threads'?'Threads':targets.filter(t=>ids.includes(t.id)).map(t=>t.name).join(', ');
+     if(!confirm((restart?'Paket lama telah dibatalkan. ':'')+'Saya mengizinkan '+count+' posting promosi HAJJI.DIGITAL selama 30 hari mulai besok pada '+names+'. Konten memakai link affiliate dan kupon terbaru saya. Jadwal dikirim ke layanan pihak ketiga dan dapat dihentikan dari AUTOJUALAN. Lanjutkan?'))return;
+     activate.disabled=true;stopAutoTimer();
+     try{const result=await request('auto-activate',{consent:true,target_ids:ids,restart});await loadAuto();say(result.already?'Paket sudah ada. Periksa progres.':'Paket dibuat. Jadwal dikirim bertahap; progres diperbarui otomatis. Anda boleh menutup game.');}
+     catch(e){say(e instanceof Error?e.message:'Aktivasi belum berhasil.');activate.disabled=false;}
+    };autoBox.append(activate);
+   }
+  }catch(e){if(id===gen){autoBox.hidden=false;autoBox.replaceChildren(document.createTextNode('Status paket belum tersedia. '),makeRefresh());}}
+ }
  function makeRefresh(){const b=make('Perbarui Progres');b.onclick=()=>void loadAuto();return b;}
  function say(s:string){note.textContent=s;note.hidden=!s;}
  function halt(){if(timer!==undefined)clearTimeout(timer);timer=undefined;qrBox.hidden=true;qr.hidden=true;qr.removeAttribute('src');}
@@ -65,7 +105,7 @@ export function threadsContent(){
  async function toggleStatus(){if(busy)return;const enabled=targets.some(t=>t.id==='status'&&t.type==='status');if(!confirm(enabled?'Nonaktifkan izin Status WA? Jadwal aktif harus dibatalkan oleh admin terlebih dahulu.':'Saya mengizinkan HAJJI.DIGITAL menjadwalkan konten promosi pada Status WhatsApp saya. Aktifkan?'))return;const id=gen;busy=true;update();try{const r=await request('wa-save-targets',{scope:'status',ids:enabled?[]:['status'],consent:true});if(id===gen){targets=r.targets??targets;say(enabled?'Izin Status WhatsApp dinonaktifkan.':'Status WhatsApp diizinkan.');void loadAuto();}}catch(e){if(id===gen)say(e instanceof Error?e.message:'Gagal mengatur Status.');}finally{if(id===gen){busy=false;update();}}}
  cancelPending.onclick=async()=>{if(busy||status!=='pending'||!platform||!cancellable)return;const p=platform;if(!confirm(p==='whatsapp'?'Batalkan percobaan WhatsApp? Jika QR sudah dipindai, lepaskan hanya perangkat yang baru ditautkan untuk percobaan ini di aplikasi WhatsApp. Anda dapat memilih Threads atau mencoba QR baru.':'Batalkan percobaan login Threads dan pilih akun kembali?'))return;const id=++gen;halt();busy=true;update();try{await request('cancel-pending',{confirm:true,platform:p});await refresh(false);say('Percobaan koneksi dibatalkan. Pilih Threads atau WhatsApp.');}catch(e){await refresh(false);say(e instanceof Error?e.message:'Sesi belum dapat dibatalkan.');}finally{if(id===gen){busy=false;update();}}};
  disconnect.onclick=async()=>{if(busy||!platform)return;if(disconnectRequested){await refresh(false);return;}if(!confirm('Lepas akun '+(platform==='threads'?'Threads':'WhatsApp')+' dari Repliz? Semua jadwal yang belum terbit serta data terkait akun di workspace Repliz akan dihapus permanen. Postingan yang sudah terbit di media sosial tidak dihapus oleh HAJJI.DIGITAL. Publikasi yang sedang berjalan mungkin sudah terkirim. Anda bisa menghubungkan akun lain setelah pencabutan terverifikasi. Lanjutkan?'))return;const p=platform;halt();busy=true;update();try{await request('disconnect',{confirm:true,confirm_remove:true,platform:p});await refresh(false);}catch(e){await refresh(false);say(e instanceof Error?e.message:'Pencabutan belum dapat diproses. Coba lagi.');}finally{busy=false;update();}};
- function clear(){gen++;halt();busy=false;platform=undefined;status='none';wasThreadsPending=false;targetBox.replaceChildren();targetBox.hidden=true;say('');}
+ function clear(){gen++;halt();stopAutoTimer();busy=false;platform=undefined;status='none';wasThreadsPending=false;targetBox.replaceChildren();targetBox.hidden=true;say('');}
  body.append(intro,info,cards,checkThreads,cancelPending,qrBox,targetBox,autoBox,disconnect,note);return {body,refresh,clear};
 }
 export function mountStandaloneThreads(){
