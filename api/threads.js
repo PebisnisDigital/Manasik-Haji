@@ -59,6 +59,7 @@ export default async function handler(req,res){
   if(!enabled())return reply(503,{error:'Koneksi AUTOJUALAN belum siap. Silakan hubungi tim support.'});
   if(op==='wa-start'){
    if(data.consent!==true)return reply(400,{error:'Persetujuan diperlukan.'});
+   if((await rpc(secret,'auto-status')).affiliate_ready!==true)return reply(403,{error:'Atur kode affiliate dan kupon pribadi terlebih dahulu.'});
    const state=randomBytes(32).toString('hex');await rpc(secret,'start',{state,consent:true,platform:'whatsapp'});
    try{const session=await repliz('/whatsapp/session','POST',{});if(typeof session.token!=='string'||session.token.length<16||session.token.length>4096)throw new Err(502,'Sesi QR belum tersedia.','wa-session-token');await rpc(secret,'wa_store',{platform:'whatsapp',state,token:session.token});console.info('AUTOJUALAN WA session created');return reply(200,{status:'pending',platform:'whatsapp'});}
    catch(e){await rpc(secret,'cancel_unstarted',{platform:'whatsapp',state}).catch(()=>{});throw e;}
@@ -99,6 +100,7 @@ export default async function handler(req,res){
   }
   if(op==='start'){
    if(data.consent!==true)return reply(400,{error:'Persetujuan diperlukan.'});
+   if((await rpc(secret,'auto-status')).affiliate_ready!==true)return reply(403,{error:'Atur kode affiliate dan kupon pribadi terlebih dahulu.'});
    if(data.retry===true){const previous=await rpc(secret,'status');if(previous.status==='pending'&&previous.platform==='threads'&&previous.cancellable===true){await rpc(secret,'cancel-pending',{confirm:true,platform:'threads'});}else if(previous.status!=='none')throw new Err(409,'Koneksi sedang diproses atau sudah terhubung. Periksa status terlebih dahulu.','threads-retry');}
    const state=randomBytes(32).toString('hex');await rpc(secret,'start',{state,consent:true,platform:'threads'});
    const redirect=ORIGIN+'/api/threads?action=callback&flow='+state;
