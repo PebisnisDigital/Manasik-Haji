@@ -32,6 +32,7 @@ export function auditRelease(directory){
     if(/(?:^|\/)(?:\.env(?:\..*)?|\.git|node_modules)(?:\/|$)/.test(item.path)||item.path.endsWith('.map'))issues.push('Development/private file in release: '+item.path);
     if(!/\.(?:html|css|js)$/.test(item.path))continue;
     const text=fs.readFileSync(path.join(root,item.path),'utf8');
+    if(item.path==='district.html'&&/id\s*=\s*["']districtRotate["']|Perjalanan lebih nyaman dalam landscape|Putar HP untuk menggunakan joystick/i.test(text))issues.push('Blocking rotation overlay in district release');
     if(item.path.endsWith('.js')&&/\b__districtDebug\b|\b__adventureDebug\b/.test(text))issues.push('Development diagnostics in release: '+item.path);
     for(const input of localReferences(item.path,text)){
       const ref=input.trim().replace(/&amp;/g,'&');if(!ref||ref.startsWith('#')||/^(?:data|blob|mailto|tel):/i.test(ref))continue;

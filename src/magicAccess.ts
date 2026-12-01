@@ -34,7 +34,7 @@ export function mountMagicAccess(){
    if(!saveStory({briefed:true,name:participantName}))throw Error('Persiapan belum tersimpan. Periksa penyimpanan browser, lalu coba lagi.');
    title.textContent='Membuka distrik perjalanan…';
    notice.textContent='Tiket telah diperiksa. Papan perjalanan akan menampilkan level yang bisa dimainkan.';
-   location.replace(tenantUrl('./district.html?board='+(demo?'demo':'magic')));
+   location.replace(tenantUrl('./district.html?board='+(demo?'demo':'magic')+'&rev=20261201-open'));
 
   }catch(error){title.textContent='Belum bisa membuka perjalanan.';notice.textContent=error instanceof Error&&error.name!=='SyntaxError'?error.message:'Layanan akses belum tersambung. Coba lagi setelah koneksi pulih.';retry.hidden=false;retry.focus();}finally{busy=false;}
  }

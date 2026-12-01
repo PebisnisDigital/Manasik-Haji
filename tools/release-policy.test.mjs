@@ -71,3 +71,5 @@ test('LP2 and its static file are public, never interpreted as affiliate codes',
  const ref=await middleware(new Request(base+'/vini'));assert.equal(ref.status,307);assert.equal(new URL(ref.headers.get('location')).searchParams.get('ref'),'VINI');
  const locked=await middleware(new Request(base+'/district.html'));assert.equal(locked.status,303);
 });
+
+test('district release rejects legacy blocking orientation overlay',()=>fixture(root=>{validTree(root);fs.appendFileSync(path.join(root,'district.html'),'<section id="districtRotate">Perjalanan lebih nyaman dalam landscape.</section>');assert.ok(auditRelease(root).issues.includes('Blocking rotation overlay in district release'));}));

@@ -402,3 +402,6 @@ body #gameAffiliateDialog iframe{width:100%;flex:1;min-height:0;border:0;backgro
 @media(max-height:450px){body #gameAffiliateDialog{inset:56px 10px auto auto;height:calc(100dvh - 66px)}}
 
 body .simpleTop:has(#gameCommissionButton){gap:8px}body .simpleTop:has(#gameCommissionButton)>div{min-width:0;max-width:calc(100% - 156px)}body #gameCommissionButton{color:#805c22!important}
+
+/* Defense in depth for a district HTML shell restored by an older browser. */
+html body #districtRotate{display:none!important;visibility:hidden!important;pointer-events:none!important}
