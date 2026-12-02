@@ -37,10 +37,10 @@ export async function autoWorker(req,res){
     const at=new Date(p.schedule_at),type=p.media_url?p.media_type:'text';
     if(!Number.isFinite(at.getTime())||at.getTime()<Date.now()+600000||typeof p.body!=='string'||!p.body.trim()||p.platform==='threads'&&p.body.length>500||!['text','image','video'].includes(type)||p.media_url&&!/^https:\/\/[^\s]+$/.test(p.media_url))throw Error('Materi atau waktu tidak valid');
     const verify=await db('verify',{id:p.id,nonce});if(!verify.ok){await finish('cancelled','Izin berubah sebelum pengiriman.');continue;}
-    attempted=true;const r=await provider('/schedule','POST',{title:'',topic:'HAJJI AUTO '+p.id,accountId:p.account_id,description:p.body,type,medias:p.media_url?[{type,url:p.media_url}]:[],scheduleAt:at.toISOString(),additionalInfo:{isDraft:false,...(channel?{channel}:{})}});
+    attempted=true;const r=await provider('/schedule','POST',{title:'',...(p.platform==='threads'?{topic:''}:{topic:'HAJJI AUTO '+p.id}),accountId:p.account_id,description:p.body,type,medias:p.media_url?[{type,url:p.media_url}]:[],scheduleAt:at.toISOString(),additionalInfo:{isDraft:false,...(channel?{channel}:{})}});
     if(typeof r.scheduleId!=='string'||!/^[a-f0-9]{24}$/.test(r.scheduleId))throw Error('ID jadwal tidak terverifikasi');
     knownId=r.scheduleId;
-    if(p.first_for_target){const saved=await provider('/schedule/'+knownId);const dest=saved.additionalInfo?.channel;const savedAccount=saved.accountId??saved.account?._id??saved.account?.id;if((saved.id??saved._id??saved.scheduleId)!==knownId||savedAccount!==p.account_id||new Date(saved.scheduleAt).getTime()!==at.getTime()||saved.status!=='pending'||saved.description!==p.body||(channel?dest?.id!==channel.id:!!dest?.id))throw Error('Jadwal pertama tidak cocok');}
+    if(p.first_for_target){const saved=await provider('/schedule/'+knownId);const dest=saved.additionalInfo?.channel;const savedAccount=saved.accountId??saved.account?._id??saved.account?.id;if((saved.id??saved._id??saved.scheduleId)!==knownId||savedAccount!==p.account_id||new Date(saved.scheduleAt).getTime()!==at.getTime()||saved.status!=='pending'||saved.description!==p.body||(p.platform==='threads'&&!!saved.topic)||(channel?dest?.id!==channel.id:!!dest?.id))throw Error('Jadwal pertama tidak cocok');}
     await finish('scheduled','Jadwal diterima Repliz.',knownId);
    }else{
     const r=await provider('/schedule/'+p.schedule_id);

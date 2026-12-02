@@ -3,14 +3,14 @@ import assert from 'node:assert/strict';
 import {autoWorker} from './autojualanWorker.js';
 const account='a'.repeat(24),schedule='b'.repeat(24),id='12345678-1234-1234-1234-123456789012',ticket='c'.repeat(64);
 const plan={id,kind:'submit',account_id:account,platform:'threads',target_id:'feed',schedule_at:new Date(Date.now()+86400000).toISOString(),body:'Test fixture only',media_url:null,media_type:null};
-async function scenario(p,verify=true,providerFailure=false,wrongAccount=false){
+async function scenario(p,verify=true,providerFailure=false,wrongAccount=false,savedTopic=''){
  const original=globalThis.fetch,keys=['VITE_SUPABASE_URL','VITE_SUPABASE_PUBLISHABLE_KEY','HAJJI_TICKET_GATEWAY','REPLIZ_ACCESS_KEY','REPLIZ_SECRET_KEY'],old=keys.map(k=>process.env[k]);keys.forEach(k=>process.env[k]='fixture');process.env.VITE_SUPABASE_URL='https://db.test';
  let next=0,finish,posted=0,deleted=0;
  globalThis.fetch=async(u,o)=>{const path=String(u);if(path.startsWith('https://db.test')){const r=JSON.parse(o.body);assert.equal(r.data.ticket,ticket);if(r.op==='open'||r.op==='release')return Response.json({ok:true});if(r.op==='next')return Response.json(next++?{empty:true}:p);if(r.op==='verify')return Response.json({ok:verify});if(r.op==='finish'||r.op==='disconnect-result'){finish=r.data;return Response.json({ok:true});}throw Error('Unexpected DB call');}
  assert.ok(path.startsWith('https://api.repliz.com/public/'));
  if(path.endsWith('/account/'+account)){if(o.method==='DELETE'){deleted++;if(providerFailure)throw Error('simulated timeout');return new Response(null,{status:204});}if(p.kind==='disconnect'&&deleted)return new Response(null,{status:404});return Response.json({id:p.kind==='disconnect'&&wrongAccount?'wrong':account,type:'threads',isConnected:true});}
- if(path.endsWith('/schedule')&&o.method==='POST'){posted++;const b=JSON.parse(o.body);assert.equal(b.accountId,account);assert.equal(b.scheduleAt,p.schedule_at);if(providerFailure)throw Error('simulated timeout');return Response.json({scheduleId:schedule});}
- if(path.endsWith('/schedule/'+schedule)){if(o.method==='DELETE'){deleted++;return new Response(null,{status:204});}return Response.json({id:schedule,status:'pending',accountId:wrongAccount?'wrong':account,scheduleAt:p.schedule_at,description:p.body});}
+ if(path.endsWith('/schedule')&&o.method==='POST'){posted++;const b=JSON.parse(o.body);assert.equal(b.accountId,account);assert.equal(b.scheduleAt,p.schedule_at);assert.equal(b.topic,'');if(providerFailure)throw Error('simulated timeout');return Response.json({scheduleId:schedule});}
+ if(path.endsWith('/schedule/'+schedule)){if(o.method==='DELETE'){deleted++;return new Response(null,{status:204});}return Response.json({id:schedule,status:'pending',accountId:wrongAccount?'wrong':account,scheduleAt:p.schedule_at,description:p.body,topic:savedTopic});}
  throw Error('Unexpected provider call');};
  const res={code:0,data:null,status(n){this.code=n;return this;},json(d){this.data=d;return this;}};
  try{await autoWorker({method:'POST',headers:{host:'hajji.digital'},body:{ticket}},res);return {code:res.code,finish,posted,deleted};}finally{globalThis.fetch=original;keys.forEach((k,i)=>old[i]===undefined?delete process.env[k]:process.env[k]=old[i]);}
@@ -28,3 +28,5 @@ const removal={kind:'disconnect',registration_id:'fixture-member',account_id:acc
 test('disconnect deletes only verified account and requires readback 404',async()=>{const r=await scenario(removal);assert.equal(r.deleted,1);assert.equal(r.finish.removed,true);assert.equal(r.finish.account_id,account);});
 test('disconnect never deletes mismatched provider account',async()=>{const r=await scenario(removal,true,false,true);assert.equal(r.deleted,0);assert.equal(r.finish.removed,false);});
 test('disconnect timeout does not release local account',async()=>{const r=await scenario(removal,true,true);assert.equal(r.finish.removed,false);});
+
+test('unexpected public topic on first Threads schedule is flagged without retry',async()=>{const r=await scenario({...plan,first_for_target:true},true,false,false,'HAJJI AUTO '+id);assert.equal(r.finish.state,'uncertain');assert.equal(r.finish.schedule_id,schedule);assert.equal(r.posted,1);});
