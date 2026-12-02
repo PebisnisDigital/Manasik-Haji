@@ -73,3 +73,5 @@ test('LP2 and its static file are public, never interpreted as affiliate codes',
 });
 
 test('district release rejects legacy blocking orientation overlay',()=>fixture(root=>{validTree(root);fs.appendFileSync(path.join(root,'district.html'),'<section id="districtRotate">Perjalanan lebih nyaman dalam landscape.</section>');assert.ok(auditRelease(root).issues.includes('Blocking rotation overlay in district release'));}));
+
+test('bank konten is not a referral slug and admin preview serves only private noncacheable shell',async()=>{for(const p of ['/bankkonten','/bankkonten.html']){const url=new URL(p,base);assert.equal(referralSlug(url),null);assert.equal(classify(url).protected,true);assert.equal((await middleware(new Request(url))).status,303);}const response=await middleware(new Request(base+'/bankkonten?admin=1'));assert.equal(response.headers.get('x-middleware-next'),'1');assert.match(response.headers.get('cache-control'),/no-store/);});
