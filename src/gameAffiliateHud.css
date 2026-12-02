@@ -124,3 +124,8 @@ html body :is(#gameAffiliateDialog,#memberThreadsPanel) .autojualanContent butto
 html body #gameBankButton[hidden]{display:none!important}
 html body .memberHudLabeled:has(#gameBankButton:not([hidden]))>div:first-child{min-width:0;flex:1;max-width:calc(100% - 288px);overflow:hidden}
 @media(max-width:480px){html body .memberHudLabeled:has(#gameBankButton:not([hidden]))>div:first-child{max-width:calc(100% - 254px)}}
+
+/* Member bank: keep game mounted; wide, scrollable same-origin panel. */
+html body #gameAffiliateDialog[data-view="bank"]{width:min(880px,calc(100vw - 16px))!important;overflow:hidden;right:8px!important}
+html body #gameBankButton[data-hud-label]::after{white-space:normal!important;text-align:center;line-height:1.05;font-size:8px;max-width:64px;width:64px;left:50%;transform:translateX(-50%)}
+html body .memberHudLabeled #gameBankButton svg{color:#25211b!important;stroke:#25211b!important}

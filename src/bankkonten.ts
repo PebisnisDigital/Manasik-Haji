@@ -6,6 +6,8 @@ const $=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(
 const el=<K extends keyof HTMLElementTagNameMap>(tag:K,value?:string)=>{const n=document.createElement(tag);if(value!==undefined)n.textContent=value;return n;};
 const btn=(label:string,fn:()=>void)=>{const b=el('button',label);b.type='button';b.onclick=fn;return b;};
 const admin=new URLSearchParams(location.search).get('admin')==='1';
+const embedded=window.parent!==window&&new URLSearchParams(location.search).get('embedded')==='1'&&!admin;
+if(embedded)document.body.classList.add('bankEmbedded');
 const destinations=[['threads','Threads'],['wa_status','Status WA'],['wa_group','Grup WA']];
 let data:Bank={contents:[]},selected='threads',limit=20,seq=0,storageKey='',favorites=new Set<string>(),toastTimer:number|undefined;
 const search=$<HTMLInputElement>('search'),day=$<HTMLSelectElement>('day'),category=$<HTMLSelectElement>('category'),favOnly=$<HTMLInputElement>('favorites');
@@ -14,7 +16,7 @@ $('adminBack').hidden=!admin;
 function toast(t:string){$('toast').textContent=t;if(toastTimer!==undefined)clearTimeout(toastTimer);toastTimer=window.setTimeout(()=>{$('toast').textContent='';},3500);}
 async function copy(t:string){try{await navigator.clipboard.writeText(t);toast('Berhasil disalin.');return true;}catch{const a=el('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();toast(ok?'Berhasil disalin.':'Salin teks secara manual.');return ok;}}
 function safeUrl(s:string){try{const u=new URL(s);return u.protocol==='https:'?u.href:null;}catch{return null;}}
-function share(c:Content){if(c.destination==='threads'){window.open('https://www.threads.com/intent/post?text='+encodeURIComponent(c.body),'_blank','noopener,noreferrer');return;}if(navigator.share){void navigator.share({text:c.body}).catch(e=>{if(e?.name!=='AbortError')toast('Bagikan gagal. Gunakan tombol Salin.');});}else window.open('https://wa.me/?text='+encodeURIComponent(c.body),'_blank','noopener,noreferrer');}
+function share(c:Content){if(c.destination==='threads'){window.open('https://www.threads.com/intent/post?text='+encodeURIComponent(c.body),'_blank','noopener,noreferrer');return;}if(navigator.share&&!embedded){void navigator.share({text:c.body}).catch(e=>{if(e?.name!=='AbortError')toast('Bagikan gagal. Gunakan tombol Salin.');});}else window.open('https://wa.me/?text='+encodeURIComponent(c.body),'_blank','noopener,noreferrer');}
 function render(){const p=$('platforms');p.replaceChildren();for(const [id,name] of destinations){const b=btn('',()=>{selected=id;limit=20;render();});b.setAttribute('aria-pressed',String(selected===id));b.append(el('b',String(data.contents.filter(c=>c.destination===id).length)),el('span',name));p.append(b);}
  const term=search.value.trim().toLocaleLowerCase('id');const rows=data.contents.filter(c=>c.destination===selected&&(!category.value||c.category===category.value)&&(!day.value||Number(c.title.match(/^[HSG](\d{2})\s*\//)?.[1])===Number(day.value))&&(!favOnly.checked||favorites.has(c.id))&&(!term||(c.title+' '+c.body).toLocaleLowerCase('id').includes(term)));
  $('count').textContent=rows.length+' konten ditemukan';const host=$('cards');host.replaceChildren();
