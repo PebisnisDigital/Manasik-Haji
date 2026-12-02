@@ -1,3 +1,4 @@
+import {graphicsTier} from '../graphicsQuality.ts';
 import {drawNamePlate} from '../characters/NamePlate.ts';
 import {createSouvenirCelebration} from './souvenirCelebration.ts';
 import {SOUVENIR_BUILDING,SOUVENIR_NUMBER} from './citySouvenir.ts';
@@ -66,7 +67,7 @@ export function createMissionCity(scene:THREE.Scene,program:'hajj'|'umrah',board
   for(const y of [p.height/2]){box(g,19.8,.10,.12,0,y,10.09,gold);box(g,19.8,.10,.12,0,y,-10.09,gold);for(const side of [-1,1])box(g,.12,.10,19.8,side*10.09,y,0,gold);}
   box(g,5,.18,4,0,.09,12,pave);
   for(let i=0;i<3;i++)box(g,5,.16,1.1,0,.12+i*.13,11.7-i*.65,pave);
-  for(const x of [-8,-4,4,8])for(const y of [2.25,p.height*.79]){box(g,2.3,1.65,.10,x,y,10.08,glass);box(g,2.5,.10,.32,x,y-.86,10.2,white);}
+  for(const x of (graphicsTier()==='low'?[-6,6]:[-8,-4,4,8]))for(const y of [2.25,p.height*.79]){box(g,2.3,1.65,.10,x,y,10.08,glass);box(g,2.5,.10,.32,x,y-.86,10.2,white);}
   for(const x of [-8.8,8.8])box(g,.55,p.height,.7,x,p.height/2,10.1,white);
   for(const x of [-2.4,2.4])box(g,.55,4,.65,x,2,10.35,gold);
   box(g,5.8,.22,2.4,0,4.13,10.8,green);
@@ -74,7 +75,7 @@ export function createMissionCity(scene:THREE.Scene,program:'hajj'|'umrah',board
   const c=document.createElement('canvas');c.width=1024;c.height=128;const t=c.getContext('2d')!;
   t.fillStyle=gift?'#0e4739':'#193d31';t.fillRect(0,0,1024,128);t.strokeStyle='#d8b972';t.lineWidth=7;t.strokeRect(5,5,1014,118);t.fillStyle='#f2d18b';t.font=gift?'bold 44px system-ui':'bold 42px system-ui';t.textAlign='center';t.fillText(gift?'GEDUNG OLEH-OLEH':'GEDUNG '+String(p.number).padStart(2,'0'),512,47);t.fillStyle='#fff4d9';t.font='bold 32px system-ui';t.fillText(gift?'12 BINTANG · HADIAH PERJALANAN':names[p.number-1]??'Level '+p.number,512,99,945);
   const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;signs.push(tex);const sign=new THREE.Mesh(new THREE.PlaneGeometry(12.6,1.25),new THREE.MeshBasicMaterial({map:tex,toneMapped:false}));sign.position.set(0,p.height/2+.75,10.47);g.add(sign);
-  if(gift){
+  if(gift&&graphicsTier()!=='low'){
    for(const x of [-9.6,9.6]){box(g,.5,p.height+.15,.85,x,p.height/2,10.3,gold);}
    box(g,20.5,.24,.6,0,p.height-1.2,10.1,gold);
    // Distinct golden gift sculpture above the entrance, outside walking space.

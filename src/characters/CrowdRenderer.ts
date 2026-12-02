@@ -1,3 +1,4 @@
+import {graphicsTier} from '../graphicsQuality.ts';
 /**
  * CrowdRenderer.ts — draws the whole crowd in a handful of draw calls.
  *
@@ -156,6 +157,7 @@ const VERTEX_BODY = /* glsl */ `
 export class CrowdRenderer {
   readonly group = new THREE.Group();
   private readonly lods: LodResources[] = [];
+  private readonly lite = graphicsTier()==='low';
   private readonly capacity: number;
   private readonly paletteUniform: THREE.Color[] = [];
   quality: CrowdQuality;
@@ -191,6 +193,7 @@ export class CrowdRenderer {
     let bakeMs = 0;
     let vatBytes = 0;
     for (let lod = 0; lod < LOD_SPECS.length; lod++) {
+      if(this.lite&&lod!==2)continue;
       const res = this.buildLod(lod);
       bakeMs += res.baked.bakeMs;
       vatBytes += res.baked.bytes;
@@ -201,7 +204,7 @@ export class CrowdRenderer {
     this.stats.bakeMs = bakeMs;
     this.stats.vatBytes = vatBytes;
 
-    this.buildBlobShadows();
+    if(!this.lite)this.buildBlobShadows();
   }
 
   private buildLod(lod: number): LodResources {
@@ -397,7 +400,7 @@ export class CrowdRenderer {
     palette: number,
     bright: number,
   ): void {
-    const l = this.lods[lod];
+    const l = this.lods[this.lite?0:lod];
     const i = l.count;
     if (i >= this.capacity) return;
     l.iPos.array[i * 3] = x;
@@ -434,7 +437,7 @@ export class CrowdRenderer {
     for (let i = 0; i < this.lods.length; i++) {
       const l = this.lods[i];
       l.geometry.instanceCount = l.count;
-      this.stats.perLod[i] = l.count;
+      this.stats.perLod[this.lite?2:i] = l.count;
       if (l.count > 0) {
         l.iPos.addUpdateRange(0, l.count * 3);
         l.iOrient.addUpdateRange(0, l.count * 3);

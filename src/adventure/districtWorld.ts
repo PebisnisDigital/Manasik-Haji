@@ -9,8 +9,8 @@ import {BUS_WHEEL_RADIUS} from './districtPresentation.ts';
 
 export function createDistrictWorld(renderer:THREE.WebGLRenderer,night=false,missionCity=false){
   const scene=new THREE.Scene();scene.background=new THREE.Color(night?0x172b43:0xadbfc3);scene.fog=new THREE.Fog(night?0x25354c:0xc6c4b6,missionCity?40:75,missionCity?92:175);
-  const pmrem=new THREE.PMREMGenerator(renderer),room=new RoomEnvironment(),environment=pmrem.fromScene(room,.04);
-  scene.environment=environment.texture;scene.environmentIntensity=night?.25:.32;room.dispose();pmrem.dispose();
+  const environment=graphicsTier()==='low'?null:(()=>{const pmrem=new THREE.PMREMGenerator(renderer),room=new RoomEnvironment(),env=pmrem.fromScene(room,.04);room.dispose();pmrem.dispose();return env;})();
+  if(environment){scene.environment=environment.texture;scene.environmentIntensity=night?.25:.32;}
   scene.add(new THREE.HemisphereLight(night?0xb9d5ff:0xe9f3ff,0x87725a,night?1.4:1.8));
   const sun=new THREE.DirectionalLight(night?0xa1c7ff:0xffd6a0,night?.9:3.4);sun.position.set(-45,65,25);scene.add(sun);if(!missionCity)staticShadows(renderer,sun,75);else renderer.shadowMap.enabled=false;
   const materials=new Map<string,THREE.MeshStandardMaterial>();
@@ -158,7 +158,7 @@ export function createDistrictWorld(renderer:THREE.WebGLRenderer,night=false,mis
     dispose(){
       const geometries=new Set<THREE.BufferGeometry>(),mats=new Set<THREE.Material>(),textures=new Set<THREE.Texture>();
       scene.traverse(o=>{if(o instanceof THREE.Mesh){geometries.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:[o.material]){mats.add(m);if(m instanceof THREE.MeshStandardMaterial||m instanceof THREE.MeshBasicMaterial)if(m.map)textures.add(m.map);}}});
-      geometries.forEach(g=>g.dispose());mats.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());environment.dispose();
+      geometries.forEach(g=>g.dispose());mats.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());environment?.dispose();
     },
   };
 }
