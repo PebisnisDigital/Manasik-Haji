@@ -129,3 +129,21 @@ html body .memberHudLabeled:has(#gameBankButton:not([hidden]))>div:first-child{m
 html body #gameAffiliateDialog[data-view="bank"]{width:min(880px,calc(100vw - 16px))!important;overflow:hidden;right:8px!important}
 html body #gameBankButton[data-hud-label]::after{white-space:normal!important;text-align:center;line-height:1.05;font-size:8px;max-width:64px;width:64px;left:50%;transform:translateX(-50%)}
 html body .memberHudLabeled #gameBankButton svg{color:#25211b!important;stroke:#25211b!important}
+
+/* Member features are always discoverable; authorization happens inside the panel. */
+html body .memberHudLabeled{flex-wrap:wrap!important;justify-content:flex-end;min-width:0;row-gap:22px!important}
+html body .memberHudLabeled button[data-hud-label]{flex-shrink:0!important}
+html body .memberFeatureVerify[hidden]{display:none!important}
+html body .memberFeatureVerify .memberSupportRetry{min-height:40px;cursor:pointer}
+@media(max-width:1000px){
+ html body .memberHudLabeled{column-gap:8px!important;row-gap:20px!important;max-width:100%;padding-bottom:20px}
+ html body .memberHudLabeled :is(#gameAffiliateButton,#gameCommissionButton,#gameSupportButton,#gameThreadsButton,#gameBankButton,#gameCharacterButton){--affiliate-icon-width:40px!important;--affiliate-icon-height:40px!important;min-width:36px!important}
+ html body .districtHud .topRight.memberHudLabeled{max-width:calc(100% - 105px)!important;min-width:0}
+ html body .simpleTop.memberHudLabeled>div:first-child{flex:1 1 90px!important;max-width:100%!important}
+}
+@media(max-width:480px){
+ html body .memberHudLabeled{column-gap:6px!important;row-gap:20px!important}
+ html body .simpleTop.memberHudLabeled>div:first-child{flex-basis:100%!important}
+ html body .simpleTop.memberHudLabeled #gameAffiliateButton{margin-left:0}
+ html body .memberHudLabeled button[data-hud-label]::after{font-size:8px!important}
+}
