@@ -14,6 +14,7 @@ async function request(action:string,data:Record<string,unknown>={}):Promise<Sta
 export async function paidMember(){try{const r=await fetch('/api/registration',{credentials:'same-origin',cache:'no-store',signal:timeoutSignal(8000)});const d=await r.json();return r.ok&&d.registration?.status==='approved'&&!d.registration.access_suspended;}catch{return false;}}
 export function threadsContent(){
  const body=document.createElement('div');body.className='memberThreadsContent autojualanContent';
+ const manual=document.createElement('a');manual.href='/bankkonten';manual.textContent='📖 BANK KONTEN — Bagikan Manual';manual.className='memberSupportAction';body.append(manual);
  const intro=document.createElement('p');intro.innerHTML='<strong>Nggak jago jualan? Biar kami bantu!</strong><br>Tim HAJJI.DIGITAL menyiapkan materi promosi dan jadwal konten. Hubungkan akun sekali, lalu pilih tujuan promosi.';
  const info=document.createElement('p');info.className='autojualanRule';info.textContent='Dengan klik Hubungkan Threads, Anda menyetujui proses otorisasi resmi untuk penjadwalan promosi. Publikasi tetap memerlukan persetujuan Aktivasi 30 Hari. 1 member = 1 akun aktif. Grup dan Status memakai satu koneksi WhatsApp. Jika WhatsApp terhubung, Threads terkunci, dan sebaliknya.';
  const make=(label:string,cls='')=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.className=cls;return b;};

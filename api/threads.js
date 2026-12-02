@@ -64,6 +64,7 @@ export default async function handler(req,res){
  let data;try{data=typeof req.body==='string'?JSON.parse(req.body):req.body??{};if(!data||typeof data!=='object'||Array.isArray(data)||JSON.stringify(data).length>10000)throw Error();}catch{return reply(400,{error:'Data tidak valid.'});}
  try{
   
+  if(op==='bank-content')return reply(200,await rpc(secret,'bank-content'));
   if(op==='status'){const d=await rpc(secret,'status');let status=d.status,username=d.username;if(status==='connected'&&enabled()){try{const a=await repliz('/'+d.account_id);if(a.isConnected===false)status='disconnected';username=a.username??username;}catch(e){if(e.status===404)status='disconnected';}}return reply(200,{enabled:enabled(),status,username,platform:d.platform,targets:d.targets??[],resumable:d.resumable,cancellable:d.cancellable,disconnectRequested:d.disconnect_requested,disconnectNote:d.disconnect_note});}
   if(op==='threads-cancel-flow'){if(typeof data.state!=='string'||!/^[a-f0-9]{64}$/.test(data.state))return reply(400,{error:'Sesi tidak valid.'});await rpc(secret,'cancel_unstarted',{platform:'threads',state:data.state});return reply(200,{status:'none'});}
   if(op==='cancel-pending'){if(data.confirm!==true||!['threads','whatsapp'].includes(data.platform))return reply(400,{error:'Konfirmasi diperlukan.'});return reply(200,await rpc(secret,op,data));}
