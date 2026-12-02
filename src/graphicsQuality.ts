@@ -7,7 +7,7 @@ const hardware=()=>({touch:typeof matchMedia!=='undefined'&&matchMedia('(pointer
 export const graphicsTier=():GraphicsTier=>initialTier(mode,hardware());
 export const graphicsProfile=()=>PROFILES[graphicsTier()];
 const listeners=new Set<()=>void>();
-const names:Record<GraphicsMode,string>={auto:'Otomatis',low:'Rendah',medium:'Sedang',high:'Tinggi'};
+const names:Record<GraphicsMode,string>={auto:'Otomatis',low:'LITE (HP ringan)',medium:'Standar',high:'HD'};
 function setMode(next:GraphicsMode,save=true){mode=next;if(save)try{localStorage.setItem(KEY,mode);}catch{}for(const f of listeners)f();}
 if(typeof window!=='undefined')window.addEventListener('storage',e=>{if(e.key===KEY)setMode(parseGraphics(e.newValue),false);});
 export function mountGraphics(host:HTMLElement){
@@ -17,12 +17,12 @@ export function mountGraphics(host:HTMLElement){
 /** Rendering budget only. Movement/ritual clock is maintained independently by the scene. */
 export function createRenderBudget(renderer:THREE.WebGLRenderer,options:{enabled?:boolean;maxFps?:number;legacyDpr?:number}={}){
  const enabled=options.enabled!==false;let width=1,height=1,applied=0,prev=0,rendered=0,elapsed=0,frames=0,lastMode=mode,adapt=startAdapt(),lost=false;const abort=new AbortController();
- const profile=()=>enabled?graphicsProfile():{...PROFILES.medium,dpr:options.legacyDpr??1.35,pixels:Infinity,fps:60};
+ const profile=()=>enabled?(graphicsTier()==='low'?{...graphicsProfile(),dpr:.65,pixels:350000,fps:24}:graphicsProfile()):{...PROFILES.medium,dpr:options.legacyDpr??1.35,pixels:Infinity,fps:60};
  function ratio(){const p=profile(),dpr=renderDpr(p,width,height,devicePixelRatio,enabled&&mode==='auto'?adapt.scale:1);if(Math.abs(dpr-applied)>.009){renderer.setPixelRatio(dpr);applied=dpr;}}
  function resize(w:number,h:number){width=Math.max(1,w);height=Math.max(1,h);ratio();renderer.setSize(width,height,false);}
  function resetClock(){prev=0;elapsed=0;frames=0;rendered=0;}
  let warning:HTMLElement|null=null;
- const contextLost=(event:Event)=>{event.preventDefault();lost=true;window.dispatchEvent(new Event('blur'));if(warning)return;warning=document.createElement('section');warning.className='graphicsRecovery';warning.setAttribute('role','alert');const title=document.createElement('h2'),body=document.createElement('p'),button=document.createElement('button');title.textContent='Grafis terhenti';body.textContent='Perangkat kehabisan sumber daya grafis atau konteks WebGL terputus. Coba mode Rendah. Latihan kembali ke checkpoint terakhir yang tersimpan.';button.type='button';button.textContent='Muat ulang dengan grafis rendah';button.onclick=()=>{setMode('low');location.reload();};warning.append(title,body,button);document.body.append(warning);};
+ const contextLost=(event:Event)=>{event.preventDefault();lost=true;window.dispatchEvent(new Event('blur'));if(warning)return;warning=document.createElement('section');warning.className='graphicsRecovery';warning.setAttribute('role','alert');const title=document.createElement('h2'),body=document.createElement('p'),button=document.createElement('button');title.textContent='Grafis terhenti';body.textContent='Perangkat kehabisan sumber daya grafis atau konteks WebGL terputus. Coba mode Rendah. Latihan kembali ke checkpoint terakhir yang tersimpan.';button.type='button';button.textContent='Muat ulang dengan grafis rendah';button.onclick=()=>{setMode('low');location.reload();};const lite=document.createElement('a');lite.href='/member-lite.html';lite.textContent='Buka member tanpa 3D';lite.style.cssText='display:block;margin-top:14px;color:inherit';warning.append(title,body,button,lite);document.body.append(warning);};
  renderer.domElement.addEventListener('webglcontextlost',contextLost,{signal:abort.signal});document.addEventListener('visibilitychange',resetClock,{signal:abort.signal});
  function draw(now:number,scene:THREE.Scene,camera:THREE.Camera,paused=false){
   if(lost||document.hidden){resetClock();return;}
