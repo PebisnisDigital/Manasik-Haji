@@ -13,9 +13,10 @@ const server=http.createServer(async(req,res)=>{
  const json=(code,data,more={})=>{res.writeHead(code,{...headers,'Content-Type':'application/json',...more});res.end(JSON.stringify(data));};
  try{
  const url=new URL(req.url,'http://localhost'),p=decodeURIComponent(url.pathname);
- const session=(req.headers.cookie||'').split(';').some(c=>c.trim()==='magic_qa=approved');
- if(p==='/health')return json(200,{ok:true,mode:'lite-synthetic'});
- if(p==='/qa-lite'||p==='/qa-game'){if(req.method!=='GET')return json(405,{error:'GET only'});res.writeHead(303,{...headers,Location:p==='/qa-lite'?'/member-lite.html':'/district.html?board=magic','Set-Cookie':'magic_qa=approved; HttpOnly; Secure; SameSite=Strict; Path=/'});return res.end();}
+ // Public sandbox only: every visitor receives an isolated synthetic registration; no production access.
+ const session=true;
+ if(p==='/health')return json(200,{ok:true,mode:'lite-public'});
+ if(p==='/qa-lite'||p==='/qa-game'){if(req.method!=='GET')return json(405,{error:'GET only'});res.writeHead(303,{...headers,Location:p==='/qa-lite'?'/member-lite.html':'/district.html?board=magic'});return res.end();}
  if(p.startsWith('/api/')){
   if(req.method==='GET'&&p==='/api/registration')return json(200,{registration:session?registration:null});
   if(req.method!=='POST')return json(405,{error:'Metode tidak tersedia pada preview.'});
@@ -27,18 +28,20 @@ const server=http.createServer(async(req,res)=>{
    return json(200,{registration},{'Set-Cookie':'magic_qa=approved; HttpOnly; Secure; SameSite=Strict; Path=/'});
   }
   if(session&&p==='/api/registration/progress-get')return json(200,{progress:null});
-  if(session&&p==='/api/registration/progress-save')return json(200,{progress:{rank:0,snapshot:{}}});
+  if(session&&p==='/api/registration/progress-save')return json(200,{progress:{rank:Number(input.rank)||0,snapshot:input.snapshot&&typeof input.snapshot==='object'?input.snapshot:{}}});
   if(session&&p==='/api/threads'&&url.searchParams.get('action')==='status')return json(200,{status:'none',targets:[]});
   if(session&&p==='/api/threads'&&url.searchParams.get('action')==='auto-status')return json(200,{affiliate_ready:true,code_ready:true,coupon_ready:true,parent_ready:true,enabled:false,packages:[]});
   if(session&&p==='/api/threads'&&url.searchParams.get('action')==='bank-content')return json(200,{contents:[]});
   return json(403,{error:'Fitur ini tidak tersedia pada preview sintetis. Tidak ada transaksi asli.'});
  }
  if(!['GET','HEAD'].includes(req.method))return json(405,{error:'Metode tidak tersedia.'});
- if(p==='/'){
- const page='<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HAJJI · Magic Link QA</title><style>body{max-width:660px;margin:40px auto;padding:20px;font:18px system-ui;background:#faf8f2;color:#24231e}a{display:block;margin:16px 0;padding:14px;background:#dbc080;color:#221b10;border-radius:9px}small{display:block}</style><h1>HAJJI.DIGITAL · Preview LITE</h1><p>Uji mode ringan di HP jadul: game 3D dan member tanpa 3D. Hanya data sintetis. Jangan masukkan Magic Link pribadi atau melakukan pembayaran. Progres lokal terpisah dari situs utama.</p><a href="/qa-lite">Buka member tanpa 3D (akun QA)</a><a href="/qa-game">Buka distrik 3D (akun QA)</a><a href="/index.html?access=1&legacy=1#token='+valid+'">Uji browser lama · tiket aktif</a><a href="/index.html?access=1#token='+valid+'">Uji browser modern · tiket aktif</a><a href="/index.html?access=1&legacy=1#token=invalid">Uji tiket tidak valid</a><a href="/index.html?access=1&legacy=1#token='+revoked+'">Uji tiket dicabut</a><small>Mode browser lama menghilangkan AbortSignal.timeout sebelum modul aplikasi dimuat. Ini bukan emulasi seluruh browser lama.</small></html>';
+ if(p==='/'||p==='/district'||(p==='/district.html'&&!url.searchParams.has('board')&&!url.searchParams.has('transfer'))){res.writeHead(302,{...headers,Location:'/district.html?board=magic'});return res.end();}
+ if(p==='/member-lite'){res.writeHead(302,{...headers,Location:'/member-lite.html'});return res.end();}
+ if(p==='/preview-info'){
+ const page='<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HAJJI · Magic Link QA</title><style>body{max-width:660px;margin:40px auto;padding:20px;font:18px system-ui;background:#faf8f2;color:#24231e}a{display:block;margin:16px 0;padding:14px;background:#dbc080;color:#221b10;border-radius:9px}small{display:block}</style><h1>HAJJI.DIGITAL · Preview Publik LITE</h1><p>Uji mode ringan di HP jadul: game 3D dan member tanpa 3D. Tanpa login atau pembayaran. Hanya data sintetis. Jangan masukkan Magic Link pribadi. Progres lokal terpisah dari situs utama.</p><a href="/qa-lite">Buka member tanpa 3D (akun QA)</a><a href="/qa-game">Buka distrik 3D (akun QA)</a><a href="/index.html?access=1&legacy=1#token='+valid+'">Uji browser lama · tiket aktif</a><a href="/index.html?access=1#token='+valid+'">Uji browser modern · tiket aktif</a><a href="/index.html?access=1&legacy=1#token=invalid">Uji tiket tidak valid</a><a href="/index.html?access=1&legacy=1#token='+revoked+'">Uji tiket dicabut</a><small>Mode browser lama menghilangkan AbortSignal.timeout sebelum modul aplikasi dimuat. Ini bukan emulasi seluruh browser lama.</small></html>';
  res.writeHead(200,{...headers,'Content-Type':types['.html']});return res.end(req.method==='HEAD'?undefined:page);
  }
- if((p==='/member-lite.html'||p==='/district.html')&&!session){res.writeHead(303,{...headers,Location:'/'});return res.end();}
+ // Public preview has no paid-member gate; all APIs are synthetic or blocked.
  if(p==='/bankkonten')return res.writeHead(303,{...headers,Location:'/bankkonten.html'}).end();
  if(p==='/sw.js'){res.writeHead(200,{...headers,'Content-Type':types['.js']});return res.end('self.addEventListener("install",()=>self.skipWaiting());self.addEventListener("activate",e=>e.waitUntil(self.registration.unregister()));');}
  const file=path.resolve(root,'.'+p);
@@ -49,4 +52,4 @@ const server=http.createServer(async(req,res)=>{
  res.writeHead(200,{...headers,'Content-Type':types[ext]||'application/octet-stream','Content-Length':info.size});if(req.method==='HEAD')return res.end();createReadStream(file).pipe(res);
  }catch{if(!res.headersSent)res.writeHead(404,headers);res.end();}
 });
-server.listen(Number(process.env.PORT||8080),'0.0.0.0',()=>console.log('Magic compatibility QA preview ready'));
+server.listen(Number(process.env.PORT||8080),'0.0.0.0',()=>console.log('Public LITE QA preview ready'));
