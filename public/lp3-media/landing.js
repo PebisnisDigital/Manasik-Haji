@@ -76,7 +76,7 @@ function mountFeatureLoop() {
     if (!width) return;
     const card = Math.max(window.matchMedia('(max-width: 620px)').matches ? 174 : 214, Math.ceil((width - 44) / links.length));
     nav.style.setProperty('--pillar-card', card + 'px');
-    nav.style.setProperty('--pillar-duration', Math.max(18, (card + 11) * links.length / 44) + 's');
+    nav.style.setProperty('--pillar-duration', Math.max(11, (card + 11) * links.length / 76) + 's');
   }
   sizeLoop();
   if (typeof ResizeObserver === 'function') {
@@ -90,13 +90,15 @@ function mountFeatureLoop() {
   viewport.addEventListener('focusin', event => {
     if (event.target.matches('a:focus-visible') && !repeat.contains(event.target)) {
       nav.classList.add('is-keyboard');
-      event.target.scrollIntoView({block:'nearest',inline:'nearest'});
+      const target=event.target.getBoundingClientRect(), bounds=viewport.getBoundingClientRect();
+      if(target.left<bounds.left) viewport.scrollLeft+=target.left-bounds.left;
+      else if(target.right>bounds.right) viewport.scrollLeft+=target.right-bounds.right;
     }
   });
   viewport.addEventListener('focusout', event => {
     if (!viewport.contains(event.relatedTarget)) {
       nav.classList.remove('is-keyboard');
-      if (!reducedMotion.matches) viewport.scrollLeft = 0;
+      viewport.scrollLeft = 0;
     }
   });
 }
