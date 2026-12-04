@@ -388,7 +388,7 @@ form.onsubmit = (e) => {
     const created = await request('', {
       ...identity,
       program: 'hajj',
-      avatar: el('avatar').value,
+      avatar: 'male', // Legacy registration API requires a starter avatar; members choose their character in-game.
       method: qr ? 'qris' : 'transfer',
       bank_id: qr ? undefined : method.value.slice(5),
       consent: true,
