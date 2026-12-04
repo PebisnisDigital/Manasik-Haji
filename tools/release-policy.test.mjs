@@ -168,3 +168,19 @@ test('member login removes pasted token fields but keeps verified session gate',
  assert.ok(js.includes("location.assign('/district.html?board=magic')"));
  assert.ok(!js.includes("request('/redeem'"));
 });
+
+
+import { manualInvoicePrices } from '../src/manualInvoicePrices.js';
+test('manual transfer invoice uses stored amount and discount and removes redundant transfer reporting',()=>{
+ assert.deepEqual(manualInvoicePrices({amount:150000,discount:50000}),{total:150000,normal:200000});
+ assert.deepEqual(manualInvoicePrices({amount:75000,discount:425000}),{total:75000,normal:500000});
+ assert.deepEqual(manualInvoicePrices({amount:150000}),{total:150000,normal:null});
+ assert.throws(()=>manualInvoicePrices({amount:0,discount:50000}));
+ const js=fs.readFileSync(new URL('../src/lp2Checkout.js',import.meta.url),'utf8');
+ assert.ok(!js.includes("'Referensi transfer'"));
+ assert.ok(!js.includes("'Saya sudah transfer'"));
+ assert.ok(!js.includes("'Periksa status pembayaran'"));
+ assert.ok(js.includes("'Kirim bukti transfer ke admin'"));
+ assert.ok(js.includes("'Periksa status QRIS'"));
+ assert.ok(js.includes('Tidak perlu transfer ulang'));
+});

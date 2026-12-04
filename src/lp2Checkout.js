@@ -1,5 +1,6 @@
 import { timeoutSignal } from './requestTimeout.ts';
 import { manualConfirmationUrl } from './registrationHandoff.ts';
+import { manualInvoicePrices } from './manualInvoicePrices.js';
 import { landingReferral } from './landingReferral.js';
 
 const el = (id) => document.getElementById(id);
@@ -242,10 +243,9 @@ function paint(data) {
   clearInterval(timer);
   status.textContent = '';
   el('dialog-title').textContent = 'Tagihan peserta';
-  invoice.append(
-    node('h3', r.name),
-    node('p', 'ID ' + r.id + ' · ' + money(r.amount ?? bank.amount)),
-  );
+  if (r.payment_method === 'qris' || r.status === 'approved') {
+    invoice.append(node('h3', r.name), node('p', 'ID ' + r.id + ' · ' + money(r.amount ?? bank.amount)));
+  }
   if (r.access_suspended) {
     status.textContent = 'Akses ini dinonaktifkan. Hubungi admin.';
     return;
@@ -294,41 +294,36 @@ function paint(data) {
       );
     button('Periksa status QRIS', () => refresh(q?.status === 'pending'));
   } else {
-    status.textContent =
-      r.status === 'reported'
-        ? 'Transfer sudah dilaporkan. Menunggu verifikasi admin.'
-        : 'Bayar sesuai total tagihan ke rekening berikut.';
-    if (r.status === 'pending') {
-      if (!bank.account || !bank.bank || !bank.holder)
-        throw Error('Rekening belum tersedia. Hubungi admin sebelum transfer.');
-      invoice.append(
-        node('strong', bank.bank + ' · ' + bank.account),
-        node('p', 'Atas nama ' + bank.holder),
-      );
-      const report = document.createElement('form'),
-        label = node('label', 'Referensi transfer'),
-        input = document.createElement('input');
-      input.required = true;
-      input.minLength = 4;
-      input.maxLength = 120;
-      label.append(input);
-      const send = node('button', 'Saya sudah transfer');
-      send.className = 'btn primary';
-      report.append(label, send);
-      report.onsubmit = (e) => {
-        e.preventDefault();
-        void run(async () =>
-          paint(
-            sameTicket(
-              await request('/report', { reference: input.value.trim() }),
-            ),
-          ),
-        );
-      };
-      invoice.append(report);
+    if (!bank.account || !bank.bank || !bank.holder)
+      throw Error('Rekening belum tersedia. Hubungi admin sebelum transfer.');
+    const prices = manualInvoicePrices(r);
+    const message = document.createElement('div');
+    message.className = 'manual-invoice-message';
+    message.append(node('p', 'Siap kak ' + r.name + ' 🫡'));
+    if (r.status === 'reported') {
+      message.append(node('p', 'Bukti pembayaran sedang menunggu verifikasi admin. Tidak perlu transfer ulang.'));
+    } else {
+      const price = node('p', 'Untuk pendaftaran hajji.digital');
+      if (prices.normal !== null && prices.normal > prices.total) {
+        price.append(document.createElement('br'), document.createTextNode('Harga Normal : '), node('del', money(prices.normal)));
+        price.append(document.createElement('br'), document.createTextNode('Harga Promo Rilis : '), node('strong', money(prices.total)));
+      } else {
+        price.append(document.createElement('br'), document.createTextNode('Harga tiket : '), node('strong', money(prices.total)));
+      }
+      message.append(price);
+      const destination = node('p', 'Silahkan Tf ');
+      destination.append(node('strong', money(prices.total)), document.createElement('br'), document.createTextNode('ke REKENING :'), document.createElement('br'), node('strong', bank.bank + ' · ' + bank.account), document.createElement('br'), document.createTextNode('a.n. ' + bank.holder));
+      message.append(destination);
+      message.append(node('p', 'Jika sudah tf, harap segera kirim buktinya ke saya ya kak, biar saya bisa proses pendaftarannya dengan cepat dan sat set.'), node('p', 'Ditunggu 😉'));
     }
-    link('Kirim bukti ke admin WhatsApp', manualConfirmationUrl(r, bank), true);
-    button('Periksa status pembayaran', () => refresh());
+    invoice.append(message);
+    link('Kirim bukti transfer ke admin', manualConfirmationUrl(r, bank), true);
+    const cta = invoice.lastElementChild;
+    cta.classList.add('full');
+    const arrow = document.createElement('span');
+    arrow.setAttribute('aria-hidden', 'true');
+    arrow.textContent = ' →';
+    cta.append(arrow);
   }
   timer = setInterval(async () => {
     if (busy || document.hidden || !dialog.open) return;
@@ -351,7 +346,7 @@ function paint(data) {
       )
         paint(next);
     } catch {
-      /* Manual status checks remain available. */
+      /* Retry status automatically while checkout is open. */
     }
   }, 25000);
 }
