@@ -74,4 +74,30 @@ test('LP2 and its static file are public, never interpreted as affiliate codes',
 
 test('district release rejects legacy blocking orientation overlay',()=>fixture(root=>{validTree(root);fs.appendFileSync(path.join(root,'district.html'),'<section id="districtRotate">Perjalanan lebih nyaman dalam landscape.</section>');assert.ok(auditRelease(root).issues.includes('Blocking rotation overlay in district release'));}));
 
+test('LP3 stays public and preserves referral query values without claiming its route as a code', async () => {
+ for (const route of ['/lp3', '/LP3', '/lp3/', '/landing-v3.html', '/LP3/?ref=MITRA-DEMO']) {
+  const url = new URL(route, base);
+  assert.equal(classify(url).protected, false, route);
+  assert.equal(referralSlug(url), null, route);
+  for (const method of ['GET', 'HEAD']) {
+   const response = await middleware(new Request(url, { method }));
+   assert.equal(response.headers.get('x-middleware-next'), '1', route);
+   assert.equal(response.headers.get('location'), null, route);
+  }
+ }
+ const referral = await middleware(new Request(base + '/mitra-demo'));
+ assert.equal(referral.status, 307);
+ assert.equal(new URL(referral.headers.get('location')).searchParams.get('ref'), 'MITRA-DEMO');
+ const policy = JSON.parse(fs.readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
+ const lp3 = policy.rewrites.find(rule => rule.destination === '/landing-v3.html');
+ const affiliate = policy.redirects.find(rule => rule.destination === '/index.html?ref=:code');
+ const alias = new RegExp('^/' + lp3.source.slice('/:lp('.length, -1) + '$');
+ const affiliatePath = new RegExp('^/' + affiliate.source.slice('/:code('.length, -1) + '$');
+ for (const route of ['/lp3', '/LP3', '/Lp3']) {
+  assert.match(route, alias);
+  assert.doesNotMatch(route, affiliatePath);
+ }
+ assert.match('/mitra-demo', affiliatePath);
+});
+
 test('bank konten is not a referral slug and admin preview serves only private noncacheable shell',async()=>{for(const p of ['/bankkonten','/bankkonten.html']){const url=new URL(p,base);assert.equal(referralSlug(url),null);assert.equal(classify(url).protected,true);assert.equal((await middleware(new Request(url))).status,303);}const response=await middleware(new Request(base+'/bankkonten?admin=1'));assert.equal(response.headers.get('x-middleware-next'),'1');assert.match(response.headers.get('cache-control'),/no-store/);});

@@ -1,0 +1,6 @@
+1440×900 · 628835 bytes initial transfer · layouts and interactive sections passed
+768×1024 · 628835 bytes initial transfer · layouts and interactive sections passed
+390×844 · 579813 bytes initial transfer · layouts and interactive sections passed
+320×720 · 573085 bytes initial transfer · layouts and interactive sections passed
+360×800 · 573085 bytes initial transfer · layouts and interactive sections passed
+Referral, active/no promo, failure/retry, coupon totals, methods, member lookup, and disabled real payment passed

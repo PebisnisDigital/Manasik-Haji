@@ -1,9 +1,10 @@
 import { defineConfig } from 'vite';
 import { landingV2Local } from './tools/landing-v2-local.mjs';
+import { landingV3Local } from './tools/landing-v3-local.mjs';
 import {hajjiBrand} from './hajjiBrand.ts';
 
 export default defineConfig({
-  plugins:[landingV2Local(), hajjiBrand(),{
+  plugins:[landingV2Local(), landingV3Local(), hajjiBrand(),{
     name:'hajji-bound-member-context',
     apply:'build',
     transformIndexHtml(html,ctx){
