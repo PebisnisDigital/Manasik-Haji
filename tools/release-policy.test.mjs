@@ -184,3 +184,14 @@ test('manual transfer invoice uses stored amount and discount and removes redund
  assert.ok(js.includes("'Periksa status QRIS'"));
  assert.ok(js.includes('Tidak perlu transfer ulang'));
 });
+
+
+test('manual invoice has selectable account and clipboard fallback',()=>{
+ const js=fs.readFileSync(new URL('../src/lp2Checkout.js',import.meta.url),'utf8');
+ assert.ok(js.includes('bankAccountCard(bank)'));
+ assert.ok(js.includes('navigator.clipboard.writeText(account)'));
+ assert.ok(js.includes("document.execCommand('copy')"));
+ assert.ok(js.includes("img.referrerPolicy = 'no-referrer'"));
+ assert.ok(js.includes('brand.hidden = false'));
+ for(const page of ['landing-v2.html','landing-v3.html'])assert.ok(fs.readFileSync(new URL('../public/'+page,import.meta.url),'utf8').includes('manual-invoice.css'));
+});

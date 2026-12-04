@@ -1,0 +1,13 @@
+/* Manual bank transfer only; QRIS and registration are unchanged. */
+#invoice.manual-invoice { text-align:center; }
+#invoice .manual-invoice-message { text-align:center; display:grid; gap:10px; justify-items:center; }
+#invoice .manual-invoice-message p { margin:0; line-height:1.45; }
+#invoice .manual-bank-card { width:100%; box-sizing:border-box; display:grid; gap:8px; justify-items:center; padding:14px 10px; background:#fff; border:1px solid #c8d9ce; border-radius:14px; }
+#invoice .manual-bank-logo { width:112px; height:35px; object-fit:contain; margin:0 auto; }
+#invoice .manual-bank-name { font-size:20px; color:#07513d; }
+#invoice .manual-bank-name[hidden] { display:none; }
+#invoice .manual-bank-account { font-size:clamp(24px,7vw,36px); line-height:1.15; font-variant-numeric:tabular-nums; color:#07513d; letter-spacing:.025em; overflow-wrap:anywhere; user-select:all; -webkit-user-select:all; }
+#invoice .manual-copy-account { min-height:40px; padding:7px 18px; margin:0; font-size:14px; color:#07513d; }
+#invoice .manual-copy-feedback { font-size:12px; color:#07513d; }
+#invoice .manual-copy-feedback:empty { display:none; }
+#invoice.manual-invoice > .btn { width:100%; }

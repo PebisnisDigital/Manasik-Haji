@@ -229,6 +229,68 @@ async function refresh(qris = false) {
   );
   paint(data);
 }
+function bankAccountCard(bank) {
+  const account = String(bank.account).trim();
+  const card = document.createElement('section');
+  card.className = 'manual-bank-card';
+  const brand = node('strong', bank.bank);
+  brand.className = 'manual-bank-name';
+  const name = String(bank.bank).trim().toLowerCase();
+  if (/^(?:bank\s+)?bca$|^bank central asia$/.test(name)) {
+    const img = document.createElement('img');
+    img.className = 'manual-bank-logo';
+    img.alt = 'BCA';
+    img.width = 112;
+    img.height = 35;
+    img.referrerPolicy = 'no-referrer';
+    img.title = 'Logo milik PT Bank Central Asia Tbk';
+    img.onerror = () => { img.remove(); brand.hidden = false; };
+    img.onload = () => { brand.hidden = true; };
+    img.src = 'https://upload.wikimedia.org/wikipedia/commons/5/5c/Bank_Central_Asia.svg';
+    card.append(img);
+  }
+  card.append(brand);
+  const number = node('strong', account);
+  number.className = 'manual-bank-account';
+  card.append(number, node('p', 'a.n. ' + bank.holder));
+  const copy = node('button', '▣ Salin rekening');
+  copy.type = 'button';
+  copy.className = 'btn secondary manual-copy-account';
+  const feedback = node('span', '');
+  feedback.className = 'manual-copy-feedback';
+  feedback.setAttribute('role', 'status');
+  copy.onclick = async () => {
+    let copied = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(account);
+        copied = true;
+      }
+    } catch {}
+    if (!copied) {
+      const field = document.createElement('textarea');
+      field.value = account;
+      field.setAttribute('readonly', '');
+      field.style.cssText = 'position:fixed;left:0;top:0;opacity:0;width:1px;height:1px';
+      card.append(field);
+      field.focus(); field.select(); field.setSelectionRange(0, account.length);
+      try { copied = document.execCommand('copy'); } catch {}
+      field.remove(); copy.focus();
+    }
+    if (copied) {
+      copy.textContent = '✓ Rekening tersalin';
+      feedback.textContent = 'Nomor rekening berhasil disalin.';
+    } else {
+      const range = document.createRange();
+      range.selectNodeContents(number);
+      const selection = window.getSelection();
+      if (selection) { selection.removeAllRanges(); selection.addRange(range); }
+      feedback.textContent = 'Tekan lama nomor rekening untuk menyalin.';
+    }
+  };
+  card.append(copy, feedback);
+  return card;
+}
 function paint(data) {
   const r = data.registration,
     bank = data.ticket,
@@ -239,6 +301,7 @@ function paint(data) {
   form.hidden = true;
   invoice.hidden = false;
   invoice.replaceChildren();
+  invoice.classList.toggle('manual-invoice', r.payment_method !== 'qris' && r.status !== 'approved');
   el('retry-settings').hidden = true;
   clearInterval(timer);
   status.textContent = '';
@@ -312,8 +375,8 @@ function paint(data) {
       }
       message.append(price);
       const destination = node('p', 'Silahkan Tf ');
-      destination.append(node('strong', money(prices.total)), document.createElement('br'), document.createTextNode('ke REKENING :'), document.createElement('br'), node('strong', bank.bank + ' · ' + bank.account), document.createElement('br'), document.createTextNode('a.n. ' + bank.holder));
-      message.append(destination);
+      destination.append(node('strong', money(prices.total)), document.createElement('br'), document.createTextNode('ke REKENING :'));
+      message.append(destination, bankAccountCard(bank));
       message.append(node('p', 'Jika sudah tf, harap segera kirim buktinya ke saya ya kak, biar saya bisa proses pendaftarannya dengan cepat dan sat set.'), node('p', 'Ditunggu 😉'));
     }
     invoice.append(message);
