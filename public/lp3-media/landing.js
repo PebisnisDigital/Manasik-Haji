@@ -55,26 +55,12 @@ function mountFeatureLoop() {
   repeat.querySelectorAll('a').forEach(a => a.tabIndex = -1);
   track.append(group, repeat);
   viewport.append(track);
-  const pause = document.createElement('button');
-  pause.type = 'button';
-  pause.className = 'pillar-pause';
-  pause.setAttribute('aria-label', 'Jeda slide fitur');
-  pause.setAttribute('aria-pressed', 'false');
-  pause.title = 'Jeda slide fitur';
-  pause.textContent = 'Ⅱ';
-  pause.addEventListener('click', () => {
-    const paused = nav.classList.toggle('is-paused');
-    pause.setAttribute('aria-pressed', String(paused));
-    pause.setAttribute('aria-label', paused ? 'Putar slide fitur' : 'Jeda slide fitur');
-    pause.title = pause.getAttribute('aria-label');
-    pause.textContent = paused ? '▶' : 'Ⅱ';
-  });
-  nav.append(viewport, pause);
+  nav.append(viewport);
   nav.classList.add('is-looping');
   function sizeLoop() {
     const width = viewport.clientWidth;
     if (!width) return;
-    const card = Math.max(window.matchMedia('(max-width: 620px)').matches ? 174 : 214, Math.ceil((width - 44) / links.length));
+    const card = Math.max(window.matchMedia('(max-width: 620px)').matches ? 174 : 214, Math.ceil(width / links.length));
     nav.style.setProperty('--pillar-card', card + 'px');
     nav.style.setProperty('--pillar-duration', Math.max(11, (card + 11) * links.length / 76) + 's');
   }
