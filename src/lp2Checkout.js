@@ -183,7 +183,7 @@ dialog.addEventListener('close', () => {
   form.hidden = invoice.hidden = true;
   invoice.replaceChildren();
   status.textContent = '';
-  el('dialog-title').textContent = 'Daftar akses manasik';
+  el('dialog-title').textContent = 'PENDAFTARAN HAJJI.DIGITAL';
 });
 coupon.oninput = () => {
   quote = null;

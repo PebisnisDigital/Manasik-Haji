@@ -20,7 +20,7 @@
     <script src="./lp2-media/hero-stamp.js?v=6" defer></script>
     <script src="./lp2-media/section-impact.js?v=1" defer></script>
     <script src="./lp2-media/landing.js?v=footer7" defer></script>
-    <script type="module" src="./lp2-media/checkout.js?v=20261204-avatarless"></script>
+    <script type="module" src="./lp2-media/checkout.js?v=20261204-registration-title"></script>
   <script src="./lp2-media/audience-motion.js?v=2" defer></script>
     <script src="./lp2-media/pricing-motion.js?v=13" defer></script>
   </head>
@@ -622,14 +622,13 @@
     </dialog>
     <dialog id="checkout" aria-labelledby="dialog-title">
       <div class="dialog-head">
-        <div class="kicker">
-          <svg class="icon" aria-hidden="true"><use href="./lp2-media/icons.svg#ticket"></use></svg> Pendaftaran peserta
-        </div>
+        <h2 class="kicker" style="margin:0;font-size:clamp(14px,4vw,19px);line-height:1.3">
+          <svg class="icon" aria-hidden="true"><use href="./lp2-media/icons.svg#ticket"></use></svg> <span id="dialog-title" tabindex="-1">PENDAFTARAN HAJJI.DIGITAL</span>
+        </h2>
         <button id="close-checkout" class="icon-button" type="button" aria-label="Tutup checkout">
           <svg class="icon" aria-hidden="true"><use href="./lp2-media/icons.svg#x"></use></svg>
         </button>
       </div>
-      <h2 id="dialog-title" tabindex="-1">Daftar akses manasik</h2>
       <p id="checkout-status" role="status" aria-live="polite"></p>
       <button id="retry-settings" type="button" class="btn secondary" hidden>Muat ulang penawaran</button>
       <form id="order-form" hidden>
