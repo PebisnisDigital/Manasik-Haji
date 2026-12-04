@@ -325,3 +325,29 @@ dialog .btn{margin-bottom:4px}
   dialog .contact-fields{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Five feature shortcuts: continuous, seamless movement without changing the hero. */
+.pillars.is-looping{display:flex;align-items:center;gap:8px}
+.pillar-viewport{flex:1;min-width:0;overflow:hidden;padding:5px 0 12px}
+.pillar-track{display:flex;width:max-content;animation:pillar-loop var(--pillar-duration,26s) linear infinite}
+.pillar-group{display:flex;flex:none;align-items:stretch;gap:11px;padding-right:11px}
+.pillars.is-looping .pillar-group a{flex:0 0 var(--pillar-card,200px);width:var(--pillar-card,200px);min-width:0;white-space:nowrap}
+@keyframes pillar-loop{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.pillar-pause{flex:0 0 44px;width:44px;height:44px;display:grid;place-items:center;border:1px solid #e8cf9e;background:#fffaf0;color:#805c12;border-radius:50%;font-size:19px;font-weight:900;line-height:1;box-shadow:0 2px 6px #48341121}
+.pillar-pause:hover{background:#fff0bc}
+.pillars.is-paused .pillar-track,.pillars.is-pressed .pillar-track{animation-play-state:paused}
+@media(hover:hover) and (pointer:fine){.pillar-viewport:hover .pillar-track{animation-play-state:paused}}
+.pillars.is-keyboard .pillar-track{animation:none;transform:none}
+.pillars.is-keyboard .pillar-viewport{overflow-x:auto}
+.pillars.is-keyboard .pillar-group[aria-hidden="true"]{display:none}
+.pillars.is-looping a:focus-visible,.pillar-pause:focus-visible{outline-color:#15649a;outline-offset:2px}
+@media(max-width:620px){
+ .pillars.is-looping{flex-wrap:nowrap;padding-bottom:8px}
+ .pillar-viewport{padding:3px 0 8px}
+ .pillars.is-looping .pillar-group a{min-height:48px;box-shadow:0 2px 0 #d9bf8a}
+}
+@media(prefers-reduced-motion:reduce){
+ .pillar-track{animation:none!important;transform:none!important}
+ .pillar-viewport{overflow-x:auto}
+ .pillar-group[aria-hidden="true"],.pillar-pause{display:none}
+}
