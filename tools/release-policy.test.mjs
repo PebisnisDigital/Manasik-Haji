@@ -103,11 +103,18 @@ test('LP3 stays public and preserves referral query values without claiming its 
 test('bank konten is not a referral slug and admin preview serves only private noncacheable shell',async()=>{for(const p of ['/bankkonten','/bankkonten.html']){const url=new URL(p,base);assert.equal(referralSlug(url),null);assert.equal(classify(url).protected,true);assert.equal((await middleware(new Request(url))).status,303);}const response=await middleware(new Request(base+'/bankkonten?admin=1'));assert.equal(response.headers.get('x-middleware-next'),'1');assert.match(response.headers.get('cache-control'),/no-store/);});
 
 test('LP3 is the homepage; marketing links retain referral and campaign, member handoffs stay on index',async()=>{
- for(const [route,destination,ref] of [['/','/lp3',null],['/?ref=MITRA-DEMO&utm_source=wa','/lp3','MITRA-DEMO'],['/index.html?ref=MITRA-DEMO','/lp3','MITRA-DEMO'],['/mitra-demo?utm_source=wa','/lp3','MITRA-DEMO'],['/lp3/?ref=MITRA-DEMO','/lp3','MITRA-DEMO'],['/lp1','/index.html',null]]){
+ for(const [route,destination,ref] of [['/index.html?ref=MITRA-DEMO','/lp3','MITRA-DEMO'],['/mitra-demo?utm_source=wa','/lp3','MITRA-DEMO'],['/lp3/?ref=MITRA-DEMO','/lp3','MITRA-DEMO'],['/lp1','/index.html',null]]){
   for(const method of ['GET','HEAD']){
    const response=await middleware(new Request(base+route,{method}));
    assert.equal(response.status,307,route);const target=new URL(response.headers.get('location'));assert.equal(target.pathname,destination,route);assert.equal(target.searchParams.get('ref'),ref,route);assert.match(response.headers.get('cache-control'),/no-store/);
    if(route.includes('utm_source'))assert.equal(target.searchParams.get('utm_source'),'wa');
+  }
+ }
+ for(const route of ['/','/?ref=MITRA-DEMO&utm_source=wa','/?gclid=test']){
+  for(const method of ['GET','HEAD']){
+   const response=await middleware(new Request(base+route,{method}));
+   assert.equal(response.status,200,route);assert.equal(response.headers.get('location'),null,route);
+   const target=new URL(response.headers.get('x-middleware-rewrite'));assert.equal(target.pathname,'/landing-v3.html');assert.equal(target.search,new URL(base+route).search);assert.match(response.headers.get('cache-control'),/no-store/);
   }
  }
  for(const route of ['/index.html','/index.html?access=1&ref=MITRA-DEMO','/index.html?access=resume','/index.html?member=required','/index.html?setup=1','/index.html?guide=1','/?mitra=travel','/?access=1']){
