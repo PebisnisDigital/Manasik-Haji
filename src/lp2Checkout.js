@@ -11,6 +11,9 @@ const status = el('checkout-status');
 const money = (n) => 'Rp' + n.toLocaleString('id-ID');
 const ref =
   new URLSearchParams(location.search).get('ref')?.trim().toUpperCase() || '';
+let verifiedReferral = false;
+let draft = null;
+const track = (name, detail = {}) => { try { window.hajjiConversionTrack?.(name, detail); } catch {} };
 let ticket,
   offer,
   quote,
@@ -74,8 +77,11 @@ async function loadSettings() {
   try {
     const result = await request('/coupon', { reward_ref: ref });
     offer = checkedQuote(result);
+    verifiedReferral = !!ref;
   } catch (error) {
-    if (ref) throw error;
+    verifiedReferral = false;
+    if (ref && !/affiliate|kupon/i.test(error.message)) throw error;
+    if (ref) { try { offer = checkedQuote(await request('/coupon', { reward_ref: '' })); offer = {...offer, notice:'Link affiliate tidak valid atau tidak aktif. Penawaran umum diterapkan.'}; displayOffer(); return; } catch {} }
     offer = {
       code: '',
       amount: ticket.amount,
@@ -104,6 +110,7 @@ function total() {
 }
 async function apply() {
   const code = coupon.value.trim().toUpperCase();
+  if (verifiedReferral && code !== offer.code) throw Error('Penawaran affiliate ini menggunakan kupon '+offer.code+'. Hubungi admin untuk perubahan kupon.');
   const next = code
     ? checkedQuote(await request('/coupon', { code }))
     : { code: '', amount: ticket.amount, discount: 0 };
@@ -116,6 +123,8 @@ async function apply() {
 function prepare() {
   quote = offer;
   coupon.value = offer.code;
+  coupon.readOnly = verifiedReferral;
+  if (draft) { for (const id of ['full-name','email','whatsapp','avatar']) el(id).value = draft[id]; }
   total();
   method.replaceChildren();
   const banks =
@@ -170,7 +179,9 @@ async function setup() {
 for (const button of document.querySelectorAll('[data-checkout]'))
   button.addEventListener('click', () => {
     if (busy || dialog.open) return;
+    track('cta_clicked', {cta: button.dataset.cta || 'signup'});
     dialog.showModal();
+    track('form_opened');
     void run(setup);
   });
 el('retry-settings').onclick = () => run(setup);
@@ -179,19 +190,22 @@ dialog.addEventListener('close', () => {
   revision++;
   clearInterval(timer);
   activeId = null;
+  if (!form.hidden) draft = Object.fromEntries(['full-name','email','whatsapp','avatar'].map(id=>[id,el(id).value]));
   form.reset();
   form.hidden = invoice.hidden = true;
   invoice.replaceChildren();
   status.textContent = '';
   el('dialog-title').textContent = 'Daftar akses manasik';
 });
+form.addEventListener('input', () => track('form_started'));
+method.addEventListener('change', () => track('payment_method_selected', {method:method.value==='qris'?'qris':'transfer'}));
 coupon.oninput = () => {
   quote = null;
   total();
 };
 el('apply-coupon').onclick = () =>
   run(async () => {
-    await apply();
+    try { await apply(); track('coupon_applied'); } catch(e) { track('coupon_failed'); throw e; }
     status.textContent = 'Ringkasan pembayaran diperbarui.';
   });
 
@@ -235,6 +249,7 @@ function paint(data) {
   if (!r?.id || !['approved', 'reported', 'pending'].includes(r.status))
     throw Error('Tagihan belum tersedia. Periksa kembali data peserta.');
   activeId = r.id;
+  draft = null;
   form.hidden = true;
   invoice.hidden = false;
   invoice.replaceChildren();
@@ -362,7 +377,8 @@ form.onsubmit = (e) => {
     email: el('email').value.trim().toLowerCase(),
     phone: el('whatsapp').value.replace(/[\s()-]/g, ''),
   };
-  if (identity.name.length < 2 || !/^\+?\d{10,16}$/.test(identity.phone)) {
+  if (identity.name.length < 2 || !/^(?:\+?62|0)8\d{7,12}$/.test(identity.phone)) {
+    track('form_validation_failed',{field:'identity'});
     status.textContent = 'Periksa nama dan nomor WhatsApp Anda.';
     return;
   }
@@ -393,6 +409,7 @@ form.onsubmit = (e) => {
       bank_id: qr ? undefined : method.value.slice(5),
       consent: true,
       coupon: quote.code,
+      ...(verifiedReferral ? { reward_ref: ref } : {}),
       expected_amount: quote.amount,
     });
     paint(created);
