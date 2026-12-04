@@ -348,3 +348,10 @@ dialog .btn{margin-bottom:4px}
 @media(prefers-reduced-motion:reduce){
  .pillars.is-looping:not(.is-keyboard) .pillar-track{animation-duration:var(--pillar-duration,18s)!important}
 }
+
+/* Conversion safety: preserve existing visual design. */
+.legacy-dialog-backdrop{position:fixed;inset:0;background:#061b15b8;z-index:9998}
+dialog.legacy-dialog-open{position:fixed;z-index:9999;display:block;top:calc(var(--checkout-top,0px) + 12px);left:50%;right:auto;bottom:auto;transform:translateX(-50%);margin:0;width:calc(100% - 26px);max-width:520px;max-height:calc(var(--checkout-height,100vh) - 24px);overflow:auto;overscroll-behavior:contain}
+body.legacy-modal-active{overflow:hidden}
+dialog[open]{max-height:calc(var(--checkout-height,90vh) - 24px)}
+@media(max-width:620px){dialog .contact-fields{grid-template-columns:1fr}dialog input,dialog select{font-size:16px}}
