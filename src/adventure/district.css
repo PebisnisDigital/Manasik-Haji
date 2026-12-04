@@ -57,3 +57,19 @@ html.districtTalking .districtBottom,html.districtTalking .districtHud .topRight
 
 /* Legacy rotation overlay must never block the district, including tablets. */
 #districtRotate,.rotateCover{display:none!important;visibility:hidden!important;pointer-events:none!important}
+
+/* Mobile compatibility: viewport-safe world and guard controls; no auth changes. */
+#districtWorld{width:100%;height:100%;height:100dvh}
+.districtGuardTalk{right:auto;bottom:auto;z-index:2000000000}
+.districtGuardPanel{display:contents}
+.districtGuardCompact{display:flex;align-items:center;justify-content:center;padding: max(52px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));box-sizing:border-box;pointer-events:auto;background:#17140c38;overflow:hidden;touch-action:pan-y}
+.districtGuardCompact .districtGuardPanel{display:flex;flex-direction:column;gap:8px;width:min(480px,100%);max-height:100%;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:3px;background:#fffdf8;border:1px solid #c8a65b;border-radius:14px;box-shadow:0 8px 28px #0003}
+.districtGuardCompact .districtSpeech{position:static!important;width:100%;max-width:none;border:0;padding:10px 12px;background:#fffdf8;color:#25211b;font-size:15px;overflow-wrap:anywhere;flex:none}
+.districtGuardCompact .districtSpeech:after{display:none}
+.districtGuardCompact .districtGuardAnswer{position:static!important;transform:none;width:100%;max-width:none;max-height:none;overflow:visible;border:0;border-radius:10px;background:#fffdf8;flex:none;flex-wrap:wrap;padding:4px 8px 8px}
+.districtGuardCompact .districtGuardAnswer form{display:flex;flex-wrap:wrap;gap:6px}
+.districtGuardCompact .districtGuardAnswer input{min-width:100px;min-height:44px;flex:1 1 160px;color:#25211b;background:white}
+.districtGuardCompact .districtGuardAnswer button{flex:1 1 auto;min-height:44px;white-space:normal;background:#e7c578;color:#25211b;border:1px solid #ad873c}
+.districtGuardCompact .districtGuardClose{z-index:3;top:max(4px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));background:#fffdf8;color:#25211b}
+#districtFullscreen{flex:none;min-width:44px;min-height:44px;line-height:1}
+@media(max-height:260px){.districtGuardCompact{padding-top:48px}.districtGuardCompact .districtSpeech{font-size:13px;padding:6px 9px}.districtGuardCompact .districtGuardPanel{gap:2px}.districtGuardCompact .districtGuardAnswer{padding:2px 6px 6px}}
