@@ -1,6 +1,6 @@
 /** Server-side paid member gate. Never trust browser progress, query flags or a cookie's mere presence. */
 const publicPages=new Set(['lp2','landing-v2','index','checkout','affiliate','account','admin','studio','peserta','certificate-admin','voice-admin','verify','offline']);
-const arenaPages=new Set(['member-lite','bankkonten','district','manasik','player','sai','umrah','hajj','explore','legacy','adventure','adventure-map','avatar-preview','oleh-oleh','hajj-adventure','tawaf-adventure','sai-adventure','tahallul-adventure','mina-adventure','arafah-adventure','muzdalifah-adventure','aqabah-adventure','ifadah-adventure','tasyrik-adventure','wada-adventure']);
+const arenaPages=new Set(['member-lite','bankkonten','kontenkalender','district','manasik','player','sai','umrah','hajj','explore','legacy','adventure','adventure-map','avatar-preview','oleh-oleh','hajj-adventure','tawaf-adventure','sai-adventure','tahallul-adventure','mina-adventure','arafah-adventure','muzdalifah-adventure','aqabah-adventure','ifadah-adventure','tasyrik-adventure','wada-adventure']);
 const cacheHeaders={'Cache-Control':'private, no-store, max-age=0','CDN-Cache-Control':'no-store','Vercel-CDN-Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff'};
 function next(privatePage=false){return new Response(null,{headers:{'x-middleware-next':'1',...(privatePage?cacheHeaders:{})}});}
 function redirect(url,path){const target=new URL(path,url.origin);const tenant=url.searchParams.get('mitra');if(tenant&&/^[a-z0-9-]{1,64}$/i.test(tenant))target.searchParams.set('mitra',tenant);return new Response(null,{status:303,headers:{...cacheHeaders,Location:target.href}});}
@@ -38,6 +38,8 @@ export default async function middleware(request){
  const url=new URL(request.url),route=classify(url);
  const slug=referralSlug(url);if(!route.protected&&slug){const target=new URL('/index.html',url.origin);target.searchParams.set('ref',slug.toUpperCase());return new Response(null,{status:307,headers:{...cacheHeaders,Location:target.href}});}
  if(!route.protected)return next();
+ // Design-only preview: static examples, never member data. Keep production gate intact.
+ if(route.name==='kontenkalender'&&url.searchParams.get('design')==='1'&&url.hostname.endsWith('-jualdigital.vercel.app')&&!['manasik-haji-jualdigital.vercel.app','manasik-haji-rho.vercel.app'].includes(url.hostname)&&!route.demo)return next(true);
  // Admin preview serves only the empty HTML shell; its RPC independently verifies superadmin.
  if(route.name==='bankkonten'&&url.searchParams.get('admin')==='1'&&!route.demo)return next(true);
  const verdict=await verifyMember(readMemberCookie(request));
