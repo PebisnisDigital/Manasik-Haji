@@ -68,14 +68,14 @@ test('LP2 and its static file are public, never interpreted as affiliate codes',
   const url=new URL(route,base);assert.equal(classify(url).protected,false,route);assert.equal(referralSlug(url),null,route);
   for(const method of ['GET','HEAD']){const response=await middleware(new Request(url,{method}));assert.equal(response.headers.get('x-middleware-next'),'1',route);assert.equal(response.headers.get('location'),null,route);}
  }
- const ref=await middleware(new Request(base+'/vini'));assert.equal(ref.status,307);assert.equal(new URL(ref.headers.get('location')).searchParams.get('ref'),'VINI');
+ const ref=await middleware(new Request(base+'/vini'));assert.equal(ref.status,307);assert.equal(new URL(ref.headers.get('location')).searchParams.get('ref'),'VINI');assert.equal(new URL(ref.headers.get('location')).pathname,'/lp3');
  const locked=await middleware(new Request(base+'/district.html'));assert.equal(locked.status,303);
 });
 
 test('district release rejects legacy blocking orientation overlay',()=>fixture(root=>{validTree(root);fs.appendFileSync(path.join(root,'district.html'),'<section id="districtRotate">Perjalanan lebih nyaman dalam landscape.</section>');assert.ok(auditRelease(root).issues.includes('Blocking rotation overlay in district release'));}));
 
 test('LP3 stays public and preserves referral query values without claiming its route as a code', async () => {
- for (const route of ['/lp3', '/LP3', '/lp3/', '/landing-v3.html', '/LP3/?ref=MITRA-DEMO']) {
+ for (const route of ['/lp3', '/LP3', '/landing-v3.html', '/LP3?ref=MITRA-DEMO']) {
   const url = new URL(route, base);
   assert.equal(classify(url).protected, false, route);
   assert.equal(referralSlug(url), null, route);
@@ -90,7 +90,7 @@ test('LP3 stays public and preserves referral query values without claiming its 
  assert.equal(new URL(referral.headers.get('location')).searchParams.get('ref'), 'MITRA-DEMO');
  const policy = JSON.parse(fs.readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
  const lp3 = policy.rewrites.find(rule => rule.destination === '/landing-v3.html');
- const affiliate = policy.redirects.find(rule => rule.destination === '/index.html?ref=:code');
+ const affiliate = policy.redirects.find(rule => rule.destination === '/lp3?ref=:code');
  const alias = new RegExp('^/' + lp3.source.slice('/:lp('.length, -1) + '$');
  const affiliatePath = new RegExp('^/' + affiliate.source.slice('/:code('.length, -1) + '$');
  for (const route of ['/lp3', '/LP3', '/Lp3']) {
@@ -101,3 +101,17 @@ test('LP3 stays public and preserves referral query values without claiming its 
 });
 
 test('bank konten is not a referral slug and admin preview serves only private noncacheable shell',async()=>{for(const p of ['/bankkonten','/bankkonten.html']){const url=new URL(p,base);assert.equal(referralSlug(url),null);assert.equal(classify(url).protected,true);assert.equal((await middleware(new Request(url))).status,303);}const response=await middleware(new Request(base+'/bankkonten?admin=1'));assert.equal(response.headers.get('x-middleware-next'),'1');assert.match(response.headers.get('cache-control'),/no-store/);});
+
+test('LP3 is the homepage; marketing links retain referral and campaign, member handoffs stay on index',async()=>{
+ for(const [route,destination,ref] of [['/','/lp3',null],['/?ref=MITRA-DEMO&utm_source=wa','/lp3','MITRA-DEMO'],['/index.html?ref=MITRA-DEMO','/lp3','MITRA-DEMO'],['/mitra-demo?utm_source=wa','/lp3','MITRA-DEMO'],['/lp3/?ref=MITRA-DEMO','/lp3','MITRA-DEMO'],['/lp1','/index.html',null]]){
+  for(const method of ['GET','HEAD']){
+   const response=await middleware(new Request(base+route,{method}));
+   assert.equal(response.status,307,route);const target=new URL(response.headers.get('location'));assert.equal(target.pathname,destination,route);assert.equal(target.searchParams.get('ref'),ref,route);assert.match(response.headers.get('cache-control'),/no-store/);
+   if(route.includes('utm_source'))assert.equal(target.searchParams.get('utm_source'),'wa');
+  }
+ }
+ for(const route of ['/index.html','/index.html?access=1&ref=MITRA-DEMO','/index.html?access=resume','/index.html?member=required','/index.html?setup=1','/index.html?guide=1','/?mitra=travel','/?access=1']){
+  const r=await middleware(new Request(base+route));assert.equal(r.headers.get('x-middleware-next'),'1',route);assert.equal(r.headers.get('location'),null,route);
+ }
+ const protectedGame=await middleware(new Request(base+'/?play=miqat'));assert.equal(protectedGame.status,303);
+});
