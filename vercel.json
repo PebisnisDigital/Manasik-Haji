@@ -59,6 +59,19 @@
       ]
     },
     {
+      "source": "/:lp([lL][pP]3)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store, max-age=0"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
       "source": "/hajji-brand.css",
       "headers": [
         {
@@ -140,6 +153,11 @@
         }
       ],
       "destination": "/landing-v2.html?view=lp2",
+      "permanent": false
+    },
+    {
+      "source": "/:lp([lL][pP]3)/",
+      "destination": "/lp3",
       "permanent": false
     },
     {
