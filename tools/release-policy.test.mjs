@@ -74,8 +74,11 @@ test('LP2 and its static file are public, never interpreted as affiliate codes',
 
 test('district release rejects legacy blocking orientation overlay',()=>fixture(root=>{validTree(root);fs.appendFileSync(path.join(root,'district.html'),'<section id="districtRotate">Perjalanan lebih nyaman dalam landscape.</section>');assert.ok(auditRelease(root).issues.includes('Blocking rotation overlay in district release'));}));
 
-test('LP3 stays public and preserves referral query values without claiming its route as a code', async () => {
- for (const route of ['/lp3', '/LP3', '/lp3/', '/landing-v3.html', '/LP3/?ref=MITRA-DEMO']) {
+for (const version of [3, 4]) test('LP' + version + ' stays public and preserves referral queries', async () => {
+ const page = '/lp' + version;
+ const aliasPage = '/LP' + version;
+ const landingFile = '/landing-v' + version + '.html';
+ for (const route of [page, aliasPage, page + '/', landingFile, aliasPage + '/?ref=MITRA-DEMO']) {
   const url = new URL(route, base);
   assert.equal(classify(url).protected, false, route);
   assert.equal(referralSlug(url), null, route);
@@ -89,11 +92,11 @@ test('LP3 stays public and preserves referral query values without claiming its 
  assert.equal(referral.status, 307);
  assert.equal(new URL(referral.headers.get('location')).searchParams.get('ref'), 'MITRA-DEMO');
  const policy = JSON.parse(fs.readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
- const lp3 = policy.rewrites.find(rule => rule.destination === '/landing-v3.html');
+ const landingRule = policy.rewrites.find(rule => rule.destination === landingFile);
  const affiliate = policy.redirects.find(rule => rule.destination === '/index.html?ref=:code');
- const alias = new RegExp('^/' + lp3.source.slice('/:lp('.length, -1) + '$');
+ const alias = new RegExp('^/' + landingRule.source.slice('/:lp('.length, -1) + '$');
  const affiliatePath = new RegExp('^/' + affiliate.source.slice('/:code('.length, -1) + '$');
- for (const route of ['/lp3', '/LP3', '/Lp3']) {
+ for (const route of [page, aliasPage, '/Lp' + version]) {
   assert.match(route, alias);
   assert.doesNotMatch(route, affiliatePath);
  }

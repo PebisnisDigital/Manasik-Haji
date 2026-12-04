@@ -1,15 +1,16 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-export function isLandingV3(pathname) {
-  return /^\/(?:lp3|landing-v3\.html)\/?$/i.test(pathname);
+export function isLandingVariant(pathname, version) {
+  const name = pathname.toLowerCase().replace(/\/$/, '');
+  return name === '/lp' + version || name === '/landing-v' + version + '.html';
 }
 
-export function landingV3Local() {
+export function landingVariantLocal(version) {
   function install(server, directory) {
     server.middlewares.use(async (req, res, next) => {
       const url = new URL(req.url || '/', 'http://localhost');
-      if (!isLandingV3(url.pathname)) return next();
+      if (!isLandingVariant(url.pathname, version)) return next();
       if (req.method !== 'GET' && req.method !== 'HEAD') {
         res.writeHead(405, { Allow: 'GET, HEAD' }).end();
         return;
@@ -19,7 +20,7 @@ export function landingV3Local() {
         return;
       }
       try {
-        const page = await readFile(path.join(directory, 'landing-v3.html'));
+        const page = await readFile(path.join(directory, 'landing-v' + version + '.html'));
         res.writeHead(200, {
           'Content-Type': 'text/html; charset=utf-8',
           'Cache-Control': 'no-store',
@@ -33,7 +34,7 @@ export function landingV3Local() {
   }
 
   return {
-    name: 'landing-v3-local',
+    name: 'landing-variant-' + version,
     configureServer(server) {
       install(server, server.config.publicDir);
     },
