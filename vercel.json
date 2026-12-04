@@ -156,11 +156,6 @@
       "permanent": false
     },
     {
-      "source": "/:lp([lL][pP]3)/",
-      "destination": "/lp3",
-      "permanent": false
-    },
-    {
       "source": "/:code((?!api$|assets$|public$|index$|[lL][pP][23]$|[lL][aA][nN][dD][iI][nN][gG]-[vV][23]$|member-lite$|bankkonten$|checkout$|affiliate$|account$|admin$|studio$|peserta$|verify$|offline$|district$|manasik$|player$|sai$|umrah$|hajj$|explore$|legacy$|adventure$|adventure-map$|avatar-preview$|oleh-oleh$|certificate-admin$|voice-admin$|character-preview$|[a-z-]+-adventure$)[A-Za-z0-9][A-Za-z0-9-]{2,29})",
       "destination": "/index.html?ref=:code",
       "permanent": false
