@@ -195,3 +195,25 @@ test('manual invoice has selectable account and clipboard fallback',()=>{
  assert.ok(js.includes('brand.hidden = false'));
  for(const page of ['landing-v2.html','landing-v3.html'])assert.ok(fs.readFileSync(new URL('../public/'+page,import.meta.url),'utf8').includes('manual-invoice.css'));
 });
+
+
+import vm from 'node:vm';
+test('hero parallax is scroll-driven, bounded and disabled on constrained devices',()=>{
+ const code=fs.readFileSync(new URL('../public/lp3-media/hero-parallax.js',import.meta.url),'utf8');
+ function simulate({mobile=false,reduced=false,memory=8,saveData=false}={}){
+  const classes=new Set(),properties=new Map(),events={};
+  let top=0,queue=[];
+  const art={classList:{add:x=>classes.add(x),remove:x=>classes.delete(x)},style:{setProperty:(k,v)=>properties.set(k,v),removeProperty:k=>properties.delete(k)},getBoundingClientRect:()=>({top,bottom:top+(mobile?210:500),height:mobile?210:500})};
+  const window={innerHeight:800,navigator:{deviceMemory:memory,hardwareConcurrency:8,connection:{saveData}},matchMedia:q=>({matches:q.includes('reduced')?reduced:mobile}),requestAnimationFrame:fn=>{queue.push(fn);return 1;},addEventListener:(k,fn)=>events[k]=fn};
+  vm.runInNewContext(code,{window,document:{querySelector:()=>art}});
+  const flush=()=>{const batch=queue;queue=[];batch.forEach(fn=>fn());};
+  flush();
+  return {classes,properties,scroll(t){top=t;events.scroll();events.scroll();assert.ok(queue.length<=1);flush();assert.equal(queue.length,0);}};
+ }
+ const desktop=simulate();desktop.scroll(-100);assert.equal(desktop.properties.get('--hero-parallax-y'),'12px');desktop.scroll(-350);assert.equal(desktop.properties.get('--hero-parallax-y'),'25px');desktop.scroll(0);assert.equal(desktop.properties.get('--hero-parallax-y'),'0px');
+ const phone=simulate({mobile:true});phone.scroll(-100);assert.equal(phone.properties.get('--hero-parallax-y'),'3.5px');
+ for(const opts of [{memory:3},{mobile:true,memory:0},{reduced:true},{saveData:true}]){
+  const limited=simulate(opts);limited.scroll(-100);assert.ok(!limited.classes.has('is-parallax'));
+ }
+ const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');assert.ok(html.includes('hero-parallax.js'));
+});
