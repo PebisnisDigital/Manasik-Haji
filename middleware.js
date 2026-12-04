@@ -47,7 +47,11 @@ export default async function middleware(request){
  if(navigation&&!route.protected&&marketingOnly){
   if(url.pathname==='/'&&/^lp2$/i.test(ref))return send('/lp2');
   if(url.pathname==='/'&&/^lp1$/i.test(ref))return send('/index.html');
-  if(url.pathname==='/'||(/^\/index\.html$/i.test(url.pathname)&&/^[a-z0-9][a-z0-9-]{2,29}$/i.test(ref)&&!/^lp[12]$/i.test(ref)))return send('/lp3');
+  if(url.pathname==='/'){
+   const target=new URL(url.href);target.pathname='/landing-v3.html';target.hash='';
+   return new Response(null,{headers:{...cacheHeaders,'x-middleware-rewrite':target.href}});
+  }
+  if(/^\/index\.html$/i.test(url.pathname)&&/^[a-z0-9][a-z0-9-]{2,29}$/i.test(ref)&&!/^lp[12]$/i.test(ref))return send('/lp3');
  }
  if(!route.protected)return next();
  // Admin preview serves only the empty HTML shell; its RPC independently verifies superadmin.
