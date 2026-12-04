@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Kalender Konten | Pak Haji</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#29251e;background:#f7f5ef;font:16px/1.55 system-ui,-apple-system,sans-serif}button,a,input{font:inherit}button{cursor:pointer;color:inherit}button:focus-visible,a:focus-visible{outline:3px solid #936a20;outline-offset:3px}header{background:#fff;border-bottom:1px solid #e9e1d0}header>div{max-width:820px;margin:auto;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px}header a{font-size:13px;color:#675127;text-decoration:none}header strong{font-size:15px;letter-spacing:.03em}header strong span{color:#916921}main{max-width:820px;margin:auto;padding:24px 16px 56px}.hero{background:#25231e;color:#fff;padding:24px;border-radius:20px;position:relative;overflow:hidden;margin-bottom:18px}.eyebrow{font-size:12px;letter-spacing:.14em;font-weight:800;color:#e4c482}.hero h1{font-size:clamp(29px,6vw,42px);line-height:1.1;margin:10px 0}.hero p{margin:0;color:#efe9db}.panel{background:#fff;border:1px solid #e8e0d0;border-radius:16px;padding:18px;margin-bottom:16px}.month{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.month h2{font-size:19px;margin:0;text-transform:capitalize}.nav{display:flex;gap:6px}button{background:#fff;border:1px solid #ddd4c2;border-radius:10px;padding:9px 12px;font-weight:650}.nav button{min-width:42px;min-height:42px}.week,.dates{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.week span{text-align:center;font-size:12px;font-weight:700;color:#786f61;padding:4px}.dates button{position:relative;min-width:0;min-height:43px;padding:6px 0 10px;border-color:transparent;background:#f8f6f0;font-size:15px}.dates button[data-has=true]::after{content:"";position:absolute;bottom:4px;left:calc(50% - 2px);width:4px;height:4px;background:#987024;border-radius:100%}.dates button[aria-pressed=true]{background:#29251e;color:#fff}.dates button[aria-pressed=true]::after{background:#edc679}.dates button[aria-current=date]{border-color:#ac8435}.legend{font-size:12px;color:#746b59;margin:10px 0 0}.dot{display:inline-block;background:#987024;border-radius:50%;width:7px;height:7px;margin-right:6px}.date-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin:22px 0 12px}.date-head h2{font-size:21px;margin:0}.date-head button{font-size:13px}.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bottom:14px}.tabs button{font-size:13px;padding:12px 5px;line-height:1.3;min-height:56px}.tabs button[aria-pressed=true]{background:#e9cf94;border-color:#c19b4c}.tabs small{display:block;font-weight:400;margin-top:3px}.card{background:#fff;border:1px solid #e8e0d0;border-radius:14px;padding:17px;margin:0 0 10px}.card p{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 16px}.card h3{font-size:13px;color:#816226;margin:0}.actions{display:flex;flex-wrap:wrap;gap:8px}.actions button,.actions a{font-size:14px;padding:10px 14px;text-decoration:none;border-radius:9px;border:1px solid #ddd4c2;color:#29251e}.actions .primary{background:#29251e;color:#fff;border-color:#29251e}.actions button:disabled{opacity:.45;cursor:default}.notice{color:#645e51;font-size:14px}.empty{background:#fff;border:1px dashed #dbd0b9;border-radius:14px;padding:24px;text-align:center;color:#665d4b}.empty p{margin:8px 0}.status{margin:8px 0;font-size:14px;color:#72551f}#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#29251e;color:#fff;padding:11px 18px;border-radius:12px;max-width:90%;z-index:2}#toast:empty{display:none}[hidden]{display:none!important}@media(max-width:440px){.panel{padding:12px}.hero{padding:20px}.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.week,.dates{gap:3px}}
+</style></head>
+<body><header><div><a href="/district.html?board=magic">← Kembali ke game</a><strong>HAJJI<span>.DIGITAL</span></strong></div></header><main>
+<section class="hero"><div class="eyebrow">PAK HAJI • NGAJI, NGONTEN, NGUAN</div><h1>Kalender Konten</h1><p>mau ngonten apa hari ini? pilih tanggal.. copas.. posting. hehe</p></section>
+<section class="panel" aria-label="Kalender bulanan"><div class="month"><h2 id="month"></h2><div class="nav"><button id="prev" aria-label="Bulan sebelumnya">‹</button><button id="next" aria-label="Bulan berikutnya">›</button></div></div><div class="week"><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span></div><div class="dates" id="dates"></div><p class="legend"><span class="dot"></span> Ada materi pada tanggal ini</p></section>
+<div class="date-head"><h2 id="dateTitle"></h2><button id="today">Hari ini</button></div>
+<div class="tabs" id="tabs" aria-label="Kategori konten"></div>
+<p class="status" id="status" role="status">Memuat konten…</p><button id="retry" hidden>Coba lagi</button>
+<div id="cards" aria-live="polite"></div><p class="notice">Kalender edisi awal: 4 Desember 2026 sampai 2 Januari 2027. Konten promosi menggunakan bank konten yang sudah tersedia; tips disusun khusus untuk kalender. Belum tersinkron otomatis dengan kiriman Telegram.</p>
+</main><div id="toast" role="status" aria-live="polite"></div>
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id);};
+var start=Date.UTC(2026,11,4),ms=86400000;
+var todayParts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+var part=function(k){return Number(todayParts.find(function(p){return p.type===k;}).value);};
+var today=Date.UTC(part('year'),part('month')-1,part('day')),selected=today,month=new Date(today).getUTCMonth(),year=new Date(today).getUTCFullYear(),category='threads',rows=[],loaded=false,timer;
+var dateFmt=new Intl.DateTimeFormat('id-ID',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long',year:'numeric'}),monthFmt=new Intl.DateTimeFormat('id-ID',{timeZone:'UTC',month:'long',year:'numeric'});
+var categories=[['threads','Konten Threads'],['wa_status','Konten Status WA'],['wa_group','Konten Grup WA'],['tips','Tips Pak Haji']];
+var tips=[
+'jgn langsung kasih harga.. bikin orang penasaran dulu. coba mulai dari satu pertanyaan yg gampang dijawab.',
+'caption gk harus panjang.. satu kalimat yg nyambung sama masalah orang kadang lebih ngena.',
+'klo bingung mau jualan ke siapa.. mulai dari org yg udah kenal kamu. ngobrol dulu ya.',
+'AI bisa bantu bikin bahan promosi.. tapi baca dulu sebelum posting. jangan asal copas harga.',
+'coba bikin status WA dari pertanyaan sederhana.. lihat siapa yg tertarik ngobrol.',
+'jgn kasih link ke semua orang.. tawarkan ke yg memang penasaran aja.',
+'udah seminggu ngonten? lihat postingan mana yg bikin org ngobrol.. ulangi angle yg bagus.',
+'klo jelasin game manasik.. kasih contoh satu kegiatan yg bisa dipelajari, biar kebayang.',
+'gk perlu jadi selebgram buat mulai jualan.. coba konsisten sama audiens yg kamu punya.',
+'ada yg nanya harga? jawab harganya sesuai promo aktif.. gk usah muter-muter hehe.',
+'buat satu konten dari pertanyaan calon pembeli.. biasanya lebih gampang nyambung.',
+'coba cerita alasan kamu tertarik belajar manasik virtual.. jujur aja, gk perlu dilebih-lebihkan.',
+'AUTOJUALAN bantu urusan ngonten.. urusan ngobrol sama calon pembeli tetep perlu perhatian.',
+'klo ada yg belum siap beli.. kasih ruang. follow up sewajarnya aja.',
+'posting edukasi dulu sebelum nawarin.. biar orang ngerti manfaat produknya.',
+'pakai kalimat sehari-hari.. jangan kayak lagi baca brosur di ruang tunggu hehe.',
+'klo org bilang gaptek.. tunjukin satu langkah gampang dulu, jangan langsung kasih semua tutorial.',
+'coba bikin konten tentang satu kendala jualan.. yg senasib biasanya lebih gampang nyambung.',
+'jangan pakai testimoni yg bukan punya kamu.. kepercayaan itu mahal.',
+'konten manasik virtual bisa bantu orang mengenal tahapannya.. jangan disebut pengganti ibadah ya.',
+'klo satu postingan sepi, coba ganti pembukanya.. bukan langsung berhenti jualan.',
+'sebelum posting ke grup WA, cek aturan grupnya dulu.. jangan sampe jualan malah bikin org kesel.',
+'calon pembeli nanya fitur? jawab fitur yg memang tersedia sekarang.. gk perlu janji macam-macam.',
+'coba bikin status yg singkat.. satu ide aja, biar gampang dibaca.',
+'komisi itu peluang, bukan jaminan.. ajari orang cara kerjanya dengan jujur.',
+'klo ditanya cara mulai affiliate.. kasih langkah pertama dulu. pelan-pelan.',
+'lihat lagi konten yg udah kamu posting.. mana yg paling banyak bikin percakapan?',
+'jgn kebanyakan mikirin caption sempurna.. yg penting jelas, jujur dan enak dibaca.',
+'coba bantu satu calon pembeli memahami produknya hari ini.. jualan itu juga melayani.',
+'udah 30 hari belajar? pilih tiga cara yg paling cocok buat kamu.. terusin yg bisa dijalankan.'
+];
+function dayIndex(d){return Math.round((d-start)/ms)+1;}
+function eligible(d){var n=dayIndex(d);return n>=1&&n<=30;}
+function rowDay(c){var m=String(c.title||'').match(/^[HSG](\d{2})\s*\//i);return m?Number(m[1]):0;}
+function filtered(key){return eligible(selected)?rows.filter(function(c){return c.destination===key&&rowDay(c)===dayIndex(selected);}):[];}
+function has(d){return eligible(d);}
+function node(tag,t){var e=document.createElement(tag);if(t!==undefined)e.textContent=t;return e;}
+function button(t,fn){var b=node('button',t);b.type='button';b.onclick=fn;return b;}
+function clear(e){e.textContent='';}
+function toast(t){$('toast').textContent=t;clearTimeout(timer);timer=setTimeout(function(){$('toast').textContent='';},2200);}
+function fallbackCopy(t){var a=node('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();var ok=false;try{ok=document.execCommand('copy');}catch(e){}a.remove();toast(ok?'Tersalin.. tinggal posting!':'Belum tersalin, coba salin manual ya.');}
+function copy(t){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){toast('Tersalin.. tinggal posting!');},function(){fallbackCopy(t);});}else fallbackCopy(t);}
+function renderCalendar(){var root=$('dates');clear(root);$('month').textContent=monthFmt.format(new Date(Date.UTC(year,month,1)));var first=(new Date(Date.UTC(year,month,1)).getUTCDay()+6)%7,last=new Date(Date.UTC(year,month+1,0)).getUTCDate();for(var i=0;i<first;i++)root.appendChild(node('span'));for(var n=1;n<=last;n++){(function(d,n){var b=button(String(n),function(){selected=d;render();});b.setAttribute('aria-label',dateFmt.format(new Date(d)));b.setAttribute('aria-pressed',String(d===selected));b.dataset.has=String(has(d));if(d===today)b.setAttribute('aria-current','date');root.appendChild(b);})(Date.UTC(year,month,n),n);}}
+function renderTabs(){var root=$('tabs');clear(root);categories.forEach(function(c){var b=button(c[1],function(){category=c[0];renderTabs();renderCards();});b.setAttribute('aria-pressed',String(category===c[0]));var count=c[0]==='tips'?(eligible(selected)?1:0):(loaded?filtered(c[0]).length:null);if(count!==null)b.appendChild(node('small',count+' materi'));root.appendChild(b);});}
+function empty(message){var box=node('div');box.className='empty';box.appendChild(node('p',message));$('cards').appendChild(box);}
+function renderCards(){var host=$('cards');clear(host);if(!eligible(selected)){empty('belum ada materi di tanggal ini.. coba pilih tanggal yg ada titik emasnya ya.');return;}var list=category==='tips'?[{body:tips[dayIndex(selected)-1],destination:'tips'}]:filtered(category);if(!list.length){empty(loaded?'belum ada konten kategori ini untuk tanggal yg dipilih.':'Konten belum tersedia.');return;}list.forEach(function(c,i){var box=node('article');box.className='card';box.appendChild(node('h3',category==='tips'?'Nih.. pesan Pak Haji':'Konten '+(i+1)));box.appendChild(node('p',String(c.body||'')));var actions=node('div');actions.className='actions';var unresolved=/\{\{[^}]+\}\}/.test(c.body||'');var b=button('Salin teks',function(){copy(c.body);});b.className='primary';b.disabled=unresolved;actions.appendChild(b);if(category!=='tips'){var share=node('a',category==='threads'?'Buka Threads':'Bagikan WA');share.href=(category==='threads'?'https://www.threads.com/intent/post?text=':'https://wa.me/?text=')+encodeURIComponent(c.body);share.target='_blank';share.rel='noopener noreferrer';if(!unresolved)actions.appendChild(share);}if(c.media_url){try{var u=new URL(c.media_url);if(u.protocol==='https:'){var link=node('a',c.media_type==='video'?'Buka video':'Buka gambar');link.href=u.href;link.target='_blank';link.rel='noopener noreferrer';actions.appendChild(link);}}catch(e){}}box.appendChild(actions);if(unresolved)box.appendChild(node('p','Lengkapi kode affiliate dahulu sebelum posting.'));host.appendChild(box);});}
+function render(){$('dateTitle').textContent=dateFmt.format(new Date(selected));renderCalendar();renderTabs();renderCards();}
+function shift(delta){var d=new Date(Date.UTC(year,month+delta,1));year=d.getUTCFullYear();month=d.getUTCMonth();selected=Date.UTC(year,month,1);render();}
+$('prev').onclick=function(){shift(-1);};$('next').onclick=function(){shift(1);};$('today').onclick=function(){selected=today;year=new Date(today).getUTCFullYear();month=new Date(today).getUTCMonth();render();};
+async function load(){$('status').textContent='Memuat konten…';$('retry').hidden=true;try{var controller=new AbortController();var timeout=setTimeout(function(){controller.abort();},15000);var res;try{res=await fetch('/api/threads?action=bank-content',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:'{}',signal:controller.signal});}finally{clearTimeout(timeout);}var data=await res.json();if(!res.ok||!Array.isArray(data.contents))throw Error('not available');rows=data.contents;loaded=true;$('status').textContent='';}catch(e){loaded=false;rows=[];$('status').textContent='Konten belum bisa dimuat.. pastikan sudah masuk sebagai member.';$('retry').hidden=false;}render();}
+$('retry').onclick=load;render();load();
+})();
+</script></body></html>
