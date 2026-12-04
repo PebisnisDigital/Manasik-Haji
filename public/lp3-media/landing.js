@@ -37,3 +37,67 @@ function renderCommission() {
 
 base.addEventListener('input', renderCommission);
 rate.addEventListener('input', renderCommission);
+
+function mountFeatureLoop() {
+  const nav = document.querySelector('.pillars');
+  if (!nav) return;
+  const links = Array.from(nav.querySelectorAll('a'));
+  if (links.length < 2) return;
+  const viewport = document.createElement('div');
+  viewport.className = 'pillar-viewport';
+  const track = document.createElement('div');
+  track.className = 'pillar-track';
+  const group = document.createElement('div');
+  group.className = 'pillar-group';
+  group.append(...links);
+  const repeat = group.cloneNode(true);
+  repeat.setAttribute('aria-hidden', 'true');
+  repeat.querySelectorAll('a').forEach(a => a.tabIndex = -1);
+  track.append(group, repeat);
+  viewport.append(track);
+  const pause = document.createElement('button');
+  pause.type = 'button';
+  pause.className = 'pillar-pause';
+  pause.setAttribute('aria-label', 'Jeda slide fitur');
+  pause.setAttribute('aria-pressed', 'false');
+  pause.title = 'Jeda slide fitur';
+  pause.textContent = 'Ⅱ';
+  pause.addEventListener('click', () => {
+    const paused = nav.classList.toggle('is-paused');
+    pause.setAttribute('aria-pressed', String(paused));
+    pause.setAttribute('aria-label', paused ? 'Putar slide fitur' : 'Jeda slide fitur');
+    pause.title = pause.getAttribute('aria-label');
+    pause.textContent = paused ? '▶' : 'Ⅱ';
+  });
+  nav.append(viewport, pause);
+  nav.classList.add('is-looping');
+  function sizeLoop() {
+    const width = viewport.clientWidth;
+    if (!width) return;
+    const card = Math.max(174, Math.ceil((width - 44) / links.length));
+    nav.style.setProperty('--pillar-card', card + 'px');
+    nav.style.setProperty('--pillar-duration', Math.max(18, (card + 11) * links.length / 44) + 's');
+  }
+  sizeLoop();
+  if (typeof ResizeObserver === 'function') {
+    const observer = new ResizeObserver(sizeLoop);
+    observer.observe(viewport);
+  } else window.addEventListener('resize', sizeLoop);
+  viewport.addEventListener('pointerdown', () => nav.classList.add('is-pressed'));
+  for (const event of ['pointerup', 'pointercancel', 'blur']) {
+    window.addEventListener(event, () => nav.classList.remove('is-pressed'));
+  }
+  viewport.addEventListener('focusin', event => {
+    if (event.target.matches('a:focus-visible') && !repeat.contains(event.target)) {
+      nav.classList.add('is-keyboard');
+      event.target.scrollIntoView({block:'nearest',inline:'nearest'});
+    }
+  });
+  viewport.addEventListener('focusout', event => {
+    if (!viewport.contains(event.relatedTarget)) {
+      nav.classList.remove('is-keyboard');
+      if (!reducedMotion.matches) viewport.scrollLeft = 0;
+    }
+  });
+}
+mountFeatureLoop();
