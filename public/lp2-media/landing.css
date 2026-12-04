@@ -1903,3 +1903,104 @@ main .lead{font-size:clamp(17px,2vw,19px);line-height:1.65}
 .cro-offer-early p{font-size:15px;color:var(--muted);line-height:1.55;text-align:center}
 .cro-variant .cro-faq-cta{margin-top:24px;min-height:56px;font-size:18px}
 @media(max-width:480px){.cro-variant .hero h1.cro-headline{font-size:clamp(30px,8vw,38px)}.cro-variant .hero .intro{font-size:16px}.cro-variant .hero .hero-actions .btn{font-size:17px}.cro-variant .cro-fast-path{padding:15px}.cro-variant .cro-brand-stamp{margin-top:20px}}
+
+
+/* UUPM manual design-system adaptation: feature-rich showcase + accessible & ethical.
+   Local fonts, existing SVG assets, 8px rhythm, mobile-first, no runtime dependencies. */
+body.uupm-variant{
+ --ink:#1c1917;--muted:#44403c;--gold:#79521b;--button:#e9bf70;--line:#ded5c5;
+ --uupm-bg:#faf8f3;--uupm-paper:#fff;--uupm-dark:#1c1917;--uupm-dark-text:#fff8ea;
+ --uupm-radius:16px;--uupm-space:24px;--uupm-accent:#a16207;--uupm-focus:#79521b;
+ color:var(--ink);font-size:16px;line-height:1.65;background:var(--uupm-paper);
+}
+.uupm-variant .topbar{background:var(--uupm-paper);border-bottom:1px solid var(--line)}
+.uupm-variant .nav{max-width:1160px;width:calc(100% - 32px);min-height:72px}
+.uupm-variant .nav-cta{min-height:48px;border-radius:10px;font-size:14px}
+.uupm-variant .hero{background:var(--uupm-bg);border-bottom:1px solid var(--line)}
+.uupm-variant .hero::before,.uupm-variant .hero::after{display:none}
+.uupm-variant .hero-inner{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;width:calc(100% - 32px);max-width:1160px;padding:32px 0 40px;text-align:left}
+.uupm-variant .uupm-hero-copy,.uupm-variant .uupm-hero-visual{min-width:0}
+.uupm-variant .hero-kicker{justify-content:flex-start;font-size:12px;letter-spacing:.10em}
+.uupm-variant .hero-kicker span{display:none}
+.uupm-variant .hero h1.cro-headline{font-size:clamp(34px,7.5vw,44px);letter-spacing:-.04em;line-height:1.12;margin:16px 0}
+.uupm-variant .hero .intro{font-size:17px;margin:0;max-width:54ch;line-height:1.65}
+.uupm-variant .cro-hero-offer{justify-content:flex-start;margin:24px 0 0;padding:16px;background:#fff;border:1px solid var(--line);border-radius:12px;gap:4px 16px}
+.uupm-variant .cro-hero-offer>span{flex-basis:100%;font-size:14px}
+.uupm-variant .cro-hero-offer a{font-weight:700;text-decoration:underline;text-underline-offset:4px;display:inline-flex;align-items:center;min-height:44px}
+.uupm-variant .hero .hero-actions{margin:16px 0 0;max-width:none}
+.uupm-variant .hero .hero-actions .btn{min-height:60px;border-radius:12px;font-size:18px;box-shadow:none;transition:background .18s,opacity .18s}
+.uupm-variant .hero .cro-trust-note{margin:12px 0 0;font-size:15px;max-width:54ch}
+.uupm-variant .uupm-hero-visual{display:flex;flex-direction:column;gap:16px}
+.uupm-variant .hero .game-gallery{margin:0;width:100%;border-radius:var(--uupm-radius);border:1px solid #5c4b2e;box-shadow:0 8px 24px #1c191719}
+.uupm-variant .hero .game-screen{height:auto;aspect-ratio:4/3;min-height:235px;max-height:440px}
+.uupm-variant .hero .area-choices{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px}
+.uupm-variant .hero .area-choice{min-height:56px;border-radius:8px}
+.uupm-variant .hero .area-choice img{height:56px}
+.uupm-variant .hero .area-choice span{font-size:14px}
+.uupm-variant .hero .cro-brand-stamp{margin:0 auto;width:100%;max-width:360px}
+.uupm-variant .hero .cro-fast-path{margin:0;max-width:none;padding:20px;background:#fff;border-radius:var(--uupm-radius);border-color:var(--line)}
+.uupm-variant .cro-fast-path ul{grid-template-columns:minmax(0,1fr);gap:16px}
+.uupm-variant .cro-fast-path li{padding:12px;background:var(--uupm-bg);border-radius:10px}
+.uupm-variant .cro-fast-path li b{display:block;font-size:18px;line-height:1.4}
+.uupm-variant .cro-fast-path .btn{max-width:440px}
+.uupm-variant .hero .facts{margin:0;max-width:none;padding:0;gap:12px}
+.uupm-variant .hero .facts>div,.uupm-variant .hero .facts>div+div{background:#fff;padding:16px;min-height:100px;border:1px solid var(--line);border-radius:12px;flex-direction:column;align-items:flex-start;gap:8px}
+.uupm-variant .hero .facts b{font-size:16px}.uupm-variant .hero .facts small{font-size:14px}
+.uupm-variant main>.section{padding-block:clamp(48px,7vw,88px)}
+.uupm-variant main h2{line-height:1.13;letter-spacing:-.035em}
+.uupm-variant main .lead{font-size:18px;line-height:1.65;max-width:66ch}
+.uupm-variant .problem{background:#fff}
+.uupm-variant .problem-list li{background:var(--uupm-bg);border-radius:12px;padding:24px 20px}
+.uupm-variant .danger{background:var(--uupm-dark)}
+.uupm-variant .danger-list li{background:#332c27;border-radius:12px;border-color:#795e4f;border-left:3px solid #e3735e}
+.uupm-variant .danger-list p{color:#f4e5d8}
+.uupm-variant .solution-intro{background:#f6efe1}
+.uupm-variant .product-intro{background:#fff}
+.uupm-variant .product-pillars article{background:var(--uupm-bg);border-color:var(--line);border-radius:var(--uupm-radius)}
+.uupm-variant .gift-section{background:var(--uupm-bg)}
+.uupm-variant .gift-card{border-radius:var(--uupm-radius);border-color:var(--line)}
+.uupm-variant .gift-copy p,.uupm-variant .aff-feature-copy p,.uupm-variant .aff-reasons article p,.uupm-variant .stage p,.uupm-variant .audience-slide-copy p{font-size:16px;line-height:1.6}
+.uupm-variant .gift-copy small,.uupm-variant .gift-card figcaption,.uupm-variant .gift-pending{font-size:12px}
+.uupm-variant .aff-feature{border-radius:var(--uupm-radius);padding:24px}
+.uupm-variant .chapter summary,.uupm-variant .questions summary{min-height:56px}
+.uupm-variant .audience-pause,.uupm-variant .icon-button,.uupm-variant #harga .pricing-motion-toggle{min-width:44px;min-height:44px}
+.uupm-variant .btn,.uupm-variant input,.uupm-variant select{min-height:48px}
+.uupm-variant .btn{border-radius:12px;transition:background .18s,opacity .18s}
+.uupm-variant .btn:active{opacity:.84;transform:none}
+.uupm-variant :focus-visible{outline:3px solid var(--uupm-focus);outline-offset:4px}
+.uupm-variant .cro-offer-early{padding:16px;border:1px solid var(--line);background:var(--uupm-bg);border-radius:12px}
+.uupm-variant #harga .offer{border-radius:var(--uupm-radius);box-shadow:none}
+.uupm-variant #harga .pricing-pointing-hands span{animation-duration:1.6s}
+.uupm-variant #harga .pricing-cta{animation-duration:2.4s}
+.uupm-variant #sticky.lp2-bottom-menu{background:#fff;border-top:1px solid var(--line);padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+.uupm-variant #sticky .lp2-menu-inner{max-width:760px;gap:16px;padding-inline:8px}
+.uupm-variant #sticky .footer-stamp-stage{--stamp-period:2.8s}
+.uupm-variant #sticky .btn{min-height:56px;font-size:16px}
+.uupm-variant #sticky .footer-stamp-face{box-shadow:0 3px 0 #8d632d;animation-name:uupm-footer-stamp}
+.uupm-variant #sticky .footer-stamp-shadow,.uupm-variant #sticky .footer-stamp-trail,.uupm-variant #sticky .footer-stamp-rays,.uupm-variant #sticky .footer-stamp-ring{animation:none;opacity:0}
+@keyframes uupm-footer-stamp{0%,100%{transform:none}12%{transform:translateY(-12px)}22%{transform:translateY(1px) scale(1.025,.94)}32%{transform:none}}
+@media(min-width:680px){
+ .uupm-variant .hero .area-choices{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .uupm-variant .cro-fast-path ul{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .uupm-variant .hero .facts{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .uupm-variant .gift-section .wrap,.uupm-variant #tentang-hajji .wrap,.uupm-variant #manfaat .wrap{width:calc(100% - 48px);max-width:1040px}
+ .uupm-variant .gift-catalog{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+ .uupm-variant .product-pillars{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+ .uupm-variant .product-pillars article{flex-direction:column}
+ .uupm-variant .product-intro-visual{max-width:840px}
+}
+@media(min-width:900px){
+ .uupm-variant .hero-inner{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:center;gap:32px;width:calc(100% - 64px);padding:56px 0}
+ .uupm-variant .hero h1.cro-headline{font-size:clamp(44px,4.4vw,60px)}
+ .uupm-variant .hero .cro-fast-path,.uupm-variant .hero .facts{grid-column:1/-1}
+ .uupm-variant .hero .game-screen{aspect-ratio:4/3}
+ .uupm-variant #problem .wrap,.uupm-variant #danger .wrap,.uupm-variant #danger-manasik .wrap{max-width:1040px;width:calc(100% - 64px)}
+ .uupm-variant .problem-list,.uupm-variant .danger-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+ .uupm-variant .problem-list li,.uupm-variant .danger-list li{flex-direction:column;align-items:flex-start}
+ .uupm-variant .gift-catalog{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:360px){.uupm-variant .hero h1.cro-headline{font-size:30px}.uupm-variant #sticky .btn{font-size:13px}.uupm-variant .hero .facts>div{padding:12px}.uupm-variant .aff-feature{padding:16px}}
+@media(prefers-reduced-motion:reduce){
+ .uupm-variant #sticky .footer-stamp-face,.uupm-variant #harga .pricing-cta,.uupm-variant #harga .pricing-pointing-hands span{animation:none!important;transform:none!important}
+ .uupm-variant .btn{transition:none}
+}
