@@ -2,6 +2,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {record,summary,mockRegistration,hex} from './conversion-preview.mjs';
 import { isLandingV3 } from './landing-v3-local.mjs';
 
 const project = fileURLToPath(new URL('..', import.meta.url));
@@ -37,11 +38,7 @@ const headers = {
 };
 const previewOrderNote = '<p class="preview-note">Simulasi checkout. Gunakan data fiktif.</p>';
 const previewMemberNote = '<p class="preview-note">Simulasi masuk game. Gunakan data fiktif.</p>';
-const previewNotice = '<aside class="preview-note"><p>Preview desain · Harga dan pembayaran hanya contoh. Gunakan data fiktif.</p></aside>';
-const ticket = {
-  amount: 300000, enabled: true, manual_enabled: true, qris_enabled: true,
-  bank_options: [{ id: 'demo', bank: 'Bank Demo' }],
-};
+const previewNotice = '<aside class="preview-note"><p>CONVERSION ENGINE V1 · TESTING ONLY · Jangan bayar atau gunakan data pribadi.</p></aside>';
 const registrationApi = '/api/registration';
 
 function sendJson(res, code, value, head = false) {
@@ -63,36 +60,35 @@ async function readJson(req) {
   }
 }
 
-async function previewCheckout(req, res, url) {
-  if (url.pathname === registrationApi && ['GET', 'HEAD'].includes(req.method)) {
-    return sendJson(res, 200, { ticket }, req.method === 'HEAD');
-  }
-  if (req.method !== 'POST') return sendJson(res, 405, { error: 'Metode tidak tersedia.' });
-  if (url.pathname === registrationApi + '/coupon') {
-    const data = await readJson(req);
-    if (!data) return sendJson(res, 400, { error: 'Kode kupon tidak valid.' });
-    const code = String(data.code ?? '').trim().toUpperCase();
-    if (code === 'DEMO10') {
-      return sendJson(res, 200, { ticket, coupon: { code, amount: 270000, discount: 30000, notice: 'Kupon demo berhasil diterapkan.' } });
-    }
-    const referral = String(data.reward_ref ?? '').trim().toUpperCase();
-    if (code === 'DEMO' || Object.hasOwn(data, 'reward_ref') && (!referral || /^[A-Z0-9][A-Z0-9-]{2,29}$/.test(referral))) {
-      return sendJson(res, 200, { ticket, coupon: { code: 'DEMO', amount: 150000, discount: 150000, notice: 'Penawaran demo. Coba kupon DEMO10 untuk melihat perubahan total.' } });
-    }
-    return sendJson(res, 400, { error: 'Kupon demo yang tersedia adalah DEMO atau DEMO10.' });
-  }
-  if (url.pathname === registrationApi + '/lookup') {
-    req.resume();
-    return sendJson(res, 200, { lookup: 'new' });
-  }
-  req.resume();
-  return sendJson(res, 403, { error: 'Ini preview desain. Transaksi dan login akun asli tidak tersedia.' });
+async function previewCheckout(req,res,url){
+ const get=['GET','HEAD'].includes(req.method);
+ if(!get&&req.method!=='POST')return sendJson(res,405,{error:'Metode tidak tersedia.'});
+ if(!get&&req.headers.origin!=='https://'+req.headers.host&&req.headers.origin!=='http://'+req.headers.host)return sendJson(res,403,{error:'Origin tidak diizinkan.'});
+ const origin=(req.headers['x-forwarded-proto']==='https'?'https':'http')+'://'+req.headers.host;
+ let session=String(req.headers.cookie||'').match(/(?:^|;\s*)hajji_mock=([a-f0-9]{32})(?:;|$)/)?.[1];
+ if(!session){session=hex();res.setHeader('Set-Cookie','hajji_mock='+session+'; HttpOnly; SameSite=Strict; Path=/'+(origin.startsWith('https:')?'; Secure':''));}
+ const op=get?'get':url.pathname.slice(registrationApi.length+1)||'create';
+ const body=get?{}:await readJson(req);
+ if(!body)return sendJson(res,400,{error:'Data tidak valid.'});
+ const result=mockRegistration(op,body,session,origin);
+ return sendJson(res,result.status,result.data,req.method==='HEAD');
 }
 
 const server = createServer(async (req, res) => {
   const url = new URL(req.url ?? '/', 'http://preview.local');
   const pathname = url.pathname;
 
+  if(pathname==='/api/conversion/event'&&req.method==='POST'){
+    if(req.headers.origin!=='https://'+req.headers.host&&req.headers.origin!=='http://'+req.headers.host)return sendJson(res,403,{error:'Origin tidak diizinkan.'});
+    const body=await readJson(req);return sendJson(res,body&&record(body)?200:400,{ok:!!body});
+  }
+  if(pathname==='/api/conversion/summary'&&req.method==='GET')return sendJson(res,200,summary());
+  if(pathname==='/conversion-analytics'&&req.method==='GET'){
+    const html=await readFile(path.join(project,'tools','conversion-dashboard.html'));res.writeHead(200,{...headers,'Cache-Control':'no-store','Content-Type':'text/html; charset=utf-8'}).end(html);return;
+  }
+  if(pathname==='/index.html'&&url.searchParams.get('access')==='1'&&req.method==='GET'){
+    res.writeHead(200,{...headers,'Cache-Control':'no-store','Content-Type':'text/html; charset=utf-8'}).end('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><h1>Magic link mock</h1><p>Simulasi selesai. Tidak membuka akses game produksi.</p><a href="/lp3">Kembali ke preview</a>');return;
+  }
   if (pathname === registrationApi || pathname.startsWith(registrationApi + '/')) {
     return previewCheckout(req, res, url);
   }
