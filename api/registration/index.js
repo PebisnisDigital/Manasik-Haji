@@ -13,6 +13,14 @@ export default async function handler(req,res){
  const secret=String(req.headers.cookie??'').split(';').map(s=>s.trim()).find(s=>s.startsWith('manasik_registration='))?.slice(21)??'';
  const ip=createHash('sha256').update(String(req.headers['x-vercel-forwarded-for']??req.headers['x-forwarded-for']??'unknown').split(',')[0]).digest('hex');
  try{
+ // Validate the affiliate quote again server-side before creating an order.
+ if(op==='create'&&data.reward_ref){
+  const alias=String(data.reward_ref).trim().toUpperCase();
+  if(!/^[A-Z0-9][A-Z0-9-]{2,29}$/.test(alias))return reply(400,{error:'Link affiliate tidak valid.'});
+  const q=await fetch(url+'/rest/v1/rpc/hajji_ticket_gateway',{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify({k:cap,op:'coupon',secret,ip,data:{reward_ref:alias}}),signal:AbortSignal.timeout(7000)});
+  const quote=await q.json();
+  if(!q.ok||quote.error||!quote.coupon||quote.coupon.code!==String(data.coupon||'').trim().toUpperCase()||quote.coupon.amount!==data.expected_amount)return reply(409,{error:'Penawaran affiliate berubah. Periksa kembali kupon.'});
+ }
  const qrisOp=op==='qris-create'||op==='qris-check';const qris=qrisOp?await handleQr(op,secret):null;
  const response=await fetch(url+'/rest/v1/rpc/hajji_ticket_gateway',{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify({k:cap,op:qrisOp?'get':op,secret,ip,data}),signal:AbortSignal.timeout(7000)});
  const result=await response.json();
