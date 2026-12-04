@@ -645,8 +645,11 @@
           <div><dt>Potongan kupon</dt><dd id="discount"></dd></div>
           <div class="total"><dt>Total bayar</dt><dd id="total"></dd></div>
         </dl></div>
-        <p class="hint">Dengan melanjutkan, Anda menyetujui penggunaan data untuk pendaftaran, pembayaran, dan referral.</p>
-        <button class="btn primary full" type="submit">Lanjut ke pembayaran</button>
+        <button class="btn primary full" type="submit">Lanjut ke pembayaran <svg class="icon" aria-hidden="true" focusable="false"><use href="./lp2-media/icons.svg#arrow-right"></use></svg></button>
+        <details class="hint" style="font-size:11px;line-height:1.35;text-align:center;margin:0">
+          <summary style="cursor:pointer">Dengan lanjut, Anda setuju penggunaan data</summary>
+          <p style="margin:4px 0 0;font-size:inherit">Data digunakan untuk pendaftaran, pembayaran, dan referral.</p>
+        </details>
       </form>
       <section id="invoice" aria-live="polite" hidden></section>
     </dialog>
