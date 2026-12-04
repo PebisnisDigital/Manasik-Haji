@@ -1,5 +1,5 @@
 /** Server-side paid member gate. Never trust browser progress, query flags or a cookie's mere presence. */
-const publicPages=new Set(['lp2','landing-v2','lp3','landing-v3','index','checkout','affiliate','account','admin','studio','peserta','certificate-admin','voice-admin','verify','offline']);
+const publicPages=new Set(['lp1','lp2','landing-v2','lp3','landing-v3','index','checkout','affiliate','account','admin','studio','peserta','certificate-admin','voice-admin','verify','offline']);
 const arenaPages=new Set(['member-lite','bankkonten','district','manasik','player','sai','umrah','hajj','explore','legacy','adventure','adventure-map','avatar-preview','oleh-oleh','hajj-adventure','tawaf-adventure','sai-adventure','tahallul-adventure','mina-adventure','arafah-adventure','muzdalifah-adventure','aqabah-adventure','ifadah-adventure','tasyrik-adventure','wada-adventure']);
 const cacheHeaders={'Cache-Control':'private, no-store, max-age=0','CDN-Cache-Control':'no-store','Vercel-CDN-Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff'};
 function next(privatePage=false){return new Response(null,{headers:{'x-middleware-next':'1',...(privatePage?cacheHeaders:{})}});}
@@ -36,7 +36,19 @@ export function referralSlug(url){
 }
 export default async function middleware(request){
  const url=new URL(request.url),route=classify(url);
- const slug=referralSlug(url);if(!route.protected&&slug){const target=new URL('/index.html',url.origin);target.searchParams.set('ref',slug.toUpperCase());return new Response(null,{status:307,headers:{...cacheHeaders,Location:target.href}});}
+ // Keep original game entry, ticket handoffs, tenant URLs and private routes intact.
+ const navigation=request.method==='GET'||request.method==='HEAD';
+ const send=(path,ref)=>{const target=new URL(url.href);target.pathname=path;target.hash='';if(ref)target.searchParams.set('ref',ref.toUpperCase());return new Response(null,{status:307,headers:{...cacheHeaders,Location:target.href}});};
+ if(navigation&&/^\/lp1\/?$/i.test(url.pathname))return send('/index.html');
+ if(navigation&&/^\/lp3\/$/i.test(url.pathname))return send('/lp3');
+ const slug=referralSlug(url);if(navigation&&!route.protected&&slug)return send('/lp3',slug);
+ const marketingOnly=[...url.searchParams.keys()].every(k=>k==='ref'||/^utm_[a-z_]+$/i.test(k)||['fbclid','gclid','ttclid','msclkid'].includes(k));
+ const ref=url.searchParams.get('ref')||'';
+ if(navigation&&!route.protected&&marketingOnly){
+  if(url.pathname==='/'&&/^lp2$/i.test(ref))return send('/lp2');
+  if(url.pathname==='/'&&/^lp1$/i.test(ref))return send('/index.html');
+  if(url.pathname==='/'||(/^\/index\.html$/i.test(url.pathname)&&/^[a-z0-9][a-z0-9-]{2,29}$/i.test(ref)&&!/^lp[12]$/i.test(ref)))return send('/lp3');
+ }
  if(!route.protected)return next();
  // Admin preview serves only the empty HTML shell; its RPC independently verifies superadmin.
  if(route.name==='bankkonten'&&url.searchParams.get('admin')==='1'&&!route.demo)return next(true);
