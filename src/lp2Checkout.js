@@ -308,6 +308,7 @@ function paint(data) {
       button('Buat kode QRIS', async () =>
         paint(sameTicket(await request('/qris-create', {}))),
       );
+    if (bank.preview_mock && q?.status === 'pending') button('SIMULASI — pembayaran QRIS berhasil', async () => paint(sameTicket(await request('/mock-pay-qris', {}))));
     button('Periksa status QRIS', () => refresh(q?.status === 'pending'));
   } else {
     status.textContent =
@@ -344,6 +345,7 @@ function paint(data) {
       invoice.append(report);
     }
     if (!bank.preview_mock) link('Kirim bukti ke admin WhatsApp', manualConfirmationUrl(r, bank), true);
+    if (bank.preview_mock && r.status === 'reported') button('SIMULASI — admin menyetujui transfer', async () => paint(sameTicket(await request('/mock-approve', {}))));
     button('Periksa status pembayaran', () => refresh());
   }
   timer = setInterval(async () => {
