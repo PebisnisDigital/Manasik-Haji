@@ -2004,3 +2004,27 @@ body.uupm-variant{
  .uupm-variant #sticky .footer-stamp-face,.uupm-variant #harga .pricing-cta,.uupm-variant #harga .pricing-pointing-hands span{animation:none!important;transform:none!important}
  .uupm-variant .btn{transition:none}
 }
+
+
+/* Landing Page Expert: benefit-driven messaging, proof, section actions, closer. */
+.lpe-variant .hero h1.cro-headline{font-size:clamp(32px,6.7vw,42px);line-height:1.12}
+.lpe-variant .hero .intro{max-width:55ch}
+.lpe-variant .hero .lpe-trust{font-weight:700;font-size:14px;color:var(--ink)}
+.lpe-variant .lpe-payment-note{font-size:14px;color:var(--muted);line-height:1.5;margin-top:8px}
+.lpe-variant .lpe-brand-line{font-size:13px;font-weight:800;color:var(--gold);margin-top:14px}
+.lpe-variant .lpe-section-action{display:grid;justify-items:center;gap:9px;text-align:center;margin:32px auto 0;max-width:540px}
+.lpe-variant .lpe-section-action p{font-size:14px;line-height:1.5;color:var(--muted)}
+.lpe-variant .lpe-cta{min-height:56px;padding:16px 24px;font-size:17px;font-weight:800;max-width:100%;width:min(100%,380px)}
+.lpe-variant .lpe-closer{background:#1c1917;color:#fff8ea;text-align:center;border-top:4px solid #e9bf70;padding-block:56px 120px}
+.lpe-variant .lpe-closer h2{color:#fff8ea;line-height:1.12;font-size:clamp(32px,6vw,50px);margin:16px 0}
+.lpe-variant .lpe-closer h2 span,.lpe-variant .lpe-overline{color:#e9bf70}
+.lpe-variant .lpe-overline{font-size:12px;font-weight:800;letter-spacing:.12em}
+.lpe-variant .lpe-closer p:not(.lpe-overline){max-width:56ch;margin:0 auto;font-size:17px;line-height:1.6;color:#f0e4cc}
+.lpe-variant .lpe-final-price{display:grid;gap:2px;justify-items:center;margin:24px 0 16px;color:#f0e4cc}
+.lpe-variant .lpe-final-price strong{color:#e9bf70;font-size:32px;line-height:1.15}
+.lpe-variant .lpe-final-price strong:empty{display:none}
+.lpe-variant .lpe-closer .lpe-cta{margin:0 auto;color:#211b11}
+.lpe-variant .lpe-closer p.lpe-final-note{font-size:13px;margin-top:12px}
+.lpe-variant .lpe-closer :focus-visible{outline-color:#e9bf70}
+@media(min-width:900px){.lpe-variant .hero h1.cro-headline{font-size:clamp(42px,4.1vw,56px)}}
+@media(max-width:480px){.lpe-variant .hero h1.cro-headline{font-size:clamp(29px,8vw,37px)}.lpe-variant .lpe-closer{padding-bottom:110px}}
