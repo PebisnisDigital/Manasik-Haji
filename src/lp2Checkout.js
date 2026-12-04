@@ -273,6 +273,7 @@ function paint(data) {
       const url = new URL(data.href, location.origin);
       if (
         url.origin !== location.origin ||
+        url.pathname !== '/index.html' ||
         url.searchParams.get('access') !== '1' ||
         !/^#token=[a-f0-9]{64}$/.test(url.hash)
       )
@@ -342,7 +343,7 @@ function paint(data) {
       };
       invoice.append(report);
     }
-    link('Kirim bukti ke admin WhatsApp', manualConfirmationUrl(r, bank), true);
+    if (!bank.preview_mock) link('Kirim bukti ke admin WhatsApp', manualConfirmationUrl(r, bank), true);
     button('Periksa status pembayaran', () => refresh());
   }
   timer = setInterval(async () => {
@@ -411,6 +412,7 @@ form.onsubmit = (e) => {
       coupon: quote.code,
       ...(verifiedReferral ? { reward_ref: ref } : {}),
       expected_amount: quote.amount,
+      ...(window.hajjiConversionContext || {}),
     });
     paint(created);
     if (
