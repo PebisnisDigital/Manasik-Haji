@@ -3,13 +3,11 @@ const areas = document.querySelectorAll('.area-choice');
 for (const area of areas) {
   area.addEventListener('click', () => {
     for (const item of areas) item.setAttribute('aria-pressed', String(item === area));
-    const { level, title, mission, alt } = area.dataset;
+    const { title, alt } = area.dataset;
     const image = byId('gallery-image');
     image.src = area.querySelector('img').src;
     image.alt = alt;
-    byId('gallery-level').textContent = `Level ${level} / 12`;
     byId('gallery-title').textContent = title;
-    byId('gallery-mission').textContent = mission;
   });
 }
 
@@ -32,23 +30,18 @@ trailer.addEventListener('close', () => {
 
 const dialog = byId('checkout');
 const sticky = byId('sticky');
-const hero = document.querySelector('.hero');
-const pricing = byId('harga');
-const mobile = matchMedia('(max-width: 640px)');
-
+const memberLogin = byId('member-login');
 function updateSticky() {
-  const priceRect = pricing.getBoundingClientRect();
-  sticky.hidden =
-    !mobile.matches ||
-    dialog.open ||
-    trailer.open ||
-    hero.getBoundingClientRect().bottom > 0 ||
-    (priceRect.bottom > 0 && priceRect.top < innerHeight);
+  sticky.hidden = dialog.open || trailer.open || memberLogin.open;
 }
-const observer = new IntersectionObserver(updateSticky);
-observer.observe(hero);
-observer.observe(pricing);
-mobile.addEventListener('change', updateSticky);
+for (const popup of [dialog, trailer, memberLogin]) {
+  popup.addEventListener('close', updateSticky);
+  popup.addEventListener('toggle', updateSticky);
+}
+for (const button of document.querySelectorAll('[data-checkout], #open-member-login')) {
+  button.addEventListener('click', () => setTimeout(updateSticky, 0));
+}
+updateSticky();
 
 function closeOnBackdrop(event) {
   const popup = event.currentTarget;
@@ -62,7 +55,7 @@ function closeOnBackdrop(event) {
   )
     popup.close();
 }
-for (const popup of [dialog, trailer]) popup.addEventListener('click', closeOnBackdrop);
+for (const popup of [dialog, trailer, memberLogin]) popup.addEventListener('click', closeOnBackdrop);
 
 dialog.addEventListener('close', updateSticky);
 dialog.addEventListener('toggle', updateSticky);
