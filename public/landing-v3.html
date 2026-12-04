@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="./lp3-media/landing.css?v=20261204-loop3">
   <script src="./lp3-media/landing.js?v=20261204-loop3" defer></script>
   <script type="module" src="./lp2-media/checkout.js?v=20261204-registration-title"></script>
-  <script src="./lp2-media/member-login.js" defer></script>
+  <script src="./lp2-media/member-login.js?v=20261204-direct-entry" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#konten">Lewati ke konten</a>
@@ -298,12 +298,10 @@
       <div class="dialog-head"><div class="kicker"><svg class="icon" aria-hidden="true"><use href="./lp2-media/icons.svg#lock-keyhole"></use></svg> Akses peserta</div><button class="icon-button" id="close-member-login" type="button" aria-label="Tutup masuk game"><svg class="icon" aria-hidden="true"><use href="./lp2-media/icons.svg#x"></use></svg></button></div>
       <h2 id="member-login-title">Masuk Game</h2>
       <!-- LP3_MEMBER_NOTICE -->
-      <p class="dialog-note">Isi data yang kamu gunakan saat mendaftar. Tiket aktif yang terverifikasi dapat langsung masuk ke District City.</p>
       <form id="member-login-form">
         <label>Nama lengkap<input id="member-name" name="name" autocomplete="name" required minlength="2" maxlength="60" placeholder="Nama saat mendaftar"></label>
         <label>Email<input id="member-email" name="email" type="email" autocomplete="email" required maxlength="150" placeholder="nama@email.com"></label>
         <label>Nomor WhatsApp<input id="member-phone" name="phone" type="tel" autocomplete="tel" required maxlength="24" placeholder="08xxxxxxxxxx"></label>
-        <div id="member-link-area" hidden><label>Magic Link pribadi<input id="member-link" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="500" placeholder="Tempel Magic Link dari admin"></label><p class="hint">Diperlukan jika membuka dari perangkat baru. Jangan bagikan tautan ini kepada orang lain.</p></div>
         <button class="btn dark full member-login-submit" type="submit" id="member-submit">CEK DATA &amp; MASUK <svg class="icon" aria-hidden="true"><use href="./lp2-media/icons.svg#arrow-right"></use></svg></button>
       </form>
       <p id="member-login-status" role="status" aria-live="polite"></p>

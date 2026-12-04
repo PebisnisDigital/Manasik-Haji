@@ -1,14 +1,14 @@
 /* LP2 returning member entry. Never grant a session based only on contact details. */
 (function(){
 'use strict';
-const $=id=>document.getElementById(id),dialog=$('member-login'),form=$('member-login-form'),status=$('member-login-status'),linkArea=$('member-link-area'),linkField=$('member-link'),pay=$('member-pay'),register=$('member-register'),submit=$('member-submit');
+const $=id=>document.getElementById(id),dialog=$('member-login'),form=$('member-login-form'),status=$('member-login-status'),pay=$('member-pay'),register=$('member-register'),submit=$('member-submit');
 const normalizedName=s=>String(s||'').trim().replace(/\s+/g,' ').toLowerCase();
 const normalizedPhone=s=>String(s||'').replace(/\D/g,'').replace(/^0/,'62').replace(/^620/,'62');
 const normalizedEmail=s=>String(s||'').trim().toLowerCase();
 const matches=(a,b)=>normalizedName(a.name)===normalizedName(b.name)&&normalizedEmail(a.email)===normalizedEmail(b.email)&&normalizedPhone(a.phone)===normalizedPhone(b.phone);
-let busy=false,generation=0,redirectTimer;
+let busy=false,generation=0,redirecting=false;
 function notice(message,state=''){status.textContent=message;status.dataset.state=state;}
-function reset(){generation++;clearTimeout(redirectTimer);busy=false;form.reset();linkArea.hidden=true;linkField.value='';pay.hidden=register.hidden=true;submit.disabled=false;submit.setAttribute('aria-busy','false');notice('');}
+function reset(){generation++;redirecting=false;busy=false;form.reset();pay.hidden=register.hidden=true;submit.disabled=false;submit.setAttribute('aria-busy','false');notice('');}
 function hideMenu(){const n=$('sticky');if(n)n.hidden=true;}
 $('open-member-login').addEventListener('click',()=>{if(dialog.open)return;reset();if(!dialog.showModal){notice('Gunakan browser yang mendukung dialog.','error');return;}dialog.showModal();hideMenu();$('member-name').focus();});
 $('close-member-login').onclick=()=>dialog.close();
@@ -21,11 +21,6 @@ async function request(action,body){
   const response=await fetch('/api/registration'+action,{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),...(controller?{signal:controller.signal}:{})});
   const data=await response.json();if(!response.ok||data.error)throw Error(data.error||'Layanan akses belum tersedia.');return data;
  }finally{if(timer!==null)clearTimeout(timer);}
-}
-function parseLink(value){
- const u=new URL(value.trim(),location.origin);
- if(u.origin!==location.origin||u.pathname!=='/index.html'||u.searchParams.get('access')!=='1'||!/^#token=[a-f0-9]{64}$/.test(u.hash))throw Error('Gunakan Magic Link pribadi HAJJI.DIGITAL yang lengkap.');
- return u.hash.slice(7);
 }
 function goCheckout(){
  const identity={name:$('member-name').value,email:$('member-email').value,phone:$('member-phone').value};
@@ -42,22 +37,19 @@ form.addEventListener('submit',async e=>{
  pay.hidden=register.hidden=true;setBusy(true);notice('Memeriksa data dan status tiket…');
  const run=generation;const current=()=>dialog.open&&run===generation;
  try{
-  if(!linkArea.hidden&&linkField.value.trim()){const token=parseLink(linkField.value);await request('/redeem',{token});if(!current())return;linkField.value='';}
   const data=await request('/lookup',identity);if(!current())return;
   const r=data.registration;
   if(data.lookup==='verified'&&r&&matches(identity,r)){
    if(r.access_suspended){notice('Akses sedang dinonaktifkan. Hubungi admin.','error');return;}
    if(r.status==='approved'){
-    notice('Data cocok. Tiket aktif! Membuka District City…','success');
-    redirectTimer=setTimeout(()=>{if(current())location.assign('/district.html?board=magic');},500);
+    redirecting=true;location.assign('/district.html?board=magic');
     return;
    }
    if(['pending','reported'].includes(r.status)){notice(r.status==='reported'?'Pembayaran sedang menunggu verifikasi admin.':'Pembayaran belum selesai. Lanjutkan tagihan yang sudah ada.');pay.hidden=false;return;}
   }
-  if(data.lookup==='new'){notice('Data belum dapat diverifikasi. Jika sudah pernah mendaftar, gunakan Magic Link pribadi atau hubungi admin. Jika belum, pilih Daftar.');register.hidden=false;}
-  else notice('Data belum cocok atau sesi perangkat belum terverifikasi. Periksa data, atau gunakan Magic Link pribadi dari admin.','error');
-  linkArea.hidden=false;
+  if(data.lookup==='new'){notice('Belum dapat masuk. Periksa data atau hubungi admin.');register.hidden=false;}
+  else notice('Akses belum terverifikasi. Buka tautan akses dari admin.','error');
  }catch(err){if(current())notice(err.name==='AbortError'||err instanceof TypeError?'Koneksi terputus. Periksa internet lalu coba lagi.':err.message,'error');}
- finally{if(current()&&!redirectTimer)setBusy(false);}
+ finally{if(current()&&!redirecting)setBusy(false);}
 });
 })();
