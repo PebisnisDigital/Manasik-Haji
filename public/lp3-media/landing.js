@@ -74,7 +74,7 @@ function mountFeatureLoop() {
   function sizeLoop() {
     const width = viewport.clientWidth;
     if (!width) return;
-    const card = Math.max(174, Math.ceil((width - 44) / links.length));
+    const card = Math.max(window.matchMedia('(max-width: 620px)').matches ? 174 : 214, Math.ceil((width - 44) / links.length));
     nav.style.setProperty('--pillar-card', card + 'px');
     nav.style.setProperty('--pillar-duration', Math.max(18, (card + 11) * links.length / 44) + 's');
   }
