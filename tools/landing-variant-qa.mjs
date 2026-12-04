@@ -131,6 +131,7 @@ async function verifyCheckout() {
     await page.locator('#order-form').waitFor();
     assert.equal(await page.locator('#total').textContent(), 'Rp150.000');
     assert.equal(await page.locator('#method option').count(), 2);
+    if (version === 3) await page.locator('.coupon-options summary').click();
     await page.locator('#coupon').fill('INVALID');
     await page.locator('#apply-coupon').click();
     await page.waitForFunction(() => document.querySelector('#checkout-status').textContent.includes('kupon demo') || document.querySelector('#checkout-status').textContent.includes('Kupon demo'));

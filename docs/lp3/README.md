@@ -1,6 +1,6 @@
 # HAJJI.DIGITAL LP3
 
-LP3 mengikuti 14 section LP2 dan menyisipkan Autojualan setelah Affiliate. Data checkout, promo, kupon, dan masuk game memakai skrip LP2 dengan DOM khusus LP3. Tidak ada tarif aktif yang disalin dari mockup. Kalkulator affiliate menerima asumsi harga bersih dan tarif dari pengguna karena tarif aktif tersedia di dashboard member.
+LP3 mengikuti 14 section LP2 dan menyisipkan Autojualan setelah Affiliate. LP3 memakai layanan checkout, promo, kupon, dan masuk game yang sama. Tampilan formulir, pemulihan penawaran referral, dan event funnel diaktifkan khusus untuk LP3. Tidak ada tarif aktif yang disalin dari mockup. Kalkulator affiliate menerima asumsi harga bersih dan tarif dari pengguna karena tarif aktif tersedia di dashboard member.
 
 ## Design system
 
@@ -39,5 +39,19 @@ PORT=4183 node tools/lp3-preview.mjs
 # Di shell lain, gunakan Chromium kompatibel dengan Playwright
 LP3_QA_CHROMIUM=/usr/bin/chromium node tools/landing-v3-qa.mjs
 ```
+
+Uji regresi konversi memakai balasan sintetis untuk kegagalan referral, formulir, QRIS, transfer, dan akses setelah verifikasi.
+
+```sh
+LP_QA_CHROMIUM=/usr/bin/chromium node tools/landing-v3-conversion-qa.mjs
+```
+
+## Pengukuran konversi
+
+Event browser LP3 memakai identitas acak per sesi tab, posisi CTA, kategori perangkat, dan tag kampanye yang lolos validasi. Kode referral disimpan sebagai hash berkunci untuk pengelompokan. Formulir, nomor WhatsApp peserta, email, referensi bank, dan tautan akses tidak masuk ke data funnel.
+
+[SQL funnel LP3](../hajji-lp3-funnel.sql) bersifat opsional. Uji SQL di database terpisah sebelum mengaktifkan `LP3_FUNNEL_ENABLED=1` pada runtime API. Preview Railway memakai fixture dan tidak menyimpan event. Aktivasi funnel menggunakan tabel terpisah dan view yang membaca status pembayaran. View menghasilkan satu `purchase` per pendaftaran teratribusi dengan QRIS non-uji yang sukses atau transfer yang disetujui admin, termasuk saat peserta menutup halaman sebelum pembayaran selesai. Nilai IDR menggunakan harga tiket sesudah diskon. Biaya penyedia pembayaran tidak masuk ke nilai tersebut.
+
+Untuk rekap, kelompokkan sesi berdasarkan `landing_view` pada `hajji_ticket_private.lp3_events` dan gabungkan dengan `hajji_ticket_private.lp3_funnel` melalui `visit`. Gunakan pengunjung unik per langkah, dan hitung pendaftaran berbayar dari `transaction_id` unik pada event `purchase`. Gunakan jendela pelaporan yang sama untuk membandingkan perangkat, kampanye, dan referral.
 
 QA Chromium memeriksa 1440, 768, 390, 360 dan 320 px. Pemeriksaan mencakup rute dan query referral, semua 15 section, 12 level, 23 oleh-oleh, 15 alasan affiliate, keyboard dan fokus, harga promo dan normal, kegagalan API, kupon, pilihan bayar, masuk game, pembatasan transaksi preview, aset, serta overflow. Ukuran awal hasil emulasi berada di bawah 1 MB. QA memakai emulasi desktop/tablet/HP dan fixture transaksi.

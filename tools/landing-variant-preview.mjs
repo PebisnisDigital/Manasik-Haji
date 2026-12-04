@@ -138,7 +138,7 @@ export function startLandingPreview(version, additionalVersion) {
       const marker = 'LP' + landing;
       const raw = await readFile(file);
       const content = landing ? raw.toString()
-        .replace('<!-- ' + marker + '_PREVIEW_NOTICE -->', previewNotice)
+        .replace('<!-- ' + marker + '_PREVIEW_NOTICE -->', landing === 3 ? previewNotice.replace('<aside ', '<aside data-lp3-preview ') : previewNotice)
         .replace('Harga akses saat ini</span>', 'Harga contoh preview</span>')
         .replace('<!-- ' + marker + '_CHECKOUT_NOTICE -->', previewOrderNote)
         .replace('<!-- ' + marker + '_MEMBER_NOTICE -->', previewMemberNote) : raw;

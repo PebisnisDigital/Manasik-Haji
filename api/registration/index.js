@@ -1,5 +1,6 @@
 import {handleQr,QrisError} from '../../server/buatqris.mjs';
 import {createHash} from 'node:crypto';
+import {validLp3Visit, writeLp3Funnel} from '../../server/lp3Funnel.mjs';
 export default async function handler(req,res){
  res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');
  const reply=(code,value)=>res.status(code).json(value);
@@ -19,6 +20,10 @@ export default async function handler(req,res){
  if(!response.ok)return reply(response.status===403?503:400,{error:response.status>=500||response.status===403?'Layanan belum tersedia.':String(result.message??'Permintaan gagal.').slice(0,180)});
  if(result.error)return reply(429,{error:result.error});
  const activeSecret=result.secret??secret;
+ const lp3Visit=req.headers['x-lp3-visit'];
+ if(op==='create'&&result.secret&&result.registration?.status==='pending'&&validLp3Visit(lp3Visit)){
+  await writeLp3Funnel('bind',{visit:lp3Visit,registration:result.registration.id});
+ }
  if(result.secret){res.setHeader('Set-Cookie','manasik_registration='+result.secret+'; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=31536000');delete result.secret;}
  else if(op==='lookup'&&result.lookup==='new'){res.setHeader('Set-Cookie','manasik_registration=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0');}
  if(qrisOp)result.qris=qris;else if((op==='get'||op==='lookup'&&result.lookup==='verified')&&result.registration?.status==='pending' ){try{result.qris=await handleQr('get',activeSecret);}catch{}}

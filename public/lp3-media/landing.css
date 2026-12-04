@@ -325,3 +325,29 @@ dialog .btn{margin-bottom:4px}
   dialog .contact-fields{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Keep the offer visible before checkout and the total within reach on a small screen. */
+.hero-inner .hero-price{margin-top:14px;font-size:17px}
+.hero-price strong{margin-inline-start:5px;color:var(--gold)}
+.gallery-action{display:flex;margin-top:18px}
+.gift-highlights{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin-top:16px;list-style:none}
+.gift-highlights li{display:flex;align-items:center;gap:11px;padding:12px 14px;background:#fffdf8;border:1px solid #e5d9bd;border-radius:14px}
+.gift-highlights .icon{color:#89630a}
+.gift-highlights small{display:block;font-size:15px;color:var(--muted)}
+#harga,#game{scroll-margin-top:120px}
+#checkout input,#checkout select,#checkout label,#checkout .hint,#checkout .summary dl>div{font-size:16px}
+#checkout .contact-fields{grid-template-columns:1fr}
+#checkout .coupon-options summary{display:list-item;min-height:44px;padding:10px 0;font-weight:800;cursor:pointer}
+#checkout .checkout-note{padding:9px 12px;background:#ffefbf;border-radius:9px;color:#563b07}
+#checkout .field-error{font-size:15px;color:var(--danger)}
+#checkout [aria-invalid=true]{border-color:var(--danger)}
+.checkout-footer{position:sticky;bottom:-1px;display:grid;gap:6px;padding:9px 0 3px;background:#fffaf0;border-top:1px solid #e3d7bb}
+.checkout-footer p{display:flex;justify-content:space-between;gap:10px;margin:0;font-weight:800}
+.checkout-footer .btn{margin:0}
+#checkout #order-form:has(input:focus) .checkout-footer{position:static}
+@media(max-width:620px){
+  .hero-inner .hero-price{font-size:16px;margin-top:10px}
+  .hero-actions{column-gap:12px}
+  .hero-actions .btn{padding-inline:15px}
+  #checkout{padding:15px}
+}
