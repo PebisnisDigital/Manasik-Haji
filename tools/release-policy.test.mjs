@@ -68,7 +68,7 @@ test('LP2 and its static file are public, never interpreted as affiliate codes',
   const url=new URL(route,base);assert.equal(classify(url).protected,false,route);assert.equal(referralSlug(url),null,route);
   for(const method of ['GET','HEAD']){const response=await middleware(new Request(url,{method}));assert.equal(response.headers.get('x-middleware-next'),'1',route);assert.equal(response.headers.get('location'),null,route);}
  }
- const ref=await middleware(new Request(base+'/vini'));assert.equal(ref.status,307);assert.equal(new URL(ref.headers.get('location')).searchParams.get('ref'),'VINI');assert.equal(new URL(ref.headers.get('location')).pathname,'/lp3');
+ const ref=await middleware(new Request(base+'/vini'));assert.equal(ref.status,200);assert.equal(ref.headers.get('location'),null);assert.equal(new URL(ref.headers.get('x-middleware-rewrite')).searchParams.get('ref'),'VINI');assert.equal(new URL(ref.headers.get('x-middleware-rewrite')).pathname,'/landing-v3.html');
  const locked=await middleware(new Request(base+'/district.html'));assert.equal(locked.status,303);
 });
 
@@ -86,18 +86,43 @@ test('LP3 stays public and preserves referral query values without claiming its 
   }
  }
  const referral = await middleware(new Request(base + '/mitra-demo'));
- assert.equal(referral.status, 307);
- assert.equal(new URL(referral.headers.get('location')).searchParams.get('ref'), 'MITRA-DEMO');
+ assert.equal(referral.status, 200);
+ assert.equal(referral.headers.get('location'), null);
+ assert.equal(new URL(referral.headers.get('x-middleware-rewrite')).searchParams.get('ref'), 'MITRA-DEMO');
  const policy = JSON.parse(fs.readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
  const lp3 = policy.rewrites.find(rule => rule.destination === '/landing-v3.html');
- const affiliate = policy.redirects.find(rule => rule.destination === '/lp3?ref=:code');
- const alias = new RegExp('^/' + lp3.source.slice('/:lp('.length, -1) + '$');
- const affiliatePath = new RegExp('^/' + affiliate.source.slice('/:code('.length, -1) + '$');
+ assert.ok(!policy.redirects.some(rule => rule.destination === '/lp3?ref=:code'));
+ const alias = new RegExp('^/' + lp3.source.slice('/:lp('.length, -1) + '
+});
+
+test('bank konten is not a referral slug and admin preview serves only private noncacheable shell',async()=>{for(const p of ['/bankkonten','/bankkonten.html']){const url=new URL(p,base);assert.equal(referralSlug(url),null);assert.equal(classify(url).protected,true);assert.equal((await middleware(new Request(url))).status,303);}const response=await middleware(new Request(base+'/bankkonten?admin=1'));assert.equal(response.headers.get('x-middleware-next'),'1');assert.match(response.headers.get('cache-control'),/no-store/);});
+
+test('LP3 is the homepage; marketing links retain referral and campaign, member handoffs stay on index',async()=>{
+ for(const [route,destination,ref] of [['/index.html?ref=MITRA-DEMO','/lp3','MITRA-DEMO'],['/lp3/?ref=MITRA-DEMO','/lp3','MITRA-DEMO'],['/lp1','/index.html',null]]){
+  for(const method of ['GET','HEAD']){
+   const response=await middleware(new Request(base+route,{method}));
+   assert.equal(response.status,307,route);const target=new URL(response.headers.get('location'));assert.equal(target.pathname,destination,route);assert.equal(target.searchParams.get('ref'),ref,route);assert.match(response.headers.get('cache-control'),/no-store/);
+   if(route.includes('utm_source'))assert.equal(target.searchParams.get('utm_source'),'wa');
+  }
+ }
+ for(const route of ['/','/?ref=MITRA-DEMO&utm_source=wa','/?gclid=test']){
+  for(const method of ['GET','HEAD']){
+   const response=await middleware(new Request(base+route,{method}));
+   assert.equal(response.status,200,route);assert.equal(response.headers.get('location'),null,route);
+   const target=new URL(response.headers.get('x-middleware-rewrite'));assert.equal(target.pathname,'/landing-v3.html');assert.equal(target.search,new URL(base+route).search);assert.match(response.headers.get('cache-control'),/no-store/);
+  }
+ }
+ for(const route of ['/index.html','/index.html?access=1&ref=MITRA-DEMO','/index.html?access=resume','/index.html?member=required','/index.html?setup=1','/index.html?guide=1','/?mitra=travel','/?access=1']){
+  const r=await middleware(new Request(base+route));assert.equal(r.headers.get('x-middleware-next'),'1',route);assert.equal(r.headers.get('location'),null,route);
+ }
+ const protectedGame=await middleware(new Request(base+'/?play=miqat'));assert.equal(protectedGame.status,303);
+});
+);
  for (const route of ['/lp3', '/LP3', '/Lp3']) {
   assert.match(route, alias);
-  assert.doesNotMatch(route, affiliatePath);
+  assert.equal(referralSlug(new URL(route,base)),null);
  }
- assert.match('/mitra-demo', affiliatePath);
+ assert.equal(referralSlug(new URL('/mitra-demo',base)),'mitra-demo');
 });
 
 test('bank konten is not a referral slug and admin preview serves only private noncacheable shell',async()=>{for(const p of ['/bankkonten','/bankkonten.html']){const url=new URL(p,base);assert.equal(referralSlug(url),null);assert.equal(classify(url).protected,true);assert.equal((await middleware(new Request(url))).status,303);}const response=await middleware(new Request(base+'/bankkonten?admin=1'));assert.equal(response.headers.get('x-middleware-next'),'1');assert.match(response.headers.get('cache-control'),/no-store/);});
@@ -121,4 +146,23 @@ test('LP3 is the homepage; marketing links retain referral and campaign, member 
   const r=await middleware(new Request(base+route));assert.equal(r.headers.get('x-middleware-next'),'1',route);assert.equal(r.headers.get('location'),null,route);
  }
  const protectedGame=await middleware(new Request(base+'/?play=miqat'));assert.equal(protectedGame.status,303);
+});
+
+import { landingReferral } from '../src/landingReferral.js';
+test('short affiliate URLs are rewritten without changing the browser URL or losing checkout attribution',async()=>{
+ for(const [path,code] of [['/viniju','VINIJU'],['/ViNiJu?utm_source=wa&ref=OTHER','VINIJU'],['/mitra-demo?utm_source=wa','MITRA-DEMO']]){
+  const url=new URL(path,base);
+  for(const method of ['GET','HEAD']){
+   const response=await middleware(new Request(url,{method}));
+   assert.equal(response.status,200,path);assert.equal(response.headers.get('location'),null,path);
+   const target=new URL(response.headers.get('x-middleware-rewrite'));
+   assert.equal(target.pathname,'/landing-v3.html');assert.equal(target.searchParams.get('ref'),code);
+   assert.equal(target.searchParams.get('utm_source'),url.searchParams.get('utm_source'));
+   assert.match(response.headers.get('cache-control'),/no-store/);
+   assert.equal(landingReferral(url),code);
+  }
+ }
+ const slash=await middleware(new Request(base+'/viniju/?utm_source=wa'));
+ assert.equal(slash.status,307);assert.equal(new URL(slash.headers.get('location')).pathname,'/viniju');
+ for(const [path,code] of [['/',''],['/lp3',''],['/LP2',''],['/landing-v3.html',''],['/lp3?ref=viniju','VINIJU'],['/?ref=viniju','VINIJU']])assert.equal(landingReferral(new URL(path,base)),code);
 });

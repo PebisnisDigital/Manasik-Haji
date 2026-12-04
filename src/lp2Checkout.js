@@ -1,5 +1,6 @@
 import { timeoutSignal } from './requestTimeout.ts';
 import { manualConfirmationUrl } from './registrationHandoff.ts';
+import { landingReferral } from './landingReferral.js';
 
 const el = (id) => document.getElementById(id);
 const dialog = el('checkout');
@@ -9,8 +10,7 @@ const coupon = el('coupon');
 const method = el('method');
 const status = el('checkout-status');
 const money = (n) => 'Rp' + n.toLocaleString('id-ID');
-const ref =
-  new URLSearchParams(location.search).get('ref')?.trim().toUpperCase() || '';
+const ref = landingReferral(location);
 let ticket,
   offer,
   quote,

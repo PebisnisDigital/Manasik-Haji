@@ -41,7 +41,13 @@ export default async function middleware(request){
  const send=(path,ref)=>{const target=new URL(url.href);target.pathname=path;target.hash='';if(ref)target.searchParams.set('ref',ref.toUpperCase());return new Response(null,{status:307,headers:{...cacheHeaders,Location:target.href}});};
  if(navigation&&/^\/lp1\/?$/i.test(url.pathname))return send('/index.html');
  if(navigation&&/^\/lp3\/$/i.test(url.pathname))return send('/lp3');
- const slug=referralSlug(url);if(navigation&&!route.protected&&slug)return send('/lp3',slug);
+ const slug=referralSlug(url);
+ if(navigation&&!route.protected&&slug){
+  // Canonicalize only a trailing slash, so relative LP3 assets resolve at the site root.
+  if(url.pathname.endsWith('/'))return send(url.pathname.slice(0,-1));
+  const target=new URL(url.href);target.pathname='/landing-v3.html';target.hash='';target.searchParams.set('ref',slug.toUpperCase());
+  return new Response(null,{headers:{...cacheHeaders,'x-middleware-rewrite':target.href}});
+ }
  const marketingOnly=[...url.searchParams.keys()].every(k=>k==='ref'||/^utm_[a-z_]+$/i.test(k)||['fbclid','gclid','ttclid','msclkid'].includes(k));
  const ref=url.searchParams.get('ref')||'';
  if(navigation&&!route.protected&&marketingOnly){
