@@ -1806,3 +1806,68 @@ main > .faq:last-child{padding-bottom:calc(110px + env(safe-area-inset-bottom, 0
 @keyframes footer-shadow-gentle-v18{0%,12%{opacity:.28;transform:scale(1.04,.85)}29%{opacity:.6;transform:scale(.98,.85)}63%,100%{opacity:.4;transform:scale(1,.85)}}
 @keyframes footer-wave-gentle-v18{0%,27%{opacity:0;transform:scale(1)}29%{opacity:.65;transform:scale(1.02)}64%,100%{opacity:0;transform:scale(1.08,1.24)}}
 @keyframes footer-wave-second-gentle-v18{0%,34%{opacity:0;transform:scale(1)}36%{opacity:.5;transform:scale(1.02)}72%,100%{opacity:0;transform:scale(1.09,1.3)}}
+
+
+/* LP2 design refinement — staging, premium editorial hierarchy and accessible controls. */
+:root{--ink:#211f1a;--muted:#545149;--gold:#79551e;--line:#e1d8c7;--measure:760px}
+body{line-height:1.65}
+.topbar{background:#fffdf8;border-bottom-color:#e2d5bb;backdrop-filter:none}
+.nav-cta{min-height:44px;font-size:13px;padding-inline:16px}
+.hero{background:linear-gradient(180deg,#f8f0df 0%,#fffdf8 52%,#fff 100%)}
+.hero-inner{padding-top:clamp(32px,5vw,58px)}
+.hero::before,.hero::after{opacity:.24}
+.hero .intro{max-width:580px;font-size:clamp(17px,2.2vw,20px);line-height:1.6}
+.hero .hero-actions{margin:24px auto 12px;max-width:570px;gap:10px}
+.hero .hero-actions .btn{min-height:54px;font-size:16px;padding:14px 18px;flex:1}
+.hero .hero-actions .primary{background:#e9bf70;border-color:#a7792e;color:#20190f;box-shadow:0 3px 0 #a7792e}
+.hero .game-gallery{margin:26px auto 0;border:1px solid #a98c52;border-radius:18px;box-shadow:0 10px 24px #3a2d191f}
+.hero .game-screen{height:clamp(235px,48vw,390px)}
+.hero .area-choices{padding:10px;gap:8px}
+.hero .area-choice{min-height:52px}
+.hero .area-choice img{height:52px}
+.hero .area-choice span{font-size:13px}
+.hero .facts{margin:22px auto 0;padding:0 0 32px;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.hero .facts>div,.hero .facts>div+div{border:1px solid #e5d9c1;border-radius:10px;justify-content:flex-start;min-height:74px;padding:13px;background:#fffdf9;gap:10px}
+.hero .facts .icon{width:24px;height:24px}
+.hero .facts b{font-size:14px;line-height:1.35}
+.hero .facts small{font-size:13px;line-height:1.4;color:#5a5347}
+main>.section{padding-block:clamp(44px,7vw,76px)}
+main .lead{font-size:clamp(17px,2vw,19px);line-height:1.65}
+.problem-list li,.danger-list li{border-radius:10px}
+.problem-list li p,.danger-list h3{overflow-wrap:break-word}
+.chapter summary{min-height:58px}
+.chapter li span,.souvenir p,.benefit-grid p,.questions p{font-size:16px;line-height:1.6}
+.questions summary{min-height:56px;font-size:17px}
+.audience-slide-copy p{font-size:14px;line-height:1.55}
+.audience-slide-copy small{font-size:11px}
+#harga .small-note,.small-note{font-size:14px;line-height:1.6}
+#sticky.lp2-bottom-menu{background:#fffdf8;border-top:1px solid #d5bc85;backdrop-filter:none}
+#sticky .lp2-menu-inner{max-width:760px}
+#sticky .lp2-menu-enter{color:#fff9eb}
+:where(button,a,summary,input):focus-visible{outline:3px solid #79551e;outline-offset:3px}
+@media(min-width:700px){
+ .hero .facts{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .hero .facts>div,.hero .facts>div+div{flex-direction:column;align-items:flex-start;min-height:104px}
+ .hero .facts b{font-size:14px}
+ .hero .facts small{font-size:13px}
+}
+@media(max-width:480px){
+ .hero .hero-actions{flex-direction:column;gap:11px;margin-top:20px}
+ .hero .hero-actions .btn{width:100%;font-size:16px}
+ .hero .facts>div,.hero .facts>div+div{padding:10px 8px;gap:7px;min-height:76px}
+ .hero .facts .icon{width:20px;height:20px}
+ .hero .facts b{font-size:13px}
+ .hero .facts small{font-size:12px}
+ .hero .area-choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #sticky .btn{min-height:55px;font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ #sticky .footer-stamp-face,#sticky .footer-stamp-shadow,#sticky .footer-stamp-trail,#sticky .footer-stamp-ring,#sticky .footer-stamp-rays,
+ #harga .offer,#harga .offer-prices,#harga .pricing-cta,#harga .pricing-cta::after,#harga .pricing-pointing-hands span,
+ .stamp-stage,.stamp-stage::before,.stamp-word{animation:none!important;transform:none!important;will-change:auto!important}
+ #sticky .footer-stamp-ring,#sticky .footer-stamp-rays,#sticky .footer-stamp-trail,#harga .pricing-cta::after{opacity:0!important}
+ .audience-section .audience-track{animation:none!important;transform:none!important;will-change:auto}
+ .audience-section .audience-marquee{overflow-x:auto}
+ .audience-section .audience-clone{display:none}
+}
