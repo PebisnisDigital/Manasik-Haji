@@ -83,6 +83,23 @@
           "value": "no-referrer"
         }
       ]
+    },
+    {
+      "source": "/kontenkalender",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store, max-age=0"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        }
+      ]
     }
   ],
   "redirects": [
@@ -143,12 +160,16 @@
       "permanent": false
     },
     {
-      "source": "/:code((?!api$|assets$|public$|index$|[lL][pP]2$|[lL][aA][nN][dD][iI][nN][gG]-[vV]2$|member-lite$|bankkonten$|checkout$|affiliate$|account$|admin$|studio$|peserta$|verify$|offline$|district$|manasik$|player$|sai$|umrah$|hajj$|explore$|legacy$|adventure$|adventure-map$|avatar-preview$|oleh-oleh$|certificate-admin$|voice-admin$|character-preview$|[a-z-]+-adventure$)[A-Za-z0-9][A-Za-z0-9-]{2,29})",
+      "source": "/:code((?!api$|assets$|public$|index$|[lL][pP]2$|[lL][aA][nN][dD][iI][nN][gG]-[vV]2$|member-lite$|bankkonten$|kontenkalender$|checkout$|affiliate$|account$|admin$|studio$|peserta$|verify$|offline$|district$|manasik$|player$|sai$|umrah$|hajj$|explore$|legacy$|adventure$|adventure-map$|avatar-preview$|oleh-oleh$|certificate-admin$|voice-admin$|character-preview$|[a-z-]+-adventure$)[A-Za-z0-9][A-Za-z0-9-]{2,29})",
       "destination": "/index.html?ref=:code",
       "permanent": false
     }
   ],
   "rewrites": [
+    {
+      "source": "/kontenkalender",
+      "destination": "/kontenkalender.html"
+    },
     {
       "source": "/member-lite",
       "destination": "/member-lite.html"
