@@ -9,12 +9,13 @@
 <div class="date-head"><h2 id="dateTitle"></h2><button id="today">Hari ini</button></div>
 <div class="tabs" id="tabs" aria-label="Kategori konten"></div>
 <p class="status" id="status" role="status">Memuat konten…</p><button id="retry" hidden>Coba lagi</button>
-<div id="cards" aria-live="polite"></div><p class="notice">Kalender edisi awal: 4 Desember 2026 sampai 2 Januari 2027. Konten promosi menggunakan bank konten yang sudah tersedia; tips disusun khusus untuk kalender. Belum tersinkron otomatis dengan kiriman Telegram.</p>
+<div id="cards" aria-live="polite"></div><p class="notice" id="sourceNote">Kalender edisi awal: 4 Desember 2026 sampai 2 Januari 2027. Konten promosi menggunakan bank konten yang sudah tersedia; tips disusun khusus untuk kalender. Belum tersinkron otomatis dengan kiriman Telegram.</p>
 </main><div id="toast" role="status" aria-live="polite"></div>
 <script>
 (function(){
 'use strict';
 var $=function(id){return document.getElementById(id);};
+var designPreview=/^\/kontenkalender-preview(?:\.html)?\/?$/.test(location.pathname)||new URLSearchParams(location.search).get("design")==="1";
 var start=Date.UTC(2026,11,4),ms=86400000;
 var todayParts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
 var part=function(k){return Number(todayParts.find(function(p){return p.type===k;}).value);};
@@ -72,6 +73,27 @@ function render(){$('dateTitle').textContent=dateFmt.format(new Date(selected));
 function shift(delta){var d=new Date(Date.UTC(year,month+delta,1));year=d.getUTCFullYear();month=d.getUTCMonth();selected=Date.UTC(year,month,1);render();}
 $('prev').onclick=function(){shift(-1);};$('next').onclick=function(){shift(1);};$('today').onclick=function(){selected=today;year=new Date(today).getUTCFullYear();month=new Date(today).getUTCMonth();render();};
 async function load(){$('status').textContent='Memuat konten…';$('retry').hidden=true;try{var controller=new AbortController();var timeout=setTimeout(function(){controller.abort();},15000);var res;try{res=await fetch('/api/threads?action=bank-content',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:'{}',signal:controller.signal});}finally{clearTimeout(timeout);}var data=await res.json();if(!res.ok||!Array.isArray(data.contents))throw Error('not available');rows=data.contents;loaded=true;$('status').textContent='';}catch(e){loaded=false;rows=[];$('status').textContent='Konten belum bisa dimuat.. pastikan sudah masuk sebagai member.';$('retry').hidden=false;}render();}
-$('retry').onclick=load;render();load();
+$('retry').onclick=load;
+if(designPreview){
+ var examples=[
+ ['threads','Pengen jualan online.. tapi buka kolom posting aja udah bengong. Ada yg begini juga?'],
+ ['threads','Anak hafal jalan di game. Orang tuanya bisa belajar mengenal tahapan manasik lewat game juga, lho.'],
+ ['threads','AI bisa bantu bikin bahan jualan. Klo kamu masih bingung mau jual apa, mulai belajar dulu aja..'],
+ ['threads','Main game biasanya keluar duit.. ini ada peluang komisi dari affiliate juga. Penasaran?'],
+ ['threads','Ada yg lebih gampang belajar kalau langsung lihat gambar daripada baca buku?'],
+ ['wa_status','Pengen jualan tapi bingung bikin caption? Ada AI yg bisa bantu ngonten.. hehe'],
+ ['wa_status','Belum berangkat ke Mekkah.. belajar ilmunya bisa mulai sekarang.'],
+ ['wa_status','Jualan gk harus jadi selebgram dulu.. mulai aja dari yg udah kenal kita.'],
+ ['wa_status','Kenalan sama AUTOJUALAN.. sistem yg bantu urusan konten promosi.'],
+ ['wa_group','Bapak ibu, ada yg lagi belajar jualan online tapi masih bingung bikin konten? Sekarang ada sistem yg bantu ngonten pakai AI nih..'],
+ ['wa_group','Pernah dengar game edukasi buat mengenal manasik haji? Menarik juga buat belajar dari rumah.']
+ ];
+ var groups={threads:'H',wa_status:'S',wa_group:'G'};
+ for(var d=1;d<=7;d++)examples.forEach(function(e,i){rows.push({id:'demo-'+d+'-'+i,title:groups[e[0]]+String(d).padStart(2,'0')+' / '+(i+1),destination:e[0],body:e[1]});});
+ loaded=true;
+ $('status').textContent='Preview desain • contoh konten, bukan kiriman Telegram asli.';
+ $('sourceNote').textContent='Mode preview: contoh konten 4–10 Desember dan tips 30 hari. Tidak terhubung dengan database member.';
+ render();
+}else{render();load();}
 })();
 </script></body></html>
