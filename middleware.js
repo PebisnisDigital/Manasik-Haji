@@ -38,6 +38,8 @@ export default async function middleware(request){
  const url=new URL(request.url),route=classify(url);
  const slug=referralSlug(url);if(!route.protected&&slug){const target=new URL('/index.html',url.origin);target.searchParams.set('ref',slug.toUpperCase());return new Response(null,{status:307,headers:{...cacheHeaders,Location:target.href}});}
  if(!route.protected)return next();
+ // Design-only preview: static examples, never member data. Keep production gate intact.
+ if(route.name==='kontenkalender'&&url.searchParams.get('design')==='1'&&url.hostname.endsWith('-jualdigital.vercel.app')&&!['manasik-haji-jualdigital.vercel.app','manasik-haji-rho.vercel.app'].includes(url.hostname)&&!route.demo)return next(true);
  // Admin preview serves only the empty HTML shell; its RPC independently verifies superadmin.
  if(route.name==='bankkonten'&&url.searchParams.get('admin')==='1'&&!route.demo)return next(true);
  const verdict=await verifyMember(readMemberCookie(request));
