@@ -975,3 +975,29 @@ html body main .audience-marquee-viewport:active .audience-marquee-track{animati
  main .audience-marquee-track .audience-grid-expanded img{height:112px}
  .audience-expanded-close{gap:6px;padding:12px}
 }
+
+/* One vertical pricing card, with the existing live price hooks intact. */
+main #harga .pricing-single{
+ display:flex;flex-direction:column;align-items:stretch;gap:0;
+ width:min(100%,540px);margin-inline:auto;
+ padding:clamp(20px,3.2vw,36px);
+ background:linear-gradient(155deg,#282117 0%,#141414 52%,#101010 100%);
+ border:1px solid #aa8b4e;border-radius:24px;
+ box-shadow:0 12px 38px #0006;
+}
+main #harga .pricing-copy{text-align:center}
+main #harga .pricing-copy h2{font-size:clamp(28px,3.1vw,43px);line-height:1.1;margin-inline:auto}
+main #harga .pricing-copy .check-list{width:fit-content;max-width:100%;margin:24px auto;gap:11px;text-align:left}
+main #harga .pricing-copy .check-list li{font-size:clamp(15px,1.35vw,18px)}
+main #harga .pricing-single .price-box{
+ display:flex;flex-direction:column;align-items:center;gap:8px;
+ background:none;border:0;border-top:1px solid #8a724b70;
+ border-radius:0;box-shadow:none;padding:22px 0 0;text-align:center;
+}
+main #harga .offer-prices{flex-direction:column;align-items:center;gap:7px;margin:0}
+main #harga .offer-prices strong{font-size:clamp(40px,7vw,62px);line-height:1.06}
+main #harga .offer-prices del{font-size:18px}
+main #harga .price-box .fine{max-width:38ch;font-size:13px;line-height:1.45;margin:4px auto}
+main #harga .price-box .btn{width:100%;min-height:56px;margin:7px 0 0;font-size:18px}
+main #harga .savings{margin:0}
+@media(max-width:620px){main #harga .pricing-single{padding:22px 17px;border-radius:20px}main #harga .pricing-copy .check-list{margin-block:20px}main #harga .price-box .btn{font-size:17px}}

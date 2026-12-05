@@ -465,7 +465,7 @@ test('LP3 uses black marketing backgrounds and high-contrast cards without chang
  const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
  const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
  const theme=css.slice(css.lastIndexOf('/* LP3 Black & Gold design system.'));
- assert.ok(html.includes('landing.css?v=20261205-audience-clean-heading'));
+ assert.ok(html.includes('landing.css?v=20261205-pricing-single'));
  assert.ok(theme.includes('body{background:#080808;color:#f8f7f4}'));
  assert.ok(theme.includes('main#konten{'));assert.ok(theme.includes('--muted:#d0cbc1'));
  for(const selector of ['.site-header{','.sticky-actions{','main .opening-points li{','main .level-gallery li{','main .souvenir-card{','main .audience-grid li,main .start-grid li{','main .pricing{','main .price-box{','main .disclosure{']){
@@ -528,4 +528,18 @@ test('LP3 audience heading omits the introductory tagline',()=>{
  assert.ok(!section.includes('Tidak harus sudah punya jadwal berangkat haji.'));
  assert.ok(!section.includes('Tidak harus sudah jago jualan.'));
  assert.ok(section.includes('SIAPA SAJA YANG COCOK IKUTAN HAJJI.DIGITAL?'));
+});
+
+test('LP3 pricing is a single vertical card with existing dynamic pricing and checkout hooks',()=>{
+ const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
+ const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
+ const section=html.slice(html.indexOf('id="harga"'),html.indexOf('id="faq"'));
+ assert.ok(section.includes('class="pricing pricing-single"'));
+ for(const key of ['normal','promo','percent','saving'])assert.ok(section.includes('data-amount="'+key+'"'));
+ assert.ok(section.includes('data-checkout>Daftar sekarang'));
+ const rules=css.slice(css.lastIndexOf('/* One vertical pricing card'));
+ assert.ok(rules.includes('display:flex;flex-direction:column;align-items:stretch'));
+ assert.ok(rules.includes('width:min(100%,540px)'));
+ assert.ok(rules.includes('background:none;border:0;border-top:'));
+ assert.ok(rules.includes('box-shadow:none'));
 });
