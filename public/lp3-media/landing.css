@@ -928,3 +928,27 @@ main .disclosure p{color:#d0cbc1}
 main .closing{background:#080808}
 /* Native controls and payment/invoice colors remain unchanged. */
 dialog{color:#18231e}
+
+/* Audience: all 36 original LP2 audience illustrations, grouped for scanning.
+   Static grid avoids repeated cards, moving tracks and heavy scripts. */
+main .audience-expanded{padding-block:clamp(12px,2vw,24px)}
+.audience-expanded .section-head{margin-bottom:clamp(22px,3vw,38px)}
+.audience-expanded .section-head h2{max-width:960px;font-size:clamp(30px,4.2vw,57px);line-height:1.08}
+.audience-expanded .audience-expanded-intro{font-size:clamp(16px,1.6vw,21px);color:#e1d9c8;line-height:1.45}
+.audience-category{margin-block:clamp(25px,4vw,48px)}
+.audience-category-heading{text-align:center;margin-bottom:16px}
+.audience-category-heading span{display:block;color:#ffdc79;font-size:clamp(12px,1.1vw,15px);font-weight:850;letter-spacing:.065em}
+.audience-category-heading h3{color:#fff;font-size:clamp(22px,2.5vw,33px);margin-top:5px}
+main .audience-grid-expanded{grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(8px,1vw,14px)}
+main .audience-grid-expanded li{min-width:0;display:flex;flex-direction:column;align-items:stretch;background:#181818;color:#fff;border:1px solid #7e683d;border-radius:16px;padding:7px;box-shadow:0 3px 0 #574326,0 6px 15px #0006}
+main .audience-grid-expanded img{width:100%;height:auto;aspect-ratio:184/174;object-fit:contain;border-radius:10px;background:#f4ead5}
+.audience-card-copy{display:flex;flex:1;flex-direction:column;align-items:center;gap:6px;padding:10px 5px 7px;text-align:center}
+main .audience-grid-expanded strong{padding:0;font-size:clamp(15px,1.23vw,18px);line-height:1.25;font-weight:850;color:#fff}
+.audience-card-copy p{font-size:clamp(13px,1vw,15px);line-height:1.4;color:#d0cbc1}
+.audience-expanded-close{text-align:center;display:flex;flex-direction:column;align-items:center;gap:13px;border:1px solid #8e7543;border-radius:20px;background:linear-gradient(145deg,#252017,#151515);padding:clamp(22px,4vw,42px)}
+.audience-expanded-close h3{color:#ffdc79;font-size:clamp(25px,3vw,38px)}
+.audience-expanded-close p{color:#e2dacc}
+.audience-expanded-close .btn{min-height:52px;padding-inline:28px}
+@media(max-width:1100px){main .audience-grid-expanded{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:760px){main .audience-grid-expanded{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:620px){main .audience-grid-expanded{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.audience-expanded .section-head h2{font-size:clamp(27px,7.8vw,39px)}.audience-card-copy{padding:8px 3px 6px}.audience-card-copy p{font-size:13px}.audience-category-heading h3{font-size:23px}}

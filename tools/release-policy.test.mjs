@@ -465,7 +465,7 @@ test('LP3 uses black marketing backgrounds and high-contrast cards without chang
  const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
  const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
  const theme=css.slice(css.lastIndexOf('/* LP3 Black & Gold design system.'));
- assert.ok(html.includes('landing.css?v=20261205-black-gold-all'));
+ assert.ok(html.includes('landing.css?v=20261205-audience36'));
  assert.ok(theme.includes('body{background:#080808;color:#f8f7f4}'));
  assert.ok(theme.includes('main#konten{'));assert.ok(theme.includes('--muted:#d0cbc1'));
  for(const selector of ['.site-header{','.sticky-actions{','main .opening-points li{','main .level-gallery li{','main .souvenir-card{','main .audience-grid li,main .start-grid li{','main .pricing{','main .price-box{','main .disclosure{']){
@@ -476,4 +476,17 @@ test('LP3 uses black marketing backgrounds and high-contrast cards without chang
  assert.ok(css.includes('linear-gradient(180deg,#ffe992'));
  assert.ok(css.includes('color-scheme:light'));assert.ok(theme.includes('dialog{color:#18231e}'));
  assert.ok(!theme.includes('dialog input'));assert.ok(!theme.includes('#invoice'));
+});
+
+test('LP3 expands target audience from all 36 unique LP2 illustrations and retains three source groups',()=>{
+ const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
+ const source=fs.readFileSync(new URL('../public/landing-v2.html',import.meta.url),'utf8');
+ const section=html.slice(html.indexOf('id="untuk-siapa"'),html.indexOf('id="cara-main"'));
+ const matches=Array.from(section.matchAll(/src="\.\/lp2-media\/(audience-\d+\.svg)\?v=1"/g),m=>m[1]);
+ assert.equal(matches.length,36);assert.equal(new Set(matches).size,36);
+ const groups=section.split('<ul class="audience-grid audience-grid-expanded">').slice(1);
+ assert.equal(groups.length,3);for(const group of groups)assert.equal((group.split('</ul>')[0].match(/<li>/g)||[]).length,12);
+ for(const asset of matches){assert.ok(source.includes(asset));assert.ok(fs.existsSync(new URL('../public/lp2-media/'+asset,import.meta.url)));}
+ assert.ok(section.includes('data-checkout>Daftar Sekarang'));
+ assert.ok(!/manasik/i.test(section));
 });
