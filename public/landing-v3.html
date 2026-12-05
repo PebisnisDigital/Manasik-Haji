@@ -8,12 +8,12 @@
   <title>HAJJI.DIGITAL — Game Haji &amp; Umroh 3D</title>
   <link rel="icon" href="./pwa-icon.svg" type="image/svg+xml">
   <link rel="preload" href="./lp2-media/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./lp3-media/landing.css?v=20261205-pricing-single">
+  <link rel="stylesheet" href="./lp3-media/landing.css?v=20261205-header-only">
   <script src="./lp3-media/motion-preference.js?v=1" defer></script>
   <script src="./lp3-media/landing.js?v=20261205-audience-autoplay" defer></script>
   <script src="./lp3-media/level-carousel.js?v=20261205-6" defer></script>
   <script src="./lp3-media/hero-parallax.js?v=20261205-3" defer></script>
-  <script src="./lp3-media/hero-viewport.js?v=9" defer></script>
+  <script src="./lp3-media/hero-viewport.js?v=10" defer></script>
   <link rel="stylesheet" href="./lp2-media/manual-invoice.css?v=1">
   <script type="module" src="./lp2-media/checkout.js?v=20261204-bank-card"></script>
   <script src="./lp2-media/member-login.js?v=20261204-direct-entry" defer></script>
@@ -26,10 +26,10 @@
         <img src="./lp2-media/hajji-logo.png" width="42" height="42" alt="">
         <span>HAJJI.DIGITAL</span>
       </a>
-      <nav aria-label="Navigasi utama">
-        <a href="#game">Game</a><a href="#oleh-oleh">Oleh-Oleh</a><a href="#affiliate">Affiliate</a><a href="#autojualan">Autojualan</a><a href="#faq">FAQ</a>
-      </nav>
-      <button type="button" class="btn primary header-cta" data-checkout>Daftar sekarang</button>
+      <div class="header-actions" aria-label="Pendaftaran dan akses peserta">
+        <button type="button" class="btn secondary" id="open-member-login">MASUK</button>
+        <button type="button" class="btn primary header-cta" data-checkout>DAFTAR</button>
+      </div>
     </div>
   </header>
   <!-- LP3_PREVIEW_NOTICE -->
@@ -344,10 +344,6 @@
       <div class="wrap closing-copy"><h2 id="closing-title">Ilmunya bisa<br>mulai sekarang.</h2><p>Mulai kenali perjalanan haji dari rumah, sesuai waktumu.</p><button type="button" class="btn primary" data-checkout>Daftar sekarang</button></div>
     </section>
   </main>
-  <div class="sticky-actions" aria-label="Pendaftaran dan akses peserta">
-    <button type="button" class="btn secondary" id="open-member-login">Masuk Game</button>
-    <button type="button" class="btn primary" data-checkout>Daftar sekarang</button>
-  </div>
     <dialog id="checkout" aria-labelledby="dialog-title">
       <div class="dialog-head">
         <h2 class="kicker" style="margin:0;font-size:clamp(14px,4vw,19px);line-height:1.3">

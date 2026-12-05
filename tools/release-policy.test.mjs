@@ -290,7 +290,7 @@ test('opening problem and danger section fills viewport and shares navigation me
  assert.ok(rule.includes('min-height:calc(100svh - var(--hero-header-height) - var(--hero-footer-height))'));
  assert.ok(rule.includes('align-items:center'));assert.ok(rule.includes('align-content:center'));
  assert.ok(rule.includes('grid-template-columns:minmax(0,1fr)'));
- assert.ok(rule.includes('min-height:calc(100svh - var(--hero-footer-height))'));
+ assert.ok(rule.includes('min-height:calc(100svh - var(--hero-header-height) - var(--hero-footer-height))'));
  const opening=html.slice(html.indexOf('<div class="wrap opening">'),html.indexOf('id="solusi"'));
  assert.ok(opening.includes('id="problem"'));assert.ok(opening.includes('id="bahaya"'));
  const code=fs.readFileSync(new URL('../public/lp3-media/hero-viewport.js',import.meta.url),'utf8');
@@ -383,12 +383,12 @@ test('LP3 cinematic section backgrounds use neutral black gradients while retain
  assert.ok(css.includes('linear-gradient(135deg,#a92232,#7e1724)'));
 });
 
-test('LP3 closing subtitle is centered and the redundant footer is removed without removing sticky actions',()=>{
+test('LP3 closing subtitle is centered and the redundant footer is removed with navigation consolidated in the header',()=>{
  const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
  const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
  assert.ok(css.includes('.closing-copy p{margin:12px auto 20px;font-weight:650;text-align:center}'));
  assert.ok(!html.includes('class="site-footer"'));
- assert.ok(html.includes('class="sticky-actions"'));
+ assert.ok(!html.includes('class="sticky-actions"'));
  assert.ok(html.includes('Mulai kenali perjalanan haji dari rumah, sesuai waktumu.'));
 });
 
@@ -465,10 +465,10 @@ test('LP3 uses black marketing backgrounds and high-contrast cards without chang
  const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
  const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
  const theme=css.slice(css.lastIndexOf('/* LP3 Black & Gold design system.'));
- assert.ok(html.includes('landing.css?v=20261205-pricing-single'));
+ assert.ok(html.includes('landing.css?v=20261205-header-only'));
  assert.ok(theme.includes('body{background:#080808;color:#f8f7f4}'));
  assert.ok(theme.includes('main#konten{'));assert.ok(theme.includes('--muted:#d0cbc1'));
- for(const selector of ['.site-header{','.sticky-actions{','main .opening-points li{','main .level-gallery li{','main .souvenir-card{','main .audience-grid li,main .start-grid li{','main .pricing{','main .price-box{','main .disclosure{']){
+ for(const selector of ['.site-header{','.header-actions','main .opening-points li{','main .level-gallery li{','main .souvenir-card{','main .audience-grid li,main .start-grid li{','main .pricing{','main .price-box{','main .disclosure{']){
   assert.ok(theme.includes(selector),selector);
  }
  assert.ok(css.includes('background:#080808;color:#fff;padding-block:clamp(18px,3vh,38px)'));
@@ -542,4 +542,19 @@ test('LP3 pricing is a single vertical card with existing dynamic pricing and ch
  assert.ok(rules.includes('width:min(100%,540px)'));
  assert.ok(rules.includes('background:none;border:0;border-top:'));
  assert.ok(rules.includes('box-shadow:none'));
+});
+
+test('LP3 uses only sticky header navigation and preserves registration and member login',()=>{
+ const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
+ const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
+ const header=html.match(/<header class="site-header">[\s\S]*?<\/header>/)[0];
+ assert.ok(header.includes('id="open-member-login">MASUK'));
+ assert.ok(header.includes('data-checkout>DAFTAR'));
+ assert.equal((html.match(/id="open-member-login"/g)||[]).length,1);
+ assert.ok(!header.includes('<nav'));assert.ok(!html.includes('class="sticky-actions"'));
+ assert.ok(css.includes('body{padding-bottom:0}'));
+ const code=fs.readFileSync(new URL('../public/lp3-media/hero-viewport.js',import.meta.url),'utf8');
+ const values=new Map(),hero={style:{setProperty:(k,v)=>values.set(k,v)}};
+ vm.runInNewContext(code,{document:{querySelector:s=>({'.hero':hero,'.site-header':{getBoundingClientRect:()=>({height:61})}})[s]},window:{addEventListener(){}}});
+ assert.equal(values.get('--hero-header-height'),'61px');assert.equal(values.get('--hero-footer-height'),'0px');
 });
