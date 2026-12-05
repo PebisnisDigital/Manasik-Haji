@@ -465,7 +465,7 @@ test('LP3 uses black marketing backgrounds and high-contrast cards without chang
  const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
  const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
  const theme=css.slice(css.lastIndexOf('/* LP3 Black & Gold design system.'));
- assert.ok(html.includes('landing.css?v=20261205-audience-autoplay'));
+ assert.ok(html.includes('landing.css?v=20261205-audience-clean-heading'));
  assert.ok(theme.includes('body{background:#080808;color:#f8f7f4}'));
  assert.ok(theme.includes('main#konten{'));assert.ok(theme.includes('--muted:#d0cbc1'));
  for(const selector of ['.site-header{','.sticky-actions{','main .opening-points li{','main .level-gallery li{','main .souvenir-card{','main .audience-grid li,main .start-grid li{','main .pricing{','main .price-box{','main .disclosure{']){
@@ -519,4 +519,13 @@ test('LP3 audience row starts automatically without buttons or persisted pause s
  assert.ok(!rule.includes('.is-paused'));
  assert.ok(rule.includes('html body main .audience-marquee-track{animation-duration:138s!important;animation-play-state:running}'));
  assert.ok(rule.includes('.audience-marquee-viewport:focus .audience-marquee-track'));
+});
+
+test('LP3 audience heading omits the introductory tagline',()=>{
+ const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
+ const section=html.slice(html.indexOf('id="untuk-siapa"'),html.indexOf('id="cara-main"'));
+ assert.ok(!section.includes('audience-expanded-intro'));
+ assert.ok(!section.includes('Tidak harus sudah punya jadwal berangkat haji.'));
+ assert.ok(!section.includes('Tidak harus sudah jago jualan.'));
+ assert.ok(section.includes('SIAPA SAJA YANG COCOK IKUTAN HAJJI.DIGITAL?'));
 });
