@@ -594,3 +594,69 @@ main #game .level-gallery.is-coverflow li[data-slot="right"]{transform:translate
  main #game .level-gallery.is-coverflow figure{height:clamp(145px,36vh,230px)}
  main #game .level-gallery.is-coverflow li>div{padding:12px 16px}
 }
+
+/* Tilted circular orbit: its near/front arc bows DOWN, rather than arching up.
+   Every slot uses the same transform list, so interpolation rotates around
+   the tilted axis instead of linearly sliding between unrelated positions. */
+main #game .level-gallery.is-coverflow {
+  --orbit-radius: min(911px, calc(54.25vw - 26.04px));
+  --orbit-tilt: -40deg;
+  --orbit-untilt: 40deg;
+  --orbit-origin-y: calc(var(--orbit-radius) * -.642788);
+  --orbit-origin-z: calc(var(--orbit-radius) * -.766044);
+  padding-top:clamp(58px,7vw,112px);
+  padding-bottom:30px;
+  perspective:1800px;
+}
+main #game .level-gallery.is-coverflow li[data-slot] {
+  --orbit-angle:180deg;
+  --orbit-counter:-180deg;
+  --orbit-facing:0deg;
+  --orbit-scale:.58;
+  transform:translate3d(0,var(--orbit-origin-y),var(--orbit-origin-z))
+    rotateX(var(--orbit-tilt)) rotateY(var(--orbit-angle))
+    translateZ(var(--orbit-radius))
+    rotateY(var(--orbit-counter)) rotateX(var(--orbit-untilt))
+    rotateY(var(--orbit-facing)) scale(var(--orbit-scale));
+}
+main #game .level-gallery.is-coverflow li[data-slot="center"] {
+  --orbit-angle:0deg;--orbit-counter:0deg;--orbit-facing:0deg;--orbit-scale:1;
+}
+main #game .level-gallery.is-coverflow li[data-slot="left"] {
+  --orbit-angle:-40deg;--orbit-counter:40deg;--orbit-facing:18deg;--orbit-scale:.98;
+}
+main #game .level-gallery.is-coverflow li[data-slot="right"] {
+  --orbit-angle:40deg;--orbit-counter:-40deg;--orbit-facing:-18deg;--orbit-scale:.98;
+}
+main #game .level-gallery.is-coverflow li[data-slot="far-left"] {
+  --orbit-angle:-80deg;--orbit-counter:80deg;--orbit-facing:42deg;--orbit-scale:.8;
+}
+main #game .level-gallery.is-coverflow li[data-slot="far-right"] {
+  --orbit-angle:80deg;--orbit-counter:-80deg;--orbit-facing:-42deg;--orbit-scale:.8;
+}
+main #game .level-gallery.is-coverflow li[data-slot="rear-left"] {
+  --orbit-angle:-120deg;--orbit-counter:120deg;--orbit-facing:60deg;--orbit-scale:.65;
+}
+main #game .level-gallery.is-coverflow li[data-slot="rear-right"] {
+  --orbit-angle:120deg;--orbit-counter:-120deg;--orbit-facing:-60deg;--orbit-scale:.65;
+}
+@media(max-width:760px){
+  main #game .level-gallery.is-coverflow{--orbit-radius:calc(54.25vw - 13.02px)}
+}
+@media(max-width:620px){
+  main #game .level-gallery.is-coverflow{
+    --orbit-radius:calc(117.6vw - 28.224px);
+    padding-top:clamp(42px,10vw,64px);
+    padding-bottom:22px;
+    perspective:1100px;
+  }
+  main #game .level-gallery.is-coverflow li[data-slot="left"]{
+    --orbit-angle:-36deg;--orbit-counter:36deg;--orbit-facing:14deg;--orbit-scale:.94;
+  }
+  main #game .level-gallery.is-coverflow li[data-slot="right"]{
+    --orbit-angle:36deg;--orbit-counter:-36deg;--orbit-facing:-14deg;--orbit-scale:.94;
+  }
+}
+@media(max-height:540px) and (min-width:621px){
+  main #game .level-gallery.is-coverflow{padding-top:42px;padding-bottom:18px;--orbit-tilt:-26deg;--orbit-untilt:26deg;--orbit-origin-y:calc(var(--orbit-radius) * -.438371);--orbit-origin-z:calc(var(--orbit-radius) * -.898794)}
+}

@@ -348,3 +348,19 @@ test('level showcase receives measured header and footer heights',()=>{
  vm.runInNewContext(code,{document:{querySelector:s=>els[s]},window:{addEventListener(){}}});
  assert.equal(values.get('--hero-header-height'),'72px');assert.equal(values.get('--hero-footer-height'),'64px');
 });
+
+test('level orbit follows a downward tilted circular path with matching transform functions',()=>{
+ const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
+ const orbit=css.slice(css.lastIndexOf('/* Tilted circular orbit:'));
+ assert.ok(orbit.includes('--orbit-tilt: -40deg'));
+ assert.ok(orbit.includes('rotateX(var(--orbit-tilt)) rotateY(var(--orbit-angle))'));
+ assert.ok(orbit.includes('translateZ(var(--orbit-radius))'));
+ assert.ok(orbit.includes('rotateY(var(--orbit-counter)) rotateX(var(--orbit-untilt))'));
+ assert.ok(orbit.includes('--orbit-angle:-40deg'));assert.ok(orbit.includes('--orbit-angle:40deg'));
+ const r=600,tilt=40*Math.PI/180;
+ const point=deg=>{const a=deg*Math.PI/180;return {x:r*Math.sin(a),y:r*Math.sin(tilt)*(Math.cos(a)-1),z:r*Math.cos(tilt)*(Math.cos(a)-1)}};
+ const center=point(0),left=point(-40),right=point(40);
+ assert.equal(center.y,0);assert.ok(left.y<0&&right.y<0);assert.ok(left.z<0&&right.z<0);
+ assert.ok(left.x<0&&right.x>0);assert.ok(Math.abs(left.y-right.y)<1e-9);
+ assert.ok(point(-80).y<left.y&&point(-80).z<left.z);
+});
