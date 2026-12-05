@@ -436,3 +436,16 @@ test('LP3 affiliate is a white single-column fullscreen section with game-style 
  assert.ok(rule.includes('background:#fff'));assert.ok(rule.includes('flex-direction:column;align-items:center;justify-content:center;text-align:center'));
  assert.ok(rule.includes('min-height:calc(100svh - var(--hero-header-height) - var(--hero-footer-height))'));
 });
+
+test('LP3 Autojualan is a fullscreen story with registration CTA and explicit activation conditions',()=>{
+ const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
+ const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
+ const section=html.slice(html.indexOf('<section class="autojualan-screen"'),html.indexOf('id="untuk-siapa"'));
+ assert.ok(section.includes('GAK BISA JUALAN?<br><em>PAKAI AUTOJUALAN</em>'));
+ assert.ok(section.includes('Gak bisa buat konten'));assert.ok(section.includes('Jarang posting di sosmed'));
+ assert.ok(section.includes('Enak atau Enak Banget?'));assert.ok(section.includes('data-checkout>Daftar Sekarang'));
+ assert.ok(section.includes('penjualan terverifikasi'));assert.ok(section.includes('beri izin'));
+ assert.ok(!section.includes('panel-autojualan.webp'));assert.ok(!section.includes('auto-steps'));
+ assert.ok(css.includes('main .autojualan-screen {'));
+ assert.ok(fs.readFileSync(new URL('../public/lp3-media/autojualan-game.svg',import.meta.url),'utf8').startsWith('<svg'));
+});
