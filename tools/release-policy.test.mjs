@@ -226,34 +226,33 @@ test('hero parallax has visible scroll and pointer movement and respects accessi
  const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');assert.ok(html.includes('hero-parallax.js'));
 });
 
-test('LP3 full-screen coverflow cycles all twelve levels automatically with no visible controls',()=>{
+test('LP3 continuous orbit loops all twelve levels with no visible controls and pauses offscreen',()=>{
  const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
  const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
  const section=html.slice(html.indexOf('id="game"'),html.indexOf('id="oleh-oleh"'));
  assert.equal((section.match(/class="level-number"/g)||[]).length,12);
  assert.ok(!section.includes('data-slide'));assert.ok(!section.includes('<button'));
- assert.ok(!section.includes('Dari miqat hingga tawaf perpisahan.'));
  assert.ok(html.includes('level-carousel.js'));assert.ok(!html.includes('level-motion-control'));
  assert.ok(css.includes('main #game {'));assert.ok(css.includes('height:clamp(180px,34vh,430px)'));
+ assert.ok(css.includes('animation:level-orbit 36s linear infinite'));
+ const delays=Array.from(css.matchAll(/nth-child\((\d+)\)\{animation-delay:-(\d+)s\}/g),m=>Number(m[2]));
+ assert.equal(delays.length,12);assert.deepEqual(delays.sort((a,b)=>a-b),Array.from({length:12},(_,i)=>i*3));
  const code=fs.readFileSync(new URL('../public/lp3-media/level-carousel.js',import.meta.url),'utf8');
+ assert.ok(!code.includes('setTimeout'));assert.ok(!code.includes('requestAnimationFrame'));
  function simulate(reduce=false){
-  const classes=new Set(),events={},docEvents={};
-  const cards=Array.from({length:12},()=>({slot:null,setAttribute(k,v){this.slot=v;},removeAttribute(){this.slot=null;}}));
-  let pending=null,observe=null;
-  const gallery={children:cards,classList:{add(...x){x.forEach(v=>classes.add(v));},remove(...x){x.forEach(v=>classes.delete(v));}},setAttribute(){},addEventListener(k,fn){events[k]=fn;}};
+  const classes=new Set(),events={},docEvents={};let observe=null;
+  const gallery={children:Array(12).fill({}),classList:{add(x){classes.add(x);},remove(x){classes.delete(x);}},setAttribute(){},addEventListener(k,fn){events[k]=fn;}};
   const document={hidden:false,getElementById:()=>gallery,addEventListener(k,fn){docEvents[k]=fn;}};
-  const reduced={matches:reduce};
-  const window={matchMedia:()=>reduced,setTimeout(fn){pending=fn;return 1;},clearTimeout(){pending=null;},IntersectionObserver:class{constructor(fn){observe=fn;}observe(){}}};
+  const window={matchMedia:()=>({matches:reduce}),IntersectionObserver:class{constructor(fn){observe=fn;}observe(){}}};
   vm.runInNewContext(code,{window,document});
-  return {cards,classes,events,document,docEvents,visible(v){observe([{isIntersecting:v}]);},tick(){assert.ok(pending);const fn=pending;pending=null;fn();},pending:()=>!!pending,center:()=>cards.findIndex(c=>c.slot==='center')};
+  return {classes,events,document,docEvents,visible(v){observe([{isIntersecting:v}]);}};
  }
- const sim=simulate();assert.equal(sim.center(),1);assert.equal(sim.pending(),false);sim.visible(true);
- for(let i=0;i<12;i++){assert.equal(sim.center(),(i+1)%12);assert.equal(sim.cards.filter(c=>['left','center','right'].includes(c.slot)).length,3);sim.tick();}
- assert.equal(sim.center(),1);
- sim.events.keydown({key:' ',preventDefault(){}});assert.equal(sim.pending(),false);
- sim.events.keydown({key:' ',preventDefault(){}});assert.equal(sim.pending(),true);
- sim.visible(false);assert.equal(sim.pending(),false);sim.visible(true);sim.document.hidden=true;sim.docEvents.visibilitychange();assert.equal(sim.pending(),false);
- const still=simulate(true);still.visible(true);assert.equal(still.pending(),true);assert.ok(still.classes.has('is-coverflow'));assert.ok(!still.classes.has('is-ready'));still.tick();assert.equal(still.center(),2);
+ const sim=simulate();assert.ok(sim.classes.has('is-coverflow'));assert.ok(!sim.classes.has('is-running'));sim.visible(true);assert.ok(sim.classes.has('is-running'));
+ sim.events.keydown({key:' ',preventDefault(){}});assert.ok(!sim.classes.has('is-running'));
+ sim.events.keydown({key:' ',preventDefault(){}});assert.ok(sim.classes.has('is-running'));
+ sim.events.click();assert.ok(!sim.classes.has('is-running'));sim.events.click();assert.ok(sim.classes.has('is-running'));
+ sim.visible(false);assert.ok(!sim.classes.has('is-running'));sim.visible(true);sim.document.hidden=true;sim.docEvents.visibilitychange();assert.ok(!sim.classes.has('is-running'));
+ const still=simulate(true);still.visible(true);assert.ok(!still.classes.has('is-running'));assert.ok(!still.classes.has('is-coverflow'));
 });
 
 test('LP3 centers all section headings without altering hero or checkout headings',()=>{
@@ -349,18 +348,15 @@ test('level showcase receives measured header and footer heights',()=>{
  assert.equal(values.get('--hero-header-height'),'72px');assert.equal(values.get('--hero-footer-height'),'64px');
 });
 
-test('level orbit follows a downward tilted circular path with matching transform functions',()=>{
+test('continuous orbit keeps a downward tilted arc and closes its full rotation seamlessly',()=>{
  const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
- const orbit=css.slice(css.lastIndexOf('/* Tilted circular orbit:'));
- assert.ok(orbit.includes('--orbit-tilt: -40deg'));
- assert.ok(orbit.includes('rotateX(var(--orbit-tilt)) rotateY(var(--orbit-angle))'));
- assert.ok(orbit.includes('translateZ(var(--orbit-radius))'));
- assert.ok(orbit.includes('rotateY(var(--orbit-counter)) rotateX(var(--orbit-untilt))'));
- assert.ok(orbit.includes('--orbit-angle:-40deg'));assert.ok(orbit.includes('--orbit-angle:40deg'));
+ const orbit=css.slice(css.lastIndexOf('/* Continuous tilted orbit:'));
+ assert.ok(orbit.includes('--orbit-tilt:-40deg'));assert.ok(orbit.includes('@keyframes level-orbit'));
+ assert.ok(orbit.includes('rotateX(var(--orbit-tilt)) rotateY(-360deg) translateZ(var(--orbit-radius)) rotateY(360deg) rotateX(var(--orbit-untilt))'));
  const r=600,tilt=40*Math.PI/180;
  const point=deg=>{const a=deg*Math.PI/180;return {x:r*Math.sin(a),y:r*Math.sin(tilt)*(Math.cos(a)-1),z:r*Math.cos(tilt)*(Math.cos(a)-1)}};
- const center=point(0),left=point(-40),right=point(40);
+ const center=point(0),left=point(-40),right=point(40),end=point(360);
  assert.equal(center.y,0);assert.ok(left.y<0&&right.y<0);assert.ok(left.z<0&&right.z<0);
  assert.ok(left.x<0&&right.x>0);assert.ok(Math.abs(left.y-right.y)<1e-9);
- assert.ok(point(-80).y<left.y&&point(-80).z<left.z);
+ assert.ok(Math.abs(end.x-center.x)<1e-9&&Math.abs(end.y-center.y)<1e-9&&Math.abs(end.z-center.z)<1e-9);
 });

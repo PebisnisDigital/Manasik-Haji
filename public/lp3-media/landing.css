@@ -595,68 +595,94 @@ main #game .level-gallery.is-coverflow li[data-slot="right"]{transform:translate
  main #game .level-gallery.is-coverflow li>div{padding:12px 16px}
 }
 
-/* Tilted circular orbit: its near/front arc bows DOWN, rather than arching up.
-   Every slot uses the same transform list, so interpolation rotates around
-   the tilted axis instead of linearly sliding between unrelated positions. */
+
+/* Continuous tilted orbit: all twelve cards share one constant-speed 360° cycle.
+   The front half curves downward; the rear half is faded out before returning. */
 main #game .level-gallery.is-coverflow {
-  --orbit-radius: min(911px, calc(54.25vw - 26.04px));
-  --orbit-tilt: -40deg;
-  --orbit-untilt: 40deg;
-  --orbit-origin-y: calc(var(--orbit-radius) * -.642788);
-  --orbit-origin-z: calc(var(--orbit-radius) * -.766044);
-  padding-top:clamp(58px,7vw,112px);
-  padding-bottom:30px;
+  --orbit-radius:min(1040px,calc(64vw - 30.72px));
+  --orbit-tilt:-40deg;
+  --orbit-untilt:40deg;
+  --orbit-origin-y:calc(var(--orbit-radius) * -.642788);
+  --orbit-origin-z:calc(var(--orbit-radius) * -.766044);
+  padding-top:clamp(56px,8vw,128px);
+  padding-bottom:36px;
   perspective:1800px;
 }
-main #game .level-gallery.is-coverflow li[data-slot] {
-  --orbit-angle:180deg;
-  --orbit-counter:-180deg;
-  --orbit-facing:0deg;
-  --orbit-scale:.58;
-  transform:translate3d(0,var(--orbit-origin-y),var(--orbit-origin-z))
-    rotateX(var(--orbit-tilt)) rotateY(var(--orbit-angle))
-    translateZ(var(--orbit-radius))
-    rotateY(var(--orbit-counter)) rotateX(var(--orbit-untilt))
-    rotateY(var(--orbit-facing)) scale(var(--orbit-scale));
+main #game .level-gallery.is-coverflow li {
+  animation:level-orbit 36s linear infinite;
+  animation-play-state:paused;
+  transition:none;
+  pointer-events:none;
+  transform-style:flat;
 }
-main #game .level-gallery.is-coverflow li[data-slot="center"] {
-  --orbit-angle:0deg;--orbit-counter:0deg;--orbit-facing:0deg;--orbit-scale:1;
+main #game .level-gallery.is-coverflow.is-running li{animation-play-state:running}
+main #game .level-gallery.is-coverflow li:nth-child(1){animation-delay:-3s}
+main #game .level-gallery.is-coverflow li:nth-child(2){animation-delay:-0s}
+main #game .level-gallery.is-coverflow li:nth-child(3){animation-delay:-33s}
+main #game .level-gallery.is-coverflow li:nth-child(4){animation-delay:-30s}
+main #game .level-gallery.is-coverflow li:nth-child(5){animation-delay:-27s}
+main #game .level-gallery.is-coverflow li:nth-child(6){animation-delay:-24s}
+main #game .level-gallery.is-coverflow li:nth-child(7){animation-delay:-21s}
+main #game .level-gallery.is-coverflow li:nth-child(8){animation-delay:-18s}
+main #game .level-gallery.is-coverflow li:nth-child(9){animation-delay:-15s}
+main #game .level-gallery.is-coverflow li:nth-child(10){animation-delay:-12s}
+main #game .level-gallery.is-coverflow li:nth-child(11){animation-delay:-9s}
+main #game .level-gallery.is-coverflow li:nth-child(12){animation-delay:-6s}
+@keyframes level-orbit{
+  0% {transform:translate3d(0,var(--orbit-origin-y),var(--orbit-origin-z)) rotateX(var(--orbit-tilt)) rotateY(0deg) translateZ(var(--orbit-radius)) rotateY(0deg) rotateX(var(--orbit-untilt)) rotateY(0deg) scale(1);opacity:1;z-index:180}
+  2.777778% {transform:translate3d(0,var(--orbit-origin-y),var(--orbit-origin-z)) rotateX(var(--orbit-tilt)) rotateY(-10deg) translateZ(var(--orbit-radius)) rotateY(10deg) rotateX(var(--orbit-untilt)) rotateY(6.425deg) scale(0.998);opacity:1;z-index:179}
+  5.555556% {transform:translate3d(0,var(--orbit-origin-y),var(--orbit-origin-z)) rotateX(var(--orbit-tilt)) rotateY(-20deg) translateZ(var(--orbit-radius)) rotateY(20deg) rotateX(var(--orbit-untilt)) rotateY(12.655deg) scale(0.99);opacity:1;z-index:175}
+  8.333333% {transform:translate3d(0,var(--orbit-origin-y),var(--orbit-origin-z)) rotateX(var(--orbit-tilt)) rotateY(-30deg) translateZ(var(--orbit-radius)) rotateY(30deg) rotateX(var(--orbit-untilt)) rotateY(18.5deg) scale(0.979);opacity:1;z-index:169}
+  11.111111% {transform:translate3d(0,var(--orbit-origin-y),var(--orbit-origin-z)) rotateX(var(--orbit-tilt)) rotateY(-40deg) translateZ(var(--orbit-radius)) rotateY(40deg) rotateX(var(--orbit-untilt)) rotateY(23.783deg) scale(0.963);opacity:1;z-index:161}
+  13.888889% {transform:translate3d(0,var(--orbit-origin-y),var(--orbit-origin-z)) rotateX(var(--orbit-tilt)) rotateY(-50deg) translateZ(var(--orbit-radius)) rotateY(50deg) rotateX(var(--orbit-untilt)) rotateY(28.344deg) scale(0.943);opacity:0.737;z-index:151}
+  16.666667% {transform:translate3d(0,var(--orbit-origin-y),var(--orbit-origin-z)) rotateX(var(--orbit-tilt)) rotateY(-60deg) translateZ(var(--orbit-radius)) rotateY(60deg) rotateX(var(--orbit-untilt)) rotateY(32.043deg) scale(0.92);opacity:0.474;z-index:140}
+  19.444444% {transform:translate3d(0,var(--orbit-origin-y),var(--orbit-origin-z)) rotateX(var(--orbit-tilt)) rotateY(-70deg) translateZ(var(--orbit-radius)) rotateY(70deg) rotateX(var(--orbit-untilt)) rotateY(34.769deg) scale(0.895);opacity:0.211;z-index:127}
+  22.222222% {transform:translate3d(0,var(--orbit-origin-y),var(--orbit-origin-z)) rotateX(var(--orbit-tilt)) rotateY(-80deg) translateZ(var(--orbit-radius)) rotateY(80deg) rotateX(var(--orbit-untilt)) rotateY(36.438deg) scale(0.868);opacity:0;z-index:114}
+  25% {transform:translate3d(0,var(--orbit-origin-y),var(--orbit-origin-z)) rotateX(var(--orbit-tilt)) rotateY(-90deg) translateZ(var(--orbit-radius)) rotateY(90deg) rotateX(var(--orbit-untilt)) rotateY(37deg) scale(0.84);opacity:0;z-index:100}
+  27.777778% {transform:translate3d(0,var(--orbit-origin-y),var(--orbit-origin-z)) rotateX(var(--orbit-tilt)) rotateY(-100deg) translateZ(var(--orbit-radius)) rotateY(100deg) rotateX(var(--orbit-untilt)) rotateY(36.438deg) scale(0.812);opacity:0;z-index:86}
+  30.555556% {transform:translate3d(0,var(--orbit-origin-y),var(--orbit-origin-z)) rotateX(var(--orbit-tilt)) rotateY(-110deg) translateZ(var(--orbit-radius)) rotateY(110deg) rotateX(var(--orbit-untilt)) rotateY(34.769deg) scale(0.785);opacity:0;z-index:73}
+  33.333333% {transform:translate3d(0,var(--orbit-origin-y),var(--orbit-origin-z)) rotateX(var(--orbit-tilt)) rotateY(-120deg) translateZ(var(--orbit-radius)) rotateY(120deg) rotateX(var(--orbit-untilt)) rotateY(32.043deg) scale(0.76);opacity:0;z-index:60}
+  36.111111% {transform:translate3d(0,var(--orbit-origin-y),var(--orbit-origin-z)) rotateX(var(--orbit-tilt)) rotateY(-130deg) translateZ(var(--orbit-radius)) rotateY(130deg) rotateX(var(--orbit-untilt)) rotateY(28.344deg) scale(0.737);opacity:0;z-index:49}
+  38.888889% {transform:translate3d(0,var(--orbit-origin-y),var(--orbit-origin-z)) rotateX(var(--orbit-tilt)) rotateY(-140deg) translateZ(var(--orbit-radius)) rotateY(140deg) rotateX(var(--orbit-untilt)) rotateY(23.783deg) scale(0.717);opacity:0;z-index:39}
+  41.666667% {transform:translate3d(0,var(--orbit-origin-y),var(--orbit-origin-z)) rotateX(var(--orbit-tilt)) rotateY(-150deg) translateZ(var(--orbit-radius)) rotateY(150deg) rotateX(var(--orbit-untilt)) rotateY(18.5deg) scale(0.701);opacity:0;z-index:31}
+  44.444444% {transform:translate3d(0,var(--orbit-origin-y),var(--orbit-origin-z)) rotateX(var(--orbit-tilt)) rotateY(-160deg) translateZ(var(--orbit-radius)) rotateY(160deg) rotateX(var(--orbit-untilt)) rotateY(12.655deg) scale(0.69);opacity:0;z-index:25}
+  47.222222% {transform:translate3d(0,var(--orbit-origin-y),var(--orbit-origin-z)) rotateX(var(--orbit-tilt)) rotateY(-170deg) translateZ(var(--orbit-radius)) rotateY(170deg) rotateX(var(--orbit-untilt)) rotateY(6.425deg) scale(0.682);opacity:0;z-index:21}
+  50% {transform:translate3d(0,var(--orbit-origin-y),var(--orbit-origin-z)) rotateX(var(--orbit-tilt)) rotateY(-180deg) translateZ(var(--orbit-radius)) rotateY(180deg) rotateX(var(--orbit-untilt)) rotateY(0deg) scale(0.68);opacity:0;z-index:20}
+  52.777778% {transform:translate3d(0,var(--orbit-origin-y),var(--orbit-origin-z)) rotateX(var(--orbit-tilt)) rotateY(-190deg) translateZ(var(--orbit-radius)) rotateY(190deg) rotateX(var(--orbit-untilt)) rotateY(-6.425deg) scale(0.682);opacity:0;z-index:21}
+  55.555556% {transform:translate3d(0,var(--orbit-origin-y),var(--orbit-origin-z)) rotateX(var(--orbit-tilt)) rotateY(-200deg) translateZ(var(--orbit-radius)) rotateY(200deg) rotateX(var(--orbit-untilt)) rotateY(-12.655deg) scale(0.69);opacity:0;z-index:25}
+  58.333333% {transform:translate3d(0,var(--orbit-origin-y),var(--orbit-origin-z)) rotateX(var(--orbit-tilt)) rotateY(-210deg) translateZ(var(--orbit-radius)) rotateY(210deg) rotateX(var(--orbit-untilt)) rotateY(-18.5deg) scale(0.701);opacity:0;z-index:31}
+  61.111111% {transform:translate3d(0,var(--orbit-origin-y),var(--orbit-origin-z)) rotateX(var(--orbit-tilt)) rotateY(-220deg) translateZ(var(--orbit-radius)) rotateY(220deg) rotateX(var(--orbit-untilt)) rotateY(-23.783deg) scale(0.717);opacity:0;z-index:39}
+  63.888889% {transform:translate3d(0,var(--orbit-origin-y),var(--orbit-origin-z)) rotateX(var(--orbit-tilt)) rotateY(-230deg) translateZ(var(--orbit-radius)) rotateY(230deg) rotateX(var(--orbit-untilt)) rotateY(-28.344deg) scale(0.737);opacity:0;z-index:49}
+  66.666667% {transform:translate3d(0,var(--orbit-origin-y),var(--orbit-origin-z)) rotateX(var(--orbit-tilt)) rotateY(-240deg) translateZ(var(--orbit-radius)) rotateY(240deg) rotateX(var(--orbit-untilt)) rotateY(-32.043deg) scale(0.76);opacity:0;z-index:60}
+  69.444444% {transform:translate3d(0,var(--orbit-origin-y),var(--orbit-origin-z)) rotateX(var(--orbit-tilt)) rotateY(-250deg) translateZ(var(--orbit-radius)) rotateY(250deg) rotateX(var(--orbit-untilt)) rotateY(-34.769deg) scale(0.785);opacity:0;z-index:73}
+  72.222222% {transform:translate3d(0,var(--orbit-origin-y),var(--orbit-origin-z)) rotateX(var(--orbit-tilt)) rotateY(-260deg) translateZ(var(--orbit-radius)) rotateY(260deg) rotateX(var(--orbit-untilt)) rotateY(-36.438deg) scale(0.812);opacity:0;z-index:86}
+  75% {transform:translate3d(0,var(--orbit-origin-y),var(--orbit-origin-z)) rotateX(var(--orbit-tilt)) rotateY(-270deg) translateZ(var(--orbit-radius)) rotateY(270deg) rotateX(var(--orbit-untilt)) rotateY(-37deg) scale(0.84);opacity:0;z-index:100}
+  77.777778% {transform:translate3d(0,var(--orbit-origin-y),var(--orbit-origin-z)) rotateX(var(--orbit-tilt)) rotateY(-280deg) translateZ(var(--orbit-radius)) rotateY(280deg) rotateX(var(--orbit-untilt)) rotateY(-36.438deg) scale(0.868);opacity:0;z-index:114}
+  80.555556% {transform:translate3d(0,var(--orbit-origin-y),var(--orbit-origin-z)) rotateX(var(--orbit-tilt)) rotateY(-290deg) translateZ(var(--orbit-radius)) rotateY(290deg) rotateX(var(--orbit-untilt)) rotateY(-34.769deg) scale(0.895);opacity:0.211;z-index:127}
+  83.333333% {transform:translate3d(0,var(--orbit-origin-y),var(--orbit-origin-z)) rotateX(var(--orbit-tilt)) rotateY(-300deg) translateZ(var(--orbit-radius)) rotateY(300deg) rotateX(var(--orbit-untilt)) rotateY(-32.043deg) scale(0.92);opacity:0.474;z-index:140}
+  86.111111% {transform:translate3d(0,var(--orbit-origin-y),var(--orbit-origin-z)) rotateX(var(--orbit-tilt)) rotateY(-310deg) translateZ(var(--orbit-radius)) rotateY(310deg) rotateX(var(--orbit-untilt)) rotateY(-28.344deg) scale(0.943);opacity:0.737;z-index:151}
+  88.888889% {transform:translate3d(0,var(--orbit-origin-y),var(--orbit-origin-z)) rotateX(var(--orbit-tilt)) rotateY(-320deg) translateZ(var(--orbit-radius)) rotateY(320deg) rotateX(var(--orbit-untilt)) rotateY(-23.783deg) scale(0.963);opacity:1;z-index:161}
+  91.666667% {transform:translate3d(0,var(--orbit-origin-y),var(--orbit-origin-z)) rotateX(var(--orbit-tilt)) rotateY(-330deg) translateZ(var(--orbit-radius)) rotateY(330deg) rotateX(var(--orbit-untilt)) rotateY(-18.5deg) scale(0.979);opacity:1;z-index:169}
+  94.444444% {transform:translate3d(0,var(--orbit-origin-y),var(--orbit-origin-z)) rotateX(var(--orbit-tilt)) rotateY(-340deg) translateZ(var(--orbit-radius)) rotateY(340deg) rotateX(var(--orbit-untilt)) rotateY(-12.655deg) scale(0.99);opacity:1;z-index:175}
+  97.222222% {transform:translate3d(0,var(--orbit-origin-y),var(--orbit-origin-z)) rotateX(var(--orbit-tilt)) rotateY(-350deg) translateZ(var(--orbit-radius)) rotateY(350deg) rotateX(var(--orbit-untilt)) rotateY(-6.425deg) scale(0.998);opacity:1;z-index:179}
+  100% {transform:translate3d(0,var(--orbit-origin-y),var(--orbit-origin-z)) rotateX(var(--orbit-tilt)) rotateY(-360deg) translateZ(var(--orbit-radius)) rotateY(360deg) rotateX(var(--orbit-untilt)) rotateY(0deg) scale(1);opacity:1;z-index:180}
 }
-main #game .level-gallery.is-coverflow li[data-slot="left"] {
-  --orbit-angle:-40deg;--orbit-counter:40deg;--orbit-facing:18deg;--orbit-scale:.98;
-}
-main #game .level-gallery.is-coverflow li[data-slot="right"] {
-  --orbit-angle:40deg;--orbit-counter:-40deg;--orbit-facing:-18deg;--orbit-scale:.98;
-}
-main #game .level-gallery.is-coverflow li[data-slot="far-left"] {
-  --orbit-angle:-80deg;--orbit-counter:80deg;--orbit-facing:42deg;--orbit-scale:.8;
-}
-main #game .level-gallery.is-coverflow li[data-slot="far-right"] {
-  --orbit-angle:80deg;--orbit-counter:-80deg;--orbit-facing:-42deg;--orbit-scale:.8;
-}
-main #game .level-gallery.is-coverflow li[data-slot="rear-left"] {
-  --orbit-angle:-120deg;--orbit-counter:120deg;--orbit-facing:60deg;--orbit-scale:.65;
-}
-main #game .level-gallery.is-coverflow li[data-slot="rear-right"] {
-  --orbit-angle:120deg;--orbit-counter:-120deg;--orbit-facing:-60deg;--orbit-scale:.65;
-}
-@media(max-width:760px){
-  main #game .level-gallery.is-coverflow{--orbit-radius:calc(54.25vw - 13.02px)}
-}
+@media(max-width:760px){main #game .level-gallery.is-coverflow{--orbit-radius:calc(64vw - 15.36px)}}
 @media(max-width:620px){
-  main #game .level-gallery.is-coverflow{
-    --orbit-radius:calc(117.6vw - 28.224px);
-    padding-top:clamp(42px,10vw,64px);
-    padding-bottom:22px;
-    perspective:1100px;
-  }
-  main #game .level-gallery.is-coverflow li[data-slot="left"]{
-    --orbit-angle:-36deg;--orbit-counter:36deg;--orbit-facing:14deg;--orbit-scale:.94;
-  }
-  main #game .level-gallery.is-coverflow li[data-slot="right"]{
-    --orbit-angle:36deg;--orbit-counter:-36deg;--orbit-facing:-14deg;--orbit-scale:.94;
-  }
+ main #game .level-gallery.is-coverflow{
+  --orbit-radius:calc(132vw - 31.68px);
+  padding-top:clamp(45px,12vw,80px);
+  padding-bottom:24px;
+  perspective:1100px;
+ }
 }
 @media(max-height:540px) and (min-width:621px){
-  main #game .level-gallery.is-coverflow{padding-top:42px;padding-bottom:18px;--orbit-tilt:-26deg;--orbit-untilt:26deg;--orbit-origin-y:calc(var(--orbit-radius) * -.438371);--orbit-origin-z:calc(var(--orbit-radius) * -.898794)}
+ main #game .level-gallery.is-coverflow{padding-top:42px;padding-bottom:18px;--orbit-tilt:-26deg;--orbit-untilt:26deg;--orbit-origin-y:calc(var(--orbit-radius) * -.438371);--orbit-origin-z:calc(var(--orbit-radius) * -.898794)}
+}
+@media(prefers-reduced-motion:reduce){
+ main #game .level-gallery.is-coverflow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:4px 0 15px;overflow:visible}
+ main #game .level-gallery.is-coverflow li{grid-area:auto;transform:none;opacity:1;animation:none!important;pointer-events:auto}
+}
+@media(max-width:620px) and (prefers-reduced-motion:reduce){
+ main #game .level-gallery.is-coverflow{grid-template-columns:1fr}
 }
