@@ -1107,3 +1107,22 @@ html body main .souvenir-winner .winner-eyes{animation-duration:3.6s!important}
 html body main .souvenir-winner .winner-smile{animation-duration:1.8s!important}
 html body main .souvenir-winner .winner-sparkles>*{animation-duration:1.5s!important}
 html body main .souvenir-collection .souvenir-card{animation-duration:4.6s!important}
+
+/* Social proof: real member media, hidden when no published records exist. */
+main .proof-section[hidden]{display:none!important}
+main .proof-section{background:#080808;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(16px,3vh,30px);padding:clamp(30px,6vw,72px) max(16px,calc((100% - 1180px)/2));scroll-margin-top:80px}
+main #proof-utama{min-height:calc(100vh - 73px);min-height:calc(100svh - 73px)}
+.proof-heading{text-align:center;max-width:850px}
+.proof-heading h2{font-size:clamp(28px,4.3vw,58px);line-height:1.07;margin:12px 0;color:#fff}
+.proof-heading p{color:#d0cbc1}
+.proof-grid{display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:16px;width:100%}
+.proof-card{width:min(100%,320px);border:1px solid #8a7142;border-radius:18px;overflow:hidden;background:#171613;color:#fff;display:flex;flex-direction:column}
+.proof-media{position:relative;display:flex;align-items:center;justify-content:center;width:100%;min-height:210px;background:#25211b;overflow:hidden;border:0;color:#ffda70;text-decoration:none;aspect-ratio:4/5}
+.proof-media img,.proof-media video{display:block;width:100%;height:100%;object-fit:contain;max-height:420px}
+.proof-media button{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;background:#0004;border:0;color:#fff;font:inherit;font-weight:800;cursor:pointer}
+.proof-play{display:grid;place-items:center;background:#ffda70;color:#15110a;width:60px;height:60px;border-radius:50%;font-size:26px;box-shadow:0 4px 16px #0006}
+.proof-copy{padding:14px;display:grid;gap:7px}
+.proof-copy strong{color:#ffda70;font-size:18px}
+.proof-copy span,.proof-copy p{color:#e7e1d4;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.proof-section>.btn{min-height:48px}
+@media(max-width:620px){main .proof-section{padding:32px 16px}.proof-grid{gap:12px}.proof-card{width:min(100%,340px)}.proof-heading h2{font-size:32px}}

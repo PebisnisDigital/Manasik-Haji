@@ -260,7 +260,7 @@ test('LP3 centers all section headings without altering hero or checkout heading
  const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
  const main=html.slice(html.indexOf('<main'),html.indexOf('</main>'));
  const headings=Array.from(main.matchAll(/<h2 id="([^"]+)">/g),m=>m[1]);
- assert.deepEqual(headings,["problem-title","danger-title","solution-title","game-title","souvenir-title","affiliate-title","autojualan-title","komisi-title","audience-title","price-title","faq-title","closing-title"]);
+ assert.deepEqual(headings.filter(id=>!id.startsWith("proof-title-")),["problem-title","danger-title","solution-title","game-title","souvenir-title","affiliate-title","autojualan-title","komisi-title","audience-title","price-title","faq-title","closing-title"]);
  assert.ok(css.includes('main section:not(.hero) h2[id]'));
  assert.ok(css.includes('main .faq { grid-template-columns:minmax(0,1fr)'));
  assert.ok(css.includes('main .closing-copy { text-align:center; }'));
@@ -465,7 +465,7 @@ test('LP3 uses black marketing backgrounds and high-contrast cards without chang
  const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
  const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
  const theme=css.slice(css.lastIndexOf('/* LP3 Black & Gold design system.'));
- assert.ok(html.includes('landing.css?v=20261205-souvenir-motion'));
+ assert.ok(html.includes('landing.css?v=20261205-social-proof'));
  assert.ok(theme.includes('body{background:#080808;color:#f8f7f4}'));
  assert.ok(theme.includes('main#konten{'));assert.ok(theme.includes('--muted:#d0cbc1'));
  for(const selector of ['.site-header{','.header-actions','main .opening-points li{','main .level-gallery li{','main .souvenir-card{','main .audience-grid li{','main .pricing{','main .price-box{','main .disclosure{']){
@@ -582,11 +582,11 @@ test('LP3 feature shortcuts slide automatically right with pre-rendered equal gr
  assert.ok(html.includes('hero-parallax.js?v=20261205-4'));
 });
 
-test('LP3 audience is followed directly by pricing without redundant start steps',()=>{
+test('LP3 audience is followed by social proof and pricing without redundant start steps',()=>{
  const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
  assert.ok(!html.includes('id="cara-main"'));
  assert.ok(!html.includes('Tiga langkah untuk mulai.'));
- assert.match(html,/<section[^>]*id="untuk-siapa"[\s\S]*?<\/section>\s*<section[^>]*id="harga"/);
+ assert.match(html,/<section[^>]*id="untuk-siapa"[\s\S]*?<\/section>\s*<section[^>]*id="proof-utama"[\s\S]*?<\/section>\s*<section[^>]*id="harga"/);
 });
 
 test('LP3 commission celebration animates both original avatars, coins and medal without the crossed-out fine print',()=>{
@@ -647,4 +647,14 @@ test('LP3 reward celebration animates the original character, trophy, stars and 
  assert.ok(css.includes('@keyframes winner-celebrate'));
  assert.ok(css.includes('@keyframes winner-trophy-lift'));
  assert.ok(css.includes('@keyframes winner-twinkle'));
+});
+
+test('LP3 social proof has four hidden placements and never fetches video before click',()=>{
+ const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
+ const js=fs.readFileSync(new URL('../public/lp3-media/social-proof.js',import.meta.url),'utf8');
+ for(const slot of ['game','autojualan','komisi','utama'])assert.match(html,new RegExp('data-proof-slot="'+slot+'"[^>]* hidden>'));
+ assert.ok(html.indexOf('id="proof-utama"')<html.indexOf('id="harga"'));
+ assert.ok(js.includes("play.addEventListener('click'"));assert.ok(js.includes("v.preload='none'"));assert.ok(js.includes('if(!rows.length)return'));
+ const admin=fs.readFileSync(new URL('../admin.html',import.meta.url),'utf8');assert.ok(admin.includes('id="proofForm"'));assert.ok(admin.includes('name="consent"'));
+ const api=fs.readFileSync(new URL('../api/social-proof.js',import.meta.url),'utf8');assert.ok(api.includes('published=eq.true&consent=eq.true'));assert.ok(api.includes('expiresIn:3600'));
 });
