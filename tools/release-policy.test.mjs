@@ -426,7 +426,7 @@ test('LP3 affiliate is a white single-column fullscreen section with game-style 
  const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
  const section=html.slice(html.indexOf('<section class="affiliate-screen"'),html.indexOf('id="autojualan"'));
  assert.ok(section.includes('Dapat Bisnisnya,<br><em>Dapat Cuannya</em>'));
- assert.ok(section.includes('data-checkout>Gabung Affiliate'));
+ assert.ok(section.includes('data-checkout>AMBIL KOMISI 50%'));
  assert.ok(section.includes('affiliate-game-avatars.svg'));
  assert.ok(!section.includes('affiliate-characters.webp'));assert.ok(!section.includes('affiliate-float'));assert.ok(!section.includes('affiliate-visual'));
  assert.ok(!section.includes('id="commission-base"'));assert.ok(section.includes('Penghasilan tidak dijamin.'));
