@@ -707,10 +707,19 @@ main .souvenir-screen{margin-top:0}
 .souvenir-copy{display:flex;flex-direction:column;align-items:center;gap:12px;position:relative}
 .souvenir-copy h2{font-size:clamp(36px,5.8vw,80px);line-height:1.04;text-shadow:0 3px 20px #000}
 .souvenir-copy p{font-size:clamp(16px,1.6vw,22px);font-weight:650;text-align:center;max-width:46ch;color:#fff;text-shadow:0 2px 8px #000}
-.souvenir-collection{width:100%;min-width:0;overflow-x:auto;scroll-margin-top:90px;padding-block:8px 14px;text-align:left}
+.souvenir-collection{width:100%;min-width:0;overflow:hidden;scrollbar-width:none;-ms-overflow-style:none;scroll-margin-top:90px;padding-block:24px 30px;text-align:left}
+.souvenir-collection::-webkit-scrollbar{display:none;width:0;height:0}
 .souvenir-track{display:flex;width:max-content}
 .souvenir-group{display:flex;align-items:stretch;gap:var(--gift-gap);padding-inline-end:var(--gift-gap);flex:none}
-.souvenir-card{flex:0 0 var(--gift-width);width:var(--gift-width);min-width:0;background:#fff;border:1px solid #e5d7b9;border-radius:18px;overflow:hidden;box-shadow:0 8px 22px #0004;display:flex;flex-direction:column;color:#22221f}
+.souvenir-card{position:relative;flex:0 0 var(--gift-width);width:var(--gift-width);min-width:0;background:linear-gradient(155deg,#fffdf8,#fff);border:1px solid #e5d7b9;border-radius:18px;overflow:hidden;box-shadow:0 5px 0 #ac8d53,0 9px 0 #735c36,0 18px 28px #0008;display:flex;flex-direction:column;color:#22221f;transform:perspective(850px) rotateX(3deg) rotateY(0deg);transform-origin:center center;transition:transform .28s ease,box-shadow .28s ease;backface-visibility:hidden}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .souvenir-card:hover{z-index:2;animation:gift-card-wobble .9s ease-in-out infinite;box-shadow:0 7px 0 #d0ad66,0 12px 0 #735c36,0 22px 32px #000a}
+}
+@keyframes gift-card-wobble{
+ 0%,100%{transform:perspective(850px) translateY(-5px) rotateX(5deg) rotateY(-7deg) rotateZ(-2deg) scale(1.025)}
+ 50%{transform:perspective(850px) translateY(-9px) rotateX(-3deg) rotateY(7deg) rotateZ(2deg) scale(1.025)}
+}
+@media(hover:none) and (prefers-reduced-motion:no-preference){.souvenir-card:active{transform:perspective(850px) translateY(-3px) rotateX(-5deg) rotateY(5deg)}}
 .souvenir-card figure{position:relative;aspect-ratio:320/210;background:#f3e3c0;margin:0}
 .souvenir-card img{display:block;width:100%;height:100%;object-fit:cover}
 .souvenir-card figure .coming{position:absolute;top:8px;right:8px;margin:0;background:#fff4ce;color:#624800;font-size:11px;box-shadow:0 2px 6px #0002}
@@ -718,9 +727,8 @@ main .souvenir-screen{margin-top:0}
 .souvenir-category{color:#8b6725;font-size:12px;font-weight:850;line-height:1.25}
 .souvenir-card h3{font-size:clamp(18px,1.65vw,23px);line-height:1.22;color:#22221f}
 .souvenir-card p{font-size:14px;line-height:1.45;color:#5b574f}
-.souvenir-collection.is-marquee{overflow:hidden}
-.souvenir-collection.is-marquee .souvenir-track{animation:gift-slide-right var(--gift-duration,100s) linear infinite;animation-play-state:paused}
-.souvenir-collection.is-marquee.is-running .souvenir-track{animation-play-state:running}
+.souvenir-collection .souvenir-track{animation:gift-slide-right var(--gift-duration,100s) linear infinite;animation-play-state:running}
+.souvenir-collection.is-paused .souvenir-track{animation-play-state:paused}
 @keyframes gift-slide-right{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}
 @media(max-width:760px){.souvenir-fullscreen{--hero-header-height:62px;--gift-gap:12px}}
 @media(max-width:620px){
@@ -739,7 +747,8 @@ main .souvenir-screen{margin-top:0}
  .souvenir-card-copy{padding:10px;gap:4px}
 }
 @media(prefers-reduced-motion:reduce){
- .souvenir-collection.is-marquee{overflow-x:auto}
- .souvenir-collection.is-marquee .souvenir-track{animation:none!important;transform:none}
+ .souvenir-collection{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none}
+ .souvenir-collection .souvenir-track{animation:none!important;transform:none}
  .souvenir-group[aria-hidden="true"]{display:none}
+ .souvenir-card{transform:none;transition:none}
 }

@@ -396,8 +396,10 @@ test('LP3 souvenir full-screen scene contains all original 23 illustrated gifts 
  const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
  const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
  const section=html.slice(html.indexOf('<section class="souvenir-screen"'),html.indexOf('id="affiliate"'));
- assert.equal((section.match(/class="souvenir-card"/g)||[]).length,23);
- assert.equal((section.match(/class="coming">Segera hadir/g)||[]).length,12);
+ const original=section.slice(0,section.indexOf('<div class="souvenir-group" aria-hidden="true">'));
+ assert.equal((original.match(/class="souvenir-card"/g)||[]).length,23);
+ assert.equal((original.match(/class="coming">Segera hadir/g)||[]).length,12);
+ assert.equal((section.match(/class="souvenir-card"/g)||[]).length,46);
  const expected=["Sertifikat Haji Digital","Medali Emas Virtual","Piala Kelulusan Virtual","Badge 12 Bintang","Kartu Alumni","Dinding Lulusan","Foto Kenangan Virtual","Video Ucapan Kelulusan","Akses Ulang Game","Buku Saku Doa","E-book Panduan Haji","Checklist Perlengkapan","Planner Tabungan Baitullah","Audio Doa &amp; Talbiyah","Tasbih Digital","Wallpaper Baitullah","Stiker WhatsApp Islami","Kupon Referral Pribadi","Komisi Affiliate","Dompet Komisi","Mystery Gift Box","Bioskop Motion","Bioskop Stickman"];
  for(const name of expected)assert.ok(section.includes('<h3>'+name+'</h3>'));
  const images=Array.from(section.matchAll(/src="\.\/lp3-media\/gifts\/([^"]+)"/g),m=>m[1]);
@@ -409,22 +411,25 @@ test('LP3 souvenir full-screen scene contains all original 23 illustrated gifts 
  assert.ok(css.includes('@keyframes gift-slide-right{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}'));
 });
 
-test('souvenir marquee duplicates the catalog once, moves right continuously and pauses when offscreen',()=>{
+test('souvenir marquee is CSS-first, loops right without scrollbars and wobbles independently on hover',()=>{
+ const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
+ assert.ok(css.includes('.souvenir-collection::-webkit-scrollbar{display:none'));
+ assert.ok(css.includes('animation:gift-slide-right var(--gift-duration,100s) linear infinite'));
+ assert.ok(css.includes('animation:gift-card-wobble .9s ease-in-out infinite'));
  const code=fs.readFileSync(new URL('../public/lp3-media/gift-marquee.js',import.meta.url),'utf8');
- const classes=new Set(),events={},docEvents={},style=new Map(),items=[];
+ const classes=new Set(),events={},docEvents={},style=new Map();
  let observe,change;
- const clone={setAttribute(k,v){this[k]=v;}};
- const group={children:Array(23).fill({}),cloneNode(){return clone;},getBoundingClientRect(){return {width:6900};}};
- const track={appendChild(x){items.push(x);},removeChild(x){items.splice(items.indexOf(x),1);},querySelectorAll(){return [];}};
- const viewport={querySelector:s=>s==='.souvenir-track'?track:group,classList:{add(x){classes.add(x);},remove(x){classes.delete(x);}},style:{setProperty(k,v){style.set(k,v);}},addEventListener(k,fn){events[k]=fn;}};
+ const group={children:Array(23).fill({}),getBoundingClientRect(){return {width:6900};}};
+ const viewport={querySelector:s=>s==='.souvenir-track'?{}:group,classList:{add(x){classes.add(x);},remove(x){classes.delete(x);}},style:{setProperty(k,v){style.set(k,v);}},addEventListener(k,fn){events[k]=fn;}};
  const reduced={matches:false,addEventListener(k,fn){change=fn;}};
  const document={hidden:false,getElementById:()=>viewport,addEventListener(k,fn){docEvents[k]=fn;}};
  const window={matchMedia:()=>reduced,addEventListener(){},IntersectionObserver:class{constructor(fn){observe=fn;}observe(){}}};
  vm.runInNewContext(code,{window,document});
- assert.equal(items.length,1);assert.equal(clone['aria-hidden'],'true');assert.ok(classes.has('is-marquee'));assert.ok(!classes.has('is-running'));
- assert.ok(style.has('--gift-duration'));observe([{isIntersecting:true}]);assert.ok(classes.has('is-running'));
- events.click();assert.ok(!classes.has('is-running'));events.click();assert.ok(classes.has('is-running'));
- observe([{isIntersecting:false}]);assert.ok(!classes.has('is-running'));
- reduced.matches=true;change();assert.equal(items.length,0);assert.ok(!classes.has('is-marquee'));
- reduced.matches=false;change();assert.equal(items.length,1);
+ assert.ok(classes.has('is-paused'));assert.ok(style.has('--gift-duration'));
+ observe([{isIntersecting:true}]);assert.ok(!classes.has('is-paused'));
+ events.keydown({key:' ',preventDefault(){}});assert.ok(classes.has('is-paused'));
+ events.keydown({key:' ',preventDefault(){}});assert.ok(!classes.has('is-paused'));
+ observe([{isIntersecting:false}]);assert.ok(classes.has('is-paused'));
+ observe([{isIntersecting:true}]);reduced.matches=true;change();assert.ok(classes.has('is-paused'));
+ reduced.matches=false;change();assert.ok(!classes.has('is-paused'));
 });

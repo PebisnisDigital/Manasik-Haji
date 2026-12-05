@@ -1,33 +1,23 @@
-/* A duplicated equal-width track makes the rightward loop seamless. */
+/* The equal-width duplicate is in HTML so the loop works even before JS runs. */
 (function(){
  'use strict';
  var viewport=document.getElementById('koleksi');
- if(!viewport||!window.matchMedia)return;
+ if(!viewport)return;
  var track=viewport.querySelector('.souvenir-track'),group=viewport.querySelector('.souvenir-group');
  if(!track||!group||group.children.length!==23)return;
- var reduced=window.matchMedia('(prefers-reduced-motion: reduce)'),visible=!window.IntersectionObserver,paused=false,duplicate=null;
+ var reduced=window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):{matches:false},visible=!window.IntersectionObserver,paused=false;
  function speed(){
-  if(!duplicate)return;
   var width=group.getBoundingClientRect().width;
   if(width>0)viewport.style.setProperty('--gift-duration',Math.max(48,width/76)+'s');
  }
  function sync(){
-  if(duplicate&&visible&&!paused&&!document.hidden&&!reduced.matches)viewport.classList.add('is-running');
-  else viewport.classList.remove('is-running');
+  if(visible&&!paused&&!document.hidden&&!reduced.matches)viewport.classList.remove('is-paused');
+  else viewport.classList.add('is-paused');
  }
  function mode(){
-  if(reduced.matches){
-   viewport.classList.remove('is-marquee');if(duplicate){track.removeChild(duplicate);duplicate=null;}
-  }else if(!duplicate){
-   duplicate=group.cloneNode(true);duplicate.setAttribute('aria-hidden','true');
-   track.appendChild(duplicate);
-   Array.prototype.forEach.call(track.querySelectorAll('img'),function(img){img.loading='eager';});
-   viewport.classList.add('is-marquee');speed();
-  }
-  sync();
+  speed();sync();
  }
  function toggle(){if(reduced.matches)return;paused=!paused;sync();}
- viewport.addEventListener('click',toggle);
  viewport.addEventListener('keydown',function(e){if(e.key===' '||e.key==='Spacebar'){e.preventDefault();toggle();}});
  document.addEventListener('visibilitychange',sync);
  window.addEventListener('resize',speed,{passive:true});
