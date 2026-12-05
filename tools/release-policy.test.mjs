@@ -244,3 +244,15 @@ test('LP3 coverflow cycles all twelve levels without controls, pauses when hidde
  sim.visible(false);assert.equal(sim.pending(),false);sim.visible(true);sim.document.hidden=true;sim.docEvents.visibilitychange();assert.equal(sim.pending(),false);
  const still=simulate(true);still.visible(true);assert.equal(still.pending(),false);assert.ok(!still.classes.has('is-coverflow'));
 });
+
+test('LP3 centers all section headings without altering hero or checkout headings',()=>{
+ const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
+ const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
+ const main=html.slice(html.indexOf('<main'),html.indexOf('</main>'));
+ const headings=Array.from(main.matchAll(/<h2 id="([^"]+)">/g),m=>m[1]);
+ assert.deepEqual(headings,["problem-title","danger-title","solution-title","barriers-title","about-title","game-title","souvenir-title","affiliate-title","autojualan-title","audience-title","steps-title","price-title","faq-title","closing-title"]);
+ assert.ok(css.includes('main section:not(.hero) h2[id]'));
+ assert.ok(css.includes('main .faq { grid-template-columns:minmax(0,1fr)'));
+ assert.ok(css.includes('main .closing-copy { text-align:center; }'));
+ assert.ok(html.includes('landing.css?v=20261205-centered-headings'));
+});

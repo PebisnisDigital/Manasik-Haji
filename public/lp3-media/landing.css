@@ -377,3 +377,53 @@ dialog .btn{margin-bottom:4px}
 @media(prefers-reduced-motion:reduce){
  .level-gallery.is-coverflow.is-ready li{transition:none}
 }
+
+/* LP3 section heading alignment — scoped to landing content, never the hero or dialogs. */
+main section:not(.hero) > h2,
+main section:not(.hero) h2[id] {
+  text-align:center;
+  margin-inline:auto;
+}
+main section:not(.hero) .section-head {
+  text-align:center;
+}
+main section:not(.hero) .section-head > * {
+  margin-inline:auto;
+}
+main section:not(.hero) .section-head > div {
+  width:100%;
+}
+main section:not(.hero) .section-head h2 {
+  margin-inline:auto;
+}
+main section:not(.hero) .banner-copy > h2,
+main section:not(.hero) .about-copy > h2 {
+  width:100%;
+  align-self:center;
+}
+main section:not(.hero) .banner-copy > .tag,
+main section:not(.hero) .about-copy > .tag {
+  align-self:center;
+}
+main section:not(.hero) .pricing-copy > .section-label {
+  text-align:center;
+}
+/* Keep the alert's heading centered across its own card, while retaining readable bullet text. */
+main .danger {
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+}
+main .danger > div { width:100%; }
+main .danger ul { width:fit-content; max-width:100%; margin-inline:auto; text-align:left; }
+/* The FAQ heading spans the entire section, rather than the old sidebar. */
+main .faq { grid-template-columns:minmax(0,1fr); gap:0; }
+main .faq > .section-head { margin-bottom:20px; }
+main .faq-list { width:100%; max-width:920px; margin-inline:auto; }
+/* Center the closing title and its supporting action as one composition. */
+main .closing-copy { text-align:center; }
+main .closing::after { background:linear-gradient(90deg,#082f25df,#082f25d9 50%,#0b352ba8); }
+@media(max-width:620px){
+  main .faq > .section-head { margin-bottom:12px; }
+}
