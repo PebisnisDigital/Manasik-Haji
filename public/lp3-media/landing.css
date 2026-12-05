@@ -1011,3 +1011,30 @@ body{padding-bottom:0}
  .header-actions{gap:4px}
  .header-actions .btn{min-width:54px;padding-inline:8px;font-size:12px}
 }
+
+/* Autojualan motion: a repeating, readable problem-to-solution rhythm.
+   Only transforms and opacity move; all text retains its layout and contrast. */
+.autojualan-story h2{animation:autojualan-headline 6s ease-in-out infinite;transform-origin:center}
+.autojualan-story h2 em{display:inline-block;animation:autojualan-gold 6s ease-in-out infinite}
+.autojualan-story>.tag{animation:autojualan-float 3.8s ease-in-out infinite}
+.autojualan-problems li{animation:autojualan-problem 6s ease-in-out infinite}
+.autojualan-problems li:nth-child(2){animation-delay:.24s}
+.autojualan-problems li:nth-child(3){animation-delay:.48s}
+.autojualan-help strong,.autojualan-promise strong{display:inline-block;animation:autojualan-gold 6s ease-in-out -2.2s infinite}
+.autojualan-hook{animation:autojualan-float 4.5s ease-in-out infinite}
+.autojualan-cta{animation:autojualan-cta-pulse 5s ease-in-out infinite}
+.autojualan-cta span[aria-hidden="true"]{display:inline-block;animation:autojualan-arrow 1.8s ease-in-out infinite}
+@keyframes autojualan-headline{0%,12%,100%{transform:scale(1)}5%{transform:scale(1.035)}}
+@keyframes autojualan-gold{0%,18%,100%{transform:scale(1)}9%{transform:scale(1.045)}}
+@keyframes autojualan-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes autojualan-problem{0%,20%,100%{transform:translateY(0)}8%{transform:translateY(-5px)}}
+@keyframes autojualan-cta-pulse{0%,25%,100%{transform:scale(1)}12%{transform:scale(1.035)}}
+@keyframes autojualan-arrow{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
+/* Same autoplay policy as the commission showcase; scoped to Autojualan. */
+html body main .autojualan-story h2,html body main .autojualan-story h2 em,html body main .autojualan-problems li,html body main .autojualan-help strong,html body main .autojualan-promise strong{animation-duration:6s!important}
+html body main .autojualan-story>.tag{animation-duration:3.8s!important}
+html body main .autojualan-hook{animation-duration:4.5s!important}
+html body main .autojualan-cta{animation-duration:5s!important}
+html body main .autojualan-cta span[aria-hidden="true"]{animation-duration:1.8s!important}
+html body main .autojualan-cta::after{animation:cta-gold-sweep 7s linear infinite!important}
+@media(max-width:620px){.autojualan-story h2,.autojualan-story h2 em{transform-origin:center}}

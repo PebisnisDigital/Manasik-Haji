@@ -465,7 +465,7 @@ test('LP3 uses black marketing backgrounds and high-contrast cards without chang
  const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
  const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
  const theme=css.slice(css.lastIndexOf('/* LP3 Black & Gold design system.'));
- assert.ok(html.includes('landing.css?v=20261205-komisi-motion'));
+ assert.ok(html.includes('landing.css?v=20261205-autojualan-motion'));
  assert.ok(theme.includes('body{background:#080808;color:#f8f7f4}'));
  assert.ok(theme.includes('main#konten{'));assert.ok(theme.includes('--muted:#d0cbc1'));
  for(const selector of ['.site-header{','.header-actions','main .opening-points li{','main .level-gallery li{','main .souvenir-card{','main .audience-grid li{','main .pricing{','main .price-box{','main .disclosure{']){
@@ -596,4 +596,17 @@ test('LP3 commission celebration animates both original avatars, coins and medal
  assert.ok(css.includes('animation-duration:3.2s!important;animation-play-state:running'));
  assert.ok(css.includes('animation-duration:4.2s!important;animation-play-state:running'));
  assert.ok(css.includes('@keyframes komisi-shine'));
+});
+
+test('LP3 Autojualan animates its headline, character, content card, calendar, coins and CTA automatically',()=>{
+ const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
+ const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
+ const art=fs.readFileSync(new URL('../public/lp3-media/autojualan-game.svg',import.meta.url),'utf8');
+ const section=html.match(/<section class="autojualan-screen"[\s\S]*?<\/section>/)[0];
+ assert.ok(section.includes('autojualan-game.svg?v=2'));
+ assert.ok(section.includes('data-checkout>Daftar Sekarang'));
+ for(const name of ['auto-content-card','auto-calendar-card','auto-avatar','auto-flow','auto-coins','auto-calendar-check'])assert.ok(art.includes('class="'+name+'"'),name);
+ for(const keyframe of ['auto-card-float','auto-avatar-hop','auto-dash-flow','auto-coins-float','auto-check'])assert.ok(art.includes('@keyframes '+keyframe),keyframe);
+ for(const keyframe of ['autojualan-headline','autojualan-gold','autojualan-float','autojualan-problem','autojualan-cta-pulse','autojualan-arrow'])assert.ok(css.includes('@keyframes '+keyframe),keyframe);
+ assert.ok(css.includes('html body main .autojualan-cta::after{animation:cta-gold-sweep 7s linear infinite!important}'));
 });
