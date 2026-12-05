@@ -1,26 +1,3 @@
-const gallery = document.querySelector('#level-gallery');
-const galleryButtons = [...document.querySelectorAll('[data-slide]')];
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-function updateGalleryButtons() {
-  galleryButtons[0].disabled = gallery.scrollLeft < 2;
-  galleryButtons[1].disabled = gallery.scrollWidth - gallery.clientWidth - gallery.scrollLeft < 2;
-}
-
-for (const button of galleryButtons) {
-  button.addEventListener('click', () => {
-    const [first, second] = gallery.children;
-    const cardStep = second.offsetLeft - first.offsetLeft;
-    gallery.scrollBy({
-      left: Number(button.dataset.slide) * cardStep,
-      behavior: reducedMotion.matches ? 'auto' : 'smooth',
-    });
-  });
-}
-gallery.addEventListener('scroll', updateGalleryButtons, { passive: true });
-window.addEventListener('resize', updateGalleryButtons);
-updateGalleryButtons();
-
 const base = document.querySelector('#commission-base');
 const rate = document.querySelector('#commission-rate');
 const results = document.querySelectorAll('[data-sales]');
