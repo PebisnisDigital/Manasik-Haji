@@ -465,7 +465,7 @@ test('LP3 uses black marketing backgrounds and high-contrast cards without chang
  const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
  const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
  const theme=css.slice(css.lastIndexOf('/* LP3 Black & Gold design system.'));
- assert.ok(html.includes('landing.css?v=20261205-header-only'));
+ assert.ok(html.includes('landing.css?v=20261205-motion-repair'));
  assert.ok(theme.includes('body{background:#080808;color:#f8f7f4}'));
  assert.ok(theme.includes('main#konten{'));assert.ok(theme.includes('--muted:#d0cbc1'));
  for(const selector of ['.site-header{','.header-actions','main .opening-points li{','main .level-gallery li{','main .souvenir-card{','main .audience-grid li,main .start-grid li{','main .pricing{','main .price-box{','main .disclosure{']){
@@ -499,7 +499,7 @@ test('LP3 audience row starts automatically without buttons or persisted pause s
  const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
  const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
  const js=fs.readFileSync(new URL('../public/lp3-media/landing.js',import.meta.url),'utf8');
- assert.ok(html.includes('landing.js?v=20261205-audience-autoplay'));
+ assert.ok(html.includes('landing.js?v=20261205-feature-autoplay'));
  const rule=css.slice(css.lastIndexOf('/* Audience:'));
  assert.ok(rule.includes('animation:audience-marquee-right 138s linear infinite'));
  assert.ok(rule.includes('@keyframes audience-marquee-right{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}'));
@@ -557,4 +557,20 @@ test('LP3 uses only sticky header navigation and preserves registration and memb
  const values=new Map(),hero={style:{setProperty:(k,v)=>values.set(k,v)}};
  vm.runInNewContext(code,{document:{querySelector:s=>({'.hero':hero,'.site-header':{getBoundingClientRect:()=>({height:61})}})[s]},window:{addEventListener(){}}});
  assert.equal(values.get('--hero-header-height'),'61px');assert.equal(values.get('--hero-footer-height'),'0px');
+});
+
+test('LP3 feature shortcuts slide automatically right with pre-rendered equal groups, and backgrounds animate on mobile',()=>{
+ const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
+ const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
+ const nav=html.match(/<nav class="pillars wrap"[\s\S]*?<\/nav>/)[0];
+ assert.equal((nav.match(/<a (?:tabindex="-1" )?href=/g)||[]).length,10);
+ assert.ok(nav.includes('class="pillar-group" aria-hidden="true"'));
+ assert.ok(css.includes('animation:pillar-loop 22s linear infinite'));
+ assert.ok(css.includes('width:2620px'));assert.equal(5*(250+12)*2,2620);
+ assert.ok(css.includes('width:1840px'));assert.equal(5*(174+10)*2,1840);
+ assert.ok(css.includes('html body main .pillar-track{animation-duration:22s!important;animation-play-state:running}'));
+ assert.ok(!css.includes('@supports (translate: 1px 1px)'));
+ assert.ok(css.includes('animation:background-cinematic-pan 12s ease-in-out infinite alternate'));
+ assert.ok(css.includes('.hero-art img,.solution-art img,.souvenir-scene img{animation-duration:16s}'));
+ assert.ok(html.includes('hero-parallax.js?v=20261205-4'));
 });

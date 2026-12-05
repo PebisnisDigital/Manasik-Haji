@@ -292,47 +292,52 @@ dialog .btn{margin-bottom:4px}
 }
 @media(prefers-reduced-motion:reduce){html:not(.motion-enabled) *,html:not(.motion-enabled) *::before,html:not(.motion-enabled) *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
-/* Five feature shortcuts: continuous, seamless movement without changing the hero. */
-.pillars.is-looping{display:flex;align-items:center;gap:0}
-.pillar-viewport{flex:1;min-width:0;overflow:hidden!important;scrollbar-width:none;-ms-overflow-style:none;padding:5px 0 12px}
+
+/* Pre-rendered continuous feature rail, independent of JS and reduced-motion
+   duration overrides, matching the audience marquee's rightward movement. */
+.hero .pillars{display:flex;flex-wrap:nowrap;align-items:center;gap:0}
+.pillar-viewport{width:100%;flex:1;min-width:0;overflow:hidden;scrollbar-width:none;-ms-overflow-style:none;padding:5px 0 12px}
 .pillar-viewport::-webkit-scrollbar{display:none;width:0;height:0}
-.pillar-track{display:flex;width:max-content;animation:pillar-loop var(--pillar-duration,18s) linear infinite;will-change:transform}
-.pillar-group{display:flex;flex:none;align-items:stretch;gap:11px;padding-right:11px}
-.pillars.is-looping .pillar-group a{flex:0 0 var(--pillar-card,200px);width:var(--pillar-card,200px);min-width:0;white-space:nowrap}
+.pillar-track{display:flex;flex-wrap:nowrap;width:2620px;animation:pillar-loop 22s linear infinite;will-change:transform}
+.pillar-group{display:flex;flex:none;align-items:stretch;width:1310px;margin:0;padding:0;gap:0}
+.pillars .pillar-group a{flex:0 0 250px;width:250px;margin-right:12px;min-width:0;white-space:nowrap}
 @keyframes pillar-loop{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}
-.pillars.is-pressed .pillar-track{animation-play-state:paused}
-.pillars.is-keyboard .pillar-track{animation:none;transform:none}
-.pillars.is-keyboard .pillar-viewport{overflow:hidden}
+html body main .pillar-track{animation-duration:22s!important;animation-play-state:running}
+html body main .pillar-viewport:active .pillar-track{animation-play-state:paused}
+.pillars.is-keyboard .pillar-viewport{overflow-x:auto}
+.pillars.is-keyboard .pillar-track{animation:none!important;transform:none;width:1310px}
 .pillars.is-keyboard .pillar-group[aria-hidden="true"]{display:none}
-.pillars.is-looping a:focus-visible{outline-color:#15649a;outline-offset:2px}
+.pillars a:focus-visible{outline-color:#ffda70;outline-offset:2px}
 @media(max-width:620px){
- .pillars.is-looping{flex-wrap:nowrap;padding-bottom:8px}
  .pillar-viewport{padding:3px 0 8px}
- .pillars.is-looping .pillar-group a{min-height:48px;box-shadow:0 2px 0 #d9bf8a}
+ .pillar-track{width:1840px}
+ .pillar-group{width:920px}
+ .pillars .pillar-group a{flex-basis:174px;width:174px;margin-right:10px;min-height:48px}
+ html body main .pillar-track{animation-duration:15.5s!important}
+ .pillars.is-keyboard .pillar-track{width:920px}
 }
-/* Preserve the existing requested continuous motion; keyboard focus pauses the strip for navigation. */
+
+/* Cinematic background motion on the image only; transforms supported on old
+   browsers without independent translate. CSS pan starts without scrolling. */
+.hero-art,.solution-art,.souvenir-scene{overflow:hidden}
+.hero-art{--bg-x:var(--hero-parallax-x,0px);--bg-y:var(--hero-parallax-y,0px);--bg-scale-a:1.38;--bg-scale-b:1.45;--bg-pan:18px}
+.solution-art,.souvenir-scene{--bg-x:0px;--bg-y:var(--scene-parallax-y,0px);--bg-scale-a:1.24;--bg-scale-b:1.31;--bg-pan:14px}
+.hero-art img,.solution-art img,.souvenir-scene img{transform-origin:center center;animation:background-cinematic-pan 12s ease-in-out infinite alternate}
+.solution-art img{animation-duration:15s}
+.souvenir-scene img{animation-duration:17s}
+@keyframes background-cinematic-pan{
+ 0%{transform:translate3d(calc(var(--bg-x,0px) - var(--bg-pan,14px)),var(--bg-y,0px),0) scale(var(--bg-scale-a,1.24))}
+ 100%{transform:translate3d(calc(var(--bg-x,0px) + var(--bg-pan,14px)),var(--bg-y,0px),0) scale(var(--bg-scale-b,1.31))}
+}
+.is-background-offscreen img{animation-play-state:paused}
+.is-background-limited img{animation:none!important;transform:none!important}
+@media(max-width:620px){
+ .hero-art{--bg-scale-a:1.24;--bg-scale-b:1.30;--bg-pan:10px}
+ .solution-art,.souvenir-scene{--bg-scale-a:1.18;--bg-scale-b:1.24;--bg-pan:9px}
+ .hero-art img,.solution-art img,.souvenir-scene img{animation-duration:16s}
+}
 @media(prefers-reduced-motion:reduce){
- html:not(.motion-enabled) .pillars.is-looping .pillar-track{animation:none;transform:none}
-}
-
-
-/* Scroll-driven depth on the image only: preserve readable copy and the floating shortcut rail. */
-.hero-art { overflow:hidden; }
-.hero-art.is-parallax img {
-  transform:translate3d(var(--hero-parallax-x,0px),var(--hero-parallax-y,0px),0) scale(1.38);
-  transform-origin:50% 50%;
-}
-@media(max-width:620px) {
-  .hero-art.is-parallax img { transform:translate3d(0,var(--hero-parallax-y,0px),0) scale(1.24); }
-}
-/* Independent slow pan adds cinematic motion even before the first scroll.
-   Only active on visible, capable desktop devices; translate composes with transform. */
-@supports (translate: 1px 1px) {
-  .hero-art.is-parallax.is-ambient img { animation:hero-ambient 9s ease-in-out infinite alternate; }
-  @keyframes hero-ambient { from { translate:-10px -4px; } to { translate:10px 4px; } }
-}
-@media(prefers-reduced-motion:reduce) {
-  html:not(.motion-enabled) .hero-art.is-parallax img { transform:none!important;translate:none!important;animation:none!important; }
+ html:not(.motion-enabled) .hero-art img,html:not(.motion-enabled) .solution-art img,html:not(.motion-enabled) .souvenir-scene img{animation:none!important;transform:none!important}
 }
 
 /* Level carousel: three foreground cards, with cards traveling around a deep rear orbit. */

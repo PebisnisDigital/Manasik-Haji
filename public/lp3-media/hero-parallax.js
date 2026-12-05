@@ -67,3 +67,36 @@
   }
   settingsChanged();
 })();
+
+/* Add scroll depth to the other existing photo scenes, and avoid animating
+   offscreen backgrounds. No permanent JavaScript frame loop. */
+(function(){
+ 'use strict';
+ if(!document.querySelectorAll||!window.requestAnimationFrame)return;
+ var scenes=Array.prototype.slice.call(document.querySelectorAll('.hero-art,.solution-art,.souvenir-scene'));
+ if(!scenes.length)return;
+ var frame=0,nav=window.navigator||{},small=window.matchMedia?window.matchMedia('(max-width: 620px)'):{matches:false};
+ var reduced=window.hajjiMotion||(window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):{matches:false});
+ function update(){
+  frame=0;
+  var save=!!(nav.connection&&nav.connection.saveData),vh=window.innerHeight||1;
+  scenes.forEach(function(scene){
+   var r=scene.getBoundingClientRect(),visible=!document.hidden&&r.bottom>0&&r.top<vh&&r.height>0;
+   scene.classList.toggle('is-background-offscreen',!visible);
+   scene.classList.toggle('is-background-limited',save);
+   if(scene.classList.contains('hero-art'))return;
+   if(save||reduced.matches){scene.style.removeProperty('--scene-parallax-y');return;}
+   if(!visible)return;
+   var limit=Math.min(small.matches?30:60,r.height*(small.matches ? .065 : .09));
+   var y=Math.round(Math.max(-limit,Math.min(limit,(vh/2-r.top-r.height/2)*.18))*10)/10;
+   scene.style.setProperty('--scene-parallax-y',y+'px');
+  });
+ }
+ function schedule(){if(!frame)frame=window.requestAnimationFrame(update);}
+ window.addEventListener('scroll',schedule,{passive:true});
+ window.addEventListener('resize',schedule,{passive:true});
+ document.addEventListener('visibilitychange',schedule);
+ [small,reduced].forEach(function(q){if(q.addEventListener)q.addEventListener('change',schedule);else if(q.addListener)q.addListener(schedule);});
+ if(nav.connection&&nav.connection.addEventListener)nav.connection.addEventListener('change',schedule);
+ schedule();
+})();
