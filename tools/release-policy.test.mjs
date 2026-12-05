@@ -669,3 +669,11 @@ test('KULWA referral landing is public, separate from the paid game and linked i
  assert.ok(aff.includes('id="copyKulwa"'));assert.ok(js.includes('https://hajji.digital/kulwa/'));
  assert.ok(admin.includes('id="kulwaAdminForm"'));
 });
+
+test('KULWA nested public route resolves static assets from the site root while release paths stay relative',()=>{
+ const html=fs.readFileSync(new URL('../public/kulwa.html',import.meta.url),'utf8');
+ assert.ok(html.includes('b.href=location.origin+"/"'));
+ assert.ok(html.includes('href="./lp3-media/kulwa.css?v=1"'));
+ assert.ok(html.includes('src="./lp3-media/kulwa.js?v=1"'));
+ assert.ok(!/(?:src|href)="\/lp[23]-media/.test(html));
+});
