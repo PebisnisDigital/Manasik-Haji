@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 300">
+<defs><linearGradient id="cloth" x2="1" y2="1"><stop stop-color="#fffdf5"/><stop offset="1" stop-color="#bdb7a8"/></linearGradient><linearGradient id="skin" x2="1" y2="1"><stop stop-color="#e1b28b"/><stop offset="1" stop-color="#986342"/></linearGradient><radialGradient id="halo"><stop stop-color="#f5ca73" stop-opacity=".28"/><stop offset="1" stop-color="#f5ca73" stop-opacity="0"/></radialGradient></defs>
+<ellipse cx="400" cy="150" rx="335" ry="145" fill="url(#halo)"/>
+<ellipse cx="225" cy="278" rx="112" ry="13" fill="#000" opacity=".3"/><ellipse cx="575" cy="278" rx="112" ry="13" fill="#000" opacity=".3"/>
+<!-- Male game pilgrim, two white ihram wraps, raised arms. -->
+<g transform="translate(110 2)">
+<path d="M90 211 85 263 103 277 121 276 124 216m22 0 1 60 22 1 17-13-9-53" fill="url(#skin)"/>
+<path d="M85 262 103 269 121 267v10H75v-7Zm62 5 22 2 17-7 10 8v7h-49Z" fill="#ad9877"/>
+<path d="M72 155 183 152 190 240 68 240Z" fill="url(#cloth)"/><path d="m104 165-10 72m57-72 16 73m-33-63-3 59" stroke="#c4bfb0" stroke-width="2"/>
+<path d="M87 99 69 106 40 67 24 77 55 128 82 143 102 122M174 98l21 8 29-37 17 11-34 49-26 13-19-24" fill="url(#skin)"/>
+<path d="M24 77 14 60 17 47 25 49 28 61 37 55 45 62 40 75Zm200-8 4-14 9-6 6 9 9-6 6 7-5 16-12 5Z" fill="#d1a17e"/>
+<path d="M86 98 115 85 146 85 176 100 186 159 72 160Z" fill="url(#cloth)"/>
+<path d="M112 83 148 83 148 104 132 116 113 104Z" fill="url(#skin)"/>
+<path d="M89 95 105 89 182 143 186 159 142 161 84 118Z" fill="#fffdf4"/>
+<path d="M100 100 175 150m-81-35 52 38" stroke="#c6c0b2" stroke-width="2"/>
+<path d="M101 32 114 20 145 20 162 33 166 61 150 85 116 85 100 63Z" fill="url(#skin)"/>
+<path d="M101 32 114 20 145 20 162 33 154 38 114 37Z" fill="#40332b"/>
+<path d="M112 49q7-7 14 0m17 0q7-7 14 0" fill="none" stroke="#50372b" stroke-width="3" stroke-linecap="round"/><path d="m132 52-4 10 5 2" stroke="#9a6247" stroke-width="2" fill="none"/>
+<path d="M117 68q14 9 29 0-2 13-14 14-12-1-15-14Z" fill="#733f30"/><path d="M119 68h25l-5 5h-16Z" fill="#fff6e7"/>
+</g>
+<!-- Female game pilgrim, modest white clothing and hijab, celebratory gesture. -->
+<g transform="translate(460 2)">
+<path d="M93 230 92 273h32l5-41m20 0 4 41h32l-4-43" fill="#d6cbb6"/><path d="M92 266h32v12H80v-7Zm61 0h32l13 5v7h-45Z" fill="#a28d70"/>
+<path d="M86 128 116 104 155 104 188 132 199 252 72 252Z" fill="url(#cloth)"/><path d="m111 157-17 92m49-83 3 83m30-92 8 91" stroke="#c5bfb2" stroke-width="2"/>
+<path d="M87 127 65 132 38 83 20 94 49 151 72 167 99 144m87-17 21 5 28-48 18 12-30 57-21 14-26-21" fill="url(#cloth)"/>
+<path d="M20 94 12 77 17 64 24 68 27 78 36 73 43 79 38 86Zm215-10 4-13 8-5 6 11 10-5 5 7-8 15-8 3Z" fill="url(#skin)"/>
+<path d="M90 40 111 13 150 9 177 29 188 68 179 99 193 139 147 157 81 138 85 96Z" fill="#e5ded0"/>
+<path d="M105 48 119 32 149 32 170 52 166 82 150 103 124 102 106 83Z" fill="url(#skin)"/>
+<path d="M90 40 111 13 150 9 177 29 170 52 149 36 119 36 105 50Z" fill="#fffdf5"/>
+<path d="M86 76 106 83 124 102 150 103 166 82 179 99 191 137 147 154 94 137Z" fill="#f9f6ec"/>
+<path d="m105 106 42 48-12-36 31-26" stroke="#c8c0b1" stroke-width="2" fill="none"/>
+<path d="M115 62q7-6 13 0m18 0q7-6 13 0" fill="none" stroke="#50372b" stroke-width="3" stroke-linecap="round"/><path d="M125 83q13 8 25 0-2 12-12 12-10 0-13-12Z" fill="#733f30"/><path d="M127 83h21l-3 4h-15Z" fill="#fff6e7"/>
+</g>
+<g fill="#ffdc79"><path d="m78 124 3-9 3 9 9 3-9 3-3 9-3-9-9-3ZM701 126l3-9 3 9 9 3-9 3-3 9-3-9-9-3ZM333 33l3-10 3 10 10 3-10 3-3 10-3-10-10-3ZM464 46l3-9 3 9 9 3-9 3-3 9-3-9-9-3Z"/></g>
+</svg>

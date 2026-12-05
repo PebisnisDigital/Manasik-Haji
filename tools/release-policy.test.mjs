@@ -260,7 +260,7 @@ test('LP3 centers all section headings without altering hero or checkout heading
  const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
  const main=html.slice(html.indexOf('<main'),html.indexOf('</main>'));
  const headings=Array.from(main.matchAll(/<h2 id="([^"]+)">/g),m=>m[1]);
- assert.deepEqual(headings,["problem-title","danger-title","solution-title","game-title","souvenir-title","affiliate-title","autojualan-title","audience-title","steps-title","price-title","faq-title","closing-title"]);
+ assert.deepEqual(headings,["problem-title","danger-title","solution-title","game-title","souvenir-title","affiliate-title","autojualan-title","komisi-title","audience-title","steps-title","price-title","faq-title","closing-title"]);
  assert.ok(css.includes('main section:not(.hero) h2[id]'));
  assert.ok(css.includes('main .faq { grid-template-columns:minmax(0,1fr)'));
  assert.ok(css.includes('main .closing-copy { text-align:center; }'));
@@ -448,4 +448,15 @@ test('LP3 Autojualan is a fullscreen story with registration CTA and explicit ac
  assert.ok(!section.includes('panel-autojualan.webp'));assert.ok(!section.includes('auto-steps'));
  assert.ok(css.includes('main .autojualan-screen {'));
  assert.ok(fs.readFileSync(new URL('../public/lp3-media/autojualan-game.svg',import.meta.url),'utf8').startsWith('<svg'));
+});
+
+test('LP3 commission section shows a clearly labelled 50 percent example and existing checkout action',()=>{
+ const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
+ const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
+ const section=html.slice(html.indexOf('<section class="komisi-screen"'),html.indexOf('id="untuk-siapa"'));
+ assert.ok(html.indexOf('id="autojualan"')<html.indexOf('id="komisi"'));
+ assert.ok(section.includes('KOMISINYA GEDE BANGET'));assert.ok(section.includes('Rp200.000'));assert.ok(section.includes('Rp100.000'));
+ assert.ok(section.includes('CONTOH 1 PENJUALAN'));assert.ok(section.includes('data-checkout>AMBIL KOMISI 50%'));
+ assert.ok(section.includes('penjualan terverifikasi'));assert.ok(css.includes('@keyframes komisi-bob'));
+ assert.ok(fs.readFileSync(new URL('../public/lp3-media/komisi-game.svg',import.meta.url),'utf8').startsWith('<svg'));
 });
