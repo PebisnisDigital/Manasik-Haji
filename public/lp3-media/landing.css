@@ -366,7 +366,6 @@ dialog .btn{margin-bottom:4px}
 .level-gallery.is-coverflow li[data-slot="rear-left"]{transform:translate3d(-45%,75px,-520px) rotateY(65deg) scale(.62);opacity:0;z-index:1}
 .level-gallery.is-coverflow li[data-slot="rear-right"]{transform:translate3d(45%,75px,-520px) rotateY(-65deg) scale(.62);opacity:0;z-index:1}
 .level-gallery.is-coverflow li[data-slot="hidden"]{transition:none}
-.level-motion-control{display:block;margin:0 auto 8px;padding:9px 17px;border:1px solid #ddc89c;border-radius:999px;background:#fff8e7;color:#174b39;font-weight:750;font-size:14px}
 @media(max-width:760px){
  .level-gallery{gap:12px}
  .level-gallery li>div{padding:12px 14px 16px}
@@ -384,8 +383,7 @@ dialog .btn{margin-bottom:4px}
  .level-gallery.is-coverflow figcaption{display:none}
 }
 @media(prefers-reduced-motion:reduce){
- .level-gallery.is-coverflow:not(.motion-opt-in) li{transition:none!important}
- .level-gallery.is-coverflow.is-ready.motion-opt-in li{transition-duration:950ms,780ms!important}
+ .level-gallery.is-coverflow li{transition:none!important}
 }
 
 /* LP3 section heading alignment — scoped to landing content, never the hero or dialogs. */
@@ -558,3 +556,41 @@ main .solution-screen {
   .solution-art figcaption{right:10px;bottom:10px}
 }
 @media(max-height:540px) and (min-width:621px){.solution-copy{padding-block:65px 50px}.solution-copy h2{font-size:clamp(32px,5vw,54px)}}
+
+/* Full-screen level showcase: larger image cards, no visible navigation controls. */
+main #game {
+  --hero-header-height:73px;
+  --hero-footer-height:calc(64px + env(safe-area-inset-bottom,0px));
+  width:min(1680px,calc(100% - 48px));
+  min-height:calc(100vh - var(--hero-header-height) - var(--hero-footer-height));
+  min-height:calc(100svh - var(--hero-header-height) - var(--hero-footer-height));
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:clamp(12px,3vh,34px);
+  margin-top:0;
+  padding-block:clamp(22px,4vh,56px);
+}
+main #game .section-head{margin-bottom:0}
+main #game .section-head h2{max-width:1100px;font-size:clamp(32px,4.2vw,60px)}
+main #game .level-gallery.is-coverflow{width:100%;grid-template-columns:minmax(0,35%);padding:12px 0 42px;perspective:1600px}
+main #game .level-gallery.is-coverflow figure{aspect-ratio:auto;height:clamp(180px,34vh,430px)}
+main #game .level-gallery.is-coverflow li>div{padding:clamp(16px,2vw,28px)}
+main #game .level-gallery.is-coverflow h3{font-size:clamp(22px,2.35vw,34px)}
+main #game .level-gallery.is-coverflow p{font-size:clamp(15px,1.4vw,19px);line-height:1.42}
+main #game .level-gallery.is-coverflow li[data-slot="left"]{transform:translate3d(-97%,20px,-85px) rotateY(17deg) scale(.97)}
+main #game .level-gallery.is-coverflow li[data-slot="right"]{transform:translate3d(97%,20px,-85px) rotateY(-17deg) scale(.97)}
+@media(max-width:760px){main #game{--hero-header-height:62px;width:calc(100% - 24px)}}
+@media(max-width:620px){
+ main #game{min-height:calc(100vh - var(--hero-footer-height));min-height:calc(100svh - var(--hero-footer-height));gap:16px;padding-block:20px}
+ main #game .level-gallery.is-coverflow{grid-template-columns:minmax(0,84%);perspective:1000px;padding:10px 0 28px}
+ main #game .level-gallery.is-coverflow figure{height:clamp(180px,34vh,320px)}
+ main #game .level-gallery.is-coverflow li[data-slot="left"]{transform:translate3d(-84%,19px,-45px) rotateY(12deg) scale(.9)}
+ main #game .level-gallery.is-coverflow li[data-slot="right"]{transform:translate3d(84%,19px,-45px) rotateY(-12deg) scale(.9)}
+}
+@media(max-height:540px) and (min-width:621px){
+ main #game{gap:10px;padding-block:16px}
+ main #game .section-head h2{font-size:clamp(29px,4vw,44px)}
+ main #game .level-gallery.is-coverflow figure{height:clamp(145px,36vh,230px)}
+ main #game .level-gallery.is-coverflow li>div{padding:12px 16px}
+}
