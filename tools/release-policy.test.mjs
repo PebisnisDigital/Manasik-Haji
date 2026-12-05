@@ -674,6 +674,18 @@ test('KULWA nested public route resolves static assets from the site root while 
  const html=fs.readFileSync(new URL('../public/kulwa.html',import.meta.url),'utf8');
  assert.ok(html.includes('b.href=location.origin+"/"'));
  assert.ok(html.includes('href="./lp3-media/kulwa.css?v=1"'));
- assert.ok(html.includes('src="./lp3-media/kulwa.js?v=1"'));
+ assert.ok(html.includes('src="./lp3-media/kulwa.js?v=2"'));
  assert.ok(!/(?:src|href)="\/lp[23]-media/.test(html));
+});
+
+test('KULWA direct and affiliate routes use one registration page and preserve the original source code',()=>{
+ const js=fs.readFileSync(new URL('../public/lp3-media/kulwa.js',import.meta.url),'utf8');
+ for(const [path,code] of [['/kulwa',''],['/kulwa/',''],['/kulwa.html',''],['/kulwa/vini','vini'],['/kulwa/mitra-01/','mitra-01']]){
+  const calls=[],nodes={};
+  for(const id of ['kulwaForm','status','group','submit','eventLabel'])nodes[id]={addEventListener(){}};
+  vm.runInNewContext(js,{location:{pathname:path},document:{getElementById:id=>nodes[id]},fetch:url=>{calls.push(url);return Promise.resolve({ok:true,json:()=>Promise.resolve({open:false})})},encodeURIComponent});
+  assert.deepEqual(calls,['/api/kulwa?code='+code]);
+ }
+ const admin=fs.readFileSync(new URL('../src/kulwaAdmin.ts',import.meta.url),'utf8');
+ assert.ok(admin.includes('Langsung / pusat'));
 });
