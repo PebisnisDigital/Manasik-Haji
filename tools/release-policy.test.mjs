@@ -256,3 +256,19 @@ test('LP3 centers all section headings without altering hero or checkout heading
  assert.ok(css.includes('main .closing-copy { text-align:center; }'));
  assert.ok(html.includes('landing.css?v=20261205-centered-headings'));
 });
+
+test('LP3 hero fills the first viewport while keeping registration CTA and carousel',()=>{
+ const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
+ const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
+ const hero=html.slice(html.indexOf('<section class="hero"'),html.indexOf('<div class="wrap opening">'));
+ assert.ok(hero.includes('data-checkout'));assert.ok(hero.includes('class="pillars wrap"'));
+ assert.ok(html.includes('hero-viewport.js'));assert.ok(html.includes('hero-parallax.js'));
+ assert.ok(css.includes('min-height:calc(100svh - var(--hero-header-height) - var(--hero-footer-height))'));
+ const code=fs.readFileSync(new URL('../public/lp3-media/hero-viewport.js',import.meta.url),'utf8');
+ const values=new Map(),events={};
+ const heroEl={style:{setProperty:(k,v)=>values.set(k,v)}};
+ const header={getBoundingClientRect:()=>({height:73})},footer={getBoundingClientRect:()=>({height:65})};
+ vm.runInNewContext(code,{document:{querySelector:s=>({'.hero':heroEl,'.site-header':header,'.sticky-actions':footer})[s]},window:{addEventListener:(k,fn)=>events[k]=fn}});
+ assert.equal(values.get('--hero-header-height'),'73px');assert.equal(values.get('--hero-footer-height'),'65px');
+ assert.equal(typeof events.resize,'function');
+});
