@@ -311,3 +311,21 @@ test('premium opening uses a single column, original local illustration and thre
  assert.ok(fs.readFileSync(new URL('../public/lp3-media/menanti-baitullah.svg',import.meta.url),'utf8').startsWith('<svg'));
  assert.ok(css.slice(css.lastIndexOf('/* Section two:')).includes('grid-template-columns:minmax(0,1fr)'));
 });
+
+test('solution is a full-width viewport section with gradient over original gameplay and centered CTA',()=>{
+ const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
+ const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
+ const section=html.slice(html.indexOf('<section class="solution-screen"'),html.indexOf('<section class="wrap section-space barriers"'));
+ assert.ok(section.includes('id="solusi"'));assert.ok(section.includes('class="solution-art"'));
+ assert.ok(section.includes('simulasi-mataf.webp'));assert.ok(section.includes('class="wrap solution-copy"'));
+ assert.ok(section.includes('href="#game"'));assert.ok(!section.includes('class="green-banner"'));
+ const rule=css.slice(css.lastIndexOf('/* Section three:'));
+ assert.ok(rule.includes('min-height:calc(100svh - var(--hero-header-height) - var(--hero-footer-height))'));
+ assert.ok(rule.includes('text-align:center'));assert.ok(rule.includes('linear-gradient(180deg'));
+ const values=new Map();
+ const solution={style:{setProperty:(k,v)=>values.set(k,v)}};
+ const header={getBoundingClientRect:()=>({height:73})},footer={getBoundingClientRect:()=>({height:65})};
+ const code=fs.readFileSync(new URL('../public/lp3-media/hero-viewport.js',import.meta.url),'utf8');
+ vm.runInNewContext(code,{document:{querySelector:s=>({'.hero':{style:{setProperty(){}}},'.solution-screen':solution,'.site-header':header,'.sticky-actions':footer})[s]},window:{addEventListener(){}}});
+ assert.equal(values.get('--hero-header-height'),'73px');assert.equal(values.get('--hero-footer-height'),'65px');
+});
