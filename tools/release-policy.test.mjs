@@ -659,3 +659,13 @@ test('LP3 social proof has four hidden placements and never fetches video before
  const admin=fs.readFileSync(new URL('../admin.html',import.meta.url),'utf8');assert.ok(admin.includes('id="proofForm"'));assert.ok(admin.includes('name="consent"'));
  const api=fs.readFileSync(new URL('../api/social-proof.js',import.meta.url),'utf8');assert.ok(api.includes('published=eq.true&consent=eq.true'));assert.ok(api.includes('expiresIn:3600'));
 });
+
+test('KULWA referral landing is public, separate from the paid game and linked inside affiliate dashboard',async()=>{
+ const html=fs.readFileSync(new URL('../public/kulwa.html',import.meta.url),'utf8');
+ const aff=fs.readFileSync(new URL('../affiliate.html',import.meta.url),'utf8');
+ const js=fs.readFileSync(new URL('../src/affiliatePage.ts',import.meta.url),'utf8');
+ const admin=fs.readFileSync(new URL('../admin.html',import.meta.url),'utf8');
+ assert.ok(html.includes('id="kulwaForm"'));assert.ok(html.includes('name="consent"'));
+ assert.ok(aff.includes('id="copyKulwa"'));assert.ok(js.includes('https://hajji.digital/kulwa/'));
+ assert.ok(admin.includes('id="kulwaAdminForm"'));
+});

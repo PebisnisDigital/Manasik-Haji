@@ -30,7 +30,16 @@ async function followUp(b:Buyer,button:HTMLButtonElement,row:HTMLElement){
  }catch(e){tab?.close();notice.textContent=e instanceof Error?e.message:'Follow up belum tersedia.';const msg=document.createElement('p');msg.className='muted affiliateFollowUpError';msg.textContent=notice.textContent;row.querySelector('.affiliateFollowUpError')?.remove();row.append(msg);}
  finally{button.disabled=false;button.textContent='Follow Up WhatsApp';}
 }
-function render(a:Referral){
+let kulwaGeneration=0;
+async function renderKulwa(a:Referral){
+ const g=++kulwaGeneration,button=$('copyKulwa') as HTMLButtonElement,link=$('openKulwa') as HTMLAnchorElement;
+ const url='https://hajji.digital/kulwa/'+encodeURIComponent(a.code.toLowerCase());
+ $('kulwaLink').textContent=a.eligible?url:'Belum aktif';button.disabled=true;link.hidden=true;
+ button.onclick=()=>void copy(url);link.href=url;
+ if(!a.eligible||!a.enabled){$('kulwaStats').textContent='Program affiliate belum aktif.';return;}
+ try{const r=await fetch('/api/kulwa',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'stats'}),signal:timeoutSignal(9000)});const d=await r.json();if(g!==kulwaGeneration)return;if(!r.ok)throw Error(d.error||'Data belum tersedia.');button.disabled=!d.open;link.hidden=false;$('kulwaStats').textContent=(d.open?'Pendaftaran dibuka. ':'Pendaftaran belum dibuka. ')+d.leads+' peserta KULWA · '+d.checkout+' checkout · '+d.paid+' lunas';}catch{if(g===kulwaGeneration)$('kulwaStats').textContent='Status KULWA belum tersedia.';}
+}
+function render(a:Referral){void renderKulwa(a);
  const active=a.eligible&&a.enabled,custom=!a.code.startsWith('HJ-');$('affiliateData').hidden=false;
  notice.textContent=active?'Program affiliate aktif.':a.eligible?'Program referral sedang dinonaktifkan admin.':'Affiliate belum aktif. Hubungi admin jika tiket sudah lunas.';
  $('affiliateEligibility').textContent=a.eligible?'Tiket lunas. Affiliate aktif tanpa syarat level.':'Akses affiliate belum aktif.';
