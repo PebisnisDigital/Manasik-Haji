@@ -465,7 +465,7 @@ test('LP3 uses black marketing backgrounds and high-contrast cards without chang
  const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
  const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
  const theme=css.slice(css.lastIndexOf('/* LP3 Black & Gold design system.'));
- assert.ok(html.includes('landing.css?v=20261205-audience-marquee'));
+ assert.ok(html.includes('landing.css?v=20261205-audience-title-only'));
  assert.ok(theme.includes('body{background:#080808;color:#f8f7f4}'));
  assert.ok(theme.includes('main#konten{'));assert.ok(theme.includes('--muted:#d0cbc1'));
  for(const selector of ['.site-header{','.sticky-actions{','main .opening-points li{','main .level-gallery li{','main .souvenir-card{','main .audience-grid li,main .start-grid li{','main .pricing{','main .price-box{','main .disclosure{']){
@@ -508,4 +508,13 @@ test('LP3 audience marquee moves right continuously with equal segments and acce
  assert.ok(js.includes('Math.ceil(width / count)'));
  assert.ok(js.includes('visibleObserver.observe(viewport)'));
  assert.ok(js.includes('mountAudienceMarquees();'));
+});
+
+test('LP3 audience cards contain only artwork and titles without taglines',()=>{
+ const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
+ const section=html.slice(html.indexOf('id="untuk-siapa"'),html.indexOf('id="cara-main"'));
+ const copies=Array.from(section.matchAll(/<div class="audience-card-copy">([\s\S]*?)<\/div>/g),m=>m[1]);
+ assert.equal(copies.length,36);
+ for(const copy of copies)assert.match(copy,/^<strong>[^<]+<\/strong>$/);
+ assert.ok(section.includes('class="audience-expanded-intro"'));
 });

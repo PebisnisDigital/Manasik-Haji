@@ -982,3 +982,8 @@ main .audience-marquee-track .audience-card-copy{padding:10px 7px}
  html:not(.motion-enabled) .audience-marquee-track .audience-grid-expanded li{width:auto}
  html:not(.motion-enabled) .audience-marquee-track .audience-marquee-clone{display:none}
 }
+
+/* Compact title-only audience cards: preserve the three animated tracks. */
+main .audience-expanded .audience-card-copy{justify-content:center;gap:0;padding:10px 6px 8px;min-height:0}
+main .audience-expanded .audience-card-copy strong{font-size:clamp(14px,1.2vw,17px);line-height:1.25;text-align:center}
+@media(max-width:620px){main .audience-expanded .audience-card-copy{padding:9px 3px 6px}}
