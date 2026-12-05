@@ -465,7 +465,7 @@ test('LP3 uses black marketing backgrounds and high-contrast cards without chang
  const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
  const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
  const theme=css.slice(css.lastIndexOf('/* LP3 Black & Gold design system.'));
- assert.ok(html.includes('landing.css?v=20261205-affiliate-motion'));
+ assert.ok(html.includes('landing.css?v=20261205-souvenir-motion'));
  assert.ok(theme.includes('body{background:#080808;color:#f8f7f4}'));
  assert.ok(theme.includes('main#konten{'));assert.ok(theme.includes('--muted:#d0cbc1'));
  for(const selector of ['.site-header{','.header-actions','main .opening-points li{','main .level-gallery li{','main .souvenir-card{','main .audience-grid li{','main .pricing{','main .price-box{','main .disclosure{']){
@@ -626,4 +626,18 @@ test('LP3 affiliate celebration animates individual character expressions, lapto
  assert.ok(art.includes('translate(0,-25px)'));
  assert.ok(css.includes('@keyframes affiliate-title-breathe'));
  assert.ok(css.includes('@keyframes affiliate-cta-shine'));
+});
+
+test('LP3 reward celebration animates the original character, trophy, stars and all 23 cards without changing availability',()=>{
+ const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
+ const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
+ const section=html.match(/<section class="souvenir-screen"[\s\S]*?<\/section>/)[0];
+ for(const name of ['winner-celebration','winner-trophy','winner-medal','winner-eyes','winner-smile','winner-sparkles'])assert.ok(section.includes('class="'+name+'"'),name);
+ assert.equal((section.match(/class="souvenir-card"/g)||[]).length,23);
+ assert.equal((section.match(/class="coming"/g)||[]).length,12);
+ assert.ok(css.includes('animation:souvenir-reward-wave 4.6s ease-in-out infinite'));
+ for(let i=1;i<=23;i++)assert.ok(css.includes('.souvenir-card:nth-child('+i+'){animation-delay:'));
+ assert.ok(css.includes('@keyframes winner-celebrate'));
+ assert.ok(css.includes('@keyframes winner-trophy-lift'));
+ assert.ok(css.includes('@keyframes winner-twinkle'));
 });

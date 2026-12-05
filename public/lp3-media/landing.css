@@ -1057,3 +1057,53 @@ html body main .affiliate-layout h2,html body main .affiliate-layout h2 em{anima
 html body main .affiliate-cta{animation-duration:4.5s!important}
 html body main .affiliate-cta span[aria-hidden="true"]{animation-duration:1.4s!important}
 html body main .affiliate-cta::after{animation-duration:5.5s!important}
+
+/* Reward celebration: keep all 23 cards in the existing grid; animate a
+   staggered wave instead of shifting the layout. No additional image files. */
+.souvenir-winner .winner-celebration{transform-origin:195px 470px;animation:winner-celebrate 2.8s ease-in-out infinite}
+.souvenir-winner .winner-trophy{transform-origin:18px 88px;animation:winner-trophy-lift 1.9s ease-in-out infinite}
+.souvenir-winner .winner-medal{transform-origin:207px 205px;animation:winner-medal-sway 2.8s ease-in-out infinite}
+.souvenir-winner .winner-eyes{transform-origin:194px 105px;animation:winner-blink 3.6s ease-in-out infinite}
+.souvenir-winner .winner-smile{transform-origin:194px 133px;animation:winner-laugh 1.8s ease-in-out infinite}
+.souvenir-winner .winner-sparkles>*{transform-box:fill-box;transform-origin:center;animation:winner-twinkle 1.5s ease-in-out infinite}
+.souvenir-winner .winner-sparkles>*:nth-child(2n){animation-delay:-.5s}
+.souvenir-winner .winner-sparkles>*:nth-child(3n){animation-delay:-1s}
+main .souvenir-collection .souvenir-card{animation:souvenir-reward-wave 4.6s ease-in-out infinite}
+main .souvenir-collection .souvenir-card:nth-child(1){animation-delay:0.00s}
+main .souvenir-collection .souvenir-card:nth-child(2){animation-delay:-0.19s}
+main .souvenir-collection .souvenir-card:nth-child(3){animation-delay:-0.38s}
+main .souvenir-collection .souvenir-card:nth-child(4){animation-delay:-0.57s}
+main .souvenir-collection .souvenir-card:nth-child(5){animation-delay:-0.76s}
+main .souvenir-collection .souvenir-card:nth-child(6){animation-delay:-0.95s}
+main .souvenir-collection .souvenir-card:nth-child(7){animation-delay:-1.14s}
+main .souvenir-collection .souvenir-card:nth-child(8){animation-delay:-1.33s}
+main .souvenir-collection .souvenir-card:nth-child(9){animation-delay:-1.52s}
+main .souvenir-collection .souvenir-card:nth-child(10){animation-delay:-1.71s}
+main .souvenir-collection .souvenir-card:nth-child(11){animation-delay:-1.90s}
+main .souvenir-collection .souvenir-card:nth-child(12){animation-delay:-2.09s}
+main .souvenir-collection .souvenir-card:nth-child(13){animation-delay:-2.28s}
+main .souvenir-collection .souvenir-card:nth-child(14){animation-delay:-2.47s}
+main .souvenir-collection .souvenir-card:nth-child(15){animation-delay:-2.66s}
+main .souvenir-collection .souvenir-card:nth-child(16){animation-delay:-2.85s}
+main .souvenir-collection .souvenir-card:nth-child(17){animation-delay:-3.04s}
+main .souvenir-collection .souvenir-card:nth-child(18){animation-delay:-3.23s}
+main .souvenir-collection .souvenir-card:nth-child(19){animation-delay:-3.42s}
+main .souvenir-collection .souvenir-card:nth-child(20){animation-delay:-3.61s}
+main .souvenir-collection .souvenir-card:nth-child(21){animation-delay:-3.80s}
+main .souvenir-collection .souvenir-card:nth-child(22){animation-delay:-3.99s}
+main .souvenir-collection .souvenir-card:nth-child(23){animation-delay:-4.18s}
+@keyframes winner-celebrate{0%,100%{transform:translateY(0) rotate(0deg)}14%{transform:scale(1.015,.985)}29%{transform:translateY(-15px) rotate(-1.4deg)}48%{transform:translateY(0)}64%{transform:translateY(-8px) rotate(1deg)}82%{transform:translateY(0)}}
+@keyframes winner-trophy-lift{0%,100%{transform:rotate(-4deg) translateY(0)}50%{transform:rotate(5deg) translateY(-4px)}}
+@keyframes winner-medal-sway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg) scale(1.06)}}
+@keyframes winner-blink{0%,43%,50%,100%{transform:scaleY(1)}46%{transform:scaleY(.2)}}
+@keyframes winner-laugh{0%,100%{transform:scale(1)}50%{transform:scale(1.1,1.18)}}
+@keyframes winner-twinkle{0%,100%{opacity:.45;transform:scale(.86)}50%{opacity:1;transform:scale(1.15)}}
+@keyframes souvenir-reward-wave{0%,26%,100%{transform:translateY(0)}13%{transform:translateY(-3px)}}
+@media(hover:hover) and (pointer:fine){main .souvenir-collection .souvenir-card:hover{animation:none;z-index:2;transform:perspective(700px) translateY(-4px) rotateY(5deg) rotateX(-3deg)}}
+/* Match the existing autoplay behavior of Affiliate and Autojualan. */
+html body main .souvenir-winner .winner-celebration,html body main .souvenir-winner .winner-medal{animation-duration:2.8s!important}
+html body main .souvenir-winner .winner-trophy{animation-duration:1.9s!important}
+html body main .souvenir-winner .winner-eyes{animation-duration:3.6s!important}
+html body main .souvenir-winner .winner-smile{animation-duration:1.8s!important}
+html body main .souvenir-winner .winner-sparkles>*{animation-duration:1.5s!important}
+html body main .souvenir-collection .souvenir-card{animation-duration:4.6s!important}
