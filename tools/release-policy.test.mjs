@@ -360,3 +360,12 @@ test('continuous orbit keeps a downward tilted arc and closes its full rotation 
  assert.ok(left.x<0&&right.x>0);assert.ok(Math.abs(left.y-right.y)<1e-9);
  assert.ok(Math.abs(end.x-center.x)<1e-9&&Math.abs(end.y-center.y)<1e-9&&Math.abs(end.z-center.z)<1e-9);
 });
+
+test('LP3 public landing copy no longer uses the former product terminology',()=>{
+ for(const path of ['../public/landing-v3.html','../public/lp3-media/level-carousel.js','../src/lp2Checkout.js','../public/lp2-media/member-login.js']){
+  const source=fs.readFileSync(new URL(path,import.meta.url),'utf8');
+  assert.doesNotMatch(source,/manasik/i,path);
+ }
+ const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
+ assert.ok(html.includes('Bimbingan dan latihan haji resmi tetap perlu diikuti.'));
+});

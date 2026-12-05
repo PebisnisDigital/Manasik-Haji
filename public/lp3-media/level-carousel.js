@@ -12,7 +12,7 @@
  function mode(){
   if(reduced.matches)gallery.classList.remove('is-coverflow');
   else gallery.classList.add('is-coverflow');
-  gallery.setAttribute('aria-label',reduced.matches?'Galeri 12 level manasik':'Galeri 12 level manasik berputar otomatis. Tekan spasi untuk jeda atau lanjut.');
+  gallery.setAttribute('aria-label',reduced.matches?'Galeri 12 level game haji':'Galeri 12 level game haji berputar otomatis. Tekan spasi untuk jeda atau lanjut.');
   sync();
  }
  function toggle(){if(reduced.matches)return;paused=!paused;sync();}
