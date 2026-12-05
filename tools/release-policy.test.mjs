@@ -258,7 +258,7 @@ test('LP3 centers all section headings without altering hero or checkout heading
  const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
  const main=html.slice(html.indexOf('<main'),html.indexOf('</main>'));
  const headings=Array.from(main.matchAll(/<h2 id="([^"]+)">/g),m=>m[1]);
- assert.deepEqual(headings,["problem-title","danger-title","solution-title","barriers-title","about-title","game-title","souvenir-title","affiliate-title","autojualan-title","audience-title","steps-title","price-title","faq-title","closing-title"]);
+ assert.deepEqual(headings,["problem-title","danger-title","solution-title","game-title","souvenir-title","affiliate-title","autojualan-title","audience-title","steps-title","price-title","faq-title","closing-title"]);
  assert.ok(css.includes('main section:not(.hero) h2[id]'));
  assert.ok(css.includes('main .faq { grid-template-columns:minmax(0,1fr)'));
  assert.ok(css.includes('main .closing-copy { text-align:center; }'));
@@ -315,7 +315,7 @@ test('premium opening uses a single column, original local illustration and thre
 test('solution is a full-width viewport section with gradient over original gameplay and centered CTA',()=>{
  const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
  const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
- const section=html.slice(html.indexOf('<section class="solution-screen"'),html.indexOf('<section class="wrap section-space barriers"'));
+ const section=html.slice(html.indexOf('<section class="solution-screen"'),html.indexOf('<section class="wrap section-space" id="game"'));
  assert.ok(section.includes('id="solusi"'));assert.ok(section.includes('class="solution-art"'));
  assert.ok(section.includes('simulasi-mataf.webp'));assert.ok(section.includes('class="wrap solution-copy"'));
  assert.ok(section.includes('href="#game"'));assert.ok(!section.includes('class="green-banner"'));
@@ -328,4 +328,12 @@ test('solution is a full-width viewport section with gradient over original game
  const code=fs.readFileSync(new URL('../public/lp3-media/hero-viewport.js',import.meta.url),'utf8');
  vm.runInNewContext(code,{document:{querySelector:s=>({'.hero':{style:{setProperty(){}}},'.solution-screen':solution,'.site-header':header,'.sticky-actions':footer})[s]},window:{addEventListener(){}}});
  assert.equal(values.get('--hero-header-height'),'73px');assert.equal(values.get('--hero-footer-height'),'65px');
+});
+
+test('removed redundant sections leave no dead internal navigation links',()=>{
+ const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
+ assert.ok(!html.includes('id="kendala"'));assert.ok(!html.includes('id="tentang"'));
+ assert.ok(!html.includes('href="#kendala"'));assert.ok(!html.includes('href="#tentang"'));
+ const ids=new Set(Array.from(html.matchAll(/\sid="([^"]+)"/g),m=>m[1]));
+ for(const m of html.matchAll(/\shref="#([^"]+)"/g))assert.ok(ids.has(m[1]),'Missing anchor '+m[1]);
 });
