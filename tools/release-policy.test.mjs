@@ -369,3 +369,16 @@ test('LP3 public landing copy no longer uses the former product terminology',()=
  const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
  assert.ok(html.includes('Bimbingan dan latihan haji resmi tetap perlu diikuti.'));
 });
+
+test('LP3 cinematic section backgrounds use neutral black gradients while retaining gold CTA and red warning',()=>{
+ const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
+ const gradients=css.split('\n').filter(line=>/linear-gradient\(/.test(line));
+ const cinematic=gradients.filter(line=>/\.hero::after|\.closing::after|\.green-banner|rgba\(0,0,0,\.10\)/.test(line));
+ assert.ok(cinematic.length>=8);
+ for(const line of cinematic){
+  assert.doesNotMatch(line,/#(?:052a21|082c24|0b3028|082b24|06281e|083b2e|082f25|0a392c|0b352b|087353|064432|092d23|06382c)/i);
+  assert.match(line,/#(?:000000|050505|080808|090909|101010|272727)/i);
+ }
+ assert.ok(css.includes('linear-gradient(180deg,#ffe992'));
+ assert.ok(css.includes('linear-gradient(135deg,#a92232,#7e1724)'));
+});
