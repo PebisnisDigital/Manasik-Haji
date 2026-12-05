@@ -465,7 +465,7 @@ test('LP3 uses black marketing backgrounds and high-contrast cards without chang
  const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
  const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
  const theme=css.slice(css.lastIndexOf('/* LP3 Black & Gold design system.'));
- assert.ok(html.includes('landing.css?v=20261205-audience-fullscreen'));
+ assert.ok(html.includes('landing.css?v=20261205-audience-autoplay'));
  assert.ok(theme.includes('body{background:#080808;color:#f8f7f4}'));
  assert.ok(theme.includes('main#konten{'));assert.ok(theme.includes('--muted:#d0cbc1'));
  for(const selector of ['.site-header{','.sticky-actions{','main .opening-points li{','main .level-gallery li{','main .souvenir-card{','main .audience-grid li,main .start-grid li{','main .pricing{','main .price-box{','main .disclosure{']){
@@ -495,11 +495,11 @@ test('LP3 renders 36 title-only audience profiles in a single pre-rendered seaml
  assert.ok(!section.includes('audience-category-heading'));assert.ok(!section.includes('class="audience-category"'));
  assert.ok(section.includes('data-checkout>Daftar Sekarang'));assert.ok(!/manasik/i.test(section));
 });
-test('LP3 audience row moves right without JS, with exact segment widths and reduced-motion single-row fallback',()=>{
+test('LP3 audience row starts automatically without buttons or persisted pause state',()=>{
  const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
  const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
  const js=fs.readFileSync(new URL('../public/lp3-media/landing.js',import.meta.url),'utf8');
- assert.ok(html.includes('landing.js?v=20261205-audience-fullscreen'));
+ assert.ok(html.includes('landing.js?v=20261205-audience-autoplay'));
  const rule=css.slice(css.lastIndexOf('/* Audience:'));
  assert.ok(rule.includes('animation:audience-marquee-right 138s linear infinite'));
  assert.ok(rule.includes('@keyframes audience-marquee-right{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}'));
@@ -508,24 +508,15 @@ test('LP3 audience row moves right without JS, with exact segment widths and red
  assert.ok(rule.includes('width:16560px'));assert.ok(rule.includes('width:13680px'));
  assert.ok(rule.includes('width:8280px'));assert.ok(rule.includes('width:6840px'));
  assert.ok(rule.includes('flex-wrap:nowrap'));assert.ok(!rule.includes('display:grid'));
- assert.ok(rule.includes('html:not(.motion-enabled) main .audience-expanded:not(.audience-motion-on) .audience-marquee-clone{display:none}'));
+ assert.ok(!rule.includes('animation:none'));
  assert.ok(rule.includes('min-height:calc(100svh - var(--hero-header-height) - var(--hero-footer-height))'));
  assert.ok(rule.includes('animation-play-state:running'));
  assert.ok(rule.includes('animation-duration:138s!important'));
  assert.ok(rule.includes('animation-duration:114s!important'));
  assert.ok(!rule.includes('.is-offscreen'));
- assert.ok(js.includes('Aktifkan animasi kartu'));
- const local=js.slice(js.indexOf('/* Local accessible opt-in'));
- assert.ok(!local.includes('new IntersectionObserver'));
- const classes=new Set(),events={},attrs={},store=new Map();
- const toggle={hidden:true,textContent:'',setAttribute(k,v){attrs[k]=v;},addEventListener(k,fn){events[k]=fn;}};
- const viewport={scrollLeft:80};
- const sectionNode={querySelector:s=>s==='.audience-motion-toggle'?toggle:viewport,classList:{toggle(k,v){v?classes.add(k):classes.delete(k);}}};
- const window={hajjiMotion:{matches:true},localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)}};
- vm.runInNewContext(local,{window,document:{getElementById:()=>sectionNode}});
- assert.equal(toggle.hidden,false);assert.equal(toggle.textContent,'Aktifkan animasi kartu');
- events.click();assert.ok(classes.has('audience-motion-on'));assert.equal(viewport.scrollLeft,0);assert.equal(toggle.textContent,'Jeda animasi kartu');
- events.click();assert.ok(classes.has('is-paused'));assert.equal(toggle.textContent,'Lanjutkan animasi kartu');
- events.click();assert.ok(!classes.has('is-paused'));
-
+ assert.ok(!html.includes('audience-motion-toggle'));
+ assert.ok(!js.includes('hajji-audience-motion'));
+ assert.ok(!rule.includes('.is-paused'));
+ assert.ok(rule.includes('html body main .audience-marquee-track{animation-duration:138s!important;animation-play-state:running}'));
+ assert.ok(rule.includes('.audience-marquee-viewport:focus .audience-marquee-track'));
 });

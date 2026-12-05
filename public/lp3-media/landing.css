@@ -947,9 +947,6 @@ main .audience-marquee-track .audience-grid-expanded img{height:158px;width:100%
 main .audience-expanded .audience-card-copy{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:10px 6px 8px;text-align:center;min-height:0}
 main .audience-expanded .audience-card-copy strong{padding:0;font-size:clamp(14px,1.2vw,17px);line-height:1.25;font-weight:850;color:#fff;text-align:center}
 @keyframes audience-marquee-right{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}
-main .audience-expanded.is-paused .audience-marquee-track{animation-play-state:paused}
-.audience-motion-toggle{background:transparent;color:#e7d5ac;border:1px solid #7e683d;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:750;line-height:1.4;min-height:32px;flex:none}
-.audience-motion-toggle:hover,.audience-motion-toggle:focus-visible{color:#ffdc79;border-color:#ffdc79}
 .audience-expanded-close{text-align:center;display:flex;flex-direction:column;align-items:center;gap:13px;border:1px solid #8e7543;border-radius:20px;background:linear-gradient(145deg,#252017,#151515);padding:clamp(15px,2.5vh,28px)}
 .audience-expanded-close h3{color:#ffdc79;font-size:clamp(25px,3vw,38px)}
 .audience-expanded-close p{color:#e2dacc}
@@ -966,18 +963,13 @@ main .audience-expanded.is-paused .audience-marquee-track{animation-play-state:p
  main .audience-expanded .audience-card-copy{padding:9px 3px 6px}
 }
 
-/* Respect system motion preferences until this visitor explicitly enables the carousel.
-   A section-local override restores the duration even under the global .01ms rule. */
-@media(prefers-reduced-motion:reduce){
- html:not(.motion-enabled) main .audience-expanded:not(.audience-motion-on) .audience-marquee-viewport{overflow-x:auto;overflow-y:hidden}
- html:not(.motion-enabled) main .audience-expanded:not(.audience-motion-on) .audience-marquee-track{width:8280px;animation:none!important;transform:none;will-change:auto}
- html:not(.motion-enabled) main .audience-expanded:not(.audience-motion-on) .audience-marquee-clone{display:none}
- html:not(.motion-enabled) main .audience-expanded.audience-motion-on .audience-marquee-track{animation-duration:138s!important}
-}
-@media(prefers-reduced-motion:reduce) and (max-width:620px){
- html:not(.motion-enabled) main .audience-expanded:not(.audience-motion-on) .audience-marquee-track{width:6840px}
- html:not(.motion-enabled) main .audience-expanded.audience-motion-on .audience-marquee-track{animation-duration:114s!important}
-}
+/* Autoplay is intrinsic to this audience showcase, including reduced-motion devices.
+   Other sections still follow the existing system preference. Visitors can pause
+   this row by focusing it or holding the pointer on it to read a card. */
+html body main .audience-marquee-track{animation-duration:138s!important;animation-play-state:running}
+html body main .audience-marquee-viewport:focus .audience-marquee-track,
+html body main .audience-marquee-viewport:active .audience-marquee-track{animation-play-state:paused}
+@media(max-width:620px){html body main .audience-marquee-track{animation-duration:114s!important}}
 @media(max-height:550px) and (min-width:621px){
  main .audience-expanded{gap:7px;padding-block:16px}
  .audience-expanded .section-head h2{font-size:clamp(27px,3.5vw,43px)}
