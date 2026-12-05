@@ -404,5 +404,27 @@ test('LP3 souvenir full-screen scene contains all original 23 illustrated gifts 
  assert.equal(new Set(images).size,23);
  for(const image of images)assert.ok(fs.readFileSync(new URL('../public/lp3-media/gifts/'+image,import.meta.url),'utf8').startsWith('<svg'));
  assert.ok(css.includes('.souvenir-fullscreen {'));
- assert.ok(section.includes('href="#koleksi"'));assert.ok(section.includes('id="koleksi"'));
+ assert.ok(section.includes('id="koleksi"'));assert.ok(section.includes('class="souvenir-track"'));assert.ok(section.includes('class="souvenir-group"'));
+ assert.ok(section.indexOf('id="koleksi"')<section.lastIndexOf('</section>'));
+ assert.ok(css.includes('@keyframes gift-slide-right{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}'));
+});
+
+test('souvenir marquee duplicates the catalog once, moves right continuously and pauses when offscreen',()=>{
+ const code=fs.readFileSync(new URL('../public/lp3-media/gift-marquee.js',import.meta.url),'utf8');
+ const classes=new Set(),events={},docEvents={},style=new Map(),items=[];
+ let observe,change;
+ const clone={setAttribute(k,v){this[k]=v;}};
+ const group={children:Array(23).fill({}),cloneNode(){return clone;},getBoundingClientRect(){return {width:6900};}};
+ const track={appendChild(x){items.push(x);},removeChild(x){items.splice(items.indexOf(x),1);},querySelectorAll(){return [];}};
+ const viewport={querySelector:s=>s==='.souvenir-track'?track:group,classList:{add(x){classes.add(x);},remove(x){classes.delete(x);}},style:{setProperty(k,v){style.set(k,v);}},addEventListener(k,fn){events[k]=fn;}};
+ const reduced={matches:false,addEventListener(k,fn){change=fn;}};
+ const document={hidden:false,getElementById:()=>viewport,addEventListener(k,fn){docEvents[k]=fn;}};
+ const window={matchMedia:()=>reduced,addEventListener(){},IntersectionObserver:class{constructor(fn){observe=fn;}observe(){}}};
+ vm.runInNewContext(code,{window,document});
+ assert.equal(items.length,1);assert.equal(clone['aria-hidden'],'true');assert.ok(classes.has('is-marquee'));assert.ok(!classes.has('is-running'));
+ assert.ok(style.has('--gift-duration'));observe([{isIntersecting:true}]);assert.ok(classes.has('is-running'));
+ events.click();assert.ok(!classes.has('is-running'));events.click();assert.ok(classes.has('is-running'));
+ observe([{isIntersecting:false}]);assert.ok(!classes.has('is-running'));
+ reduced.matches=true;change();assert.equal(items.length,0);assert.ok(!classes.has('is-marquee'));
+ reduced.matches=false;change();assert.equal(items.length,1);
 });
