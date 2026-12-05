@@ -391,3 +391,18 @@ test('LP3 closing subtitle is centered and the redundant footer is removed witho
  assert.ok(html.includes('class="sticky-actions"'));
  assert.ok(html.includes('Mulai kenali perjalanan haji dari rumah, sesuai waktumu.'));
 });
+
+test('LP3 souvenir full-screen scene contains all original 23 illustrated gifts and availability labels',()=>{
+ const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
+ const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
+ const section=html.slice(html.indexOf('<section class="souvenir-screen"'),html.indexOf('id="affiliate"'));
+ assert.equal((section.match(/class="souvenir-card"/g)||[]).length,23);
+ assert.equal((section.match(/class="coming">Segera hadir/g)||[]).length,12);
+ const expected=["Sertifikat Haji Digital","Medali Emas Virtual","Piala Kelulusan Virtual","Badge 12 Bintang","Kartu Alumni","Dinding Lulusan","Foto Kenangan Virtual","Video Ucapan Kelulusan","Akses Ulang Game","Buku Saku Doa","E-book Panduan Haji","Checklist Perlengkapan","Planner Tabungan Baitullah","Audio Doa &amp; Talbiyah","Tasbih Digital","Wallpaper Baitullah","Stiker WhatsApp Islami","Kupon Referral Pribadi","Komisi Affiliate","Dompet Komisi","Mystery Gift Box","Bioskop Motion","Bioskop Stickman"];
+ for(const name of expected)assert.ok(section.includes('<h3>'+name+'</h3>'));
+ const images=Array.from(section.matchAll(/src="\.\/lp3-media\/gifts\/([^"]+)"/g),m=>m[1]);
+ assert.equal(new Set(images).size,23);
+ for(const image of images)assert.ok(fs.readFileSync(new URL('../public/lp3-media/gifts/'+image,import.meta.url),'utf8').startsWith('<svg'));
+ assert.ok(css.includes('.souvenir-fullscreen {'));
+ assert.ok(section.includes('href="#koleksi"'));assert.ok(section.includes('id="koleksi"'));
+});
