@@ -392,46 +392,20 @@ test('LP3 closing subtitle is centered and the redundant footer is removed witho
  assert.ok(html.includes('Mulai kenali perjalanan haji dari rumah, sesuai waktumu.'));
 });
 
-test('LP3 souvenir full-screen scene contains all original 23 illustrated gifts and availability labels',()=>{
+test('LP3 celebration contains one ihram character and all 23 unique gifts in the same fullscreen section',()=>{
  const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
  const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
  const section=html.slice(html.indexOf('<section class="souvenir-screen"'),html.indexOf('id="affiliate"'));
- const original=section.slice(0,section.indexOf('<div class="souvenir-group" aria-hidden="true">'));
- assert.equal((original.match(/class="souvenir-card"/g)||[]).length,23);
- assert.equal((original.match(/class="coming">Segera hadir/g)||[]).length,12);
- assert.equal((section.match(/class="souvenir-card"/g)||[]).length,46);
+ assert.equal((section.match(/class="souvenir-card"/g)||[]).length,23);
+ assert.equal((section.match(/class="coming">Segera hadir/g)||[]).length,12);
  const expected=["Sertifikat Haji Digital","Medali Emas Virtual","Piala Kelulusan Virtual","Badge 12 Bintang","Kartu Alumni","Dinding Lulusan","Foto Kenangan Virtual","Video Ucapan Kelulusan","Akses Ulang Game","Buku Saku Doa","E-book Panduan Haji","Checklist Perlengkapan","Planner Tabungan Baitullah","Audio Doa &amp; Talbiyah","Tasbih Digital","Wallpaper Baitullah","Stiker WhatsApp Islami","Kupon Referral Pribadi","Komisi Affiliate","Dompet Komisi","Mystery Gift Box","Bioskop Motion","Bioskop Stickman"];
  for(const name of expected)assert.ok(section.includes('<h3>'+name+'</h3>'));
  const images=Array.from(section.matchAll(/src="\.\/lp3-media\/gifts\/([^"]+)"/g),m=>m[1]);
  assert.equal(new Set(images).size,23);
  for(const image of images)assert.ok(fs.readFileSync(new URL('../public/lp3-media/gifts/'+image,import.meta.url),'utf8').startsWith('<svg'));
- assert.ok(css.includes('.souvenir-fullscreen {'));
- assert.ok(section.includes('id="koleksi"'));assert.ok(section.includes('class="souvenir-track"'));assert.ok(section.includes('class="souvenir-group"'));
- assert.ok(section.indexOf('id="koleksi"')<section.lastIndexOf('</section>'));
- assert.ok(css.includes('@keyframes gift-slide-right{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}'));
-});
-
-test('souvenir marquee is CSS-first, loops right without scrollbars and wobbles independently on hover',()=>{
- const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
- assert.ok(css.includes('.souvenir-collection::-webkit-scrollbar{display:none'));
- assert.ok(css.includes('animation:gift-slide-right var(--gift-duration,100s) linear infinite'));
- assert.ok(css.includes('animation:gift-card-wobble .9s ease-in-out infinite'));
- const code=fs.readFileSync(new URL('../public/lp3-media/gift-marquee.js',import.meta.url),'utf8');
- const classes=new Set(),events={},docEvents={},style=new Map();
- let observe,change;
- const group={children:Array(23).fill({}),getBoundingClientRect(){return {width:6900};}};
- const viewport={querySelector:s=>s==='.souvenir-track'?{}:group,classList:{add(x){classes.add(x);},remove(x){classes.delete(x);}},style:{setProperty(k,v){style.set(k,v);}},addEventListener(k,fn){events[k]=fn;}};
- const reduced={matches:false,addEventListener(k,fn){change=fn;}};
- const document={hidden:false,getElementById:()=>viewport,addEventListener(k,fn){docEvents[k]=fn;}};
- const window={matchMedia:()=>reduced,addEventListener(){},IntersectionObserver:class{constructor(fn){observe=fn;}observe(){}}};
- vm.runInNewContext(code,{window,document});
- assert.ok(!classes.has('is-paused'));assert.ok(style.has('--gift-duration'));
- observe([{isIntersecting:true}]);assert.ok(!classes.has('is-paused'));
- events.keydown({key:' ',preventDefault(){}});assert.ok(classes.has('is-paused'));
- events.keydown({key:' ',preventDefault(){}});assert.ok(!classes.has('is-paused'));
- observe([{isIntersecting:false}]);assert.ok(classes.has('is-paused'));
- observe([{isIntersecting:true}]);reduced.matches=true;change();assert.ok(classes.has('is-paused'));
- reduced.matches=false;change();assert.ok(!classes.has('is-paused'));
+ assert.ok(section.includes('class="souvenir-winner"'));assert.ok(section.includes('class="souvenir-panels"'));assert.ok(section.includes('id="koleksi"'));
+ assert.ok(!section.includes('souvenir-track'));assert.ok(!html.includes('gift-marquee.js'));
+ assert.ok(css.includes('.souvenir-fullscreen {'));assert.ok(css.includes('grid-template-columns:repeat(6,minmax(0,1fr))'));
 });
 
 test('LP3 explicit motion preference honors OS by default and can be enabled by the visitor',()=>{
