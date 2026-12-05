@@ -457,7 +457,7 @@ test('LP3 commission section shows a clearly labelled 50 percent example and exi
  assert.ok(html.indexOf('id="autojualan"')<html.indexOf('id="komisi"'));
  assert.ok(section.includes('KOMISINYA GEDE BANGET'));assert.ok(section.includes('Rp200.000'));assert.ok(section.includes('Rp100.000'));
  assert.ok(section.includes('CONTOH 1 PENJUALAN'));assert.ok(section.includes('data-checkout>AMBIL KOMISI 50%'));
- assert.ok(section.includes('penjualan terverifikasi'));assert.ok(css.includes('@keyframes komisi-bob'));
+ assert.ok(section.includes('CONTOH 1 PENJUALAN TERVERIFIKASI'));assert.ok(css.includes('@keyframes komisi-bob'));
  assert.ok(fs.readFileSync(new URL('../public/lp3-media/komisi-game.svg',import.meta.url),'utf8').startsWith('<svg'));
 });
 
@@ -465,7 +465,7 @@ test('LP3 uses black marketing backgrounds and high-contrast cards without chang
  const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
  const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
  const theme=css.slice(css.lastIndexOf('/* LP3 Black & Gold design system.'));
- assert.ok(html.includes('landing.css?v=20261205-no-start-steps'));
+ assert.ok(html.includes('landing.css?v=20261205-komisi-motion'));
  assert.ok(theme.includes('body{background:#080808;color:#f8f7f4}'));
  assert.ok(theme.includes('main#konten{'));assert.ok(theme.includes('--muted:#d0cbc1'));
  for(const selector of ['.site-header{','.header-actions','main .opening-points li{','main .level-gallery li{','main .souvenir-card{','main .audience-grid li{','main .pricing{','main .price-box{','main .disclosure{']){
@@ -580,4 +580,20 @@ test('LP3 audience is followed directly by pricing without redundant start steps
  assert.ok(!html.includes('id="cara-main"'));
  assert.ok(!html.includes('Tiga langkah untuk mulai.'));
  assert.match(html,/<section[^>]*id="untuk-siapa"[\s\S]*?<\/section>\s*<section[^>]*id="harga"/);
+});
+
+test('LP3 commission celebration animates both original avatars, coins and medal without the crossed-out fine print',()=>{
+ const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
+ const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
+ const art=fs.readFileSync(new URL('../public/lp3-media/komisi-game.svg',import.meta.url),'utf8');
+ const section=html.slice(html.indexOf('<section class="komisi-screen"'),html.indexOf('id="untuk-siapa"'));
+ assert.ok(!section.includes('komisi-fine'));
+ assert.ok(section.includes('CONTOH 1 PENJUALAN TERVERIFIKASI'));
+ assert.ok(section.includes('Harga bersih (contoh)'));
+ assert.ok(section.includes('komisi-game.svg?v=2'));
+ assert.ok(art.includes('jemaah-celebrate-man'));assert.ok(art.includes('jemaah-celebrate-woman'));
+ assert.ok(art.includes('@keyframes celebrate-hop'));assert.ok(art.includes('animation-delay:-1.4s'));
+ assert.ok(css.includes('animation-duration:3.2s!important;animation-play-state:running'));
+ assert.ok(css.includes('animation-duration:4.2s!important;animation-play-state:running'));
+ assert.ok(css.includes('@keyframes komisi-shine'));
 });
