@@ -754,3 +754,56 @@ main .souvenir-screen{margin-top:0}
  html:not(.motion-enabled) .btn.primary[data-checkout]:hover,html:not(.motion-enabled) .btn.primary[data-checkout]:active{transform:none}
  html:not(.motion-enabled) .hero-actions .btn.primary::after,html:not(.motion-enabled) .sticky-actions .btn.primary::after{animation:none}
 }
+
+/* Affiliate: one cinematic black-and-gold section, with real responsive text and checkout. */
+main .affiliate-screen {
+ --hero-header-height:73px;
+ --hero-footer-height:calc(64px + env(safe-area-inset-bottom,0px));
+ position:relative;isolation:isolate;overflow:hidden;
+ min-height:calc(100vh - var(--hero-header-height) - var(--hero-footer-height));
+ min-height:calc(100svh - var(--hero-header-height) - var(--hero-footer-height));
+ display:flex;align-items:center;
+ background:radial-gradient(ellipse at 77% 54%,#382719 0%,#16120f 42%,#0c0b0a 74%);color:#fff;
+ padding-block:clamp(28px,5vh,60px);
+}
+.affiliate-screen::after{content:"";position:absolute;inset:auto -8% -19% -8%;height:30%;z-index:-1;pointer-events:none;border-top:2px solid #ba8b43;border-radius:50%;background:linear-gradient(170deg,#d7ab5c20,transparent 56%)}
+.affiliate-layout{width:min(1580px,calc(100% - 80px));margin-inline:auto;display:grid;grid-template-columns:minmax(0,.91fr) minmax(0,1.09fr);align-items:center;gap:clamp(10px,2vw,32px)}
+.affiliate-copy{display:flex;flex-direction:column;align-items:flex-start;gap:clamp(13px,2vh,22px);position:relative;z-index:2;min-width:0}
+.affiliate-copy .tag{font-size:clamp(13px,1.2vw,16px);gap:7px;padding:7px 13px}
+.affiliate-copy .tag .icon{width:21px;height:21px}
+.affiliate-copy h2{font-size:clamp(34px,4.8vw,75px);line-height:1.06;letter-spacing:-.045em;text-align:left;color:#fff;max-width:none;text-wrap:balance}
+.affiliate-copy h2 em{display:inline-block;font-style:normal;color:#ffd47d}
+.affiliate-intro{font-size:clamp(17px,1.65vw,24px);line-height:1.5;font-weight:600;border-left:3px solid #d9ad56;padding-left:clamp(12px,1.5vw,23px);color:#fff6e7;max-width:42ch}
+.affiliate-cta{min-height:56px;padding-inline:clamp(22px,3vw,42px);font-size:clamp(17px,1.7vw,23px);gap:20px}
+.affiliate-fine{max-width:50ch;font-size:12px;line-height:1.45;color:#ddc9a9}
+.affiliate-visual{position:relative;min-width:0;isolation:isolate}
+.affiliate-characters{margin:0;position:relative}
+.affiliate-characters img{width:100%;height:auto;display:block;object-fit:contain;max-height:clamp(350px,73vh,780px);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 96%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 96%,transparent)}
+.affiliate-float{position:absolute;display:flex;gap:10px;align-items:center;max-width:49%;padding:clamp(9px,1.15vw,17px);border:1px solid #f5d294;border-radius:14px;background:linear-gradient(150deg,#fff8e7,#e8c88c);color:#211a10;box-shadow:0 6px 22px #d7a64e36;transform:rotate(-3deg);z-index:1;text-align:left}
+.affiliate-float .icon{width:clamp(22px,2.4vw,36px);height:clamp(22px,2.4vw,36px);color:#8a5e18}
+.affiliate-float div{display:grid;gap:3px}
+.affiliate-float strong{font-size:clamp(13px,1.35vw,20px);line-height:1.15}
+.affiliate-float span{font-size:clamp(11px,.95vw,14px);line-height:1.25;color:#5e492c}
+.affiliate-float-commission{top:8%;left:4%;animation:affiliate-card-float 4.5s ease-in-out infinite}
+.affiliate-float-training{right:0;top:45%;transform:rotate(3deg);animation:affiliate-card-float 4.5s ease-in-out -2s infinite}
+@keyframes affiliate-card-float{0%,100%{translate:0 0}50%{translate:0 -7px}}
+@media(max-width:900px){.affiliate-layout{width:calc(100% - 40px);gap:12px}.affiliate-float{max-width:46%;padding:9px;gap:5px}.affiliate-copy h2{font-size:clamp(33px,5vw,50px)}}
+@media(max-width:760px){
+ main .affiliate-screen{--hero-header-height:62px;padding-block:26px 34px}
+ .affiliate-layout{grid-template-columns:1fr;width:calc(100% - 32px);gap:12px}
+ .affiliate-copy{align-items:center;text-align:center;gap:12px}
+ .affiliate-copy h2{text-align:center;font-size:clamp(34px,8vw,50px)}
+ .affiliate-intro{border-left:0;padding-left:0;text-align:center;max-width:42ch}
+ .affiliate-visual{width:min(100%,530px);margin-inline:auto}
+ .affiliate-characters img{max-height:380px}
+ .affiliate-float strong{font-size:13px}.affiliate-float span{font-size:11px}
+}
+@media(max-width:620px){
+ main .affiliate-screen{min-height:calc(100vh - var(--hero-footer-height));min-height:calc(100svh - var(--hero-footer-height))}
+ .affiliate-copy h2{font-size:clamp(31px,9vw,44px)}
+ .affiliate-intro{font-size:16px}
+ .affiliate-characters img{max-height:clamp(220px,37vh,340px)}
+ .affiliate-float{max-width:48%;padding:7px;gap:5px;border-radius:10px}
+ .affiliate-float .icon{width:20px;height:20px}
+}
+@media(prefers-reduced-motion:reduce){html:not(.motion-enabled) .affiliate-float{animation:none}}

@@ -8,12 +8,12 @@
   <title>HAJJI.DIGITAL — Game Haji &amp; Umroh 3D</title>
   <link rel="icon" href="./pwa-icon.svg" type="image/svg+xml">
   <link rel="preload" href="./lp2-media/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./lp3-media/landing.css?v=20261205-winner-collection">
+  <link rel="stylesheet" href="./lp3-media/landing.css?v=20261205-affiliate-cinematic">
   <script src="./lp3-media/motion-preference.js?v=1" defer></script>
   <script src="./lp3-media/landing.js?v=20261205-motion-fix" defer></script>
   <script src="./lp3-media/level-carousel.js?v=20261205-6" defer></script>
   <script src="./lp3-media/hero-parallax.js?v=20261205-3" defer></script>
-  <script src="./lp3-media/hero-viewport.js?v=5" defer></script>
+  <script src="./lp3-media/hero-viewport.js?v=6" defer></script>
   <link rel="stylesheet" href="./lp2-media/manual-invoice.css?v=1">
   <script type="module" src="./lp2-media/checkout.js?v=20261204-bank-card"></script>
   <script src="./lp2-media/member-login.js?v=20261204-direct-entry" defer></script>
@@ -160,46 +160,19 @@
       </div>
     </section>
 
-    <section class="wrap section-space" id="affiliate" aria-labelledby="affiliate-title">
-      <div class="section-head">
-        <span class="section-label">Program opsional</span><h2 id="affiliate-title">Kenapa jadi affiliate?</h2>
-        <p>Rekomendasikan game yang bermanfaat dan pantau komisi dari penjualan yang terverifikasi.</p>
-      </div>
-      <div class="feature-grid">
-        <figure class="panel-shot"><img src="./lp3-media/panel-affiliate.webp" width="920" height="610" loading="lazy" alt="Panel Affiliate Saya dan Komisi Saya dengan kode, tautan, pembeli, dan saldo contoh"><figcaption>Panel Affiliate dan Komisi · Data contoh</figcaption></figure>
-        <div class="feature-content">
-          <ul class="check-list"><li>Produk digital, tanpa stok dan pengiriman</li><li>Tautan dan kode kupon pribadi</li><li>Pantau pembeli dan riwayat komisi</li><li>Materi promosi dan dukungan komunitas</li></ul>
-          <details class="disclosure reasons"><summary>Semua 15 alasan jadi affiliate</summary>
-            <ol>
-              <li><strong>Dukungan affiliate eksklusif</strong><p>Prioritas sesuai program.</p></li>
-              <li><strong>Komisi penjualan terverifikasi</strong><p>Dihitung dari nilai setelah diskon sesuai tarif aktif.</p></li>
-              <li><strong>Nominal pencairan jelas</strong><p>Cek saldo dan riwayat di dashboard.</p></li>
-              <li><strong>Relasi antarmitra</strong><p>Belajar dan bertumbuh bersama komunitas.</p></li>
-              <li><strong>Dukungan promosi produk mitra</strong><p>Untuk produk relevan, sesuai kesepakatan dan jadwal.</p></li>
-              <li><strong>Peluang penjualan</strong><p>Pasarnya jelas. Hasil bergantung pada usaha dan minat pembeli.</p></li>
-              <li><strong>Produk edukasi interaktif</strong><p>Audiens dapat mencoba pengalaman simulasi haji 3D.</p></li>
-              <li><strong>Relevan sepanjang tahun</strong><p>Persiapan ibadah haji bisa dimulai kapan saja.</p></li>
-              <li><strong>Tautan affiliate milik sendiri</strong><p>Atribusi dicatat sesuai aturan sistem.</p></li>
-              <li><strong>Materi promosi siap pakai</strong><p>Mulai dari visual, naskah, hingga konten kanal.</p></li>
-              <li><strong>Bimbingan untuk memulai</strong><p>Komunitas membantu menyiapkan promosi pertama.</p></li>
-              <li><strong>Ketentuan kerja sama jelas</strong><p>Tarif, atribusi, dan hak komisi mengikuti program.</p></li>
-              <li><strong>Harga yang dapat diperiksa</strong><p>Lihat penawaran aktif sebelum membagikan promosi.</p></li>
-              <li><strong>Relevan untuk audiensmu</strong><p>Utamakan calon pembeli yang bersedia menerima promosi.</p></li>
-              <li><strong>Kesempatan ikut kontes</strong><p>Saat program dan reward diselenggarakan.</p></li></ol>
-          </details>
+    <section class="affiliate-screen" id="affiliate" aria-labelledby="affiliate-title">
+      <div class="affiliate-layout">
+        <div class="affiliate-copy">
+          <span class="tag gold"><svg class="icon" aria-hidden="true"><use href="./lp3-media/icons.svg#users"></use></svg> Program Afiliasi</span>
+          <h2 id="affiliate-title">Dapat Bisnisnya,<br><em>Dapat Cuannya</em></h2>
+          <p class="affiliate-intro">Semua yang sudah daftar, bisa mengikuti program afiliasi.<br>Dilatih menjadi pebisnis digital andal untuk memaksimalkan peluang cuan.</p>
+          <button type="button" class="btn primary affiliate-cta" data-checkout>Gabung Affiliate <span aria-hidden="true">→</span></button>
+          <p class="affiliate-fine">Program opsional. Komisi mengikuti penjualan terverifikasi dan ketentuan program. Penghasilan tidak dijamin.</p>
         </div>
-      </div>
-      <div class="calculator">
-        <div class="calculator-intro"><span class="section-label">Contoh perhitungan</span><h3>Simulasi komisi</h3><p>Masukkan harga setelah diskon dan tarif sesuai dashboard affiliate kamu.</p></div>
-        <div class="calculator-main">
-          <div class="inputs">
-            <label>Harga bersih contoh (Rp)<input type="number" id="commission-base" min="0" max="1000000000" step="1" inputmode="numeric" value="500000"></label>
-            <label>Tarif contoh (%)<input type="number" id="commission-rate" min="0" max="100" step="0.01" inputmode="decimal" value="50"></label>
-          </div>
-          <dl class="commission-results" id="commission-results" aria-live="polite">
-            <div><dt>1 penjualan</dt><dd data-sales="1">Rp250.000</dd></div><div><dt>5 penjualan</dt><dd data-sales="5">Rp1.250.000</dd></div><div><dt>10 penjualan</dt><dd data-sales="10">Rp2.500.000</dd></div><div><dt>20 penjualan</dt><dd data-sales="20">Rp5.000.000</dd></div>
-          </dl>
-          <p class="fine">Angka di atas hanya asumsi. Tarif aktif mengikuti pengaturan program. Penghasilan bergantung pada penjualan terverifikasi.</p>
+        <div class="affiliate-visual">
+          <figure class="affiliate-characters"><img src="./lp3-media/affiliate-characters.webp" width="360" height="316" loading="lazy" decoding="async" alt="Ilustrasi seorang pria tersenyum bekerja dengan laptop dan seorang wanita berhijab menggunakan ponsel."></figure>
+          <div class="affiliate-float affiliate-float-commission"><svg class="icon" aria-hidden="true"><use href="./lp3-media/icons.svg#wallet"></use></svg><div><strong>Peluang komisi</strong><span>Penjualan terverifikasi</span></div></div>
+          <div class="affiliate-float affiliate-float-training"><svg class="icon" aria-hidden="true"><use href="./lp2-media/icons.svg#book-open"></use></svg><div><strong>Belajar bisnis digital</strong><span>Materi promosi &amp; komunitas</span></div></div>
         </div>
       </div>
     </section>
