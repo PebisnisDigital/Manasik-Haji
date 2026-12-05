@@ -500,7 +500,14 @@ test('LP3 audience row starts automatically without buttons or persisted pause s
  const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
  const js=fs.readFileSync(new URL('../public/lp3-media/landing.js',import.meta.url),'utf8');
  assert.ok(html.includes('landing.js?v=20261205-feature-autoplay'));
- const rule=css.slice(css.lastIndexOf('/* Audience:'));
+ const start=css.lastIndexOf('/* Audience:');
+ const end=css.indexOf('/* One vertical pricing card',start);
+ assert.ok(start>=0&&end>start,'Audience CSS block must exist');
+ const rule=css.slice(start,end);
+ // Check later overrides targeting the audience track too, not unrelated animations.
+ const later=css.slice(end);
+ const overrides=Array.from(later.matchAll(/([^{}]+)\{([^{}]*)\}/g)).filter(m=>/\.audience-marquee-track\b/.test(m[1]));
+ for(const [,selector,body] of overrides)assert.ok(!/animation\s*:\s*none\b/.test(body),selector);
  assert.ok(rule.includes('animation:audience-marquee-right 138s linear infinite'));
  assert.ok(rule.includes('@keyframes audience-marquee-right{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}'));
  assert.ok(rule.includes('overflow:hidden;scrollbar-width:none'));
