@@ -421,16 +421,18 @@ test('LP3 explicit motion preference honors OS by default and can be enabled by 
  events.click();assert.equal(window.hajjiMotion.matches,true);assert.ok(!classes.has('motion-enabled'));
 });
 
-test('LP3 affiliate cinematic section replaces old calculator with actual checkout button and local artwork',()=>{
+test('LP3 affiliate is a white single-column fullscreen section with game-style avatars and registration CTA',()=>{
  const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
  const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
  const section=html.slice(html.indexOf('<section class="affiliate-screen"'),html.indexOf('id="autojualan"'));
  assert.ok(section.includes('Dapat Bisnisnya,<br><em>Dapat Cuannya</em>'));
  assert.ok(section.includes('data-checkout>Gabung Affiliate'));
- assert.ok(section.includes('affiliate-characters.webp'));
- assert.ok(!section.includes('id="commission-base"'));assert.ok(!section.includes('Kenapa jadi affiliate?'));
- assert.ok(!section.includes('12.580.000'));assert.ok(section.includes('Penghasilan tidak dijamin.'));
- const art=fs.readFileSync(new URL('../public/lp3-media/affiliate-characters.webp',import.meta.url));
- assert.equal(art.toString('ascii',0,4),'RIFF');assert.equal(art.toString('ascii',8,12),'WEBP');
- assert.ok(css.includes('main .affiliate-screen {'));assert.ok(css.includes('.affiliate-layout{'));
+ assert.ok(section.includes('affiliate-game-avatars.svg'));
+ assert.ok(!section.includes('affiliate-characters.webp'));assert.ok(!section.includes('affiliate-float'));assert.ok(!section.includes('affiliate-visual'));
+ assert.ok(!section.includes('id="commission-base"'));assert.ok(section.includes('Penghasilan tidak dijamin.'));
+ const art=fs.readFileSync(new URL('../public/lp3-media/affiliate-game-avatars.svg',import.meta.url),'utf8');
+ assert.ok(art.startsWith('<svg'));
+ const rule=css.slice(css.lastIndexOf('/* Affiliate:'));
+ assert.ok(rule.includes('background:#fff'));assert.ok(rule.includes('flex-direction:column;align-items:center;justify-content:center;text-align:center'));
+ assert.ok(rule.includes('min-height:calc(100svh - var(--hero-header-height) - var(--hero-footer-height))'));
 });

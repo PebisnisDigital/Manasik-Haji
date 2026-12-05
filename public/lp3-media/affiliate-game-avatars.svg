@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 350">
+<defs>
+ <linearGradient id="shirt" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff9e9"/><stop offset="1" stop-color="#c8bfaa"/></linearGradient>
+ <linearGradient id="green" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#659684"/><stop offset="1" stop-color="#285748"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe7a5"/><stop offset="1" stop-color="#b18536"/></linearGradient>
+ <linearGradient id="skin" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d49c72"/><stop offset="1" stop-color="#976044"/></linearGradient>
+ <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#565c5e"/><stop offset="1" stop-color="#25292b"/></linearGradient>
+ <radialGradient id="halo"><stop stop-color="#f7e8c4"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+</defs>
+<ellipse cx="420" cy="175" rx="375" ry="170" fill="url(#halo)"/>
+<!-- Low-poly game-style office scene; no photo or external asset. -->
+<ellipse cx="413" cy="323" rx="285" ry="17" fill="#413b2d" opacity=".10"/>
+<path d="M111 279 365 262 469 289 216 314Z" fill="#dfd1af"/>
+<path d="M216 314 469 289 469 302 216 327 111 291 111 279Z" fill="#9b8861"/>
+<path d="M139 291v30l17 5v-28m273 0v28l14-3v-28" fill="#756b55"/>
+<!-- Seated male avatar: angular clothing, faceted face, laptop. -->
+<g>
+ <path d="M208 166 249 151 302 163 324 239 212 248 185 217Z" fill="url(#shirt)"/>
+ <path d="M208 166 229 183 250 160 249 151Z" fill="#fefbf2"/>
+ <path d="M249 151 273 181 302 163Z" fill="#e7dfcc"/>
+ <path d="M249 179v59" stroke="#b3a58b" stroke-width="2"/>
+ <path d="M191 194 211 204 190 245 164 252 157 235Z" fill="#ddd3bd"/>
+ <path d="M303 179 324 190 337 235 315 245 296 210Z" fill="#c7beab"/>
+ <path d="M237 140h32v24l-16 12-16-12Z" fill="url(#skin)"/>
+ <path d="M214 83 229 64 274 65 292 87 289 123 270 149 239 149 217 128Z" fill="url(#skin)"/>
+ <path d="M214 83 229 64 274 65 292 87 279 97 227 96Z" fill="#302c29"/>
+ <path d="M215 83 215 59 230 49 276 49 291 59 292 87 276 78 229 78Z" fill="#242628"/>
+ <path d="M220 61 230 53 275 53 285 61 274 65 232 65Z" fill="#414447"/>
+ <path d="M226 111q7-8 14 0m25 0q7-8 14 0" stroke="#423229" stroke-width="3" fill="none" stroke-linecap="round"/>
+ <path d="m251 111-4 12 7 1" stroke="#885238" stroke-width="2" fill="none"/>
+ <path d="M239 131q14 10 27 0-2 13-14 14-10-1-13-14" fill="#6e3d30"/>
+ <path d="m240 131 25 0-4 5h-17Z" fill="#fff5df"/>
+ <path d="M170 242 191 234 210 240 202 250 178 254Z" fill="url(#skin)"/>
+ <path d="M306 240 328 232 342 240 333 250 311 251Z" fill="url(#skin)"/>
+</g>
+<g>
+ <path d="M187 201 355 191 380 263 216 277Z" fill="url(#screen)" stroke="#7c8182" stroke-width="3" stroke-linejoin="round"/>
+ <path d="M216 277 380 263 407 272 240 289 202 280Z" fill="#868b8a"/>
+ <path d="m240 289 167-17v6l-166 18-39-10v-6Z" fill="#4d5152"/>
+ <circle cx="283" cy="233" r="12" fill="url(#gold)"/>
+ <path d="M278 233l4 4 7-9" fill="none" stroke="#fff7d2" stroke-width="2.5" stroke-linecap="round"/>
+</g>
+<!-- Standing female avatar: polygonal hijab and handheld mobile. -->
+<g>
+ <path d="M513 162 548 151 584 151 616 177 639 303 490 303Z" fill="url(#green)"/>
+ <path d="M548 163 559 216 584 151 609 170 590 252 528 235 514 177Z" fill="#417564"/>
+ <path d="M520 194 510 252 540 257 555 207Z" fill="#477b69"/>
+ <path d="M605 186 625 205 611 250 581 246 594 220Z" fill="#305c4e"/>
+ <path d="M522 90 541 64 578 57 608 75 622 115 611 154 628 185 579 209 520 189 509 153Z" fill="#d9ccb0"/>
+ <path d="M531 98 548 80 578 77 599 99 596 132 578 154 550 149 534 131Z" fill="url(#skin)"/>
+ <path d="M522 90 541 64 578 57 608 75 599 99 579 82 548 84 532 102Z" fill="#f4ecda"/>
+ <path d="M520 121 534 131 550 149 578 154 596 132 610 150 624 182 581 201 536 183Z" fill="#eae2ce"/>
+ <path d="M541 161 581 201 571 174 611 153" stroke="#b6aa91" stroke-width="2" fill="none"/>
+ <path d="M544 113q7-7 13 0m22 0q7-7 13 0" stroke="#423229" stroke-width="2.7" fill="none" stroke-linecap="round"/>
+ <path d="M557 134q10 8 21 0-1 9-11 10-8-1-10-10" fill="#7d4536"/>
+ <path d="M559 134h17l-3 4h-11Z" fill="#fff5df"/>
+ <path d="M543 238 551 222 574 219 580 230 564 245 547 248Z" fill="url(#skin)"/>
+ <path d="M608 233 592 217 575 217 570 229 586 242 602 246Z" fill="url(#skin)"/>
+ <g transform="rotate(-9 575 222)"><rect x="558" y="195" width="34" height="56" rx="5" fill="#25282a" stroke="#777b78" stroke-width="2"/><rect x="562" y="200" width="26" height="46" rx="3" fill="#3a403f"/><circle cx="575" cy="205" r="3" fill="#b2aa93"/></g>
+ <path d="M539 239 551 229 565 233 562 241 548 248Z" fill="#cd916a"/>
+ <path d="M606 235 593 228 585 235 588 243 600 248Z" fill="#b77a56"/>
+ <path d="M503 303h124l-3 11-120 0Z" fill="#244f42"/>
+</g>
+<!-- Small decorative game tokens. -->
+<g fill="url(#gold)" stroke="#c7a158" stroke-width="1.6">
+ <circle cx="120" cy="112" r="20"/><circle cx="687" cy="100" r="17"/><circle cx="411" cy="71" r="12"/>
+</g>
+<g fill="#fff5d3"><path d="m120 98 4 9 10 1-8 6 2 10-8-5-8 5 2-10-8-6 10-1Z"/><path d="m687 88 3 8 9 1-7 5 2 8-7-4-7 4 2-8-7-5 9-1Z"/><path d="m411 63 2 5 6 1-5 3 1 6-4-3-4 3 1-6-5-3 6-1Z"/></g>
+<path d="m363 119 3-10 3 10 10 3-10 3-3 10-3-10-10-3Z M654 171l3-10 3 10 10 3-10 3-3 10-3-10-10-3Z" fill="#d7ad55"/>
+</svg>
