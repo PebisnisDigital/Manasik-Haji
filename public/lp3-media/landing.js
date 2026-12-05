@@ -67,23 +67,33 @@ function mountFeatureLoop() {
 mountFeatureLoop();
 
 
-/* Optional pause controls; the pre-rendered CSS marquee needs no JS to move. */
+
+/* Local accessible opt-in, independent of the hero. CSS starts immediately on
+   ordinary devices. No IntersectionObserver pause state can strand this row. */
 (function(){
- var viewport=document.querySelector('.audience-marquee-viewport');
- if(!viewport)return;
- var toggle=viewport.querySelector('.audience-motion-toggle');
- if(toggle){
+ var section=document.getElementById('untuk-siapa');
+ if(!section)return;
+ var viewport=section.querySelector('.audience-marquee-viewport');
+ var toggle=section.querySelector('.audience-motion-toggle');
+ if(!viewport||!toggle)return;
+ var system=window.hajjiMotion||(window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):{matches:false});
+ var enabled=false,paused=false;
+ try{enabled=window.localStorage.getItem('hajji-audience-motion')==='enabled';}catch(e){}
+ function sync(){
+  var reduced=!!system.matches&&!enabled;
+  section.classList.toggle('audience-motion-on',enabled);
+  section.classList.toggle('is-paused',paused);
+  toggle.setAttribute('aria-pressed',String(paused||reduced));
+  toggle.textContent=reduced?'Aktifkan animasi kartu':paused?'Lanjutkan animasi kartu':'Jeda animasi kartu';
   toggle.hidden=false;
-  toggle.addEventListener('click',function(){
-   var paused=viewport.classList.toggle('is-paused');
-   toggle.setAttribute('aria-pressed',String(paused));
-   toggle.textContent=paused?'Lanjutkan animasi kartu':'Jeda animasi kartu';
-  });
  }
- if(typeof IntersectionObserver==='function'){
-  var observer=new IntersectionObserver(function(entries){
-   entries.forEach(function(entry){entry.target.classList.toggle('is-offscreen',!entry.isIntersecting);});
-  },{rootMargin:'160px 0px'});
-  observer.observe(viewport);
- }
+ toggle.addEventListener('click',function(){
+  if(system.matches&&!enabled){
+   enabled=true;paused=false;viewport.scrollLeft=0;
+   try{window.localStorage.setItem('hajji-audience-motion','enabled');}catch(e){}
+  }else{paused=!paused;}
+  sync();
+ });
+ if(system.addEventListener)system.addEventListener('change',sync);else if(system.addListener)system.addListener(sync);
+ sync();
 })();

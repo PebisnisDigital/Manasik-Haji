@@ -933,30 +933,30 @@ dialog{color:#18231e}
 /* Audience: one full-bleed, pre-rendered row of 36 unique profiles.
    Two equal 36-card segments include trailing margins; CSS works even if JS fails.
    Explicit widths are also compatible with older Android browsers without flex gap. */
-main .audience-expanded{width:100%;max-width:none;overflow:hidden;padding-block:clamp(12px,2vw,24px)}
+main .audience-expanded{--hero-header-height:73px;--hero-footer-height:64px;width:100%;max-width:none;overflow:hidden;background:#080808;min-height:calc(100vh - var(--hero-header-height) - var(--hero-footer-height));min-height:calc(100svh - var(--hero-header-height) - var(--hero-footer-height));display:flex;flex-direction:column;justify-content:center;align-items:center;margin-top:0;padding-block:clamp(22px,4vh,44px);gap:clamp(8px,1.5vh,18px)}
 .audience-expanded>.section-head,.audience-expanded>.audience-expanded-close{width:min(1240px,calc(100% - 64px));margin-inline:auto}
-.audience-expanded .section-head{margin-bottom:clamp(18px,2.5vw,32px)}
+.audience-expanded .section-head{margin-bottom:0}
 .audience-expanded .section-head h2{max-width:960px;font-size:clamp(30px,4.2vw,57px);line-height:1.08}
 .audience-expanded .audience-expanded-intro{font-size:clamp(16px,1.6vw,21px);color:#e1d9c8;line-height:1.45}
-.audience-marquee-viewport{position:relative;overflow:hidden;scrollbar-width:none;-ms-overflow-style:none;padding-block:6px 12px;margin-bottom:clamp(22px,3vw,38px)}
+.audience-marquee-viewport{position:relative;overflow:hidden;scrollbar-width:none;-ms-overflow-style:none;width:100%;flex:none;padding-block:8px 14px;margin-bottom:0}
 .audience-marquee-viewport::-webkit-scrollbar{display:none;width:0;height:0}
-.audience-marquee-track{display:flex;flex-wrap:nowrap;width:16560px;animation:audience-marquee-right 138s linear infinite;will-change:transform}
+.audience-marquee-track{display:flex;flex-wrap:nowrap;width:16560px;animation:audience-marquee-right 138s linear infinite;animation-play-state:running;will-change:transform}
 main .audience-marquee-track .audience-grid-expanded{display:flex;flex:none;flex-wrap:nowrap;align-items:stretch;width:8280px;gap:0;padding:0;margin:0;list-style:none}
 main .audience-marquee-track .audience-grid-expanded li{flex:0 0 218px;width:218px;margin-right:12px;min-width:0;display:flex;flex-direction:column;align-items:stretch;background:#181818;color:#fff;border:1px solid #7e683d;border-radius:16px;padding:7px;box-shadow:0 3px 0 #574326,0 6px 15px #0006}
 main .audience-marquee-track .audience-grid-expanded img{height:158px;width:100%;aspect-ratio:auto;object-fit:contain;border-radius:10px;background:#f4ead5}
 main .audience-expanded .audience-card-copy{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:10px 6px 8px;text-align:center;min-height:0}
 main .audience-expanded .audience-card-copy strong{padding:0;font-size:clamp(14px,1.2vw,17px);line-height:1.25;font-weight:850;color:#fff;text-align:center}
 @keyframes audience-marquee-right{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}
-.audience-marquee-viewport.is-offscreen .audience-marquee-track,
-.audience-marquee-viewport.is-paused .audience-marquee-track{animation-play-state:paused}
-.audience-motion-toggle{position:absolute;z-index:2;top:6px;left:12px;background:#222;color:#fff;border:1px solid #d0aa58;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:750;opacity:0;pointer-events:none}
-.audience-motion-toggle:focus-visible,.audience-marquee-viewport:focus-within .audience-motion-toggle{opacity:1;pointer-events:auto}
-@media(hover:hover){.audience-marquee-viewport:hover .audience-motion-toggle{opacity:1;pointer-events:auto}}
-.audience-expanded-close{text-align:center;display:flex;flex-direction:column;align-items:center;gap:13px;border:1px solid #8e7543;border-radius:20px;background:linear-gradient(145deg,#252017,#151515);padding:clamp(22px,4vw,42px)}
+main .audience-expanded.is-paused .audience-marquee-track{animation-play-state:paused}
+.audience-motion-toggle{background:transparent;color:#e7d5ac;border:1px solid #7e683d;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:750;line-height:1.4;min-height:32px;flex:none}
+.audience-motion-toggle:hover,.audience-motion-toggle:focus-visible{color:#ffdc79;border-color:#ffdc79}
+.audience-expanded-close{text-align:center;display:flex;flex-direction:column;align-items:center;gap:13px;border:1px solid #8e7543;border-radius:20px;background:linear-gradient(145deg,#252017,#151515);padding:clamp(15px,2.5vh,28px)}
 .audience-expanded-close h3{color:#ffdc79;font-size:clamp(25px,3vw,38px)}
 .audience-expanded-close p{color:#e2dacc}
 .audience-expanded-close .btn{min-height:52px;padding-inline:28px}
+@media(max-width:760px){main .audience-expanded{--hero-header-height:62px}}
 @media(max-width:620px){
+ main .audience-expanded{min-height:calc(100vh - var(--hero-footer-height));min-height:calc(100svh - var(--hero-footer-height));gap:10px;padding-block:20px}
  .audience-expanded>.section-head,.audience-expanded>.audience-expanded-close{width:calc(100% - 32px)}
  .audience-expanded .section-head h2{font-size:clamp(27px,7.8vw,39px)}
  .audience-marquee-track{width:13680px;animation-duration:114s}
@@ -965,10 +965,22 @@ main .audience-expanded .audience-card-copy strong{padding:0;font-size:clamp(14p
  main .audience-marquee-track .audience-grid-expanded img{height:132px}
  main .audience-expanded .audience-card-copy{padding:9px 3px 6px}
 }
+
+/* Respect system motion preferences until this visitor explicitly enables the carousel.
+   A section-local override restores the duration even under the global .01ms rule. */
 @media(prefers-reduced-motion:reduce){
- html:not(.motion-enabled) .audience-marquee-viewport{overflow-x:auto;overflow-y:hidden}
- html:not(.motion-enabled) .audience-motion-toggle{display:none}
- html:not(.motion-enabled) .audience-marquee-track{width:8280px;animation:none!important;transform:none;will-change:auto}
- html:not(.motion-enabled) .audience-marquee-track .audience-marquee-clone{display:none}
+ html:not(.motion-enabled) main .audience-expanded:not(.audience-motion-on) .audience-marquee-viewport{overflow-x:auto;overflow-y:hidden}
+ html:not(.motion-enabled) main .audience-expanded:not(.audience-motion-on) .audience-marquee-track{width:8280px;animation:none!important;transform:none;will-change:auto}
+ html:not(.motion-enabled) main .audience-expanded:not(.audience-motion-on) .audience-marquee-clone{display:none}
+ html:not(.motion-enabled) main .audience-expanded.audience-motion-on .audience-marquee-track{animation-duration:138s!important}
 }
-@media(prefers-reduced-motion:reduce) and (max-width:620px){html:not(.motion-enabled) .audience-marquee-track{width:6840px}}
+@media(prefers-reduced-motion:reduce) and (max-width:620px){
+ html:not(.motion-enabled) main .audience-expanded:not(.audience-motion-on) .audience-marquee-track{width:6840px}
+ html:not(.motion-enabled) main .audience-expanded.audience-motion-on .audience-marquee-track{animation-duration:114s!important}
+}
+@media(max-height:550px) and (min-width:621px){
+ main .audience-expanded{gap:7px;padding-block:16px}
+ .audience-expanded .section-head h2{font-size:clamp(27px,3.5vw,43px)}
+ main .audience-marquee-track .audience-grid-expanded img{height:112px}
+ .audience-expanded-close{gap:6px;padding:12px}
+}
