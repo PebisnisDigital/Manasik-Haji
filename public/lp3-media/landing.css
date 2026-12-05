@@ -333,14 +333,20 @@ dialog .btn{margin-bottom:4px}
 /* Scroll-driven depth on the image only: preserve readable copy and the floating shortcut rail. */
 .hero-art { overflow:hidden; }
 .hero-art.is-parallax img {
-  transform:translate3d(0,var(--hero-parallax-y,0px),0) scale(1.12);
+  transform:translate3d(var(--hero-parallax-x,0px),var(--hero-parallax-y,0px),0) scale(1.38);
   transform-origin:50% 50%;
 }
 @media(max-width:620px) {
-  .hero-art.is-parallax img { transform:translate3d(0,var(--hero-parallax-y,0px),0) scale(1.10); }
+  .hero-art.is-parallax img { transform:translate3d(0,var(--hero-parallax-y,0px),0) scale(1.24); }
+}
+/* Independent slow pan adds cinematic motion even before the first scroll.
+   Only active on visible, capable desktop devices; translate composes with transform. */
+@supports (translate: 1px 1px) {
+  .hero-art.is-parallax.is-ambient img { animation:hero-ambient 9s ease-in-out infinite alternate; }
+  @keyframes hero-ambient { from { translate:-10px -4px; } to { translate:10px 4px; } }
 }
 @media(prefers-reduced-motion:reduce) {
-  .hero-art.is-parallax img { transform:none!important; }
+  .hero-art.is-parallax img { transform:none!important;translate:none!important;animation:none!important; }
 }
 
 /* Three large cards follow a shallow semicircular coverflow. The static grid is the no-JS/reduced-motion fallback. */

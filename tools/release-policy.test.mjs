@@ -198,22 +198,30 @@ test('manual invoice has selectable account and clipboard fallback',()=>{
 
 
 import vm from 'node:vm';
-test('hero parallax is scroll-driven, bounded and disabled on constrained devices',()=>{
+test('hero parallax has visible scroll and pointer movement and respects accessibility',()=>{
  const code=fs.readFileSync(new URL('../public/lp3-media/hero-parallax.js',import.meta.url),'utf8');
  function simulate({mobile=false,reduced=false,memory=8,saveData=false}={}){
-  const classes=new Set(),properties=new Map(),events={};
-  let top=0,queue=[];
-  const art={classList:{add:x=>classes.add(x),remove:x=>classes.delete(x)},style:{setProperty:(k,v)=>properties.set(k,v),removeProperty:k=>properties.delete(k)},getBoundingClientRect:()=>({top,bottom:top+(mobile?210:500),height:mobile?210:500})};
-  const window={innerHeight:800,navigator:{deviceMemory:memory,hardwareConcurrency:8,connection:{saveData}},matchMedia:q=>({matches:q.includes('reduced')?reduced:mobile}),requestAnimationFrame:fn=>{queue.push(fn);return 1;},addEventListener:(k,fn)=>events[k]=fn};
-  vm.runInNewContext(code,{window,document:{querySelector:()=>art}});
-  const flush=()=>{const batch=queue;queue=[];batch.forEach(fn=>fn());};
+  const classes=new Set(),properties=new Map(),events={},heroEvents={},docEvents={};
+  let scroll=0,queue=[],observer;
+  const rect=()=>({top:73-scroll,bottom:73-scroll+(mobile?600:650),height:mobile?600:650,width:mobile?390:1200,left:0});
+  const art={classList:{add:x=>classes.add(x),remove:x=>classes.delete(x),toggle:(x,v)=>v?classes.add(x):classes.delete(x)},style:{setProperty:(k,v)=>properties.set(k,v),removeProperty:k=>properties.delete(k)},getBoundingClientRect:rect};
+  const hero={getBoundingClientRect:rect,addEventListener:(k,fn)=>heroEvents[k]=fn};
+  const document={hidden:false,querySelector:s=>s==='.hero'?hero:art,addEventListener:(k,fn)=>docEvents[k]=fn};
+  const window={innerHeight:800,innerWidth:1200,get scrollY(){return scroll;},navigator:{deviceMemory:memory,hardwareConcurrency:8,connection:{saveData}},matchMedia:q=>({matches:q.includes('reduced')?reduced:q.includes('max-width')?mobile:!mobile}),requestAnimationFrame:fn=>{queue.push(fn);return 1;},addEventListener:(k,fn)=>events[k]=fn,IntersectionObserver:class{constructor(fn){observer=fn;}observe(){}}};
+  vm.runInNewContext(code,{window,document});
+  const flush=()=>{const batch=queue;queue=[];batch.forEach(fn=>fn());assert.equal(queue.length,0);};
   flush();
-  return {classes,properties,scroll(t){top=t;events.scroll();events.scroll();assert.ok(queue.length<=1);flush();assert.equal(queue.length,0);}};
+  return {classes,properties,scroll(t){scroll=t;events.scroll();events.scroll();assert.ok(queue.length<=1);flush();},pointer(x,y){heroEvents.mousemove({clientX:x,clientY:y});flush();},leave(){heroEvents.mouseleave();flush();},visible(v){observer([{isIntersecting:v}]);flush();},hidden(v){document.hidden=v;docEvents.visibilitychange();flush();}};
  }
- const desktop=simulate();desktop.scroll(-100);assert.equal(desktop.properties.get('--hero-parallax-y'),'12px');desktop.scroll(-350);assert.equal(desktop.properties.get('--hero-parallax-y'),'25px');desktop.scroll(0);assert.equal(desktop.properties.get('--hero-parallax-y'),'0px');
- const phone=simulate({mobile:true});phone.scroll(-100);assert.equal(phone.properties.get('--hero-parallax-y'),'3.5px');
- for(const opts of [{memory:3},{mobile:true,memory:0},{reduced:true},{saveData:true}]){
-  const limited=simulate(opts);limited.scroll(-100);assert.ok(!limited.classes.has('is-parallax'));
+ const desktop=simulate();assert.ok(desktop.classes.has('is-ambient'));desktop.scroll(100);assert.equal(desktop.properties.get('--hero-parallax-y'),'42px');desktop.scroll(350);assert.equal(desktop.properties.get('--hero-parallax-y'),'104px');desktop.scroll(0);assert.equal(desktop.properties.get('--hero-parallax-y'),'0px');
+ desktop.pointer(1200,73+325);assert.equal(desktop.properties.get('--hero-parallax-x'),'28px');desktop.leave();assert.equal(desktop.properties.get('--hero-parallax-x'),'0px');
+ desktop.visible(false);assert.ok(!desktop.classes.has('is-ambient'));desktop.visible(true);desktop.hidden(true);assert.ok(!desktop.classes.has('is-ambient'));
+ for(const opts of [{mobile:true},{mobile:true,memory:0},{mobile:true,memory:3}]){
+  const phone=simulate(opts);phone.scroll(100);assert.equal(phone.properties.get('--hero-parallax-y'),'20px');assert.ok(!phone.classes.has('is-ambient'));
+ }
+ const low=simulate({memory:3});low.scroll(100);assert.equal(low.properties.get('--hero-parallax-y'),'42px');assert.ok(!low.classes.has('is-ambient'));
+ for(const opts of [{reduced:true},{saveData:true}]){
+  const limited=simulate(opts);limited.scroll(100);assert.ok(!limited.classes.has('is-parallax'));assert.ok(!limited.classes.has('is-ambient'));
  }
  const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');assert.ok(html.includes('hero-parallax.js'));
 });
@@ -254,7 +262,7 @@ test('LP3 centers all section headings without altering hero or checkout heading
  assert.ok(css.includes('main section:not(.hero) h2[id]'));
  assert.ok(css.includes('main .faq { grid-template-columns:minmax(0,1fr)'));
  assert.ok(css.includes('main .closing-copy { text-align:center; }'));
- assert.ok(html.includes('landing.css?v=20261205-centered-headings'));
+ assert.match(html,/lp3-media\/landing\.css\?v=[^"\s]+/);
 });
 
 test('LP3 hero fills the first viewport while keeping registration CTA and carousel',()=>{
