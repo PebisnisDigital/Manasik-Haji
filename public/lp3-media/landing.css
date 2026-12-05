@@ -1038,3 +1038,22 @@ html body main .autojualan-cta{animation-duration:5s!important}
 html body main .autojualan-cta span[aria-hidden="true"]{animation-duration:1.8s!important}
 html body main .autojualan-cta::after{animation:cta-gold-sweep 7s linear infinite!important}
 @media(max-width:620px){.autojualan-story h2,.autojualan-story h2 em{transform-origin:center}}
+
+/* Affiliate celebration: independent, lightweight motion with stable layout. */
+.affiliate-layout>.tag{animation:affiliate-tag-float 3.2s ease-in-out infinite}
+.affiliate-layout h2{animation:affiliate-title-breathe 4.8s ease-in-out infinite;transform-origin:center}
+.affiliate-layout h2 em{animation:affiliate-gold-pop 4.8s ease-in-out infinite}
+.affiliate-cta{position:relative;isolation:isolate;overflow:hidden;animation:affiliate-cta-pulse 4.5s ease-in-out infinite}
+.affiliate-cta span[aria-hidden="true"]{display:inline-block;animation:affiliate-arrow-move 1.4s ease-in-out infinite}
+.affiliate-cta::after{content:"";position:absolute;inset:-3px;z-index:-1;pointer-events:none;background:linear-gradient(110deg,transparent 20%,#fff8beaa 48%,transparent 70%);transform:translateX(-120%);animation:affiliate-cta-shine 5.5s ease-in-out infinite}
+@keyframes affiliate-tag-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes affiliate-title-breathe{0%,25%,100%{transform:scale(1)}12%{transform:scale(1.025)}}
+@keyframes affiliate-gold-pop{0%,30%,100%{transform:scale(1)}17%{transform:scale(1.045)}}
+@keyframes affiliate-cta-pulse{0%,26%,100%{transform:scale(1)}13%{transform:scale(1.035)}}
+@keyframes affiliate-arrow-move{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
+@keyframes affiliate-cta-shine{0%,20%{transform:translateX(-120%)}65%,100%{transform:translateX(120%)}}
+html body main .affiliate-layout>.tag{animation-duration:3.2s!important}
+html body main .affiliate-layout h2,html body main .affiliate-layout h2 em{animation-duration:4.8s!important}
+html body main .affiliate-cta{animation-duration:4.5s!important}
+html body main .affiliate-cta span[aria-hidden="true"]{animation-duration:1.4s!important}
+html body main .affiliate-cta::after{animation-duration:5.5s!important}

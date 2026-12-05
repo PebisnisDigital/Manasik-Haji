@@ -465,7 +465,7 @@ test('LP3 uses black marketing backgrounds and high-contrast cards without chang
  const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
  const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
  const theme=css.slice(css.lastIndexOf('/* LP3 Black & Gold design system.'));
- assert.ok(html.includes('landing.css?v=20261205-autojualan-motion'));
+ assert.ok(html.includes('landing.css?v=20261205-affiliate-motion'));
  assert.ok(theme.includes('body{background:#080808;color:#f8f7f4}'));
  assert.ok(theme.includes('main#konten{'));assert.ok(theme.includes('--muted:#d0cbc1'));
  for(const selector of ['.site-header{','.header-actions','main .opening-points li{','main .level-gallery li{','main .souvenir-card{','main .audience-grid li{','main .pricing{','main .price-box{','main .disclosure{']){
@@ -609,4 +609,21 @@ test('LP3 Autojualan animates its headline, character, content card, calendar, c
  for(const keyframe of ['auto-card-float','auto-avatar-hop','auto-dash-flow','auto-coins-float','auto-check'])assert.ok(art.includes('@keyframes '+keyframe),keyframe);
  for(const keyframe of ['autojualan-headline','autojualan-gold','autojualan-float','autojualan-problem','autojualan-cta-pulse','autojualan-arrow'])assert.ok(css.includes('@keyframes '+keyframe),keyframe);
  assert.ok(css.includes('html body main .autojualan-cta::after{animation:cta-gold-sweep 7s linear infinite!important}'));
+});
+
+test('LP3 affiliate celebration animates individual character expressions, laptop, phone and fast coins',()=>{
+ const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
+ const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
+ const art=fs.readFileSync(new URL('../public/lp3-media/affiliate-game-avatars.svg',import.meta.url),'utf8');
+ const section=html.match(/<section class="affiliate-screen"[\s\S]*?<\/section>/)[0];
+ assert.ok(section.includes('affiliate-game-avatars.svg?v=2'));
+ assert.ok(section.includes('data-checkout>AMBIL KOMISI 50%'));
+ assert.ok(section.includes('Penghasilan tidak dijamin.'));
+ for(const name of ['aff-man','aff-head','aff-eyes','aff-smile','aff-hand-left','aff-hand-right','aff-laptop','aff-laptop-light','aff-woman','aff-phone','aff-sparkles'])assert.ok(art.includes('class="'+name+'"'),name);
+ assert.equal((art.match(/class="aff-coin-flight aff-flight-/g)||[]).length,5);
+ assert.ok(art.includes('animation:aff-coins-fly 1.35s ease-in-out infinite'));
+ assert.ok(art.includes('animation:aff-coin-spin .88s ease-in-out infinite'));
+ assert.ok(art.includes('translate(0,-25px)'));
+ assert.ok(css.includes('@keyframes affiliate-title-breathe'));
+ assert.ok(css.includes('@keyframes affiliate-cta-shine'));
 });

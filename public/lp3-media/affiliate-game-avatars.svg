@@ -7,14 +7,47 @@
  <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#565c5e"/><stop offset="1" stop-color="#25292b"/></linearGradient>
  <radialGradient id="halo"><stop stop-color="#e8c77b" stop-opacity=".24"/><stop offset="1" stop-color="#e8c77b" stop-opacity="0"/></radialGradient>
 </defs>
+<style>
+.aff-man{animation:aff-man-bounce 2.6s ease-in-out infinite;transform-origin:252px 240px}
+.aff-head{animation:aff-nod 2.6s ease-in-out infinite;transform-origin:252px 149px}
+.aff-eyes{animation:aff-blink 3.6s ease-in-out infinite;transform-origin:252px 108px}
+.aff-woman .aff-eyes{animation-delay:-1.5s;transform-origin:568px 111px}
+.aff-smile{animation:aff-laugh 1.8s ease-in-out infinite;transform-origin:252px 132px}
+.aff-woman .aff-smile{animation-delay:-.7s;transform-origin:568px 135px}
+.aff-hand-left{animation:aff-type 1s ease-in-out infinite;transform-origin:190px 241px}
+.aff-hand-right{animation:aff-type 1s ease-in-out -.5s infinite;transform-origin:326px 240px}
+.aff-laptop{animation:aff-laptop-bob 2.6s ease-in-out infinite;transform-origin:292px 278px}
+.aff-laptop-light{animation:aff-laptop-light 1.8s ease-in-out infinite;transform-origin:283px 233px}
+.aff-woman{animation:aff-woman-hop 2.1s ease-in-out infinite;transform-origin:565px 303px}
+.aff-phone{animation:aff-phone-tilt 2.1s ease-in-out infinite;transform-origin:575px 222px}
+.aff-coin-flight{animation:aff-coins-fly 1.35s ease-in-out infinite}
+.aff-coin-spin{animation:aff-coin-spin .88s ease-in-out infinite;transform-origin:0 0}
+.aff-flight-2{animation-delay:-.43s;animation-duration:1.52s}
+.aff-flight-3{animation-delay:-.86s;animation-duration:1.24s}
+.aff-flight-4{animation-delay:-.24s;animation-duration:1.46s}
+.aff-flight-5{animation-delay:-1.05s;animation-duration:1.7s}
+.aff-sparkles{animation:aff-sparkle 1.4s ease-in-out infinite}
+@keyframes aff-man-bounce{0%,100%{transform:translate(0,0) rotate(0deg)}20%{transform:translate(0,-6px) rotate(-1.5deg)}45%{transform:translate(0,0) rotate(1deg)}65%{transform:translate(0,-3px) rotate(-1deg)}}
+@keyframes aff-nod{0%,100%{transform:rotate(0deg)}22%{transform:rotate(-4deg)}48%{transform:rotate(3deg)}72%{transform:rotate(-2deg)}}
+@keyframes aff-blink{0%,43%,50%,100%{transform:scaleY(1)}46%{transform:scaleY(.15)}}
+@keyframes aff-laugh{0%,100%{transform:scale(1)}45%{transform:scale(1.15,1.25)}}
+@keyframes aff-type{0%,100%{transform:translate(0,0)}50%{transform:translate(4px,-4px)}}
+@keyframes aff-laptop-bob{0%,100%{transform:rotate(0deg)}20%{transform:rotate(-2deg)}45%{transform:rotate(1deg)}65%{transform:rotate(-1deg)}}
+@keyframes aff-laptop-light{0%,100%{opacity:.7;transform:scale(1)}50%{opacity:1;transform:scale(1.18)}}
+@keyframes aff-woman-hop{0%,100%{transform:translate(0,0) scale(1)}12%{transform:translate(0,0) scale(1.025,.96)}30%{transform:translate(0,-25px) rotate(-2deg)}49%{transform:translate(0,0) scale(1.02,.97)}65%{transform:translate(0,-15px) rotate(2deg)}84%{transform:translate(0,0) scale(1)}}
+@keyframes aff-phone-tilt{0%,100%{transform:rotate(0deg)}30%{transform:rotate(4deg)}65%{transform:rotate(-4deg)}}
+@keyframes aff-coins-fly{0%,100%{transform:translate(-12px,14px)}25%{transform:translate(22px,-18px)}50%{transform:translate(8px,-35px)}75%{transform:translate(-24px,-10px)}}
+@keyframes aff-coin-spin{0%,100%{transform:scaleX(1) rotate(-12deg)}50%{transform:scaleX(.24) rotate(15deg)}}
+@keyframes aff-sparkle{0%,100%{opacity:.3}50%{opacity:1}}
+</style>
 <ellipse cx="420" cy="175" rx="375" ry="170" fill="url(#halo)"/>
 <!-- Low-poly game-style office scene; no photo or external asset. -->
 <ellipse cx="413" cy="323" rx="285" ry="17" fill="#413b2d" opacity=".10"/>
 <path d="M111 279 365 262 469 289 216 314Z" fill="#dfd1af"/>
 <path d="M216 314 469 289 469 302 216 327 111 291 111 279Z" fill="#9b8861"/>
 <path d="M139 291v30l17 5v-28m273 0v28l14-3v-28" fill="#756b55"/>
-<!-- Seated male avatar: angular clothing, faceted face, laptop. -->
-<g>
+<!-- Seated male avatar: animated body, head, expression and hands. -->
+<g class="aff-man">
  <path d="M208 166 249 151 302 163 324 239 212 248 185 217Z" fill="url(#shirt)"/>
  <path d="M208 166 229 183 250 160 249 151Z" fill="#fefbf2"/>
  <path d="M249 151 273 181 302 163Z" fill="#e7dfcc"/>
@@ -22,26 +55,26 @@
  <path d="M191 194 211 204 190 245 164 252 157 235Z" fill="#ddd3bd"/>
  <path d="M303 179 324 190 337 235 315 245 296 210Z" fill="#c7beab"/>
  <path d="M237 140h32v24l-16 12-16-12Z" fill="url(#skin)"/>
- <path d="M214 83 229 64 274 65 292 87 289 123 270 149 239 149 217 128Z" fill="url(#skin)"/>
+ <g class="aff-head"><path d="M214 83 229 64 274 65 292 87 289 123 270 149 239 149 217 128Z" fill="url(#skin)"/>
  <path d="M214 83 229 64 274 65 292 87 279 97 227 96Z" fill="#302c29"/>
  <path d="M215 83 215 59 230 49 276 49 291 59 292 87 276 78 229 78Z" fill="#242628"/>
  <path d="M220 61 230 53 275 53 285 61 274 65 232 65Z" fill="#414447"/>
- <path d="M226 111q7-8 14 0m25 0q7-8 14 0" stroke="#423229" stroke-width="3" fill="none" stroke-linecap="round"/>
+ <path class="aff-eyes" d="M226 111q7-8 14 0m25 0q7-8 14 0" stroke="#423229" stroke-width="3" fill="none" stroke-linecap="round"/>
  <path d="m251 111-4 12 7 1" stroke="#885238" stroke-width="2" fill="none"/>
- <path d="M239 131q14 10 27 0-2 13-14 14-10-1-13-14" fill="#6e3d30"/>
- <path d="m240 131 25 0-4 5h-17Z" fill="#fff5df"/>
- <path d="M170 242 191 234 210 240 202 250 178 254Z" fill="url(#skin)"/>
- <path d="M306 240 328 232 342 240 333 250 311 251Z" fill="url(#skin)"/>
+ <g class="aff-smile"><path d="M239 131q14 10 27 0-2 13-14 14-10-1-13-14" fill="#6e3d30"/>
+ <path d="m240 131 25 0-4 5h-17Z" fill="#fff5df"/></g></g>
+ <path class="aff-hand-left" d="M170 242 191 234 210 240 202 250 178 254Z" fill="url(#skin)"/>
+ <path class="aff-hand-right" d="M306 240 328 232 342 240 333 250 311 251Z" fill="url(#skin)"/>
 </g>
-<g>
+<g class="aff-laptop">
  <path d="M187 201 355 191 380 263 216 277Z" fill="url(#screen)" stroke="#7c8182" stroke-width="3" stroke-linejoin="round"/>
  <path d="M216 277 380 263 407 272 240 289 202 280Z" fill="#868b8a"/>
  <path d="m240 289 167-17v6l-166 18-39-10v-6Z" fill="#4d5152"/>
- <circle cx="283" cy="233" r="12" fill="url(#gold)"/>
- <path d="M278 233l4 4 7-9" fill="none" stroke="#fff7d2" stroke-width="2.5" stroke-linecap="round"/>
+ <g class="aff-laptop-light"><circle cx="283" cy="233" r="17" fill="#fbd77b" opacity=".18"/><circle cx="283" cy="233" r="12" fill="url(#gold)"/>
+ <path d="M278 233l4 4 7-9" fill="none" stroke="#fff7d2" stroke-width="2.5" stroke-linecap="round"/></g>
 </g>
-<!-- Standing female avatar: polygonal hijab and handheld mobile. -->
-<g>
+<!-- Standing female avatar: jumping, blinking and laughing. -->
+<g class="aff-woman">
  <path d="M513 162 548 151 584 151 616 177 639 303 490 303Z" fill="url(#green)"/>
  <path d="M548 163 559 216 584 151 609 170 590 252 528 235 514 177Z" fill="#417564"/>
  <path d="M520 194 510 252 540 257 555 207Z" fill="#477b69"/>
@@ -51,20 +84,21 @@
  <path d="M522 90 541 64 578 57 608 75 599 99 579 82 548 84 532 102Z" fill="#f4ecda"/>
  <path d="M520 121 534 131 550 149 578 154 596 132 610 150 624 182 581 201 536 183Z" fill="#eae2ce"/>
  <path d="M541 161 581 201 571 174 611 153" stroke="#b6aa91" stroke-width="2" fill="none"/>
- <path d="M544 113q7-7 13 0m22 0q7-7 13 0" stroke="#423229" stroke-width="2.7" fill="none" stroke-linecap="round"/>
- <path d="M557 134q10 8 21 0-1 9-11 10-8-1-10-10" fill="#7d4536"/>
- <path d="M559 134h17l-3 4h-11Z" fill="#fff5df"/>
+ <path class="aff-eyes" d="M544 113q7-7 13 0m22 0q7-7 13 0" stroke="#423229" stroke-width="2.7" fill="none" stroke-linecap="round"/>
+ <g class="aff-smile"><path d="M557 134q10 8 21 0-1 9-11 10-8-1-10-10" fill="#7d4536"/>
+ <path d="M559 134h17l-3 4h-11Z" fill="#fff5df"/></g>
  <path d="M543 238 551 222 574 219 580 230 564 245 547 248Z" fill="url(#skin)"/>
  <path d="M608 233 592 217 575 217 570 229 586 242 602 246Z" fill="url(#skin)"/>
- <g transform="rotate(-9 575 222)"><rect x="558" y="195" width="34" height="56" rx="5" fill="#25282a" stroke="#777b78" stroke-width="2"/><rect x="562" y="200" width="26" height="46" rx="3" fill="#3a403f"/><circle cx="575" cy="205" r="3" fill="#b2aa93"/></g>
+ <g class="aff-phone"><g transform="rotate(-9 575 222)"><rect x="558" y="195" width="34" height="56" rx="5" fill="#25282a" stroke="#777b78" stroke-width="2"/><rect x="562" y="200" width="26" height="46" rx="3" fill="#3a403f"/><circle cx="575" cy="205" r="3" fill="#b2aa93"/></g></g>
  <path d="M539 239 551 229 565 233 562 241 548 248Z" fill="#cd916a"/>
  <path d="M606 235 593 228 585 235 588 243 600 248Z" fill="#b77a56"/>
  <path d="M503 303h124l-3 11-120 0Z" fill="#244f42"/>
 </g>
-<!-- Small decorative game tokens. -->
-<g fill="url(#gold)" stroke="#c7a158" stroke-width="1.6">
- <circle cx="120" cy="112" r="20"/><circle cx="687" cy="100" r="17"/><circle cx="411" cy="71" r="12"/>
-</g>
-<g fill="#fff5d3"><path d="m120 98 4 9 10 1-8 6 2 10-8-5-8 5 2-10-8-6 10-1Z"/><path d="m687 88 3 8 9 1-7 5 2 8-7-4-7 4 2-8-7-5 9-1Z"/><path d="m411 63 2 5 6 1-5 3 1 6-4-3-4 3 1-6-5-3 6-1Z"/></g>
-<path d="m363 119 3-10 3 10 10 3-10 3-3 10-3-10-10-3Z M654 171l3-10 3 10 10 3-10 3-3 10-3-10-10-3Z" fill="#d7ad55"/>
+<!-- Independently animated gold tokens: anchored flight paths and local flips. -->
+<g transform="translate(120 112)"><g class="aff-coin-flight aff-flight-1"><g class="aff-coin-spin" style="animation-delay:-0.00s"><circle r="20" fill="url(#gold)" stroke="#f5d48a" stroke-width="1.6"/><circle r="17" fill="none" stroke="#fff3c3" opacity=".6"/><path transform="scale(1.4285714285714286)" d="M0 -9 2.6 -3.2 9 -2.5 4.2 1.8 5.6 8 0 4.7 -5.6 8 -4.2 1.8 -9 -2.5 -2.6 -3.2Z" fill="#fff5d3"/></g></g></g>
+<g transform="translate(687 100)"><g class="aff-coin-flight aff-flight-2"><g class="aff-coin-spin" style="animation-delay:-0.19s"><circle r="17" fill="url(#gold)" stroke="#f5d48a" stroke-width="1.6"/><circle r="14" fill="none" stroke="#fff3c3" opacity=".6"/><path transform="scale(1.2142857142857142)" d="M0 -9 2.6 -3.2 9 -2.5 4.2 1.8 5.6 8 0 4.7 -5.6 8 -4.2 1.8 -9 -2.5 -2.6 -3.2Z" fill="#fff5d3"/></g></g></g>
+<g transform="translate(411 71)"><g class="aff-coin-flight aff-flight-3"><g class="aff-coin-spin" style="animation-delay:-0.38s"><circle r="12" fill="url(#gold)" stroke="#f5d48a" stroke-width="1.6"/><circle r="9" fill="none" stroke="#fff3c3" opacity=".6"/><path transform="scale(0.8571428571428571)" d="M0 -9 2.6 -3.2 9 -2.5 4.2 1.8 5.6 8 0 4.7 -5.6 8 -4.2 1.8 -9 -2.5 -2.6 -3.2Z" fill="#fff5d3"/></g></g></g>
+<g transform="translate(95 236)"><g class="aff-coin-flight aff-flight-4"><g class="aff-coin-spin" style="animation-delay:-0.57s"><circle r="12" fill="url(#gold)" stroke="#f5d48a" stroke-width="1.6"/><circle r="9" fill="none" stroke="#fff3c3" opacity=".6"/><path transform="scale(0.8571428571428571)" d="M0 -9 2.6 -3.2 9 -2.5 4.2 1.8 5.6 8 0 4.7 -5.6 8 -4.2 1.8 -9 -2.5 -2.6 -3.2Z" fill="#fff5d3"/></g></g></g>
+<g transform="translate(729 230)"><g class="aff-coin-flight aff-flight-5"><g class="aff-coin-spin" style="animation-delay:-0.76s"><circle r="14" fill="url(#gold)" stroke="#f5d48a" stroke-width="1.6"/><circle r="11" fill="none" stroke="#fff3c3" opacity=".6"/><path transform="scale(1)" d="M0 -9 2.6 -3.2 9 -2.5 4.2 1.8 5.6 8 0 4.7 -5.6 8 -4.2 1.8 -9 -2.5 -2.6 -3.2Z" fill="#fff5d3"/></g></g></g>
+<path class="aff-sparkles" d="m363 119 3-10 3 10 10 3-10 3-3 10-3-10-10-3Z M654 171l3-10 3 10 10 3-10 3-3 10-3-10-10-3Z" fill="#d7ad55"/>
 </svg>
