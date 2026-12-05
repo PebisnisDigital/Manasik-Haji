@@ -465,7 +465,7 @@ test('LP3 uses black marketing backgrounds and high-contrast cards without chang
  const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
  const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
  const theme=css.slice(css.lastIndexOf('/* LP3 Black & Gold design system.'));
- assert.ok(html.includes('landing.css?v=20261205-audience-title-only'));
+ assert.ok(html.includes('landing.css?v=20261205-audience-single-row'));
  assert.ok(theme.includes('body{background:#080808;color:#f8f7f4}'));
  assert.ok(theme.includes('main#konten{'));assert.ok(theme.includes('--muted:#d0cbc1'));
  for(const selector of ['.site-header{','.sticky-actions{','main .opening-points li{','main .level-gallery li{','main .souvenir-card{','main .audience-grid li,main .start-grid li{','main .pricing{','main .price-box{','main .disclosure{']){
@@ -478,43 +478,36 @@ test('LP3 uses black marketing backgrounds and high-contrast cards without chang
  assert.ok(!theme.includes('dialog input'));assert.ok(!theme.includes('#invoice'));
 });
 
-test('LP3 expands target audience from all 36 unique LP2 illustrations and retains three source groups',()=>{
+
+test('LP3 renders 36 title-only audience profiles in a single pre-rendered seamless track',()=>{
  const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
  const source=fs.readFileSync(new URL('../public/landing-v2.html',import.meta.url),'utf8');
  const section=html.slice(html.indexOf('id="untuk-siapa"'),html.indexOf('id="cara-main"'));
- const matches=Array.from(section.matchAll(/src="\.\/lp2-media\/(audience-\d+\.svg)\?v=1"/g),m=>m[1]);
+ const lists=Array.from(section.matchAll(/<ul class="audience-grid audience-grid-expanded[^"]*"[^>]*>([\s\S]*?)<\/ul>/g),m=>m[1]);
+ assert.equal(lists.length,2);assert.equal(lists[0],lists[1]);
+ const matches=Array.from(lists[0].matchAll(/src="\.\/lp2-media\/(audience-\d+\.svg)\?v=1"/g),m=>m[1]);
  assert.equal(matches.length,36);assert.equal(new Set(matches).size,36);
- const groups=section.split('<ul class="audience-grid audience-grid-expanded">').slice(1);
- assert.equal(groups.length,3);for(const group of groups)assert.equal((group.split('</ul>')[0].match(/<li>/g)||[]).length,12);
  for(const asset of matches){assert.ok(source.includes(asset));assert.ok(fs.existsSync(new URL('../public/lp2-media/'+asset,import.meta.url)));}
- assert.ok(section.includes('data-checkout>Daftar Sekarang'));
- assert.ok(!/manasik/i.test(section));
+ const copies=Array.from(lists[0].matchAll(/<div class="audience-card-copy">([\s\S]*?)<\/div>/g),m=>m[1]);
+ assert.equal(copies.length,36);for(const copy of copies)assert.match(copy,/^<strong>[^<]+<\/strong>$/);
+ assert.equal((section.match(/class="audience-marquee-track"/g)||[]).length,1);
+ assert.ok(section.includes('audience-marquee-clone" aria-hidden="true" inert'));
+ assert.ok(!section.includes('audience-category-heading'));assert.ok(!section.includes('class="audience-category"'));
+ assert.ok(section.includes('data-checkout>Daftar Sekarang'));assert.ok(!/manasik/i.test(section));
 });
-
-test('LP3 audience marquee moves right continuously with equal segments and accessible motion fallback',()=>{
+test('LP3 audience row moves right without JS, with exact segment widths and reduced-motion single-row fallback',()=>{
  const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
  const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
  const js=fs.readFileSync(new URL('../public/lp3-media/landing.js',import.meta.url),'utf8');
- assert.ok(html.includes('landing.js?v=20261205-audience-marquee'));
- const rule=css.slice(css.lastIndexOf('/* Full-bleed audience marquee:'));
- assert.ok(rule.includes('animation:audience-marquee-right var(--audience-duration) linear infinite'));
+ assert.ok(html.includes('landing.js?v=20261205-audience-single-row'));
+ const rule=css.slice(css.lastIndexOf('/* Audience:'));
+ assert.ok(rule.includes('animation:audience-marquee-right 138s linear infinite'));
  assert.ok(rule.includes('@keyframes audience-marquee-right{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}'));
  assert.ok(rule.includes('overflow:hidden;scrollbar-width:none'));
- assert.ok(rule.includes('padding:0 var(--audience-gap) 0 0'));
+ assert.equal(36*(218+12),8280);assert.equal(36*(180+10),6840);
+ assert.ok(rule.includes('width:16560px'));assert.ok(rule.includes('width:13680px'));
+ assert.ok(rule.includes('width:8280px'));assert.ok(rule.includes('width:6840px'));
+ assert.ok(rule.includes('flex-wrap:nowrap'));assert.ok(!rule.includes('display:grid'));
  assert.ok(rule.includes('html:not(.motion-enabled) .audience-marquee-track .audience-marquee-clone{display:none}'));
- assert.ok(js.includes('const clone = group.cloneNode(true)'));
- assert.ok(js.includes("clone.setAttribute('aria-hidden', 'true')"));
- assert.ok(js.includes('track.append(group, clone)'));
- assert.ok(js.includes('Math.ceil(width / count)'));
- assert.ok(js.includes('visibleObserver.observe(viewport)'));
- assert.ok(js.includes('mountAudienceMarquees();'));
-});
-
-test('LP3 audience cards contain only artwork and titles without taglines',()=>{
- const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
- const section=html.slice(html.indexOf('id="untuk-siapa"'),html.indexOf('id="cara-main"'));
- const copies=Array.from(section.matchAll(/<div class="audience-card-copy">([\s\S]*?)<\/div>/g),m=>m[1]);
- assert.equal(copies.length,36);
- for(const copy of copies)assert.match(copy,/^<strong>[^<]+<\/strong>$/);
- assert.ok(section.includes('class="audience-expanded-intro"'));
+ assert.ok(js.includes('observer.observe(viewport)'));
 });

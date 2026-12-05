@@ -929,61 +929,46 @@ main .closing{background:#080808}
 /* Native controls and payment/invoice colors remain unchanged. */
 dialog{color:#18231e}
 
-/* Audience: all 36 original LP2 audience illustrations, grouped for scanning.
-   Static fallback preserves all profiles when motion is unavailable or reduced. */
-main .audience-expanded{padding-block:clamp(12px,2vw,24px)}
-.audience-expanded .section-head{margin-bottom:clamp(22px,3vw,38px)}
+
+/* Audience: one full-bleed, pre-rendered row of 36 unique profiles.
+   Two equal 36-card segments include trailing margins; CSS works even if JS fails.
+   Explicit widths are also compatible with older Android browsers without flex gap. */
+main .audience-expanded{width:100%;max-width:none;overflow:hidden;padding-block:clamp(12px,2vw,24px)}
+.audience-expanded>.section-head,.audience-expanded>.audience-expanded-close{width:min(1240px,calc(100% - 64px));margin-inline:auto}
+.audience-expanded .section-head{margin-bottom:clamp(18px,2.5vw,32px)}
 .audience-expanded .section-head h2{max-width:960px;font-size:clamp(30px,4.2vw,57px);line-height:1.08}
 .audience-expanded .audience-expanded-intro{font-size:clamp(16px,1.6vw,21px);color:#e1d9c8;line-height:1.45}
-.audience-category{margin-block:clamp(25px,4vw,48px)}
-.audience-category-heading{text-align:center;margin-bottom:16px}
-.audience-category-heading span{display:block;color:#ffdc79;font-size:clamp(12px,1.1vw,15px);font-weight:850;letter-spacing:.065em}
-.audience-category-heading h3{color:#fff;font-size:clamp(22px,2.5vw,33px);margin-top:5px}
-main .audience-grid-expanded{grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(8px,1vw,14px)}
-main .audience-grid-expanded li{min-width:0;display:flex;flex-direction:column;align-items:stretch;background:#181818;color:#fff;border:1px solid #7e683d;border-radius:16px;padding:7px;box-shadow:0 3px 0 #574326,0 6px 15px #0006}
-main .audience-grid-expanded img{width:100%;height:auto;aspect-ratio:184/174;object-fit:contain;border-radius:10px;background:#f4ead5}
-.audience-card-copy{display:flex;flex:1;flex-direction:column;align-items:center;gap:6px;padding:10px 5px 7px;text-align:center}
-main .audience-grid-expanded strong{padding:0;font-size:clamp(15px,1.23vw,18px);line-height:1.25;font-weight:850;color:#fff}
-.audience-card-copy p{font-size:clamp(13px,1vw,15px);line-height:1.4;color:#d0cbc1}
+.audience-marquee-viewport{position:relative;overflow:hidden;scrollbar-width:none;-ms-overflow-style:none;padding-block:6px 12px;margin-bottom:clamp(22px,3vw,38px)}
+.audience-marquee-viewport::-webkit-scrollbar{display:none;width:0;height:0}
+.audience-marquee-track{display:flex;flex-wrap:nowrap;width:16560px;animation:audience-marquee-right 138s linear infinite;will-change:transform}
+main .audience-marquee-track .audience-grid-expanded{display:flex;flex:none;flex-wrap:nowrap;align-items:stretch;width:8280px;gap:0;padding:0;margin:0;list-style:none}
+main .audience-marquee-track .audience-grid-expanded li{flex:0 0 218px;width:218px;margin-right:12px;min-width:0;display:flex;flex-direction:column;align-items:stretch;background:#181818;color:#fff;border:1px solid #7e683d;border-radius:16px;padding:7px;box-shadow:0 3px 0 #574326,0 6px 15px #0006}
+main .audience-marquee-track .audience-grid-expanded img{height:158px;width:100%;aspect-ratio:auto;object-fit:contain;border-radius:10px;background:#f4ead5}
+main .audience-expanded .audience-card-copy{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:10px 6px 8px;text-align:center;min-height:0}
+main .audience-expanded .audience-card-copy strong{padding:0;font-size:clamp(14px,1.2vw,17px);line-height:1.25;font-weight:850;color:#fff;text-align:center}
+@keyframes audience-marquee-right{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}
+.audience-marquee-viewport.is-offscreen .audience-marquee-track,
+.audience-marquee-viewport.is-paused .audience-marquee-track{animation-play-state:paused}
+.audience-motion-toggle{position:absolute;z-index:2;top:6px;left:12px;background:#222;color:#fff;border:1px solid #d0aa58;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:750;opacity:0;pointer-events:none}
+.audience-motion-toggle:focus-visible,.audience-marquee-viewport:focus-within .audience-motion-toggle{opacity:1;pointer-events:auto}
+@media(hover:hover){.audience-marquee-viewport:hover .audience-motion-toggle{opacity:1;pointer-events:auto}}
 .audience-expanded-close{text-align:center;display:flex;flex-direction:column;align-items:center;gap:13px;border:1px solid #8e7543;border-radius:20px;background:linear-gradient(145deg,#252017,#151515);padding:clamp(22px,4vw,42px)}
 .audience-expanded-close h3{color:#ffdc79;font-size:clamp(25px,3vw,38px)}
 .audience-expanded-close p{color:#e2dacc}
 .audience-expanded-close .btn{min-height:52px;padding-inline:28px}
-@media(max-width:1100px){main .audience-grid-expanded{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:760px){main .audience-grid-expanded{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:620px){main .audience-grid-expanded{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.audience-expanded .section-head h2{font-size:clamp(27px,7.8vw,39px)}.audience-card-copy{padding:8px 3px 6px}.audience-card-copy p{font-size:13px}.audience-category-heading h3{font-size:23px}}
-
-/* Full-bleed audience marquee: identical segments, exact half-track travel.
-   Each segment includes its trailing gap so the loop seam is invisible. */
-main .audience-expanded{width:100%;max-width:none;overflow:hidden}
-.audience-expanded>.section-head,.audience-expanded>.audience-expanded-close,.audience-category-heading{width:min(1240px,calc(100% - 64px));margin-inline:auto}
-.audience-marquee-viewport{position:relative;overflow:hidden;scrollbar-width:none;-ms-overflow-style:none;padding-block:6px 12px}
-.audience-marquee-viewport::-webkit-scrollbar{display:none;width:0;height:0}
-.audience-marquee-track{display:flex;width:max-content;--audience-gap:12px;--audience-card:218px;--audience-duration:55s;animation:audience-marquee-right var(--audience-duration) linear infinite;will-change:transform}
-main .audience-marquee-track .audience-grid-expanded{display:flex;flex:none;align-items:stretch;gap:var(--audience-gap);width:max-content;padding:0 var(--audience-gap) 0 0;margin:0;list-style:none}
-main .audience-marquee-track .audience-grid-expanded li{flex:0 0 var(--audience-card);width:var(--audience-card);max-width:none}
-main .audience-marquee-track .audience-grid-expanded img{height:clamp(100px,12vw,160px);width:100%;aspect-ratio:auto;object-fit:contain}
-main .audience-marquee-track .audience-card-copy{padding:10px 7px}
-@keyframes audience-marquee-right{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}
-.audience-marquee-viewport.is-offscreen .audience-marquee-track,
-.audience-marquee-viewport.is-paused .audience-marquee-track{animation-play-state:paused}
-.audience-motion-toggle{position:absolute;z-index:2;top:0;left:12px;background:#222;color:#fff;border:1px solid #d0aa58;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:750;opacity:0;pointer-events:none}
-.audience-motion-toggle:focus-visible{opacity:1;pointer-events:auto}
-.audience-category:not(.is-marquee)>.audience-grid-expanded{width:min(1240px,calc(100% - 64px));margin-inline:auto}
 @media(max-width:620px){
- .audience-expanded>.section-head,.audience-expanded>.audience-expanded-close,.audience-category-heading,.audience-category:not(.is-marquee)>.audience-grid-expanded{width:calc(100% - 32px)}
- .audience-marquee-track{--audience-gap:10px;--audience-card:180px}
+ .audience-expanded>.section-head,.audience-expanded>.audience-expanded-close{width:calc(100% - 32px)}
+ .audience-expanded .section-head h2{font-size:clamp(27px,7.8vw,39px)}
+ .audience-marquee-track{width:13680px;animation-duration:114s}
+ main .audience-marquee-track .audience-grid-expanded{width:6840px}
+ main .audience-marquee-track .audience-grid-expanded li{width:180px;flex-basis:180px;margin-right:10px}
+ main .audience-marquee-track .audience-grid-expanded img{height:132px}
+ main .audience-expanded .audience-card-copy{padding:9px 3px 6px}
 }
 @media(prefers-reduced-motion:reduce){
- html:not(.motion-enabled) .audience-marquee-viewport{overflow:visible;padding:0}
+ html:not(.motion-enabled) .audience-marquee-viewport{overflow-x:auto;overflow-y:hidden}
  html:not(.motion-enabled) .audience-motion-toggle{display:none}
- html:not(.motion-enabled) .audience-marquee-track{display:block;width:auto;animation:none!important;transform:none;will-change:auto}
- html:not(.motion-enabled) .audience-marquee-track .audience-grid-expanded:not(.audience-marquee-clone){display:grid;width:min(1240px,calc(100% - 32px));margin-inline:auto;padding:0}
- html:not(.motion-enabled) .audience-marquee-track .audience-grid-expanded li{width:auto}
+ html:not(.motion-enabled) .audience-marquee-track{width:8280px;animation:none!important;transform:none;will-change:auto}
  html:not(.motion-enabled) .audience-marquee-track .audience-marquee-clone{display:none}
 }
-
-/* Compact title-only audience cards: preserve the three animated tracks. */
-main .audience-expanded .audience-card-copy{justify-content:center;gap:0;padding:10px 6px 8px;min-height:0}
-main .audience-expanded .audience-card-copy strong{font-size:clamp(14px,1.2vw,17px);line-height:1.25;text-align:center}
-@media(max-width:620px){main .audience-expanded .audience-card-copy{padding:9px 3px 6px}}
+@media(prefers-reduced-motion:reduce) and (max-width:620px){html:not(.motion-enabled) .audience-marquee-track{width:6840px}}
