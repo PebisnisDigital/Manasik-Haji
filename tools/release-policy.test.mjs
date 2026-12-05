@@ -382,3 +382,12 @@ test('LP3 cinematic section backgrounds use neutral black gradients while retain
  assert.ok(css.includes('linear-gradient(180deg,#ffe992'));
  assert.ok(css.includes('linear-gradient(135deg,#a92232,#7e1724)'));
 });
+
+test('LP3 closing subtitle is centered and the redundant footer is removed without removing sticky actions',()=>{
+ const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
+ const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
+ assert.ok(css.includes('.closing-copy p{margin:12px auto 20px;font-weight:650;text-align:center}'));
+ assert.ok(!html.includes('class="site-footer"'));
+ assert.ok(html.includes('class="sticky-actions"'));
+ assert.ok(html.includes('Mulai kenali perjalanan haji dari rumah, sesuai waktumu.'));
+});
