@@ -349,21 +349,24 @@ dialog .btn{margin-bottom:4px}
   .hero-art.is-parallax img { transform:none!important;translate:none!important;animation:none!important; }
 }
 
-/* Three large cards follow a shallow semicircular coverflow. The static grid is the no-JS/reduced-motion fallback. */
+/* Level carousel: three foreground cards, with cards traveling around a deep rear orbit. */
 .level-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding:4px 0 15px;margin:0;list-style:none}
 .level-gallery li{min-width:0;overflow:hidden;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 7px 20px #49341113}
 .level-gallery li>div{padding:18px 20px 22px}
 .level-gallery h3{font-size:clamp(20px,2.2vw,29px)}
 .level-gallery p{font-size:16px;line-height:1.45}
-.level-gallery.is-coverflow{display:grid;grid-template-columns:minmax(0,34%);justify-content:center;gap:0;position:relative;isolation:isolate;perspective:1200px;overflow:hidden;padding:12px 0 34px;touch-action:pan-y}
-.level-gallery.is-coverflow li{grid-area:1/1;transform-origin:center;opacity:0;pointer-events:none;transform:translate3d(0,36px,-100px) scale(.74);transition:none;z-index:0}
-.level-gallery.is-coverflow.is-ready li{transition:transform 720ms cubic-bezier(.22,.68,.24,1),opacity 520ms ease}
-.level-gallery.is-coverflow li[data-slot="center"]{transform:translate3d(0,0,0) scale(1);opacity:1;pointer-events:auto;z-index:3;border-color:#d7bd85;box-shadow:0 12px 26px #49341122}
-.level-gallery.is-coverflow li[data-slot="left"]{transform:translate3d(-98%,22px,-35px) rotateY(14deg) scale(.91);opacity:1;pointer-events:auto;z-index:2}
-.level-gallery.is-coverflow li[data-slot="right"]{transform:translate3d(98%,22px,-35px) rotateY(-14deg) scale(.91);opacity:1;pointer-events:auto;z-index:2}
-.level-gallery.is-coverflow li[data-slot="far-left"]{transform:translate3d(-180%,45px,-75px) rotateY(26deg) scale(.76)}
-.level-gallery.is-coverflow li[data-slot="far-right"]{transform:translate3d(180%,45px,-75px) rotateY(-26deg) scale(.76)}
+.level-gallery.is-coverflow{display:grid;grid-template-columns:minmax(0,35%);justify-content:center;gap:0;position:relative;isolation:isolate;perspective:1400px;overflow:hidden;padding:16px 0 52px;touch-action:pan-y}
+.level-gallery.is-coverflow li{grid-area:1/1;transform-origin:center;opacity:0;pointer-events:none;transform:translate3d(0,85px,-560px) scale(.58);transition:none;z-index:0;backface-visibility:hidden}
+.level-gallery.is-coverflow.is-ready li{transition:transform 950ms cubic-bezier(.35,.05,.25,1),opacity 780ms ease}
+.level-gallery.is-coverflow li[data-slot="center"]{transform:translate3d(0,0,0) scale(1);opacity:1;pointer-events:auto;z-index:5;border-color:#d7bd85;box-shadow:0 14px 30px #49341126}
+.level-gallery.is-coverflow li[data-slot="left"]{transform:translate3d(-99%,25px,-90px) rotateY(19deg) scale(.96);opacity:1;pointer-events:auto;z-index:4}
+.level-gallery.is-coverflow li[data-slot="right"]{transform:translate3d(99%,25px,-90px) rotateY(-19deg) scale(.96);opacity:1;pointer-events:auto;z-index:4}
+.level-gallery.is-coverflow li[data-slot="far-left"]{transform:translate3d(-118%,54px,-340px) rotateY(47deg) scale(.76);opacity:0;z-index:2}
+.level-gallery.is-coverflow li[data-slot="far-right"]{transform:translate3d(118%,54px,-340px) rotateY(-47deg) scale(.76);opacity:0;z-index:2}
+.level-gallery.is-coverflow li[data-slot="rear-left"]{transform:translate3d(-45%,75px,-520px) rotateY(65deg) scale(.62);opacity:0;z-index:1}
+.level-gallery.is-coverflow li[data-slot="rear-right"]{transform:translate3d(45%,75px,-520px) rotateY(-65deg) scale(.62);opacity:0;z-index:1}
 .level-gallery.is-coverflow li[data-slot="hidden"]{transition:none}
+.level-motion-control{display:block;margin:0 auto 8px;padding:9px 17px;border:1px solid #ddc89c;border-radius:999px;background:#fff8e7;color:#174b39;font-weight:750;font-size:14px}
 @media(max-width:760px){
  .level-gallery{gap:12px}
  .level-gallery li>div{padding:12px 14px 16px}
@@ -371,17 +374,18 @@ dialog .btn{margin-bottom:4px}
 }
 @media(max-width:620px){
  .level-gallery{grid-template-columns:1fr;gap:12px}
- .level-gallery.is-coverflow{grid-template-columns:minmax(0,76%);perspective:none;padding:8px 0 26px}
- .level-gallery.is-coverflow li[data-slot="left"]{transform:translate3d(-90%,15px,0) scale(.9)}
- .level-gallery.is-coverflow li[data-slot="right"]{transform:translate3d(90%,15px,0) scale(.9)}
- .level-gallery.is-coverflow li[data-slot="far-left"]{transform:translate3d(-175%,28px,0) scale(.78)}
- .level-gallery.is-coverflow li[data-slot="far-right"]{transform:translate3d(175%,28px,0) scale(.78)}
- .level-gallery.is-coverflow.is-ready li{transition-duration:560ms,440ms}
+ .level-gallery.is-coverflow{grid-template-columns:minmax(0,76%);perspective:1000px;padding:12px 0 34px}
+ .level-gallery.is-coverflow li[data-slot="left"]{transform:translate3d(-84%,19px,-45px) rotateY(12deg) scale(.9)}
+ .level-gallery.is-coverflow li[data-slot="right"]{transform:translate3d(84%,19px,-45px) rotateY(-12deg) scale(.9)}
+ .level-gallery.is-coverflow li[data-slot="far-left"]{transform:translate3d(-114%,38px,-160px) rotateY(28deg) scale(.78)}
+ .level-gallery.is-coverflow li[data-slot="far-right"]{transform:translate3d(114%,38px,-160px) rotateY(-28deg) scale(.78)}
+ .level-gallery.is-coverflow.is-ready li{transition-duration:720ms,570ms}
  .level-gallery h3{font-size:clamp(21px,5.5vw,26px)}
  .level-gallery.is-coverflow figcaption{display:none}
 }
 @media(prefers-reduced-motion:reduce){
- .level-gallery.is-coverflow.is-ready li{transition:none}
+ .level-gallery.is-coverflow:not(.motion-opt-in) li{transition:none!important}
+ .level-gallery.is-coverflow.is-ready.motion-opt-in li{transition-duration:950ms,780ms!important}
 }
 
 /* LP3 section heading alignment — scoped to landing content, never the hero or dialogs. */

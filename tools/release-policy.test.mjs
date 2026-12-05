@@ -226,31 +226,32 @@ test('hero parallax has visible scroll and pointer movement and respects accessi
  const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');assert.ok(html.includes('hero-parallax.js'));
 });
 
-test('LP3 coverflow cycles all twelve levels without controls, pauses when hidden and honors reduced motion',()=>{
+test('LP3 coverflow cycles all twelve levels without controls, pauses when hidden and offers reduced motion opt-in',()=>{
  const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
  const section=html.slice(html.indexOf('id="game"'),html.indexOf('id="oleh-oleh"'));
  assert.equal((section.match(/class="level-number"/g)||[]).length,12);
  assert.ok(!section.includes('data-slide'));
  assert.ok(!section.includes('Dari miqat hingga tawaf perpisahan.'));
- assert.ok(html.includes('level-carousel.js'));
+ assert.ok(html.includes('level-carousel.js'));assert.ok(html.includes('id="level-motion-control"'));
  const code=fs.readFileSync(new URL('../public/lp3-media/level-carousel.js',import.meta.url),'utf8');
  function simulate(reduce=false){
-  const classes=new Set(),events={},docEvents={};
+  const classes=new Set(),events={},docEvents={},controlEvents={};
+  const control={hidden:true,textContent:'',addEventListener(k,fn){controlEvents[k]=fn;}};
   const cards=Array.from({length:12},()=>({slot:null,setAttribute(k,v){this.slot=v;},removeAttribute(){this.slot=null;}}));
   let pending=null,observe=null;
   const gallery={children:cards,classList:{add(...x){x.forEach(v=>classes.add(v));},remove(...x){x.forEach(v=>classes.delete(v));}},setAttribute(){},addEventListener(k,fn){events[k]=fn;}};
-  const document={hidden:false,getElementById:()=>gallery,addEventListener(k,fn){docEvents[k]=fn;}};
+  const document={hidden:false,getElementById:id=>id==='level-motion-control'?control:gallery,addEventListener(k,fn){docEvents[k]=fn;}};
   const reduced={matches:reduce};
   const window={matchMedia:q=>q.includes('reduced')?reduced:{matches:true},setTimeout(fn){pending=fn;return 1;},clearTimeout(){pending=null;},IntersectionObserver:class{constructor(fn){observe=fn;}observe(){}}};
   vm.runInNewContext(code,{window,document});
-  return {cards,classes,events,document,docEvents,visible(v){observe([{isIntersecting:v}]);},tick(){assert.ok(pending);const fn=pending;pending=null;fn();},pending:()=>!!pending,center:()=>cards.findIndex(c=>c.slot==='center')};
+  return {cards,classes,events,document,docEvents,control,controlEvents,visible(v){observe([{isIntersecting:v}]);},tick(){assert.ok(pending);const fn=pending;pending=null;fn();},pending:()=>!!pending,center:()=>cards.findIndex(c=>c.slot==='center')};
  }
  const sim=simulate();assert.equal(sim.center(),1);assert.equal(sim.pending(),false);sim.visible(true);
  for(let i=0;i<12;i++){assert.equal(sim.center(),(i+1)%12);assert.equal(sim.cards.filter(c=>['left','center','right'].includes(c.slot)).length,3);sim.tick();}
  assert.equal(sim.center(),1);
- sim.events.mouseenter();assert.equal(sim.pending(),false);sim.events.mouseleave();assert.equal(sim.pending(),true);
+ sim.events.mouseenter();assert.equal(sim.pending(),true);sim.events.mouseleave();assert.equal(sim.pending(),true);
  sim.visible(false);assert.equal(sim.pending(),false);sim.visible(true);sim.document.hidden=true;sim.docEvents.visibilitychange();assert.equal(sim.pending(),false);
- const still=simulate(true);still.visible(true);assert.equal(still.pending(),false);assert.ok(!still.classes.has('is-coverflow'));
+ const still=simulate(true);still.visible(true);assert.equal(still.pending(),false);assert.ok(still.classes.has('is-coverflow'));assert.equal(still.control.hidden,false);still.controlEvents.click();assert.ok(still.classes.has('motion-opt-in'));assert.equal(still.pending(),true);still.tick();assert.equal(still.center(),2);still.controlEvents.click();assert.equal(still.pending(),false);
 });
 
 test('LP3 centers all section headings without altering hero or checkout headings',()=>{
