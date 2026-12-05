@@ -5,7 +5,7 @@
  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe7a5"/><stop offset="1" stop-color="#b18536"/></linearGradient>
  <linearGradient id="skin" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d49c72"/><stop offset="1" stop-color="#976044"/></linearGradient>
  <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#565c5e"/><stop offset="1" stop-color="#25292b"/></linearGradient>
- <radialGradient id="halo"><stop stop-color="#f7e8c4"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+ <radialGradient id="halo"><stop stop-color="#e8c77b" stop-opacity=".24"/><stop offset="1" stop-color="#e8c77b" stop-opacity="0"/></radialGradient>
 </defs>
 <ellipse cx="420" cy="175" rx="375" ry="170" fill="url(#halo)"/>
 <!-- Low-poly game-style office scene; no photo or external asset. -->

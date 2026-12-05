@@ -755,7 +755,7 @@ main .souvenir-screen{margin-top:0}
  html:not(.motion-enabled) .hero-actions .btn.primary::after,html:not(.motion-enabled) .sticky-actions .btn.primary::after{animation:none}
 }
 
-/* Affiliate: centered single-column white showroom. */
+/* Affiliate: centered single-column black showroom. */
 main .affiliate-screen {
  --hero-header-height:73px;
  --hero-footer-height:calc(64px + env(safe-area-inset-bottom,0px));
@@ -763,18 +763,18 @@ main .affiliate-screen {
  min-height:calc(100vh - var(--hero-header-height) - var(--hero-footer-height));
  min-height:calc(100svh - var(--hero-header-height) - var(--hero-footer-height));
  display:flex;align-items:center;justify-content:center;
- background:#fff;color:#181818;padding-block:clamp(18px,3vh,38px);
+ background:#080808;color:#fff;padding-block:clamp(18px,3vh,38px);
 }
 .affiliate-layout{width:min(1100px,calc(100% - 48px));margin-inline:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:clamp(8px,1.6vh,17px)}
 .affiliate-layout .tag{font-size:clamp(13px,1.2vw,16px);gap:7px;padding:6px 13px}
 .affiliate-layout .tag .icon{width:20px;height:20px}
-.affiliate-layout h2{font-size:clamp(34px,4.6vw,70px);line-height:1.04;letter-spacing:-.045em;text-align:center;color:#171717;margin:0;max-width:100%}
-.affiliate-layout h2 em{display:inline-block;font-style:normal;color:#93691b}
-.affiliate-intro{font-size:clamp(16px,1.45vw,21px);line-height:1.48;font-weight:600;color:#383838;max-width:62ch;text-align:center;margin:0}
+.affiliate-layout h2{font-size:clamp(34px,4.6vw,70px);line-height:1.04;letter-spacing:-.045em;text-align:center;color:#fff;margin:0;max-width:100%}
+.affiliate-layout h2 em{display:inline-block;font-style:normal;color:#ffdc79}
+.affiliate-intro{font-size:clamp(16px,1.45vw,21px);line-height:1.48;font-weight:600;color:#e0ddd5;max-width:62ch;text-align:center;margin:0}
 .affiliate-characters{margin:0;width:min(100%,840px);position:relative}
 .affiliate-characters img{display:block;width:100%;height:clamp(160px,34vh,335px);object-fit:contain;margin:auto}
 .affiliate-cta{min-height:52px;padding-inline:clamp(22px,3vw,40px);font-size:clamp(16px,1.5vw,21px);gap:16px}
-.affiliate-fine{max-width:66ch;font-size:12px;line-height:1.4;color:#666;text-align:center;margin:0}
+.affiliate-fine{max-width:66ch;font-size:12px;line-height:1.4;color:#c3bcae;text-align:center;margin:0}
 @media(max-width:760px){main .affiliate-screen{--hero-header-height:62px}.affiliate-layout{width:calc(100% - 32px)}}
 @media(max-width:620px){
  main .affiliate-screen{min-height:calc(100vh - var(--hero-footer-height));min-height:calc(100svh - var(--hero-footer-height));padding-block:24px}
@@ -873,3 +873,58 @@ main .komisi-screen{
 }
 @media(max-height:550px) and (min-width:621px){.komisi-layout{gap:5px}.komisi-layout h2{font-size:clamp(28px,3.5vw,42px)}.komisi-art img{height:140px}.komisi-medal{width:95px}.komisi-medal strong{font-size:40px}}
 @media(prefers-reduced-motion:reduce){html:not(.motion-enabled) .komisi-medal,html:not(.motion-enabled) .komisi-coin,html:not(.motion-enabled) .komisi-cta::after{animation:none}}
+
+/* LP3 Black & Gold design system. Scope marketing colors away from checkout
+   and member login, which intentionally retain their existing light UI. */
+body{background:#080808;color:#f8f7f4}
+main#konten{
+ --paper:#080808;
+ --surface:#181818;
+ --sand:#211d16;
+ --ink:#f8f7f4;
+ --muted:#d0cbc1;
+ --green:#f2d17b;
+ --deep:#101010;
+ --line:#5d5035;
+ --shadow:0 10px 25px #0006;
+ background:#080808;color:var(--ink);
+}
+.site-header{background:#0d0d0d;color:#f8f7f4;border-bottom-color:#54472e}
+.site-header .brand{color:#fff}
+.site-header nav a:hover{color:#ffdc79}
+.sticky-actions{background:#101010;border-top-color:#54472e;box-shadow:0 -4px 16px #0008}
+.sticky-actions .btn.secondary,main .btn.secondary{background:#1c1c1c;border-color:#b79b5b;color:#fff}
+.sticky-actions .btn.secondary:hover,main .btn.secondary:hover{background:#30281b;color:#ffdc79}
+main :focus-visible,.site-header :focus-visible,.sticky-actions :focus-visible{outline-color:#ffda70}
+main .pillars a{background:linear-gradient(180deg,#29251d,#141414);color:#fff;border-color:#9a8048;box-shadow:0 3px 0 #68522b,0 7px 17px #0005}
+main .pillars a:hover{background:#3b301c;color:#fff;border-color:#ffda70}
+main .pillars .icon,main .opening-points .icon{color:#f4d17c}
+main .pillars.is-looping a:focus-visible{outline-color:#ffda70}
+main .opening-points li{background:linear-gradient(180deg,#24221d,#151515);color:#f8f7f4;border-color:#8b7446;box-shadow:0 4px 0 #504127,0 10px 22px #0006}
+main .problem h2,main .section-head h2{color:#fff}
+main .section-label{color:#f3d17d}
+main .level-gallery li{background:#181818;color:#fff;border-color:#6b5838;box-shadow:0 8px 24px #0008}
+main .level-gallery.is-coverflow li[data-slot="center"]{border-color:#d7bd85;box-shadow:0 14px 30px #0008}
+main .level-gallery figure{background:#171717}
+main .level-number{background:#111111ef;color:#ffdf89}
+main .level-gallery figcaption{background:#161616ef;color:#fff}
+main .level-gallery h3,main .souvenir-card h3{color:#fff}
+main .level-gallery p,main .souvenir-card p{color:#d0cbc1}
+main .souvenir-card{background:#1a1917;border-color:#816b3e;color:#fff;box-shadow:0 3px 0 #604b29,0 8px 16px #0008}
+main .souvenir-card figure{background:#29251d}
+main .souvenir-category{color:#f0cf7a}
+main .audience-grid li,main .start-grid li{background:#181818;color:#fff;border-color:#6b5838;box-shadow:0 8px 20px #0005}
+main .audience-grid img{background:#222}
+main .start-grid span{background:#ffdc79;color:#302000}
+main .pricing{background:linear-gradient(135deg,#262016,#101010 70%);color:#fff;border-color:#a2864e}
+main .pricing .section-label{color:#ffdc79}
+main .price-box{background:#1a1917;border-color:#ab8e51;color:#fff}
+main .offer-prices strong,main .savings{color:#ffda70}
+main .offer-prices del{color:#d0cbc1}
+main .check-list li::before{background:#d9b65f;color:#211608}
+main .disclosure{background:#181818;color:#fff;border-color:#6b5838}
+main .disclosure summary::after{color:#ffdc79}
+main .disclosure p{color:#d0cbc1}
+main .closing{background:#080808}
+/* Native controls and payment/invoice colors remain unchanged. */
+dialog{color:#18231e}

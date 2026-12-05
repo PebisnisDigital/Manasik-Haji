@@ -421,7 +421,7 @@ test('LP3 explicit motion preference honors OS by default and can be enabled by 
  events.click();assert.equal(window.hajjiMotion.matches,true);assert.ok(!classes.has('motion-enabled'));
 });
 
-test('LP3 affiliate is a white single-column fullscreen section with game-style avatars and registration CTA',()=>{
+test('LP3 affiliate is a black single-column fullscreen section with game-style avatars and registration CTA',()=>{
  const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
  const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
  const section=html.slice(html.indexOf('<section class="affiliate-screen"'),html.indexOf('id="autojualan"'));
@@ -433,7 +433,7 @@ test('LP3 affiliate is a white single-column fullscreen section with game-style 
  const art=fs.readFileSync(new URL('../public/lp3-media/affiliate-game-avatars.svg',import.meta.url),'utf8');
  assert.ok(art.startsWith('<svg'));
  const rule=css.slice(css.lastIndexOf('/* Affiliate:'));
- assert.ok(rule.includes('background:#fff'));assert.ok(rule.includes('flex-direction:column;align-items:center;justify-content:center;text-align:center'));
+ assert.ok(rule.includes('background:#080808'));assert.ok(rule.includes('flex-direction:column;align-items:center;justify-content:center;text-align:center'));
  assert.ok(rule.includes('min-height:calc(100svh - var(--hero-header-height) - var(--hero-footer-height))'));
 });
 
@@ -459,4 +459,21 @@ test('LP3 commission section shows a clearly labelled 50 percent example and exi
  assert.ok(section.includes('CONTOH 1 PENJUALAN'));assert.ok(section.includes('data-checkout>AMBIL KOMISI 50%'));
  assert.ok(section.includes('penjualan terverifikasi'));assert.ok(css.includes('@keyframes komisi-bob'));
  assert.ok(fs.readFileSync(new URL('../public/lp3-media/komisi-game.svg',import.meta.url),'utf8').startsWith('<svg'));
+});
+
+test('LP3 uses black marketing backgrounds and high-contrast cards without changing checkout colors',()=>{
+ const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
+ const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
+ const theme=css.slice(css.lastIndexOf('/* LP3 Black & Gold design system.'));
+ assert.ok(html.includes('landing.css?v=20261205-black-gold-all'));
+ assert.ok(theme.includes('body{background:#080808;color:#f8f7f4}'));
+ assert.ok(theme.includes('main#konten{'));assert.ok(theme.includes('--muted:#d0cbc1'));
+ for(const selector of ['.site-header{','.sticky-actions{','main .opening-points li{','main .level-gallery li{','main .souvenir-card{','main .audience-grid li,main .start-grid li{','main .pricing{','main .price-box{','main .disclosure{']){
+  assert.ok(theme.includes(selector),selector);
+ }
+ assert.ok(css.includes('background:#080808;color:#fff;padding-block:clamp(18px,3vh,38px)'));
+ assert.ok(css.includes('linear-gradient(135deg,#a92232,#7e1724)'));
+ assert.ok(css.includes('linear-gradient(180deg,#ffe992'));
+ assert.ok(css.includes('color-scheme:light'));assert.ok(theme.includes('dialog{color:#18231e}'));
+ assert.ok(!theme.includes('dialog input'));assert.ok(!theme.includes('#invoice'));
 });
