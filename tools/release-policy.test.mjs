@@ -229,7 +229,8 @@ test('hero parallax has visible scroll and pointer movement and respects accessi
 test('LP3 continuous orbit loops all twelve levels with no visible controls and pauses offscreen',()=>{
  const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
  const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
- const section=html.slice(html.indexOf('id="game"'),html.indexOf('id="oleh-oleh"'));
+ const section=html.match(/<section\b[^>]*id="game"[^>]*>[\s\S]*?<\/section>/)?.[0];
+ assert.ok(section,'Game section exists');
  assert.equal((section.match(/class="level-number"/g)||[]).length,12);
  assert.ok(!section.includes('data-slide'));assert.ok(!section.includes('<button'));
  assert.ok(html.includes('level-carousel.js'));assert.ok(!html.includes('level-motion-control'));
