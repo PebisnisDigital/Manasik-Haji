@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300">
+<defs>
+ <radialGradient id="halo"><stop stop-color="#ead9ad" stop-opacity=".85"/><stop offset="1" stop-color="#ead9ad" stop-opacity="0"/></radialGradient>
+ <linearGradient id="cloth" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#47796b"/><stop offset="1" stop-color="#123e34"/></linearGradient>
+ <linearGradient id="veil" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e8d8b9"/><stop offset=".55" stop-color="#c9ad83"/><stop offset="1" stop-color="#9a7d57"/></linearGradient>
+ <linearGradient id="case" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#cfac70"/><stop offset="1" stop-color="#937041"/></linearGradient>
+ <linearGradient id="skin" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f1c5a4"/><stop offset="1" stop-color="#c88f6f"/></linearGradient>
+</defs>
+<ellipse cx="360" cy="146" rx="278" ry="147" fill="url(#halo)"/>
+<!-- Dream of Baitullah, a distant architectural silhouette. -->
+<g opacity=".48" fill="none" stroke="#b89d68" stroke-width="2">
+ <path d="M470 190V94q0-48 63-81q63 33 63 81v96"/>
+ <path d="M480 190V96q0-40 53-70q53 30 53 70v94"/>
+ <path d="M456 190h154M492 64h82" stroke-dasharray="2 7"/>
+</g>
+<g transform="translate(500 92)" opacity=".84">
+ <path d="M0 17 42 0 88 17 46 34Z" fill="#37433b"/>
+ <path d="M0 17 46 34v62L0 77Z" fill="#343932"/>
+ <path d="M46 34 88 17v60L46 96Z" fill="#1c2923"/>
+ <path d="M0 33 46 50 88 33v8L46 58 0 41Z" fill="#c9a85c"/>
+ <path d="M57 61 72 55v21l-15 6Z" fill="#ad8d51"/>
+</g>
+<path d="M444 193q89 10 178-1" fill="none" stroke="#b89d68" stroke-width="2" opacity=".4"/>
+<g fill="#b79b62" opacity=".7"><circle cx="437" cy="68" r="2"/><path d="m463 39 2-7 2 7 7 2-7 2-2 7-2-7-7-2Z"/><circle cx="611" cy="83" r="2"/></g>
+<!-- Ground, seat and travel luggage. -->
+<ellipse cx="329" cy="279" rx="208" ry="13" fill="#68583c" opacity=".12"/>
+<rect x="234" y="211" width="166" height="18" rx="8" fill="#bba67d"/>
+<path d="M249 227v43m134-43v43" stroke="#8d7959" stroke-width="9" stroke-linecap="round"/>
+<g transform="translate(124 153)">
+ <path d="M21 38V8q0-5 5-5h34q5 0 5 5v30" fill="none" stroke="#52635a" stroke-width="5"/>
+ <rect x="4" y="30" width="91" height="92" rx="15" fill="url(#case)" stroke="#987648" stroke-width="2"/>
+ <path d="M18 38v76m60-76v76" stroke="#f1d39a" stroke-opacity=".6" stroke-width="3"/>
+ <rect x="28" y="41" width="43" height="5" rx="2.5" fill="#7c633f"/>
+ <rect x="15" y="119" width="14" height="9" rx="4" fill="#38463d"/><rect x="72" y="119" width="14" height="9" rx="4" fill="#38463d"/>
+ <path d="m67 63 15 4-5 19-15-4Z" fill="#fff7df"/><circle cx="73" cy="69" r="2" fill="#bca477"/>
+</g>
+<!-- Seated figure: lowered gaze and a passport held close. -->
+<path d="M284 146q-29 15-37 46l-7 32q-3 13 14 18l42 4 5 26h33l11-44 25 43h37l-22-65q-6-23-36-49Z" fill="url(#cloth)"/>
+<path d="M281 205q32 13 72 3l-11 23-45 3Z" fill="#0e362c" opacity=".6"/>
+<path d="M299 247l-4 28h38l3-27m32-7 4 34h39l-15-30" fill="#e7d9bd"/>
+<path d="M293 273q-5 4-13 5-5 3 0 6h54v-11m38 0-1 11h44q7-3-1-7l-13-4" fill="#263e34"/>
+<path d="M279 90q-2-43 41-59 39-14 70 20 22 23 10 68l18 51q-36 7-54-12l-52 21-42-29 9-60Z" fill="url(#veil)"/>
+<path d="M299 76q12-27 41-30 30 3 38 27l-1 35q-5 24-30 36-22-1-38-20-10-15-10-48Z" fill="url(#skin)"/>
+<path d="M295 79q-4-42 35-48 34-6 54 27l-5 26q-7-21-25-26-34 2-59 21Z" fill="#dfc9a2"/>
+<path d="M302 102q-9-1-10 7 1 12 12 12" fill="#d6a07e"/>
+<g fill="none" stroke="#654c3d" stroke-width="2.8" stroke-linecap="round">
+ <path d="M315 91q7-6 14-4m22 0q7-1 13 4"/>
+ <path d="M316 103q6 5 12 0m24 0q6 5 12 0"/>
+ <path d="M337 106l-2 9 5 1m-5 12q7-6 15-1"/>
+</g>
+<path d="M276 101q3 44 39 58l-18 20-27-29Z" fill="#bda17a"/>
+<path d="M377 112q-8 31-37 36l-26 17q37 19 86 4l-13-43Z" fill="#d7bc94"/>
+<path d="M265 178q6-10 14-2l29 28 26-14 9 15-33 20q-7 4-15-2l-31-27q-6-8 1-18Z" fill="#376b5b"/>
+<path d="M378 180q8-7 15 5l-16 35q-5 10-15 6l-30-18 8-15 24 12Z" fill="#245447"/>
+<rect x="320" y="179" width="36" height="47" rx="4" transform="rotate(-10 338 203)" fill="#793d39" stroke="#5e2e2c" stroke-width="1.5"/>
+<rect x="327" y="185" width="20" height="2" rx="1" transform="rotate(-10 338 203)" fill="#d5ba77"/>
+<g transform="rotate(-10 338 203)" stroke="#d5ba77" fill="none" stroke-width="1.2"><circle cx="338" cy="199" r="7"/><ellipse cx="338" cy="199" rx="3" ry="7"/><path d="M331 199h14"/></g>
+<path d="M310 203q7-9 15-9l9 6q3 5-2 7l-10 1-7 5Z" fill="#e8b798"/>
+<path d="M358 204q-7-10-12-10l-10 6q-4 4 1 7l10 2 7 5Z" fill="#dca584"/>
+</svg>

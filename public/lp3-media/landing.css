@@ -474,31 +474,45 @@ main .closing::after { background:linear-gradient(90deg,#082f25df,#082f25d9 50%,
   .hero-inner{padding-top:90px}
 }
 
-/* Section two: one visible screen, with both panels centered as a single composition. */
+/* Section two: premium single-column fullscreen composition. */
 main .opening {
   --hero-header-height:73px;
   --hero-footer-height:calc(64px + env(safe-area-inset-bottom,0px));
   min-height:calc(100vh - var(--hero-header-height) - var(--hero-footer-height));
   min-height:calc(100svh - var(--hero-header-height) - var(--hero-footer-height));
+  grid-template-columns:minmax(0,1fr);
   align-items:center;
   align-content:center;
   justify-content:center;
-  grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);
-  gap:clamp(18px,3vw,38px);
-  padding-block:clamp(24px,5vh,64px);
+  gap:clamp(14px,2.2vh,24px);
+  padding-block:clamp(18px,3vh,36px);
+  text-align:center;
 }
-main .opening > section { min-width:0; width:100%; }
-main .opening .problem { align-self:center; }
-main .opening .danger { align-self:center; }
+main .opening > section { min-width:0;width:100%;max-width:980px;margin-inline:auto; }
+main .opening .problem { display:grid;justify-items:center;gap:clamp(8px,1.5vh,16px); }
+main .opening .problem h2 { font-size:clamp(29px,3.55vw,50px);margin:0; }
+main .opening .opening-emotion { position:relative;display:block;width:min(100%,720px);min-height:0;border:0;border-radius:0;background:none;box-shadow:none;isolation:auto;overflow:visible; }
+main .opening .opening-emotion img { position:static;z-index:auto;display:block;width:100%;height:clamp(140px,31vh,270px);object-fit:contain; }
+.opening-points { width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;list-style:none; }
+.opening-points li { display:flex;align-items:center;justify-content:center;gap:12px;min-height:76px;padding:12px;border:1px solid #e7d6b2;border-radius:16px;background:linear-gradient(180deg,#fffefa,#fff6e4);box-shadow:0 5px 0 #e9d7b3,0 10px 22px #4934110b;font-size:clamp(15px,1.55vw,20px);font-weight:850;line-height:1.25;color:#18382d; }
+.opening-points .icon { width:32px;height:32px;flex:none;color:#97701f; }
+main .opening .opening-danger { display:grid;gap:12px;align-items:center;justify-content:stretch;padding:clamp(16px,2.8vh,28px);background:linear-gradient(135deg,#a92232,#7e1724);border:1px solid #ba5360;box-shadow:0 12px 28px #741a2121,inset 0 1px 0 #ffffff24; }
+.opening-danger-head { display:flex;align-items:center;justify-content:center;gap:12px; }
+main .opening .opening-danger h2 { font-size:clamp(22px,2.7vw,36px);margin:0;text-align:center; }
+main .opening .opening-danger .danger-icon { width:34px;height:34px; }
+main .opening .opening-danger ul { display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px;width:100%;margin:0;font-size:clamp(14px,1.25vw,16px);text-align:left; }
+main .opening .opening-danger li { padding-left:20px; }
 @media(max-width:760px){
-  main .opening { --hero-header-height:62px; grid-template-columns:minmax(0,1fr); gap:24px; }
+  main .opening { --hero-header-height:62px; }
+  .opening-points li { flex-direction:column;gap:6px;min-height:85px;padding:9px 5px; }
+  .opening-points .icon { width:25px;height:25px; }
 }
 @media(max-width:620px){
-  /* Mobile header scrolls away; only the fixed bottom actions take viewport space. */
-  main .opening {
-    min-height:calc(100vh - var(--hero-footer-height));
-    min-height:calc(100svh - var(--hero-footer-height));
-    gap:20px;
-    padding-block:24px;
-  }
+  main .opening { min-height:calc(100vh - var(--hero-footer-height));min-height:calc(100svh - var(--hero-footer-height));gap:16px;padding-block:20px; }
+  main .opening .opening-emotion img { height:clamp(140px,25vh,210px); }
+  .opening-points { gap:7px; }
+  .opening-points li { font-size:13px;border-radius:12px; }
+  .opening-danger-head { flex-direction:column;gap:6px; }
+  main .opening .opening-danger ul { display:grid;gap:5px;width:fit-content;max-width:100%;margin-inline:auto; }
+  main .opening .opening-danger { gap:9px; }
 }

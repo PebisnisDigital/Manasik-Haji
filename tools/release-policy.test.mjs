@@ -299,3 +299,15 @@ test('opening problem and danger section fills viewport and shares navigation me
  assert.deepEqual([...a],[...b]);assert.equal(b.get('--hero-header-height'),'73px');assert.equal(b.get('--hero-footer-height'),'65px');
  h=89;f=70;events.resize();assert.equal(b.get('--hero-header-height'),'89px');assert.equal(b.get('--hero-footer-height'),'70px');
 });
+
+test('premium opening uses a single column, original local illustration and three points above the warning',()=>{
+ const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
+ const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
+ const opening=html.slice(html.indexOf('<div class="wrap opening">'),html.indexOf('id="solusi"'));
+ assert.equal((opening.match(/<li>/g)||[]).length,6);
+ assert.ok(opening.indexOf('opening-emotion')<opening.indexOf('opening-points'));
+ assert.ok(opening.indexOf('opening-points')<opening.indexOf('opening-danger'));
+ assert.ok(opening.includes('menanti-baitullah.svg'));
+ assert.ok(fs.readFileSync(new URL('../public/lp3-media/menanti-baitullah.svg',import.meta.url),'utf8').startsWith('<svg'));
+ assert.ok(css.slice(css.lastIndexOf('/* Section two:')).includes('grid-template-columns:minmax(0,1fr)'));
+});
