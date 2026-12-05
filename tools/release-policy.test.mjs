@@ -260,7 +260,7 @@ test('LP3 centers all section headings without altering hero or checkout heading
  const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
  const main=html.slice(html.indexOf('<main'),html.indexOf('</main>'));
  const headings=Array.from(main.matchAll(/<h2 id="([^"]+)">/g),m=>m[1]);
- assert.deepEqual(headings,["problem-title","danger-title","solution-title","game-title","souvenir-title","affiliate-title","autojualan-title","komisi-title","audience-title","steps-title","price-title","faq-title","closing-title"]);
+ assert.deepEqual(headings,["problem-title","danger-title","solution-title","game-title","souvenir-title","affiliate-title","autojualan-title","komisi-title","audience-title","price-title","faq-title","closing-title"]);
  assert.ok(css.includes('main section:not(.hero) h2[id]'));
  assert.ok(css.includes('main .faq { grid-template-columns:minmax(0,1fr)'));
  assert.ok(css.includes('main .closing-copy { text-align:center; }'));
@@ -465,10 +465,10 @@ test('LP3 uses black marketing backgrounds and high-contrast cards without chang
  const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
  const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
  const theme=css.slice(css.lastIndexOf('/* LP3 Black & Gold design system.'));
- assert.ok(html.includes('landing.css?v=20261205-motion-repair'));
+ assert.ok(html.includes('landing.css?v=20261205-no-start-steps'));
  assert.ok(theme.includes('body{background:#080808;color:#f8f7f4}'));
  assert.ok(theme.includes('main#konten{'));assert.ok(theme.includes('--muted:#d0cbc1'));
- for(const selector of ['.site-header{','.header-actions','main .opening-points li{','main .level-gallery li{','main .souvenir-card{','main .audience-grid li,main .start-grid li{','main .pricing{','main .price-box{','main .disclosure{']){
+ for(const selector of ['.site-header{','.header-actions','main .opening-points li{','main .level-gallery li{','main .souvenir-card{','main .audience-grid li{','main .pricing{','main .price-box{','main .disclosure{']){
   assert.ok(theme.includes(selector),selector);
  }
  assert.ok(css.includes('background:#080808;color:#fff;padding-block:clamp(18px,3vh,38px)'));
@@ -482,7 +482,7 @@ test('LP3 uses black marketing backgrounds and high-contrast cards without chang
 test('LP3 renders 36 title-only audience profiles in a single pre-rendered seamless track',()=>{
  const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
  const source=fs.readFileSync(new URL('../public/landing-v2.html',import.meta.url),'utf8');
- const section=html.slice(html.indexOf('id="untuk-siapa"'),html.indexOf('id="cara-main"'));
+ const section=html.slice(html.indexOf('id="untuk-siapa"'),html.indexOf('id="harga"'));
  const lists=Array.from(section.matchAll(/<ul class="audience-grid audience-grid-expanded[^"]*"[^>]*>([\s\S]*?)<\/ul>/g),m=>m[1]);
  assert.equal(lists.length,2);assert.equal(lists[0],lists[1]);
  const matches=Array.from(lists[0].matchAll(/src="\.\/lp2-media\/(audience-\d+\.svg)\?v=1"/g),m=>m[1]);
@@ -523,7 +523,7 @@ test('LP3 audience row starts automatically without buttons or persisted pause s
 
 test('LP3 audience heading omits the introductory tagline',()=>{
  const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
- const section=html.slice(html.indexOf('id="untuk-siapa"'),html.indexOf('id="cara-main"'));
+ const section=html.slice(html.indexOf('id="untuk-siapa"'),html.indexOf('id="harga"'));
  assert.ok(!section.includes('audience-expanded-intro'));
  assert.ok(!section.includes('Tidak harus sudah punya jadwal berangkat haji.'));
  assert.ok(!section.includes('Tidak harus sudah jago jualan.'));
@@ -573,4 +573,11 @@ test('LP3 feature shortcuts slide automatically right with pre-rendered equal gr
  assert.ok(css.includes('animation:background-cinematic-pan 12s ease-in-out infinite alternate'));
  assert.ok(css.includes('.hero-art img,.solution-art img,.souvenir-scene img{animation-duration:16s}'));
  assert.ok(html.includes('hero-parallax.js?v=20261205-4'));
+});
+
+test('LP3 audience is followed directly by pricing without redundant start steps',()=>{
+ const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
+ assert.ok(!html.includes('id="cara-main"'));
+ assert.ok(!html.includes('Tiga langkah untuk mulai.'));
+ assert.match(html,/<section[^>]*id="untuk-siapa"[\s\S]*?<\/section>\s*<section[^>]*id="harga"/);
 });

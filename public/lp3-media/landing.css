@@ -168,11 +168,6 @@ section[id],div[id]{scroll-margin-top:12px}
 .audience-grid li{background:#fffcf3;text-align:center;display:grid;grid-template-rows:auto 1fr;overflow:hidden;border:1px solid var(--line);border-radius:14px;line-height:1.22;box-shadow:var(--shadow)}
 .audience-grid img{width:100%;aspect-ratio:1.42;object-fit:cover;object-position:center 43%;background:#edf1de}
 .audience-grid strong{padding:9px 6px 11px;align-self:center;font-size:15px;font-weight:900}
-.start-grid{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
-.start-grid li{padding:18px;background:#fff;border-radius:14px;border:1px solid var(--line)}
-.start-grid span{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--gold-light);color:#634900;font-weight:950;margin-bottom:10px}
-.start-grid h3{font-size:22px}
-.start-grid p{margin-top:6px;color:var(--muted)}
 .pricing{display:grid;grid-template-columns:1fr .76fr;gap:20px;align-items:center;background:linear-gradient(112deg,#ffe18c,#fff8db 72%);border-radius:var(--radius);border:1px solid #e4c377;padding:clamp(20px,4vw,47px)}
 .pricing .check-list{margin-top:16px}
 .pricing .section-label{color:#614900}
@@ -276,10 +271,6 @@ dialog .btn{margin-bottom:4px}
   .auto-steps{grid-template-columns:repeat(2,minmax(0,1fr))}
   .auto-steps li{min-height:48px}
   .audience-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .start-grid{grid-template-columns:1fr}
-  .start-grid li{display:grid;column-gap:9px;grid-template-columns:34px 1fr;align-items:center;padding:12px}
-  .start-grid span{margin:0;grid-row:1/3;align-self:start}
-  .start-grid p{grid-column:2;margin-top:4px}
   .pricing{grid-template-columns:1fr}
   .closing::after{background:linear-gradient(90deg,#050505f5,#0a0a0aca 57%,#00000030)}
 }
@@ -904,9 +895,8 @@ main .level-gallery p,main .souvenir-card p{color:#d0cbc1}
 main .souvenir-card{background:#1a1917;border-color:#816b3e;color:#fff;box-shadow:0 3px 0 #604b29,0 8px 16px #0008}
 main .souvenir-card figure{background:#29251d}
 main .souvenir-category{color:#f0cf7a}
-main .audience-grid li,main .start-grid li{background:#181818;color:#fff;border-color:#6b5838;box-shadow:0 8px 20px #0005}
+main .audience-grid li{background:#181818;color:#fff;border-color:#6b5838;box-shadow:0 8px 20px #0005}
 main .audience-grid img{background:#222}
-main .start-grid span{background:#ffdc79;color:#302000}
 main .pricing{background:linear-gradient(135deg,#262016,#101010 70%);color:#fff;border-color:#a2864e}
 main .pricing .section-label{color:#ffdc79}
 main .price-box{background:#1a1917;border-color:#ab8e51;color:#fff}
