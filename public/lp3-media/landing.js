@@ -65,3 +65,56 @@ function mountFeatureLoop() {
   });
 }
 mountFeatureLoop();
+
+/* Build the seam from the existing 12 cards per group; no extra image files. */
+function mountAudienceMarquees() {
+  const categories = Array.from(document.querySelectorAll('.audience-expanded .audience-category'));
+  if (!categories.length) return;
+  const visibleObserver = typeof IntersectionObserver === 'function' ? new IntersectionObserver(entries => {
+    for (const entry of entries) entry.target.classList.toggle('is-offscreen', !entry.isIntersecting);
+  }, {rootMargin:'160px 0px'}) : null;
+  for (const category of categories) {
+    const group = category.querySelector('.audience-grid-expanded');
+    if (!group || group.children.length < 2) continue;
+    const count = group.children.length;
+    const viewport = document.createElement('div');
+    viewport.className = 'audience-marquee-viewport';
+    const track = document.createElement('div');
+    track.className = 'audience-marquee-track';
+    const clone = group.cloneNode(true);
+    clone.classList.add('audience-marquee-clone');
+    clone.setAttribute('aria-hidden', 'true');
+    clone.setAttribute('inert', '');
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'audience-motion-toggle';
+    toggle.textContent = 'Jeda animasi kartu';
+    toggle.setAttribute('aria-pressed', 'false');
+    toggle.addEventListener('click', () => {
+      const paused = viewport.classList.toggle('is-paused');
+      toggle.setAttribute('aria-pressed', String(paused));
+      toggle.textContent = paused ? 'Lanjutkan animasi kartu' : 'Jeda animasi kartu';
+    });
+    category.insertBefore(viewport, group);
+    track.append(group, clone);
+    viewport.append(toggle, track);
+    category.classList.add('is-marquee');
+    function sizeMarquee() {
+      const width = viewport.clientWidth;
+      if (!width) return;
+      const mobile = window.matchMedia('(max-width: 620px)').matches;
+      const gap = mobile ? 10 : 12;
+      const card = Math.max(mobile ? 180 : 218, Math.ceil(width / count));
+      track.style.setProperty('--audience-card', card + 'px');
+      track.style.setProperty('--audience-gap', gap + 'px');
+      track.style.setProperty('--audience-duration', Math.max(30, (card + gap) * count / 52) + 's');
+    }
+    sizeMarquee();
+    if (typeof ResizeObserver === 'function') {
+      const resize = new ResizeObserver(sizeMarquee);
+      resize.observe(viewport);
+    } else window.addEventListener('resize', sizeMarquee);
+    if (visibleObserver) visibleObserver.observe(viewport);
+  }
+}
+mountAudienceMarquees();

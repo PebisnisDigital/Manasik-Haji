@@ -465,7 +465,7 @@ test('LP3 uses black marketing backgrounds and high-contrast cards without chang
  const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
  const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
  const theme=css.slice(css.lastIndexOf('/* LP3 Black & Gold design system.'));
- assert.ok(html.includes('landing.css?v=20261205-audience36'));
+ assert.ok(html.includes('landing.css?v=20261205-audience-marquee'));
  assert.ok(theme.includes('body{background:#080808;color:#f8f7f4}'));
  assert.ok(theme.includes('main#konten{'));assert.ok(theme.includes('--muted:#d0cbc1'));
  for(const selector of ['.site-header{','.sticky-actions{','main .opening-points li{','main .level-gallery li{','main .souvenir-card{','main .audience-grid li,main .start-grid li{','main .pricing{','main .price-box{','main .disclosure{']){
@@ -489,4 +489,23 @@ test('LP3 expands target audience from all 36 unique LP2 illustrations and retai
  for(const asset of matches){assert.ok(source.includes(asset));assert.ok(fs.existsSync(new URL('../public/lp2-media/'+asset,import.meta.url)));}
  assert.ok(section.includes('data-checkout>Daftar Sekarang'));
  assert.ok(!/manasik/i.test(section));
+});
+
+test('LP3 audience marquee moves right continuously with equal segments and accessible motion fallback',()=>{
+ const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
+ const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
+ const js=fs.readFileSync(new URL('../public/lp3-media/landing.js',import.meta.url),'utf8');
+ assert.ok(html.includes('landing.js?v=20261205-audience-marquee'));
+ const rule=css.slice(css.lastIndexOf('/* Full-bleed audience marquee:'));
+ assert.ok(rule.includes('animation:audience-marquee-right var(--audience-duration) linear infinite'));
+ assert.ok(rule.includes('@keyframes audience-marquee-right{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}'));
+ assert.ok(rule.includes('overflow:hidden;scrollbar-width:none'));
+ assert.ok(rule.includes('padding:0 var(--audience-gap) 0 0'));
+ assert.ok(rule.includes('html:not(.motion-enabled) .audience-marquee-track .audience-marquee-clone{display:none}'));
+ assert.ok(js.includes('const clone = group.cloneNode(true)'));
+ assert.ok(js.includes("clone.setAttribute('aria-hidden', 'true')"));
+ assert.ok(js.includes('track.append(group, clone)'));
+ assert.ok(js.includes('Math.ceil(width / count)'));
+ assert.ok(js.includes('visibleObserver.observe(viewport)'));
+ assert.ok(js.includes('mountAudienceMarquees();'));
 });

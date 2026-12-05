@@ -930,7 +930,7 @@ main .closing{background:#080808}
 dialog{color:#18231e}
 
 /* Audience: all 36 original LP2 audience illustrations, grouped for scanning.
-   Static grid avoids repeated cards, moving tracks and heavy scripts. */
+   Static fallback preserves all profiles when motion is unavailable or reduced. */
 main .audience-expanded{padding-block:clamp(12px,2vw,24px)}
 .audience-expanded .section-head{margin-bottom:clamp(22px,3vw,38px)}
 .audience-expanded .section-head h2{max-width:960px;font-size:clamp(30px,4.2vw,57px);line-height:1.08}
@@ -952,3 +952,33 @@ main .audience-grid-expanded strong{padding:0;font-size:clamp(15px,1.23vw,18px);
 @media(max-width:1100px){main .audience-grid-expanded{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:760px){main .audience-grid-expanded{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:620px){main .audience-grid-expanded{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.audience-expanded .section-head h2{font-size:clamp(27px,7.8vw,39px)}.audience-card-copy{padding:8px 3px 6px}.audience-card-copy p{font-size:13px}.audience-category-heading h3{font-size:23px}}
+
+/* Full-bleed audience marquee: identical segments, exact half-track travel.
+   Each segment includes its trailing gap so the loop seam is invisible. */
+main .audience-expanded{width:100%;max-width:none;overflow:hidden}
+.audience-expanded>.section-head,.audience-expanded>.audience-expanded-close,.audience-category-heading{width:min(1240px,calc(100% - 64px));margin-inline:auto}
+.audience-marquee-viewport{position:relative;overflow:hidden;scrollbar-width:none;-ms-overflow-style:none;padding-block:6px 12px}
+.audience-marquee-viewport::-webkit-scrollbar{display:none;width:0;height:0}
+.audience-marquee-track{display:flex;width:max-content;--audience-gap:12px;--audience-card:218px;--audience-duration:55s;animation:audience-marquee-right var(--audience-duration) linear infinite;will-change:transform}
+main .audience-marquee-track .audience-grid-expanded{display:flex;flex:none;align-items:stretch;gap:var(--audience-gap);width:max-content;padding:0 var(--audience-gap) 0 0;margin:0;list-style:none}
+main .audience-marquee-track .audience-grid-expanded li{flex:0 0 var(--audience-card);width:var(--audience-card);max-width:none}
+main .audience-marquee-track .audience-grid-expanded img{height:clamp(100px,12vw,160px);width:100%;aspect-ratio:auto;object-fit:contain}
+main .audience-marquee-track .audience-card-copy{padding:10px 7px}
+@keyframes audience-marquee-right{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}
+.audience-marquee-viewport.is-offscreen .audience-marquee-track,
+.audience-marquee-viewport.is-paused .audience-marquee-track{animation-play-state:paused}
+.audience-motion-toggle{position:absolute;z-index:2;top:0;left:12px;background:#222;color:#fff;border:1px solid #d0aa58;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:750;opacity:0;pointer-events:none}
+.audience-motion-toggle:focus-visible{opacity:1;pointer-events:auto}
+.audience-category:not(.is-marquee)>.audience-grid-expanded{width:min(1240px,calc(100% - 64px));margin-inline:auto}
+@media(max-width:620px){
+ .audience-expanded>.section-head,.audience-expanded>.audience-expanded-close,.audience-category-heading,.audience-category:not(.is-marquee)>.audience-grid-expanded{width:calc(100% - 32px)}
+ .audience-marquee-track{--audience-gap:10px;--audience-card:180px}
+}
+@media(prefers-reduced-motion:reduce){
+ html:not(.motion-enabled) .audience-marquee-viewport{overflow:visible;padding:0}
+ html:not(.motion-enabled) .audience-motion-toggle{display:none}
+ html:not(.motion-enabled) .audience-marquee-track{display:block;width:auto;animation:none!important;transform:none;will-change:auto}
+ html:not(.motion-enabled) .audience-marquee-track .audience-grid-expanded:not(.audience-marquee-clone){display:grid;width:min(1240px,calc(100% - 32px));margin-inline:auto;padding:0}
+ html:not(.motion-enabled) .audience-marquee-track .audience-grid-expanded li{width:auto}
+ html:not(.motion-enabled) .audience-marquee-track .audience-marquee-clone{display:none}
+}
