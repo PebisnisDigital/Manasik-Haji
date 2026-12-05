@@ -473,3 +473,32 @@ main .closing::after { background:linear-gradient(90deg,#082f25df,#082f25d9 50%,
 @media(max-width:620px) and (max-height:650px){
   .hero-inner{padding-top:90px}
 }
+
+/* Section two: one visible screen, with both panels centered as a single composition. */
+main .opening {
+  --hero-header-height:73px;
+  --hero-footer-height:calc(64px + env(safe-area-inset-bottom,0px));
+  min-height:calc(100vh - var(--hero-header-height) - var(--hero-footer-height));
+  min-height:calc(100svh - var(--hero-header-height) - var(--hero-footer-height));
+  align-items:center;
+  align-content:center;
+  justify-content:center;
+  grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);
+  gap:clamp(18px,3vw,38px);
+  padding-block:clamp(24px,5vh,64px);
+}
+main .opening > section { min-width:0; width:100%; }
+main .opening .problem { align-self:center; }
+main .opening .danger { align-self:center; }
+@media(max-width:760px){
+  main .opening { --hero-header-height:62px; grid-template-columns:minmax(0,1fr); gap:24px; }
+}
+@media(max-width:620px){
+  /* Mobile header scrolls away; only the fixed bottom actions take viewport space. */
+  main .opening {
+    min-height:calc(100vh - var(--hero-footer-height));
+    min-height:calc(100svh - var(--hero-footer-height));
+    gap:20px;
+    padding-block:24px;
+  }
+}

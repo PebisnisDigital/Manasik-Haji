@@ -280,3 +280,22 @@ test('LP3 hero fills the first viewport while keeping registration CTA and carou
  assert.equal(values.get('--hero-header-height'),'73px');assert.equal(values.get('--hero-footer-height'),'65px');
  assert.equal(typeof events.resize,'function');
 });
+
+test('opening problem and danger section fills viewport and shares navigation measurements',()=>{
+ const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
+ const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
+ const rule=css.slice(css.lastIndexOf('/* Section two:'));
+ assert.ok(rule.includes('min-height:calc(100svh - var(--hero-header-height) - var(--hero-footer-height))'));
+ assert.ok(rule.includes('align-items:center'));assert.ok(rule.includes('align-content:center'));
+ assert.ok(rule.includes('grid-template-columns:minmax(0,1fr)'));
+ assert.ok(rule.includes('min-height:calc(100svh - var(--hero-footer-height))'));
+ const opening=html.slice(html.indexOf('<div class="wrap opening">'),html.indexOf('id="solusi"'));
+ assert.ok(opening.includes('id="problem"'));assert.ok(opening.includes('id="bahaya"'));
+ const code=fs.readFileSync(new URL('../public/lp3-media/hero-viewport.js',import.meta.url),'utf8');
+ const a=new Map(),b=new Map();
+ let h=73,f=65;const events={};
+ const elements={'.hero':{style:{setProperty:(k,v)=>a.set(k,v)}},'.opening':{style:{setProperty:(k,v)=>b.set(k,v)}},'.site-header':{getBoundingClientRect:()=>({height:h})},'.sticky-actions':{getBoundingClientRect:()=>({height:f})}};
+ vm.runInNewContext(code,{document:{querySelector:s=>elements[s]},window:{addEventListener:(k,fn)=>events[k]=fn}});
+ assert.deepEqual([...a],[...b]);assert.equal(b.get('--hero-header-height'),'73px');assert.equal(b.get('--hero-footer-height'),'65px');
+ h=89;f=70;events.resize();assert.equal(b.get('--hero-header-height'),'89px');assert.equal(b.get('--hero-footer-height'),'70px');
+});
