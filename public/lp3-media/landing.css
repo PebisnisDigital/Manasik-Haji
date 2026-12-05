@@ -302,7 +302,7 @@ dialog .btn{margin-bottom:4px}
   .danger{align-items:flex-start}
   dialog .contact-fields{grid-template-columns:1fr}
 }
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media(prefers-reduced-motion:reduce){html:not(.motion-enabled) *,html:not(.motion-enabled) *::before,html:not(.motion-enabled) *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
 /* Five feature shortcuts: continuous, seamless movement without changing the hero. */
 .pillars.is-looping{display:flex;align-items:center;gap:0}
@@ -324,7 +324,7 @@ dialog .btn{margin-bottom:4px}
 }
 /* Preserve the existing requested continuous motion; keyboard focus pauses the strip for navigation. */
 @media(prefers-reduced-motion:reduce){
- .pillars.is-looping:not(.is-keyboard) .pillar-track{animation-duration:var(--pillar-duration,18s)!important}
+ html:not(.motion-enabled) .pillars.is-looping .pillar-track{animation:none;transform:none}
 }
 
 
@@ -344,7 +344,7 @@ dialog .btn{margin-bottom:4px}
   @keyframes hero-ambient { from { translate:-10px -4px; } to { translate:10px 4px; } }
 }
 @media(prefers-reduced-motion:reduce) {
-  .hero-art.is-parallax img { transform:none!important;translate:none!important;animation:none!important; }
+  html:not(.motion-enabled) .hero-art.is-parallax img { transform:none!important;translate:none!important;animation:none!important; }
 }
 
 /* Level carousel: three foreground cards, with cards traveling around a deep rear orbit. */
@@ -381,7 +381,7 @@ dialog .btn{margin-bottom:4px}
  .level-gallery.is-coverflow figcaption{display:none}
 }
 @media(prefers-reduced-motion:reduce){
- .level-gallery.is-coverflow li{transition:none!important}
+ html:not(.motion-enabled) .level-gallery.is-coverflow li{transition:none!important}
 }
 
 /* LP3 section heading alignment — scoped to landing content, never the hero or dialogs. */
@@ -608,12 +608,13 @@ main #game .level-gallery.is-coverflow {
 }
 main #game .level-gallery.is-coverflow li {
   animation:level-orbit 36s linear infinite;
-  animation-play-state:paused;
+  animation-play-state:running;
   transition:none;
   pointer-events:none;
   transform-style:flat;
 }
 main #game .level-gallery.is-coverflow.is-running li{animation-play-state:running}
+main #game .level-gallery.is-coverflow.is-paused li{animation-play-state:paused}
 main #game .level-gallery.is-coverflow li:nth-child(1){animation-delay:-3s}
 main #game .level-gallery.is-coverflow li:nth-child(2){animation-delay:-0s}
 main #game .level-gallery.is-coverflow li:nth-child(3){animation-delay:-33s}
@@ -678,11 +679,11 @@ main #game .level-gallery.is-coverflow li:nth-child(12){animation-delay:-6s}
  main #game .level-gallery.is-coverflow{padding-top:42px;padding-bottom:18px;--orbit-tilt:-26deg;--orbit-untilt:26deg;--orbit-origin-y:calc(var(--orbit-radius) * -.438371);--orbit-origin-z:calc(var(--orbit-radius) * -.898794)}
 }
 @media(prefers-reduced-motion:reduce){
- main #game .level-gallery.is-coverflow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:4px 0 15px;overflow:visible}
- main #game .level-gallery.is-coverflow li{grid-area:auto;transform:none;opacity:1;animation:none!important;pointer-events:auto}
+ html:not(.motion-enabled) main #game .level-gallery.is-coverflow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:4px 0 15px;overflow:visible}
+ html:not(.motion-enabled) main #game .level-gallery.is-coverflow li{grid-area:auto;transform:none;opacity:1;animation:none!important;pointer-events:auto}
 }
 @media(max-width:620px) and (prefers-reduced-motion:reduce){
- main #game .level-gallery.is-coverflow{grid-template-columns:1fr}
+ html:not(.motion-enabled) main #game .level-gallery.is-coverflow{grid-template-columns:1fr}
 }
 
 
@@ -712,7 +713,7 @@ main .souvenir-screen{margin-top:0}
 .souvenir-track{display:flex;width:max-content}
 .souvenir-group{display:flex;align-items:stretch;gap:var(--gift-gap);padding-inline-end:var(--gift-gap);flex:none}
 .souvenir-card{position:relative;flex:0 0 var(--gift-width);width:var(--gift-width);min-width:0;background:linear-gradient(155deg,#fffdf8,#fff);border:1px solid #e5d7b9;border-radius:18px;overflow:hidden;box-shadow:0 5px 0 #ac8d53,0 9px 0 #735c36,0 18px 28px #0008;display:flex;flex-direction:column;color:#22221f;transform:perspective(850px) rotateX(3deg) rotateY(0deg);transform-origin:center center;transition:transform .28s ease,box-shadow .28s ease;backface-visibility:hidden}
-@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+@media(hover:hover) and (pointer:fine){
  .souvenir-card:hover{z-index:2;animation:gift-card-wobble .9s ease-in-out infinite;box-shadow:0 7px 0 #d0ad66,0 12px 0 #735c36,0 22px 32px #000a}
 }
 @keyframes gift-card-wobble{
@@ -747,8 +748,25 @@ main .souvenir-screen{margin-top:0}
  .souvenir-card-copy{padding:10px;gap:4px}
 }
 @media(prefers-reduced-motion:reduce){
- .souvenir-collection{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none}
- .souvenir-collection .souvenir-track{animation:none!important;transform:none}
- .souvenir-group[aria-hidden="true"]{display:none}
- .souvenir-card{transform:none;transition:none}
+ html:not(.motion-enabled) .souvenir-collection{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none}
+ html:not(.motion-enabled) .souvenir-collection .souvenir-track{animation:none!important;transform:none}
+ html:not(.motion-enabled) .souvenir-group[aria-hidden="true"]{display:none}
+ html:not(.motion-enabled) .souvenir-card{transform:none;transition:none;animation:none!important}
+}
+
+/* Conversion motion: keep the registration action visible and readable.
+   No countdowns, artificial scarcity, or extra checkout steps. */
+.motion-preference{background:#181818db;color:#fff;border:1px solid #ffffff70;border-radius:999px;padding:10px 15px;min-height:44px;font-size:14px;font-weight:750}
+.motion-preference[aria-pressed="true"]{border-color:#ffd34a;color:#ffe8a1}
+.hero-actions .btn.primary,.sticky-actions .btn.primary{position:relative;isolation:isolate;overflow:hidden}
+.hero-actions .btn.primary::after,.sticky-actions .btn.primary::after{content:"";position:absolute;inset:-3px;pointer-events:none;z-index:-1;background:linear-gradient(112deg,transparent 20%,#fff9c980 46%,transparent 66%);transform:translateX(-120%);animation:cta-gold-sweep 7s linear infinite}
+@keyframes cta-gold-sweep{0%,67%{transform:translateX(-120%)}86%,100%{transform:translateX(120%)}}
+@media(hover:hover) and (pointer:fine){
+ .btn.primary[data-checkout]{transition:transform .2s ease,box-shadow .2s ease}
+ .btn.primary[data-checkout]:hover{transform:translateY(-2px);box-shadow:0 4px 0 #a6711d,0 8px 24px #f3bd2366}
+}
+.btn.primary[data-checkout]:active{transform:translateY(2px)}
+@media(prefers-reduced-motion:reduce){
+ html:not(.motion-enabled) .btn.primary[data-checkout]:hover,html:not(.motion-enabled) .btn.primary[data-checkout]:active{transform:none}
+ html:not(.motion-enabled) .hero-actions .btn.primary::after,html:not(.motion-enabled) .sticky-actions .btn.primary::after{animation:none}
 }

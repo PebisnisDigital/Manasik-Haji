@@ -247,10 +247,10 @@ test('LP3 continuous orbit loops all twelve levels with no visible controls and 
   vm.runInNewContext(code,{window,document});
   return {classes,events,document,docEvents,visible(v){observe([{isIntersecting:v}]);}};
  }
- const sim=simulate();assert.ok(sim.classes.has('is-coverflow'));assert.ok(!sim.classes.has('is-running'));sim.visible(true);assert.ok(sim.classes.has('is-running'));
+ const sim=simulate();assert.ok(sim.classes.has('is-coverflow'));assert.ok(sim.classes.has('is-running'));sim.visible(true);assert.ok(sim.classes.has('is-running'));
  sim.events.keydown({key:' ',preventDefault(){}});assert.ok(!sim.classes.has('is-running'));
  sim.events.keydown({key:' ',preventDefault(){}});assert.ok(sim.classes.has('is-running'));
- sim.events.click();assert.ok(!sim.classes.has('is-running'));sim.events.click();assert.ok(sim.classes.has('is-running'));
+ assert.equal(sim.events.click,undefined);
  sim.visible(false);assert.ok(!sim.classes.has('is-running'));sim.visible(true);sim.document.hidden=true;sim.docEvents.visibilitychange();assert.ok(!sim.classes.has('is-running'));
  const still=simulate(true);still.visible(true);assert.ok(!still.classes.has('is-running'));assert.ok(!still.classes.has('is-coverflow'));
 });
@@ -425,11 +425,24 @@ test('souvenir marquee is CSS-first, loops right without scrollbars and wobbles 
  const document={hidden:false,getElementById:()=>viewport,addEventListener(k,fn){docEvents[k]=fn;}};
  const window={matchMedia:()=>reduced,addEventListener(){},IntersectionObserver:class{constructor(fn){observe=fn;}observe(){}}};
  vm.runInNewContext(code,{window,document});
- assert.ok(classes.has('is-paused'));assert.ok(style.has('--gift-duration'));
+ assert.ok(!classes.has('is-paused'));assert.ok(style.has('--gift-duration'));
  observe([{isIntersecting:true}]);assert.ok(!classes.has('is-paused'));
  events.keydown({key:' ',preventDefault(){}});assert.ok(classes.has('is-paused'));
  events.keydown({key:' ',preventDefault(){}});assert.ok(!classes.has('is-paused'));
  observe([{isIntersecting:false}]);assert.ok(classes.has('is-paused'));
  observe([{isIntersecting:true}]);reduced.matches=true;change();assert.ok(classes.has('is-paused'));
  reduced.matches=false;change();assert.ok(!classes.has('is-paused'));
+});
+
+test('LP3 explicit motion preference honors OS by default and can be enabled by the visitor',()=>{
+ const code=fs.readFileSync(new URL('../public/lp3-media/motion-preference.js',import.meta.url),'utf8');
+ const classes=new Set(),events={},attrs={},storage=new Map();
+ const button={hidden:true,textContent:'',setAttribute(k,v){attrs[k]=v;},addEventListener(k,fn){events[k]=fn;}};
+ const window={matchMedia:()=>({matches:true}),localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)}};
+ const document={documentElement:{classList:{toggle(k,v){v?classes.add(k):classes.delete(k);}}},getElementById:()=>button};
+ vm.runInNewContext(code,{window,document});
+ assert.equal(window.hajjiMotion.matches,true);assert.equal(button.hidden,false);
+ let changes=0;window.hajjiMotion.addEventListener('change',()=>changes++);
+ events.click();assert.equal(window.hajjiMotion.matches,false);assert.ok(classes.has('motion-enabled'));assert.equal(changes,1);
+ events.click();assert.equal(window.hajjiMotion.matches,true);assert.ok(!classes.has('motion-enabled'));
 });

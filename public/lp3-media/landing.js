@@ -12,8 +12,7 @@ function renderCommission() {
   }
 }
 
-base.addEventListener('input', renderCommission);
-rate.addEventListener('input', renderCommission);
+if(base&&rate){base.addEventListener('input',renderCommission);rate.addEventListener('input',renderCommission);}
 
 function mountFeatureLoop() {
   const nav = document.querySelector('.pillars');

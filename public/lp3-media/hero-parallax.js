@@ -3,7 +3,7 @@
   'use strict';
   var art = document.querySelector('.hero-art'), hero = document.querySelector('.hero');
   if (!art || !hero || !window.requestAnimationFrame || !window.matchMedia) return;
-  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var reduced = window.hajjiMotion || window.matchMedia('(prefers-reduced-motion: reduce)');
   var mobile = window.matchMedia('(max-width: 620px)');
   var pointer = window.matchMedia('(hover: hover) and (pointer: fine)');
   var frame = 0, lastX = null, lastY = null, visible = true, px = 0, py = 0;
