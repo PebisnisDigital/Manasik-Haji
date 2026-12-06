@@ -742,7 +742,7 @@ test('Tukang Bubur seats customers before cooking and accepts payment only after
  assert.ok(lobby.includes("?'BERIKAN BUBUR':'ANTAR BUBUR'"));
  assert.ok(lobby.includes("label:'TERIMA BAYARAN'"));
  assert.ok(lobby.includes('if(buburLead&&!buburMarket.leadOrders().length)buburServingBatch=false'));
- assert.ok(lobby.includes('if(buburServingBatch||orders.length>=Math.min(BUBUR_BATCH,SALES_TARGET-sales.accepted.length)'));
+ assert.ok(lobby.includes('if(buburServingBatch||orders.length>=BUBUR_BATCH||!buburMarket?.leadAvailable(p.id))'));
 });
 
 test('Tukang Bubur walks to the seated customer and serves the bowl at the table',()=>{
@@ -773,4 +773,17 @@ test('Tukang Bubur approaches and faces the pot before cooking',()=>{
  assert.ok(lobby.includes('cook.route=planMarketRoute(pos,goal,clear)'));
  assert.ok(lobby.includes('heading=BUBUR_COOK_YAW;hero.root.rotation.y=heading'));
  assert.ok(lobby.includes('buburMarket.leadCook(cook.id,hero.root)'));
+});
+
+
+test('Tukang Bubur keeps selling after the first milestone and recycles customers',()=>{
+ const market=fs.readFileSync(new URL('../src/buburMarket.ts',import.meta.url),'utf8');
+ const lobby=fs.readFileSync(new URL('../src/lobby.ts',import.meta.url),'utf8');
+ assert.ok(market.includes('Math.max(accepted.length,s.totalPaid)'));
+ assert.ok(market.includes('playerVendor&&buy.time>=45'));
+ assert.ok(market.includes('purchases.delete(id)'));
+ assert.ok(lobby.includes('if(buburLead)sales.totalPaid++'));
+ assert.ok(lobby.includes('if(!buburLead)for(const id of sales.accepted)'));
+ assert.ok(lobby.includes('buburMarket?.leadAvailable(p.id)'));
+ assert.ok(!lobby.includes('if(sales.accepted.length>=SALES_TARGET)return null;'));
 });

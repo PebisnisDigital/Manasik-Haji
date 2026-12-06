@@ -308,7 +308,8 @@ export function createBuburMarket(scene:THREE.Scene,tier:string,audio:(cue:Marke
   if(buy.route.length)follow(a,buy,dt);
   return a.position.distanceTo(goal)<.22;
  }
- function leadOrder(id:number){if(!playerVendor||!prospects[id]||purchases.has(id))return false;purchase(id,'bubur');return purchases.has(id);}
+ function leadAvailable(id:number){return playerVendor&&!!prospects[id]&&!purchases.has(id);}
+ function leadOrder(id:number){if(!leadAvailable(id))return false;purchase(id,'bubur');return purchases.has(id);}
  function leadStatus(id:number){const p=purchases.get(id);if(!playerVendor||!p)return null;return {id,stage:p.stage,table:p.seat===undefined?null:seats[p.seat]?.table??null,name:prospects[id]?.name??'Pembeli',point:prospects[id]?.actor.position??v(0,0)};}
  function leadOrders(){return [...purchases.entries()].filter(([,p])=>!p.paid&&p.stage!=='done').map(([id])=>leadStatus(id)!).filter(Boolean);}
  function nearCart(player:THREE.Group){return Math.hypot(player.position.x-BUBUR_LEAD_POINT.x,player.position.z-BUBUR_LEAD_POINT.z)<=2.85;}
@@ -369,7 +370,12 @@ export function createBuburMarket(scene:THREE.Scene,tier:string,audio:(cue:Marke
   else if(buy.stage==='shop-wait'){buy.time+=dt;if(buy.prop){const t=Math.min(1,buy.time/1.1);const from=new THREE.Vector3(-26,1.13,-6.05);const to=a.localToWorld(new THREE.Vector3(.31,.66,.09));buy.prop.position.copy(from.lerp(to,t));hijabOwner.userData.campPose={clip:Clip.GUIDE_WAVE,phase:Math.min(.88,t*.88)};if(t===1){a.add(buy.prop);buy.prop.position.set(.31,.66,.09);buy.prop.rotation.set(0,0,0);delete hijabOwner.userData.campPose;buy.stage='bag-thank';buy.time=0;speak(a,p.name,'Iya, terima kasih!');markServed(id,buy);}}}
   else if(buy.stage==='bag-thank'){buy.time+=dt;if(buy.time>=1.7){buy.stage='exit';buy.route=[v(-25.8,-3.5),v(-25.8,-1.7),v(-25.8,4.4),v(-25.8,9.65)];}}
   else if(buy.stage==='exit'&&follow(a,buy,dt)){buy.stage='done';buy.time=1;a.userData.marketPurchase='done';}
-  else if(buy.stage==='done'&&buy.job==='bubur'&&buy.prop){buy.time=Math.min(1,buy.time+dt*2.5);buy.prop.scale.setScalar(.12+.88*Math.sin(buy.time*Math.PI/2));}
+  else if(buy.stage==='done'&&buy.job==='bubur'&&buy.prop){
+   buy.time=playerVendor?buy.time+dt:Math.min(1,buy.time+dt*2.5);
+   buy.prop.scale.setScalar(.12+.88*Math.sin(Math.min(1,playerVendor?buy.time*2.5:buy.time)*Math.PI/2));
+   // Reuse pedestrians after a cooldown, avoiding extra actor allocations.
+   if(playerVendor&&buy.time>=45){removeProp(buy);purchases.delete(id);delete a.userData.marketPurchase;delete a.userData.marketDeparture;}
+  }
  }
  // One route calculation at a time, with a short cooldown to avoid frame spikes.
  // Visits include real store interiors and side service spots; no player commission is generated.
@@ -443,7 +449,7 @@ export function createBuburMarket(scene:THREE.Scene,tier:string,audio:(cue:Marke
    }
   }
  }
- return {owners:{bubur:vendor,hijab:hijabOwner,alfamart:alfamart?.cashier??hijabOwner},talkers:street?.talkers??[],prospects,purchase,leadOrder,leadStatus,leadOrders,leadCook,leadServe,leadPay,startEscort,cancelEscort,escortReady,drainServed:()=>served.splice(0),speech:()=>speech,hasEscort:(id:number)=>escort?.id===id,handoff,resetPurchases,update(dt:number,hold:THREE.Group|null=null,player?:THREE.Vector3){
+ return {owners:{bubur:vendor,hijab:hijabOwner,alfamart:alfamart?.cashier??hijabOwner},talkers:street?.talkers??[],prospects,purchase,leadAvailable,leadOrder,leadStatus,leadOrders,leadCook,leadServe,leadPay,startEscort,cancelEscort,escortReady,drainServed:()=>served.splice(0),speech:()=>speech,hasEscort:(id:number)=>escort?.id===id,handoff,resetPurchases,update(dt:number,hold:THREE.Group|null=null,player?:THREE.Vector3){
   playerBody=player;nextRoamPlan=Math.max(0,nextRoamPlan-dt);
   if(player&&escort&&prospects[escort.id]?.actor!==hold)updateEscort(dt,player);
   if(speech){speech.left-=dt;if(speech.left<=0)speech=null;}
@@ -470,7 +476,7 @@ export function createBuburMarket(scene:THREE.Scene,tier:string,audio:(cue:Marke
 }
 
 
-type SalesState={job:SalesJob|null;accepted:number[];rejected:number[];claimed:boolean;pending:number|null;serving:number|null;product:number|null};
+type SalesState={job:SalesJob|null;totalPaid:number;accepted:number[];rejected:number[];claimed:boolean;pending:number|null;serving:number|null;product:number|null};
 const leadSales=()=>typeof document!=='undefined'&&document.documentElement.classList.contains('buburLeadMode');
 const storeKey=leadSales()?'hajji-tukangbubur-sales-v1':'hajji-market-sales-v1';
 function salesStorage(){return leadSales()?localStorage:sessionStorage;}
@@ -482,10 +488,11 @@ export function loadSales(job?:SalesJob):SalesState{
    const accepted=[...new Set<number>(s.accepted.filter(validId))],rejected=[...new Set<number>(s.rejected.filter(validId))];
    const product=Number.isInteger(s.product)&&ALFAMART_PRODUCTS[s.product]?s.product as number:null;
    const validTransaction=s.job!=='alfamart'||product!==null;
-   return {job:s.job,accepted,rejected,claimed:!!s.claimed,pending:validTransaction&&validId(s.pending)&&!accepted.includes(s.pending)?s.pending:null,serving:validTransaction&&validId(s.serving)&&!accepted.includes(s.serving)?s.serving:null,product};
+   const totalPaid=leadSales()&&Number.isSafeInteger(s.totalPaid)?Math.max(accepted.length,s.totalPaid):accepted.length;
+   return {job:s.job,totalPaid,accepted,rejected,claimed:!!s.claimed,pending:validTransaction&&validId(s.pending)&&!accepted.includes(s.pending)?s.pending:null,serving:validTransaction&&validId(s.serving)&&!accepted.includes(s.serving)?s.serving:null,product};
   }
  }catch{}
- return {job:null,accepted:[],rejected:[],claimed:false,pending:null,serving:null,product:null};
+ return {job:null,totalPaid:0,accepted:[],rejected:[],claimed:false,pending:null,serving:null,product:null};
 }
 export function saveSales(s:SalesState){
  try{
