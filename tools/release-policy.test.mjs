@@ -717,3 +717,21 @@ test('Tukang Bubur has its own public game route, original 3D lobby, independent
  const market=fs.readFileSync(new URL('../src/buburMarket.ts',import.meta.url),'utf8');assert.ok(market.includes('hajji-tukangbubur-sales-v1'));
  const lobby=fs.readFileSync(new URL('../src/lobby.ts',import.meta.url),'utf8');assert.ok(lobby.includes('if(buburLead)return;'));assert.ok(lobby.includes('Belum ada file yang bisa diunduh.'));assert.ok(lobby.includes("sales.job='bubur'"));
 });
+
+test('Tukang Bubur serves meals as the player vendor and credits savings only after eating',()=>{
+ const market=fs.readFileSync(new URL('../src/buburMarket.ts',import.meta.url),'utf8');
+ const lobby=fs.readFileSync(new URL('../src/lobby.ts',import.meta.url),'utf8');
+ assert.ok(market.includes('if(playerVendor){vendor.visible=false;vendor.userData.noCollision=true;}'));
+ assert.ok(market.includes('if(!playerVendor)updateVendor(dt)'));
+ assert.ok(market.includes("buy.stage!=='seated'"));
+ assert.ok(market.includes("buy.stage='cooking'"));
+ assert.ok(market.includes("buy.stage='ready-to-serve'"));
+ assert.ok(market.includes("buy.stage!=='ready-to-serve'"));
+ assert.ok(market.includes("buy.stage='eat';buy.time=0;speak(player"));
+ assert.ok(market.includes("if(playerVendor&&buy.job==='bubur')markServed(id,buy)"));
+ assert.ok(lobby.includes("button('Silakan duduk'"));
+ assert.ok(lobby.includes("label:'BUAT BUBUR'"));
+ assert.ok(lobby.includes("label:'ANTAR BUBUR'"));
+ assert.ok(lobby.includes("if(buburLead)return;"));
+ assert.ok(lobby.includes('if(sales.serving!==id||!sales.job||sales.accepted.includes(id))continue'));
+});

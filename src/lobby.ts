@@ -48,7 +48,7 @@ let chosenProgram:Program='umrah';let avatar:Avatar='male',selected=false,modal=
 type Actor={root:THREE.Group;legs:THREE.Group[];arms:THREE.Group[]};let budget:ReturnType<typeof createRenderBudget>;let r:THREE.WebGLRenderer,s:THREE.Scene,cam:THREE.PerspectiveCamera,hero:Actor;const guides={} as Record<Program,Actor>;const keys=new Set<string>();let joy=new THREE.Vector2(),last=0,walkPhase=0;const start=new THREE.Vector3(0,0,4.1);const placements={hajj:new THREE.Vector3(-2.5,0,-1.8),umrah:new THREE.Vector3(2.5,0,-1.8)};
 let registrationHall:ReturnType<typeof createRegistrationHall>|undefined;
 let buburMarket:ReturnType<typeof createBuburMarket>|undefined;
-const sales=loadSales(buburLead?'bubur':undefined);if(buburLead)sales.job='bubur';let salesHold:THREE.Group|null=null;let escortRoute:THREE.Vector3[]|null=null,escortArrived=false,escortManual=false,escortStall=0,escortLastDistance=Infinity;
+const sales=loadSales(buburLead?'bubur':undefined);if(buburLead){sales.job='bubur';/* Only completed payments persist; resume a new order after a reload. */sales.pending=null;sales.serving=null;sales.product=null;}let salesHold:THREE.Group|null=null;let escortRoute:THREE.Vector3[]|null=null,escortArrived=false,escortManual=false,escortStall=0,escortLastDistance=Infinity;
 function resetEscortRoute(){escortRoute=null;escortArrived=false;escortManual=sales.job==='alfamart'&&sales.pending!==null;escortStall=0;escortLastDistance=Infinity;}
 const ownerNames={bubur:'Pemilik Bubur Ayam',hijab:'Kasir KOKOSALAMA',alfamart:'Kasir Alfamart'} as const;
 const salesDestination={bubur:'gerobak bubur',hijab:'kasir KOKOSALAMA',alfamart:'kasir Alfamart'} as const;
@@ -61,14 +61,14 @@ function facePlayer(actor:THREE.Group){
 }
 function salesHud(){
  const job=sales.job;if(!job)return;
- if(buburLead){paintBuburLedger();$('instruction').textContent=sales.serving!==null?'Pembeli sedang dilayani…':sales.pending!==null?'Antar pembeli ke gerobak bubur · laporkan ke penjual':sales.accepted.length>=SALES_TARGET?'Alhamdulillah! Target pertama tercapai. Lihat hadiah.':'Dekati calon pembeli · pilih tawaran yang sopan · antar ke gerobak';return;}
+ if(buburLead){paintBuburLedger();const order=sales.serving===null?null:buburMarket?.leadStatus(sales.serving);const stage=order?.stage;const hint=stage==='seated'?'Pembeli sudah duduk · dekati gerobak lalu tekan BUAT BUBUR':stage==='cooking'?'Sedang menyiapkan bubur…':stage==='ready-to-serve'?'Bubur siap · dekati meja pembeli lalu tekan ANTAR BUBUR':stage==='eat'?'Pembeli sedang makan · tunggu sampai selesai':stage==='thank'?'Pembeli selesai makan · menerima pembayaran…':order?'Pembeli sedang menuju kursi · siapkan diri di gerobak':sales.accepted.length>=SALES_TARGET?'Alhamdulillah! Target pertama tercapai. Lihat hadiah.':'Dekati calon pembeli · tawarkan bubur dengan ramah';if($('instruction').textContent!==hint)$('instruction').textContent=hint;return;}
  $('instruction').textContent=sales.serving!==null?'Pembeli sedang dilayani · komisi segera masuk':
   sales.pending!==null?(escortManual?'Antar ':escortArrived?'Tiba · laporkan ':'Mengantar otomatis ')+(buburMarket?.prospects[sales.pending]?.name??'pembeli')+' ke '+salesDestination[job]+' · lalu lapor ke penjual':
   sales.claimed?'Hadiah '+(currentLandingCoupon()||'kupon')+' sudah diklaim · menuju loket':
   sales.accepted.length>=SALES_TARGET?'Target tercapai! Kembali ke '+ownerNames[job]:
   'Sales '+salesNames[job]+' · '+sales.accepted.length+'/'+SALES_TARGET+' pembeli · Komisi virtual Rp'+(sales.accepted.length*salesCommission[job]).toLocaleString('id-ID');
 }
-function paintBuburLedger(){const panel=$('buburLedger'),n=sales.accepted.length;panel.hidden=!selected;const money='Rp'+(n*salesCommission.bubur).toLocaleString('id-ID'),count=n+'/'+SALES_TARGET+' pembeli';if($('buburMoney').textContent!==money)$('buburMoney').textContent=money;if($('buburCount').textContent!==count)$('buburCount').textContent=count;$('buburReward').hidden=n<SALES_TARGET;}
+function paintBuburLedger(){const panel=$('buburLedger'),n=sales.accepted.length;panel.hidden=!selected;const money='Rp'+(n*salesCommission.bubur).toLocaleString('id-ID'),count=n+'/'+SALES_TARGET+' pembeli';if($('buburMoney').textContent!==money)$('buburMoney').textContent=money;if($('buburCount').textContent!==count)$('buburCount').textContent=count;$('buburReward').hidden=n<SALES_TARGET;btn('change').disabled=sales.serving!==null;}
 function buburReward(){if(!buburLead||sales.accepted.length<SALES_TARGET)return;openSales('Hadiah Tukang Bubur Naik Haji',(say,button,close)=>{say('Alhamdulillah! 10 pembeli berhasil dilayani. Tabungan haji virtual Rp'+(sales.accepted.length*salesCommission.bubur).toLocaleString('id-ID')+'.','system');say('Kejujuran, keramahan, dan konsisten berusaha adalah bekal perjalanan. Ini baru langkah awal menabung, bukan biaya haji sebenarnya.','system');say('Paket e-book bisnis, jualan, dan haji sedang disiapkan. Belum ada file yang bisa diunduh.','system');button('Kenali HAJJI.DIGITAL',()=>{close();location.assign('/');},true);button('Kembali bermain',close);});}
 function openSales(title:string,build:Parameters<typeof salesDialog>[1],hold:THREE.Group|null=null){if(modal||encounter||queueJoining||queueAuthorized||departure)return;modal=true;target=null;stopMotion();dismissGuideCall();salesHold=hold;if(hold)facePlayer(hold);salesDialog(title,build,()=>{modal=false;salesHold=null;stopMotion();salesHud();},side=>{const actor=side==='player'?hero.root:hold;return actor?projectGatePoint(actor.position.clone().add(new THREE.Vector3(0,1.95,0))):{x:innerWidth/2,y:innerHeight*.43,visible:false};});}
 let marketSpeech:HTMLElement|undefined;
@@ -93,8 +93,7 @@ function settleMarketSales(){
  }
 }
 function talkOwner(job:SalesJob){
- if(buburLead&&job!=='bubur')return;
- if(buburLead&&sales.accepted.length>=SALES_TARGET&&sales.pending===null&&sales.serving===null){buburReward();return;}
+ if(buburLead)return;
  openSales(ownerNames[job],(say,button,close,clear)=>{
   if(sales.serving!==null){say('Pembelimu sedang dilayani, tunggu sebentar ya.');button('Baik',close,true);}
   else if(sales.pending!==null){
@@ -157,9 +156,9 @@ function offerProspect(p:{id:number;name:string;actor:THREE.Group}){
    button('Kembali',close);
    return;
   }
-  const pitches=job==='bubur'?['Permisi, mau bubur ayam hangat?','Sudah sarapan? Ada bubur ayam di depan Alfamart.','Pokoknya harus beli bubur saya!']:['Permisi, sedang mencari hijab?','Boleh lihat koleksi hijab KOKOSALAMA?','Pokoknya harus beli hijab saya!'];
+  const pitches=job==='bubur'?['Permisi, mau bubur ayam hangat?','Sudah sarapan? Silakan coba bubur ayam saya.','Pokoknya harus beli bubur saya!']:['Permisi, sedang mencari hijab?','Boleh lihat koleksi hijab KOKOSALAMA?','Pokoknya harus beli hijab saya!'];
   let answered=false;
-  pitches.forEach((pitch,i)=>button(pitch,()=>{if(answered)return;answered=true;clear();say(pitch,'player');const result=salesResponse(p.id,i,job);if(result.ok){sales.pending=p.id;resetEscortRoute();buburMarket?.startEscort(p.id,hero.root.position);}else sales.rejected.push(p.id);saveSales(sales);say(result.line);say(result.ok?'Antarkan pembeli ke penjual untuk mendapatkan komisi.':'Tetap semangat. Hormati keputusan calon pembeli.','system');button(result.ok?'Ayo, saya antar!':'Baik, terima kasih.',()=>{clear();say(result.ok?'Mari, ikuti saya.':'Baik, terima kasih waktunya.','player');close();},true);}));
+  pitches.forEach((pitch,i)=>button(pitch,()=>{if(answered)return;answered=true;clear();say(pitch,'player');const result=salesResponse(p.id,i,job);if(buburLead){if(result.ok){say('Boleh, satu porsi bubur ayam ya!');button('Silakan duduk',()=>{clear();if(buburMarket?.leadOrder(p.id)){sales.serving=p.id;saveSales(sales);say('Silakan duduk, saya buatkan buburnya.','player');close();}else{say('Pesanan belum dapat diterima. Silakan coba lagi.','system');button('Kembali',close,true);}},true);}else{sales.rejected.push(p.id);saveSales(sales);say(result.line);button('Baik, terima kasih',close,true);}return;}if(result.ok){sales.pending=p.id;resetEscortRoute();buburMarket?.startEscort(p.id,hero.root.position);}else sales.rejected.push(p.id);saveSales(sales);say(result.line);say(result.ok?'Antarkan pembeli ke penjual untuk mendapatkan komisi.':'Tetap semangat. Hormati keputusan calon pembeli.','system');button(result.ok?'Ayo, saya antar!':'Baik, terima kasih.',()=>{clear();say(result.ok?'Mari, ikuti saya.':'Baik, terima kasih waktunya.','player');close();},true);}));
   button('Batal',close);
  },p.actor);
 }
@@ -272,7 +271,7 @@ btn('resumeTraining').onclick=()=>{const j=readCore(chosenProgram);if(j&&!portra
 btn('closeRegister').onclick=()=>{$('registerModal').hidden=true;$<HTMLFormElement>('registerForm').reset();modal=false;encounter=false;resetPosition();$('instruction').textContent='Temui pemandu';};
 function choose(a:Avatar){if(departure)cancelDeparture();if(queueJoining||queueAuthorized)leaveRegistrationQueue();guideIntroduced=false;guidePlayerName='';gateEncounter=null;avatar=a;selected=true;modal=false;encounter=false;target=null;$('avatarModal').hidden=true;$('instruction').textContent='Temui pemandu';if(sceneReady){s.remove(hero.root);hero.root.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();if(!Array.isArray(o.material))o.material.dispose();}});hero=person(avatar==='female',avatar==='female'?0x64867a:0xf4ead6,true);resetPosition();}tutorial.paint();}
 function selectAtGate(a:Avatar){if(buburLead){choose(a);guideIntroduced=true;dismissGuideCall();if(sceneReady){const pos=escortDestination('bubur');if(marketWalkable(pos.x,pos.z)){hero.root.position.copy(pos);heading=Math.PI;hero.root.rotation.y=heading;resetCamera();}}saveSales(sales);salesHud();return;}if(guideMode&&!saveSetup({...readSetup()??defaultSetup(),avatar:a})){$('instruction').textContent='Pilihan belum tersimpan. Periksa penyimpanan browser.';return;}choose(a);if(guideMode){resetGuideCall(true);$('instruction').textContent='Dekati '+gateGuide(avatar).name+' untuk berbicara, atau papan antrean untuk mendaftar';}}
-btn('male').onclick=()=>selectAtGate('male');btn('female').onclick=()=>selectAtGate('female');btn('goHajj').onclick=()=>go('hajj');btn('goUmrah').onclick=()=>go('umrah');btn('change').onclick=()=>{if(entranceMode&&!entranceFramePresented)return;if(guideMode){closeGateDialogue?.();if(departure)cancelDeparture();leaveRegistrationQueue();dismissGuideCall();}clearTimeout(dialogueTimer);encounter=false;encounterProgram=null;target=null;modal=true;stopMotion();$('bubble').hidden=true;$('registerModal').hidden=true;$('avatarModal').hidden=false;btn(avatar).focus();};
+btn('male').onclick=()=>selectAtGate('male');btn('female').onclick=()=>selectAtGate('female');btn('goHajj').onclick=()=>go('hajj');btn('goUmrah').onclick=()=>go('umrah');btn('change').onclick=()=>{if(buburLead&&sales.serving!==null)return;if(entranceMode&&!entranceFramePresented)return;if(guideMode){closeGateDialogue?.();if(departure)cancelDeparture();leaveRegistrationQueue();dismissGuideCall();}clearTimeout(dialogueTimer);encounter=false;encounterProgram=null;target=null;modal=true;stopMotion();$('bubble').hidden=true;$('registerModal').hidden=true;$('avatarModal').hidden=false;btn(avatar).focus();};
 const mat=(c:number)=>new THREE.MeshStandardMaterial({color:c,roughness:.78});
 function mesh(g:THREE.BufferGeometry,m:THREE.Material,x:number,y:number,z:number,parent:THREE.Object3D){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
 function box(w:number,h:number,d:number,m:THREE.Material,x:number,y:number,z:number,parent:THREE.Object3D){return mesh(new THREE.BoxGeometry(w,h,d),m,x,y,z,parent);}
@@ -290,7 +289,7 @@ for(const x of [-6,-3,0,3,6]){const arc=mesh(new THREE.TorusGeometry(1.24,.15,10
 placa(guideMode?'PUSAT MANASIK':'UMROH.DIGITAL',guideMode?'PENDAFTARAN PESERTA':'',0,-5.67);
 for(const p of ['hajj','umrah'] as const){const pos=placements[p];const ring=new THREE.Mesh(new THREE.RingGeometry(.79,.91,64).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xd4bb83,side:THREE.DoubleSide,transparent:true,opacity:.65,depthWrite:false}));ring.position.set(pos.x,.012,pos.z);s.add(ring);guideRings[p]=ring;const actor=person(p==='umrah',p==='umrah'?0x52796b:0xeae2cc);actor.root.position.copy(pos);actor.root.position.y=0;guides[p]=actor;if(!guideMode)placa(p==='hajj'?'MANASIK HAJI':'MANASIK UMROH','',pos.x,-3.65);}
 for(const x of (guideMode?[-8.3,8.3]:[-6.5,6.5]))for(const z of [-2.6,3.5]){mesh(new THREE.CylinderGeometry(.55,.38,.49,12),sand,x,.245,z,s);box(.18,2,.18,mat(0x967c55),x,1.25,z,s);for(let k=0;k<9;k++){const o=ball(.3,teal,x+Math.cos(k*2.4)*.55,2.5+Math.sin(k)*.25,z+Math.sin(k*2.4)*.55,s);o.scale.set(1.4,.55,1.8);}}
-if(guideMode){const souvenir=buildGateSouvenirShowcase(s);document.documentElement.dataset.gateSouvenirCount=String(souvenir.userData.rewardCount);registrationHall=createRegistrationHall(s,marketWalkable);buburMarket=createBuburMarket(s,tier,cue=>lobbySound.market(cue));if(sales.job){for(const id of sales.accepted)buburMarket.purchase(id,sales.job,true);if(sales.serving!==null){const customer=buburMarket.prospects[sales.serving];if(customer){customer.actor.position.copy(escortDestination(sales.job));buburMarket.purchase(sales.serving,sales.job,false,sales.product??0);}else{sales.serving=null;saveSales(sales);}}}if(!buburLead)videotron=mountGateVideotron($('lobby'),$<HTMLCanvasElement>('world'));}
+if(guideMode){const souvenir=buildGateSouvenirShowcase(s);document.documentElement.dataset.gateSouvenirCount=String(souvenir.userData.rewardCount);registrationHall=createRegistrationHall(s,marketWalkable);buburMarket=createBuburMarket(s,tier,cue=>lobbySound.market(cue),buburLead);if(sales.job){for(const id of sales.accepted)buburMarket.purchase(id,sales.job,true);if(sales.serving!==null){const customer=buburMarket.prospects[sales.serving];if(customer){customer.actor.position.copy(escortDestination(sales.job));buburMarket.purchase(sales.serving,sales.job,false,sales.product??0);}else{sales.serving=null;saveSales(sales);}}}if(!buburLead)videotron=mountGateVideotron($('lobby'),$<HTMLCanvasElement>('world'));}
 hero=person(false,0xf4ead6,true);hero.root.position.copy(start);hero.root.rotation.y=Math.PI;heading=Math.PI;sceneReady=true;resize();requestAnimationFrame(frame);}
 function resize(){if(!sceneReady)return;const el=$<HTMLCanvasElement>('world');const w=Math.max(1,el.clientWidth),h=Math.max(1,el.clientHeight);budget.resize(w,h);cam.aspect=w/h;cam.fov=guideMode?(touchMode?65:w/h<.85?69:64):(touchMode?57:w/h<.85?66:60);cam.updateProjectionMatrix();videotron?.resize();}
 function syncOrientation(){const was=portraitBlocked;portraitBlocked=false;lobbySound.setPaused(portraitBlocked||introPlaying);const overlay=$('rotateScreen');overlay.hidden=!portraitBlocked;document.documentElement.classList.toggle('portraitBlocked',portraitBlocked);for(const id of ['avatarModal','registerModal'])$(id).inert=portraitBlocked;if(portraitBlocked!==was){if(portraitBlocked&&guideMode)dismissGuideCall();stopMotion();cameraPointer=null;pid=null;cameraInitialized=false;if(portraitBlocked)btn('rotateFullscreen').focus({preventScroll:true});else if(document.activeElement===btn('rotateFullscreen'))btn('fullscreen').focus({preventScroll:true});}resize();}
@@ -302,7 +301,8 @@ const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();ray.layers.enable(1);con
 const touchInput=(e:PointerEvent)=>e.pointerType==='touch'||e.pointerType==='pen';
 const menuOpen=()=>!!document.querySelector('.menu[open]');
 const canLook=()=>sceneReady&&selected&&!departure&&!modal&&gateEncounter!=='clerk'&&(!encounter||guideMode)&&!portraitBlocked&&!introPlaying&&!paused&&!menuOpen();
-const canWalk=()=>sceneReady&&selected&&!modal&&!encounter&&!portraitBlocked&&!queueJoining&&!queueAuthorized&&!departure&&!introPlaying&&!paused&&!menuOpen()&&(sales.pending===null||escortManual);
+const leadCooking=()=>buburLead&&sales.serving!==null&&buburMarket?.leadStatus(sales.serving)?.stage==='cooking';
+const canWalk=()=>!leadCooking()&&sceneReady&&selected&&!modal&&!encounter&&!portraitBlocked&&!queueJoining&&!queueAuthorized&&!departure&&!introPlaying&&!paused&&!menuOpen()&&(sales.pending===null||escortManual);
 canvas.addEventListener('pointerdown',e=>{
  if(e.button!==0)return;
  if(touchInput(e)){
@@ -336,7 +336,7 @@ canvas.addEventListener('pointerup',e=>{
 const cancelCanvas=(e:PointerEvent)=>{if(e.pointerId===pid)resetMove();if(e.pointerId===cameraPointer)cameraPointer=null;};
 canvas.addEventListener('pointercancel',cancelCanvas);canvas.addEventListener('lostpointercapture',cancelCanvas);
 canvas.addEventListener('wheel',e=>{if(modal||gateEncounter==='clerk'||(encounter&&!guideMode))return;e.preventDefault();if(touchMode||e.ctrlKey||cameraPrefs.mode==='first')return;cameraRadius=THREE.MathUtils.clamp(cameraRadius+e.deltaY*.003,2.5,guideMode?10.6:5.2);lookedAt=performance.now();},{passive:false});
-window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if((e.target as HTMLElement)?.closest('.minimalGameMenu')||document.querySelector('.menu[open]'))return;if(guideMode&&k==='e'&&!e.repeat&&!modal&&!encounter&&!portraitBlocked){e.preventDefault();currentGateAction()?.run?.();return;}if(!introPlaying&&!modal&&!encounter&&!queueJoining&&!queueAuthorized&&!departure&&!portraitBlocked&&['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){e.preventDefault();keys.add(k);target=null;}});window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>{stopMotion();cameraPointer=null;});document.addEventListener('visibilitychange',()=>{paused=document.hidden;stopMotion();cameraPointer=null;if(guideMode&&document.hidden)dismissGuideCall();});window.addEventListener('pagehide',()=>{resetTouchControls();stopGuideVoice();});
+window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if((e.target as HTMLElement)?.closest('.minimalGameMenu')||document.querySelector('.menu[open]'))return;if(guideMode&&k==='e'&&!e.repeat&&!modal&&!encounter&&!portraitBlocked){e.preventDefault();currentGateAction()?.run?.();return;}if(!leadCooking()&&!introPlaying&&!modal&&!encounter&&!queueJoining&&!queueAuthorized&&!departure&&!portraitBlocked&&['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){e.preventDefault();keys.add(k);target=null;}});window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>{stopMotion();cameraPointer=null;});document.addEventListener('visibilitychange',()=>{paused=document.hidden;stopMotion();cameraPointer=null;if(guideMode&&document.hidden)dismissGuideCall();});window.addEventListener('pagehide',()=>{resetTouchControls();stopGuideVoice();});
 let pid:number|null=null;const j=$('joystick');let moveTarget:HTMLElement|null=null,originX=0,originY=0,moveRadius=36;
 const floating=document.createElement('div');floating.className='joy floatingMoveStick';floating.setAttribute('aria-hidden','true');floating.hidden=true;const floatingKnob=document.createElement('div');floating.append(floatingKnob);$('lobby').append(floating);
 function beginMove(e:PointerEvent,owner:HTMLElement,free:boolean){
@@ -375,6 +375,18 @@ function currentGateAction():GateAction|null{
  if(!guideMode||!sceneReady||!selected||modal||encounter||portraitBlocked||paused||!registrationHall)return null;
  const p=gateGuide(avatar).slot,female=avatar==='female',pos=hero.root.position;
  if(departure)return null;
+ if(buburLead&&buburMarket){
+  if(sales.serving!==null){const id=sales.serving,order=buburMarket.leadStatus(id);if(!order)return null;
+   if(order.stage==='seated'&&Math.hypot(pos.x-BUBUR_POINT.x,pos.z-BUBUR_POINT.z)<=2.65)return {id:'bubur',title:'GEROBAK BUBUR',line:'Siapkan satu porsi untuk '+order.name,label:'BUAT BUBUR',point:BUBUR_POINT.clone(),run:()=>{if(buburMarket?.leadCook(id,hero.root)){stopMotion();salesHud();}}};
+   if(order.stage==='ready-to-serve'&&order.table&&Math.hypot(pos.x-order.table.x,pos.z-order.table.z)<=1.95)return {id:'bubur',title:'MEJA '+order.name.toUpperCase(),line:'Bubur siap disajikan',label:'ANTAR BUBUR',point:order.table.clone().add(new THREE.Vector3(0,.7,0)),run:()=>{if(buburMarket?.leadServe(id,hero.root))salesHud();}};
+   return null;
+  }
+  if(sales.accepted.length>=SALES_TARGET)return null;
+  const customer=buburMarket.prospects.filter(p=>!sales.accepted.includes(p.id)&&!sales.rejected.includes(p.id)&&marketWalkable(p.actor.position.x,p.actor.position.z)).map(p=>({p,d:Math.hypot(pos.x-p.actor.position.x,pos.z-p.actor.position.z)})).filter(x=>x.d<=2.25).sort((a,b)=>a.d-b.d)[0]?.p;
+  if(customer)return {id:`prospect-${customer.id}`,title:customer.name,line:'Calon pembeli bubur ayam',label:'TAWARKAN BUBUR',point:customer.actor.position.clone().add(new THREE.Vector3(0,1.95,0)),run:()=>offerProspect(customer)};
+  if(sales.rejected.some(id=>id%4!==3)&&Math.hypot(pos.x-BUBUR_POINT.x,pos.z-BUBUR_POINT.z)<=2.65)return {id:'bubur',title:'GEROBAK BUBUR',line:'Perbaiki cara menawarkan dagangan',label:'COBA JUALAN LAGI',point:BUBUR_POINT.clone(),run:()=>{sales.rejected=sales.rejected.filter(id=>id%4===3);saveSales(sales);salesHud();}};
+  return null;
+ }
  if(queueAuthorized){const point=registrationHall.clerk(female).position.clone();point.y=1.88;return {id:'clerk',title:'PETUGAS PENDAFTARAN',line:'Silakan, sekarang giliran Anda.',label:'DAFTAR',point,run:()=>greet(p)};}
  if(queueJoining){if(registrationHall.ahead(female)===0){const point=registrationHall.clerk(female).position.clone();point.y=1.88;return {id:'clerk',title:'GILIRAN ANDA',line:'Silakan lanjut mendaftar di loket.',label:'DAFTAR',point,run:beginQueueService};}const point=pos.clone();point.y=2.12;return {id:'leave',title:'ANTREAN',line:'Tunggu giliran Anda.',label:'BATALKAN ANTREAN',point,run:()=>{leaveRegistrationQueue();$('instruction').textContent='Antrean dibatalkan.';}};}
  if(buburMarket){
@@ -440,7 +452,7 @@ function frame(now:number){
  if(pid!==null&&!canWalk())resetMove();if(cameraPointer!==null&&!canLook()){const id=cameraPointer;cameraPointer=null;if(canvas.hasPointerCapture(id))canvas.releasePointerCapture(id);}
  if(guideMode&&gateCameraPad){gateCameraPad.hidden=!selected||modal||!!departure||portraitBlocked||gateEncounter==='clerk';if(modal||departure||portraitBlocked||gateEncounter==='clerk')resetCameraStick();if(cameraStick.lengthSq()>.006){cameraYaw-=cameraStick.x*dt*2.15*lookFactor()*cameraPrefs.sensitivity;cameraPitch=THREE.MathUtils.clamp(cameraPitch+cameraStick.y*dt*1.35*lookFactor()*cameraPrefs.sensitivity,.045,.75);lookedAt=now;tutorial.event({type:'look',amount:cameraStick.length()*dt*90});}}
  const pos=hero.root.position;let dx=0,dz=0;let automatic=false;
- if(selected&&!modal&&!encounter&&!queueAuthorized){
+ if(selected&&!modal&&!encounter&&!queueAuthorized&&!leadCooking()){
   if(departure){
    const d=departure,goal=new THREE.Vector3(d.side*6,0,-7.15);automatic=true;
    if(d.overlay){d.fade+=dt;if(d.fade>=.65&&!d.navigated){d.navigated=true;location.assign(d.href);}}
@@ -494,7 +506,7 @@ function frame(now:number){
   else{const side=joy.x+Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft')),forward=-joy.y+Number(keys.has('w')||keys.has('arrowup'))-Number(keys.has('s')||keys.has('arrowdown'));dx=-Math.cos(cameraYaw)*side+Math.sin(cameraYaw)*forward;dz=Math.sin(cameraYaw)*side+Math.cos(cameraYaw)*forward;}
  }
  const n=Math.hypot(dx,dz),speed=(sales.pending!==null&&!escortManual?2.05:2.6)*walkFactor(automatic);const wish=n>.015?new THREE.Vector2(dx/n,dz/n).multiplyScalar(speed*Math.min(1,automatic?n*3:n)):new THREE.Vector2();velocity.lerp(wish,1-Math.exp(-dt*(n>.015?10:14)));
- if(modal||encounter||queueAuthorized)velocity.set(0,0);
+ if(modal||encounter||queueAuthorized||leadCooking())velocity.set(0,0);
  let moving=false;
  if(velocity.length()>.055){
   const next={x:pos.x+velocity.x*dt,z:pos.z+velocity.y*dt};
