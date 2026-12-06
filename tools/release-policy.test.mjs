@@ -47,7 +47,7 @@ test('every member entry and root gameplay alias requires access',()=>{
  for(const route of ['/','/index.html?access=1','/index.html?access=resume','/index.html?setup=1','/index.html?guide=1','/checkout.html','/admin.html'])assert(!classify(new URL(route,base)).protected,route);
 });
 test('anonymous visitors are redirected before the arena is served',async()=>{
- for(const page of MEMBER_GAME_PAGES){const r=await middleware(new Request(base+'/'+page));assert.equal(r.status,303);assert.equal(new URL(r.headers.get('location')).pathname,'/index.html');assert.match(r.headers.get('cache-control'),/no-store/);}
+ for(const page of MEMBER_GAME_PAGES){const r=await middleware(new Request(base+'/'+page));assert.equal(r.status,303);assert.equal(new URL(r.headers.get('location')).pathname,'/lp3');assert.match(r.headers.get('cache-control'),/no-store/);}
  const r=await middleware(new Request(base+'/district.html',{headers:{cookie:'manasik_registration=fake'}}));assert.equal(r.status,303);
  const head=await middleware(new Request(base+'/district.html',{method:'HEAD'}));assert.equal(head.status,303);
  assert.equal(readMemberCookie(new Request(base,{headers:{cookie:'manasik_registration='+token+'; manasik_registration='+token}})),null);
@@ -102,8 +102,8 @@ test('LP3 stays public and preserves referral query values without claiming its 
 
 test('bank konten is not a referral slug and admin preview serves only private noncacheable shell',async()=>{for(const p of ['/bankkonten','/bankkonten.html']){const url=new URL(p,base);assert.equal(referralSlug(url),null);assert.equal(classify(url).protected,true);assert.equal((await middleware(new Request(url))).status,303);}const response=await middleware(new Request(base+'/bankkonten?admin=1'));assert.equal(response.headers.get('x-middleware-next'),'1');assert.match(response.headers.get('cache-control'),/no-store/);});
 
-test('LP3 is the homepage; marketing links retain referral and campaign, member handoffs stay on index',async()=>{
- for(const [route,destination,ref] of [['/index.html?ref=MITRA-DEMO','/lp3','MITRA-DEMO'],['/lp3/?ref=MITRA-DEMO','/lp3','MITRA-DEMO'],['/lp1','/index.html',null]]){
+test('LP3 is the homepage; retired LP1 links preserve attribution and magic links use the lightweight access page',async()=>{
+ for(const [route,destination,ref] of [['/index.html?ref=MITRA-DEMO','/lp3','MITRA-DEMO'],['/lp3/?ref=MITRA-DEMO','/lp3','MITRA-DEMO'],['/lp1','/lp3',null]]){
   for(const method of ['GET','HEAD']){
    const response=await middleware(new Request(base+route,{method}));
    assert.equal(response.status,307,route);const target=new URL(response.headers.get('location'));assert.equal(target.pathname,destination,route);assert.equal(target.searchParams.get('ref'),ref,route);assert.match(response.headers.get('cache-control'),/no-store/);
@@ -117,9 +117,14 @@ test('LP3 is the homepage; marketing links retain referral and campaign, member 
    const target=new URL(response.headers.get('x-middleware-rewrite'));assert.equal(target.pathname,'/landing-v3.html');assert.equal(target.search,new URL(base+route).search);assert.match(response.headers.get('cache-control'),/no-store/);
   }
  }
- for(const route of ['/index.html','/index.html?access=1&ref=MITRA-DEMO','/index.html?access=resume','/index.html?member=required','/index.html?setup=1','/index.html?guide=1','/?mitra=travel','/?access=1']){
-  const r=await middleware(new Request(base+route));assert.equal(r.headers.get('x-middleware-next'),'1',route);assert.equal(r.headers.get('location'),null,route);
+ for(const route of ['/index.html','/index.html?member=required','/index.html?setup=1','/index.html?guide=1']){
+  const r=await middleware(new Request(base+route));assert.equal(r.status,307,route);assert.equal(new URL(r.headers.get('location')).pathname,'/lp3',route);
  }
+ for(const route of ['/index.html?access=1&ref=MITRA-DEMO','/index.html?access=resume','/?access=1']){
+  const r=await middleware(new Request(base+route));assert.equal(r.status,307,route);const target=new URL(r.headers.get('location'));assert.equal(target.pathname,'/akses-member.html');assert.equal(target.search,new URL(base+route).search);
+ }
+ const tenant=await middleware(new Request(base+'/?mitra=travel'));assert.equal(new URL(tenant.headers.get('x-middleware-rewrite')).pathname,'/landing-v3.html');
+ const shell=await middleware(new Request(base+'/akses-member.html?access=1'));assert.equal(shell.headers.get('x-middleware-next'),'1');assert.match(shell.headers.get('cache-control'),/no-store/);
  const protectedGame=await middleware(new Request(base+'/?play=miqat'));assert.equal(protectedGame.status,303);
 });
 
@@ -688,4 +693,15 @@ test('KULWA direct and affiliate routes use one registration page and preserve t
  }
  const admin=fs.readFileSync(new URL('../src/kulwaAdmin.ts',import.meta.url),'utf8');
  assert.ok(admin.includes('Langsung / pusat'));
+});
+
+test('New and legacy magic links lead through a lightweight verified session before District; pending recovery opens LP3 invoice',()=>{
+ const js=fs.readFileSync(new URL('../public/lp3-media/member-access.js',import.meta.url),'utf8');
+ assert.ok(js.includes("resume?'/resume':'/redeem'"));
+ assert.ok(js.includes("history.replaceState(null,'',location.pathname+location.search)"));
+ assert.ok(js.includes("r.status==='approved'&&r.access_suspended===false"));
+ assert.ok(js.includes("location.replace('/district.html?board=magic')"));
+ assert.ok(js.includes("location.replace('/lp3?resume-payment=1')"));
+ const admin=fs.readFileSync(new URL('../src/ticketAdmin.ts',import.meta.url),'utf8');assert.ok(admin.includes("url.pathname='/akses-member.html'"));
+ const login=fs.readFileSync(new URL('../public/lp2-media/member-login.js',import.meta.url),'utf8');assert.ok(login.includes("get('member')==='required'"));
 });

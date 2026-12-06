@@ -103,7 +103,8 @@ export function mountTicketAdmin(){
  type IssuedLinks={href:string};
  function showIssuedLinks(r:Pick<Row,'name'|'phone'>,result:IssuedLinks,resume=false,reset=false){
   const url=new URL(result.href,'https://hajji.digital/');
-  if(url.origin!=='https://hajji.digital'||url.pathname!=='/index.html'||url.searchParams.get('access')!==(resume?'resume':'1')||!/^#token=[a-f0-9]{64}$/.test(url.hash))throw Error('Tautan tidak valid.');
+  if(url.origin!=='https://hajji.digital'||!['/index.html','/akses-member.html'].includes(url.pathname)||url.searchParams.get('access')!==(resume?'resume':'1')||!/^#token=[a-f0-9]{64}$/.test(url.hash))throw Error('Tautan tidak valid.');
+  url.pathname='/akses-member.html';
   popup(resume?'Tautan pemulihan tagihan':reset?'Magic Link baru':'Member aktif · Magic Link');
   dialog.append(paragraph((reset?'Tautan lama telah dicabut. ':'')+'Kirim hanya kepada '+r.name+'.'));
   const resumeMessage='Assalamualaikum '+r.name+',\n\nIni tautan pribadi untuk melanjutkan pembayaran tiket HAJJI.DIGITAL (berlaku 24 jam):\n'+url.href+'\n\nJangan bagikan tautan ini.';

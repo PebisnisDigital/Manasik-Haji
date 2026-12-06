@@ -10,7 +10,21 @@ let busy=false,generation=0,redirecting=false;
 function notice(message,state=''){status.textContent=message;status.dataset.state=state;}
 function reset(){generation++;redirecting=false;busy=false;form.reset();pay.hidden=register.hidden=true;submit.disabled=false;submit.setAttribute('aria-busy','false');notice('');}
 function hideMenu(){const n=$('sticky');if(n)n.hidden=true;}
-$('open-member-login').addEventListener('click',()=>{if(dialog.open)return;reset();if(!dialog.showModal){notice('Gunakan browser yang mendukung dialog.','error');return;}dialog.showModal();hideMenu();$('member-name').focus();});
+async function openLogin(){
+ if(dialog.open||busy)return;reset();
+ if(!dialog.showModal){location.assign('/akses-member.html?access=1');return;}
+ dialog.showModal();hideMenu();setBusy(true);notice('Memeriksa sesi member…');
+ const run=generation;
+ try{
+  const controller=typeof AbortController==='function'?new AbortController():null;
+  const timer=controller?setTimeout(()=>controller.abort(),8000):null;
+  try{const response=await fetch('/api/registration',{credentials:'same-origin',cache:'no-store',...(controller?{signal:controller.signal}:{})});const data=await response.json(),r=data.registration;
+   if(dialog.open&&run===generation&&response.ok&&r?.status==='approved'&&r.access_suspended===false){redirecting=true;location.assign('/district.html?board=magic');return;}
+  }finally{if(timer!==null)clearTimeout(timer);}
+ }catch{/* Let a new visitor use the existing identity form. */}
+ finally{if(dialog.open&&run===generation&&!redirecting){setBusy(false);notice('');$('member-name').focus();}}
+}
+$('open-member-login').addEventListener('click',()=>void openLogin());
 $('close-member-login').onclick=()=>dialog.close();
 dialog.addEventListener('close',reset);
 function setBusy(value){busy=value;submit.disabled=value;submit.setAttribute('aria-busy',String(value));}
@@ -52,4 +66,5 @@ form.addEventListener('submit',async e=>{
  }catch(err){if(current())notice(err.name==='AbortError'||err instanceof TypeError?'Koneksi terputus. Periksa internet lalu coba lagi.':err.message,'error');}
  finally{if(current()&&!redirecting)setBusy(false);}
 });
+if(new URLSearchParams(location.search).get('member')==='required')void openLogin();
 })();

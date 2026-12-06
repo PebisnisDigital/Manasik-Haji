@@ -315,18 +315,21 @@ function paint(data) {
   }
   if (r.status === 'approved') {
     status.textContent = 'Pembayaran terverifikasi.';
+    link('Masuk game sekarang', '/district.html?board=magic');
     button('Tampilkan magic link', async () => {
       const data = await request('/magic-link', {});
       sameTicket(data);
       const url = new URL(data.href, location.origin);
       if (
         url.origin !== location.origin ||
+        !['/index.html','/akses-member.html'].includes(url.pathname) ||
         url.searchParams.get('access') !== '1' ||
         !/^#token=[a-f0-9]{64}$/.test(url.hash)
       )
         throw Error('Tautan akses belum tersedia.');
+      url.pathname='/akses-member.html';
       invoice.replaceChildren();
-      link('Buka akses member', url.href);
+      link('Masuk District', url.href);
       status.textContent = 'Magic link pribadi Anda sudah siap.';
     });
     return;
@@ -462,6 +465,11 @@ form.onsubmit = (e) => {
       paint(sameTicket(await request('/qris-create', {})));
   });
 };
+// Resume links establish a server session first. Open the existing invoice, never create a new order.
+if(new URLSearchParams(location.search).get('resume-payment')==='1'){
+  const clean=new URL(location.href);clean.searchParams.delete('resume-payment');history.replaceState(null,'',clean.href);
+  if(!dialog.open){dialog.showModal();void run(async()=>{const data=await request('');if(!data.registration||data.registration.access_suspended)throw Error('Tagihan tidak tersedia. Hubungi admin.');paint(data);});}
+}
 void settings().catch(() => {
   for (const el of document.querySelectorAll('[data-amount]'))
     el.textContent = '—';
