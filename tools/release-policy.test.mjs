@@ -763,3 +763,14 @@ test('Tukang Bubur walks to the seated customer and serves the bowl at the table
  assert.ok(lobby.includes('buburMarket.leadServe(delivery.id,hero.root)'));
  assert.ok(lobby.includes('delivery.elapsed>12'));
 });
+
+
+test('Tukang Bubur approaches and faces the pot before cooking',()=>{
+ const market=fs.readFileSync(new URL('../src/buburMarket.ts',import.meta.url),'utf8');
+ const lobby=fs.readFileSync(new URL('../src/lobby.ts',import.meta.url),'utf8');
+ assert.ok(market.includes('BUBUR_LEAD_POINT.x-.70,0,BUBUR_LEAD_POINT.z+1.04'));
+ assert.ok(market.includes('player.position.distanceTo(BUBUR_COOK_POINT)>.18'));
+ assert.ok(lobby.includes('cook.route=planMarketRoute(pos,goal,clear)'));
+ assert.ok(lobby.includes('heading=BUBUR_COOK_YAW;hero.root.rotation.y=heading'));
+ assert.ok(lobby.includes('buburMarket.leadCook(cook.id,hero.root)'));
+});

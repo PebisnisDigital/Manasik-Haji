@@ -12,6 +12,9 @@ import {walkMarketActor,type MarketWalk} from './marketGeometry.ts';
 export const BUBUR_POINT = new THREE.Vector3(14.7, 1.9, 6.4);
 // Place the free game's cart beside the central entrance, leaving a pedestrian gap.
 export const BUBUR_LEAD_POINT = new THREE.Vector3(BUBUR_OFFICE_X+3,1.9,-3.5);
+// Standing on the customer-facing side of the cart, directly in front of the cooking pot.
+export const BUBUR_COOK_POINT = new THREE.Vector3(BUBUR_LEAD_POINT.x-.70,0,BUBUR_LEAD_POINT.z+1.04);
+export const BUBUR_COOK_YAW = Math.PI;
 const leadTableXs=[BUBUR_LEAD_POINT.x+3.2,BUBUR_LEAD_POINT.x+5.2];
 const leadTableZ=BUBUR_LEAD_POINT.z-.45;
 const colors = new Map<number,THREE.MeshStandardMaterial>();
@@ -309,7 +312,7 @@ export function createBuburMarket(scene:THREE.Scene,tier:string,audio:(cue:Marke
  function leadStatus(id:number){const p=purchases.get(id);if(!playerVendor||!p)return null;return {id,stage:p.stage,table:p.seat===undefined?null:seats[p.seat]?.table??null,name:prospects[id]?.name??'Pembeli',point:prospects[id]?.actor.position??v(0,0)};}
  function leadOrders(){return [...purchases.entries()].filter(([,p])=>!p.paid&&p.stage!=='done').map(([id])=>leadStatus(id)!).filter(Boolean);}
  function nearCart(player:THREE.Group){return Math.hypot(player.position.x-BUBUR_LEAD_POINT.x,player.position.z-BUBUR_LEAD_POINT.z)<=2.85;}
- function leadCook(id:number,player:THREE.Group){const buy=purchases.get(id),customer=prospects[id];if(!playerVendor||!buy||!customer||buy.stage!=='seated'||buy.seat===undefined||seats[buy.seat]?.busy!==id||playerMeal||!nearCart(player))return false;const prop=propFor({id:-1,name:'Pemain',actor:player},'bowl');playerMeal={id,actor:player,prop};buy.stage='cooking';buy.time=0;player.userData.campPose={clip:Clip.MARKET_CARRY,phase:0};return true;}
+ function leadCook(id:number,player:THREE.Group){const buy=purchases.get(id),customer=prospects[id];if(!playerVendor||!buy||!customer||buy.stage!=='seated'||buy.seat===undefined||seats[buy.seat]?.busy!==id||playerMeal||player.position.distanceTo(BUBUR_COOK_POINT)>.18||Math.abs(Math.atan2(Math.sin(player.rotation.y-BUBUR_COOK_YAW),Math.cos(player.rotation.y-BUBUR_COOK_YAW)))>.18)return false;const prop=propFor({id:-1,name:'Pemain',actor:player},'bowl');playerMeal={id,actor:player,prop};prop.visible=false;buy.stage='cooking';buy.time=0;player.userData.campPose={clip:Clip.MARKET_CARRY,phase:0};return true;}
  function leadServe(id:number,player:THREE.Group){const buy=purchases.get(id),customer=prospects[id],meal=playerMeal;if(!playerVendor||!buy||!customer||buy.stage!=='ready-to-serve'||!meal||meal.id!==id||meal.actor!==player||player.position.distanceTo(customer.actor.position)>1.25)return false;
   const seat=buy.seat===undefined?undefined:seats[buy.seat];if(!seat||seat.busy!==id)return false;
   root.add(meal.prop);meal.prop.position.copy(seat.table);meal.prop.rotation.set(0,0,0);buy.prop=meal.prop;delete player.userData.campPose;playerMeal=null;
@@ -358,7 +361,7 @@ export function createBuburMarket(scene:THREE.Scene,tier:string,audio:(cue:Marke
    else advance(a,v(16.8+Math.min(index,5)*.65,8.85),dt);
   }else if(buy.stage==='seat-walk'&&follow(a,buy,dt)){const seat=seats[buy.seat!]!;a.rotation.y=seat.yaw;a.userData.campPose={clip:Clip.MARKET_SEAT,phase:0};buy.stage='seated';buy.time=0;speak(a,p.name,'Baik, saya duduk dulu.');}
   else if(buy.stage==='seated'){buy.time+=dt;a.userData.campPose={clip:Clip.MARKET_SEAT,phase:(buy.time*.3)%1};}
-  else if(playerVendor&&buy.stage==='cooking'){buy.time+=dt;a.userData.campPose={clip:Clip.MARKET_SEAT,phase:(buy.time*.3)%1};if(playerMeal?.id===id){playerMeal.actor.userData.campPose={clip:Clip.MARKET_CARRY,phase:(buy.time*1.5)%1};}if(buy.time>=2.4){buy.stage='ready-to-serve';buy.time=0;}}
+  else if(playerVendor&&buy.stage==='cooking'){buy.time+=dt;a.userData.campPose={clip:Clip.MARKET_SEAT,phase:(buy.time*.3)%1};if(playerMeal?.id===id){playerMeal.actor.userData.campPose={clip:Clip.MARKET_CARRY,phase:0};}if(buy.time>=2.4){if(playerMeal?.id===id)playerMeal.prop.visible=true;buy.stage='ready-to-serve';buy.time=0;}}
   else if(playerVendor&&buy.stage==='ready-to-serve'){a.userData.campPose={clip:Clip.MARKET_SEAT,phase:(buy.time*.3)%1};if(playerMeal?.id===id){playerMeal.actor.userData.campPose={clip:Clip.MARKET_CARRY,phase:(buy.time*1.1)%1};buy.time+=dt;}}
   else if(buy.stage==='eat'){buy.time+=dt;a.userData.campPose={clip:Clip.MARKET_EAT,phase:(buy.time*.8)%1};if(buy.time>=5.0){buy.time=0;removeProp(buy);if(playerVendor&&buy.job==='bubur'){if(buy.seat!==undefined)seats[buy.seat]!.busy=null;delete a.userData.campPose;buy.stage='pay-walk';buy.route=[];buy.goal=undefined;buy.best=undefined;buy.retry=0;buy.stuck=0;payLine.push(id);speak(a,p.name,'Sudah kenyang! Saya mau bayar ke tukang bubur.');}else{buy.stage='thank';speak(a,p.name,'Alhamdulillah, enak buburnya. Terima kasih!');a.userData.campPose={clip:Clip.MARKET_SEAT,phase:0};}}}
   else if(buy.stage==='thank'){buy.time+=dt;if(buy.time>=1.8){if(buy.seat!==undefined)seats[buy.seat]!.busy=null;delete a.userData.campPose;complete(p,buy);}}

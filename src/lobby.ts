@@ -4,7 +4,7 @@ import {mountGameplaySettings,gearIcon} from './gameplaySettings.ts';
 import {humanBodies} from './characters/HumanActors.ts';
 import {bodyClear,sweepGround} from './sim/GroundCollision.ts';
 import {mountGateVideotron} from './gateVideotron.ts';
-import {createBuburMarket,BUBUR_POINT,BUBUR_LEAD_POINT,marketWalkable,insideHijab,insideMarketShop,escortDestination,planEscortRoute,planMarketRoute,keepMarketCameraClear,loadSales,saveSales,salesDialog,salesResponse,salesNames,salesCommission,SALES_TARGET,type SalesJob} from './buburMarket.ts';
+import {createBuburMarket,BUBUR_POINT,BUBUR_LEAD_POINT,BUBUR_COOK_POINT,BUBUR_COOK_YAW,marketWalkable,insideHijab,insideMarketShop,escortDestination,planEscortRoute,planMarketRoute,keepMarketCameraClear,loadSales,saveSales,salesDialog,salesResponse,salesNames,salesCommission,SALES_TARGET,type SalesJob} from './buburMarket.ts';
 import {canWalkOnPlaza,LEGACY_PLAZA,legacyPlazaSolids,PLAZA,BUBUR_OFFICE_X} from './lobbyGround.ts';
 import {insideAlfamart} from './alfamartStore.ts';
 import {ALFAMART_PRODUCTS,alfamartOffers,alfamartResponse} from './alfamartProducts.ts';
@@ -49,6 +49,7 @@ type Actor={root:THREE.Group;legs:THREE.Group[];arms:THREE.Group[]};let budget:R
 let registrationHall:ReturnType<typeof createRegistrationHall>|undefined;
 let buburMarket:ReturnType<typeof createBuburMarket>|undefined;
 const sales=loadSales(buburLead?'bubur':undefined);if(buburLead){sales.job='bubur';/* Only completed payments persist; resume a new order after a reload. */sales.pending=null;sales.serving=null;sales.product=null;}const BUBUR_BATCH=3;let buburServingBatch=false;
+let buburCookApproach:{id:number;route:THREE.Vector3[];retry:number;elapsed:number}|null=null;
 let buburDelivery:{id:number;route:THREE.Vector3[];retry:number;elapsed:number;faceTime:number}|null=null;let buburDeliveryBlocked=false;let salesHold:THREE.Group|null=null;let escortRoute:THREE.Vector3[]|null=null,escortArrived=false,escortManual=false,escortStall=0,escortLastDistance=Infinity;
 function resetEscortRoute(){escortRoute=null;escortArrived=false;escortManual=sales.job==='alfamart'&&sales.pending!==null;escortStall=0;escortLastDistance=Infinity;}
 const ownerNames={bubur:'Pemilik Bubur Ayam',hijab:'Kasir KOKOSALAMA',alfamart:'Kasir Alfamart'} as const;
@@ -63,7 +64,7 @@ function facePlayer(actor:THREE.Group){
 function salesHud(){
  const job=sales.job;if(!job)return;
  if(buburLead){paintBuburLedger();const orders=buburMarket?.leadOrders()??[];const stage=orders.some(o=>o.stage==='cooking')?'cooking':orders.some(o=>o.stage==='ready-to-serve')?'ready-to-serve':orders.some(o=>o.stage==='pay-ready')?'pay-ready':orders.some(o=>o.stage==='seated')?'seated':orders.some(o=>o.stage==='eat')?'eat':'moving';
- const hint=sales.accepted.length>=SALES_TARGET?'Alhamdulillah! Target tercapai. Lihat hadiah.':!buburServingBatch?(orders.length?'Cari pelanggan lagi atau kembali ke gerobak untuk MULAI MELAYANI':'Cari calon pembeli · persilakan duduk'):stage==='cooking'?'Sedang membuat bubur…':stage==='ready-to-serve'?(buburDelivery?'Mengantar bubur ke pelanggan…':buburDeliveryBlocked?'Jalan terhalang · dekati pelanggan lalu serahkan bubur':'Bubur siap · tekan ANTAR BUBUR'):stage==='pay-ready'?'Pelanggan sudah selesai makan · dekati dan TERIMA BAYARAN':stage==='seated'?'Kembali ke gerobak · buat bubur untuk pelanggan yang duduk':stage==='eat'?'Pelanggan sedang makan · layani pesanan berikutnya':'Pelanggan menuju kursi atau tempat bayar';
+ const hint=sales.accepted.length>=SALES_TARGET?'Alhamdulillah! Target tercapai. Lihat hadiah.':!buburServingBatch?(orders.length?'Cari pelanggan lagi atau kembali ke gerobak untuk MULAI MELAYANI':'Cari calon pembeli · persilakan duduk'):buburCookApproach?'Menuju panci bubur…':stage==='cooking'?'Sedang membuat bubur…':stage==='ready-to-serve'?(buburDelivery?'Mengantar bubur ke pelanggan…':buburDeliveryBlocked?'Jalan terhalang · dekati pelanggan lalu serahkan bubur':'Bubur siap · tekan ANTAR BUBUR'):stage==='pay-ready'?'Pelanggan sudah selesai makan · dekati dan TERIMA BAYARAN':stage==='seated'?'Kembali ke gerobak · buat bubur untuk pelanggan yang duduk':stage==='eat'?'Pelanggan sedang makan · layani pesanan berikutnya':'Pelanggan menuju kursi atau tempat bayar';
  if($('instruction').textContent!==hint)$('instruction').textContent=hint;return;}
  $('instruction').textContent=sales.serving!==null?'Pembeli sedang dilayani · komisi segera masuk':
   sales.pending!==null?(escortManual?'Antar ':escortArrived?'Tiba · laporkan ':'Mengantar otomatis ')+(buburMarket?.prospects[sales.pending]?.name??'pembeli')+' ke '+salesDestination[job]+' · lalu lapor ke penjual':
@@ -324,7 +325,7 @@ const touchInput=(e:PointerEvent)=>e.pointerType==='touch'||e.pointerType==='pen
 const menuOpen=()=>!!document.querySelector('.menu[open]');
 const canLook=()=>sceneReady&&selected&&!departure&&!modal&&gateEncounter!=='clerk'&&(!encounter||guideMode)&&!portraitBlocked&&!introPlaying&&!paused&&!menuOpen();
 const leadCooking=()=>buburLead&&!!buburMarket?.leadOrders().some(o=>o.stage==='cooking');
-const canWalk=()=>!buburDelivery&&!leadCooking()&&sceneReady&&selected&&!modal&&!encounter&&!portraitBlocked&&!queueJoining&&!queueAuthorized&&!departure&&!introPlaying&&!paused&&!menuOpen()&&(sales.pending===null||escortManual);
+const canWalk=()=>!buburCookApproach&&!buburDelivery&&!leadCooking()&&sceneReady&&selected&&!modal&&!encounter&&!portraitBlocked&&!queueJoining&&!queueAuthorized&&!departure&&!introPlaying&&!paused&&!menuOpen()&&(sales.pending===null||escortManual);
 canvas.addEventListener('pointerdown',e=>{
  if(e.button!==0)return;
  if(touchInput(e)){
@@ -358,7 +359,7 @@ canvas.addEventListener('pointerup',e=>{
 const cancelCanvas=(e:PointerEvent)=>{if(e.pointerId===pid)resetMove();if(e.pointerId===cameraPointer)cameraPointer=null;};
 canvas.addEventListener('pointercancel',cancelCanvas);canvas.addEventListener('lostpointercapture',cancelCanvas);
 canvas.addEventListener('wheel',e=>{if(modal||gateEncounter==='clerk'||(encounter&&!guideMode))return;e.preventDefault();if(touchMode||e.ctrlKey||cameraPrefs.mode==='first')return;cameraRadius=THREE.MathUtils.clamp(cameraRadius+e.deltaY*.003,2.5,guideMode?10.6:5.2);lookedAt=performance.now();},{passive:false});
-window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if((e.target as HTMLElement)?.closest('.minimalGameMenu')||document.querySelector('.menu[open]'))return;if(guideMode&&k==='e'&&!e.repeat&&!modal&&!encounter&&!portraitBlocked){e.preventDefault();currentGateAction()?.run?.();return;}if(!buburDelivery&&!leadCooking()&&!introPlaying&&!modal&&!encounter&&!queueJoining&&!queueAuthorized&&!departure&&!portraitBlocked&&['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){e.preventDefault();keys.add(k);target=null;}});window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>{stopMotion();cameraPointer=null;});document.addEventListener('visibilitychange',()=>{paused=document.hidden;stopMotion();cameraPointer=null;if(guideMode&&document.hidden)dismissGuideCall();});window.addEventListener('pagehide',()=>{resetTouchControls();stopGuideVoice();});
+window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if((e.target as HTMLElement)?.closest('.minimalGameMenu')||document.querySelector('.menu[open]'))return;if(guideMode&&k==='e'&&!e.repeat&&!modal&&!encounter&&!portraitBlocked){e.preventDefault();currentGateAction()?.run?.();return;}if(!buburCookApproach&&!buburDelivery&&!leadCooking()&&!introPlaying&&!modal&&!encounter&&!queueJoining&&!queueAuthorized&&!departure&&!portraitBlocked&&['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){e.preventDefault();keys.add(k);target=null;}});window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>{stopMotion();cameraPointer=null;});document.addEventListener('visibilitychange',()=>{paused=document.hidden;stopMotion();cameraPointer=null;if(guideMode&&document.hidden)dismissGuideCall();});window.addEventListener('pagehide',()=>{resetTouchControls();stopGuideVoice();});
 let pid:number|null=null;const j=$('joystick');let moveTarget:HTMLElement|null=null,originX=0,originY=0,moveRadius=36;
 const floating=document.createElement('div');floating.className='joy floatingMoveStick';floating.setAttribute('aria-hidden','true');floating.hidden=true;const floatingKnob=document.createElement('div');floating.append(floatingKnob);$('lobby').append(floating);
 function beginMove(e:PointerEvent,owner:HTMLElement,free:boolean){
@@ -400,13 +401,13 @@ function currentGateAction():GateAction|null{
  if(buburLead&&buburMarket){
   const orders=buburMarket.leadOrders(),cartNear=Math.hypot(pos.x-BUBUR_LEAD_POINT.x,pos.z-BUBUR_LEAD_POINT.z)<=2.85;
   if(buburServingBatch){
-   if(buburDelivery||orders.some(o=>o.stage==='cooking'))return null;
+   if(buburCookApproach||buburDelivery||orders.some(o=>o.stage==='cooking'))return null;
    const ready=orders.find(o=>o.stage==='ready-to-serve');
    if(ready)return {id:'bubur',title:'BUBUR SIAP',line:'Antarkan pesanan kepada '+ready.name,label:pos.distanceTo(ready.point)<=1.25?'BERIKAN BUBUR':'ANTAR BUBUR',point:ready.point.clone().add(new THREE.Vector3(0,1.5,0)),run:()=>{if(buburDelivery)return;stopMotion();buburDeliveryBlocked=false;if(buburMarket?.leadServe(ready.id,hero.root)){salesHud();return;}buburDelivery={id:ready.id,route:[],retry:0,elapsed:0,faceTime:0};salesHud();}};
    const pay=orders.find(o=>o.stage==='pay-ready');
    if(pay&&cartNear&&pos.distanceTo(pay.point)<=2.3)return {id:'bubur',title:pay.name.toUpperCase(),line:'Sudah selesai makan · siap membayar',label:'TERIMA BAYARAN',point:pay.point.clone().add(new THREE.Vector3(0,1.9,0)),run:()=>{if(buburMarket?.leadPay(pay.id,hero.root))settleMarketSales();}};
    const head=orders.find(o=>o.stage==='seated');
-   if(!ready&&head&&cartNear)return {id:'bubur',title:'GEROBAK BUBUR',line:'Pesanan berikutnya: '+head.name,label:'BUAT BUBUR',point:BUBUR_LEAD_POINT.clone(),run:()=>{if(buburMarket?.leadCook(head.id,hero.root)){stopMotion();salesHud();}}};
+   if(!ready&&head&&cartNear)return {id:'bubur',title:'GEROBAK BUBUR',line:'Pesanan berikutnya: '+head.name,label:'BUAT BUBUR',point:BUBUR_LEAD_POINT.clone(),run:()=>{stopMotion();buburCookApproach={id:head.id,route:[],retry:0,elapsed:0};salesHud();}};
    return null;
   }
   if(sales.accepted.length>=SALES_TARGET)return null;
@@ -483,7 +484,29 @@ function frame(now:number){
  if(guideMode&&gateCameraPad){gateCameraPad.hidden=!selected||modal||!!departure||portraitBlocked||gateEncounter==='clerk';if(modal||departure||portraitBlocked||gateEncounter==='clerk')resetCameraStick();if(cameraStick.lengthSq()>.006){cameraYaw-=cameraStick.x*dt*2.15*lookFactor()*cameraPrefs.sensitivity;cameraPitch=THREE.MathUtils.clamp(cameraPitch+cameraStick.y*dt*1.35*lookFactor()*cameraPrefs.sensitivity,.045,.75);lookedAt=now;tutorial.event({type:'look',amount:cameraStick.length()*dt*90});}}
  const pos=hero.root.position;let dx=0,dz=0;let automatic=false;
  if(selected&&!modal&&!encounter&&!queueAuthorized&&!leadCooking()){
-  if(buburDelivery&&buburMarket){
+  if(buburCookApproach&&buburMarket){
+   const cook=buburCookApproach,goal=BUBUR_COOK_POINT;
+   automatic=true;cook.elapsed+=dt;cook.retry=Math.max(0,cook.retry-dt);
+   const order=buburMarket.leadStatus(cook.id);
+   if(!order||order.stage!=='seated'){buburCookApproach=null;stopMotion();}
+   else if(pos.distanceTo(goal)<=.12){
+    stopMotion();
+    heading=BUBUR_COOK_YAW;hero.root.rotation.y=heading;
+    buburCookApproach=null;
+    if(buburMarket.leadCook(cook.id,hero.root))salesHud();
+   }else if(cook.elapsed>12){
+    buburCookApproach=null;stopMotion();$('instruction').textContent='Jalan ke panci terhalang · dekati gerobak dan coba lagi';
+   }else{
+    if(cook.retry===0){
+     const bodies=humanBodies(s,hero.root);
+     const clear=(x:number,z:number)=>marketWalkable(x,z,.32)&&bodies.every(body=>Math.hypot(x-body.x,z-body.z)>=.32+(body.radius??.32));
+     cook.route=planMarketRoute(pos,goal,clear);cook.retry=.8;
+    }
+    while(cook.route[0]&&pos.distanceTo(cook.route[0])<.10)cook.route.shift();
+    const next=cook.route[0];if(next){dx=next.x-pos.x;dz=next.z-pos.z;}
+   }
+  }
+  else if(buburDelivery&&buburMarket){
    const delivery=buburDelivery,order=buburMarket.leadStatus(delivery.id);
    if(!order||order.stage!=='ready-to-serve'){buburDelivery=null;stopMotion();}
    else{
@@ -588,7 +611,7 @@ function frame(now:number){
  hero.root.rotation.y=heading;
  hero.legs.forEach((g,i)=>{g.rotation.x=THREE.MathUtils.lerp(g.rotation.x,moving?Math.sin(walkPhase+i*Math.PI)*.43:0,1-Math.exp(-dt*17));});hero.arms.forEach((g,i)=>{g.rotation.x=THREE.MathUtils.lerp(g.rotation.x,moving?Math.sin(walkPhase+i*Math.PI+Math.PI)*.28:0,1-Math.exp(-dt*17));});
  // Free exploration orbit stays untouched; only the seated clerk has a temporary cinematic shot.
- if((buburDelivery&&moving||departure&&moving||(!guideMode||sales.pending!==null&&automatic&&moving)&&(encounter||automatic&&now-lookedAt>1800||!moving&&now-lookedAt>3500&&!modal))&&cameraPointer===null){cameraYaw+=deltaAngle(cameraYaw,heading)*(1-Math.exp(-dt*(encounter?4:2.6)));}
+ if((buburCookApproach&&moving||buburDelivery&&moving||leadCooking()||departure&&moving||(!guideMode||sales.pending!==null&&automatic&&moving)&&(encounter||automatic&&now-lookedAt>1800||!moving&&now-lookedAt>3500&&!modal))&&cameraPointer===null){cameraYaw+=deltaAngle(cameraYaw,heading)*(1-Math.exp(-dt*(encounter?4:2.6)));}
  const narrow=cam.aspect<.85;const fx=Math.sin(cameraYaw),fz=Math.cos(cameraYaw),rx=-Math.cos(cameraYaw),rz=Math.sin(cameraYaw);const shopInterior=guideMode&&insideMarketShop(pos.x,pos.z),firstPerson=!departure&&cameraPrefs.mode==='first',radius=(shopInterior&&cameraPrefs.indoor?Math.min(cameraRadius,2.85):cameraPrefs.mode==='near'?Math.min(cameraRadius,3.5):cameraRadius)+(narrow?.35:touchMode?.12:0);const pivot=new THREE.Vector3(pos.x,1.32,pos.z);
  const cameraGoal=pivot.clone().add(new THREE.Vector3(-fx*Math.cos(cameraPitch)*radius+rx*.34,Math.sin(cameraPitch)*radius+.12,-fz*Math.cos(cameraPitch)*radius+rz*.34));
  cameraGoal.y=Math.max(1.5,cameraGoal.y);
