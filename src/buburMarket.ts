@@ -36,9 +36,13 @@ const marketSolids=[
  ...[-19,19].map(x=>groundBox(x,1.3,1.87,3.8,1.49)),
  ...[17.9,19.9].map(x=>groundBox(x,5.95,1.12,.86,.82)),
 ];
+// The free vendor arena has only the cart and dining tables as static obstacles.
+const buburOnlySolids=[groundBox(14.7,6.4,2.35,1.20,2.48),...[17.9,19.9].map(x=>groundBox(x,5.95,1.12,.86,.82))];
+let simpleMarket=false;
+function activeMarketSolids(){return simpleMarket?buburOnlySolids:marketSolids;}
 export function insideHijab(x:number,z:number){return Math.abs(x+26)<4.05&&z< -3.10&&z> -9.45;}
 export function marketWalkable(x:number,z:number,radius?:number){
- return canWalkOnPlaza(x,z,PLAZA,marketSolids,radius);
+ return canWalkOnPlaza(x,z,PLAZA,activeMarketSolids(),radius);
 }
 // Player escort routes respect the same public paths as manual movement.
 export function escortDestination(job:SalesJob){return job==='alfamart'?new THREE.Vector3(STORE_REPORT.x,0,STORE_REPORT.z):job==='bubur'?new THREE.Vector3(14.7,0,8.65):new THREE.Vector3(-26.65,0,-4.85);}
@@ -63,13 +67,13 @@ export function planMarketRoute(start:THREE.Vector3,goal:THREE.Vector3,valid:(x:
 const cameraRay=new THREE.Ray(),cameraHit=new THREE.Vector3(),cameraDir=new THREE.Vector3();
 // Shorten the orbit before a solid object can hide the player or contain the camera.
 export function insideMarketShop(x:number,z:number){
- return insideAlfamart(x,z)||shops.some(shop=>Math.abs(x-shop.x)<4.05&&z<-3.10&&z>-9.45);
+ return !simpleMarket&&(insideAlfamart(x,z)||shops.some(shop=>Math.abs(x-shop.x)<4.05&&z<-3.10&&z>-9.45));
 }
 export function keepMarketCameraClear(pivot:THREE.Vector3,goal:THREE.Vector3,market=true){
  if(market&&insideMarketShop(pivot.x,pivot.z))goal.y=Math.min(goal.y,3.27);
  cameraDir.subVectors(goal,pivot);const length=cameraDir.length();if(length<.001)return goal;
  cameraRay.set(pivot,cameraDir.multiplyScalar(1/length));let nearest=length;
- for(const b of market?marketSolids:legacyPlazaSolids){if(b.containsPoint(pivot))continue;const hit=cameraRay.intersectBox(b,cameraHit);if(hit){const d=hit.distanceTo(pivot);if(d<nearest)nearest=d;}}
+ for(const b of market?activeMarketSolids():legacyPlazaSolids){if(b.containsPoint(pivot))continue;const hit=cameraRay.intersectBox(b,cameraHit);if(hit){const d=hit.distanceTo(pivot);if(d<nearest)nearest=d;}}
  if(nearest<length)goal.copy(pivot).addScaledVector(cameraDir,Math.max(.16,nearest-.23));
  return goal;
 }
@@ -89,6 +93,7 @@ export const marketRoamZones=[
 ] as const;
 export function marketRoamWalkable(x:number,z:number,radius=.36){
  if(!marketWalkable(x,z,radius+.08))return false;
+ if(simpleMarket)return !(x>11.9&&x<21.9&&z>3.1&&z<9.8);
  if(Math.abs(x)<7.2&&z<9.4)return false;
  if(vendorInfo.some(v=>Math.abs(x-v.x)<2.8&&Math.abs(z-v.z)<2.8))return false;
  if(x>11.9&&x<21.9&&z>3.1&&z<9.8)return false;
@@ -117,13 +122,14 @@ export function createLandingShop(root:THREE.Group,name:'INDOMARET'|'KOKOSALAMA'
  return building;
 }
 export function createBuburMarket(scene:THREE.Scene,tier:string,audio:(cue:MarketAudioCue)=>void,playerVendor=false){
+ simpleMarket=playerVendor;
  const root=new THREE.Group();root.name='bubur-market';scene.add(root);
  const parkedWalkers=new Map<THREE.Group,{points:THREE.Vector3[];position:THREE.Vector3;index:number;wait:number}>();
  const walkers:{actor:THREE.Group;points:THREE.Vector3[];index:number;wait:number}[]=[];
  const roaming=new Map<THREE.Group,RoamState>();let nextRoamPlan=0;let ambientCycles=0;
  const prospects:Prospect[]=[];
  const addProspect=(actor:THREE.Group,palette:number)=>{actor.userData.marketPalette=palette;const id=prospects.length;prospects.push({id,name:names[id%names.length]!,actor});};
- const store=createAlfamartStore(root,audio);
+ const store=playerVendor?undefined:createAlfamartStore(root,audio);
  for(let i=0;i<3;i++){
   const actor=humanActor(scene,0x739385,i===1,undefined,undefined,{palette:i+3,build:1,brightness:1,cull:true,registration:true});
   addProspect(actor,i+3);
@@ -133,7 +139,7 @@ export function createBuburMarket(scene:THREE.Scene,tier:string,audio:(cue:Marke
   actor.position.copy(path[0]!);walkers.push({actor,points:path,index:1,wait:i*.65});
  }
  for(const shop of shops){
-  const x=shop.x;createLandingShop(root,shop.name as 'INDOMARET'|'KOKOSALAMA');
+  const x=shop.x;if(!playerVendor)createLandingShop(root,shop.name as 'INDOMARET'|'KOKOSALAMA');
   for(let i=0;i<3;i++){
    const female=shop.name==='KOKOSALAMA'||i%2===1;
    const actor=humanActor(scene,[0x739385,0xb28b84,0x9f9b75][i]!,female,undefined,undefined,{palette:i+3,build:1,brightness:1,cull:true,registration:true});
@@ -144,7 +150,7 @@ export function createBuburMarket(scene:THREE.Scene,tier:string,audio:(cue:Marke
    actor.position.copy(path[0]!);walkers.push({actor,points:path,index:1,wait:i*.8});
   }
  }
- for(const x of [-19,19]){
+ if(!playerVendor)for(const x of [-19,19]){
   box(root,1.7,.6,3.8,x,.55,1.3,0x9eafb2);box(root,1.5,.54,2.1,x,1.09,1.05,0x375364);box(root,1.55,.12,2.12,x,1.39,1.05,0x9eafb2);
   for(const side of [-1,1])for(const z of [.1,2.5]){const w=cylinder(root,.36,.2,x+side*.84,.35,z,0x292b2e);w.rotation.z=Math.PI/2;}
  }
@@ -155,13 +161,13 @@ export function createBuburMarket(scene:THREE.Scene,tier:string,audio:(cue:Marke
  cylinder(cart,.33,.40,x-.7,1.31,z,0xb5bfc2);cylinder(cart,.35,.055,x-.7,1.54,z,0xd5dadd);cylinder(cart,.08,.06,x-.7,1.59,z,0x222222);
  for(let i=0;i<4;i++){cylinder(cart,.15,.075,x-.1+i*.28,1.18,z+.22,[0xffe5b3,0xb78851,0xf2cf92,0x8eac6d][i]!);}
  cylinder(cart,.21,.42,x+.85,1.37,z-.2,0xd0ae54);
- const vendor=humanActor(scene,0x547e64,false,undefined,undefined,{palette:8,build:1,brightness:1,registration:true});vendor.position.set(x,0,z-.92);vendor.rotation.y=0;if(playerVendor){vendor.visible=false;vendor.userData.noCollision=true;}
+ const vendor=playerVendor?new THREE.Group():humanActor(scene,0x547e64,false,undefined,undefined,{palette:8,build:1,brightness:1,registration:true});vendor.position.set(x,0,z-.92);vendor.rotation.y=0;if(playerVendor){vendor.visible=false;vendor.userData.noCollision=true;}
  // Spread sales prospects along the outer plaza instead of a static crowd in front of the food stalls.
  for(let i=0;i<3;i++){const a=humanActor(scene,0xb1a27f,i===1,undefined,undefined,{palette:5+i,build:1,brightness:1,cull:true,registration:true});const lane=[8.5,16.5,24.5][i]!;const points=[new THREE.Vector3(lane,0,14.3),new THREE.Vector3(lane+1.4,0,14.8)];a.position.copy(points[0]!);a.rotation.y=Math.PI;addProspect(a,5+i);walkers.push({actor:a,points,index:1,wait:i*1.2});}
  for(let i=0;i<4;i++){const actor=humanActor(scene,0xc0b39a,i%2===1,undefined,undefined,{palette:i+4,build:1,brightness:1,cull:true,registration:true});addProspect(actor,i+4);const points=[new THREE.Vector3(-29,0,10.1+i*.83),new THREE.Vector3(-12,0,10.1+i*.83),new THREE.Vector3(12,0,10.1+i*.83),new THREE.Vector3(21,0,10.1+i*.83)];actor.position.copy(points[i]!);walkers.push({actor,points,index:(i+1)%4,wait:0});}
- const hijabOwner=humanActor(scene,0x866b88,true,undefined,undefined,{palette:7,build:1,brightness:1,registration:true});
+ const hijabOwner=playerVendor?new THREE.Group():humanActor(scene,0x866b88,true,undefined,undefined,{palette:7,build:1,brightness:1,registration:true});
  hijabOwner.position.set(-26,0,-6.55);hijabOwner.rotation.y=0;
- box(root,1.65,1.02,.64,-26,.51,-6.02,0x8d6c70);box(root,1.75,.08,.72,-26,1.06,-6.02,0xe8cfb8);box(root,.30,.28,.10,-26.48,1.23,-6.15,0x354448);sign(root,'KASIR','KOKOSALAMA',-26,2.45,-6.44,1.55,.42,'#6f526a','#fff4df');
+ if(!playerVendor){box(root,1.65,1.02,.64,-26,.51,-6.02,0x8d6c70);box(root,1.75,.08,.72,-26,1.06,-6.02,0xe8cfb8);box(root,.30,.28,.10,-26.48,1.23,-6.15,0x354448);sign(root,'KASIR','KOKOSALAMA',-26,2.45,-6.44,1.55,.42,'#6f526a','#fff4df');}
  // Two dining tables and four plastic chairs beside the cart, outside the main footpath.
  const seats:{point:THREE.Vector3;table:THREE.Vector3;yaw:number;busy:number|null}[]=[];
  for(const tx of [17.9,19.9]){
@@ -175,11 +181,12 @@ export function createBuburMarket(scene:THREE.Scene,tier:string,audio:(cue:Marke
   }
  }
  // Start dispersed, even before the first route is picked. Preserve sales prospect IDs.
+ const roamZones=playerVendor?[{x:4,z:5},{x:8,z:7},{x:11,z:10},{x:14,z:12},{x:18,z:12},{x:22,z:11},{x:25,z:8},{x:26,z:4},{x:23,z:1},{x:19,z:0},{x:15,z:1},{x:11,z:2},{x:7,z:0},{x:3,z:10},{x:8,z:14},{x:24,z:14}]:marketRoamZones;
  const spawnOrder=[0,4,8,2,6,10,1,5,9,3,7,11,12,13,14,15];
  const occupied:THREE.Vector3[]=[];
  for(const [i,w] of walkers.entries()){
   const radius=groundBodyRadius(w.actor);
-  const zones=spawnOrder.map(j=>marketRoamZones[j]!);
+  const zones=spawnOrder.map(j=>roamZones[j]!);
   for(let n=0;n<zones.length;n++){
    const zone=zones[(i+n)%zones.length]!;
    const offset=i>=zones.length?1.35:0;
@@ -210,8 +217,8 @@ export function createBuburMarket(scene:THREE.Scene,tier:string,audio:(cue:Marke
   const radius=groundBodyRadius(actor);
   return marketWalkable(point.x,point.z,radius)&&bodiesFor(actor).every(body=>Math.hypot(body.x-point.x,body.z-point.z)>=radius+body.radius);
  };
- const alfamart=createAlfamartNPCs(scene,root,tier==='low'?2:3,speak,audio,id=>{completedAlfamart.add(id);served.push(id);},advance,spawnIsClear);
- const street=createMarketStreet(scene,root,tier!=='low',speak,audio,advance,spawnIsClear);
+ const alfamart=playerVendor?undefined:createAlfamartNPCs(scene,root,tier==='low'?2:3,speak,audio,id=>{completedAlfamart.add(id);served.push(id);},advance,spawnIsClear);
+ const street=playerVendor?undefined:createMarketStreet(scene,root,tier!=='low',speak,audio,advance,spawnIsClear);
  const markServed=(id:number,b:Purchase)=>{if(!b.paid){b.paid=true;served.push(id);}};
  let playerMeal:{id:number;actor:THREE.Group;prop:THREE.Group}|null=null;
  let service:{id:number;route:THREE.Vector3[];phase:'carry'|'return';prop?:THREE.Group;time:number}|null=null;
@@ -242,7 +249,7 @@ export function createBuburMarket(scene:THREE.Scene,tier:string,audio:(cue:Marke
   if(job==='alfamart'){
    const customer=prospects[id];
    if(restored)completedAlfamart.add(id);
-   else if(customer&&!completedAlfamart.has(id)){cancelRoaming(customer.actor);alfamart.handoff(id,customer.actor,customer.name,product);}
+   else if(customer&&!completedAlfamart.has(id)){cancelRoaming(customer.actor);alfamart?.handoff(id,customer.actor,customer.name,product);}
    return;
   }
   const p=prospects[id];if(!p||purchases.has(id))return;
@@ -275,7 +282,7 @@ export function createBuburMarket(scene:THREE.Scene,tier:string,audio:(cue:Marke
   if(escort.trail.length===0&&a.position.distanceTo(player)>1.5&&escort.retry<=0){escort.trail=planMarketRoute(a.position,player.clone());escort.last.copy(player);escort.retry=.6;}
  }
  function handoff(id:number,job:SalesJob,player:THREE.Vector3,product:number|null){const p=prospects[id];if(!p||!escortReady(id,player)||player.distanceTo(escortDestination(job))>2.0||(job==='hijab'&&(!insideHijab(player.x,player.z)||!insideHijab(p.actor.position.x,p.actor.position.z))))return false;if(job==='alfamart'){
-   if(product===null||!insideAlfamart(p.actor.position.x,p.actor.position.z)||!insideAlfamart(player.x,player.z)||!alfamart.handoff(id,p.actor,p.name,product))return false;
+   if(product===null||!insideAlfamart(p.actor.position.x,p.actor.position.z)||!insideAlfamart(player.x,player.z)||!alfamart?.handoff(id,p.actor,p.name,product))return false;
   }else purchase(id,job,false,0,player);
   escort=null;return true;}
  function clearPlayerMeal(){if(!playerMeal)return;playerMeal.prop.traverse(o=>{if(o instanceof THREE.Mesh)o.geometry.dispose();});playerMeal.prop.removeFromParent();delete playerMeal.actor.userData.campPose;playerMeal=null;}
@@ -307,7 +314,7 @@ export function createBuburMarket(scene:THREE.Scene,tier:string,audio:(cue:Marke
  function leadPay(id:number,player:THREE.Group){const buy=purchases.get(id),customer=prospects[id];if(!playerVendor||!buy||!customer||buy.stage!=='pay-ready'||payLine[0]!==id||!nearCart(player)||player.position.distanceTo(customer.actor.position)>2.3)return false;
   payLine.shift();markServed(id,buy);speak(customer.actor,customer.name,'Ini uangnya. Terima kasih, buburnya enak!');delete customer.actor.userData.campPose;complete(customer,buy);return true;
  }
- function resetPurchases(){clearPlayerMeal();for(const [actor,state] of roaming)releaseVisit(actor,state);roaming.clear();nextRoamPlan=0;cancelEscort();alfamart.reset();for(const customer of prospects){delete customer.actor.userData.marketPurchase;delete customer.actor.userData.marketDeparture;}completedAlfamart.clear();if(service?.prop){service.prop.removeFromParent();}service=null;vendor.position.copy(vendorHome);delete vendor.userData.campPose;delete hijabOwner.userData.campPose;for(const seat of seats)seat.busy=null;for(const [id,buy] of purchases){removeProp(buy);const p=prospects[id];if(p){delete p.actor.userData.marketPurchase;delete p.actor.userData.marketDeparture;delete p.actor.userData.campPose;}}purchases.clear();
+ function resetPurchases(){clearPlayerMeal();for(const [actor,state] of roaming)releaseVisit(actor,state);roaming.clear();nextRoamPlan=0;cancelEscort();alfamart?.reset();for(const customer of prospects){delete customer.actor.userData.marketPurchase;delete customer.actor.userData.marketDeparture;}completedAlfamart.clear();if(service?.prop){service.prop.removeFromParent();}service=null;vendor.position.copy(vendorHome);delete vendor.userData.campPose;delete hijabOwner.userData.campPose;for(const seat of seats)seat.busy=null;for(const [id,buy] of purchases){removeProp(buy);const p=prospects[id];if(p){delete p.actor.userData.marketPurchase;delete p.actor.userData.marketDeparture;delete p.actor.userData.campPose;}}purchases.clear();
   for(let i=walkers.length-1;i>=0;i--){
    const walker=walkers[i]!, initial=parkedWalkers.get(walker.actor);
    delete walker.actor.userData.marketDeparture;delete walker.actor.userData.marketPurchase;
@@ -358,7 +365,7 @@ export function createBuburMarket(scene:THREE.Scene,tier:string,audio:(cue:Marke
  }
  // One route calculation at a time, with a short cooldown to avoid frame spikes.
  // Visits include real store interiors and side service spots; no player commission is generated.
- const visitSlots:RoamVisit[]=[
+ const visitSlots:RoamVisit[]=playerVendor?[]:[
   ...vendorInfo.map(vendor=>({id:vendor.food,kind:'snack' as const,point:v(vendor.x-vendor.serviceSide*1.8,vendor.z+.35),face:v(vendor.x,vendor.z),label:vendor.food})),
   {id:'bubur',kind:'snack',point:v(16.25,7.65),face:v(14.7,6.4),label:'Bubur ayam'},
   {id:'hijab',kind:'shop',point:v(-26,-5.0),face:v(-26,-6.02),label:'KOKOSALAMA'},
@@ -366,7 +373,7 @@ export function createBuburMarket(scene:THREE.Scene,tier:string,audio:(cue:Marke
  ];
  function releaseVisit(actor:THREE.Group,state:RoamState){state.prop?.traverse(o=>{if(o instanceof THREE.Mesh)o.geometry.dispose();});state.prop?.removeFromParent();state.prop=undefined;state.carryTime=0;state.visit=undefined;state.actionTime=0;delete actor.userData.campPose;delete actor.userData.ambientActivity;}
  function cancelRoaming(actor:THREE.Group){const state=roaming.get(actor);if(state)releaseVisit(actor,state);roaming.delete(actor);const w=walkers.find(w=>w.actor===actor);if(w){w.points=[];w.index=0;w.wait=0;}}
- const travelValid=(x:number,z:number,radius:number)=>marketWalkable(x,z,radius)&&!(Math.abs(x)<7.2&&z<9.4);
+ const travelValid=(x:number,z:number,radius:number)=>marketWalkable(x,z,radius)&&(playerVendor||!(Math.abs(x)<7.2&&z<9.4));
  function roam(w:typeof walkers[number],dt:number){
   let s=roaming.get(w.actor);
   if(!s){s={zone:-1,previous:-1,speed:1.02+Math.random()*.48,stall:0,best:Infinity,visits:Math.floor(Math.random()*3),actionTime:0};roaming.set(w.actor,s);}
@@ -392,9 +399,9 @@ export function createBuburMarket(scene:THREE.Scene,tier:string,audio:(cue:Marke
     !bodiesFor(a).some(b=>Math.hypot(b.x-q.point.x,b.z-q.point.z)<.9));
    let visit:RoamVisit|undefined;
    if(!s.carryTime&&free.length&&(s.visits%2===0||Math.random()<.26))visit=free[Math.floor(Math.random()*free.length)]!;
-   const candidates=marketRoamZones.map((zone,i)=>({i,zone,dist:Math.hypot(zone.x-p.x,zone.z-p.z)}))
+   const candidates=roamZones.map((zone,i)=>({i,zone,dist:Math.hypot(zone.x-p.x,zone.z-p.z)}))
     .filter(q=>q.i!==s.zone&&q.i!==s.previous&&q.dist>3.5&&marketRoamWalkable(q.zone.x,q.zone.z,radius));
-   const pool=candidates.length?candidates:marketRoamZones.map((zone,i)=>({i,zone,dist:Math.hypot(zone.x-p.x,zone.z-p.z)})).filter(q=>q.dist>2&&marketRoamWalkable(q.zone.x,q.zone.z,radius));
+   const pool=candidates.length?candidates:roamZones.map((zone,i)=>({i,zone,dist:Math.hypot(zone.x-p.x,zone.z-p.z)})).filter(q=>q.dist>2&&marketRoamWalkable(q.zone.x,q.zone.z,radius));
    const choices=pool.filter(q=>!Array.from(roaming.entries()).some(([other,state])=>other!==a&&state.zone===q.i));
    const choicesOrPool=choices.length?choices:pool;
    const pick=choicesOrPool[Math.floor(Math.random()*choicesOrPool.length)];
@@ -428,13 +435,13 @@ export function createBuburMarket(scene:THREE.Scene,tier:string,audio:(cue:Marke
    }
   }
  }
- return {owners:{bubur:vendor,hijab:hijabOwner,alfamart:alfamart.cashier},talkers:street.talkers,prospects,purchase,leadOrder,leadStatus,leadOrders,leadCook,leadServe,leadPay,startEscort,cancelEscort,escortReady,drainServed:()=>served.splice(0),speech:()=>speech,hasEscort:(id:number)=>escort?.id===id,handoff,resetPurchases,update(dt:number,hold:THREE.Group|null=null,player?:THREE.Vector3){
+ return {owners:{bubur:vendor,hijab:hijabOwner,alfamart:alfamart?.cashier??hijabOwner},talkers:street?.talkers??[],prospects,purchase,leadOrder,leadStatus,leadOrders,leadCook,leadServe,leadPay,startEscort,cancelEscort,escortReady,drainServed:()=>served.splice(0),speech:()=>speech,hasEscort:(id:number)=>escort?.id===id,handoff,resetPurchases,update(dt:number,hold:THREE.Group|null=null,player?:THREE.Vector3){
   playerBody=player;nextRoamPlan=Math.max(0,nextRoamPlan-dt);
   if(player&&escort&&prospects[escort.id]?.actor!==hold)updateEscort(dt,player);
   if(speech){speech.left-=dt;if(speech.left<=0)speech=null;}
   for(const p of prospects){const buy=purchases.get(p.id);if(buy&&p.actor!==hold)updatePurchase(p,buy,dt);}
   if(!playerVendor)updateVendor(dt);
-  if(player){
+  if(player&&alfamart&&store&&street){
    const shoppers=alfamart.update(dt,hold,player);
    const escorted=escort&&prospects[escort.id]?.actor;
    if(escorted)shoppers.push(escorted);
@@ -442,12 +449,12 @@ export function createBuburMarket(scene:THREE.Scene,tier:string,audio:(cue:Marke
    street.update(dt,player);
    document.documentElement.dataset.alfamartDoor=store.root.userData.doorOpen?'open':'closed';
   }
-  for(const w of walkers){if(w.actor===hold)continue;const p=prospects.find(p=>p.actor===w.actor),buy=p?purchases.get(p.id):undefined;if(p&&(escort?.id===p.id||alfamart.has(p.id)))continue;if(buy&&buy.stage!=='done')continue;
+  for(const w of walkers){if(w.actor===hold)continue;const p=prospects.find(p=>p.actor===w.actor),buy=p?purchases.get(p.id):undefined;if(p&&(escort?.id===p.id||alfamart?.has(p.id)))continue;if(buy&&buy.stage!=='done')continue;
    if((buy?.stage==='done'||p&&completedAlfamart.has(p.id))&&!w.actor.userData.marketDeparture){w.actor.userData.marketDeparture=true;w.points=[];w.index=0;w.wait=.6;const previous=roaming.get(w.actor);if(previous)releaseVisit(w.actor,previous);roaming.delete(w.actor);}
    roam(w,dt);
   }
   // Completed customers rejoin free exploration without returning to a fixed loop.
-  for(const p of prospects){const buy=purchases.get(p.id);if((buy?.stage==='done'||completedAlfamart.has(p.id))&&!alfamart.has(p.id)&&!walkers.some(w=>w.actor===p.actor))walkers.push({actor:p.actor,points:[],index:0,wait:1.5});}
+  for(const p of prospects){const buy=purchases.get(p.id);if((buy?.stage==='done'||completedAlfamart.has(p.id))&&!alfamart?.has(p.id)&&!walkers.some(w=>w.actor===p.actor))walkers.push({actor:p.actor,points:[],index:0,wait:1.5});}
   document.documentElement.dataset.marketAmbientVisits=String(ambientCycles);
   document.documentElement.dataset.marketQueue=String(line.length);
   document.documentElement.dataset.marketCompleted=String([...purchases.values()].filter(p=>p.stage==='done').length);
