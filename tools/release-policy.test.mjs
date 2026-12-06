@@ -414,17 +414,18 @@ test('LP3 celebration contains one ihram character and all 23 unique gifts in th
  assert.ok(css.includes('.souvenir-fullscreen {'));assert.ok(css.includes('grid-template-columns:repeat(6,minmax(0,1fr))'));
 });
 
-test('LP3 explicit motion preference honors OS by default and can be enabled by the visitor',()=>{
- const code=fs.readFileSync(new URL('../public/lp3-media/motion-preference.js',import.meta.url),'utf8');
- const classes=new Set(),events={},attrs={},storage=new Map();
- const button={hidden:true,textContent:'',setAttribute(k,v){attrs[k]=v;},addEventListener(k,fn){events[k]=fn;}};
- const window={matchMedia:()=>({matches:true}),localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)}};
- const document={documentElement:{classList:{toggle(k,v){v?classes.add(k):classes.delete(k);}}},getElementById:()=>button};
- vm.runInNewContext(code,{window,document});
- assert.equal(window.hajjiMotion.matches,true);assert.equal(button.hidden,false);
- let changes=0;window.hajjiMotion.addEventListener('change',()=>changes++);
- events.click();assert.equal(window.hajjiMotion.matches,false);assert.ok(classes.has('motion-enabled'));assert.equal(changes,1);
- events.click();assert.equal(window.hajjiMotion.matches,true);assert.ok(!classes.has('motion-enabled'));
+test('LP3 hero starts its cinematic background without a motion toggle, with gentler reduced-motion playback',()=>{
+ const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
+ const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
+ assert.ok(!html.includes('id="motion-preference"'));
+ assert.ok(!html.includes('Aktifkan animasi'));
+ assert.ok(!html.includes('motion-preference.js'));
+ assert.ok(css.includes('animation:background-cinematic-pan 12s ease-in-out infinite alternate'));
+ assert.ok(css.includes('html body main .hero-art:not(.is-background-limited) img{animation-duration:28s!important}'));
+ assert.ok(css.includes('.is-background-offscreen img{animation-play-state:paused}'));
+ assert.ok(css.includes('.is-background-limited img{animation:none!important;transform:none!important}'));
+ assert.ok(!css.includes('html:not(.motion-enabled) .hero-art img,'));
+ assert.ok(css.includes('html:not(.motion-enabled) .solution-art img,html:not(.motion-enabled) .souvenir-scene img{animation:none!important;transform:none!important}'));
 });
 
 test('LP3 affiliate is a black single-column fullscreen section with game-style avatars and registration CTA',()=>{
@@ -471,7 +472,7 @@ test('LP3 uses black marketing backgrounds and high-contrast cards without chang
  const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
  const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
  const theme=css.slice(css.lastIndexOf('/* LP3 Black & Gold design system.'));
- assert.ok(html.includes('landing.css?v=20261205-social-proof'));
+ assert.ok(html.includes('landing.css?v=20261206-hero-autoplay'));
  assert.ok(theme.includes('body{background:#080808;color:#f8f7f4}'));
  assert.ok(theme.includes('main#konten{'));assert.ok(theme.includes('--muted:#d0cbc1'));
  for(const selector of ['.site-header{','.header-actions','main .opening-points li{','main .level-gallery li{','main .souvenir-card{','main .audience-grid li{','main .pricing{','main .price-box{','main .disclosure{']){

@@ -328,7 +328,12 @@ html body main .pillar-viewport:active .pillar-track{animation-play-state:paused
  .hero-art img,.solution-art img,.souvenir-scene img{animation-duration:16s}
 }
 @media(prefers-reduced-motion:reduce){
- html:not(.motion-enabled) .hero-art img,html:not(.motion-enabled) .solution-art img,html:not(.motion-enabled) .souvenir-scene img{animation:none!important;transform:none!important}
+ html:not(.motion-enabled) .solution-art img,html:not(.motion-enabled) .souvenir-scene img{animation:none!important;transform:none!important}
+ /* Hero autoplay is intrinsic. Use a smaller, slower pan for reduced-motion
+    visitors; pointer and scroll parallax still respect their device setting. */
+ html body main .hero-art{--bg-pan:4px;--bg-scale-a:1.24;--bg-scale-b:1.25}
+ html body main .hero-art:not(.is-background-limited) img{animation-duration:28s!important}
+ @media(min-width:621px){html body main .hero-art{--bg-scale-a:1.38;--bg-scale-b:1.39}}
 }
 
 /* Level carousel: three foreground cards, with cards traveling around a deep rear orbit. */
@@ -724,8 +729,6 @@ main .souvenir-screen{margin-top:0}
 @media(prefers-reduced-motion:reduce){html:not(.motion-enabled) .souvenir-card:hover{transform:none}}
 /* Conversion motion: keep the registration action visible and readable.
    No countdowns, artificial scarcity, or extra checkout steps. */
-.motion-preference{background:#181818db;color:#fff;border:1px solid #ffffff70;border-radius:999px;padding:10px 15px;min-height:44px;font-size:14px;font-weight:750}
-.motion-preference[aria-pressed="true"]{border-color:#ffd34a;color:#ffe8a1}
 .hero-actions .btn.primary,.header-actions .btn.primary{position:relative;isolation:isolate;overflow:hidden}
 .hero-actions .btn.primary::after,.header-actions .btn.primary::after{content:"";position:absolute;inset:-3px;pointer-events:none;z-index:-1;background:linear-gradient(112deg,transparent 20%,#fff9c980 46%,transparent 66%);transform:translateX(-120%);animation:cta-gold-sweep 7s linear infinite}
 @keyframes cta-gold-sweep{0%,67%{transform:translateX(-120%)}86%,100%{transform:translateX(120%)}}
