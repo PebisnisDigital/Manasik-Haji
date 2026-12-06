@@ -412,8 +412,9 @@ export function createBuburMarket(scene:THREE.Scene,tier:string,audio:(cue:Marke
 
 
 type SalesState={job:SalesJob|null;accepted:number[];rejected:number[];claimed:boolean;pending:number|null;serving:number|null;product:number|null};
-const storeKey=document.documentElement.classList.contains('buburLeadMode')?'hajji-tukangbubur-sales-v1':'hajji-market-sales-v1';
-function salesStorage(){return document.documentElement.classList.contains('buburLeadMode')?localStorage:sessionStorage;}
+const leadSales=()=>typeof document!=='undefined'&&document.documentElement.classList.contains('buburLeadMode');
+const storeKey=leadSales()?'hajji-tukangbubur-sales-v1':'hajji-market-sales-v1';
+function salesStorage(){return leadSales()?localStorage:sessionStorage;}
 export function loadSales(job?:SalesJob):SalesState{
  const validId=(value:unknown):value is number=>typeof value==='number'&&Number.isInteger(value)&&value>=0&&value<16;
  try{
