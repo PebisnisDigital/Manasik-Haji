@@ -719,38 +719,42 @@ test('Tukang Bubur has its own public game route, original 3D lobby, independent
 });
 
 
-test('Tukang Bubur serves FIFO batches and receives payment only after customers return from eating',()=>{
+test('Tukang Bubur seats customers before cooking and accepts payment only after dining',()=>{
  const market=fs.readFileSync(new URL('../src/buburMarket.ts',import.meta.url),'utf8');
  const lobby=fs.readFileSync(new URL('../src/lobby.ts',import.meta.url),'utf8');
  assert.ok(market.includes('if(playerVendor){vendor.visible=false;vendor.userData.noCollision=true;}'));
  assert.ok(market.includes('if(!playerVendor)updateVendor(dt)'));
- assert.ok(market.includes("line[0]!==id||buy.stage!=='queue'"));
+ assert.ok(market.includes("const freeSeat=playerVendor&&job==='bubur'&&!restored?seats.findIndex(s=>s.busy===null):-1"));
+ assert.ok(market.includes("if(playerVendor&&job==='bubur'&&!restored&&freeSeat<0)return;"));
+ assert.match(market,/seat\.busy=id;buy\.seat=freeSeat;buy\.stage='seat-walk'/);
+ assert.match(market,/function leadCook\([^\n]+buy\.stage!=='seated'[^\n]+seats\[buy\.seat\]\?\.busy!==id/);
  assert.ok(market.includes("buy.stage='cooking'"));
  assert.ok(market.includes("buy.stage='ready-to-serve'"));
- assert.ok(market.includes("line[0]!==id||buy.stage!=='ready-to-serve'"));
- assert.ok(market.includes('line.shift()'));
- assert.ok(market.includes("buy.stage='seat-walk'"));
- assert.ok(market.includes("buy.stage='pay-walk'"));
+ assert.match(market,/a\.position\.copy\(seat\.point\);[^\n]+buy\.stage='seated'/);
+ assert.match(market,/buy\.stage==='eat'[^\n]+buy\.time>=5\.0[^\n]+seats\[buy\.seat\]!\.busy=null;[^\n]+buy\.stage='pay-walk'/);
  assert.ok(market.includes("buy.stage!=='pay-ready'||payLine[0]!==id"));
  assert.ok(market.includes('payLine.shift();markServed(id,buy)'));
  assert.ok(lobby.includes('const BUBUR_BATCH=3'));
- assert.ok(lobby.includes("button('Silakan antre'"));
+ assert.ok(lobby.includes("button('Silakan duduk'"));
+ assert.ok(!lobby.includes("button('Silakan antre'"));
  assert.ok(lobby.includes("label:'MULAI MELAYANI'"));
  assert.ok(lobby.includes("label:'BUAT BUBUR'"));
- assert.ok(lobby.includes("label:'SERAHKAN BUBUR'"));
+ assert.ok(lobby.includes("?'BERIKAN BUBUR':'ANTAR BUBUR'"));
  assert.ok(lobby.includes("label:'TERIMA BAYARAN'"));
  assert.ok(lobby.includes('if(buburLead&&!buburMarket.leadOrders().length)buburServingBatch=false'));
  assert.ok(lobby.includes('if(buburServingBatch||orders.length>=Math.min(BUBUR_BATCH,SALES_TARGET-sales.accepted.length)'));
 });
 
-test('Tukang Bubur walks to the queued customer before transferring the bowl',()=>{
+test('Tukang Bubur walks to the seated customer and serves the bowl at the table',()=>{
  const market=fs.readFileSync(new URL('../src/buburMarket.ts',import.meta.url),'utf8');
  const lobby=fs.readFileSync(new URL('../src/lobby.ts',import.meta.url),'utf8');
  const serve=market.slice(market.indexOf(' function leadServe('),market.indexOf(' function leadPay('));
  assert.ok(serve.includes('player.position.distanceTo(customer.actor.position)>1.25'));
  assert.ok(!serve.includes('>3.5'));
- assert.ok(serve.includes('customer.actor.rotation.y=Math.atan2'));
- assert.ok(serve.includes('customer.actor.add(meal.prop)'));
+ assert.ok(serve.includes('if(!seat||seat.busy!==id)return false;'));
+ assert.ok(serve.includes('meal.prop.position.copy(seat.table)'));
+ assert.ok(serve.includes('customer.actor.rotation.y=seat.yaw'));
+ assert.ok(serve.includes("buy.stage='eat'"));
  assert.ok(!serve.includes('markServed('));
  assert.ok(lobby.includes('buburDelivery={id:ready.id,route:[],retry:0,elapsed:0,faceTime:0}'));
  assert.ok(lobby.includes('if(dist<=1.15)'));
