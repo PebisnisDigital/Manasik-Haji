@@ -4,7 +4,7 @@ import {mountGameplaySettings,gearIcon} from './gameplaySettings.ts';
 import {humanBodies} from './characters/HumanActors.ts';
 import {bodyClear,sweepGround} from './sim/GroundCollision.ts';
 import {mountGateVideotron} from './gateVideotron.ts';
-import {createBuburMarket,BUBUR_POINT,marketWalkable,insideHijab,insideMarketShop,escortDestination,planEscortRoute,planMarketRoute,keepMarketCameraClear,loadSales,saveSales,salesDialog,salesResponse,salesNames,salesCommission,SALES_TARGET,type SalesJob} from './buburMarket.ts';
+import {createBuburMarket,BUBUR_POINT,BUBUR_LEAD_POINT,marketWalkable,insideHijab,insideMarketShop,escortDestination,planEscortRoute,planMarketRoute,keepMarketCameraClear,loadSales,saveSales,salesDialog,salesResponse,salesNames,salesCommission,SALES_TARGET,type SalesJob} from './buburMarket.ts';
 import {canWalkOnPlaza,LEGACY_PLAZA,legacyPlazaSolids,PLAZA,BUBUR_OFFICE_X} from './lobbyGround.ts';
 import {insideAlfamart} from './alfamartStore.ts';
 import {ALFAMART_PRODUCTS,alfamartOffers,alfamartResponse} from './alfamartProducts.ts';
@@ -398,7 +398,7 @@ function currentGateAction():GateAction|null{
  const p=gateGuide(avatar).slot,female=avatar==='female',pos=hero.root.position;
  if(departure)return null;
  if(buburLead&&buburMarket){
-  const orders=buburMarket.leadOrders(),cartNear=Math.hypot(pos.x-BUBUR_POINT.x,pos.z-BUBUR_POINT.z)<=2.85;
+  const orders=buburMarket.leadOrders(),cartNear=Math.hypot(pos.x-BUBUR_LEAD_POINT.x,pos.z-BUBUR_LEAD_POINT.z)<=2.85;
   if(buburServingBatch){
    if(buburDelivery||orders.some(o=>o.stage==='cooking'))return null;
    const ready=orders.find(o=>o.stage==='ready-to-serve');
@@ -406,14 +406,14 @@ function currentGateAction():GateAction|null{
    const pay=orders.find(o=>o.stage==='pay-ready');
    if(pay&&cartNear&&pos.distanceTo(pay.point)<=2.3)return {id:'bubur',title:pay.name.toUpperCase(),line:'Sudah selesai makan · siap membayar',label:'TERIMA BAYARAN',point:pay.point.clone().add(new THREE.Vector3(0,1.9,0)),run:()=>{if(buburMarket?.leadPay(pay.id,hero.root))settleMarketSales();}};
    const head=orders.find(o=>o.stage==='seated');
-   if(!ready&&head&&cartNear)return {id:'bubur',title:'GEROBAK BUBUR',line:'Pesanan berikutnya: '+head.name,label:'BUAT BUBUR',point:BUBUR_POINT.clone(),run:()=>{if(buburMarket?.leadCook(head.id,hero.root)){stopMotion();salesHud();}}};
+   if(!ready&&head&&cartNear)return {id:'bubur',title:'GEROBAK BUBUR',line:'Pesanan berikutnya: '+head.name,label:'BUAT BUBUR',point:BUBUR_LEAD_POINT.clone(),run:()=>{if(buburMarket?.leadCook(head.id,hero.root)){stopMotion();salesHud();}}};
    return null;
   }
   if(sales.accepted.length>=SALES_TARGET)return null;
-  if(orders.length&&cartNear)return {id:'bubur',title:'GEROBAK BUBUR',line:orders.length+' pelanggan sudah memesan',label:'MULAI MELAYANI',point:BUBUR_POINT.clone(),run:()=>{buburServingBatch=true;salesHud();}};
+  if(orders.length&&cartNear)return {id:'bubur',title:'GEROBAK BUBUR',line:orders.length+' pelanggan sudah memesan',label:'MULAI MELAYANI',point:BUBUR_LEAD_POINT.clone(),run:()=>{buburServingBatch=true;salesHud();}};
   const customer=buburMarket.prospects.filter(p=>!orders.some(o=>o.id===p.id)&&!sales.accepted.includes(p.id)&&!sales.rejected.includes(p.id)&&marketWalkable(p.actor.position.x,p.actor.position.z)).map(p=>({p,d:Math.hypot(pos.x-p.actor.position.x,pos.z-p.actor.position.z)})).filter(x=>x.d<=2.25).sort((a,b)=>a.d-b.d)[0]?.p;
   if(customer)return {id:`prospect-${customer.id}`,title:customer.name,line:'Calon pembeli bubur ayam',label:'TAWARKAN BUBUR',point:customer.actor.position.clone().add(new THREE.Vector3(0,1.95,0)),run:()=>offerProspect(customer)};
-  if(sales.rejected.some(id=>id%4!==3)&&cartNear)return {id:'bubur',title:'GEROBAK BUBUR',line:'Perbaiki cara menawarkan dagangan',label:'COBA JUALAN LAGI',point:BUBUR_POINT.clone(),run:()=>{sales.rejected=sales.rejected.filter(id=>id%4===3);saveSales(sales);salesHud();}};
+  if(sales.rejected.some(id=>id%4!==3)&&cartNear)return {id:'bubur',title:'GEROBAK BUBUR',line:'Perbaiki cara menawarkan dagangan',label:'COBA JUALAN LAGI',point:BUBUR_LEAD_POINT.clone(),run:()=>{sales.rejected=sales.rejected.filter(id=>id%4===3);saveSales(sales);salesHud();}};
   return null;
  }
  if(!registrationHall)return null;
