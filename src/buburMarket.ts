@@ -412,11 +412,12 @@ export function createBuburMarket(scene:THREE.Scene,tier:string,audio:(cue:Marke
 
 
 type SalesState={job:SalesJob|null;accepted:number[];rejected:number[];claimed:boolean;pending:number|null;serving:number|null;product:number|null};
-const storeKey='hajji-market-sales-v1';
+const storeKey=document.documentElement.classList.contains('buburLeadMode')?'hajji-tukangbubur-sales-v1':'hajji-market-sales-v1';
+function salesStorage(){return document.documentElement.classList.contains('buburLeadMode')?localStorage:sessionStorage;}
 export function loadSales(job?:SalesJob):SalesState{
  const validId=(value:unknown):value is number=>typeof value==='number'&&Number.isInteger(value)&&value>=0&&value<16;
  try{
-  const s=JSON.parse(sessionStorage.getItem(job?storeKey+'-'+job:storeKey)??'null');
+  const s=JSON.parse(salesStorage().getItem(job?storeKey+'-'+job:storeKey)??'null');
   if(s&&(s.job==='bubur'||s.job==='hijab'||s.job==='alfamart')&&Array.isArray(s.accepted)&&Array.isArray(s.rejected)){
    const accepted=[...new Set<number>(s.accepted.filter(validId))],rejected=[...new Set<number>(s.rejected.filter(validId))];
    const product=Number.isInteger(s.product)&&ALFAMART_PRODUCTS[s.product]?s.product as number:null;
@@ -429,8 +430,8 @@ export function loadSales(job?:SalesJob):SalesState{
 export function saveSales(s:SalesState){
  try{
   const json=JSON.stringify(s);
-  sessionStorage.setItem(storeKey,json);
-  if(s.job)sessionStorage.setItem(storeKey+'-'+s.job,json);
+  salesStorage().setItem(storeKey,json);
+  if(s.job)salesStorage().setItem(storeKey+'-'+s.job,json);
  }catch{}
 }
 export function salesResponse(id:number,pitch:number,job:SalesJob){

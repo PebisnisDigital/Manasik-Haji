@@ -35,6 +35,7 @@ import {bootTenant,slug,tenantUrl} from './tenant.ts';
 type Avatar='male'|'female';type Program='hajj'|'umrah';
 const $=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
 const btn=(id:string)=>$<HTMLButtonElement>(id);
+const buburLead=document.documentElement.classList.contains('buburLeadMode');
 const gateMode=document.documentElement.classList.contains('ticketMode'),entranceMode=document.documentElement.classList.contains('entranceMode'),guideMode=entranceMode||new URLSearchParams(location.search).has('guide');
 if(guideMode)document.documentElement.classList.add('guideMode');
 let entranceFramePresented=false;
@@ -47,7 +48,7 @@ let chosenProgram:Program='umrah';let avatar:Avatar='male',selected=false,modal=
 type Actor={root:THREE.Group;legs:THREE.Group[];arms:THREE.Group[]};let budget:ReturnType<typeof createRenderBudget>;let r:THREE.WebGLRenderer,s:THREE.Scene,cam:THREE.PerspectiveCamera,hero:Actor;const guides={} as Record<Program,Actor>;const keys=new Set<string>();let joy=new THREE.Vector2(),last=0,walkPhase=0;const start=new THREE.Vector3(0,0,4.1);const placements={hajj:new THREE.Vector3(-2.5,0,-1.8),umrah:new THREE.Vector3(2.5,0,-1.8)};
 let registrationHall:ReturnType<typeof createRegistrationHall>|undefined;
 let buburMarket:ReturnType<typeof createBuburMarket>|undefined;
-const sales=loadSales();let salesHold:THREE.Group|null=null;let escortRoute:THREE.Vector3[]|null=null,escortArrived=false,escortManual=false,escortStall=0,escortLastDistance=Infinity;
+const sales=loadSales(buburLead?'bubur':undefined);if(buburLead)sales.job='bubur';let salesHold:THREE.Group|null=null;let escortRoute:THREE.Vector3[]|null=null,escortArrived=false,escortManual=false,escortStall=0,escortLastDistance=Infinity;
 function resetEscortRoute(){escortRoute=null;escortArrived=false;escortManual=sales.job==='alfamart'&&sales.pending!==null;escortStall=0;escortLastDistance=Infinity;}
 const ownerNames={bubur:'Pemilik Bubur Ayam',hijab:'Kasir KOKOSALAMA',alfamart:'Kasir Alfamart'} as const;
 const salesDestination={bubur:'gerobak bubur',hijab:'kasir KOKOSALAMA',alfamart:'kasir Alfamart'} as const;
@@ -60,12 +61,15 @@ function facePlayer(actor:THREE.Group){
 }
 function salesHud(){
  const job=sales.job;if(!job)return;
+ if(buburLead){paintBuburLedger();$('instruction').textContent=sales.serving!==null?'Pembeli sedang dilayani…':sales.pending!==null?'Antar pembeli ke gerobak bubur · laporkan ke penjual':sales.accepted.length>=SALES_TARGET?'Alhamdulillah! Target pertama tercapai. Lihat hadiah.':'Dekati calon pembeli · pilih tawaran yang sopan · antar ke gerobak';return;}
  $('instruction').textContent=sales.serving!==null?'Pembeli sedang dilayani · komisi segera masuk':
   sales.pending!==null?(escortManual?'Antar ':escortArrived?'Tiba · laporkan ':'Mengantar otomatis ')+(buburMarket?.prospects[sales.pending]?.name??'pembeli')+' ke '+salesDestination[job]+' · lalu lapor ke penjual':
   sales.claimed?'Hadiah '+(currentLandingCoupon()||'kupon')+' sudah diklaim · menuju loket':
   sales.accepted.length>=SALES_TARGET?'Target tercapai! Kembali ke '+ownerNames[job]:
   'Sales '+salesNames[job]+' · '+sales.accepted.length+'/'+SALES_TARGET+' pembeli · Komisi virtual Rp'+(sales.accepted.length*salesCommission[job]).toLocaleString('id-ID');
 }
+function paintBuburLedger(){const panel=$('buburLedger'),n=sales.accepted.length;panel.hidden=!selected;const money='Rp'+(n*salesCommission.bubur).toLocaleString('id-ID'),count=n+'/'+SALES_TARGET+' pembeli';if($('buburMoney').textContent!==money)$('buburMoney').textContent=money;if($('buburCount').textContent!==count)$('buburCount').textContent=count;$('buburReward').hidden=n<SALES_TARGET;}
+function buburReward(){if(!buburLead||sales.accepted.length<SALES_TARGET)return;openSales('Hadiah Tukang Bubur Naik Haji',(say,button,close)=>{say('Alhamdulillah! 10 pembeli berhasil dilayani. Tabungan haji virtual Rp'+(sales.accepted.length*salesCommission.bubur).toLocaleString('id-ID')+'.','system');say('Kejujuran, keramahan, dan konsisten berusaha adalah bekal perjalanan. Ini baru langkah awal menabung, bukan biaya haji sebenarnya.','system');say('Paket e-book bisnis, jualan, dan haji sedang disiapkan. Belum ada file yang bisa diunduh.','system');button('Kenali HAJJI.DIGITAL',()=>{close();location.assign('/');},true);button('Kembali bermain',close);});}
 function openSales(title:string,build:Parameters<typeof salesDialog>[1],hold:THREE.Group|null=null){if(modal||encounter||queueJoining||queueAuthorized||departure)return;modal=true;target=null;stopMotion();dismissGuideCall();salesHold=hold;if(hold)facePlayer(hold);salesDialog(title,build,()=>{modal=false;salesHold=null;stopMotion();salesHud();},side=>{const actor=side==='player'?hero.root:hold;return actor?projectGatePoint(actor.position.clone().add(new THREE.Vector3(0,1.95,0))):{x:innerWidth/2,y:innerHeight*.43,visible:false};});}
 let marketSpeech:HTMLElement|undefined;
 function paintMarketSpeech(){
@@ -83,12 +87,14 @@ function settleMarketSales(){
  for(const id of buburMarket.drainServed()){
   if(sales.serving!==id||!sales.job||sales.accepted.includes(id))continue;
   const job=sales.job;sales.accepted.push(id);sales.serving=null;sales.product=null;saveSales(sales);lobbySound.pickup();salesHud();
-  const text='Komisi virtual +Rp'+salesCommission[job].toLocaleString('id-ID')+' · '+sales.accepted.length+'/'+SALES_TARGET+' pembeli';
-  const badge=document.createElement('div');badge.className='gateWorldBubble detached';badge.style.cssText='position:fixed;z-index:15;left:50%;top:55px;transform:translateX(-50%);pointer-events:none';badge.setAttribute('role','status');const title=document.createElement('strong');title.textContent='KOMISI DITERIMA';const detail=document.createElement('p');detail.textContent=text;badge.append(title,detail);document.body.append(badge);setTimeout(()=>badge.remove(),3500);
-  if(sales.accepted.length>=SALES_TARGET){$('instruction').textContent='Target tercapai! Ambil kupon hadiah ke penjual.';}
+  const text=(buburLead?'Tabungan virtual +Rp':'Komisi virtual +Rp')+salesCommission[job].toLocaleString('id-ID')+' · '+sales.accepted.length+'/'+SALES_TARGET+' pembeli';
+  const badge=document.createElement('div');badge.className='gateWorldBubble detached';badge.style.cssText='position:fixed;z-index:15;left:50%;top:55px;transform:translateX(-50%);pointer-events:none';badge.setAttribute('role','status');const title=document.createElement('strong');title.textContent=buburLead?'TABUNGAN BERTAMBAH':'KOMISI DITERIMA';const detail=document.createElement('p');detail.textContent=text;badge.append(title,detail);document.body.append(badge);setTimeout(()=>badge.remove(),3500);
+  if(sales.accepted.length>=SALES_TARGET){$('instruction').textContent=buburLead?'Target tercapai! Lihat hadiah.':'Target tercapai! Ambil kupon hadiah ke penjual.';}
  }
 }
 function talkOwner(job:SalesJob){
+ if(buburLead&&job!=='bubur')return;
+ if(buburLead&&sales.accepted.length>=SALES_TARGET&&sales.pending===null&&sales.serving===null){buburReward();return;}
  openSales(ownerNames[job],(say,button,close,clear)=>{
   if(sales.serving!==null){say('Pembelimu sedang dilayani, tunggu sebentar ya.');button('Baik',close,true);}
   else if(sales.pending!==null){
@@ -106,7 +112,7 @@ function talkOwner(job:SalesJob){
    const reward=async()=>{clear();try{const code=await resolveLandingCoupon();const stored=claimLandingCoupon(code);sales.claimed=true;saveSales(sales);say('Terima kasih, Pak/Bu!','player');say('Kode kupon '+code+' · Gunakan saat daftar manasik. Besaran diskon dan tarif terbaru divalidasi di loket.','system');if(!stored)say('Catat kode ini dan masukkan secara manual di loket.','system');button('Ke loket pendaftaran',()=>{close();registrationAction();},true);button('Kembali',close);}catch(err){say(err instanceof Error?err.message:'Kupon belum dapat diperiksa.','system');button('Coba lagi',reward,true);button('Kembali',close);}};
    button(sales.claimed?'Lihat kode kupon':'Terima hadiah',reward,true);
   }
-  else if(sales.job===job){say('Sudah '+sales.accepted.length+' dari '+SALES_TARGET+' pembeli. Terus tawarkan dengan sopan.');if(sales.rejected.length>6||sales.rejected.filter(id=>id%4!==3).length>2)button('Coba misi dari awal',()=>{sales.accepted=[];sales.rejected=[];buburMarket?.resetPurchases();saveSales(sales);close();});}
+  else if(sales.job===job){say('Sudah '+sales.accepted.length+' dari '+SALES_TARGET+' pembeli. Terus tawarkan dengan sopan.');if(buburLead){if(sales.rejected.some(id=>id%4!==3))button('Coba tawarkan lagi',()=>{sales.rejected=sales.rejected.filter(id=>id%4===3);saveSales(sales);close();});button('Lanjut jualan',close,true);return;}if(sales.rejected.length>6||sales.rejected.filter(id=>id%4!==3).length>2)button('Coba misi dari awal',()=>{sales.accepted=[];sales.rejected=[];buburMarket?.resetPurchases();saveSales(sales);close();});}
   else if(sales.job){
    say('Misi '+salesNames[sales.job]+' masih tersimpan. Mau beralih ke '+salesNames[job]+'?');
    button('Beralih misi',()=>{
@@ -183,7 +189,7 @@ let departure:{href:string;side:number;route:THREE.Vector3[];retry:number;stall:
 function cancelDeparture(){departure?.overlay?.remove();departure=null;registrationHall?.leave(avatar==='female');registrationHall?.setRegistrationBusy(false);}
 function startDeparture(href:string){closeGateDialogue=undefined;encounter=false;encounterProgram=null;gateEncounter=null;queueAuthorized=false;queueJoining=false;resetQueueApproach();target=null;stopMotion();dismissGuideCall();cameraPointer=null;resetCameraStick();registrationHall?.leave(avatar==='female');registrationHall?.setRegistrationBusy(false);departure={href,side:avatar==='female'?1:-1,route:[],retry:0,stall:0,best:Infinity,fade:0,navigated:false};$('instruction').textContent='Tiket aktif · berjalan menuju pintu keberangkatan';}
 function leaveRegistrationQueue(){if(registrationHall&&(queueJoining||queueAuthorized)){registrationHall.leave(avatar==='female');registrationHall.setRegistrationBusy(false);}queueJoining=false;queueStage=0;queueAuthorized=false;resetQueueApproach();stopMotion();}
-function registrationAction(){if(!selected||modal||encounter||portraitBlocked||departure||sales.pending!==null||sales.serving!==null)return;if(queueJoining||queueAuthorized)return;if(!sceneReady||!registrationHall){$('instruction').textContent='Arena antrean belum tersedia. Muat ulang halaman.';return;}target=null;stopMotion();queueJoining=true;queueStage=0;resetQueueApproach();registrationHall.join(avatar==='female');dismissGuideCall();$('instruction').textContent='Menuju bagian belakang antrean';}
+function registrationAction(){if(buburLead)return;if(!selected||modal||encounter||portraitBlocked||departure||sales.pending!==null||sales.serving!==null)return;if(queueJoining||queueAuthorized)return;if(!sceneReady||!registrationHall){$('instruction').textContent='Arena antrean belum tersedia. Muat ulang halaman.';return;}target=null;stopMotion();queueJoining=true;queueStage=0;resetQueueApproach();registrationHall.join(avatar==='female');dismissGuideCall();$('instruction').textContent='Menuju bagian belakang antrean';}
 const guideRings:Partial<Record<Program,THREE.Mesh<THREE.RingGeometry,THREE.MeshBasicMaterial>>>= {};
 const guideLines={
  male:['Assalamualaikum, Akhi! Mari ke sini.','Mau tahu tentang HAJJI.DIGITAL?','Silakan datang, saya jelaskan dulu.'],
@@ -242,6 +248,7 @@ function gateProject(p:Program,clerk:boolean,side:'guide'|'player'|'desk'){
  const point=actor.position.clone();point.y+=side==='guide'&&clerk?1.74:2.12;return projectGatePoint(point);
 }
 function greet(p:Program){
+ if(buburLead)return;
  if(modal||encounter||!selected||portraitBlocked)return;
  if(guideMode&&p!==gateGuide(avatar).slot){target=null;$('instruction').textContent='Temui '+gateGuide(avatar).name+'.';return;}
  tutorial.event({type:'guide'});encounter=true;encounterProgram=p;target=null;stopMotion();
@@ -264,7 +271,7 @@ $<HTMLFormElement>('registerForm').onsubmit=async e=>{e.preventDefault();if(port
 btn('resumeTraining').onclick=()=>{const j=readCore(chosenProgram);if(j&&!portraitBlocked)location.assign(coreUrl(j));};
 btn('closeRegister').onclick=()=>{$('registerModal').hidden=true;$<HTMLFormElement>('registerForm').reset();modal=false;encounter=false;resetPosition();$('instruction').textContent='Temui pemandu';};
 function choose(a:Avatar){if(departure)cancelDeparture();if(queueJoining||queueAuthorized)leaveRegistrationQueue();guideIntroduced=false;guidePlayerName='';gateEncounter=null;avatar=a;selected=true;modal=false;encounter=false;target=null;$('avatarModal').hidden=true;$('instruction').textContent='Temui pemandu';if(sceneReady){s.remove(hero.root);hero.root.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();if(!Array.isArray(o.material))o.material.dispose();}});hero=person(avatar==='female',avatar==='female'?0x64867a:0xf4ead6,true);resetPosition();}tutorial.paint();}
-function selectAtGate(a:Avatar){if(guideMode&&!saveSetup({...readSetup()??defaultSetup(),avatar:a})){$('instruction').textContent='Pilihan belum tersimpan. Periksa penyimpanan browser.';return;}choose(a);if(guideMode){resetGuideCall(true);$('instruction').textContent='Dekati '+gateGuide(avatar).name+' untuk berbicara, atau papan antrean untuk mendaftar';}}
+function selectAtGate(a:Avatar){if(buburLead){choose(a);guideIntroduced=true;dismissGuideCall();if(sceneReady){const pos=escortDestination('bubur');if(marketWalkable(pos.x,pos.z)){hero.root.position.copy(pos);heading=Math.PI;hero.root.rotation.y=heading;resetCamera();}}saveSales(sales);salesHud();return;}if(guideMode&&!saveSetup({...readSetup()??defaultSetup(),avatar:a})){$('instruction').textContent='Pilihan belum tersimpan. Periksa penyimpanan browser.';return;}choose(a);if(guideMode){resetGuideCall(true);$('instruction').textContent='Dekati '+gateGuide(avatar).name+' untuk berbicara, atau papan antrean untuk mendaftar';}}
 btn('male').onclick=()=>selectAtGate('male');btn('female').onclick=()=>selectAtGate('female');btn('goHajj').onclick=()=>go('hajj');btn('goUmrah').onclick=()=>go('umrah');btn('change').onclick=()=>{if(entranceMode&&!entranceFramePresented)return;if(guideMode){closeGateDialogue?.();if(departure)cancelDeparture();leaveRegistrationQueue();dismissGuideCall();}clearTimeout(dialogueTimer);encounter=false;encounterProgram=null;target=null;modal=true;stopMotion();$('bubble').hidden=true;$('registerModal').hidden=true;$('avatarModal').hidden=false;btn(avatar).focus();};
 const mat=(c:number)=>new THREE.MeshStandardMaterial({color:c,roughness:.78});
 function mesh(g:THREE.BufferGeometry,m:THREE.Material,x:number,y:number,z:number,parent:THREE.Object3D){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
@@ -283,7 +290,7 @@ for(const x of [-6,-3,0,3,6]){const arc=mesh(new THREE.TorusGeometry(1.24,.15,10
 placa(guideMode?'PUSAT MANASIK':'UMROH.DIGITAL',guideMode?'PENDAFTARAN PESERTA':'',0,-5.67);
 for(const p of ['hajj','umrah'] as const){const pos=placements[p];const ring=new THREE.Mesh(new THREE.RingGeometry(.79,.91,64).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xd4bb83,side:THREE.DoubleSide,transparent:true,opacity:.65,depthWrite:false}));ring.position.set(pos.x,.012,pos.z);s.add(ring);guideRings[p]=ring;const actor=person(p==='umrah',p==='umrah'?0x52796b:0xeae2cc);actor.root.position.copy(pos);actor.root.position.y=0;guides[p]=actor;if(!guideMode)placa(p==='hajj'?'MANASIK HAJI':'MANASIK UMROH','',pos.x,-3.65);}
 for(const x of (guideMode?[-8.3,8.3]:[-6.5,6.5]))for(const z of [-2.6,3.5]){mesh(new THREE.CylinderGeometry(.55,.38,.49,12),sand,x,.245,z,s);box(.18,2,.18,mat(0x967c55),x,1.25,z,s);for(let k=0;k<9;k++){const o=ball(.3,teal,x+Math.cos(k*2.4)*.55,2.5+Math.sin(k)*.25,z+Math.sin(k*2.4)*.55,s);o.scale.set(1.4,.55,1.8);}}
-if(guideMode){const souvenir=buildGateSouvenirShowcase(s);document.documentElement.dataset.gateSouvenirCount=String(souvenir.userData.rewardCount);registrationHall=createRegistrationHall(s,marketWalkable);buburMarket=createBuburMarket(s,tier,cue=>lobbySound.market(cue));if(sales.job){for(const id of sales.accepted)buburMarket.purchase(id,sales.job,true);if(sales.serving!==null){const customer=buburMarket.prospects[sales.serving];if(customer){customer.actor.position.copy(escortDestination(sales.job));buburMarket.purchase(sales.serving,sales.job,false,sales.product??0);}else{sales.serving=null;saveSales(sales);}}}videotron=mountGateVideotron($('lobby'),$<HTMLCanvasElement>('world'));}
+if(guideMode){const souvenir=buildGateSouvenirShowcase(s);document.documentElement.dataset.gateSouvenirCount=String(souvenir.userData.rewardCount);registrationHall=createRegistrationHall(s,marketWalkable);buburMarket=createBuburMarket(s,tier,cue=>lobbySound.market(cue));if(sales.job){for(const id of sales.accepted)buburMarket.purchase(id,sales.job,true);if(sales.serving!==null){const customer=buburMarket.prospects[sales.serving];if(customer){customer.actor.position.copy(escortDestination(sales.job));buburMarket.purchase(sales.serving,sales.job,false,sales.product??0);}else{sales.serving=null;saveSales(sales);}}}if(!buburLead)videotron=mountGateVideotron($('lobby'),$<HTMLCanvasElement>('world'));}
 hero=person(false,0xf4ead6,true);hero.root.position.copy(start);hero.root.rotation.y=Math.PI;heading=Math.PI;sceneReady=true;resize();requestAnimationFrame(frame);}
 function resize(){if(!sceneReady)return;const el=$<HTMLCanvasElement>('world');const w=Math.max(1,el.clientWidth),h=Math.max(1,el.clientHeight);budget.resize(w,h);cam.aspect=w/h;cam.fov=guideMode?(touchMode?65:w/h<.85?69:64):(touchMode?57:w/h<.85?66:60);cam.updateProjectionMatrix();videotron?.resize();}
 function syncOrientation(){const was=portraitBlocked;portraitBlocked=false;lobbySound.setPaused(portraitBlocked||introPlaying);const overlay=$('rotateScreen');overlay.hidden=!portraitBlocked;document.documentElement.classList.toggle('portraitBlocked',portraitBlocked);for(const id of ['avatarModal','registerModal'])$(id).inert=portraitBlocked;if(portraitBlocked!==was){if(portraitBlocked&&guideMode)dismissGuideCall();stopMotion();cameraPointer=null;pid=null;cameraInitialized=false;if(portraitBlocked)btn('rotateFullscreen').focus({preventScroll:true});else if(document.activeElement===btn('rotateFullscreen'))btn('fullscreen').focus({preventScroll:true});}resize();}
@@ -374,6 +381,7 @@ function currentGateAction():GateAction|null{
   if(sales.pending!==null&&!escortArrived&&!escortManual)return null;
   const owners=buburMarket.owners;
   for(const job of ['bubur','hijab','alfamart'] as const){
+   if(buburLead&&job!=='bubur')continue;
    const owner=owners[job],point=job==='bubur'?BUBUR_POINT.clone():owner.position.clone().add(new THREE.Vector3(0,1.9,0));
    const near=job==='alfamart'?pos.distanceTo(escortDestination(job))<1.6:Math.hypot(pos.x-point.x,pos.z-point.z)<=(job==='bubur'?2.7:2.4);
    if(inSalesShop(job,pos)&&near)return {id:job,title:job==='bubur'?salesNames[job]:ownerNames[job],line:sales.job===job&&sales.pending!==null?'Laporkan pembeli yang kamu antar.':sales.job===job&&sales.accepted.length>=SALES_TARGET?'Target tercapai! Ambil hadiah.':'Mau membantu menjual produk?',label:job==='alfamart'?'AKSI':sales.job===job&&sales.pending!==null?'LAPOR PEMBELI':sales.job===job&&sales.accepted.length>=SALES_TARGET?'AMBIL HADIAH':job==='hijab'?'BICARA KASIR':'BICARA PEMILIK',point,run:()=>talkOwner(job)};
@@ -387,6 +395,7 @@ function currentGateAction():GateAction|null{
    if(p)return {id:`prospect-${p.id}`,title:p.name,line:'Calon pembeli · tawarkan '+salesNames[sales.job],label:sales.job==='alfamart'?'AKSI':'TAWARKAN',point:p.actor.position.clone().add(new THREE.Vector3(0,1.95,0)),run:()=>offerProspect(p)};
   }
  }
+ if(buburLead)return null;
  const g=placements[p],q=new THREE.Vector3(female?4.15:-4.15,0,5.34);
  const dg=Math.hypot(pos.x-g.x,pos.z-g.z),dq=Math.hypot(pos.x-q.x,pos.z-q.z);
  if(Math.abs(pos.x)<1.75&&pos.z>-2.55&&pos.z<-.15&&sales.pending===null&&sales.serving===null){const point=new THREE.Vector3(GATE_SOUVENIR_POINT.x,GATE_SOUVENIR_POINT.y,GATE_SOUVENIR_POINT.z);return {id:'souvenir',title:'23 OLEH-OLEH KELULUSAN',line:'Lihat hadiah sebelum mendaftar.',label:'LIHAT OLEH-OLEH',point,run:()=>openSales('Oleh-oleh HAJJI.DIGITAL',(say,button,close)=>{say('Bonus untuk peserta yang menyelesaikan 12 level. Pameran ini hanya pratinjau.');const titles=gateSouvenirTitles();for(let i=0;i<titles.length;i+=5)say(titles.slice(i,i+5).join(' · '),'system');say('Materi yang belum tersedia menyusul. Komisi hanya dari pembayaran referral terverifikasi.');button('Mulai antrean',()=>{close();registrationAction();},true);button('Kembali',close);})};}
@@ -544,7 +553,7 @@ function frame(now:number){
  if(!clerk&&!firstPerson)keepMarketCameraClear(pivot,cam.position,guideMode);
  cam.lookAt(cameraFocus);cam.updateMatrixWorld();
  hero.root.visible=!clerk&&!firstPerson;
- const activeSlot=guideMode&&selected&&!modal&&!encounter&&!queueJoining&&!queueAuthorized&&!departure&&!guideIntroduced?gateGuide(avatar).slot:null;
+ const activeSlot=!buburLead&&guideMode&&selected&&!modal&&!encounter&&!queueJoining&&!queueAuthorized&&!departure&&!guideIntroduced?gateGuide(avatar).slot:null;
  if(activeSlot){
   callClock+=dt;
   const cycle=Math.floor(callClock/CALL_PERIOD);
@@ -596,7 +605,7 @@ function frame(now:number){
  // Present the character picker only after the first rendered registration scene has been painted.
  if(entranceMode&&!entranceFramePresented){entranceFramePresented=true;requestAnimationFrame(()=>{if(!sceneReady||budget.lost()){entranceFramePresented=false;return;}document.documentElement.dataset.gateWorldReady='true';$('avatarModal').hidden=false;$('lobby').inert=false;document.documentElement.classList.remove('gatePreparing');document.documentElement.dataset.guideReady='true';if(portraitBlocked)btn('rotateFullscreen').focus({preventScroll:true});else btn(readSetup()?.avatar??'male').focus({preventScroll:true});});}
 }
-mountPwa();mountComfort($('comfortIntro'),{intro:true});mountComfort(document.querySelector<HTMLElement>('.menu nav')!);mountGraphics(document.querySelector<HTMLElement>('.menu nav')!);window.addEventListener('umroh-comfort-change',()=>{stopMotion();pid=null;cameraPointer=null;});
+if(!buburLead)mountPwa();mountComfort($('comfortIntro'),{intro:true});mountComfort(document.querySelector<HTMLElement>('.menu nav')!);mountGraphics(document.querySelector<HTMLElement>('.menu nav')!);window.addEventListener('umroh-comfort-change',()=>{stopMotion();pid=null;cameraPointer=null;});
 const tutorial=installSmartTutorial({kind:'lobby',host:document.querySelector<HTMLElement>('.headerRight')!,blocked:()=>introPlaying||portraitBlocked||modal||encounter,ready:()=>selected&&sceneReady});
 if(touchMode){
  $('movementHint').textContent='';
@@ -610,7 +619,7 @@ if(touchMode){
  document.addEventListener('visibilitychange',()=>{if(document.hidden){stopMotion();pid=null;cameraPointer=null;resetCameraStick();}});
  }syncOrientation();try{build();}catch(error){if(entranceMode)throw error;sceneReady=false;$('joystick').hidden=true;$('cameraReset').hidden=true;$('hajjLabel').hidden=true;$('umrahLabel').hidden=true;$('movementHint').textContent='Pilih Haji atau Umroh.';}
 installMissionMap({host:$('previewMap'),get:()=>({program:chosenProgram,save:readCore(chosenProgram)}),blocked:()=>portraitBlocked,keyboard:false,onChange:open=>{if(open){stopMotion();cameraPointer=null;pid=null;}tutorial.paint();}});
-if(slug)$('partner').hidden=false;for(const a of document.querySelectorAll<HTMLAnchorElement>('.menu nav a'))a.href=tenantUrl(a.getAttribute('href')!);bootTenant();void loadSettings();for(const a of document.querySelectorAll<HTMLAnchorElement>('.accountLink')){a.href=tenantUrl('./account.html');if(accountId())a.textContent='Akun saya';}
+if(slug)$('partner').hidden=false;for(const a of document.querySelectorAll<HTMLAnchorElement>('.menu nav a'))a.href=tenantUrl(a.getAttribute('href')!);if(!buburLead){bootTenant();void loadSettings();}for(const a of document.querySelectorAll<HTMLAnchorElement>('.accountLink')){a.href=tenantUrl('./account.html');if(accountId())a.textContent='Akun saya';}
 
 if(!gateMode&&!guideMode){$('avatarModal').hidden=false;mountCinematicIntro({canReplay:()=>!modal&&!encounter&&!portraitBlocked,onChange:playing=>{introPlaying=playing;stopMotion();cameraPointer=null;pid=null;target=null;lobbySound.setPaused(portraitBlocked||playing);tutorial.paint();if(!playing){syncOrientation();if(portraitBlocked)btn('rotateFullscreen').focus({preventScroll:true});else if(modal)btn('male').focus({preventScroll:true});}}});}
 
@@ -620,21 +629,22 @@ if(guideMode){
  // Keep projected guide anchors for interaction, but remove their floating nameplates from the registration HUD.
  for(const id of ['hajjLabel','umrahLabel']){const tag=$(id);tag.style.setProperty('opacity','0','important');tag.style.pointerEvents='none';tag.setAttribute('aria-hidden','true');}
  $('movementHint').style.setProperty('display','none','important');
- $('cinematicIntro').remove();$('hajjLabel').textContent='PAK HUSEN · PENDAFTARAN';$('umrahLabel').textContent='BU SALMA · PENDAFTARAN';document.querySelector('#lobby .brand')!.textContent='HAJJI.DIGITAL';
+ $('cinematicIntro').remove();$('hajjLabel').textContent='PAK HUSEN · PENDAFTARAN';$('umrahLabel').textContent='BU SALMA · PENDAFTARAN';document.querySelector('#lobby .brand')!.textContent=buburLead?'TUKANG BUBUR NAIK HAJI':'HAJJI.DIGITAL';
  const npcNotice=document.createElement('small');npcNotice.textContent='Antrean NPC · simulasi';npcNotice.style.cssText='display:block;color:#f0dcad;font-size:11px;margin-top:4px;letter-spacing:.02em';document.querySelector('.menu nav')!.append(npcNotice);
  document.querySelector('.chooser')!.setAttribute('hidden','');mountGateControls();
  const settingsLink=document.createElement('a');settingsLink.className='gateSettings';settingsLink.href=tenantUrl('./index.html?setup=1');settingsLink.textContent='⚙ Perjalanan, suara & grafis';document.querySelector('.menu nav')!.append(settingsLink);
- document.querySelector('#avatarModal h1')!.textContent='Pilih karakter';
+ if(!buburLead)document.querySelector('#avatarModal h1')!.textContent='Pilih karakter';else btn('buburReward').onclick=()=>buburReward();
  // Keep the entrance character picker minimal. Comfort settings and account access remain in the main menu.
  for(const element of document.querySelectorAll('#avatarModal #comfortIntro, #avatarModal .fine, #avatarModal .pwaInstall, #avatarModal .accountLink'))element.remove();
- if(entranceMode){modal=true;$('avatarModal').hidden=true;$('instruction').textContent='Pilih karakter · antre · daftar · berangkat';}else{selectAtGate(readSetup()?.avatar??'male');document.documentElement.dataset.guideReady='true';}
+ if(entranceMode){modal=true;$('avatarModal').hidden=true;$('instruction').textContent=buburLead?'Pilih karakter · mulai jualan bubur':'Pilih karakter · antre · daftar · berangkat';}else{selectAtGate(readSetup()?.avatar??'male');document.documentElement.dataset.guideReady='true';}
 }
 
 // Existing legacy controls are retained for internal callbacks but never exposed in settings.
 const gameMenu=document.querySelector<HTMLDetailsElement>('.menu')!;
 const gameNav=gameMenu.querySelector('nav')!;gameNav.classList.add('minimalGameMenu');
 const gameSummary=gameMenu.querySelector('summary')!;gameSummary.innerHTML=gearIcon;gameSummary.setAttribute('aria-label','Pengaturan');gameSummary.title='Pengaturan';
-const settingsRows=mountGameplaySettings(gameNav);
+const settingsRows=mountGameplaySettings(gameNav,{affiliate:!buburLead});
+if(buburLead){for(const a of gameNav.querySelectorAll('a'))a.remove();const home=document.createElement('a');home.href='/';home.textContent='Kembali ke HAJJI.DIGITAL';gameNav.append(home);}
 window.addEventListener('hajji-camera-change',e=>{cameraPitch=cameraPrefs.pitch;cameraRadius=cameraPrefs.distance;cameraInitialized=false;if((e as CustomEvent).detail?.reset)resetCamera();});
 settingsRows.style.maxHeight='none';settingsRows.style.overflow='visible';settingsRows.style.touchAction='auto';gameNav.style.width='min(285px,calc(100vw - 24px))';gameNav.style.maxHeight='calc(100dvh - 72px)';gameNav.style.overflowY='auto';gameNav.style.touchAction='pan-y';
 document.querySelector('.headerRight')?.classList.add('onlyGameplayGear');

@@ -1,0 +1,15 @@
+/* Dedicated game branding, not the paid District UI. */
+html.buburLeadMode #lobby .brand{font-size:clamp(15px,2.1vw,25px);max-width:65vw;color:#fff8df;text-shadow:0 2px 5px #0008}
+html.buburLeadMode #lobby header>div:first-child{min-width:0}
+html.buburLeadMode #buburLedger{display:flex;flex-wrap:wrap;align-items:center;gap:5px 9px;margin-top:6px;color:#fff7dc;background:#14120fe8;border:1px solid #d3b363;border-radius:9px;padding:7px 10px;max-width:65vw;font-size:11px;line-height:1.2}
+html.buburLeadMode #buburMoney{color:#ffda78;font-size:18px;font-weight:900}
+html.buburLeadMode #buburCount{color:#fff;font-weight:800}
+html.buburLeadMode #buburReward{border:0;border-radius:6px;background:#ffd34a;color:#17120b;padding:6px 9px;font-size:12px;font-weight:800;min-height:30px}
+html.buburLeadMode #lobby .guide{top:115px;max-width:calc(100% - 28px)}
+html.buburLeadMode #avatarModal .modal{width:min(540px,94vw);max-height:90vh;overflow:auto}
+html.buburLeadMode #avatarModal h1{font-size:clamp(25px,4vw,43px);line-height:1.05;margin:10px 0}
+.buburKicker{font-size:11px;font-weight:900;letter-spacing:1.5px;color:#805c22}
+.buburStory{font-size:14px;line-height:1.45}
+.buburError{position:fixed;inset:0;display:grid;place-content:center;gap:12px;padding:24px;background:#141414;color:#fff8de;text-align:center}
+.buburError a,.buburError button{padding:12px;background:#ffd34a;color:#141414;border:0;border-radius:9px;text-decoration:none}
+@media(max-width:620px){html.buburLeadMode #lobby header{padding:10px 12px}html.buburLeadMode #buburLedger{font-size:10px;padding:5px 7px;gap:4px 6px}html.buburLeadMode #buburMoney{font-size:15px}html.buburLeadMode #lobby .guide{top:108px;left:12px}.buburStory{font-size:12px}}

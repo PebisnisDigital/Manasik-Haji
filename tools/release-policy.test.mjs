@@ -706,3 +706,14 @@ test('New and legacy magic links lead through a lightweight verified session bef
  const admin=fs.readFileSync(new URL('../src/ticketAdmin.ts',import.meta.url),'utf8');assert.ok(admin.includes("url.pathname='/akses-member.html'"));
  const login=fs.readFileSync(new URL('../public/lp2-media/member-login.js',import.meta.url),'utf8');assert.ok(login.includes("get('member')==='required'"));
 });
+
+test('Tukang Bubur has its own public game route, original 3D lobby, independent progress and no paid-arena bypass',async()=>{
+ const route=new URL('/tukangbubur',base);assert.equal(classify(route).protected,false);assert.equal(referralSlug(route),null);
+ const response=await middleware(new Request(route));assert.equal(new URL(response.headers.get('x-middleware-rewrite')).pathname,'/tukangbubur.html');
+ const direct=await middleware(new Request(base+'/tukangbubur.html'));assert.equal(direct.headers.get('x-middleware-next'),'1');
+ assert.equal((await middleware(new Request(base+'/district.html?ref=tukangbubur'))).status,303);
+ const page=fs.readFileSync(new URL('../tukangbubur.html',import.meta.url),'utf8');assert.ok(page.includes('Tukang Bubur Naik Haji'));assert.ok(page.includes('id="buburLedger"'));assert.ok(page.includes('/src/tukangbubur.ts'));
+ const entry=fs.readFileSync(new URL('../src/tukangbubur.ts',import.meta.url),'utf8');assert.ok(entry.includes("import('./lobby.ts')"));
+ const market=fs.readFileSync(new URL('../src/buburMarket.ts',import.meta.url),'utf8');assert.ok(market.includes('hajji-tukangbubur-sales-v1'));
+ const lobby=fs.readFileSync(new URL('../src/lobby.ts',import.meta.url),'utf8');assert.ok(lobby.includes('if(buburLead)return;'));assert.ok(lobby.includes('Belum ada file yang bisa diunduh.'));assert.ok(lobby.includes("sales.job='bubur'"));
+});
