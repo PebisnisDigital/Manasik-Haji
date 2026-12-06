@@ -787,3 +787,15 @@ test('Tukang Bubur keeps selling after the first milestone and recycles customer
  assert.ok(lobby.includes('buburMarket?.leadAvailable(p.id)'));
  assert.ok(!lobby.includes('if(sales.accepted.length>=SALES_TARGET)return null;'));
 });
+
+
+test('Tukang Bubur walk-in customers queue, order portions, and pay per portion',()=>{
+ const market=fs.readFileSync(new URL('../src/buburMarket.ts',import.meta.url),'utf8');
+ const lobby=fs.readFileSync(new URL('../src/lobby.ts',import.meta.url),'utf8');
+ assert.ok(market.includes('line.length>=3'));
+ assert.ok(market.includes('line[0]!==id'));
+ assert.ok(market.includes('function callWaiting('));
+ assert.ok(market.includes('function leadAdmit('));
+ assert.ok(lobby.includes("label:'TERIMA PESANAN'"));
+ assert.ok(lobby.includes('sales.totalPortions+=portions'));
+});
