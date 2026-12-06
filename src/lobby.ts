@@ -48,7 +48,7 @@ let chosenProgram:Program='umrah';let avatar:Avatar='male',selected=false,modal=
 type Actor={root:THREE.Group;legs:THREE.Group[];arms:THREE.Group[]};let budget:ReturnType<typeof createRenderBudget>;let r:THREE.WebGLRenderer,s:THREE.Scene,cam:THREE.PerspectiveCamera,hero:Actor;const guides={} as Record<Program,Actor>;const keys=new Set<string>();let joy=new THREE.Vector2(),last=0,walkPhase=0;const start=new THREE.Vector3(0,0,4.1);const placements={hajj:new THREE.Vector3(-2.5,0,-1.8),umrah:new THREE.Vector3(2.5,0,-1.8)};
 let registrationHall:ReturnType<typeof createRegistrationHall>|undefined;
 let buburMarket:ReturnType<typeof createBuburMarket>|undefined;
-const sales=loadSales(buburLead?'bubur':undefined);if(buburLead){sales.job='bubur';/* Only completed payments persist; resume a new order after a reload. */sales.pending=null;sales.serving=null;sales.product=null;}let salesHold:THREE.Group|null=null;let escortRoute:THREE.Vector3[]|null=null,escortArrived=false,escortManual=false,escortStall=0,escortLastDistance=Infinity;
+const sales=loadSales(buburLead?'bubur':undefined);if(buburLead){sales.job='bubur';/* Only completed payments persist; resume a new order after a reload. */sales.pending=null;sales.serving=null;sales.product=null;}const BUBUR_BATCH=3;let buburServingBatch=false;let salesHold:THREE.Group|null=null;let escortRoute:THREE.Vector3[]|null=null,escortArrived=false,escortManual=false,escortStall=0,escortLastDistance=Infinity;
 function resetEscortRoute(){escortRoute=null;escortArrived=false;escortManual=sales.job==='alfamart'&&sales.pending!==null;escortStall=0;escortLastDistance=Infinity;}
 const ownerNames={bubur:'Pemilik Bubur Ayam',hijab:'Kasir KOKOSALAMA',alfamart:'Kasir Alfamart'} as const;
 const salesDestination={bubur:'gerobak bubur',hijab:'kasir KOKOSALAMA',alfamart:'kasir Alfamart'} as const;
@@ -61,14 +61,16 @@ function facePlayer(actor:THREE.Group){
 }
 function salesHud(){
  const job=sales.job;if(!job)return;
- if(buburLead){paintBuburLedger();const order=sales.serving===null?null:buburMarket?.leadStatus(sales.serving);const stage=order?.stage;const hint=stage==='seated'?'Pembeli sudah duduk · dekati gerobak lalu tekan BUAT BUBUR':stage==='cooking'?'Sedang menyiapkan bubur…':stage==='ready-to-serve'?'Bubur siap · dekati meja pembeli lalu tekan ANTAR BUBUR':stage==='eat'?'Pembeli sedang makan · tunggu sampai selesai':stage==='thank'?'Pembeli selesai makan · menerima pembayaran…':order?'Pembeli sedang menuju kursi · siapkan diri di gerobak':sales.accepted.length>=SALES_TARGET?'Alhamdulillah! Target pertama tercapai. Lihat hadiah.':'Dekati calon pembeli · tawarkan bubur dengan ramah';if($('instruction').textContent!==hint)$('instruction').textContent=hint;return;}
+ if(buburLead){paintBuburLedger();const orders=buburMarket?.leadOrders()??[];const stage=orders.some(o=>o.stage==='cooking')?'cooking':orders.some(o=>o.stage==='ready-to-serve')?'ready-to-serve':orders.some(o=>o.stage==='pay-ready')?'pay-ready':orders.some(o=>o.stage==='queue')?'queue':orders.some(o=>o.stage==='eat')?'eat':'moving';
+ const hint=sales.accepted.length>=SALES_TARGET?'Alhamdulillah! Target tercapai. Lihat hadiah.':!buburServingBatch?(orders.length?'Cari pelanggan lagi atau kembali ke gerobak untuk MULAI MELAYANI':'Cari calon pembeli · ajak antre di gerobak'):stage==='cooking'?'Sedang membuat bubur…':stage==='ready-to-serve'?'Bubur siap · tekan SERAHKAN BUBUR':stage==='pay-ready'?'Pelanggan sudah selesai makan · dekati dan TERIMA BAYARAN':stage==='queue'?'Kembali ke gerobak · buat bubur sesuai urutan antrean':stage==='eat'?'Pelanggan sedang makan · tunggu atau layani antrean':'Pelanggan menuju antrean, kursi, atau tempat bayar';
+ if($('instruction').textContent!==hint)$('instruction').textContent=hint;return;}
  $('instruction').textContent=sales.serving!==null?'Pembeli sedang dilayani · komisi segera masuk':
   sales.pending!==null?(escortManual?'Antar ':escortArrived?'Tiba · laporkan ':'Mengantar otomatis ')+(buburMarket?.prospects[sales.pending]?.name??'pembeli')+' ke '+salesDestination[job]+' · lalu lapor ke penjual':
   sales.claimed?'Hadiah '+(currentLandingCoupon()||'kupon')+' sudah diklaim · menuju loket':
   sales.accepted.length>=SALES_TARGET?'Target tercapai! Kembali ke '+ownerNames[job]:
   'Sales '+salesNames[job]+' · '+sales.accepted.length+'/'+SALES_TARGET+' pembeli · Komisi virtual Rp'+(sales.accepted.length*salesCommission[job]).toLocaleString('id-ID');
 }
-function paintBuburLedger(){const panel=$('buburLedger'),n=sales.accepted.length;panel.hidden=!selected;const money='Rp'+(n*salesCommission.bubur).toLocaleString('id-ID'),count=n+'/'+SALES_TARGET+' pembeli';if($('buburMoney').textContent!==money)$('buburMoney').textContent=money;if($('buburCount').textContent!==count)$('buburCount').textContent=count;$('buburReward').hidden=n<SALES_TARGET;btn('change').disabled=sales.serving!==null;}
+function paintBuburLedger(){const panel=$('buburLedger'),n=sales.accepted.length;panel.hidden=!selected;const money='Rp'+(n*salesCommission.bubur).toLocaleString('id-ID'),count=n+'/'+SALES_TARGET+' pembeli';if($('buburMoney').textContent!==money)$('buburMoney').textContent=money;if($('buburCount').textContent!==count)$('buburCount').textContent=count;$('buburReward').hidden=n<SALES_TARGET;const orders=buburMarket?.leadOrders()??[],queue=orders.filter(o=>['approach','queue','cooking','ready-to-serve'].includes(o.stage)).length,unpaid=orders.length;const text='Antre '+queue+' · Belum bayar '+unpaid;if($('buburQueue').textContent!==text)$('buburQueue').textContent=text;btn('change').disabled=unpaid>0;}
 function buburReward(){if(!buburLead||sales.accepted.length<SALES_TARGET)return;openSales('Hadiah Tukang Bubur Naik Haji',(say,button,close)=>{say('Alhamdulillah! 10 pembeli berhasil dilayani. Tabungan haji virtual Rp'+(sales.accepted.length*salesCommission.bubur).toLocaleString('id-ID')+'.','system');say('Kejujuran, keramahan, dan konsisten berusaha adalah bekal perjalanan. Ini baru langkah awal menabung, bukan biaya haji sebenarnya.','system');say('Paket e-book bisnis, jualan, dan haji sedang disiapkan. Belum ada file yang bisa diunduh.','system');button('Kenali HAJJI.DIGITAL',()=>{close();location.assign('/');},true);button('Kembali bermain',close);});}
 function openSales(title:string,build:Parameters<typeof salesDialog>[1],hold:THREE.Group|null=null){if(modal||encounter||queueJoining||queueAuthorized||departure)return;modal=true;target=null;stopMotion();dismissGuideCall();salesHold=hold;if(hold)facePlayer(hold);salesDialog(title,build,()=>{modal=false;salesHold=null;stopMotion();salesHud();},side=>{const actor=side==='player'?hero.root:hold;return actor?projectGatePoint(actor.position.clone().add(new THREE.Vector3(0,1.95,0))):{x:innerWidth/2,y:innerHeight*.43,visible:false};});}
 let marketSpeech:HTMLElement|undefined;
@@ -85,8 +87,8 @@ function paintMarketSpeech(){
 function settleMarketSales(){
  if(!buburMarket)return;
  for(const id of buburMarket.drainServed()){
-  if(sales.serving!==id||!sales.job||sales.accepted.includes(id))continue;
-  const job=sales.job;sales.accepted.push(id);sales.serving=null;sales.product=null;saveSales(sales);lobbySound.pickup();salesHud();
+  if((!buburLead&&sales.serving!==id)||!sales.job||sales.accepted.includes(id))continue;
+  const job=sales.job;sales.accepted.push(id);sales.serving=null;sales.product=null;if(buburLead&&!buburMarket.leadOrders().length)buburServingBatch=false;saveSales(sales);lobbySound.pickup();salesHud();
   const text=(buburLead?'Tabungan virtual +Rp':'Komisi virtual +Rp')+salesCommission[job].toLocaleString('id-ID')+' · '+sales.accepted.length+'/'+SALES_TARGET+' pembeli';
   const badge=document.createElement('div');badge.className='gateWorldBubble detached';badge.style.cssText='position:fixed;z-index:15;left:50%;top:55px;transform:translateX(-50%);pointer-events:none';badge.setAttribute('role','status');const title=document.createElement('strong');title.textContent=buburLead?'TABUNGAN BERTAMBAH':'KOMISI DITERIMA';const detail=document.createElement('p');detail.textContent=text;badge.append(title,detail);document.body.append(badge);setTimeout(()=>badge.remove(),3500);
   if(sales.accepted.length>=SALES_TARGET){$('instruction').textContent=buburLead?'Target tercapai! Lihat hadiah.':'Target tercapai! Ambil kupon hadiah ke penjual.';}
@@ -131,6 +133,7 @@ function talkOwner(job:SalesJob){
 }
 function offerProspect(p:{id:number;name:string;actor:THREE.Group}){
  const job=sales.job;if(!job||sales.serving!==null||sales.pending!==null||sales.accepted.length>=SALES_TARGET||sales.claimed||sales.accepted.includes(p.id)||sales.rejected.includes(p.id))return;
+ if(buburLead){const orders=buburMarket?.leadOrders()??[];if(buburServingBatch||orders.length>=Math.min(BUBUR_BATCH,SALES_TARGET-sales.accepted.length)||orders.some(o=>o.id===p.id))return;}
 
  openSales(p.name,(say,button,close,clear)=>{
   say('Iya, ada apa ya?');
@@ -158,7 +161,7 @@ function offerProspect(p:{id:number;name:string;actor:THREE.Group}){
   }
   const pitches=job==='bubur'?['Permisi, mau bubur ayam hangat?','Sudah sarapan? Silakan coba bubur ayam saya.','Pokoknya harus beli bubur saya!']:['Permisi, sedang mencari hijab?','Boleh lihat koleksi hijab KOKOSALAMA?','Pokoknya harus beli hijab saya!'];
   let answered=false;
-  pitches.forEach((pitch,i)=>button(pitch,()=>{if(answered)return;answered=true;clear();say(pitch,'player');const result=salesResponse(p.id,i,job);if(buburLead){if(result.ok){say('Boleh, satu porsi bubur ayam ya!');button('Silakan duduk',()=>{clear();if(buburMarket?.leadOrder(p.id)){sales.serving=p.id;saveSales(sales);say('Silakan duduk, saya buatkan buburnya.','player');close();}else{say('Pesanan belum dapat diterima. Silakan coba lagi.','system');button('Kembali',close,true);}},true);}else{sales.rejected.push(p.id);saveSales(sales);say(result.line);button('Baik, terima kasih',close,true);}return;}if(result.ok){sales.pending=p.id;resetEscortRoute();buburMarket?.startEscort(p.id,hero.root.position);}else sales.rejected.push(p.id);saveSales(sales);say(result.line);say(result.ok?'Antarkan pembeli ke penjual untuk mendapatkan komisi.':'Tetap semangat. Hormati keputusan calon pembeli.','system');button(result.ok?'Ayo, saya antar!':'Baik, terima kasih.',()=>{clear();say(result.ok?'Mari, ikuti saya.':'Baik, terima kasih waktunya.','player');close();},true);}));
+  pitches.forEach((pitch,i)=>button(pitch,()=>{if(answered)return;answered=true;clear();say(pitch,'player');const result=salesResponse(p.id,i,job);if(buburLead){if(result.ok){say('Boleh, satu porsi bubur ayam ya!');button('Silakan antre',()=>{clear();if(buburMarket?.leadOrder(p.id)){if(buburMarket.leadOrders().length>=Math.min(BUBUR_BATCH,SALES_TARGET-sales.accepted.length))buburServingBatch=true;saveSales(sales);say('Silakan antre di gerobak, ya. Saya siapkan pesanan sesuai giliran.','player');close();}else{say('Pesanan belum dapat diterima. Silakan coba lagi.','system');button('Kembali',close,true);}},true);}else{sales.rejected.push(p.id);saveSales(sales);say(result.line);button('Baik, terima kasih',close,true);}return;}if(result.ok){sales.pending=p.id;resetEscortRoute();buburMarket?.startEscort(p.id,hero.root.position);}else sales.rejected.push(p.id);saveSales(sales);say(result.line);say(result.ok?'Antarkan pembeli ke penjual untuk mendapatkan komisi.':'Tetap semangat. Hormati keputusan calon pembeli.','system');button(result.ok?'Ayo, saya antar!':'Baik, terima kasih.',()=>{clear();say(result.ok?'Mari, ikuti saya.':'Baik, terima kasih waktunya.','player');close();},true);}));
   button('Batal',close);
  },p.actor);
 }
@@ -271,7 +274,7 @@ btn('resumeTraining').onclick=()=>{const j=readCore(chosenProgram);if(j&&!portra
 btn('closeRegister').onclick=()=>{$('registerModal').hidden=true;$<HTMLFormElement>('registerForm').reset();modal=false;encounter=false;resetPosition();$('instruction').textContent='Temui pemandu';};
 function choose(a:Avatar){if(departure)cancelDeparture();if(queueJoining||queueAuthorized)leaveRegistrationQueue();guideIntroduced=false;guidePlayerName='';gateEncounter=null;avatar=a;selected=true;modal=false;encounter=false;target=null;$('avatarModal').hidden=true;$('instruction').textContent='Temui pemandu';if(sceneReady){s.remove(hero.root);hero.root.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();if(!Array.isArray(o.material))o.material.dispose();}});hero=person(avatar==='female',avatar==='female'?0x64867a:0xf4ead6,true);resetPosition();}tutorial.paint();}
 function selectAtGate(a:Avatar){if(buburLead){choose(a);guideIntroduced=true;dismissGuideCall();if(sceneReady){const pos=escortDestination('bubur');if(marketWalkable(pos.x,pos.z)){hero.root.position.copy(pos);heading=Math.PI;hero.root.rotation.y=heading;resetCamera();}}saveSales(sales);salesHud();return;}if(guideMode&&!saveSetup({...readSetup()??defaultSetup(),avatar:a})){$('instruction').textContent='Pilihan belum tersimpan. Periksa penyimpanan browser.';return;}choose(a);if(guideMode){resetGuideCall(true);$('instruction').textContent='Dekati '+gateGuide(avatar).name+' untuk berbicara, atau papan antrean untuk mendaftar';}}
-btn('male').onclick=()=>selectAtGate('male');btn('female').onclick=()=>selectAtGate('female');btn('goHajj').onclick=()=>go('hajj');btn('goUmrah').onclick=()=>go('umrah');btn('change').onclick=()=>{if(buburLead&&sales.serving!==null)return;if(entranceMode&&!entranceFramePresented)return;if(guideMode){closeGateDialogue?.();if(departure)cancelDeparture();leaveRegistrationQueue();dismissGuideCall();}clearTimeout(dialogueTimer);encounter=false;encounterProgram=null;target=null;modal=true;stopMotion();$('bubble').hidden=true;$('registerModal').hidden=true;$('avatarModal').hidden=false;btn(avatar).focus();};
+btn('male').onclick=()=>selectAtGate('male');btn('female').onclick=()=>selectAtGate('female');btn('goHajj').onclick=()=>go('hajj');btn('goUmrah').onclick=()=>go('umrah');btn('change').onclick=()=>{if(buburLead&&buburMarket?.leadOrders().length)return;if(entranceMode&&!entranceFramePresented)return;if(guideMode){closeGateDialogue?.();if(departure)cancelDeparture();leaveRegistrationQueue();dismissGuideCall();}clearTimeout(dialogueTimer);encounter=false;encounterProgram=null;target=null;modal=true;stopMotion();$('bubble').hidden=true;$('registerModal').hidden=true;$('avatarModal').hidden=false;btn(avatar).focus();};
 const mat=(c:number)=>new THREE.MeshStandardMaterial({color:c,roughness:.78});
 function mesh(g:THREE.BufferGeometry,m:THREE.Material,x:number,y:number,z:number,parent:THREE.Object3D){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
 function box(w:number,h:number,d:number,m:THREE.Material,x:number,y:number,z:number,parent:THREE.Object3D){return mesh(new THREE.BoxGeometry(w,h,d),m,x,y,z,parent);}
@@ -301,7 +304,7 @@ const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();ray.layers.enable(1);con
 const touchInput=(e:PointerEvent)=>e.pointerType==='touch'||e.pointerType==='pen';
 const menuOpen=()=>!!document.querySelector('.menu[open]');
 const canLook=()=>sceneReady&&selected&&!departure&&!modal&&gateEncounter!=='clerk'&&(!encounter||guideMode)&&!portraitBlocked&&!introPlaying&&!paused&&!menuOpen();
-const leadCooking=()=>buburLead&&sales.serving!==null&&buburMarket?.leadStatus(sales.serving)?.stage==='cooking';
+const leadCooking=()=>buburLead&&!!buburMarket?.leadOrders().some(o=>o.stage==='cooking');
 const canWalk=()=>!leadCooking()&&sceneReady&&selected&&!modal&&!encounter&&!portraitBlocked&&!queueJoining&&!queueAuthorized&&!departure&&!introPlaying&&!paused&&!menuOpen()&&(sales.pending===null||escortManual);
 canvas.addEventListener('pointerdown',e=>{
  if(e.button!==0)return;
@@ -376,15 +379,22 @@ function currentGateAction():GateAction|null{
  const p=gateGuide(avatar).slot,female=avatar==='female',pos=hero.root.position;
  if(departure)return null;
  if(buburLead&&buburMarket){
-  if(sales.serving!==null){const id=sales.serving,order=buburMarket.leadStatus(id);if(!order)return null;
-   if(order.stage==='seated'&&Math.hypot(pos.x-BUBUR_POINT.x,pos.z-BUBUR_POINT.z)<=2.65)return {id:'bubur',title:'GEROBAK BUBUR',line:'Siapkan satu porsi untuk '+order.name,label:'BUAT BUBUR',point:BUBUR_POINT.clone(),run:()=>{if(buburMarket?.leadCook(id,hero.root)){stopMotion();salesHud();}}};
-   if(order.stage==='ready-to-serve'&&order.table&&Math.hypot(pos.x-order.table.x,pos.z-order.table.z)<=1.95)return {id:'bubur',title:'MEJA '+order.name.toUpperCase(),line:'Bubur siap disajikan',label:'ANTAR BUBUR',point:order.table.clone().add(new THREE.Vector3(0,.7,0)),run:()=>{if(buburMarket?.leadServe(id,hero.root))salesHud();}};
+  const orders=buburMarket.leadOrders(),cartNear=Math.hypot(pos.x-BUBUR_POINT.x,pos.z-BUBUR_POINT.z)<=2.85;
+  if(buburServingBatch){
+   if(orders.some(o=>o.stage==='cooking'))return null;
+   const ready=orders.find(o=>o.stage==='ready-to-serve');
+   if(ready&&cartNear&&pos.distanceTo(ready.point)<=3.5)return {id:'bubur',title:'GEROBAK BUBUR',line:'Serahkan pesanan kepada '+ready.name,label:'SERAHKAN BUBUR',point:ready.point.clone().add(new THREE.Vector3(0,1.9,0)),run:()=>{if(buburMarket?.leadServe(ready.id,hero.root))salesHud();}};
+   const pay=orders.find(o=>o.stage==='pay-ready');
+   if(pay&&cartNear&&pos.distanceTo(pay.point)<=2.3)return {id:'bubur',title:pay.name.toUpperCase(),line:'Sudah selesai makan · siap membayar',label:'TERIMA BAYARAN',point:pay.point.clone().add(new THREE.Vector3(0,1.9,0)),run:()=>{if(buburMarket?.leadPay(pay.id,hero.root))settleMarketSales();}};
+   const head=orders.find(o=>['approach','queue','cooking','ready-to-serve'].includes(o.stage));
+   if(!ready&&head?.stage==='queue'&&cartNear)return {id:'bubur',title:'GEROBAK BUBUR',line:'Pesanan berikutnya: '+head.name,label:'BUAT BUBUR',point:BUBUR_POINT.clone(),run:()=>{if(buburMarket?.leadCook(head.id,hero.root)){stopMotion();salesHud();}}};
    return null;
   }
   if(sales.accepted.length>=SALES_TARGET)return null;
-  const customer=buburMarket.prospects.filter(p=>!sales.accepted.includes(p.id)&&!sales.rejected.includes(p.id)&&marketWalkable(p.actor.position.x,p.actor.position.z)).map(p=>({p,d:Math.hypot(pos.x-p.actor.position.x,pos.z-p.actor.position.z)})).filter(x=>x.d<=2.25).sort((a,b)=>a.d-b.d)[0]?.p;
+  if(orders.length&&cartNear)return {id:'bubur',title:'GEROBAK BUBUR',line:orders.length+' pelanggan sudah memesan',label:'MULAI MELAYANI',point:BUBUR_POINT.clone(),run:()=>{buburServingBatch=true;salesHud();}};
+  const customer=buburMarket.prospects.filter(p=>!orders.some(o=>o.id===p.id)&&!sales.accepted.includes(p.id)&&!sales.rejected.includes(p.id)&&marketWalkable(p.actor.position.x,p.actor.position.z)).map(p=>({p,d:Math.hypot(pos.x-p.actor.position.x,pos.z-p.actor.position.z)})).filter(x=>x.d<=2.25).sort((a,b)=>a.d-b.d)[0]?.p;
   if(customer)return {id:`prospect-${customer.id}`,title:customer.name,line:'Calon pembeli bubur ayam',label:'TAWARKAN BUBUR',point:customer.actor.position.clone().add(new THREE.Vector3(0,1.95,0)),run:()=>offerProspect(customer)};
-  if(sales.rejected.some(id=>id%4!==3)&&Math.hypot(pos.x-BUBUR_POINT.x,pos.z-BUBUR_POINT.z)<=2.65)return {id:'bubur',title:'GEROBAK BUBUR',line:'Perbaiki cara menawarkan dagangan',label:'COBA JUALAN LAGI',point:BUBUR_POINT.clone(),run:()=>{sales.rejected=sales.rejected.filter(id=>id%4===3);saveSales(sales);salesHud();}};
+  if(sales.rejected.some(id=>id%4!==3)&&cartNear)return {id:'bubur',title:'GEROBAK BUBUR',line:'Perbaiki cara menawarkan dagangan',label:'COBA JUALAN LAGI',point:BUBUR_POINT.clone(),run:()=>{sales.rejected=sales.rejected.filter(id=>id%4===3);saveSales(sales);salesHud();}};
   return null;
  }
  if(queueAuthorized){const point=registrationHall.clerk(female).position.clone();point.y=1.88;return {id:'clerk',title:'PETUGAS PENDAFTARAN',line:'Silakan, sekarang giliran Anda.',label:'DAFTAR',point,run:()=>greet(p)};}

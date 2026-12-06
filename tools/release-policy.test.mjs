@@ -718,20 +718,27 @@ test('Tukang Bubur has its own public game route, original 3D lobby, independent
  const lobby=fs.readFileSync(new URL('../src/lobby.ts',import.meta.url),'utf8');assert.ok(lobby.includes('if(buburLead)return;'));assert.ok(lobby.includes('Belum ada file yang bisa diunduh.'));assert.ok(lobby.includes("sales.job='bubur'"));
 });
 
-test('Tukang Bubur serves meals as the player vendor and credits savings only after eating',()=>{
+
+test('Tukang Bubur serves FIFO batches and receives payment only after customers return from eating',()=>{
  const market=fs.readFileSync(new URL('../src/buburMarket.ts',import.meta.url),'utf8');
  const lobby=fs.readFileSync(new URL('../src/lobby.ts',import.meta.url),'utf8');
  assert.ok(market.includes('if(playerVendor){vendor.visible=false;vendor.userData.noCollision=true;}'));
  assert.ok(market.includes('if(!playerVendor)updateVendor(dt)'));
- assert.ok(market.includes("buy.stage!=='seated'"));
+ assert.ok(market.includes("line[0]!==id||buy.stage!=='queue'"));
  assert.ok(market.includes("buy.stage='cooking'"));
  assert.ok(market.includes("buy.stage='ready-to-serve'"));
- assert.ok(market.includes("buy.stage!=='ready-to-serve'"));
- assert.ok(market.includes("buy.stage='eat';buy.time=0;speak(player"));
- assert.ok(market.includes("if(playerVendor&&buy.job==='bubur')markServed(id,buy)"));
- assert.ok(lobby.includes("button('Silakan duduk'"));
+ assert.ok(market.includes("line[0]!==id||buy.stage!=='ready-to-serve'"));
+ assert.ok(market.includes('line.shift()'));
+ assert.ok(market.includes("buy.stage='seat-walk'"));
+ assert.ok(market.includes("buy.stage='pay-walk'"));
+ assert.ok(market.includes("buy.stage!=='pay-ready'||payLine[0]!==id"));
+ assert.ok(market.includes('payLine.shift();markServed(id,buy)'));
+ assert.ok(lobby.includes('const BUBUR_BATCH=3'));
+ assert.ok(lobby.includes("button('Silakan antre'"));
+ assert.ok(lobby.includes("label:'MULAI MELAYANI'"));
  assert.ok(lobby.includes("label:'BUAT BUBUR'"));
- assert.ok(lobby.includes("label:'ANTAR BUBUR'"));
- assert.ok(lobby.includes("if(buburLead)return;"));
- assert.ok(lobby.includes('if(sales.serving!==id||!sales.job||sales.accepted.includes(id))continue'));
+ assert.ok(lobby.includes("label:'SERAHKAN BUBUR'"));
+ assert.ok(lobby.includes("label:'TERIMA BAYARAN'"));
+ assert.ok(lobby.includes('if(buburLead&&!buburMarket.leadOrders().length)buburServingBatch=false'));
+ assert.ok(lobby.includes('if(buburServingBatch||orders.length>=Math.min(BUBUR_BATCH,SALES_TARGET-sales.accepted.length)'));
 });

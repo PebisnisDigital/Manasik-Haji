@@ -191,7 +191,7 @@ export function createBuburMarket(scene:THREE.Scene,tier:string,audio:(cue:Marke
   parkedWalkers.set(w.actor,{points:[],position:w.actor.position.clone(),index:0,wait:w.wait});
  }
  // A sale changes the actual NPC's activity; the normal pedestrian loop pauses until purchase finishes.
- type Purchase={job:SalesJob;stage:'approach'|'queue'|'seat-walk'|'seated'|'cooking'|'ready-to-serve'|'eat'|'thank'|'shop'|'shop-wait'|'bag-thank'|'exit'|'done';route:THREE.Vector3[];time:number;prop?:THREE.Group;seat?:number;paid?:boolean};
+ type Purchase={job:SalesJob;stage:'approach'|'queue'|'seat-walk'|'seated'|'cooking'|'ready-to-serve'|'eat'|'pay-walk'|'pay-ready'|'thank'|'shop'|'shop-wait'|'bag-thank'|'exit'|'done';route:THREE.Vector3[];time:number;prop?:THREE.Group;seat?:number;paid?:boolean;goal?:THREE.Vector3;retry?:number;stuck?:number;best?:number};
  const served:number[]=[];
  const completedAlfamart=new Set<number>();
  let speech:{actor:THREE.Group;name:string;text:string;left:number}|null=null;
@@ -216,7 +216,7 @@ export function createBuburMarket(scene:THREE.Scene,tier:string,audio:(cue:Marke
  let playerMeal:{id:number;actor:THREE.Group;prop:THREE.Group}|null=null;
  let service:{id:number;route:THREE.Vector3[];phase:'carry'|'return';prop?:THREE.Group;time:number}|null=null;
  const vendorHome=vendor.position.clone();
- const purchases=new Map<number,Purchase>(),line:number[]=[];
+ const purchases=new Map<number,Purchase>(),line:number[]=[],payLine:number[]=[];
  let escort:{id:number;trail:THREE.Vector3[];last:THREE.Vector3;retry:number}|null=null;
  const v=(x:number,z:number)=>new THREE.Vector3(x,0,z);
  const fabric=[0x315e75,0xb28b51,0x687b63,0x8e5460,0x3d465c,0xb6a793,0x527d76,0x735f92,0xefe7d3,0x284c3f];
@@ -248,7 +248,7 @@ export function createBuburMarket(scene:THREE.Scene,tier:string,audio:(cue:Marke
   const p=prospects[id];if(!p||purchases.has(id))return;cancelRoaming(p.actor);
   const buy:Purchase={job,stage:'approach',route:[],time:0};purchases.set(id,buy);p.actor.userData.marketPurchase=job;
   if(restored){buy.paid=true;complete(p,buy);buy.time=1;if(buy.prop)buy.prop.scale.setScalar(1);return;}
-  if(job==='bubur'){line.push(id);buy.route=planMarketRoute(p.actor.position,v(16.8,8.85));if(playerVendor)speak(p.actor,p.name,'Baik, saya menuju tempat duduk.');else speak(vendor,'Penjual Bubur','Silakan duduk, saya siapkan buburnya.');}
+  if(job==='bubur'){line.push(id);buy.route=planMarketRoute(p.actor.position,playerVendor?leadQueuePoint(line.indexOf(id)):v(16.8,8.85));if(playerVendor)speak(p.actor,p.name,'Baik, saya antre dulu.');else speak(vendor,'Penjual Bubur','Silakan duduk, saya siapkan buburnya.');}
   else if(insideHijab(p.actor.position.x,p.actor.position.z)){
    const side=player&&player.x>=-26?-1:1;
    buy.stage='shop';buy.route=[v(-26+side*.74,-5.23)];
@@ -273,11 +273,35 @@ export function createBuburMarket(scene:THREE.Scene,tier:string,audio:(cue:Marke
   }else purchase(id,job,false,0,player);
   escort=null;return true;}
  function clearPlayerMeal(){if(!playerMeal)return;playerMeal.prop.traverse(o=>{if(o instanceof THREE.Mesh)o.geometry.dispose();});playerMeal.prop.removeFromParent();delete playerMeal.actor.userData.campPose;playerMeal=null;}
+ // Separate queue and payment lanes for the free vendor game.
+ function leadQueuePoint(index:number){return v(16.8+Math.max(0,index)*.90,8.85);}
+ function leadPayPoint(index:number){return v(13.1-Math.max(0,index)*.88,8.15);}
+ function leadMove(a:THREE.Group,buy:Purchase,goal:THREE.Vector3,dt:number){
+  const dist=a.position.distanceTo(goal);
+  if(dist<.22){buy.route=[];buy.best=undefined;buy.stuck=0;return true;}
+  buy.retry=Math.max(0,(buy.retry??0)-dt);
+  const changed=!buy.goal||buy.goal.distanceTo(goal)>.15;
+  if(changed){buy.goal=goal.clone();buy.route=[];buy.retry=0;buy.best=undefined;buy.stuck=0;}
+  if(!buy.route.length&&buy.retry===0){buy.route=planMarketRoute(a.position,goal);buy.retry=.8;}
+  if(dist<(buy.best??Infinity)-.035){buy.best=dist;buy.stuck=0;}else buy.stuck=(buy.stuck??0)+dt;
+  if((buy.stuck??0)>2.5){buy.route=[];buy.retry=0;buy.best=undefined;buy.stuck=0;}
+  if(buy.route.length)follow(a,buy,dt);
+  return a.position.distanceTo(goal)<.22;
+ }
  function leadOrder(id:number){if(!playerVendor||!prospects[id]||purchases.has(id))return false;purchase(id,'bubur');return purchases.has(id);}
- function leadStatus(id:number){const p=purchases.get(id);if(!playerVendor||!p)return null;return {stage:p.stage,table:p.seat===undefined?null:seats[p.seat]?.table??null,name:prospects[id]?.name??'Pembeli'};}
- function nearCart(player:THREE.Group){return Math.hypot(player.position.x-BUBUR_POINT.x,player.position.z-BUBUR_POINT.z)<=2.65;}
- function leadCook(id:number,player:THREE.Group){const buy=purchases.get(id);if(!playerVendor||!buy||buy.stage!=='seated'||playerMeal||!nearCart(player))return false;const prop=propFor({id:-1,name:'Pemain',actor:player},'bowl');playerMeal={id,actor:player,prop};buy.stage='cooking';buy.time=0;player.userData.campPose={clip:Clip.MARKET_CARRY,phase:0};return true;}
- function leadServe(id:number,player:THREE.Group){const buy=purchases.get(id),customer=prospects[id],meal=playerMeal;if(!playerVendor||!buy||!customer||buy.stage!=='ready-to-serve'||buy.seat===undefined||!meal||meal.id!==id||meal.actor!==player)return false;const seat=seats[buy.seat]!;if(Math.hypot(player.position.x-seat.table.x,player.position.z-seat.table.z)>1.95)return false;root.add(meal.prop);meal.prop.position.copy(seat.table);meal.prop.rotation.set(0,0,0);buy.prop=meal.prop;delete player.userData.campPose;playerMeal=null;buy.stage='eat';buy.time=0;speak(player,'Tukang Bubur','Ini buburnya, selamat menikmati!');return true;}
+ function leadStatus(id:number){const p=purchases.get(id);if(!playerVendor||!p)return null;return {id,stage:p.stage,table:p.seat===undefined?null:seats[p.seat]?.table??null,name:prospects[id]?.name??'Pembeli',point:prospects[id]?.actor.position??v(0,0)};}
+ function leadOrders(){return [...purchases.entries()].filter(([,p])=>!p.paid&&p.stage!=='done').map(([id])=>leadStatus(id)!).filter(Boolean);}
+ function nearCart(player:THREE.Group){return Math.hypot(player.position.x-BUBUR_POINT.x,player.position.z-BUBUR_POINT.z)<=2.85;}
+ function leadCook(id:number,player:THREE.Group){const buy=purchases.get(id),customer=prospects[id];if(!playerVendor||!buy||!customer||line[0]!==id||buy.stage!=='queue'||customer.actor.position.distanceTo(leadQueuePoint(0))>.55||!seats.some(s=>s.busy===null)||playerMeal||!nearCart(player))return false;const prop=propFor({id:-1,name:'Pemain',actor:player},'bowl');playerMeal={id,actor:player,prop};buy.stage='cooking';buy.time=0;player.userData.campPose={clip:Clip.MARKET_CARRY,phase:0};return true;}
+ function leadServe(id:number,player:THREE.Group){const buy=purchases.get(id),customer=prospects[id],meal=playerMeal;if(!playerVendor||!buy||!customer||line[0]!==id||buy.stage!=='ready-to-serve'||!meal||meal.id!==id||meal.actor!==player||!nearCart(player)||player.position.distanceTo(customer.actor.position)>3.5)return false;
+  const free=seats.findIndex(s=>s.busy===null);if(free<0)return false;const seat=seats[free]!;seat.busy=id;buy.seat=free;line.shift();
+  customer.actor.add(meal.prop);meal.prop.position.set(.06,1.12,.30);meal.prop.rotation.set(0,0,0);buy.prop=meal.prop;delete player.userData.campPose;playerMeal=null;
+  buy.stage='seat-walk';buy.time=0;buy.route=seat.yaw===Math.PI?[v(seat.point.x,8.45),seat.point.clone()]:[v(seat.point.x-.95,8.45),v(seat.point.x-.95,seat.point.z),seat.point.clone()];buy.goal=undefined;buy.best=undefined;buy.stuck=0;
+  speak(customer.actor,customer.name,'Terima kasih! Saya duduk dan makan dulu.');return true;
+ }
+ function leadPay(id:number,player:THREE.Group){const buy=purchases.get(id),customer=prospects[id];if(!playerVendor||!buy||!customer||buy.stage!=='pay-ready'||payLine[0]!==id||!nearCart(player)||player.position.distanceTo(customer.actor.position)>2.3)return false;
+  payLine.shift();markServed(id,buy);speak(customer.actor,customer.name,'Ini uangnya. Terima kasih, buburnya enak!');delete customer.actor.userData.campPose;complete(customer,buy);return true;
+ }
  function resetPurchases(){clearPlayerMeal();for(const [actor,state] of roaming)releaseVisit(actor,state);roaming.clear();nextRoamPlan=0;cancelEscort();alfamart.reset();for(const customer of prospects){delete customer.actor.userData.marketPurchase;delete customer.actor.userData.marketDeparture;}completedAlfamart.clear();if(service?.prop){service.prop.removeFromParent();}service=null;vendor.position.copy(vendorHome);delete vendor.userData.campPose;delete hijabOwner.userData.campPose;for(const seat of seats)seat.busy=null;for(const [id,buy] of purchases){removeProp(buy);const p=prospects[id];if(p){delete p.actor.userData.marketPurchase;delete p.actor.userData.marketDeparture;delete p.actor.userData.campPose;}}purchases.clear();
   for(let i=walkers.length-1;i>=0;i--){
    const walker=walkers[i]!, initial=parkedWalkers.get(walker.actor);
@@ -285,7 +309,7 @@ export function createBuburMarket(scene:THREE.Scene,tier:string,audio:(cue:Marke
    if(initial){Object.assign(walker,{points:[],index:0,wait:initial.wait+.2});walker.actor.position.copy(initial.position);}
    else walkers.splice(i,1);
   }
-  line.length=0;served.length=0;speech=null;}
+  line.length=0;payLine.length=0;served.length=0;speech=null;}
 
  function vendorRoute(seatIndex:number){const seat=seats[seatIndex]!;return [v(14.7,4.78),v(16.65,4.78),v(16.65,8.35),v(seat.table.x-.95,8.35),v(seat.table.x-.95,5.95)];}
  function updateVendor(dt:number){
@@ -301,6 +325,14 @@ export function createBuburMarket(scene:THREE.Scene,tier:string,audio:(cue:Marke
  }
  function updatePurchase(p:Prospect,buy:Purchase,dt:number){
   const a=p.actor,id=p.id;
+  if(playerVendor&&(buy.stage==='approach'||buy.stage==='queue')){const index=line.indexOf(id);if(index<0)return;const arrived=leadMove(a,buy,leadQueuePoint(index),dt);buy.stage=arrived?'queue':'approach';if(arrived)a.rotation.y=Math.atan2(BUBUR_POINT.x-a.position.x,BUBUR_POINT.z-a.position.z);return;}
+  if(playerVendor&&(buy.stage==='pay-walk'||buy.stage==='pay-ready')){const index=payLine.indexOf(id);if(index<0)return;const arrived=leadMove(a,buy,leadPayPoint(index),dt);buy.stage=arrived&&index===0?'pay-ready':'pay-walk';if(arrived)a.rotation.y=Math.atan2(BUBUR_POINT.x-a.position.x,BUBUR_POINT.z-a.position.z);return;}
+  if(playerVendor&&buy.stage==='seat-walk'){
+   const seat=seats[buy.seat!]!;const waypoint=buy.route[0];if(waypoint&&advance(a,waypoint,dt))buy.route.shift();
+   if(buy.route.length){buy.stuck=(buy.stuck??0)+dt;if(buy.stuck>5){const retry=planMarketRoute(a.position,seat.point);if(retry.length)buy.route=retry;buy.stuck=0;}return;}
+   if(buy.prop){root.add(buy.prop);buy.prop.position.copy(seat.table);buy.prop.rotation.set(0,0,0);}
+   a.rotation.y=seat.yaw;a.userData.campPose={clip:Clip.MARKET_EAT,phase:0};buy.stage='eat';buy.time=0;return;
+  }
   if(buy.stage==='approach'&&follow(a,buy,dt)){
    if(buy.job==='bubur')buy.stage='queue';
    else{buy.stage='shop';buy.route=[v(-25.8,-3.5),v(-25.8,-5.15)];}
@@ -313,8 +345,8 @@ export function createBuburMarket(scene:THREE.Scene,tier:string,audio:(cue:Marke
   else if(buy.stage==='seated'){buy.time+=dt;a.userData.campPose={clip:Clip.MARKET_SEAT,phase:(buy.time*.3)%1};}
   else if(playerVendor&&buy.stage==='cooking'){buy.time+=dt;if(playerMeal?.id===id){playerMeal.actor.userData.campPose={clip:Clip.MARKET_CARRY,phase:(buy.time*1.5)%1};}if(buy.time>=2.4){buy.stage='ready-to-serve';buy.time=0;}}
   else if(playerVendor&&buy.stage==='ready-to-serve'){if(playerMeal?.id===id){playerMeal.actor.userData.campPose={clip:Clip.MARKET_CARRY,phase:(buy.time*1.1)%1};buy.time+=dt;}}
-  else if(buy.stage==='eat'){buy.time+=dt;a.userData.campPose={clip:Clip.MARKET_EAT,phase:(buy.time*.8)%1};if(buy.time>=5.0){buy.stage='thank';buy.time=0;removeProp(buy);speak(a,p.name,playerVendor?'Alhamdulillah, enak! Ini pembayarannya, terima kasih.':'Alhamdulillah, enak buburnya. Terima kasih!');a.userData.campPose={clip:Clip.MARKET_SEAT,phase:0};}}
-  else if(buy.stage==='thank'){buy.time+=dt;if(buy.time>=1.8){if(playerVendor&&buy.job==='bubur')markServed(id,buy);if(buy.seat!==undefined)seats[buy.seat]!.busy=null;delete a.userData.campPose;complete(p,buy);}}
+  else if(buy.stage==='eat'){buy.time+=dt;a.userData.campPose={clip:Clip.MARKET_EAT,phase:(buy.time*.8)%1};if(buy.time>=5.0){buy.time=0;removeProp(buy);if(playerVendor&&buy.job==='bubur'){if(buy.seat!==undefined)seats[buy.seat]!.busy=null;delete a.userData.campPose;buy.stage='pay-walk';buy.route=[];buy.goal=undefined;buy.best=undefined;buy.retry=0;buy.stuck=0;payLine.push(id);speak(a,p.name,'Sudah kenyang! Saya mau bayar ke tukang bubur.');}else{buy.stage='thank';speak(a,p.name,'Alhamdulillah, enak buburnya. Terima kasih!');a.userData.campPose={clip:Clip.MARKET_SEAT,phase:0};}}}
+  else if(buy.stage==='thank'){buy.time+=dt;if(buy.time>=1.8){if(buy.seat!==undefined)seats[buy.seat]!.busy=null;delete a.userData.campPose;complete(p,buy);}}
   else if(buy.stage==='shop'&&follow(a,buy,dt)){buy.stage='shop-wait';buy.time=0;a.rotation.y=Math.PI;speak(hijabOwner,'Kasir KOKOSALAMA','Ini tas belanjaannya. Terima kasih!');buy.prop=propFor(p,'bag');root.add(buy.prop);buy.prop.position.set(-26,1.13,-6.05);buy.prop.rotation.set(0,0,0);}
   else if(buy.stage==='shop-wait'){buy.time+=dt;if(buy.prop){const t=Math.min(1,buy.time/1.1);const from=new THREE.Vector3(-26,1.13,-6.05);const to=a.localToWorld(new THREE.Vector3(.31,.66,.09));buy.prop.position.copy(from.lerp(to,t));hijabOwner.userData.campPose={clip:Clip.GUIDE_WAVE,phase:Math.min(.88,t*.88)};if(t===1){a.add(buy.prop);buy.prop.position.set(.31,.66,.09);buy.prop.rotation.set(0,0,0);delete hijabOwner.userData.campPose;buy.stage='bag-thank';buy.time=0;speak(a,p.name,'Iya, terima kasih!');markServed(id,buy);}}}
   else if(buy.stage==='bag-thank'){buy.time+=dt;if(buy.time>=1.7){buy.stage='exit';buy.route=[v(-25.8,-3.5),v(-25.8,-1.7),v(-25.8,4.4),v(-25.8,9.65)];}}
@@ -393,7 +425,7 @@ export function createBuburMarket(scene:THREE.Scene,tier:string,audio:(cue:Marke
    }
   }
  }
- return {owners:{bubur:vendor,hijab:hijabOwner,alfamart:alfamart.cashier},talkers:street.talkers,prospects,purchase,leadOrder,leadStatus,leadCook,leadServe,startEscort,cancelEscort,escortReady,drainServed:()=>served.splice(0),speech:()=>speech,hasEscort:(id:number)=>escort?.id===id,handoff,resetPurchases,update(dt:number,hold:THREE.Group|null=null,player?:THREE.Vector3){
+ return {owners:{bubur:vendor,hijab:hijabOwner,alfamart:alfamart.cashier},talkers:street.talkers,prospects,purchase,leadOrder,leadStatus,leadOrders,leadCook,leadServe,leadPay,startEscort,cancelEscort,escortReady,drainServed:()=>served.splice(0),speech:()=>speech,hasEscort:(id:number)=>escort?.id===id,handoff,resetPurchases,update(dt:number,hold:THREE.Group|null=null,player?:THREE.Vector3){
   playerBody=player;nextRoamPlan=Math.max(0,nextRoamPlan-dt);
   if(player&&escort&&prospects[escort.id]?.actor!==hold)updateEscort(dt,player);
   if(speech){speech.left-=dt;if(speech.left<=0)speech=null;}
