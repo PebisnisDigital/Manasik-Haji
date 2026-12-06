@@ -4,12 +4,16 @@ import { GATE_SOUVENIR_TABLE } from './gateSouvenirLayout.ts';
 import { HUMAN_RADIUS } from './sim/GroundCollision.ts';
 
 export const PLAZA = { x: -4, width: 66, depth: 34 } as const;
+export const BUBUR_OFFICE_X = 14.7;
+// Solid headquarters facade in the free game; no registration desks or queue barriers.
 export const LEGACY_PLAZA = { x: 0, width: 24, depth: 24 } as const;
 export type Plaza = { x: number; width: number; depth: number };
 
 export function groundBox(x: number, z: number, w: number, d: number, h: number) {
   return new THREE.Box3(new THREE.Vector3(x - w / 2, 0, z - d / 2), new THREE.Vector3(x + w / 2, h, z + d / 2));
 }
+
+export const buburOfficeSolids=[groundBox(BUBUR_OFFICE_X,-8.35,23.5,5.6,17.5)];
 
 export const parkingLayout = [-1, 1].map(side => ({
   side,

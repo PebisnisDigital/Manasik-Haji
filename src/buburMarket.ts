@@ -6,7 +6,7 @@ import {STORE_REPORT} from './alfamartInterior.ts';
 import {createAlfamartNPCs} from './alfamartNPC.ts';
 import {ALFAMART_PRODUCTS,ALFAMART_SALES} from './alfamartProducts.ts';
 import {createMarketStreet,streetSolids,vendorInfo} from './marketStreet.ts';
-import {canWalkOnPlaza,gatePlazaSolids,groundBox,legacyPlazaSolids,PLAZA} from './lobbyGround.ts';
+import {canWalkOnPlaza,gatePlazaSolids,groundBox,legacyPlazaSolids,PLAZA,buburOfficeSolids} from './lobbyGround.ts';
 import {walkMarketActor,type MarketWalk} from './marketGeometry.ts';
 
 export const BUBUR_POINT = new THREE.Vector3(14.7, 1.9, 6.4);
@@ -36,8 +36,8 @@ const marketSolids=[
  ...[-19,19].map(x=>groundBox(x,1.3,1.87,3.8,1.49)),
  ...[17.9,19.9].map(x=>groundBox(x,5.95,1.12,.86,.82)),
 ];
-// The free vendor arena has only the cart and dining tables as static obstacles.
-const buburOnlySolids=[groundBox(14.7,6.4,2.35,1.20,2.48),...[17.9,19.9].map(x=>groundBox(x,5.95,1.12,.86,.82))];
+// The free vendor arena has only the headquarters, cart and dining tables as static obstacles.
+const buburOnlySolids=[...buburOfficeSolids,groundBox(14.7,6.4,2.35,1.20,2.48),...[17.9,19.9].map(x=>groundBox(x,5.95,1.12,.86,.82))];
 let simpleMarket=false;
 function activeMarketSolids(){return simpleMarket?buburOnlySolids:marketSolids;}
 export function insideHijab(x:number,z:number){return Math.abs(x+26)<4.05&&z< -3.10&&z> -9.45;}

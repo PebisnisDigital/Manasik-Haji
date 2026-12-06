@@ -5,7 +5,7 @@ import {humanBodies} from './characters/HumanActors.ts';
 import {bodyClear,sweepGround} from './sim/GroundCollision.ts';
 import {mountGateVideotron} from './gateVideotron.ts';
 import {createBuburMarket,BUBUR_POINT,marketWalkable,insideHijab,insideMarketShop,escortDestination,planEscortRoute,planMarketRoute,keepMarketCameraClear,loadSales,saveSales,salesDialog,salesResponse,salesNames,salesCommission,SALES_TARGET,type SalesJob} from './buburMarket.ts';
-import {canWalkOnPlaza,LEGACY_PLAZA,legacyPlazaSolids,PLAZA} from './lobbyGround.ts';
+import {canWalkOnPlaza,LEGACY_PLAZA,legacyPlazaSolids,PLAZA,BUBUR_OFFICE_X} from './lobbyGround.ts';
 import {insideAlfamart} from './alfamartStore.ts';
 import {ALFAMART_PRODUCTS,alfamartOffers,alfamartResponse} from './alfamartProducts.ts';
 import {humanActor,humanPlayer,updateHumanActors} from './characters/HumanActors.ts';
@@ -15,7 +15,7 @@ import {Clip} from './sim/States.ts';
 import {defaultSetup} from './frontModel.ts';
 import {gateGuide} from './gateGuide.ts';
 import {openSalmaWelcome} from './salmaWelcome.ts';
-import {createRegistrationHall} from './registrationHall.ts';
+import {createRegistrationHall,createGrandOffice} from './registrationHall.ts';
 import {buildGateSouvenirShowcase,gateSouvenirTitles} from './gateSouvenirShowcase.ts';
 import {GATE_SOUVENIR_POINT} from './gateSouvenirLayout.ts';
 import {mountCinematicIntro} from './cinematicIntro.ts';
@@ -289,6 +289,21 @@ const tile=document.createElement('canvas');tile.width=1024;tile.height=1024;con
 tg.fillStyle='#afa592';tg.fillRect(0,0,1024,1024);for(let gy=0;gy<4;gy++)for(let gx=0;gx<4;gx++){const v=199+Math.floor(rand()*15);tg.fillStyle='rgb('+v+','+(v-8)+','+(v-22)+')';tg.fillRect(gx*256+2,gy*256+2,252,252);for(let k=0;k<24;k++){const px=gx*256+rand()*256,py=gy*256+rand()*256;tg.strokeStyle='rgba(120,109,88,'+(rand()*.047)+')';tg.lineWidth=rand()*2+.4;tg.beginPath();tg.moveTo(px,py);tg.lineTo(px+rand()*60-30,py+rand()*20-10);tg.stroke();}}for(let i=0;i<15000;i++){tg.fillStyle=rand()>.5?'#fff1d50c':'#544d3e0b';tg.fillRect(rand()*1024,rand()*1024,1+rand()*3,1+rand()*3);}
 const stoneTex=new THREE.CanvasTexture(tile);stoneTex.colorSpace=THREE.SRGBColorSpace;stoneTex.wrapS=stoneTex.wrapT=THREE.RepeatWrapping;stoneTex.repeat.set(6,6);stoneTex.anisotropy=Math.min(8,r.capabilities.getMaxAnisotropy());const ground=new THREE.MeshStandardMaterial({map:stoneTex,roughness:.82});const floor=guideMode?PLAZA:LEGACY_PLAZA;box(floor.width,.20,floor.depth,ground,floor.x,-.105,0,s);}
 
+if(buburLead){
+ // Restore the original four-storey HQ as static scenery, without its registration simulation.
+ const office=new THREE.Group();office.name='bubur-hajji-office';office.position.x=BUBUR_OFFICE_X;s.add(office);
+ const facade=mat(0xf2e9d9);
+ box(18,3.7,4.5,facade,0,1.85,-8.7,office);
+ box(18,.2,.74,limestone,0,3.75,-6.3,office);box(18,.13,.7,gold,0,3.49,-6.24,office);
+ for(const x of [-7.5,-4.5,-1.5,1.5,4.5,7.5]){box(.43,3.3,.5,limestone,x,1.65,-5.85,office);box(.65,.22,.68,gold,x,3.13,-5.85,office);box(.68,.20,.69,limestone,x,.11,-5.85,office);}
+ for(const x of [-6,-3,0,3,6]){
+  mesh(new THREE.TorusGeometry(1.24,.15,10,24,Math.PI),limestone,x,1.95,-6.02,office);
+  box(2.53,1.9,.08,dark,x,.97,-6.10,office);
+  mesh(new THREE.CircleGeometry(1.22,24,0,Math.PI),dark,x,1.95,-6.09,office);
+ }
+ createGrandOffice(office,false);
+ office.traverse(o=>{if(o instanceof THREE.Mesh){o.castShadow=false;o.receiveShadow=false;}});
+}
 if(!buburLead){
 if(guideMode){const facade=mat(0xf2e9d9);for(const [x,w] of [[-8.15,1.7],[0,9.5],[8.15,1.7]])box(w!,3.7,.4,facade,x!,1.85,-6.5,s);for(const x of [-6,6])box(2.6,3.4,.15,dark,x,1.7,-8.35,s);}else box(18,3.7,.4,sand,0,1.85,-6.5,s);box(18,.2,.74,limestone,0,3.75,-6.3,s);box(18,.13,.7,gold,0,3.49,-6.24,s);for(const x of [-7.5,-4.5,-1.5,1.5,4.5,7.5]){box(.43,3.3,.5,limestone,x,1.65,-5.85,s);box(.65,.22,.68,gold,x,3.13,-5.85,s);box(.68,.20,.69,limestone,x,.11,-5.85,s);}
 for(const x of [-6,-3,0,3,6]){const arc=mesh(new THREE.TorusGeometry(1.24,.15,10,32,Math.PI),limestone,x,1.95,-6.02,s);arc.rotation.z=0;if(!guideMode||Math.abs(x)!==6){box(2.53,1.9,.08,dark,x,.97,-6.10,s);const inner=mesh(new THREE.CircleGeometry(1.22,32,0,Math.PI),dark,x,1.95,-6.09,s);inner.castShadow=false;}}
