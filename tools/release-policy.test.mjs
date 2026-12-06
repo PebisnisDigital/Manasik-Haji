@@ -742,3 +742,20 @@ test('Tukang Bubur serves FIFO batches and receives payment only after customers
  assert.ok(lobby.includes('if(buburLead&&!buburMarket.leadOrders().length)buburServingBatch=false'));
  assert.ok(lobby.includes('if(buburServingBatch||orders.length>=Math.min(BUBUR_BATCH,SALES_TARGET-sales.accepted.length)'));
 });
+
+test('Tukang Bubur walks to the queued customer before transferring the bowl',()=>{
+ const market=fs.readFileSync(new URL('../src/buburMarket.ts',import.meta.url),'utf8');
+ const lobby=fs.readFileSync(new URL('../src/lobby.ts',import.meta.url),'utf8');
+ const serve=market.slice(market.indexOf(' function leadServe('),market.indexOf(' function leadPay('));
+ assert.ok(serve.includes('player.position.distanceTo(customer.actor.position)>1.25'));
+ assert.ok(!serve.includes('>3.5'));
+ assert.ok(serve.includes('customer.actor.rotation.y=Math.atan2'));
+ assert.ok(serve.includes('customer.actor.add(meal.prop)'));
+ assert.ok(!serve.includes('markServed('));
+ assert.ok(lobby.includes('buburDelivery={id:ready.id,route:[],retry:0,elapsed:0,faceTime:0}'));
+ assert.ok(lobby.includes('if(dist<=1.15)'));
+ assert.ok(lobby.includes('planMarketRoute(pos,goal,clear)'));
+ assert.ok(lobby.includes('if(delivery.faceTime>=.42)'));
+ assert.ok(lobby.includes('buburMarket.leadServe(delivery.id,hero.root)'));
+ assert.ok(lobby.includes('delivery.elapsed>12'));
+});
