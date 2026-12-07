@@ -47,7 +47,14 @@ async function renderKulwa(a:Referral){
  $('kulwaLink').textContent=a.eligible?url:'Belum aktif';button.disabled=true;link.hidden=true;
  button.onclick=()=>void copy(url);link.href=url;
  if(!a.eligible||!a.enabled){$('kulwaStats').textContent='Program affiliate belum aktif.';return;}
- try{const r=await fetch('/api/kulwa',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'stats'}),signal:timeoutSignal(9000)});const d=await r.json();if(g!==kulwaGeneration)return;if(!r.ok)throw Error(d.error||'Data belum tersedia.');if(Array.isArray(d.participants))renderBuyers(a,d.participants,Number(d.unconverted)||0);button.disabled=!d.open;link.hidden=false;$('kulwaStats').textContent=(d.open?'Pendaftaran dibuka. ':'Pendaftaran belum dibuka. ')+d.leads+' peserta KULWA · '+d.checkout+' checkout · '+d.paid+' lunas';}catch{if(g===kulwaGeneration)$('kulwaStats').textContent='Status KULWA belum tersedia.';}
+ $('kulwaStats').textContent='Memuat statistik KULWA…';
+ // The authenticated affiliate already owns this link; a statistics outage must not block copying it.
+ button.disabled=false;link.hidden=false;
+ try{const r=await fetch('/api/kulwa',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'stats'}),signal:timeoutSignal(9000)});const d=await r.json();if(g!==kulwaGeneration)return;if(!r.ok)throw Error(d.error||'Data belum tersedia.');if(Array.isArray(d.participants))renderBuyers(a,d.participants,Number(d.unconverted)||0);$('kulwaStats').textContent=(d.open?'Pendaftaran dibuka. ':'Pendaftaran belum dibuka. ')+d.leads+' peserta KULWA · '+d.checkout+' checkout · '+d.paid+' lunas';}catch{
+  if(g!==kulwaGeneration)return;
+  $('kulwaStats').textContent='Statistik belum dapat dimuat. Link tetap dapat disalin.';
+  try{const r=await fetch('/api/kulwa?code='+encodeURIComponent(a.code),{cache:'no-store',signal:timeoutSignal(7000)});const d=await r.json();if(g===kulwaGeneration&&r.ok&&typeof d.open==='boolean')$('kulwaStats').textContent=(d.open?'Pendaftaran dibuka. ':'Pendaftaran belum dibuka. ')+'Statistik belum dapat dimuat.';}catch{/* Do not fabricate a registration status or participant count. */}
+ }
 }
 function render(a:Referral){void renderKulwa(a);
  const active=a.eligible&&a.enabled,custom=!a.code.startsWith('HJ-');$('affiliateData').hidden=false;
