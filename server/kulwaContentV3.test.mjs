@@ -22,3 +22,14 @@ test('group content requires explicit permission', () => {
   const id=kulwaContentBank.rows.find(r=>r.channel==='wa_group').id;
   assert.throws(()=>renderKulwaContent(id), /permission/i);
 });
+
+test('invitation code conforms to the public KULWA route', () => {
+  const id = kulwaContentBank.rows.find(r => r.stage === 'lead' && r.channel === 'threads').id;
+  const render = affiliateCode => renderKulwaContent(id, { affiliateCode, verifiedAccountMapping: true });
+  for (const code of ['Ab9', 'a'.repeat(30), 'fixture-affiliate']) {
+    assert.ok(render(code).body.includes('https://hajji.digital/kulwa/' + code));
+  }
+  for (const code of ['ab', '_demo', 'demo_01', '-demo', 'a'.repeat(31), 'demo\n', ' demo', 'demo/other']) {
+    assert.throws(() => render(code), /Verified affiliate code required/);
+  }
+});
