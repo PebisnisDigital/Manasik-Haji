@@ -42,14 +42,14 @@ function renderBuyers(a:Referral,participants:KulwaParticipant[]=[],unconverted=
 }
 let kulwaGeneration=0;
 async function renderKulwa(a:Referral){
- const g=++kulwaGeneration,button=$('copyKulwa') as HTMLButtonElement,link=$('openKulwa') as HTMLAnchorElement;
+ const g=++kulwaGeneration,button=$('copyKulwa') as HTMLButtonElement;
  const url='https://hajji.digital/kulwa/'+encodeURIComponent(a.code.toLowerCase());
- $('kulwaLink').textContent=a.eligible?url:'Belum aktif';button.disabled=true;link.hidden=true;
- button.onclick=()=>void copy(url);link.href=url;
+ $('kulwaLink').textContent=a.eligible?url:'Belum aktif';button.disabled=true;
+ button.onclick=()=>void copy(url);
  if(!a.eligible||!a.enabled){$('kulwaStats').textContent='Program affiliate belum aktif.';return;}
  $('kulwaStats').textContent='Memuat statistik KULWA…';
  // The authenticated affiliate already owns this link; a statistics outage must not block copying it.
- button.disabled=false;link.hidden=false;
+ button.disabled=false;
  try{const r=await fetch('/api/kulwa',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'stats'}),signal:timeoutSignal(9000)});const d=await r.json();if(g!==kulwaGeneration)return;if(!r.ok)throw Error(d.error||'Data belum tersedia.');if(Array.isArray(d.participants))renderBuyers(a,d.participants,Number(d.unconverted)||0);$('kulwaStats').textContent=(d.open?'Pendaftaran dibuka. ':'Pendaftaran belum dibuka. ')+d.leads+' peserta KULWA · '+d.checkout+' checkout · '+d.paid+' lunas';}catch{
   if(g!==kulwaGeneration)return;
   $('kulwaStats').textContent='Statistik belum dapat dimuat. Link tetap dapat disalin.';
