@@ -7,7 +7,7 @@ export async function executeKulwaMigration({planId,approvedFingerprint,approved
  if(!/^[a-f0-9]{64}$/.test(approvedFingerprint??'')||typeof approvedBody!=='string'||!approvedBody.trim())throw Error('Approved exact preview required');
  const lease=await claim(planId);
  if(!lease)return {status:'blocked',reason:'busy-or-not-authorized'};
- let attempted=false,candidate;
+ let attempted=false,committed=false,candidate;
  try{
   const plan=await loadPlan(planId,lease);
   if(!plan||plan.id!==planId)return {status:'blocked',reason:'missing-plan'};
@@ -36,10 +36,11 @@ export async function executeKulwaMigration({planId,approvedFingerprint,approved
   // Adapter must compare-and-swap DB body and preserve schedule ID, account, consent and snapshots.
   // Commit journal success in the same database transaction.
   if(await commitBody(lease,candidate)!==true)throw Error('DB compare-and-swap failed');
+  committed=true;
   return {status:'migrated',scheduleId:candidate.scheduleId};
  }catch(e){
   const state=attempted?'uncertain':'blocked';
   try{await recordOutcome(lease,{state,reason:String(e.message??e),candidate});}catch{}
   return {status:state,reason:attempted?'manual-reconciliation-required':'preflight-failed'};
- }finally{await release(lease,{keepBlocked:attempted});}
+ }finally{await release(lease,{keepBlocked:attempted&&!committed});}
 }
