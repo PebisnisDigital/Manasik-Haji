@@ -1,7 +1,22 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#193b36"><title>Kawasan Perjalanan — UMROH.DIGITAL</title><link rel="stylesheet" href="/src/adventure/district.css"></head>
 <body>
-<style>#districtBootHelp{position:fixed;inset:0;z-index:2147483646;background:#fffdf8;color:#25211b;display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto;font:16px/1.5 system-ui,sans-serif}#districtBootHelp[hidden]{display:none!important}#districtBootHelp article{width:100%;max-width:420px;text-align:center}#districtBootHelp a,#districtBootHelp button{display:block;box-sizing:border-box;width:100%;margin:10px 0;padding:13px;border:1px solid #ad873c;border-radius:10px;background:#fff;color:#25211b;text-decoration:none;font:700 16px system-ui}#districtBootHelp button{background:#e4c47e}#districtBootHelp h1{font-size:25px}#districtBootHelp strong{color:#98712b}</style>
+<style>
+/* Dedicated black/gold boot screen; palette variables survive shared ivory branding. */
+#districtBootHelp{--boot-bg:#090909;--boot-text:#f7f5f0;--boot-muted:#c9c3b8;--boot-gold:#ffd35a;--boot-ink:#1b1509;--boot-panel:#191712;--boot-line:#80683b;--boot-hover:#ffe18b;position:fixed;inset:0;z-index:2147483646;background:var(--boot-bg);color:var(--boot-text);display:flex;align-items:center;justify-content:center;padding:24px 18px;overflow:auto;font:16px/1.55 system-ui,sans-serif}
+#districtBootHelp[hidden]{display:none!important}
+#districtBootHelp article{width:100%;max-width:420px;text-align:center;margin:auto}
+#districtBootHelp h1{font-size:clamp(22px,4vw,27px);line-height:1.25;margin:22px 0 14px;color:var(--boot-text)}
+#districtBootHelp p{margin:0 auto 20px;color:var(--boot-muted);max-width:390px}
+#districtBootHelp a,#districtBootHelp button{display:block;box-sizing:border-box;width:100%;min-height:49px;margin:10px 0;padding:13px 16px;border:1px solid var(--boot-line);border-radius:12px;background:var(--boot-panel);color:var(--boot-text);text-decoration:none;font:750 16px/1.4 system-ui,sans-serif;cursor:pointer}
+#districtBootHelp button{background:var(--boot-gold);border-color:var(--boot-gold);color:var(--boot-ink)}
+#districtBootHelp button:hover{background:var(--boot-hover)}
+#districtBootHelp a:hover{border-color:var(--boot-gold);color:var(--boot-gold)}
+#districtBootHelp a:focus-visible,#districtBootHelp button:focus-visible{outline:2px solid var(--boot-gold);outline-offset:3px}
+#districtBootHelp strong{color:var(--boot-gold)}
+#districtBootHelp small{display:block;margin-top:16px;color:var(--boot-muted);font-size:12px}
+@media(max-height:450px){#districtBootHelp{padding:12px 18px}#districtBootHelp h1{margin:12px 0 8px}#districtBootHelp p{margin-bottom:10px}#districtBootHelp small{margin-top:8px}}
+</style>
 <section id="districtBootHelp" role="status"><article><strong>HAJJI.DIGITAL</strong><h1 id="districtBootTitle">Menyiapkan permainan…</h1><p id="districtBootNote">Memuat kawasan dan memeriksa akses. Jika HP terasa berat, pilih mode ringan.</p><button id="districtBootRetry" type="button">Muat ulang mode LITE</button><a href="./member-lite.html">Masuk tanpa 3D</a><small>Progres yang sudah tersimpan tidak dihapus.</small></article></section>
 <script>(function(){var root=document.documentElement,box=document.getElementById('districtBootHelp'),title=document.getElementById('districtBootTitle'),note=document.getElementById('districtBootNote'),retry=document.getElementById('districtBootRetry');function fail(){if(box.hidden)return;title.textContent='Game belum siap';note.textContent='Koneksi atau perangkat mungkin sedang kesulitan. Coba mode LITE atau masuk tanpa 3D.';}retry.onclick=function(){try{localStorage.setItem('umroh-graphics-v1','low');}catch(e){}location.reload();};var timer=setInterval(function(){if(root.getAttribute('data-district-rendered')==='true'){box.hidden=true;clearInterval(timer);return;}var err=document.getElementById('districtError');if(err&&!err.hidden){fail();var msg=document.getElementById('errorMessage');if(msg&&msg.textContent)note.textContent=msg.textContent;}},300);setTimeout(fail,18000);window.addEventListener('error',function(){fail();});window.addEventListener('unhandledrejection',function(){fail();});}());</script>
 <canvas id="districtWorld" aria-label="Kawasan perjalanan 3D"></canvas><div class="cinemaShade"></div>
