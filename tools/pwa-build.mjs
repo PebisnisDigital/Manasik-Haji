@@ -14,27 +14,31 @@ async function prepareLogo(){
  const data=Buffer.alloc(64*64*3);for(let i=0;i<64*64;i++)for(let k=0;k<3;k++)data[i*3+k]=raw[raw[24+i]*3+k];
  return {w:64,h:64,data};
 }
-function brandPNG(image,n,maskable){
- const raw=Buffer.alloc((n*3+1)*n),scale=maskable?.72:1;
+function brandPNG(image,n,maskable,circular=false){
+ const channels=circular?4:3,raw=Buffer.alloc((n*channels+1)*n),scale=maskable?.72:circular?.88:1;
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
   const u=((x+.5)/n-.5)/scale+.5,v=((y+.5)/n-.5)/scale+.5;
-  const i=y*(n*3+1)+1+x*3;
+  const i=y*(n*channels+1)+1+x*channels;
+  if(circular){const radius=n/2-0.5,d=Math.hypot(x+0.5-n/2,y+0.5-n/2);raw[i+3]=Math.round(255*Math.max(0,Math.min(1,radius+0.5-d)));}
   if(u<0||u>=1||v<0||v>=1){raw[i]=0;raw[i+1]=0;raw[i+2]=0;continue;}
   const xx=Math.max(0,Math.min(image.w-1,u*image.w-.5)),yy=Math.max(0,Math.min(image.h-1,v*image.h-.5)),x0=Math.floor(xx),y0=Math.floor(yy),x1=Math.min(x0+1,image.w-1),y1=Math.min(y0+1,image.h-1),dx=xx-x0,dy=yy-y0;
   for(let k=0;k<3;k++){const a=image.data[(y0*image.w+x0)*3+k],b=image.data[(y0*image.w+x1)*3+k],c=image.data[(y1*image.w+x0)*3+k],d=image.data[(y1*image.w+x1)*3+k];raw[i+k]=Math.round((a*(1-dx)+b*dx)*(1-dy)+(c*(1-dx)+d*dx)*dy);}
  }
- const h=Buffer.alloc(13);h.writeUInt32BE(n,0);h.writeUInt32BE(n,4);h[8]=8;h[9]=2;
+ const h=Buffer.alloc(13);h.writeUInt32BE(n,0);h.writeUInt32BE(n,4);h[8]=8;h[9]=circular?6:2;
  return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',h),chunk('IDAT',zlib.deflateSync(raw,{level:9})),chunk('IEND',Buffer.alloc(0))]);
 }
 if(process.argv[2]==='prepare'){
  fs.mkdirSync('public',{recursive:true});const image=await prepareLogo();
  for(const [n,name,mask] of [[192,'pwa-icon-192.png',false],[512,'pwa-icon-512.png',false],[512,'pwa-maskable-512.png',true],[180,'pwa-apple-180.png',false]])fs.writeFileSync(path.join('public',name),brandPNG(image,n,mask));
+ const favicon=brandPNG(image,64,false,true);
+ assert.equal(favicon[25],6,'Favicon must be RGBA PNG');
+ fs.writeFileSync('public/favicon.png',favicon);
  fs.copyFileSync('public/hajji-emblem.svg','public/pwa-icon.svg');
  console.log('PWA: new black/white/gold emblem and four matching PNG icons generated');
 }
 else if(process.argv[2]==='finish'){
  const dir='dist';const assets=fs.readdirSync(path.join(dir,'assets')).filter(x=>/^[A-Za-z0-9_.-]+\.(?:js|css|woff2?|png|webp|svg|jpg|jpeg|avif|wasm)$/.test(x)).map(x=>'assets/'+x).sort();
- const shell=['offline.html','manifest.webmanifest','pwa-icon-192.png','pwa-icon-512.png','pwa-maskable-512.png','pwa-apple-180.png','pwa-icon.svg','hajji-brand.css','hajji-logo-v2.svg','hajji-emblem.svg'];
+ const shell=['offline.html','manifest.webmanifest','pwa-icon-192.png','pwa-icon-512.png','pwa-maskable-512.png','pwa-apple-180.png','pwa-icon.svg','hajji-brand.css','hajji-logo-v2.svg','hajji-emblem.svg','favicon.png'];
  const pages=fs.readdirSync(dir).filter(f=>f.endsWith('.html'));
  const version=pwaVersion(dir,[...shell,...assets,...pages]);
  const source=fs.readFileSync('tools/pwa-worker.js','utf8').replace('__CACHE_NAME__',JSON.stringify(version)).replace('__STATIC_ASSETS__',JSON.stringify(assets)).replace('__SHELL_FILES__',JSON.stringify(shell)).replace('__PUBLIC_GAME_PAGES__',JSON.stringify(PUBLIC_GAME_PAGES));
