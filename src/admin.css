@@ -284,3 +284,101 @@ body.affiliateDashboard .affiliateBuyer .affiliateFollowUp:focus-visible{outline
 .autoCapacity{border:1px solid #ded4bf;border-radius:14px;background:#fffdf7;padding:16px;margin:14px 0;color:#25211b}.autoCapacity h3,.autoCapacity h4{margin:4px 0 10px}.autoCapacityState{font-weight:800;color:#167447}.autoCapacity--warning .autoCapacityState{color:#886300}.autoCapacity--critical .autoCapacityState,.autoCapacity--full .autoCapacityState{color:#b42318}.autoCapacity--warning{border-color:#c6a84b}.autoCapacity--critical,.autoCapacity--full{border-color:#c95443}.autoCapacityMetrics{margin:10px 0}.autoCapacity progress{display:block;width:100%;height:12px;accent-color:#187947;margin:12px 0}.autoCapacity--warning progress{accent-color:#b88900}.autoCapacity--critical progress,.autoCapacity--full progress{accent-color:#b42318}.autoCapacityQueue{border-top:1px solid #ded4bf;margin-top:14px;padding-top:12px}.autoCapacityQueue p{overflow-wrap:anywhere}.autoCapacity a{display:inline-block;margin-top:5px;color:#6a5122;font-weight:700}
 
 .proof-admin-form{display:grid;gap:12px;max-width:660px;margin:20px 0}.proof-admin-form label{display:grid;gap:6px;font-weight:650}.proof-admin-form input:not([type=checkbox]),.proof-admin-form select,.proof-admin-form textarea{width:100%;box-sizing:border-box;border:1px solid #c8c8c8;border-radius:8px;padding:10px;font:inherit}.proof-admin-form label.proof-check{display:flex;align-items:flex-start;gap:9px;font-weight:500}.proof-check input{flex:none;margin-top:4px}.proof-admin-actions{display:flex;flex-wrap:wrap;gap:8px}.proof-admin-item{border:1px solid #c8c8c8;padding:14px;margin:10px 0;border-radius:10px}.proof-admin-item button{margin:6px 8px 0 0}.proof-admin-item p{margin:6px 0}
+
+
+/* HAJJI black and gold admin theme — scoped to superadmin; shared affiliate/game styling remains unchanged. */
+html:has(body.hajjiAdmin){background:#090909}
+body.hajjiAdmin{
+ --admin-bg:#090909;--admin-surface:#171613;--admin-raised:#201e19;--admin-field:#11110f;
+ --admin-border:#40392c;--admin-gold:#ffda76;--admin-gold-deep:#c6a456;
+ --admin-text:#f6f4ef;--admin-muted:#bcb6aa;
+ background:var(--admin-bg);color:var(--admin-text);color-scheme:dark;box-shadow:none;font-size:14px;
+}
+.hajjiAdmin .adminTop{background:#100f0d;color:var(--admin-text);border-color:var(--admin-border)}
+.hajjiAdmin .brand{color:var(--admin-text)}.hajjiAdmin .brand span{color:var(--admin-gold)}
+.hajjiAdmin .brand small,.hajjiAdmin .notice,.hajjiAdmin .muted{color:var(--admin-muted)}
+.hajjiAdmin .headActions a{color:var(--admin-gold)}
+.hajjiAdmin .headActions button{background:var(--admin-raised);color:var(--admin-text);border:1px solid var(--admin-border)}
+.hajjiAdmin .panel,.hajjiAdmin .stats article,.hajjiAdmin .memberSummary article,.hajjiAdmin .adminShortcuts{
+ background:var(--admin-surface);color:var(--admin-text);border-color:var(--admin-border);box-shadow:none
+}
+.hajjiAdmin .overline,.hajjiAdmin .adminSectionTitle{color:var(--admin-gold)}
+.hajjiAdmin h1,.hajjiAdmin h2,.hajjiAdmin h3{letter-spacing:-.025em}
+.hajjiAdmin .stats span,.hajjiAdmin .stats small,.hajjiAdmin .memberSummary span,.hajjiAdmin .program small,.hajjiAdmin .quick p,.hajjiAdmin .settingsGrid p,.hajjiAdmin .ticketCard small,.hajjiAdmin td small{color:var(--admin-muted)}
+.hajjiAdmin .stats strong,.hajjiAdmin .number,.hajjiAdmin .memberSummary strong{color:var(--admin-text)}
+.hajjiAdmin .ticketStats article:nth-child(2),.hajjiAdmin .memberSummary article:nth-child(2){background:#251f12;border-color:#6d5730}
+.hajjiAdmin .ticketStats article:nth-child(2) strong,.hajjiAdmin .memberSummary article:nth-child(2) strong{color:var(--admin-gold)}
+.hajjiAdmin .ticketStats article:nth-child(3){background:#15241c;border-color:#385744}
+.hajjiAdmin .ticketStats article:nth-child(3) strong,.hajjiAdmin .done{color:#8cdeb0}
+.hajjiAdmin .memberSummary article:first-child,.hajjiAdmin .revenue{
+ background:linear-gradient(115deg,#292013,#1b1811);border:1px solid #7e6637;color:var(--admin-text)
+}
+.hajjiAdmin .revenue strong,.hajjiAdmin .memberSummary article:first-child strong{color:var(--admin-gold)}
+.hajjiAdmin .revenue small{color:#d3c6aa}
+.hajjiAdmin .primary{background:#ffd35a;color:#211a0c;border:1px solid #ffd35a;box-shadow:none}
+.hajjiAdmin .primary:not(:disabled):hover{background:#ffe18b;border-color:#ffe18b}
+.hajjiAdmin .secondary{background:var(--admin-raised);border:1px solid #665435;color:var(--admin-gold);box-shadow:none}
+.hajjiAdmin .secondary:not(:disabled):hover{background:#30281a;border-color:var(--admin-gold-deep)}
+.hajjiAdmin button:not([class]){background:var(--admin-raised);color:var(--admin-text);border:1px solid var(--admin-border)}
+.hajjiAdmin button.danger{background:#321c1c;color:#ffb4ad;border:1px solid #834444}
+.hajjiAdmin button.danger:not(:disabled):hover{background:#482626}
+.hajjiAdmin input:not([type=checkbox]):not([type=radio]),.hajjiAdmin select,.hajjiAdmin textarea{
+ background:var(--admin-field);color:var(--admin-text);border:1px solid #554a37;border-radius:10px;font-family:inherit
+}
+.hajjiAdmin input::placeholder,.hajjiAdmin textarea::placeholder{color:#9e988c;opacity:1}
+.hajjiAdmin input[type=checkbox],.hajjiAdmin input[type=radio],.hajjiAdmin progress{accent-color:#e8ba53}
+.hajjiAdmin label{color:var(--admin-text)}
+.hajjiAdmin legend{color:var(--admin-gold)}
+.hajjiAdmin :is(button,input,select,textarea,a):focus-visible{outline:2px solid var(--admin-gold);outline-offset:3px}
+.hajjiAdmin .adminBottomNav{background:#151410;border-color:var(--admin-border);box-shadow:none}
+.hajjiAdmin .adminBottomNav a{color:var(--admin-muted)}
+.hajjiAdmin .adminBottomNav a:hover{background:#242018;color:var(--admin-text)}
+.hajjiAdmin .adminBottomNav a[aria-current=page]{background:#332814;color:var(--admin-gold);box-shadow:inset 0 0 0 1px #67512a}
+.hajjiAdmin .adminSegment{background:#100f0d;border:1px solid var(--admin-border)}
+.hajjiAdmin .adminSegment a{color:var(--admin-muted)}
+.hajjiAdmin .adminSegment a[aria-current=page]{background:#302517;color:var(--admin-gold);box-shadow:none}
+.hajjiAdmin .adminShortcuts a{color:var(--admin-text)}
+.hajjiAdmin .adminShortcuts a:nth-child(n)>span,.hajjiAdmin .serviceSymbol{background:#302517;color:var(--admin-gold);border:1px solid #604c2a}
+.hajjiAdmin .adminServices a,.hajjiAdmin .ticketTableRow .ticketActions,.hajjiAdmin .ticketTableRow .ticketCell:nth-child(2){border-color:var(--admin-border)}
+.hajjiAdmin .adminServices small{color:var(--admin-muted)}
+.hajjiAdmin .adminServices b,.hajjiAdmin .quick span{color:var(--admin-gold)}
+.hajjiAdmin .ticketCard,.hajjiAdmin .settingsGrid article,.hajjiAdmin .bankExtra,.hajjiAdmin .proof-admin-item{background:#12110f;border-color:var(--admin-border)}
+.hajjiAdmin .ticketTableHead,.hajjiAdmin th{background:#242019;color:#e4c981;border-color:var(--admin-border)}
+.hajjiAdmin td,.hajjiAdmin td:first-child,.hajjiAdmin tr{border-color:var(--admin-border)}
+.hajjiAdmin td:not(:first-child):before{color:var(--admin-muted)}
+.hajjiAdmin .ticketState{background:#3a2c17;color:#ffda76}
+.hajjiAdmin .ticketState.reported{background:#44321a;color:#ffda87}
+.hajjiAdmin .ticketState.approved{background:#1c3829;color:#a0e4bc}
+.hajjiAdmin .ticketState.suspended{background:#402123;color:#ffb4ad}
+.hajjiAdmin .ticketState[style]{background:#3a2c17!important;color:#ffda76!important}
+.hajjiAdmin .ticketActions a{background:#282217;color:var(--admin-gold);border:1px solid #665435}
+.hajjiAdmin .ticketTableRow .ticketActions .adminFollowUpButton,.hajjiAdmin .adminFollowUpDialog .adminFollowUpSend{background:#185a3b;color:#e8fff0;border:1px solid #397e55}
+.hajjiAdmin .payment{background:#211c12;border-color:#5a492e;color:var(--admin-text)}
+.hajjiAdmin .payment span{color:var(--admin-gold)}
+.hajjiAdmin #payments hr{border-color:var(--admin-border)}
+.hajjiAdmin .ticketDialog{background:var(--admin-surface);color:var(--admin-text);border:1px solid #80683b;box-shadow:0 20px 70px #0008}
+.hajjiAdmin .ticketDialog::backdrop{background:#000b}
+.hajjiAdmin .memberEditDialog>p,.hajjiAdmin .memberEditMeta small,.hajjiAdmin .memberEditAccess>small,.hajjiAdmin .memberEditAccess>p,.hajjiAdmin .memberEditReset small,.hajjiAdmin .memberEditForm>label:not(.check){color:var(--admin-muted)}
+.hajjiAdmin .memberEditMeta>div,.hajjiAdmin .adminFollowUpDialog .adminFollowUpRecipient{background:#201c14;border-color:#54452e}
+.hajjiAdmin .memberEditAccess,.hajjiAdmin .memberEditReset{background:#262014;border-color:#7d6435}
+.hajjiAdmin .memberEditAccess h3{color:var(--admin-gold)}
+.hajjiAdmin .autoAdmin{--autoGold:#ffda76}
+.hajjiAdmin .autoAdmin .autoRow,.hajjiAdmin .autoBankEditor,.hajjiAdmin .autoAdmin .autoChecks{background:#12110f;border-color:var(--admin-border)}
+.hajjiAdmin .autoAdmin .autoBankHeader p{color:var(--admin-muted)}
+.hajjiAdmin .autoAdmin .autoPreview{background:#211e17;color:var(--admin-text)}
+.hajjiAdmin .autoAdmin .autoWarn{background:#322613;color:#ffdf9a}
+.hajjiAdmin .autoBankTabs button,.hajjiAdmin .autoTabs button{background:var(--admin-raised);color:var(--admin-text);border-color:var(--admin-border)}
+.hajjiAdmin .autoBankTabs button[aria-pressed=true],.hajjiAdmin .autoTabs button[aria-pressed=true]{background:#ffd35a;color:#211a0c;border-color:#ffd35a}
+.hajjiAdmin .autoBankMeta span{background:#332814;color:#f3d38b}
+.hajjiAdmin .autoCapacity{background:var(--admin-surface);color:var(--admin-text);border-color:var(--admin-border)}
+.hajjiAdmin .autoCapacityState{color:#8cdeb0}
+.hajjiAdmin .autoCapacity--warning{border-color:#997637}.hajjiAdmin .autoCapacity--warning .autoCapacityState{color:var(--admin-gold)}
+.hajjiAdmin :is(.autoCapacity--critical,.autoCapacity--full){border-color:#834444}
+.hajjiAdmin :is(.autoCapacity--critical,.autoCapacity--full) .autoCapacityState{color:#ffb4ad}
+.hajjiAdmin .autoCapacityQueue{border-color:var(--admin-border)}
+.hajjiAdmin .autoCapacity a{color:var(--admin-gold)}
+@media(max-width:767px){
+ .hajjiAdmin .adminBottomNav{background:#151410}
+ .hajjiAdmin .adminBottomNav a{min-height:57px}
+ .hajjiAdmin .ticketTableRow .ticketActions button,.hajjiAdmin .ticketActions a{min-height:44px}
+}
