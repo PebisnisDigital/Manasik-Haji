@@ -382,3 +382,65 @@ body.hajjiAdmin{
  .hajjiAdmin .adminBottomNav a{min-height:57px}
  .hajjiAdmin .ticketTableRow .ticketActions button,.hajjiAdmin .ticketActions a{min-height:44px}
 }
+
+/* Premium operational dashboard — intentionally excluded from the ivory color remapper. */
+html[data-hajji-admin="dark"]{background:#090909;color-scheme:dark}
+body.hajjiAdmin{background:#090909;color:#f6f4ef;font:14px/1.55 system-ui,-apple-system,BlinkMacSystemFont,sans-serif}
+.hajjiAdmin .adminTop{background:#090909;border-bottom:1px solid #302a20;padding-block:16px}
+.hajjiAdmin .adminTop .brand{display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;min-height:52px;width:166px;max-width:100%;padding:0;background:#090909 url('/hajji-logo-v2.svg') left top/166px auto no-repeat;color:transparent;font-size:0;letter-spacing:0}
+.hajjiAdmin .adminTop .brand>span{font-size:0;color:transparent}
+.hajjiAdmin .adminTop .brand>small{margin:46px 0 0;padding-left:4px;color:#bcb6aa;font-size:10px;font-weight:500;letter-spacing:.04em;line-height:1.2}
+.hajjiAdmin .adminBottomNav{padding:6px;gap:6px}
+.hajjiAdmin .adminBottomNav a{font-size:13px;font-weight:650}
+.hajjiAdmin .adminBottomNav a span{font-size:inherit}
+.hajjiAdmin .adminBottomNav a[aria-current=page]{background:#ffd35a;color:#1a150b;box-shadow:none}
+.hajjiAdmin .adminSectionTitle{font-size:25px;line-height:1.3;color:#f6f4ef;font-weight:750;margin:8px 0 16px}
+.hajjiAdmin .stats article,.hajjiAdmin .memberSummary article{padding:20px;gap:10px;border-radius:14px}
+.hajjiAdmin .stats strong,.hajjiAdmin .number{font-size:30px;line-height:1.15}
+.hajjiAdmin .stats span,.hajjiAdmin .memberSummary span{font-size:13px;text-transform:none;letter-spacing:0;font-weight:600}
+.hajjiAdmin .ticketStats article:nth-child(2){background:#201b12;border-color:#604b2b}
+.hajjiAdmin .ticketStats article:nth-child(3){background:#14231b;border-color:#345640}
+.hajjiAdmin .revenue{display:flex;flex-direction:column;justify-content:center;gap:10px;background:radial-gradient(ellipse at 96% 0%,#493719 0%,transparent 75%),#1c1810;padding:24px;border:1px solid #8a6d35;border-radius:16px}
+.hajjiAdmin .revenue>span{font-size:13px;font-weight:650;color:#ead7a7}
+.hajjiAdmin .revenue strong{font-size:clamp(28px,3.2vw,46px);letter-spacing:-.045em}
+.hajjiAdmin .program{padding:22px}
+.hajjiAdmin .program h2{font-size:18px}
+.hajjiAdmin .program progress{accent-color:#e8ba53;color-scheme:dark}
+.hajjiAdmin .quick{padding:18px}
+.hajjiAdmin .quick:hover,.hajjiAdmin .adminServices a:hover{border-color:#887042;background:#211d15}
+.hajjiAdmin .ticketCard header{background:transparent;color:inherit;border:0}
+.hajjiAdmin option{background:#171613;color:#f6f4ef}
+.hajjiAdmin :is(input,select,textarea){color-scheme:dark}
+.hajjiAdmin .headActions button:hover{background:#302517}
+.hajjiAdmin #qrisTestOutput img{background:#fff;padding:5px;border-radius:4px}
+.hajjiAdmin .ticketDialog textarea{padding:12px;line-height:1.55}
+.hajjiAdmin .ticketDialog .primary{color:#211a0c}
+.hajjiAdmin .proof-check input,.hajjiAdmin .check input{width:18px;height:18px;min-height:0}
+@media(min-width:768px){
+ .hajjiAdmin #console{max-width:1500px;margin-inline:auto;padding-inline:clamp(24px,3vw,44px)}
+ .hajjiAdmin .adminTop{padding-inline:max(24px,calc((100vw - 1412px)/2))}
+ .hajjiAdmin .adminBottomNav{gap:8px;margin-bottom:24px}
+ .hajjiAdmin .adminBottomNav a{padding-inline:18px}
+ .hajjiAdmin #overview{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:stretch}
+ .hajjiAdmin #overview>.adminSectionTitle,.hajjiAdmin #overview>.stats,.hajjiAdmin #overview>.programGrid,.hajjiAdmin #overview>.quickGrid,.hajjiAdmin #overview>p{grid-column:1/-1;margin-block:0}
+ .hajjiAdmin #overview>.revenue{grid-column:1/-1;margin:0}
+ .hajjiAdmin #overview>.ticketStats{gap:12px}
+ .hajjiAdmin #overview .programGrid,.hajjiAdmin #overview .quickGrid{gap:16px}
+}
+@media(min-width:1150px){
+ .hajjiAdmin #overview{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+ .hajjiAdmin #overview>.ticketStats{grid-column:1;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hajjiAdmin #overview>.revenue{grid-column:2}
+}
+@media(max-width:767px){
+ .hajjiAdmin .adminTop .brand{width:140px;background-size:140px auto;min-height:45px}
+ .hajjiAdmin .adminTop .brand>small{margin-top:39px}
+ .hajjiAdmin .adminBottomNav{gap:0;padding-inline:4px}
+ .hajjiAdmin .adminBottomNav a{font-size:clamp(9px,2.2vw,11px)}
+ .hajjiAdmin .adminSectionTitle{font-size:21px;margin:10px 0 12px}
+ .hajjiAdmin .stats article,.hajjiAdmin .memberSummary article{padding:14px;gap:7px}
+ .hajjiAdmin .stats span,.hajjiAdmin .memberSummary span{font-size:12px}
+ .hajjiAdmin .stats strong{font-size:26px}
+ .hajjiAdmin .revenue{padding:18px}
+ .hajjiAdmin .program{padding:14px}
+}
