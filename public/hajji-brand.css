@@ -405,3 +405,16 @@ body .simpleTop:has(#gameCommissionButton){gap:8px}body .simpleTop:has(#gameComm
 
 /* Defense in depth for a district HTML shell restored by an older browser. */
 html body #districtRotate{display:none!important;visibility:hidden!important;pointer-events:none!important}
+
+/* HAJJI.DIGITAL black-white-gold logo system; visual identity only. */
+html[data-hajji-game] body .frontBrand,html[data-hajji-game] body #lobby header .brand,html[data-hajji-office] body .adminTop .brand,html[data-hajji-game] body .mapLogo,body .districtJourneyBoard .boardBrand{
+ background:#000 url('/hajji-logo-v2.svg') center top/contain no-repeat!important;color:transparent!important;font-size:0!important;letter-spacing:0!important;min-height:42px;width:155px;max-width:100%;padding:0!important;border-radius:5px!important;display:inline-flex;flex-direction:column;justify-content:flex-end;box-sizing:border-box;
+}
+html[data-hajji-game] body .frontBrand>span,html[data-hajji-game] body #lobby header .brand>span,html[data-hajji-office] body .adminTop .brand>span,html[data-hajji-game] body .mapLogo>span{font-size:0!important;color:transparent!important}
+html[data-hajji-game] body .frontBrand>small,html[data-hajji-game] body #lobby header .brand>small,html[data-hajji-office] body .adminTop .brand>small{color:#fff!important;background:#000;font-size:9px!important;text-align:center;line-height:1.1;margin-top:42px;padding:2px;white-space:normal}
+body #districtBootHelp strong{display:block;margin:0 auto 8px;width:190px;height:52px;background:#000 url('/hajji-logo-v2.svg') center/contain no-repeat;color:transparent!important;font-size:0;border-radius:5px}
+body .districtHud .missionCard>.eyebrow{font-size:0!important}
+body .districtHud .missionCard>.eyebrow::before{content:'';display:inline-block;width:112px;height:30px;vertical-align:middle;background:#000 url('/hajji-logo-v2.svg') center/contain no-repeat;border-radius:4px;margin-right:6px}
+body .districtHud .missionCard>.eyebrow>span{font-size:10px!important;vertical-align:middle}
+body .hajji-page-logo{display:block;width:150px;max-width:100%;height:auto;border-radius:5px;object-fit:contain}
+@media(max-width:420px){html[data-hajji-office] body .adminTop .brand{width:125px;min-height:35px}html[data-hajji-office] body .adminTop .brand>small{margin-top:35px}body .districtHud .missionCard>.eyebrow::before{width:90px;height:25px}}

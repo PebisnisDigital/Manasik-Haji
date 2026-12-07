@@ -92,10 +92,11 @@ export function createWorldJourneyBoard(scene:THREE.Scene,access:DistrictBoardAc
  function bonusReady(){return program==='hajj'&&!preview&&!example&&canOpenSouvenir(loadNusukRoute().complete,readStars(levels(program)),example,preview);}
  function bonusMessage(){return example?'Mode CONTOH tidak menerbitkan hadiah peserta berbayar.':preview?'Pratinjau gedung oleh-oleh.': 'Kumpulkan seluruh 12 bintang untuk membuka oleh-oleh.';}
  function bonus(){if(onSelect){closeMap();onSelect(SOUVENIR_NUMBER);return;}if(!bonusReady()){toast(bonusMessage());return;}location.assign(tenantUrl('./oleh-oleh.html'));}
+ const boardLogo=new Image();boardLogo.onload=()=>draw();boardLogo.src='/hajji-logo-v2.svg';
  function draw(){
   list=levels(program);const completed=list.filter(l=>l.done).length,stars=program==='hajj'?readStars(list):[];cachedBonusReady=program==='hajj'&&canOpenSouvenir(completed===12,stars,example,preview);
   const w=c.width,h=c.height;ctx.fillStyle='#141414';ctx.fillRect(0,0,w,h);ctx.strokeStyle='#c9ac6c';ctx.lineWidth=8;ctx.strokeRect(16,16,w-32,h-32);
-  ctx.textAlign='left';ctx.fillStyle='#edc97b';ctx.font='bold 31px system-ui';ctx.fillText('HAJJI.DIGITAL',66,70);
+  ctx.textAlign='left';ctx.fillStyle='#edc97b';ctx.font='bold 31px system-ui';if(boardLogo.complete&&boardLogo.naturalWidth)ctx.drawImage(boardLogo,66,25,260,70);else ctx.fillText('HAJJI.DIGITAL',66,70);
   ctx.fillStyle='#ffffff';ctx.font='bold 66px system-ui';ctx.fillText(program==='hajj'?'PETA PERJALANAN HAJI':'PETA PERJALANAN UMROH',66,151);
   ctx.font='32px system-ui';ctx.fillStyle='#e9dec8';ctx.fillText('Pilih tujuan gedung · '+(program==='hajj'?'★ '+stars.length+' / 12 bintang':completed+' / '+list.length+' selesai'),69,205);
   const cols=4,gap=25,tw=(w-132-3*gap)/4,th=205,y0=262;
