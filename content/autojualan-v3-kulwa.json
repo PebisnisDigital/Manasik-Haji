@@ -1,0 +1,3046 @@
+{
+  "version": "3.0-draft",
+  "purpose": "KULWA lead acquisition",
+  "timezone": "Asia/Jakarta",
+  "linkToken": "{{link_kulwa}}",
+  "linkPattern": "https://hajji.digital/kulwa/{verified_affiliate_code}",
+  "requiresVerifiedAccountMapping": true,
+  "groupPermissionRequired": true,
+  "slotsWib": {
+    "threads": [
+      "06:00",
+      "09:00",
+      "12:00",
+      "16:00",
+      "19:00"
+    ],
+    "wa_status": [
+      "06:00",
+      "11:00",
+      "16:00",
+      "19:00"
+    ],
+    "wa_group": [
+      "19:00"
+    ]
+  },
+  "counts": {
+    "threads": {
+      "growth": 105,
+      "demand": 30,
+      "lead": 15
+    },
+    "wa_status": {
+      "growth": 60,
+      "demand": 36,
+      "lead": 24
+    },
+    "wa_group": {
+      "growth": 12,
+      "demand": 12,
+      "lead": 6
+    }
+  },
+  "rows": [
+    {
+      "id": "threads-01-1",
+      "day": 1,
+      "channel": "threads",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Siapa orang pertama yang ingin kamu ajak umroh?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-01-2",
+      "day": 1,
+      "channel": "threads",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Kalau punya satu foto impian untuk ditempel di kulkas, foto apa yang kamu pilih?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-01-3",
+      "day": 1,
+      "channel": "threads",
+      "slot": 3,
+      "stage": "growth",
+      "body": "Tulis tujuan ibadah di buku, lalu pecah menjadi langkah kecil yang masuk akal.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-01-4",
+      "day": 1,
+      "channel": "threads",
+      "slot": 4,
+      "stage": "demand",
+      "body": "Kalau tabungan sering terpakai, coba pisahkan dana ibadah dari kebutuhan rutin.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-01-5",
+      "day": 1,
+      "channel": "threads",
+      "slot": 5,
+      "stage": "growth",
+      "body": "Impian besar tidak harus dimulai dengan langkah besar.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-01-1",
+      "day": 1,
+      "channel": "wa_status",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Impian besar tidak harus dimulai dengan langkah besar.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-01-2",
+      "day": 1,
+      "channel": "wa_status",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Siapa orang pertama yang ingin kamu ajak umroh?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-01-3",
+      "day": 1,
+      "channel": "wa_status",
+      "slot": 3,
+      "stage": "demand",
+      "body": "Kalau tabungan sering terpakai, coba pisahkan dana ibadah dari kebutuhan rutin.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-01-4",
+      "day": 1,
+      "channel": "wa_status",
+      "slot": 4,
+      "stage": "lead",
+      "body": "Belum tahu mulai dari mana? Kita belajar bareng di Kuliah WhatsApp Kolam Uang untuk Umroh dan Haji.\n\nDaftar KULWA:\n{{link_kulwa}}",
+      "topic": "",
+      "requiresAffiliateLink": true
+    },
+    {
+      "id": "wa_group-01-1",
+      "day": 1,
+      "channel": "wa_group",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Assalamualaikum, teman-teman. Kalau punya satu foto impian untuk ditempel di kulkas, foto apa yang kamu pilih?\n\nBoleh berbagi pengalaman kalau berkenan.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-02-1",
+      "day": 2,
+      "channel": "threads",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Baru mau nabung, eh kulkas minta diservis. Ada yang pernah begitu?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-02-2",
+      "day": 2,
+      "channel": "threads",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Lebih nyaman menyisihkan uang harian atau bulanan?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-02-3",
+      "day": 2,
+      "channel": "threads",
+      "slot": 3,
+      "stage": "growth",
+      "body": "Catat pengeluaran selama tujuh hari sebelum memutuskan berapa yang bisa ditabung.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-02-4",
+      "day": 2,
+      "channel": "threads",
+      "slot": 4,
+      "stage": "demand",
+      "body": "Sumber penghasilan tambahan bisa membantu, tanpa harus mengorbankan kebutuhan pokok.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-02-5",
+      "day": 2,
+      "channel": "threads",
+      "slot": 5,
+      "stage": "lead",
+      "body": "Kalau ingin belajar cara mengenali sumber penghasilan tambahan, ada Kuliah WhatsApp Kolam Uang untuk Umroh dan Haji.\n\nGabung kelas:\n{{link_kulwa}}",
+      "topic": "",
+      "requiresAffiliateLink": true
+    },
+    {
+      "id": "wa_status-02-1",
+      "day": 2,
+      "channel": "wa_status",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Tidak semua pengeluaran mendadak bisa ditebak. Itu sebabnya dana darurat penting.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-02-2",
+      "day": 2,
+      "channel": "wa_status",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Baru mau nabung, eh kulkas minta diservis. Ada yang pernah begitu?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-02-3",
+      "day": 2,
+      "channel": "wa_status",
+      "slot": 3,
+      "stage": "demand",
+      "body": "Sumber penghasilan tambahan bisa membantu, tanpa harus mengorbankan kebutuhan pokok.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-02-4",
+      "day": 2,
+      "channel": "wa_status",
+      "slot": 4,
+      "stage": "lead",
+      "body": "Mau membahas persiapan dana ibadah dari sisi keterampilan dan peluang usaha? Ikuti Kuliah WhatsApp Kolam Uang untuk Umroh dan Haji.\n\nDaftar kelas:\n{{link_kulwa}}",
+      "topic": "",
+      "requiresAffiliateLink": true
+    },
+    {
+      "id": "wa_group-02-1",
+      "day": 2,
+      "channel": "wa_group",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Assalamualaikum, teman-teman. Lebih nyaman menyisihkan uang harian atau bulanan?\n\nBoleh berbagi pengalaman kalau berkenan.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-03-1",
+      "day": 3,
+      "channel": "threads",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Punya waktu kosong setengah jam biasanya dipakai untuk apa?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-03-2",
+      "day": 3,
+      "channel": "threads",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Kalau belajar keterampilan baru, lebih suka video atau praktik langsung?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-03-3",
+      "day": 3,
+      "channel": "threads",
+      "slot": 3,
+      "stage": "growth",
+      "body": "Coba jadwalkan 20 menit sehari untuk mempelajari satu keterampilan yang relevan.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-03-4",
+      "day": 3,
+      "channel": "threads",
+      "slot": 4,
+      "stage": "demand",
+      "body": "Keterampilan yang berguna bagi orang lain bisa menjadi awal sebuah usaha.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-03-5",
+      "day": 3,
+      "channel": "threads",
+      "slot": 5,
+      "stage": "growth",
+      "body": "Belajar pelan-pelan tetap lebih baik daripada menunggu semuanya sempurna.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-03-1",
+      "day": 3,
+      "channel": "wa_status",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Belajar pelan-pelan tetap lebih baik daripada menunggu semuanya sempurna.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-03-2",
+      "day": 3,
+      "channel": "wa_status",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Punya waktu kosong setengah jam biasanya dipakai untuk apa?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-03-3",
+      "day": 3,
+      "channel": "wa_status",
+      "slot": 3,
+      "stage": "demand",
+      "body": "Keterampilan yang berguna bagi orang lain bisa menjadi awal sebuah usaha.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-03-4",
+      "day": 3,
+      "channel": "wa_status",
+      "slot": 4,
+      "stage": "lead",
+      "body": "Yuk kenali pilihan usaha sesuai kemampuan lewat Kuliah WhatsApp Kolam Uang untuk Umroh dan Haji.\n\nGabung KULWA:\n{{link_kulwa}}",
+      "topic": "",
+      "requiresAffiliateLink": true
+    },
+    {
+      "id": "wa_group-03-1",
+      "day": 3,
+      "channel": "wa_group",
+      "slot": 1,
+      "stage": "demand",
+      "body": "Assalamualaikum, sedikit bahan diskusi tentang waktu dan prioritas.\n\nKeterampilan yang berguna bagi orang lain bisa menjadi awal sebuah usaha.\n\nCoba jadwalkan 20 menit sehari untuk mempelajari satu keterampilan yang relevan.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-04-1",
+      "day": 4,
+      "channel": "threads",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Apa usaha rumahan paling menarik yang pernah kamu lihat di sekitar rumah?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-04-2",
+      "day": 4,
+      "channel": "threads",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Lebih suka jual produk fisik atau digital? Kenapa?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-04-3",
+      "day": 4,
+      "channel": "threads",
+      "slot": 3,
+      "stage": "growth",
+      "body": "Mulai dengan bertanya kepada tiga orang tentang masalah yang benar-benar mereka alami.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-04-4",
+      "day": 4,
+      "channel": "threads",
+      "slot": 4,
+      "stage": "demand",
+      "body": "Sebelum keluar modal, uji apakah ada calon pelanggan yang bersedia membayar.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-04-5",
+      "day": 4,
+      "channel": "threads",
+      "slot": 5,
+      "stage": "lead",
+      "body": "Mau membahas persiapan dana ibadah dari sisi keterampilan dan peluang usaha? Ikuti Kuliah WhatsApp Kolam Uang untuk Umroh dan Haji.\n\nDaftar kelas:\n{{link_kulwa}}",
+      "topic": "",
+      "requiresAffiliateLink": true
+    },
+    {
+      "id": "wa_status-04-1",
+      "day": 4,
+      "channel": "wa_status",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Usaha tidak selalu berawal dari toko besar. Kadang dari satu kebutuhan tetangga.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-04-2",
+      "day": 4,
+      "channel": "wa_status",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Apa usaha rumahan paling menarik yang pernah kamu lihat di sekitar rumah?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-04-3",
+      "day": 4,
+      "channel": "wa_status",
+      "slot": 3,
+      "stage": "demand",
+      "body": "Sebelum keluar modal, uji apakah ada calon pelanggan yang bersedia membayar.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-04-4",
+      "day": 4,
+      "channel": "wa_status",
+      "slot": 4,
+      "stage": "lead",
+      "body": "Punya impian umroh atau haji? Ada ruang belajar untuk membahas ikhtiar penghasilan, tanpa janji hasil instan: Kuliah WhatsApp Kolam Uang untuk Umroh dan Haji.\n\nDaftar di sini:\n{{link_kulwa}}",
+      "topic": "",
+      "requiresAffiliateLink": true
+    },
+    {
+      "id": "wa_group-04-1",
+      "day": 4,
+      "channel": "wa_group",
+      "slot": 1,
+      "stage": "demand",
+      "body": "Assalamualaikum, sedikit bahan diskusi tentang usaha rumahan.\n\nSebelum keluar modal, uji apakah ada calon pelanggan yang bersedia membayar.\n\nMulai dengan bertanya kepada tiga orang tentang masalah yang benar-benar mereka alami.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-05-1",
+      "day": 5,
+      "channel": "threads",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Apa hal kecil yang membuatmu semangat mengejar impian ibadah hari ini?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-05-2",
+      "day": 5,
+      "channel": "threads",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Kalau lagi kehilangan semangat, biasanya siapa yang menguatkanmu?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-05-3",
+      "day": 5,
+      "channel": "threads",
+      "slot": 3,
+      "stage": "growth",
+      "body": "Pilih satu langkah yang bisa dilakukan hari ini dan satu yang bisa dilakukan minggu ini.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-05-4",
+      "day": 5,
+      "channel": "threads",
+      "slot": 4,
+      "stage": "demand",
+      "body": "Target biaya ibadah bisa membantu kita menyusun rencana, bukan menjadi alasan berutang di luar kemampuan.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-05-5",
+      "day": 5,
+      "channel": "threads",
+      "slot": 5,
+      "stage": "growth",
+      "body": "Setiap orang mempunyai keadaan dan perjalanan yang berbeda.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-05-1",
+      "day": 5,
+      "channel": "wa_status",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Setiap orang mempunyai keadaan dan perjalanan yang berbeda.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-05-2",
+      "day": 5,
+      "channel": "wa_status",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Apa hal kecil yang membuatmu semangat mengejar impian ibadah hari ini?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-05-3",
+      "day": 5,
+      "channel": "wa_status",
+      "slot": 3,
+      "stage": "demand",
+      "body": "Target biaya ibadah bisa membantu kita menyusun rencana, bukan menjadi alasan berutang di luar kemampuan.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-05-4",
+      "day": 5,
+      "channel": "wa_status",
+      "slot": 4,
+      "stage": "demand",
+      "body": "Catatan hari ini: Pilih satu langkah yang bisa dilakukan hari ini dan satu yang bisa dilakukan minggu ini.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_group-05-1",
+      "day": 5,
+      "channel": "wa_group",
+      "slot": 1,
+      "stage": "lead",
+      "body": "Assalamualaikum, izin berbagi undangan belajar.\n\nYuk kenali pilihan usaha sesuai kemampuan lewat Kuliah WhatsApp Kolam Uang untuk Umroh dan Haji.\n\nGabung KULWA:\n{{link_kulwa}}",
+      "topic": "",
+      "requiresAffiliateLink": true
+    },
+    {
+      "id": "threads-06-1",
+      "day": 6,
+      "channel": "threads",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Pernah lihat pedagang kecil yang pelanggannya selalu kembali? Apa rahasianya?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-06-2",
+      "day": 6,
+      "channel": "threads",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Menurutmu, pelanggan kembali karena harga, rasa, atau pelayanan?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-06-3",
+      "day": 6,
+      "channel": "threads",
+      "slot": 3,
+      "stage": "growth",
+      "body": "Tanyakan alasan pelanggan memilih suatu produk sebelum meniru cara jualannya.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-06-4",
+      "day": 6,
+      "channel": "threads",
+      "slot": 4,
+      "stage": "demand",
+      "body": "Penghasilan usaha perlu dihitung dari laba bersih, bukan dari omzet saja.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-06-5",
+      "day": 6,
+      "channel": "threads",
+      "slot": 5,
+      "stage": "lead",
+      "body": "Punya impian umroh atau haji? Ada ruang belajar untuk membahas ikhtiar penghasilan, tanpa janji hasil instan: Kuliah WhatsApp Kolam Uang untuk Umroh dan Haji.\n\nDaftar di sini:\n{{link_kulwa}}",
+      "topic": "",
+      "requiresAffiliateLink": true
+    },
+    {
+      "id": "wa_status-06-1",
+      "day": 6,
+      "channel": "wa_status",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Pelayanan sederhana yang konsisten sering lebih berkesan daripada janji besar.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-06-2",
+      "day": 6,
+      "channel": "wa_status",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Pernah lihat pedagang kecil yang pelanggannya selalu kembali? Apa rahasianya?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-06-3",
+      "day": 6,
+      "channel": "wa_status",
+      "slot": 3,
+      "stage": "demand",
+      "body": "Penghasilan usaha perlu dihitung dari laba bersih, bukan dari omzet saja.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-06-4",
+      "day": 6,
+      "channel": "wa_status",
+      "slot": 4,
+      "stage": "lead",
+      "body": "Kalau ingin belajar cara mengenali sumber penghasilan tambahan, ada Kuliah WhatsApp Kolam Uang untuk Umroh dan Haji.\n\nGabung kelas:\n{{link_kulwa}}",
+      "topic": "",
+      "requiresAffiliateLink": true
+    },
+    {
+      "id": "wa_group-06-1",
+      "day": 6,
+      "channel": "wa_group",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Assalamualaikum, teman-teman. Menurutmu, pelanggan kembali karena harga, rasa, atau pelayanan?\n\nBoleh berbagi pengalaman kalau berkenan.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-07-1",
+      "day": 7,
+      "channel": "threads",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Kalau merencanakan perjalanan ibadah bersama keluarga, apa yang dibahas dulu?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-07-2",
+      "day": 7,
+      "channel": "threads",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Lebih mudah nabung sendiri atau bareng pasangan?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-07-3",
+      "day": 7,
+      "channel": "threads",
+      "slot": 3,
+      "stage": "growth",
+      "body": "Bicarakan target, anggaran, dan batas kemampuan bersama anggota keluarga.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-07-4",
+      "day": 7,
+      "channel": "threads",
+      "slot": 4,
+      "stage": "demand",
+      "body": "Dana usaha dan dana rumah tangga sebaiknya tidak dicampur begitu saja.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-07-5",
+      "day": 7,
+      "channel": "threads",
+      "slot": 5,
+      "stage": "growth",
+      "body": "Rencana yang disepakati bersama bisa mengurangi salah paham.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-07-1",
+      "day": 7,
+      "channel": "wa_status",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Rencana yang disepakati bersama bisa mengurangi salah paham.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-07-2",
+      "day": 7,
+      "channel": "wa_status",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Kalau merencanakan perjalanan ibadah bersama keluarga, apa yang dibahas dulu?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-07-3",
+      "day": 7,
+      "channel": "wa_status",
+      "slot": 3,
+      "stage": "demand",
+      "body": "Dana usaha dan dana rumah tangga sebaiknya tidak dicampur begitu saja.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-07-4",
+      "day": 7,
+      "channel": "wa_status",
+      "slot": 4,
+      "stage": "lead",
+      "body": "Belum tahu mulai dari mana? Kita belajar bareng di Kuliah WhatsApp Kolam Uang untuk Umroh dan Haji.\n\nDaftar KULWA:\n{{link_kulwa}}",
+      "topic": "",
+      "requiresAffiliateLink": true
+    },
+    {
+      "id": "wa_group-07-1",
+      "day": 7,
+      "channel": "wa_group",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Assalamualaikum, teman-teman. Lebih mudah nabung sendiri atau bareng pasangan?\n\nBoleh berbagi pengalaman kalau berkenan.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-08-1",
+      "day": 8,
+      "channel": "threads",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Pengeluaran kecil apa yang paling sering tidak terasa sampai akhir bulan?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-08-2",
+      "day": 8,
+      "channel": "threads",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Tim catat pengeluaran atau tim cek saldo sambil berharap?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-08-3",
+      "day": 8,
+      "channel": "threads",
+      "slot": 3,
+      "stage": "growth",
+      "body": "Periksa tiga transaksi rutin dan nilai mana yang masih diperlukan.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-08-4",
+      "day": 8,
+      "channel": "threads",
+      "slot": 4,
+      "stage": "demand",
+      "body": "Penghematan punya batas. Menambah pemasukan bisa menjadi pilihan lain bila sesuai kemampuan.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-08-5",
+      "day": 8,
+      "channel": "threads",
+      "slot": 5,
+      "stage": "lead",
+      "body": "Kalau ingin belajar cara mengenali sumber penghasilan tambahan, ada Kuliah WhatsApp Kolam Uang untuk Umroh dan Haji.\n\nGabung kelas:\n{{link_kulwa}}",
+      "topic": "",
+      "requiresAffiliateLink": true
+    },
+    {
+      "id": "wa_status-08-1",
+      "day": 8,
+      "channel": "wa_status",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Mengatur uang bukan berarti menghapus semua kesenangan.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-08-2",
+      "day": 8,
+      "channel": "wa_status",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Pengeluaran kecil apa yang paling sering tidak terasa sampai akhir bulan?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-08-3",
+      "day": 8,
+      "channel": "wa_status",
+      "slot": 3,
+      "stage": "demand",
+      "body": "Penghematan punya batas. Menambah pemasukan bisa menjadi pilihan lain bila sesuai kemampuan.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-08-4",
+      "day": 8,
+      "channel": "wa_status",
+      "slot": 4,
+      "stage": "lead",
+      "body": "Mau membahas persiapan dana ibadah dari sisi keterampilan dan peluang usaha? Ikuti Kuliah WhatsApp Kolam Uang untuk Umroh dan Haji.\n\nDaftar kelas:\n{{link_kulwa}}",
+      "topic": "",
+      "requiresAffiliateLink": true
+    },
+    {
+      "id": "wa_group-08-1",
+      "day": 8,
+      "channel": "wa_group",
+      "slot": 1,
+      "stage": "demand",
+      "body": "Assalamualaikum, sedikit bahan diskusi tentang bocor halus.\n\nPenghematan punya batas. Menambah pemasukan bisa menjadi pilihan lain bila sesuai kemampuan.\n\nPeriksa tiga transaksi rutin dan nilai mana yang masih diperlukan.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-09-1",
+      "day": 9,
+      "channel": "threads",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Kalau teman sering minta bantuanmu, biasanya soal apa?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-09-2",
+      "day": 9,
+      "channel": "threads",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Apa keterampilan yang paling ingin kamu pelajari tahun ini?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-09-3",
+      "day": 9,
+      "channel": "threads",
+      "slot": 3,
+      "stage": "growth",
+      "body": "Buat daftar tiga hal yang bisa kamu bantu kerjakan untuk orang lain.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-09-4",
+      "day": 9,
+      "channel": "threads",
+      "slot": 4,
+      "stage": "demand",
+      "body": "Uji jasa kecil dengan ruang lingkup dan harga yang jelas.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-09-5",
+      "day": 9,
+      "channel": "threads",
+      "slot": 5,
+      "stage": "growth",
+      "body": "Kemampuan yang terasa biasa bagi kita mungkin berguna bagi orang lain.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-09-1",
+      "day": 9,
+      "channel": "wa_status",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Kemampuan yang terasa biasa bagi kita mungkin berguna bagi orang lain.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-09-2",
+      "day": 9,
+      "channel": "wa_status",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Kalau teman sering minta bantuanmu, biasanya soal apa?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-09-3",
+      "day": 9,
+      "channel": "wa_status",
+      "slot": 3,
+      "stage": "demand",
+      "body": "Uji jasa kecil dengan ruang lingkup dan harga yang jelas.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-09-4",
+      "day": 9,
+      "channel": "wa_status",
+      "slot": 4,
+      "stage": "lead",
+      "body": "Yuk kenali pilihan usaha sesuai kemampuan lewat Kuliah WhatsApp Kolam Uang untuk Umroh dan Haji.\n\nGabung KULWA:\n{{link_kulwa}}",
+      "topic": "",
+      "requiresAffiliateLink": true
+    },
+    {
+      "id": "wa_group-09-1",
+      "day": 9,
+      "channel": "wa_group",
+      "slot": 1,
+      "stage": "demand",
+      "body": "Assalamualaikum, sedikit bahan diskusi tentang keterampilan sehari-hari.\n\nUji jasa kecil dengan ruang lingkup dan harga yang jelas.\n\nBuat daftar tiga hal yang bisa kamu bantu kerjakan untuk orang lain.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-10-1",
+      "day": 10,
+      "channel": "threads",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Apa yang bikin kamu tidak nyaman saat ditawari produk di chat?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-10-2",
+      "day": 10,
+      "channel": "threads",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Pernah membeli sesuatu karena penjualnya menjelaskan dengan jujur?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-10-3",
+      "day": 10,
+      "channel": "threads",
+      "slot": 3,
+      "stage": "growth",
+      "body": "Sebelum menawarkan, pahami dulu kebutuhan calon pelanggan.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-10-4",
+      "day": 10,
+      "channel": "threads",
+      "slot": 4,
+      "stage": "demand",
+      "body": "Membantu orang menemukan solusi lebih berkelanjutan daripada mengejar semua orang untuk membeli.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-10-5",
+      "day": 10,
+      "channel": "threads",
+      "slot": 5,
+      "stage": "lead",
+      "body": "Mau membahas persiapan dana ibadah dari sisi keterampilan dan peluang usaha? Ikuti Kuliah WhatsApp Kolam Uang untuk Umroh dan Haji.\n\nDaftar kelas:\n{{link_kulwa}}",
+      "topic": "",
+      "requiresAffiliateLink": true
+    },
+    {
+      "id": "wa_status-10-1",
+      "day": 10,
+      "channel": "wa_status",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Percakapan yang baik tidak selalu berakhir dengan transaksi.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-10-2",
+      "day": 10,
+      "channel": "wa_status",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Apa yang bikin kamu tidak nyaman saat ditawari produk di chat?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-10-3",
+      "day": 10,
+      "channel": "wa_status",
+      "slot": 3,
+      "stage": "demand",
+      "body": "Membantu orang menemukan solusi lebih berkelanjutan daripada mengejar semua orang untuk membeli.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-10-4",
+      "day": 10,
+      "channel": "wa_status",
+      "slot": 4,
+      "stage": "demand",
+      "body": "Catatan hari ini: Sebelum menawarkan, pahami dulu kebutuhan calon pelanggan.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_group-10-1",
+      "day": 10,
+      "channel": "wa_group",
+      "slot": 1,
+      "stage": "lead",
+      "body": "Assalamualaikum, izin berbagi undangan belajar.\n\nMau membahas persiapan dana ibadah dari sisi keterampilan dan peluang usaha? Ikuti Kuliah WhatsApp Kolam Uang untuk Umroh dan Haji.\n\nDaftar kelas:\n{{link_kulwa}}",
+      "topic": "",
+      "requiresAffiliateLink": true
+    },
+    {
+      "id": "threads-11-1",
+      "day": 11,
+      "channel": "threads",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Aplikasi di HP mana yang paling membantu pekerjaanmu?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-11-2",
+      "day": 11,
+      "channel": "threads",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Kalau harus belajar satu fitur HP yang baru, kamu pilih apa?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-11-3",
+      "day": 11,
+      "channel": "threads",
+      "slot": 3,
+      "stage": "growth",
+      "body": "Rapikan foto, catatan, dan dokumen agar bahan kerja mudah ditemukan.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-11-4",
+      "day": 11,
+      "channel": "threads",
+      "slot": 4,
+      "stage": "demand",
+      "body": "Coba gunakan alat yang sudah dimiliki sebelum membeli perangkat baru untuk usaha.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-11-5",
+      "day": 11,
+      "channel": "threads",
+      "slot": 5,
+      "stage": "growth",
+      "body": "Ponsel yang sama bisa dipakai untuk hiburan dan belajar.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-11-1",
+      "day": 11,
+      "channel": "wa_status",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Ponsel yang sama bisa dipakai untuk hiburan dan belajar.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-11-2",
+      "day": 11,
+      "channel": "wa_status",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Aplikasi di HP mana yang paling membantu pekerjaanmu?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-11-3",
+      "day": 11,
+      "channel": "wa_status",
+      "slot": 3,
+      "stage": "demand",
+      "body": "Coba gunakan alat yang sudah dimiliki sebelum membeli perangkat baru untuk usaha.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-11-4",
+      "day": 11,
+      "channel": "wa_status",
+      "slot": 4,
+      "stage": "lead",
+      "body": "Sedang mencari cara menyusun ikhtiar penghasilan untuk persiapan ibadah? Yuk ikut Kuliah WhatsApp: Kolam Uang untuk Umroh dan Haji.\n\nDaftar di sini:\n{{link_kulwa}}",
+      "topic": "",
+      "requiresAffiliateLink": true
+    },
+    {
+      "id": "wa_group-11-1",
+      "day": 11,
+      "channel": "wa_group",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Assalamualaikum, teman-teman. Kalau harus belajar satu fitur HP yang baru, kamu pilih apa?\n\nBoleh berbagi pengalaman kalau berkenan.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-12-1",
+      "day": 12,
+      "channel": "threads",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Target kecil apa yang ingin kamu capai bulan ini?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-12-2",
+      "day": 12,
+      "channel": "threads",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Lebih semangat mengejar target mingguan atau harian?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-12-3",
+      "day": 12,
+      "channel": "threads",
+      "slot": 3,
+      "stage": "growth",
+      "body": "Hitung biaya tujuan dan jangka waktu berdasarkan kemampuan saat ini.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-12-4",
+      "day": 12,
+      "channel": "threads",
+      "slot": 4,
+      "stage": "demand",
+      "body": "Jangan mengandalkan hasil usaha yang belum terbukti untuk membayar komitmen tetap.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-12-5",
+      "day": 12,
+      "channel": "threads",
+      "slot": 5,
+      "stage": "lead",
+      "body": "Punya impian umroh atau haji? Ada ruang belajar untuk membahas ikhtiar penghasilan, tanpa janji hasil instan: Kuliah WhatsApp Kolam Uang untuk Umroh dan Haji.\n\nDaftar di sini:\n{{link_kulwa}}",
+      "topic": "",
+      "requiresAffiliateLink": true
+    },
+    {
+      "id": "wa_status-12-1",
+      "day": 12,
+      "channel": "wa_status",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Target boleh berubah ketika keadaan berubah.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-12-2",
+      "day": 12,
+      "channel": "wa_status",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Target kecil apa yang ingin kamu capai bulan ini?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-12-3",
+      "day": 12,
+      "channel": "wa_status",
+      "slot": 3,
+      "stage": "demand",
+      "body": "Jangan mengandalkan hasil usaha yang belum terbukti untuk membayar komitmen tetap.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-12-4",
+      "day": 12,
+      "channel": "wa_status",
+      "slot": 4,
+      "stage": "lead",
+      "body": "Kalau ingin belajar cara mengenali sumber penghasilan tambahan, ada Kuliah WhatsApp Kolam Uang untuk Umroh dan Haji.\n\nGabung kelas:\n{{link_kulwa}}",
+      "topic": "",
+      "requiresAffiliateLink": true
+    },
+    {
+      "id": "wa_group-12-1",
+      "day": 12,
+      "channel": "wa_group",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Assalamualaikum, teman-teman. Lebih semangat mengejar target mingguan atau harian?\n\nBoleh berbagi pengalaman kalau berkenan.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-13-1",
+      "day": 13,
+      "channel": "threads",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Kalau ingin mulai usaha, dukungan apa yang paling dibutuhkan dari keluarga?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-13-2",
+      "day": 13,
+      "channel": "threads",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Lebih suka mengerjakan usaha sendiri atau berbagi tugas?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-13-3",
+      "day": 13,
+      "channel": "threads",
+      "slot": 3,
+      "stage": "growth",
+      "body": "Sepakati waktu kerja yang tidak mengganggu kewajiban keluarga.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-13-4",
+      "day": 13,
+      "channel": "threads",
+      "slot": 4,
+      "stage": "demand",
+      "body": "Usaha sampingan perlu mempertimbangkan tenaga, waktu, dan tanggung jawab di rumah.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-13-5",
+      "day": 13,
+      "channel": "threads",
+      "slot": 5,
+      "stage": "growth",
+      "body": "Kerja sama sering dimulai dari percakapan yang sederhana.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-13-1",
+      "day": 13,
+      "channel": "wa_status",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Kerja sama sering dimulai dari percakapan yang sederhana.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-13-2",
+      "day": 13,
+      "channel": "wa_status",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Kalau ingin mulai usaha, dukungan apa yang paling dibutuhkan dari keluarga?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-13-3",
+      "day": 13,
+      "channel": "wa_status",
+      "slot": 3,
+      "stage": "demand",
+      "body": "Usaha sampingan perlu mempertimbangkan tenaga, waktu, dan tanggung jawab di rumah.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-13-4",
+      "day": 13,
+      "channel": "wa_status",
+      "slot": 4,
+      "stage": "lead",
+      "body": "Belum tahu mulai dari mana? Kita belajar bareng di Kuliah WhatsApp Kolam Uang untuk Umroh dan Haji.\n\nDaftar KULWA:\n{{link_kulwa}}",
+      "topic": "",
+      "requiresAffiliateLink": true
+    },
+    {
+      "id": "wa_group-13-1",
+      "day": 13,
+      "channel": "wa_group",
+      "slot": 1,
+      "stage": "demand",
+      "body": "Assalamualaikum, sedikit bahan diskusi tentang dukungan pasangan.\n\nUsaha sampingan perlu mempertimbangkan tenaga, waktu, dan tanggung jawab di rumah.\n\nSepakati waktu kerja yang tidak mengganggu kewajiban keluarga.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-14-1",
+      "day": 14,
+      "channel": "threads",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Apa yang paling bikin berat saat memulai sesuatu yang baru?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-14-2",
+      "day": 14,
+      "channel": "threads",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Kamu lebih takut gagal atau takut tidak pernah mencoba?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-14-3",
+      "day": 14,
+      "channel": "threads",
+      "slot": 3,
+      "stage": "growth",
+      "body": "Mulai dengan percobaan kecil yang bisa dihentikan jika tidak cocok.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-14-4",
+      "day": 14,
+      "channel": "threads",
+      "slot": 4,
+      "stage": "demand",
+      "body": "Tetapkan batas biaya percobaan agar kegagalan tidak membebani keluarga.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-14-5",
+      "day": 14,
+      "channel": "threads",
+      "slot": 5,
+      "stage": "lead",
+      "body": "Kalau ingin belajar cara mengenali sumber penghasilan tambahan, ada Kuliah WhatsApp Kolam Uang untuk Umroh dan Haji.\n\nGabung kelas:\n{{link_kulwa}}",
+      "topic": "",
+      "requiresAffiliateLink": true
+    },
+    {
+      "id": "wa_status-14-1",
+      "day": 14,
+      "channel": "wa_status",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Kesalahan kecil bisa menjadi bahan belajar, bukan alasan menyerah.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-14-2",
+      "day": 14,
+      "channel": "wa_status",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Apa yang paling bikin berat saat memulai sesuatu yang baru?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-14-3",
+      "day": 14,
+      "channel": "wa_status",
+      "slot": 3,
+      "stage": "demand",
+      "body": "Tetapkan batas biaya percobaan agar kegagalan tidak membebani keluarga.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-14-4",
+      "day": 14,
+      "channel": "wa_status",
+      "slot": 4,
+      "stage": "lead",
+      "body": "Mau membahas persiapan dana ibadah dari sisi keterampilan dan peluang usaha? Ikuti Kuliah WhatsApp Kolam Uang untuk Umroh dan Haji.\n\nDaftar kelas:\n{{link_kulwa}}",
+      "topic": "",
+      "requiresAffiliateLink": true
+    },
+    {
+      "id": "wa_group-14-1",
+      "day": 14,
+      "channel": "wa_group",
+      "slot": 1,
+      "stage": "demand",
+      "body": "Assalamualaikum, sedikit bahan diskusi tentang memulai dari nol.\n\nTetapkan batas biaya percobaan agar kegagalan tidak membebani keluarga.\n\nMulai dengan percobaan kecil yang bisa dihentikan jika tidak cocok.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-15-1",
+      "day": 15,
+      "channel": "threads",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Apa jenis file digital yang pernah membantumu mengerjakan sesuatu?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-15-2",
+      "day": 15,
+      "channel": "threads",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Lebih suka panduan singkat, video, atau template?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-15-3",
+      "day": 15,
+      "channel": "threads",
+      "slot": 3,
+      "stage": "growth",
+      "body": "Amati pertanyaan yang berulang di komunitas untuk mencari ide produk.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-15-4",
+      "day": 15,
+      "channel": "threads",
+      "slot": 4,
+      "stage": "demand",
+      "body": "Produk digital tetap memerlukan riset, pemasaran, dan dukungan pelanggan.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-15-5",
+      "day": 15,
+      "channel": "threads",
+      "slot": 5,
+      "stage": "growth",
+      "body": "Produk yang sederhana pun bisa berguna jika menyelesaikan kebutuhan nyata.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-15-1",
+      "day": 15,
+      "channel": "wa_status",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Produk yang sederhana pun bisa berguna jika menyelesaikan kebutuhan nyata.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-15-2",
+      "day": 15,
+      "channel": "wa_status",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Apa jenis file digital yang pernah membantumu mengerjakan sesuatu?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-15-3",
+      "day": 15,
+      "channel": "wa_status",
+      "slot": 3,
+      "stage": "demand",
+      "body": "Produk digital tetap memerlukan riset, pemasaran, dan dukungan pelanggan.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-15-4",
+      "day": 15,
+      "channel": "wa_status",
+      "slot": 4,
+      "stage": "demand",
+      "body": "Catatan hari ini: Amati pertanyaan yang berulang di komunitas untuk mencari ide produk.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_group-15-1",
+      "day": 15,
+      "channel": "wa_group",
+      "slot": 1,
+      "stage": "lead",
+      "body": "Assalamualaikum, izin berbagi undangan belajar.\n\nBelum tahu mulai dari mana? Kita belajar bareng di Kuliah WhatsApp Kolam Uang untuk Umroh dan Haji.\n\nDaftar KULWA:\n{{link_kulwa}}",
+      "topic": "",
+      "requiresAffiliateLink": true
+    },
+    {
+      "id": "threads-16-1",
+      "day": 16,
+      "channel": "threads",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Kalau merekomendasikan produk, apa yang membuatmu yakin untuk membagikannya?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-16-2",
+      "day": 16,
+      "channel": "threads",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Lebih percaya ulasan yang membahas kekurangan juga atau hanya kelebihan?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-16-3",
+      "day": 16,
+      "channel": "threads",
+      "slot": 3,
+      "stage": "growth",
+      "body": "Pelajari produk dan jelaskan hubungan komisi ketika merekomendasikannya.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-16-4",
+      "day": 16,
+      "channel": "threads",
+      "slot": 4,
+      "stage": "demand",
+      "body": "Affiliate memperoleh komisi jika terjadi transaksi sesuai aturan program, bukan sekadar karena membagikan link.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-16-5",
+      "day": 16,
+      "channel": "threads",
+      "slot": 5,
+      "stage": "lead",
+      "body": "Mau membahas persiapan dana ibadah dari sisi keterampilan dan peluang usaha? Ikuti Kuliah WhatsApp Kolam Uang untuk Umroh dan Haji.\n\nDaftar kelas:\n{{link_kulwa}}",
+      "topic": "",
+      "requiresAffiliateLink": true
+    },
+    {
+      "id": "wa_status-16-1",
+      "day": 16,
+      "channel": "wa_status",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Rekomendasi yang jujur menjaga kepercayaan lebih lama.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-16-2",
+      "day": 16,
+      "channel": "wa_status",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Kalau merekomendasikan produk, apa yang membuatmu yakin untuk membagikannya?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-16-3",
+      "day": 16,
+      "channel": "wa_status",
+      "slot": 3,
+      "stage": "demand",
+      "body": "Affiliate memperoleh komisi jika terjadi transaksi sesuai aturan program, bukan sekadar karena membagikan link.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-16-4",
+      "day": 16,
+      "channel": "wa_status",
+      "slot": 4,
+      "stage": "lead",
+      "body": "Punya impian umroh atau haji? Ada ruang belajar untuk membahas ikhtiar penghasilan, tanpa janji hasil instan: Kuliah WhatsApp Kolam Uang untuk Umroh dan Haji.\n\nDaftar di sini:\n{{link_kulwa}}",
+      "topic": "",
+      "requiresAffiliateLink": true
+    },
+    {
+      "id": "wa_group-16-1",
+      "day": 16,
+      "channel": "wa_group",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Assalamualaikum, teman-teman. Lebih percaya ulasan yang membahas kekurangan juga atau hanya kelebihan?\n\nBoleh berbagi pengalaman kalau berkenan.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-17-1",
+      "day": 17,
+      "channel": "threads",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Kalau AI bisa membantu satu pekerjaan rutin, kamu ingin dibantu apa?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-17-2",
+      "day": 17,
+      "channel": "threads",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Sudah pernah pakai AI untuk merapikan tulisan atau belajar?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-17-3",
+      "day": 17,
+      "channel": "threads",
+      "slot": 3,
+      "stage": "growth",
+      "body": "Mulai dengan meminta AI membuat daftar langkah, lalu periksa hasilnya sendiri.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-17-4",
+      "day": 17,
+      "channel": "threads",
+      "slot": 4,
+      "stage": "demand",
+      "body": "Pakai AI untuk mempercepat tugas yang sudah dipahami, bukan sebagai janji penghasilan otomatis.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-17-5",
+      "day": 17,
+      "channel": "threads",
+      "slot": 5,
+      "stage": "growth",
+      "body": "Alat baru tidak menggantikan penilaian dan pengalaman manusia.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-17-1",
+      "day": 17,
+      "channel": "wa_status",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Alat baru tidak menggantikan penilaian dan pengalaman manusia.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-17-2",
+      "day": 17,
+      "channel": "wa_status",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Kalau AI bisa membantu satu pekerjaan rutin, kamu ingin dibantu apa?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-17-3",
+      "day": 17,
+      "channel": "wa_status",
+      "slot": 3,
+      "stage": "demand",
+      "body": "Pakai AI untuk mempercepat tugas yang sudah dipahami, bukan sebagai janji penghasilan otomatis.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-17-4",
+      "day": 17,
+      "channel": "wa_status",
+      "slot": 4,
+      "stage": "lead",
+      "body": "Sedang mencari cara menyusun ikhtiar penghasilan untuk persiapan ibadah? Yuk ikut Kuliah WhatsApp: Kolam Uang untuk Umroh dan Haji.\n\nDaftar di sini:\n{{link_kulwa}}",
+      "topic": "",
+      "requiresAffiliateLink": true
+    },
+    {
+      "id": "wa_group-17-1",
+      "day": 17,
+      "channel": "wa_group",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Assalamualaikum, teman-teman. Sudah pernah pakai AI untuk merapikan tulisan atau belajar?\n\nBoleh berbagi pengalaman kalau berkenan.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-18-1",
+      "day": 18,
+      "channel": "threads",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Konten seperti apa yang biasanya kamu simpan untuk dibaca ulang?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-18-2",
+      "day": 18,
+      "channel": "threads",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Lebih suka konten yang langsung memberi contoh atau teori dahulu?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-18-3",
+      "day": 18,
+      "channel": "threads",
+      "slot": 3,
+      "stage": "growth",
+      "body": "Jawab satu pertanyaan nyata dari audiens dalam satu postingan.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-18-4",
+      "day": 18,
+      "channel": "threads",
+      "slot": 4,
+      "stage": "demand",
+      "body": "Audiens yang percaya lebih mungkin tertarik pada penawaran yang sesuai kebutuhannya.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-18-5",
+      "day": 18,
+      "channel": "threads",
+      "slot": 5,
+      "stage": "lead",
+      "body": "Punya impian umroh atau haji? Ada ruang belajar untuk membahas ikhtiar penghasilan, tanpa janji hasil instan: Kuliah WhatsApp Kolam Uang untuk Umroh dan Haji.\n\nDaftar di sini:\n{{link_kulwa}}",
+      "topic": "",
+      "requiresAffiliateLink": true
+    },
+    {
+      "id": "wa_status-18-1",
+      "day": 18,
+      "channel": "wa_status",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Satu jawaban berguna lebih berarti daripada banyak ajakan yang tidak relevan.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-18-2",
+      "day": 18,
+      "channel": "wa_status",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Konten seperti apa yang biasanya kamu simpan untuk dibaca ulang?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-18-3",
+      "day": 18,
+      "channel": "wa_status",
+      "slot": 3,
+      "stage": "demand",
+      "body": "Audiens yang percaya lebih mungkin tertarik pada penawaran yang sesuai kebutuhannya.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-18-4",
+      "day": 18,
+      "channel": "wa_status",
+      "slot": 4,
+      "stage": "lead",
+      "body": "Kalau ingin belajar cara mengenali sumber penghasilan tambahan, ada Kuliah WhatsApp Kolam Uang untuk Umroh dan Haji.\n\nGabung kelas:\n{{link_kulwa}}",
+      "topic": "",
+      "requiresAffiliateLink": true
+    },
+    {
+      "id": "wa_group-18-1",
+      "day": 18,
+      "channel": "wa_group",
+      "slot": 1,
+      "stage": "demand",
+      "body": "Assalamualaikum, sedikit bahan diskusi tentang konten bermanfaat.\n\nAudiens yang percaya lebih mungkin tertarik pada penawaran yang sesuai kebutuhannya.\n\nJawab satu pertanyaan nyata dari audiens dalam satu postingan.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-19-1",
+      "day": 19,
+      "channel": "threads",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Apa tanda paling sederhana bahwa seorang penjual bisa dipercaya?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-19-2",
+      "day": 19,
+      "channel": "threads",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Pernah berubah pikiran setelah mendapat penjelasan yang lebih lengkap?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-19-3",
+      "day": 19,
+      "channel": "threads",
+      "slot": 3,
+      "stage": "growth",
+      "body": "Jika tidak tahu jawaban, katakan belum tahu dan cari informasi yang benar.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-19-4",
+      "day": 19,
+      "channel": "threads",
+      "slot": 4,
+      "stage": "demand",
+      "body": "Hindari menjanjikan hasil pasti ketika hasilnya bergantung pada banyak faktor.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-19-5",
+      "day": 19,
+      "channel": "threads",
+      "slot": 5,
+      "stage": "growth",
+      "body": "Kepercayaan dibangun melalui tindakan yang berulang.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-19-1",
+      "day": 19,
+      "channel": "wa_status",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Kepercayaan dibangun melalui tindakan yang berulang.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-19-2",
+      "day": 19,
+      "channel": "wa_status",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Apa tanda paling sederhana bahwa seorang penjual bisa dipercaya?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-19-3",
+      "day": 19,
+      "channel": "wa_status",
+      "slot": 3,
+      "stage": "demand",
+      "body": "Hindari menjanjikan hasil pasti ketika hasilnya bergantung pada banyak faktor.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-19-4",
+      "day": 19,
+      "channel": "wa_status",
+      "slot": 4,
+      "stage": "lead",
+      "body": "Belum tahu mulai dari mana? Kita belajar bareng di Kuliah WhatsApp Kolam Uang untuk Umroh dan Haji.\n\nDaftar KULWA:\n{{link_kulwa}}",
+      "topic": "",
+      "requiresAffiliateLink": true
+    },
+    {
+      "id": "wa_group-19-1",
+      "day": 19,
+      "channel": "wa_group",
+      "slot": 1,
+      "stage": "demand",
+      "body": "Assalamualaikum, sedikit bahan diskusi tentang bangun kepercayaan.\n\nHindari menjanjikan hasil pasti ketika hasilnya bergantung pada banyak faktor.\n\nJika tidak tahu jawaban, katakan belum tahu dan cari informasi yang benar.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-20-1",
+      "day": 20,
+      "channel": "threads",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Kalau ikut kelas online, jam berapa biasanya paling nyaman?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-20-2",
+      "day": 20,
+      "channel": "threads",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Apa yang bikin kamu betah belajar di komunitas?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-20-3",
+      "day": 20,
+      "channel": "threads",
+      "slot": 3,
+      "stage": "growth",
+      "body": "Siapkan satu pertanyaan sebelum mengikuti kelas agar belajar lebih terarah.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-20-4",
+      "day": 20,
+      "channel": "threads",
+      "slot": 4,
+      "stage": "demand",
+      "body": "Sebelum membeli pelatihan atau alat, pahami dulu apa yang sebenarnya perlu dipelajari.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-20-5",
+      "day": 20,
+      "channel": "threads",
+      "slot": 5,
+      "stage": "lead",
+      "body": "Kalau ingin belajar cara mengenali sumber penghasilan tambahan, ada Kuliah WhatsApp Kolam Uang untuk Umroh dan Haji.\n\nGabung kelas:\n{{link_kulwa}}",
+      "topic": "",
+      "requiresAffiliateLink": true
+    },
+    {
+      "id": "wa_status-20-1",
+      "day": 20,
+      "channel": "wa_status",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Belajar bersama bisa membuka sudut pandang baru.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-20-2",
+      "day": 20,
+      "channel": "wa_status",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Kalau ikut kelas online, jam berapa biasanya paling nyaman?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-20-3",
+      "day": 20,
+      "channel": "wa_status",
+      "slot": 3,
+      "stage": "demand",
+      "body": "Sebelum membeli pelatihan atau alat, pahami dulu apa yang sebenarnya perlu dipelajari.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-20-4",
+      "day": 20,
+      "channel": "wa_status",
+      "slot": 4,
+      "stage": "demand",
+      "body": "Catatan hari ini: Siapkan satu pertanyaan sebelum mengikuti kelas agar belajar lebih terarah.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_group-20-1",
+      "day": 20,
+      "channel": "wa_group",
+      "slot": 1,
+      "stage": "lead",
+      "body": "Assalamualaikum, izin berbagi undangan belajar.\n\nKalau ingin belajar cara mengenali sumber penghasilan tambahan, ada Kuliah WhatsApp Kolam Uang untuk Umroh dan Haji.\n\nGabung kelas:\n{{link_kulwa}}",
+      "topic": "",
+      "requiresAffiliateLink": true
+    },
+    {
+      "id": "threads-21-1",
+      "day": 21,
+      "channel": "threads",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Punya teman yang enak diajak bertukar ide usaha?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-21-2",
+      "day": 21,
+      "channel": "threads",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Lebih suka komunitas ramai atau kelompok kecil yang fokus?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-21-3",
+      "day": 21,
+      "channel": "threads",
+      "slot": 3,
+      "stage": "growth",
+      "body": "Cari komunitas sesuai minat dan ikut berkontribusi sebelum membagikan promosi.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-21-4",
+      "day": 21,
+      "channel": "threads",
+      "slot": 4,
+      "stage": "demand",
+      "body": "Jaringan yang sehat dibangun dengan manfaat bersama, bukan pesan promosi tanpa izin.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-21-5",
+      "day": 21,
+      "channel": "threads",
+      "slot": 5,
+      "stage": "growth",
+      "body": "Pertemanan tidak perlu selalu berubah menjadi transaksi.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-21-1",
+      "day": 21,
+      "channel": "wa_status",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Pertemanan tidak perlu selalu berubah menjadi transaksi.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-21-2",
+      "day": 21,
+      "channel": "wa_status",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Punya teman yang enak diajak bertukar ide usaha?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-21-3",
+      "day": 21,
+      "channel": "wa_status",
+      "slot": 3,
+      "stage": "demand",
+      "body": "Jaringan yang sehat dibangun dengan manfaat bersama, bukan pesan promosi tanpa izin.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-21-4",
+      "day": 21,
+      "channel": "wa_status",
+      "slot": 4,
+      "stage": "lead",
+      "body": "Yuk kenali pilihan usaha sesuai kemampuan lewat Kuliah WhatsApp Kolam Uang untuk Umroh dan Haji.\n\nGabung KULWA:\n{{link_kulwa}}",
+      "topic": "",
+      "requiresAffiliateLink": true
+    },
+    {
+      "id": "wa_group-21-1",
+      "day": 21,
+      "channel": "wa_group",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Assalamualaikum, teman-teman. Lebih suka komunitas ramai atau kelompok kecil yang fokus?\n\nBoleh berbagi pengalaman kalau berkenan.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-22-1",
+      "day": 22,
+      "channel": "threads",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Kalau bisa punya satu sumber penghasilan tambahan, bidang apa yang ingin dicoba?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-22-2",
+      "day": 22,
+      "channel": "threads",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Lebih suka jasa, produk, atau komisi rekomendasi?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-22-3",
+      "day": 22,
+      "channel": "threads",
+      "slot": 3,
+      "stage": "growth",
+      "body": "Bandingkan kebutuhan modal, waktu, risiko, dan kemampuan untuk setiap pilihan.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-22-4",
+      "day": 22,
+      "channel": "threads",
+      "slot": 4,
+      "stage": "demand",
+      "body": "Memiliki lebih dari satu sumber penghasilan perlu direncanakan agar tidak kewalahan.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-22-5",
+      "day": 22,
+      "channel": "threads",
+      "slot": 5,
+      "stage": "lead",
+      "body": "Mau membahas persiapan dana ibadah dari sisi keterampilan dan peluang usaha? Ikuti Kuliah WhatsApp Kolam Uang untuk Umroh dan Haji.\n\nDaftar kelas:\n{{link_kulwa}}",
+      "topic": "",
+      "requiresAffiliateLink": true
+    },
+    {
+      "id": "wa_status-22-1",
+      "day": 22,
+      "channel": "wa_status",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Tidak semua peluang cocok untuk semua orang.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-22-2",
+      "day": 22,
+      "channel": "wa_status",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Kalau bisa punya satu sumber penghasilan tambahan, bidang apa yang ingin dicoba?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-22-3",
+      "day": 22,
+      "channel": "wa_status",
+      "slot": 3,
+      "stage": "demand",
+      "body": "Memiliki lebih dari satu sumber penghasilan perlu direncanakan agar tidak kewalahan.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-22-4",
+      "day": 22,
+      "channel": "wa_status",
+      "slot": 4,
+      "stage": "lead",
+      "body": "Punya impian umroh atau haji? Ada ruang belajar untuk membahas ikhtiar penghasilan, tanpa janji hasil instan: Kuliah WhatsApp Kolam Uang untuk Umroh dan Haji.\n\nDaftar di sini:\n{{link_kulwa}}",
+      "topic": "",
+      "requiresAffiliateLink": true
+    },
+    {
+      "id": "wa_group-22-1",
+      "day": 22,
+      "channel": "wa_group",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Assalamualaikum, teman-teman. Lebih suka jasa, produk, atau komisi rekomendasi?\n\nBoleh berbagi pengalaman kalau berkenan.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-23-1",
+      "day": 23,
+      "channel": "threads",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Apa yang sudah kamu punya dan bisa dipakai untuk mulai belajar usaha?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-23-2",
+      "day": 23,
+      "channel": "threads",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Kalau modal terbatas, kamu lebih memilih belajar dulu atau mencoba jualan kecil?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-23-3",
+      "day": 23,
+      "channel": "threads",
+      "slot": 3,
+      "stage": "growth",
+      "body": "Gunakan aset yang sudah tersedia dan catat biaya yang benar-benar dikeluarkan.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-23-4",
+      "day": 23,
+      "channel": "threads",
+      "slot": 4,
+      "stage": "demand",
+      "body": "Modal kecil bukan berarti bebas risiko. Hitung potensi biaya dan kerugian.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-23-5",
+      "day": 23,
+      "channel": "threads",
+      "slot": 5,
+      "stage": "growth",
+      "body": "Keterbatasan bisa membantu kita menentukan prioritas.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-23-1",
+      "day": 23,
+      "channel": "wa_status",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Keterbatasan bisa membantu kita menentukan prioritas.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-23-2",
+      "day": 23,
+      "channel": "wa_status",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Apa yang sudah kamu punya dan bisa dipakai untuk mulai belajar usaha?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-23-3",
+      "day": 23,
+      "channel": "wa_status",
+      "slot": 3,
+      "stage": "demand",
+      "body": "Modal kecil bukan berarti bebas risiko. Hitung potensi biaya dan kerugian.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-23-4",
+      "day": 23,
+      "channel": "wa_status",
+      "slot": 4,
+      "stage": "lead",
+      "body": "Sedang mencari cara menyusun ikhtiar penghasilan untuk persiapan ibadah? Yuk ikut Kuliah WhatsApp: Kolam Uang untuk Umroh dan Haji.\n\nDaftar di sini:\n{{link_kulwa}}",
+      "topic": "",
+      "requiresAffiliateLink": true
+    },
+    {
+      "id": "wa_group-23-1",
+      "day": 23,
+      "channel": "wa_group",
+      "slot": 1,
+      "stage": "demand",
+      "body": "Assalamualaikum, sedikit bahan diskusi tentang modal kecil.\n\nModal kecil bukan berarti bebas risiko. Hitung potensi biaya dan kerugian.\n\nGunakan aset yang sudah tersedia dan catat biaya yang benar-benar dikeluarkan.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-24-1",
+      "day": 24,
+      "channel": "threads",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Menurutmu apa bedanya ramai pembeli dan usaha yang sehat?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-24-2",
+      "day": 24,
+      "channel": "threads",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Kalau jualan, bagian hitung-hitungan apa yang paling bikin pusing?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-24-3",
+      "day": 24,
+      "channel": "threads",
+      "slot": 3,
+      "stage": "growth",
+      "body": "Kurangi omzet dengan seluruh biaya untuk mengetahui laba bersih.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-24-4",
+      "day": 24,
+      "channel": "threads",
+      "slot": 4,
+      "stage": "demand",
+      "body": "Sisihkan dana ibadah dari laba yang tersedia setelah kebutuhan usaha terpenuhi.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-24-5",
+      "day": 24,
+      "channel": "threads",
+      "slot": 5,
+      "stage": "lead",
+      "body": "Punya impian umroh atau haji? Ada ruang belajar untuk membahas ikhtiar penghasilan, tanpa janji hasil instan: Kuliah WhatsApp Kolam Uang untuk Umroh dan Haji.\n\nDaftar di sini:\n{{link_kulwa}}",
+      "topic": "",
+      "requiresAffiliateLink": true
+    },
+    {
+      "id": "wa_status-24-1",
+      "day": 24,
+      "channel": "wa_status",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Angka besar belum tentu berarti uang yang bisa dibawa pulang.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-24-2",
+      "day": 24,
+      "channel": "wa_status",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Menurutmu apa bedanya ramai pembeli dan usaha yang sehat?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-24-3",
+      "day": 24,
+      "channel": "wa_status",
+      "slot": 3,
+      "stage": "demand",
+      "body": "Sisihkan dana ibadah dari laba yang tersedia setelah kebutuhan usaha terpenuhi.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-24-4",
+      "day": 24,
+      "channel": "wa_status",
+      "slot": 4,
+      "stage": "lead",
+      "body": "Kalau ingin belajar cara mengenali sumber penghasilan tambahan, ada Kuliah WhatsApp Kolam Uang untuk Umroh dan Haji.\n\nGabung kelas:\n{{link_kulwa}}",
+      "topic": "",
+      "requiresAffiliateLink": true
+    },
+    {
+      "id": "wa_group-24-1",
+      "day": 24,
+      "channel": "wa_group",
+      "slot": 1,
+      "stage": "demand",
+      "body": "Assalamualaikum, sedikit bahan diskusi tentang laba dan omzet.\n\nSisihkan dana ibadah dari laba yang tersedia setelah kebutuhan usaha terpenuhi.\n\nKurangi omzet dengan seluruh biaya untuk mengetahui laba bersih.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-25-1",
+      "day": 25,
+      "channel": "threads",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Kebiasaan kecil apa yang ingin kamu pertahankan sampai tahun depan?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-25-2",
+      "day": 25,
+      "channel": "threads",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Lebih mudah konsisten dengan alarm atau catatan di kertas?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-25-3",
+      "day": 25,
+      "channel": "threads",
+      "slot": 3,
+      "stage": "growth",
+      "body": "Pilih satu kebiasaan yang dapat diulang tanpa mengganggu rutinitas utama.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-25-4",
+      "day": 25,
+      "channel": "threads",
+      "slot": 4,
+      "stage": "demand",
+      "body": "Evaluasi kegiatan usaha berdasarkan hasil dan beban kerjanya, bukan sekadar banyaknya aktivitas.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-25-5",
+      "day": 25,
+      "channel": "threads",
+      "slot": 5,
+      "stage": "growth",
+      "body": "Konsisten bukan berarti harus sibuk setiap saat.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-25-1",
+      "day": 25,
+      "channel": "wa_status",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Konsisten bukan berarti harus sibuk setiap saat.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-25-2",
+      "day": 25,
+      "channel": "wa_status",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Kebiasaan kecil apa yang ingin kamu pertahankan sampai tahun depan?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-25-3",
+      "day": 25,
+      "channel": "wa_status",
+      "slot": 3,
+      "stage": "demand",
+      "body": "Evaluasi kegiatan usaha berdasarkan hasil dan beban kerjanya, bukan sekadar banyaknya aktivitas.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-25-4",
+      "day": 25,
+      "channel": "wa_status",
+      "slot": 4,
+      "stage": "demand",
+      "body": "Catatan hari ini: Pilih satu kebiasaan yang dapat diulang tanpa mengganggu rutinitas utama.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_group-25-1",
+      "day": 25,
+      "channel": "wa_group",
+      "slot": 1,
+      "stage": "lead",
+      "body": "Assalamualaikum, izin berbagi undangan belajar.\n\nSedang mencari cara menyusun ikhtiar penghasilan untuk persiapan ibadah? Yuk ikut Kuliah WhatsApp: Kolam Uang untuk Umroh dan Haji.\n\nDaftar di sini:\n{{link_kulwa}}",
+      "topic": "",
+      "requiresAffiliateLink": true
+    },
+    {
+      "id": "threads-26-1",
+      "day": 26,
+      "channel": "threads",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Informasi apa yang ingin kamu pahami sebelum merencanakan umroh?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-26-2",
+      "day": 26,
+      "channel": "threads",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Biasanya kamu mencari informasi dari teman, pembimbing, atau sumber resmi?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-26-3",
+      "day": 26,
+      "channel": "threads",
+      "slot": 3,
+      "stage": "growth",
+      "body": "Verifikasi ketentuan perjalanan ibadah kepada pihak berwenang sebelum membuat keputusan.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-26-4",
+      "day": 26,
+      "channel": "threads",
+      "slot": 4,
+      "stage": "demand",
+      "body": "Anggaran perjalanan perlu memuat biaya yang relevan dan cadangan, bukan hanya harga promosi.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-26-5",
+      "day": 26,
+      "channel": "threads",
+      "slot": 5,
+      "stage": "lead",
+      "body": "Kalau ingin belajar cara mengenali sumber penghasilan tambahan, ada Kuliah WhatsApp Kolam Uang untuk Umroh dan Haji.\n\nGabung kelas:\n{{link_kulwa}}",
+      "topic": "",
+      "requiresAffiliateLink": true
+    },
+    {
+      "id": "wa_status-26-1",
+      "day": 26,
+      "channel": "wa_status",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Mempersiapkan pengetahuan sama pentingnya dengan menyusun anggaran.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-26-2",
+      "day": 26,
+      "channel": "wa_status",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Informasi apa yang ingin kamu pahami sebelum merencanakan umroh?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-26-3",
+      "day": 26,
+      "channel": "wa_status",
+      "slot": 3,
+      "stage": "demand",
+      "body": "Anggaran perjalanan perlu memuat biaya yang relevan dan cadangan, bukan hanya harga promosi.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-26-4",
+      "day": 26,
+      "channel": "wa_status",
+      "slot": 4,
+      "stage": "lead",
+      "body": "Mau membahas persiapan dana ibadah dari sisi keterampilan dan peluang usaha? Ikuti Kuliah WhatsApp Kolam Uang untuk Umroh dan Haji.\n\nDaftar kelas:\n{{link_kulwa}}",
+      "topic": "",
+      "requiresAffiliateLink": true
+    },
+    {
+      "id": "wa_group-26-1",
+      "day": 26,
+      "channel": "wa_group",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Assalamualaikum, teman-teman. Biasanya kamu mencari informasi dari teman, pembimbing, atau sumber resmi?\n\nBoleh berbagi pengalaman kalau berkenan.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-27-1",
+      "day": 27,
+      "channel": "threads",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Nasihat soal uang apa yang paling berkesan dari orang tuamu?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-27-2",
+      "day": 27,
+      "channel": "threads",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Apa pelajaran usaha yang ingin kamu bagikan kepada pemula?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-27-3",
+      "day": 27,
+      "channel": "threads",
+      "slot": 3,
+      "stage": "growth",
+      "body": "Tuliskan satu pelajaran dari pengalaman sendiri tanpa mengarang hasil.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-27-4",
+      "day": 27,
+      "channel": "threads",
+      "slot": 4,
+      "stage": "demand",
+      "body": "Pengalaman orang lain bisa menjadi inspirasi, tetapi hasil usaha mereka bukan jaminan hasil kita.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-27-5",
+      "day": 27,
+      "channel": "threads",
+      "slot": 5,
+      "stage": "growth",
+      "body": "Cerita nyata tidak harus dramatis untuk bermanfaat.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-27-1",
+      "day": 27,
+      "channel": "wa_status",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Cerita nyata tidak harus dramatis untuk bermanfaat.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-27-2",
+      "day": 27,
+      "channel": "wa_status",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Nasihat soal uang apa yang paling berkesan dari orang tuamu?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-27-3",
+      "day": 27,
+      "channel": "wa_status",
+      "slot": 3,
+      "stage": "demand",
+      "body": "Pengalaman orang lain bisa menjadi inspirasi, tetapi hasil usaha mereka bukan jaminan hasil kita.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-27-4",
+      "day": 27,
+      "channel": "wa_status",
+      "slot": 4,
+      "stage": "lead",
+      "body": "Yuk kenali pilihan usaha sesuai kemampuan lewat Kuliah WhatsApp Kolam Uang untuk Umroh dan Haji.\n\nGabung KULWA:\n{{link_kulwa}}",
+      "topic": "",
+      "requiresAffiliateLink": true
+    },
+    {
+      "id": "wa_group-27-1",
+      "day": 27,
+      "channel": "wa_group",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Assalamualaikum, teman-teman. Apa pelajaran usaha yang ingin kamu bagikan kepada pemula?\n\nBoleh berbagi pengalaman kalau berkenan.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-28-1",
+      "day": 28,
+      "channel": "threads",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Kalau satu cara belum berhasil, biasanya kamu bertahan atau ganti pendekatan?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-28-2",
+      "day": 28,
+      "channel": "threads",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Apa yang lebih membantu: umpan balik pelanggan atau angka penjualan?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-28-3",
+      "day": 28,
+      "channel": "threads",
+      "slot": 3,
+      "stage": "growth",
+      "body": "Tentukan satu metrik yang ingin diperbaiki dalam percobaan berikutnya.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-28-4",
+      "day": 28,
+      "channel": "threads",
+      "slot": 4,
+      "stage": "demand",
+      "body": "Ukur biaya memperoleh pelanggan dan hasil penjualan sebelum memperbesar usaha.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-28-5",
+      "day": 28,
+      "channel": "threads",
+      "slot": 5,
+      "stage": "lead",
+      "body": "Mau membahas persiapan dana ibadah dari sisi keterampilan dan peluang usaha? Ikuti Kuliah WhatsApp Kolam Uang untuk Umroh dan Haji.\n\nDaftar kelas:\n{{link_kulwa}}",
+      "topic": "",
+      "requiresAffiliateLink": true
+    },
+    {
+      "id": "wa_status-28-1",
+      "day": 28,
+      "channel": "wa_status",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Mengubah cara bukan berarti meninggalkan tujuan.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-28-2",
+      "day": 28,
+      "channel": "wa_status",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Kalau satu cara belum berhasil, biasanya kamu bertahan atau ganti pendekatan?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-28-3",
+      "day": 28,
+      "channel": "wa_status",
+      "slot": 3,
+      "stage": "demand",
+      "body": "Ukur biaya memperoleh pelanggan dan hasil penjualan sebelum memperbesar usaha.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-28-4",
+      "day": 28,
+      "channel": "wa_status",
+      "slot": 4,
+      "stage": "lead",
+      "body": "Punya impian umroh atau haji? Ada ruang belajar untuk membahas ikhtiar penghasilan, tanpa janji hasil instan: Kuliah WhatsApp Kolam Uang untuk Umroh dan Haji.\n\nDaftar di sini:\n{{link_kulwa}}",
+      "topic": "",
+      "requiresAffiliateLink": true
+    },
+    {
+      "id": "wa_group-28-1",
+      "day": 28,
+      "channel": "wa_group",
+      "slot": 1,
+      "stage": "demand",
+      "body": "Assalamualaikum, sedikit bahan diskusi tentang evaluasi usaha.\n\nUkur biaya memperoleh pelanggan dan hasil penjualan sebelum memperbesar usaha.\n\nTentukan satu metrik yang ingin diperbaiki dalam percobaan berikutnya.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-29-1",
+      "day": 29,
+      "channel": "threads",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Kalau melihat rencana sebulan terakhir, hal apa yang ingin kamu perbaiki?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-29-2",
+      "day": 29,
+      "channel": "threads",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Apa langkah kecil yang paling membuatmu bangga akhir-akhir ini?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-29-3",
+      "day": 29,
+      "channel": "threads",
+      "slot": 3,
+      "stage": "growth",
+      "body": "Lihat kembali catatan anggaran dan sesuaikan target dengan keadaan terbaru.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-29-4",
+      "day": 29,
+      "channel": "threads",
+      "slot": 4,
+      "stage": "demand",
+      "body": "Rencana penghasilan sebaiknya mempertimbangkan kebutuhan keluarga dan dana darurat.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-29-5",
+      "day": 29,
+      "channel": "threads",
+      "slot": 5,
+      "stage": "growth",
+      "body": "Tidak perlu membandingkan kecepatan perjalanan kita dengan orang lain.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-29-1",
+      "day": 29,
+      "channel": "wa_status",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Tidak perlu membandingkan kecepatan perjalanan kita dengan orang lain.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-29-2",
+      "day": 29,
+      "channel": "wa_status",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Kalau melihat rencana sebulan terakhir, hal apa yang ingin kamu perbaiki?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-29-3",
+      "day": 29,
+      "channel": "wa_status",
+      "slot": 3,
+      "stage": "demand",
+      "body": "Rencana penghasilan sebaiknya mempertimbangkan kebutuhan keluarga dan dana darurat.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-29-4",
+      "day": 29,
+      "channel": "wa_status",
+      "slot": 4,
+      "stage": "lead",
+      "body": "Sedang mencari cara menyusun ikhtiar penghasilan untuk persiapan ibadah? Yuk ikut Kuliah WhatsApp: Kolam Uang untuk Umroh dan Haji.\n\nDaftar di sini:\n{{link_kulwa}}",
+      "topic": "",
+      "requiresAffiliateLink": true
+    },
+    {
+      "id": "wa_group-29-1",
+      "day": 29,
+      "channel": "wa_group",
+      "slot": 1,
+      "stage": "demand",
+      "body": "Assalamualaikum, sedikit bahan diskusi tentang refleksi impian.\n\nRencana penghasilan sebaiknya mempertimbangkan kebutuhan keluarga dan dana darurat.\n\nLihat kembali catatan anggaran dan sesuaikan target dengan keadaan terbaru.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-30-1",
+      "day": 30,
+      "channel": "threads",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Apa satu hal yang ingin kamu mulai minggu depan?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-30-2",
+      "day": 30,
+      "channel": "threads",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Kalau punya teman belajar, topik apa yang ingin kamu diskusikan bersama?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-30-3",
+      "day": 30,
+      "channel": "threads",
+      "slot": 3,
+      "stage": "growth",
+      "body": "Tulis satu langkah, waktu pelaksanaan, dan cara mengukur hasilnya.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-30-4",
+      "day": 30,
+      "channel": "threads",
+      "slot": 4,
+      "stage": "demand",
+      "body": "Pilih satu peluang untuk dipelajari lebih dalam sebelum menambah banyak proyek.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "threads-30-5",
+      "day": 30,
+      "channel": "threads",
+      "slot": 5,
+      "stage": "lead",
+      "body": "Punya impian umroh atau haji? Ada ruang belajar untuk membahas ikhtiar penghasilan, tanpa janji hasil instan: Kuliah WhatsApp Kolam Uang untuk Umroh dan Haji.\n\nDaftar di sini:\n{{link_kulwa}}",
+      "topic": "",
+      "requiresAffiliateLink": true
+    },
+    {
+      "id": "wa_status-30-1",
+      "day": 30,
+      "channel": "wa_status",
+      "slot": 1,
+      "stage": "growth",
+      "body": "Impian lebih mudah diusahakan ketika langkah berikutnya jelas.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-30-2",
+      "day": 30,
+      "channel": "wa_status",
+      "slot": 2,
+      "stage": "growth",
+      "body": "Apa satu hal yang ingin kamu mulai minggu depan?",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-30-3",
+      "day": 30,
+      "channel": "wa_status",
+      "slot": 3,
+      "stage": "demand",
+      "body": "Pilih satu peluang untuk dipelajari lebih dalam sebelum menambah banyak proyek.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_status-30-4",
+      "day": 30,
+      "channel": "wa_status",
+      "slot": 4,
+      "stage": "demand",
+      "body": "Catatan hari ini: Tulis satu langkah, waktu pelaksanaan, dan cara mengukur hasilnya.",
+      "topic": "",
+      "requiresAffiliateLink": false
+    },
+    {
+      "id": "wa_group-30-1",
+      "day": 30,
+      "channel": "wa_group",
+      "slot": 1,
+      "stage": "lead",
+      "body": "Assalamualaikum, izin berbagi undangan belajar.\n\nPunya impian umroh atau haji? Ada ruang belajar untuk membahas ikhtiar penghasilan, tanpa janji hasil instan: Kuliah WhatsApp Kolam Uang untuk Umroh dan Haji.\n\nDaftar di sini:\n{{link_kulwa}}",
+      "topic": "",
+      "requiresAffiliateLink": true
+    }
+  ]
+}

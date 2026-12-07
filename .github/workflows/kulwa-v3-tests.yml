@@ -1,0 +1,19 @@
+name: KULWA V3 unit tests
+on:
+  push:
+    branches: [autojualan-v3-kulwa-content]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run isolated KULWA tests
+        run: node --test server/kulwaContentV3.test.mjs server/kulwaAccountPersonalityV3.test.mjs server/kulwaAffiliateLinkV3.test.mjs server/kulwaMigrationV3.test.mjs server/kulwaMigrationExecutorV3.test.mjs
