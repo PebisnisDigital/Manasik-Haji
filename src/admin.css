@@ -444,3 +444,84 @@ body.hajjiAdmin{background:#090909;color:#f6f4ef;font:14px/1.55 system-ui,-apple
  .hajjiAdmin .revenue{padding:18px}
  .hajjiAdmin .program{padding:14px}
 }
+
+
+/* Editorial sidebar workspace — reference-inspired superadmin layout. */
+body.hajjiAdmin{
+ --admin-bg:#090909;--admin-surface:#181818;--admin-raised:#222222;--admin-field:#121212;
+ --admin-border:#34312b;--admin-text:#f7f5f0;--admin-muted:#b6b2aa;--admin-gold:#f5ca70;
+}
+.hajjiAdmin .adminTop{background:#090909}
+.hajjiAdmin .adminTop .headActions{gap:12px}
+.hajjiAdmin .adminBottomNav a[aria-current=page]{background:#f5ca70;color:#19150d}
+.hajjiAdmin .adminBottomNav a svg{flex-shrink:0}
+.hajjiAdmin .adminOverviewHeader{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:4px}
+.hajjiAdmin .adminOverviewHeader h1{font-size:clamp(23px,2.3vw,34px);margin:4px 0 0;font-weight:750}
+.hajjiAdmin .adminOverviewHeader p{margin:5px 0 0;color:var(--admin-muted)}
+.hajjiAdmin .adminOverviewHeader .overviewRefresh{display:grid;justify-items:end;gap:6px}
+.hajjiAdmin .overviewRefresh small{font-size:11px;color:var(--admin-muted);text-align:right}
+.hajjiAdmin .adminSectionTitle{font-size:17px;font-weight:700;letter-spacing:0;color:var(--admin-text)}
+.hajjiAdmin .stats article{position:relative;background:#1d1c19;border:1px solid #38332b;min-width:0;box-shadow:none}
+.hajjiAdmin .ticketStats article:nth-child(n){background:#1d1c19;border-color:#38332b}
+.hajjiAdmin .ticketStats article:nth-child(2) strong{color:#f5ca70}
+.hajjiAdmin .ticketStats article:nth-child(3) strong{color:#8cdeb0}
+.hajjiAdmin .metricSymbol{width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:#342b1b;color:#f5ca70}
+.hajjiAdmin .metricSymbol svg{width:19px;height:19px;stroke:currentColor}
+.hajjiAdmin .ticketStats article:nth-child(3) .metricSymbol{background:#203428;color:#9bd6ae}
+.hajjiAdmin .ticketStats article:nth-child(4) .metricSymbol{background:#34291b;color:#f1c178}
+.hajjiAdmin .revenue{background:linear-gradient(135deg,#292215,#1b1915);border-color:#675333;min-width:0}
+.hajjiAdmin .revenue strong{font-size:clamp(26px,3vw,42px)}
+.hajjiAdmin .auditCard{display:grid;gap:14px;align-content:start;min-width:0;padding:22px;background:#1d1c19;border:1px solid #38332b;border-radius:16px}
+.hajjiAdmin .auditCard h2{margin:0;font-size:15px;font-weight:650}
+.hajjiAdmin .auditRing{--progress:0%;position:relative;display:grid;place-items:center;aspect-ratio:1;width:min(150px,100%);margin:0 auto;border-radius:50%;background:conic-gradient(#e8bd64 var(--progress),#38352e 0)}
+.hajjiAdmin .auditRing::before{content:"";position:absolute;inset:9px;background:#1d1c19;border-radius:50%}
+.hajjiAdmin .auditRing>div{z-index:1;display:grid;justify-items:center;gap:3px}
+.hajjiAdmin .auditRing strong{font-size:30px;font-weight:750;color:#f7f5f0;line-height:1}
+.hajjiAdmin .auditRing small{font-size:11px;color:#b6b2aa}
+.hajjiAdmin .auditCard>p{margin:0;text-align:center;color:var(--admin-muted);font-size:12px}
+.hajjiAdmin .workspace>.panel{background:#181818}
+.hajjiAdmin .ticketTableRow{background:#1d1c19;border-color:#38332b}
+.hajjiAdmin .ticketTableRow:hover{border-color:#75613e}
+.hajjiAdmin .ticketTableHead{background:#24221e;color:#ddc692}
+.hajjiAdmin .programGrid .program,.hajjiAdmin .quickGrid .quick{background:#1d1c19;border-color:#38332b}
+@media(min-width:1000px){
+ .hajjiAdmin .adminTop{max-width:1600px;margin:0 auto;padding:17px 34px;border-bottom:0}
+ .hajjiAdmin #console{display:grid;grid-template-columns:215px minmax(0,1fr);gap:0;max-width:1600px;padding:0 24px 28px;align-items:start}
+ .hajjiAdmin #console[hidden]{display:none!important}
+ .hajjiAdmin .adminBottomNav{position:sticky;top:16px;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:7px;min-height:calc(100vh - 140px);width:100%;margin:0;border:1px solid #38332b;border-right:0;border-radius:22px 0 0 22px;padding:24px 12px 20px;background:#141310}
+ .hajjiAdmin .adminBottomNav::before{content:"MENU UTAMA";font-size:10px;font-weight:750;letter-spacing:.15em;color:#a59a84;padding:0 12px 14px}
+ .hajjiAdmin .adminBottomNav a{justify-content:flex-start;flex-direction:row;gap:13px;padding:13px 12px;min-height:49px;font-size:13px;border-radius:10px;text-align:left}
+ .hajjiAdmin .adminBottomNav a span{font-size:13px}
+ .hajjiAdmin .adminBottomNav a svg{width:20px;height:20px}
+ .hajjiAdmin .adminBottomNav a:last-child{margin-top:16px}
+ .hajjiAdmin .adminBottomNav a[aria-current=page]{border-radius:10px;background:#f5ca70;color:#19150d}
+ .hajjiAdmin .workspace{min-width:0;min-height:calc(100vh - 140px);border:1px solid #38332b;border-radius:22px;background:#181818;padding:clamp(20px,2.4vw,34px)}
+ .hajjiAdmin .workspace>.panel{border:0;padding:0;box-shadow:none}
+ .hajjiAdmin #overview{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:18px}
+ .hajjiAdmin #overview>.adminOverviewHeader,.hajjiAdmin #overview>.adminSectionTitle,.hajjiAdmin #overview>.ticketStats{grid-column:1/-1}
+ .hajjiAdmin #overview>.ticketStats{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+ .hajjiAdmin #overview>.revenue{grid-column:1;min-height:230px}
+ .hajjiAdmin #overview>.auditCard{grid-column:2}
+ .hajjiAdmin #overview>.stats:not(.ticketStats){grid-template-columns:repeat(4,minmax(0,1fr))}
+ .hajjiAdmin #overview>.programGrid,.hajjiAdmin #overview>.quickGrid{grid-column:1/-1}
+ .hajjiAdmin .ticketTableHead,.hajjiAdmin .ticketTableRow{grid-template-columns:32px minmax(0,1.9fr) minmax(0,.95fr) minmax(0,1fr) minmax(0,.9fr) minmax(0,1.3fr);gap:9px;padding:13px 12px}
+}
+@media(min-width:1000px) and (max-width:1240px){
+ .hajjiAdmin #console{grid-template-columns:185px minmax(0,1fr);padding-inline:15px}
+ .hajjiAdmin #overview>.ticketStats,.hajjiAdmin #overview>.stats:not(.ticketStats){grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hajjiAdmin .ticketTableHead{display:none}
+ .hajjiAdmin .ticketTableRow{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hajjiAdmin .ticketTableRow .ticketCell:first-child{display:none}
+ .hajjiAdmin .ticketTableRow .ticketCell:nth-child(2),.hajjiAdmin .ticketTableRow .ticketCell:nth-child(5),.hajjiAdmin .ticketTableRow .ticketActions{grid-column:1/-1}
+ .hajjiAdmin .ticketTableRow .ticketMobileLabel{display:block!important}
+}
+@media(max-width:999px){
+ .hajjiAdmin #overview>.adminOverviewHeader,.hajjiAdmin #overview>.auditCard{grid-column:1/-1}
+ .hajjiAdmin .auditCard{margin:0 0 15px}
+ .hajjiAdmin .adminOverviewHeader .overviewRefresh{justify-items:start}
+ .hajjiAdmin .overviewRefresh small{text-align:left}
+ .hajjiAdmin .adminOverviewHeader{margin-bottom:16px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .hajjiAdmin .adminBottomNav a,.hajjiAdmin .ticketTableRow,.hajjiAdmin button{transition:background-color .16s,border-color .16s,color .16s}
+}
