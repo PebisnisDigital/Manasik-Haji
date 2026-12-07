@@ -488,14 +488,14 @@ body.hajjiAdmin{
  .hajjiAdmin .adminTop{max-width:1600px;margin:0 auto;padding:17px 34px;border-bottom:0}
  .hajjiAdmin #console{display:grid;grid-template-columns:215px minmax(0,1fr);gap:0;max-width:1600px;padding:0 24px 28px;align-items:start}
  .hajjiAdmin #console[hidden]{display:none!important}
- .hajjiAdmin .adminBottomNav{position:sticky;top:16px;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:7px;min-height:calc(100vh - 140px);width:100%;margin:0;border:1px solid #38332b;border-right:0;border-radius:22px 0 0 22px;padding:24px 12px 20px;background:#141310}
+ .hajjiAdmin .adminBottomNav{position:sticky;inset:auto;top:90px;left:auto;right:auto;bottom:auto;transform:none;grid-column:1;grid-row:1;align-self:start;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:7px;min-height:calc(100vh - 140px);max-height:calc(100vh - 106px);overflow-y:auto;width:100%;margin:0;border:1px solid #38332b;border-right:0;border-radius:22px 0 0 22px;padding:24px 12px 20px;background:#141310}
  .hajjiAdmin .adminBottomNav::before{content:"MENU UTAMA";font-size:10px;font-weight:750;letter-spacing:.15em;color:#a59a84;padding:0 12px 14px}
  .hajjiAdmin .adminBottomNav a{justify-content:flex-start;flex-direction:row;gap:13px;padding:13px 12px;min-height:49px;font-size:13px;border-radius:10px;text-align:left}
  .hajjiAdmin .adminBottomNav a span{font-size:13px}
  .hajjiAdmin .adminBottomNav a svg{width:20px;height:20px}
  .hajjiAdmin .adminBottomNav a:last-child{margin-top:16px}
  .hajjiAdmin .adminBottomNav a[aria-current=page]{border-radius:10px;background:#f5ca70;color:#19150d}
- .hajjiAdmin .workspace{min-width:0;min-height:calc(100vh - 140px);border:1px solid #38332b;border-radius:22px;background:#181818;padding:clamp(20px,2.4vw,34px)}
+ .hajjiAdmin .workspace{grid-column:2;grid-row:1;position:relative;min-width:0;width:100%;min-height:calc(100vh - 140px);border:1px solid #38332b;border-radius:22px;background:#181818;padding:clamp(20px,2.4vw,34px)}
  .hajjiAdmin .workspace>.panel{border:0;padding:0;box-shadow:none}
  .hajjiAdmin #overview{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:18px}
  .hajjiAdmin #overview>.adminOverviewHeader,.hajjiAdmin #overview>.adminSectionTitle,.hajjiAdmin #overview>.ticketStats{grid-column:1/-1}
@@ -524,4 +524,19 @@ body.hajjiAdmin{
 }
 @media(prefers-reduced-motion:no-preference){
  .hajjiAdmin .adminBottomNav a,.hajjiAdmin .ticketTableRow,.hajjiAdmin button{transition:background-color .16s,border-color .16s,color .16s}
+}
+
+/* Layout guard: desktop nav participates in its grid track, never inherits the mobile centering offset. */
+@media(min-width:1000px){
+ .hajjiAdmin #console:not([hidden]){display:grid;grid-template-rows:auto;column-gap:16px;align-items:start}
+ .hajjiAdmin #console>.adminBottomNav{left:auto;right:auto;bottom:auto;transform:none;margin:0;border:1px solid #38332b;border-radius:18px;z-index:2}
+ .hajjiAdmin #console>.workspace{grid-column:2;grid-row:1;max-width:100%;border-radius:18px}
+ .hajjiAdmin .adminTop{z-index:10}
+}
+@media(min-width:768px) and (max-width:999px){
+ .hajjiAdmin #console>.adminBottomNav{position:static;inset:auto;transform:none;flex-wrap:wrap}
+ .hajjiAdmin #console>.adminBottomNav a{flex:1 1 120px}
+}
+@media(max-width:767px){
+ .hajjiAdmin #console>.adminBottomNav{position:fixed;top:auto;right:auto;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,680px)}
 }
