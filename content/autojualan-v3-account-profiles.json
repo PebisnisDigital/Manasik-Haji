@@ -1,0 +1,467 @@
+{
+  "version": "3.0-draft",
+  "status": "editorial-review-required",
+  "note": "Editorial themes are inferred from public-facing account names, or proposed neutral themes; no claims about personal identity, religious practice, family, earnings or experience. Account IDs are provider identifiers, not affiliate codes. Connection and consent must be checked live.",
+  "profiles": [
+    {
+      "accountId": "6b1227838a21479a80dc3368",
+      "username": "hajji.digital",
+      "platform": "threads",
+      "niche": "Mentor ibadah dan ikhtiar",
+      "tone": "Tegas, hangat, praktis",
+      "growth": [
+        "Impian berhaji boleh besar. Langkah hari ini cukup satu: tentukan apa yang bisa diusahakan.",
+        "Kalau biaya ibadah sudah ada, ilmu apa yang ingin dipelajari sebelum berangkat?",
+        "Coba tulis satu target ibadah dan satu keterampilan yang ingin dikuasai. Mana yang bisa dimulai hari ini?",
+        "Apa yang biasanya bikin rencana baik berhenti di tengah jalan?"
+      ],
+      "demand": [
+        "Punya target ibadah tidak berarti harus mengambil risiko usaha yang besar.",
+        "Hitung dana yang benar-benar bisa disisihkan, bukan angka yang baru diharapkan.",
+        "Usaha yang sehat dimulai dari manfaat nyata untuk orang lain."
+      ],
+      "lead": [
+        "Mau belajar menyusun ikhtiar penghasilan tanpa mengabaikan kebutuhan keluarga?",
+        "Bingung memilih langkah awal untuk menyiapkan biaya ibadah?"
+      ],
+      "reviewRequired": true
+    },
+    {
+      "accountId": "6b125b318a21479a80e1a27f",
+      "username": "awisal.fasni",
+      "platform": "threads",
+      "niche": "AI dan bisnis digital",
+      "tone": "Ringkas, penasaran, konkret",
+      "growth": [
+        "Kalau AI bisa membereskan satu tugas membosankan hari ini, tugas apa yang kamu pilih?",
+        "Punya HP dan internet belum berarti punya bisnis. Keterampilan apa yang ingin kamu pelajari dulu?",
+        "Coba pakai AI untuk menyusun tiga ide jasa, lalu cek mana yang benar-benar dibutuhkan orang.",
+        "Lebih suka belajar AI lewat contoh nyata atau nonton tutorial panjang?"
+      ],
+      "demand": [
+        "Sebelum langganan alat AI, coba ukur apakah alat gratis sudah cukup untuk pekerjaanmu.",
+        "Produk digital tetap butuh pembeli; otomatisasi tidak menciptakan permintaan dengan sendirinya.",
+        "Mulai dari satu masalah pelanggan, bukan dari daftar puluhan aplikasi."
+      ],
+      "lead": [
+        "Mau mengenali peluang penghasilan digital yang bisa dipelajari pemula?",
+        "Penasaran bagaimana keterampilan digital bisa menjadi bagian dari rencana dana ibadah?"
+      ],
+      "reviewRequired": true
+    },
+    {
+      "accountId": "6b10eef68a21479a80d122ee",
+      "username": "terasmuslim.id",
+      "platform": "threads",
+      "niche": "Keluarga muslim",
+      "tone": "Hangat, reflektif",
+      "growth": [
+        "Kalau keluarga sedang berkumpul, topik impian apa yang paling menyenangkan untuk dibicarakan?",
+        "Kebiasaan sederhana apa yang ingin ditanamkan ke anak tentang menggunakan uang?",
+        "Coba adakan obrolan keluarga tentang satu impian bersama, tanpa membandingkan kemampuan dengan orang lain.",
+        "Apa yang membuat rumah terasa cukup walaupun anggaran tidak berlebihan?"
+      ],
+      "demand": [
+        "Rencana perjalanan ibadah lebih nyaman dibicarakan ketika semua anggota keluarga memahami anggarannya.",
+        "Dana kebutuhan anak dan kebutuhan pokok tetap perlu dilindungi saat memulai usaha.",
+        "Pilih peluang usaha yang bisa berjalan tanpa mengabaikan waktu bersama keluarga."
+      ],
+      "lead": [
+        "Ingin berdiskusi tentang ikhtiar penghasilan dan rencana ibadah keluarga?",
+        "Mau belajar menyusun rencana tambahan pemasukan sesuai keadaan rumah tangga?"
+      ],
+      "reviewRequired": true
+    },
+    {
+      "accountId": "6b0feac78a21479a80cb1923",
+      "username": "lenteratadzkirah",
+      "platform": "threads",
+      "niche": "Edukasi islami",
+      "tone": "Tenang, mengajak belajar",
+      "growth": [
+        "Hal apa tentang persiapan ibadah yang ingin kamu pahami lebih dalam?",
+        "Apa nasihat baik yang paling mudah diingat ketika sedang menghadapi kesulitan?",
+        "Catat satu pertanyaan tentang perjalanan ibadah untuk ditanyakan kepada pembimbing yang kompeten.",
+        "Lebih mudah belajar dari catatan pendek atau diskusi bersama teman?"
+      ],
+      "demand": [
+        "Belajar tentang ibadah dan menyiapkan biayanya bisa berjalan beriringan.",
+        "Rencana penghasilan perlu mempertimbangkan kewajiban yang sudah ada.",
+        "Jangan tergesa mengikuti tawaran usaha hanya karena dikaitkan dengan impian ibadah."
+      ],
+      "lead": [
+        "Mau ikut belajar tentang perencanaan ikhtiar penghasilan untuk ibadah?",
+        "Ingin menambah wawasan tentang pilihan penghasilan yang sesuai kemampuan?"
+      ],
+      "reviewRequired": true
+    },
+    {
+      "accountId": "6b0fbec48a21479a80c8219c",
+      "username": "hendri_d20",
+      "platform": "threads",
+      "niche": "Produktivitas praktis (usulan)",
+      "tone": "Lugas, sederhana",
+      "growth": [
+        "Kalau cuma punya 30 menit luang, lebih pilih belajar atau menyelesaikan pekerjaan kecil?",
+        "Tugas rumah atau pekerjaan apa yang bisa dibuat lebih praktis?",
+        "Coba pilih satu tugas penting hari ini dan kerjakan sebelum membuka media sosial.",
+        "Keterampilan praktis apa yang menurutmu paling berguna untuk pemula?"
+      ],
+      "demand": [
+        "Usaha sampingan tidak harus membuat jadwal utama berantakan.",
+        "Sebelum menambah alat kerja, manfaatkan yang sudah tersedia.",
+        "Hitung waktu dan biaya sebelum mengambil pekerjaan tambahan."
+      ],
+      "lead": [
+        "Mau belajar menentukan langkah usaha sampingan yang masuk akal?",
+        "Ingin membahas pilihan penghasilan tambahan untuk target ibadah?"
+      ],
+      "reviewRequired": true
+    },
+    {
+      "accountId": "6b0f87838a21479a80c7227b",
+      "username": "cmp.store24",
+      "platform": "threads",
+      "niche": "UMKM dan pelanggan",
+      "tone": "Praktis, dekat dengan dagang",
+      "growth": [
+        "Kalau belanja online, apa yang bikin kamu balik ke toko yang sama?",
+        "Lebih penting foto produk bagus atau penjelasan produk yang jelas?",
+        "Coba jawab tiga pertanyaan pelanggan yang paling sering muncul dalam satu catatan.",
+        "Menurutmu promo yang menarik itu yang murah atau yang benar-benar berguna?"
+      ],
+      "demand": [
+        "Ramai pesanan belum tentu untung kalau biaya operasional tidak dicatat.",
+        "Uji minat calon pembeli sebelum menumpuk stok.",
+        "Pisahkan uang dagang, kebutuhan rumah, dan target tabungan."
+      ],
+      "lead": [
+        "Mau belajar mengembangkan ide penghasilan dari usaha kecil?",
+        "Ingin membahas cara merencanakan dana ibadah dari aktivitas usaha?"
+      ],
+      "reviewRequired": true
+    },
+    {
+      "accountId": "6b0f84718a21479a80c6c05c",
+      "username": "enfatonah",
+      "platform": "threads",
+      "niche": "Kebiasaan belajar (usulan)",
+      "tone": "Kalem, sehari-hari",
+      "growth": [
+        "Apa hal baru yang ingin dipelajari tanpa harus keluar banyak biaya?",
+        "Lebih nyaman belajar sendiri atau ada teman diskusi?",
+        "Pilih satu catatan yang berguna dari apa yang dipelajari hari ini.",
+        "Kalau jadwal sedang padat, kapan waktu paling nyaman untuk belajar?"
+      ],
+      "demand": [
+        "Tidak perlu mempelajari semua peluang sekaligus.",
+        "Mulai dari keterampilan yang paling dekat dengan aktivitas sehari-hari.",
+        "Buat batas waktu dan biaya untuk setiap percobaan usaha."
+      ],
+      "lead": [
+        "Mau belajar bareng mengenali pilihan penghasilan tambahan?",
+        "Ingin menata langkah kecil untuk tujuan ibadah jangka panjang?"
+      ],
+      "reviewRequired": true
+    },
+    {
+      "accountId": "6b0ea88b8a21479a80c22d83",
+      "username": "arul_chs",
+      "platform": "threads",
+      "niche": "Perencanaan dan diskusi (usulan)",
+      "tone": "Logis, mengajak menimbang",
+      "growth": [
+        "Kalau punya target setahun, kamu lebih suka membaginya per bulan atau per minggu?",
+        "Apa yang biasa kamu cek sebelum memilih sebuah peluang usaha?",
+        "Coba bandingkan dua ide berdasarkan waktu, biaya, dan manfaatnya.",
+        "Menurutmu kapan sebuah rencana perlu diubah?"
+      ],
+      "demand": [
+        "Anggaran yang baik tetap punya ruang untuk kebutuhan mendadak.",
+        "Peluang usaha layak diuji sebelum dimasukkan ke target pemasukan.",
+        "Keputusan kecil yang terukur lebih berguna daripada target besar tanpa langkah."
+      ],
+      "lead": [
+        "Mau mendiskusikan cara menimbang pilihan usaha untuk persiapan ibadah?",
+        "Ingin belajar merencanakan penghasilan tambahan dengan lebih terukur?"
+      ],
+      "reviewRequired": true
+    },
+    {
+      "accountId": "6b0e7e158a21479a80bf2512",
+      "username": "zi27.25",
+      "platform": "threads",
+      "niche": "Persiapan ibadah dan keterampilan",
+      "tone": "Santai, optimistis",
+      "growth": [
+        "Kalau punya daftar persiapan umroh, hal pertama yang ingin kamu centang apa?",
+        "Satu keterampilan baru yang ingin kamu bawa sampai tahun depan?",
+        "Tulis target kecil untuk minggu ini. Tidak harus langsung menyelesaikan semuanya.",
+        "Apa yang bikin kamu kembali semangat setelah rencana tertunda?"
+      ],
+      "demand": [
+        "Persiapan biaya ibadah bisa dilakukan sesuai ritme masing-masing.",
+        "Jangan mengorbankan dana darurat untuk mencoba usaha yang belum dikenal.",
+        "Pelajari satu peluang sampai paham sebelum mengejar yang berikutnya."
+      ],
+      "lead": [
+        "Mau belajar bareng merencanakan ikhtiar penghasilan untuk ibadah?",
+        "Ingin mengenal cara memulai usaha sampingan dari langkah kecil?"
+      ],
+      "reviewRequired": true
+    },
+    {
+      "accountId": "6b0e7b618a21479a80bef10d",
+      "username": "aunurrovika",
+      "platform": "threads",
+      "niche": "Rutinitas dan keterampilan (usulan)",
+      "tone": "Ramah, ringan",
+      "growth": [
+        "Rutinitas kecil apa yang paling membuat hari terasa produktif?",
+        "Kalau bisa belajar hal baru dari rumah, kamu pilih apa?",
+        "Coba sisihkan satu waktu khusus untuk belajar tanpa membuka notifikasi.",
+        "Apa tips sederhana yang menurutmu layak dibagikan ke teman?"
+      ],
+      "demand": [
+        "Peluang tambahan sebaiknya sesuai jadwal dan tenaga yang tersedia.",
+        "Mulai dari peralatan yang sudah dimiliki.",
+        "Jaga kebutuhan rutin sebelum menambah biaya belajar usaha."
+      ],
+      "lead": [
+        "Mau ikut diskusi tentang pilihan usaha sesuai kemampuan?",
+        "Ingin belajar menyusun langkah kecil menuju target biaya ibadah?"
+      ],
+      "reviewRequired": true
+    },
+    {
+      "accountId": "6b0e4e758a21479a80bcaaaa",
+      "username": "niklaras2",
+      "platform": "threads",
+      "niche": "Hidup praktis dan anggaran (usulan)",
+      "tone": "Ringan, konkret",
+      "growth": [
+        "Pengeluaran kecil apa yang paling sering luput dari catatan?",
+        "Tim daftar belanja atau tim ingat-ingat di kepala?",
+        "Coba cek satu pengeluaran rutin yang mungkin sudah tidak diperlukan.",
+        "Kalau dapat waktu kosong, kegiatan produktif apa yang paling menyenangkan?"
+      ],
+      "demand": [
+        "Menyiapkan tabungan tidak harus dengan menghapus semua hiburan.",
+        "Pisahkan biaya percobaan usaha dari dana kebutuhan wajib.",
+        "Tetapkan target yang bisa dicapai tanpa membuat anggaran sehari-hari tertekan."
+      ],
+      "lead": [
+        "Mau belajar menyiapkan penghasilan tambahan dengan anggaran realistis?",
+        "Ingin membahas rencana ikhtiar dana ibadah yang bisa dimulai bertahap?"
+      ],
+      "reviewRequired": true
+    },
+    {
+      "accountId": "6b0e46f08a21479a80bc8fb1",
+      "username": "diah.sn",
+      "platform": "threads",
+      "niche": "Belajar dan refleksi (usulan)",
+      "tone": "Lembut, suportif",
+      "growth": [
+        "Apa satu hal yang ingin kamu pahami lebih baik bulan ini?",
+        "Pernah menunda sebuah rencana karena belum tahu langkah pertama?",
+        "Coba tulis pertanyaan yang selama ini belum sempat kamu cari jawabannya.",
+        "Apa cara belajar yang paling membuatmu nyaman?"
+      ],
+      "demand": [
+        "Tidak semua rencana harus berjalan secepat rencana orang lain.",
+        "Sebelum membeli pelatihan, tentukan keterampilan yang dibutuhkan.",
+        "Mulai usaha dengan batas biaya yang jelas."
+      ],
+      "lead": [
+        "Mau ikut ruang belajar untuk mengenal pilihan penghasilan?",
+        "Ingin membahas langkah persiapan biaya ibadah sesuai kemampuan?"
+      ],
+      "reviewRequired": true
+    },
+    {
+      "accountId": "6b0e2d318a21479a80bbf364",
+      "username": "narawin2479",
+      "platform": "threads",
+      "niche": "Percakapan sehari-hari (usulan)",
+      "tone": "Kasual, mengundang respons",
+      "growth": [
+        "Kalau hari ini ada satu jam ekstra, mau dipakai buat apa?",
+        "Apa kegiatan kecil yang ternyata bikin kamu merasa lebih siap menghadapi besok?",
+        "Coba pilih satu ide yang ingin diuji, bukan sekadar disimpan.",
+        "Lebih senang belajar dari pengalaman atau contoh langkah demi langkah?"
+      ],
+      "demand": [
+        "Waktu luang juga perlu istirahat, bukan semuanya dijadikan jam kerja.",
+        "Pilih ide usaha yang sesuai kemampuan, bukan yang paling ramai dibicarakan.",
+        "Jangan buru-buru membeli alat sebelum tahu cara memanfaatkannya."
+      ],
+      "lead": [
+        "Mau belajar bareng soal peluang penghasilan tambahan?",
+        "Penasaran cara menata ikhtiar penghasilan untuk persiapan ibadah?"
+      ],
+      "reviewRequired": true
+    },
+    {
+      "accountId": "6b0e27e88a21479a80bbe142",
+      "username": "ferjoedi",
+      "platform": "threads",
+      "niche": "Keluarga dan perencanaan",
+      "tone": "Hangat, percakapan",
+      "growth": [
+        "Kalau merencanakan liburan keluarga, siapa yang biasanya paling semangat?",
+        "Apa kebiasaan keuangan yang ingin dikenalkan kepada anak sejak kecil?",
+        "Coba pilih satu tujuan keluarga untuk dibicarakan tanpa tekanan harus segera tercapai.",
+        "Nasihat orang tua apa yang masih kamu ingat sampai sekarang?"
+      ],
+      "demand": [
+        "Rencana keuangan keluarga sebaiknya disepakati bersama.",
+        "Sumber penghasilan tambahan perlu menyisakan waktu untuk keluarga.",
+        "Target ibadah tidak perlu dipaksakan dengan mengorbankan kebutuhan pokok."
+      ],
+      "lead": [
+        "Mau belajar tentang ikhtiar penghasilan untuk tujuan ibadah keluarga?",
+        "Ingin berdiskusi soal menyiapkan dana ibadah sambil menjaga kebutuhan rumah?"
+      ],
+      "reviewRequired": true
+    },
+    {
+      "accountId": "6b0d93688a21479a80b9f389",
+      "username": "jualbukuedukasianak",
+      "platform": "threads",
+      "niche": "Edukasi anak dan keluarga",
+      "tone": "Edukasi ringan, konkret",
+      "growth": [
+        "Kalau anak bertanya kenapa orang perlu menabung, kamu menjawab apa?",
+        "Buku atau permainan apa yang paling membantu anak belajar tentang tanggung jawab?",
+        "Coba ajak anak memilah kebutuhan dan keinginan dengan contoh sederhana.",
+        "Lebih suka aktivitas belajar keluarga pakai gambar atau cerita?"
+      ],
+      "demand": [
+        "Belajar mengatur uang bersama anak bisa dimulai tanpa nominal besar.",
+        "Usaha sampingan orang tua perlu mempertimbangkan waktu pendampingan anak.",
+        "Keterampilan membuat materi edukasi bisa dipelajari secara bertahap."
+      ],
+      "lead": [
+        "Mau berdiskusi tentang ikhtiar penghasilan keluarga untuk persiapan ibadah?",
+        "Ingin belajar mengenali peluang usaha sambil menjaga prioritas pendidikan anak?"
+      ],
+      "reviewRequired": true
+    },
+    {
+      "accountId": "6b0d7b638a21479a80b81c42",
+      "username": "haris_naufalia",
+      "platform": "threads",
+      "niche": "Digital marketing",
+      "tone": "Analitis, praktis",
+      "growth": [
+        "Kalau satu konten punya 100 komentar tetapi tidak ada pendaftar, apa yang akan kamu evaluasi?",
+        "Menurutmu konten yang berguna lebih sering disimpan atau dibagikan?",
+        "Coba ukur satu tujuan untuk satu postingan: respons, kunjungan, atau pendaftaran.",
+        "Apa yang lebih sulit saat membuat konten: ide atau konsistensi?"
+      ],
+      "demand": [
+        "Views bukan omzet. Lihat juga kualitas respons dan biaya memperoleh pelanggan.",
+        "Sebelum membuat otomatisasi, pastikan proses manualnya memang memberi manfaat.",
+        "Bangun audiens yang relevan, bukan sekadar mengejar angka pengikut."
+      ],
+      "lead": [
+        "Mau belajar mengenali keterampilan pemasaran digital untuk ikhtiar penghasilan?",
+        "Ingin membahas peluang digital yang bisa mendukung rencana dana ibadah?"
+      ],
+      "reviewRequired": true
+    },
+    {
+      "accountId": "6b0d60f88a21479a80b7257a",
+      "username": "safaholidaytour",
+      "platform": "threads",
+      "niche": "Travel dan persiapan perjalanan",
+      "tone": "Informatif, ramah",
+      "growth": [
+        "Kalau menyiapkan perjalanan ibadah, informasi apa yang ingin kamu cek pertama kali?",
+        "Lebih nyaman membuat daftar barang bawaan sendiri atau mengikuti panduan?",
+        "Catat pertanyaan tentang biaya, dokumen, dan kebutuhan perjalanan untuk diperiksa pada sumber resmi.",
+        "Apa yang bikin sebuah persiapan perjalanan terasa lebih tenang?"
+      ],
+      "demand": [
+        "Anggaran perjalanan sebaiknya mencakup cadangan, bukan hanya biaya paket.",
+        "Bandingkan informasi dari penyedia perjalanan dan sumber resmi sebelum memutuskan.",
+        "Persiapan biaya ibadah bisa dilakukan tanpa membuat komitmen di luar kemampuan."
+      ],
+      "lead": [
+        "Mau belajar menyusun ikhtiar penghasilan untuk rencana perjalanan ibadah?",
+        "Ingin mendiskusikan persiapan dana umroh dan haji dari sisi peluang usaha?"
+      ],
+      "reviewRequired": true
+    },
+    {
+      "accountId": "6b0c4bb9fc43f81b78e969cd",
+      "username": "abdulmajid3074",
+      "platform": "threads",
+      "niche": "Ikhtiar dan kebiasaan (usulan)",
+      "tone": "Lugas, reflektif",
+      "growth": [
+        "Apa satu kebiasaan baik yang ingin kamu pertahankan minggu ini?",
+        "Kalau punya target ibadah, siapa yang biasanya diajak berdiskusi?",
+        "Tulis satu langkah yang bisa dilakukan hari ini sesuai kemampuan.",
+        "Apa yang membantu kamu tetap konsisten ketika hasil belum terlihat?"
+      ],
+      "demand": [
+        "Usaha dan persiapan ibadah tetap perlu perencanaan yang realistis.",
+        "Sumber penghasilan tambahan bukan alasan mengabaikan kewajiban yang sudah ada.",
+        "Uji manfaat suatu peluang sebelum mengeluarkan biaya besar."
+      ],
+      "lead": [
+        "Mau belajar merancang langkah ikhtiar untuk persiapan ibadah?",
+        "Ingin berdiskusi tentang pilihan sumber penghasilan tambahan yang realistis?"
+      ],
+      "reviewRequired": true
+    },
+    {
+      "accountId": "6b0fc19f8a21479a80c8399e",
+      "username": "Fachrudin",
+      "platform": "whatsapp",
+      "niche": "Perencanaan praktis (usulan)",
+      "tone": "Singkat, langsung",
+      "growth": [
+        "Satu target kecil hari ini: pilih hal yang bisa diusahakan.",
+        "Kalau punya waktu belajar, keterampilan apa yang ingin dicoba?",
+        "Catat satu pengeluaran yang bisa direncanakan lebih baik.",
+        "Rencana baik dimulai dari langkah yang mampu dilakukan."
+      ],
+      "demand": [
+        "Pisahkan dana kebutuhan wajib dan dana percobaan usaha.",
+        "Pemasukan tambahan perlu dihitung setelah biaya.",
+        "Tidak semua peluang harus diambil."
+      ],
+      "lead": [
+        "Mau belajar cara memilih usaha sampingan sesuai kemampuan?",
+        "Ingin membahas ikhtiar dana ibadah dengan langkah yang realistis?"
+      ],
+      "reviewRequired": true
+    },
+    {
+      "accountId": "6b0e96268a21479a80c0e545",
+      "username": "Vonny",
+      "platform": "whatsapp",
+      "niche": "Keseharian dan keluarga (usulan)",
+      "tone": "Hangat, ringan",
+      "growth": [
+        "Impian keluarga apa yang sedang kamu usahakan pelan-pelan?",
+        "Kadang yang dibutuhkan bukan jadwal lebih padat, tapi prioritas yang lebih jelas.",
+        "Satu catatan kecil hari ini bisa membantu rencana besok.",
+        "Kalau belajar dari rumah, topik apa yang ingin kamu coba?"
+      ],
+      "demand": [
+        "Jaga kebutuhan rumah sebelum mencoba peluang baru.",
+        "Tidak perlu membandingkan tabungan kita dengan orang lain.",
+        "Usaha tambahan perlu memberi ruang untuk keluarga dan istirahat."
+      ],
+      "lead": [
+        "Mau belajar bareng tentang ikhtiar penghasilan untuk ibadah?",
+        "Ingin membahas rencana penghasilan tambahan yang cocok dengan rutinitas rumah?"
+      ],
+      "reviewRequired": true
+    }
+  ]
+}
