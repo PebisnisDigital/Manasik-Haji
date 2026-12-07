@@ -49,7 +49,7 @@ describe('Alfamart sales', () => {
     const hijab = loadSales();
     expect(hijab).toMatchObject({ job: 'hijab', pending: 2, product: null });
     saveSales({ ...hijab, pending: null });
-    saveSales({ job: 'alfamart', accepted: [1, 1], rejected: [], pending: null, serving: 1, claimed: false, product: 3 });
+    saveSales({ job: 'alfamart', totalPaid: 1, totalPortions: 1, accepted: [1, 1], rejected: [], pending: null, serving: 1, claimed: false, product: 3 });
     expect(loadSales()).toMatchObject({ job: 'alfamart', accepted: [1], serving: null });
     expect(loadSales('hijab')).toMatchObject({ job: 'hijab', accepted: [0] });
     saveSales({ ...loadSales(), serving: 2, product: 6 });
