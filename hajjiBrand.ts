@@ -224,7 +224,7 @@ export function hajjiBrand():Plugin{
    const page=(ctx.filename||ctx.path).replace(/\\/g,'/').split('/').pop()||'index.html';
    const gameplay=/^(?:index|tukangbubur|legacy|manasik|district|player|sai|umrah|hajj|explore|avatar-preview|oleh-oleh|adventure|adventure-map|[a-z]+-adventure)\.html$/.test(page);
    next=next.replace(/<html\b/i,gameplay?'<html data-hajji-game="ivory"':'<html data-hajji-office="ivory"').replace(/(<meta\s+name="theme-color"\s+content=")[^"]+"/gi,'$1#fffdf8"');
-   if(!gameplay&&!/<(?:a|div)[^>]*class="[^"]*\bbrand\b/i.test(next)) next=next.replace(/(<body\b[^>]*>\s*<header\b[^>]*>)/i,'$1<img class="hajji-page-logo" src="/hajji-logo-v2.svg" width="850" height="230" alt="hajji.digital">');
+   if(!gameplay&&!/<(?:a|div)[^>]*class="[^"]*\bbrand\b/i.test(next)) next=next.replace(/(<body\b[^>]*>\s*<header\b[^>]*>)/i,'$1<img class="hajji-page-logo" src="./hajji-logo-v2.svg" width="850" height="230" alt="hajji.digital">');
    if(!/rel="icon"/i.test(next))next=next.replace('</head>','<link rel="icon" type="image/svg+xml" href="./pwa-icon.svg"></head>');
    return {html:next,tags:[{tag:'link',attrs:{rel:'stylesheet',href:'./hajji-brand.css'},injectTo:'head'}]};
   }}

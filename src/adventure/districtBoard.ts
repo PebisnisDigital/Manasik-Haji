@@ -92,7 +92,7 @@ export function createWorldJourneyBoard(scene:THREE.Scene,access:DistrictBoardAc
  function bonusReady(){return program==='hajj'&&!preview&&!example&&canOpenSouvenir(loadNusukRoute().complete,readStars(levels(program)),example,preview);}
  function bonusMessage(){return example?'Mode CONTOH tidak menerbitkan hadiah peserta berbayar.':preview?'Pratinjau gedung oleh-oleh.': 'Kumpulkan seluruh 12 bintang untuk membuka oleh-oleh.';}
  function bonus(){if(onSelect){closeMap();onSelect(SOUVENIR_NUMBER);return;}if(!bonusReady()){toast(bonusMessage());return;}location.assign(tenantUrl('./oleh-oleh.html'));}
- const boardLogo=new Image();boardLogo.onload=()=>draw();boardLogo.src='/hajji-logo-v2.svg';
+ const boardLogo=new Image();boardLogo.onload=()=>draw();boardLogo.src='./hajji-logo-v2.svg';
  function draw(){
   list=levels(program);const completed=list.filter(l=>l.done).length,stars=program==='hajj'?readStars(list):[];cachedBonusReady=program==='hajj'&&canOpenSouvenir(completed===12,stars,example,preview);
   const w=c.width,h=c.height;ctx.fillStyle='#141414';ctx.fillRect(0,0,w,h);ctx.strokeStyle='#c9ac6c';ctx.lineWidth=8;ctx.strokeRect(16,16,w-32,h-32);
