@@ -30,6 +30,16 @@ async function followUp(b:Buyer,button:HTMLButtonElement,row:HTMLElement){
  }catch(e){tab?.close();notice.textContent=e instanceof Error?e.message:'Follow up belum tersedia.';const msg=document.createElement('p');msg.className='muted affiliateFollowUpError';msg.textContent=notice.textContent;row.querySelector('.affiliateFollowUpError')?.remove();row.append(msg);}
  finally{button.disabled=false;button.textContent='Follow Up WhatsApp';}
 }
+type KulwaParticipant={id:string;name:string;created:string;game_id:string|null;status:string;amount:number|null;access_suspended:boolean};
+function renderBuyers(a:Referral,participants:KulwaParticipant[]=[],unconverted=0){
+ const active=a.eligible&&a.enabled,buyers=$('affiliateBuyers'),items=a.buyers??[],existing=new Set(items.map(b=>b.id)),kulwaByGame=new Map(participants.filter(p=>p.game_id).map(p=>[p.game_id!,p]));
+ buyers.replaceChildren();$('affiliateCount').textContent=(a.referrals+unconverted)+' pendaftar · '+unconverted+' peserta KULWA belum checkout · '+a.paid_referrals+' lunas';
+ const entries:[string,HTMLElement][]=[];
+ function make(name:string,detail:string,created:string){const row=document.createElement('article');row.className='affiliateBuyer';const heading=document.createElement('strong');heading.textContent=name;const p=document.createElement('p');p.textContent=detail;const date=document.createElement('small');date.textContent=new Date(created).toLocaleDateString('id-ID',{timeZone:'Asia/Jakarta'});row.append(heading,p,date);entries.push([created,row]);return row;}
+ for(const b of items){const lead=kulwaByGame.get(b.id),row=make(b.name,(lead?'KULWA → Game · ':'Game · ')+(lead?.access_suspended?'Akses nonaktif':b.status==='approved'?'Lunas':b.status==='reported'?'Menunggu verifikasi pembayaran':'Belum bayar')+' · '+money(b.amount),b.created);if(active&&b.status==='pending'){const follow=document.createElement('button');follow.type='button';follow.className='affiliateFollowUp';follow.textContent='Follow Up WhatsApp';follow.onclick=()=>void followUp(b,follow,row);row.append(follow);}}
+ for(const p of participants){if(p.game_id&&existing.has(p.game_id))continue;make(p.name,!p.game_id?'Peserta KULWA · Belum checkout':'KULWA → Game · '+(p.access_suspended?'Akses nonaktif':p.status==='approved'?'Lunas':p.status==='reported'?'Menunggu verifikasi pembayaran':'Belum bayar')+(p.amount===null?'':' · '+money(p.amount)),p.created);}
+ entries.sort((x,y)=>Date.parse(y[0])-Date.parse(x[0]));for(const [,row] of entries)buyers.append(row);if(!entries.length)buyers.textContent='Belum ada peserta atau pembeli.';
+}
 let kulwaGeneration=0;
 async function renderKulwa(a:Referral){
  const g=++kulwaGeneration,button=$('copyKulwa') as HTMLButtonElement,link=$('openKulwa') as HTMLAnchorElement;
@@ -37,7 +47,7 @@ async function renderKulwa(a:Referral){
  $('kulwaLink').textContent=a.eligible?url:'Belum aktif';button.disabled=true;link.hidden=true;
  button.onclick=()=>void copy(url);link.href=url;
  if(!a.eligible||!a.enabled){$('kulwaStats').textContent='Program affiliate belum aktif.';return;}
- try{const r=await fetch('/api/kulwa',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'stats'}),signal:timeoutSignal(9000)});const d=await r.json();if(g!==kulwaGeneration)return;if(!r.ok)throw Error(d.error||'Data belum tersedia.');button.disabled=!d.open;link.hidden=false;$('kulwaStats').textContent=(d.open?'Pendaftaran dibuka. ':'Pendaftaran belum dibuka. ')+d.leads+' peserta KULWA · '+d.checkout+' checkout · '+d.paid+' lunas';}catch{if(g===kulwaGeneration)$('kulwaStats').textContent='Status KULWA belum tersedia.';}
+ try{const r=await fetch('/api/kulwa',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'stats'}),signal:timeoutSignal(9000)});const d=await r.json();if(g!==kulwaGeneration)return;if(!r.ok)throw Error(d.error||'Data belum tersedia.');if(Array.isArray(d.participants))renderBuyers(a,d.participants,Number(d.unconverted)||0);button.disabled=!d.open;link.hidden=false;$('kulwaStats').textContent=(d.open?'Pendaftaran dibuka. ':'Pendaftaran belum dibuka. ')+d.leads+' peserta KULWA · '+d.checkout+' checkout · '+d.paid+' lunas';}catch{if(g===kulwaGeneration)$('kulwaStats').textContent='Status KULWA belum tersedia.';}
 }
 function render(a:Referral){void renderKulwa(a);
  const active=a.eligible&&a.enabled,custom=!a.code.startsWith('HJ-');$('affiliateData').hidden=false;
@@ -57,7 +67,7 @@ function render(a:Referral){void renderKulwa(a);
  $('walletPaid').textContent=money(w.paid);
  $('walletPolicy').textContent=(a.payout_enabled?'Minimum pencairan '+money(min):'Pencairan melalui formulir sedang ditutup; hubungi admin via WhatsApp jika ada saldo.')+' · Transfer manual oleh admin.';
  const canContact=Boolean(a.eligible&&w.available>0);wa.setAttribute('aria-disabled',String(!canContact));if(canContact){wa.href='https://wa.me/'+ADMIN_WHATSAPP+'?text='+encodeURIComponent('Assalamualaikum Admin HAJJI.DIGITAL, saya ingin mengajukan pencairan komisi.\nNama: '+(a.member_name??'—')+'\nID: '+(a.member_id??'—')+'\nKode affiliate: '+a.code+'\nSaldo tersedia: '+money(w.available)+'\nMohon verifikasi saldo dan panduan pencairan.');}else wa.removeAttribute('href');
- const buyers=$('affiliateBuyers');buyers.replaceChildren();for(const b of a.buyers??[]){const row=document.createElement('article');row.className='affiliateBuyer';const name=document.createElement('strong');name.textContent=b.name;const detail=document.createElement('p');detail.textContent=(b.status==='approved'?'Lunas':b.status==='reported'?'Menunggu verifikasi pembayaran':'Belum bayar')+' · '+money(b.amount);row.append(name,detail);if(active&&b.status==='pending'){const follow=document.createElement('button');follow.type='button';follow.className='affiliateFollowUp';follow.textContent='Follow Up WhatsApp';follow.onclick=()=>void followUp(b,follow,row);row.append(follow);}buyers.append(row);}if(!a.buyers?.length)buyers.textContent='Belum ada pembeli.';
+ renderBuyers(a);
  withdrawForm.hidden=!(a.can_withdraw&&a.payout_enabled&&w.available>=min);
  const amount=withdrawForm.elements.namedItem('amount') as HTMLInputElement;amount.min=String(min);amount.max=String(w.available);
  const history=$('withdrawHistory');history.replaceChildren();for(const item of a.withdrawals??[]){const p=document.createElement('p');p.textContent=money(item.amount)+' · '+(statusLabel[item.status]??item.status)+' · '+new Date(item.created_at).toLocaleDateString('id-ID')+(item.reference?' · Ref: '+item.reference:'')+(item.note?' · '+item.note:'');history.append(p);}if(!a.withdrawals?.length)history.textContent='Belum ada pencairan.';
