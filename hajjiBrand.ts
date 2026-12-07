@@ -215,13 +215,23 @@ function architectureColors(code:string,path:string){
 export function hajjiBrand():Plugin{
  return {name:'hajji-ivory-gold-brand',enforce:'pre',
   transform(code,id){const path=id.split('?')[0]!.replace(/\\/g,'/');if(!path.includes('/src/')||path.includes('/node_modules/'))return;
-   if(path.endsWith('.css'))return {code:brandCSS(code),map:null};
+   if(path.endsWith('.css')){
+    // Keep the shared legacy CSS branded, but never recolor the explicit superadmin theme.
+    const boundary=path.endsWith('/src/admin.css')?code.indexOf('/* HAJJI black and gold admin theme'):-1;
+    return {code:boundary>=0?brandCSS(code.slice(0,boundary))+code.slice(boundary):brandCSS(code),map:null};
+   }
    if(sceneFiles.test(path)||path.endsWith('/src/pwa.ts'))return {code:sceneColors(architectureColors(locationSigns(code,path),path)).replace(/pwa-icon-(?:192|512)\.png/g,'pwa-icon.svg').replace(/UMROH\.DIGITAL/g,'HAJJI.DIGITAL').replace(/tujuan hijau/g,'tujuan emas'),map:null};
   },
   transformIndexHtml:{order:'pre',handler(html,ctx){
    let next=html.replace(/<style([^>]*)>([\s\S]*?)<\/style>/gi,(_,attrs:string,css:string)=>'<style'+attrs+'>'+brandCSS(css)+'</style>');
    next=next.replace(/UMROH\.DIGITAL/g,'HAJJI.DIGITAL').replace(/(<meta\s+name="theme-color"\s+content=")[^"]+"/gi,'$1#0a0a0a"').replace(/pwa-(?:apple-180|icon-192|icon-512|maskable-512)\.png/g,'pwa-icon.svg');
    const page=(ctx.filename||ctx.path).replace(/\\/g,'/').split('/').pop()||'index.html';
+   // Superadmin has its own dark theme. Do not inject the global ivory stylesheet.
+   if(page==='admin.html'){
+    next=next.replace(/<html\b/i,'<html data-hajji-admin="dark"').replace(/<link\b[^>]*\brel=["'](?:shortcut )?icon["'][^>]*>/gi,'');
+    next=next.replace('</head>','<meta name="theme-color" content="#090909"><link rel="icon" type="image/png" sizes="64x64" href="./favicon.png"></head>');
+    return next;
+   }
    const gameplay=/^(?:index|tukangbubur|legacy|manasik|district|player|sai|umrah|hajj|explore|avatar-preview|oleh-oleh|adventure|adventure-map|[a-z]+-adventure)\.html$/.test(page);
    next=next.replace(/<html\b/i,gameplay?'<html data-hajji-game="ivory"':'<html data-hajji-office="ivory"').replace(/(<meta\s+name="theme-color"\s+content=")[^"]+"/gi,'$1#fffdf8"');
    if(!gameplay&&!/<(?:a|div)[^>]*class="[^"]*\bbrand\b/i.test(next)) next=next.replace(/(<body\b[^>]*>\s*<header\b[^>]*>)/i,'$1<img class="hajji-page-logo" src="./hajji-logo-v2.svg" width="850" height="230" alt="hajji.digital">');
