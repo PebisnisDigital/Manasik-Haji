@@ -680,7 +680,7 @@ test('KULWA nested public route resolves static assets from the site root while 
  const html=fs.readFileSync(new URL('../public/kulwa.html',import.meta.url),'utf8');
  assert.ok(html.includes('b.href=location.origin+"/"'));
  assert.ok(html.includes('href="./lp3-media/kulwa.css?v=1"'));
- assert.ok(html.includes('src="./lp3-media/kulwa.js?v=2"'));
+ assert.ok(/src="\.\/lp3-media\/kulwa\.js\?v=\d+"/.test(html));
  assert.ok(!/(?:src|href)="\/lp[23]-media/.test(html));
 });
 
