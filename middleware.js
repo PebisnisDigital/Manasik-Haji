@@ -34,8 +34,35 @@ export function referralSlug(url){
  if(!slug||slug.startsWith('hj-')||publicPages.has(slug)||arenaPages.has(slug)||['api','assets','public','character-preview'].includes(slug))return null;
  return slug;
 }
-export default async function middleware(request){
+// Count attributed landing visits, never payment events. No raw IP/UA is persisted.
+export function trafficTarget(url){
+ const path=url.pathname.replace(/\/$/,'').toLowerCase();
+ const kulwa=path.match(/^\/kulwa\/([a-z0-9][a-z0-9-]{2,29})$/i);
+ if(kulwa)return {code:kulwa[1].toUpperCase(),channel:'kulwa'};
+ if(path==='/kulwa'||path==='/kulwa.html'){const ref=url.searchParams.get('ref')||'';return /^[a-z0-9][a-z0-9-]{2,29}$/i.test(ref)?{code:ref.toUpperCase(),channel:'kulwa'}:null;}
+ const slug=referralSlug(url);if(slug&&!url.pathname.endsWith('/'))return {code:slug.toUpperCase(),channel:'game'};
+ if(['','/lp2','/lp3','/landing-v2.html','/landing-v3.html'].includes(path)&&!url.searchParams.has('access')){
+  const ref=url.searchParams.get('ref')||'';if(/^[a-z0-9][a-z0-9-]{2,29}$/i.test(ref)&&!/^lp[123]$/i.test(ref))return {code:ref.toUpperCase(),channel:'game'};
+ }
+ return null;
+}
+async function recordTraffic(request,target){
+ try{
+  const url=process.env.VITE_SUPABASE_URL,key=process.env.VITE_SUPABASE_PUBLISHABLE_KEY,cap=process.env.HAJJI_TICKET_GATEWAY;
+  if(!url||!key||!cap)return;
+  const ua=request.headers.get('user-agent')||'',ip=(request.headers.get('x-vercel-forwarded-for')||request.headers.get('x-forwarded-for')||'').split(',')[0].trim();
+  const purpose=(request.headers.get('sec-purpose')||'')+' '+(request.headers.get('purpose')||'');
+  if(!ua||!ip||/bot|crawl|spider|preview|facebookexternalhit|whatsapp|telegrambot|slackbot|discordbot|headless/i.test(ua)||/prefetch|prerender/i.test(purpose)||request.headers.get('sec-fetch-mode')==='cors')return;
+  const raw=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(cap+'|'+Math.floor(Date.now()/1800000)+'|'+ip+'|'+ua.slice(0,400)));
+  const visitor_hash=Array.from(new Uint8Array(raw),x=>x.toString(16).padStart(2,'0')).join('');
+  await fetch(url.replace(/\/$/,'')+'/rest/v1/rpc/hajji_affiliate_traffic',{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify({k:cap,op:'visit',secret:'',data:{...target,visitor_hash}}),signal:AbortSignal.timeout(1500)});
+ }catch{/* Analytics must never block member access or checkout. */}
+}
+export default async function middleware(request,event){
  const url=new URL(request.url),route=classify(url);
+ if(request.method==='GET'&&!route.protected){
+  const target=trafficTarget(url);if(target){const task=recordTraffic(request,target);if(typeof event?.waitUntil==='function')event.waitUntil(task);else await task;}
+ }
  // Keep original game entry, ticket handoffs, tenant URLs and private routes intact.
  const navigation=request.method==='GET'||request.method==='HEAD';
  const send=(path,ref)=>{const target=new URL(url.href);target.pathname=path;target.hash='';if(ref)target.searchParams.set('ref',ref.toUpperCase());return new Response(null,{status:307,headers:{...cacheHeaders,Location:target.href}});};
