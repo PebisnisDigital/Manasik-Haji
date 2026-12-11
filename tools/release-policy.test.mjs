@@ -433,7 +433,7 @@ test('LP3 affiliate is a black single-column fullscreen section with game-style 
  const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
  const section=html.slice(html.indexOf('<section class="affiliate-screen"'),html.indexOf('id="autojualan"'));
  assert.ok(section.includes('Dapat Bisnisnya,<br><em>Dapat Cuannya</em>'));
- assert.ok(section.includes('data-checkout>AMBIL KOMISI 50%'));
+ assert.ok(section.includes('data-checkout>GABUNG AFFILIATE'));
  assert.ok(section.includes('affiliate-game-avatars.svg'));
  assert.ok(!section.includes('affiliate-characters.webp'));assert.ok(!section.includes('affiliate-float'));assert.ok(!section.includes('affiliate-visual'));
  assert.ok(!section.includes('id="commission-base"'));assert.ok(section.includes('Penghasilan tidak dijamin.'));
@@ -457,13 +457,13 @@ test('LP3 Autojualan is a fullscreen story with registration CTA and explicit ac
  assert.ok(fs.readFileSync(new URL('../public/lp3-media/autojualan-game.svg',import.meta.url),'utf8').startsWith('<svg'));
 });
 
-test('LP3 commission section shows a clearly labelled 50 percent example and existing checkout action',()=>{
+test('LP3 commission section shows a clearly labelled 30 percent example and existing checkout action',()=>{
  const html=fs.readFileSync(new URL('../public/landing-v3.html',import.meta.url),'utf8');
  const css=fs.readFileSync(new URL('../public/lp3-media/landing.css',import.meta.url),'utf8');
  const section=html.slice(html.indexOf('<section class="komisi-screen"'),html.indexOf('id="untuk-siapa"'));
  assert.ok(html.indexOf('id="autojualan"')<html.indexOf('id="komisi"'));
- assert.ok(section.includes('KOMISINYA GEDE BANGET'));assert.ok(section.includes('Rp200.000'));assert.ok(section.includes('Rp100.000'));
- assert.ok(section.includes('CONTOH 1 PENJUALAN'));assert.ok(section.includes('data-checkout>AMBIL KOMISI 50%'));
+ assert.ok(section.includes('KOMISINYA GEDE BANGET'));assert.ok(section.includes('Rp200.000'));assert.ok(section.includes('Rp60.000'));
+ assert.ok(section.includes('CONTOH 1 PENJUALAN'));assert.ok(section.includes('data-checkout>GABUNG AFFILIATE'));
  assert.ok(section.includes('CONTOH 1 PENJUALAN TERVERIFIKASI'));assert.ok(css.includes('@keyframes komisi-bob'));
  assert.ok(fs.readFileSync(new URL('../public/lp3-media/komisi-game.svg',import.meta.url),'utf8').startsWith('<svg'));
 });
@@ -631,7 +631,7 @@ test('LP3 affiliate celebration animates individual character expressions, lapto
  const art=fs.readFileSync(new URL('../public/lp3-media/affiliate-game-avatars.svg',import.meta.url),'utf8');
  const section=html.match(/<section class="affiliate-screen"[\s\S]*?<\/section>/)[0];
  assert.ok(section.includes('affiliate-game-avatars.svg?v=2'));
- assert.ok(section.includes('data-checkout>AMBIL KOMISI 50%'));
+ assert.ok(section.includes('data-checkout>GABUNG AFFILIATE'));
  assert.ok(section.includes('Penghasilan tidak dijamin.'));
  for(const name of ['aff-man','aff-head','aff-eyes','aff-smile','aff-hand-left','aff-hand-right','aff-laptop','aff-laptop-light','aff-woman','aff-phone','aff-sparkles'])assert.ok(art.includes('class="'+name+'"'),name);
  assert.equal((art.match(/class="aff-coin-flight aff-flight-/g)||[]).length,5);
@@ -806,3 +806,5 @@ test('affiliate traffic recognizes all canonical and legacy referral links but n
  for(const route of ['/kulwa/vini','/kulwa?ref=VINI','/kulwa.html?ref=VINI'])assert.deepEqual(trafficTarget(new URL(base+route)),{code:'VINI',channel:'kulwa'},route);
  for(const route of ['/','/lp3','/lp3?ref=LP2','/index.html?access=1&ref=VINI','/checkout?ref=VINI','/district.html?ref=VINI','/vini/','/api/kulwa'])assert.equal(trafficTarget(new URL(base+route)),null,route);
 });
+
+test('KULWA affiliate contact consent is optional and separate from registration',()=>{const html=fs.readFileSync(new URL('../public/kulwa.html',import.meta.url),'utf8');const js=fs.readFileSync(new URL('../public/lp3-media/kulwa.js',import.meta.url),'utf8');assert.ok(html.includes('name="affiliate_contact_consent" type="checkbox"'));assert.ok(!/name="affiliate_contact_consent"[^>]*\b(?:required|checked)\b/.test(html));assert.ok(js.includes("affiliate_contact_consent:d.get('affiliate_contact_consent')==='on'"));});
