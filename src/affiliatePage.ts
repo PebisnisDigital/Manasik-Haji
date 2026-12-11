@@ -1,6 +1,7 @@
 import { timeoutSignal } from './requestTimeout.ts';
 import {mountAffiliateCrm} from './affiliateCrm.ts';
 import {mountAffiliateMissions} from './affiliateMissions.ts';
+import {mountAffiliateActivation} from './affiliateActivation.ts';
 import {mountMemberSupportShortcut} from './memberSupport.ts';
 import {buyerFollowUpUrl} from './affiliateFollowUp.ts';
 import {ADMIN_WHATSAPP} from './registrationHandoff.ts';
@@ -34,7 +35,7 @@ async function followUp(b:Buyer,button:HTMLButtonElement,row:HTMLElement){
 }
 const personal=(code?:string|null)=>Boolean(code&&!code.startsWith('HJ-'));
 const crmAnchor=$('affiliateBuyers').parentElement!;crmAnchor.classList.add('crmLegacyBuyers');const crm=mountAffiliateCrm(crmAnchor);const crmCss=document.createElement('style');crmCss.textContent='.crmLegacyBuyers[hidden]{display:none!important}';document.head.append(crmCss);
-const overview=document.createElement('section');overview.className='affiliateSetting';overview.id='affiliateOverview';$('affiliatePromotion').prepend(overview);const missions=mountAffiliateMissions(overview);
+const overview=document.createElement('section');overview.className='affiliateSetting';overview.id='affiliateOverview';$('affiliatePromotion').prepend(overview);const missions=mountAffiliateMissions(overview);const activation=mountAffiliateActivation(overview);
 const overviewStyle=document.createElement('style');overviewStyle.textContent='body.affiliateDashboard #affiliateOverview .affMetrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}body.affiliateDashboard #affiliateOverview .affMetric{display:grid;gap:4px;padding:9px;border:1px solid #b99a5466;border-radius:9px;min-width:0}body.affiliateDashboard #affiliateOverview .affMetric strong{font-size:17px;overflow-wrap:anywhere}body.affiliateDashboard #affiliateOverview .affMetric small{font-size:11px;line-height:1.3}body.affiliateDashboard .affBuyerControls{display:grid;gap:7px;margin:8px 0}body.affiliateDashboard .affBuyerControls :is(input,select){width:100%;min-width:0;box-sizing:border-box}body.affiliateDashboard #affiliateOverview .affSetup{display:grid;gap:5px;font-size:12px;line-height:1.4}body.affiliateDashboard #affiliateOverview button{min-height:38px;width:100%}';document.head.append(overviewStyle);
 type Traffic={game_visits:number;kulwa_visits:number};let personalTraffic:Traffic|null=null,trafficEpoch=0,latestUnconverted:number|null=null;
 function renderOverview(a:Referral,unconverted:number|null=null){
@@ -80,7 +81,7 @@ async function loadPersonalTraffic(a:Referral){
  const g=++trafficEpoch;personalTraffic=null;if(!a.eligible||!a.enabled)return;
  try{const res=await fetch('/api/kulwa',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'traffic'}),signal:timeoutSignal(9000)});const d=await res.json();if(!res.ok||typeof d.game_visits!=='number'||typeof d.kulwa_visits!=='number')return;if(g!==trafficEpoch)return;personalTraffic=d;renderOverview(a,latestUnconverted);}catch{/* Leave traffic unknown; never invent zero. */}
 }
-function render(a:Referral){void renderKulwa(a);void loadPersonalTraffic(a);crm.refresh(a.eligible&&a.enabled);if(document.body.dataset.affiliateView!=='commission')missions.refresh(a.eligible&&a.enabled);
+function render(a:Referral){void renderKulwa(a);void loadPersonalTraffic(a);crm.refresh(a.eligible&&a.enabled);if(document.body.dataset.affiliateView!=='commission'){missions.refresh(a.eligible&&a.enabled);activation.refresh(a.eligible&&a.enabled);}
  const active=a.eligible&&a.enabled,custom=!a.code.startsWith('HJ-');$('affiliateData').hidden=false;
  notice.textContent=active?'Program affiliate aktif.':a.eligible?'Program referral sedang dinonaktifkan admin.':'Affiliate belum aktif. Hubungi admin jika tiket sudah lunas.';
  $('affiliateEligibility').textContent=a.eligible?'Tiket lunas. Affiliate aktif tanpa syarat level.':'Akses affiliate belum aktif.';
