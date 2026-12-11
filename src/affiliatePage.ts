@@ -33,12 +33,14 @@ async function followUp(b:Buyer,button:HTMLButtonElement,row:HTMLElement){
 const personal=(code?:string|null)=>Boolean(code&&!code.startsWith('HJ-'));
 const overview=document.createElement('section');overview.className='affiliateSetting';overview.id='affiliateOverview';$('affiliatePromotion').prepend(overview);
 const overviewStyle=document.createElement('style');overviewStyle.textContent='body.affiliateDashboard #affiliateOverview .affMetrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}body.affiliateDashboard #affiliateOverview .affMetric{display:grid;gap:4px;padding:9px;border:1px solid #b99a5466;border-radius:9px;min-width:0}body.affiliateDashboard #affiliateOverview .affMetric strong{font-size:17px;overflow-wrap:anywhere}body.affiliateDashboard #affiliateOverview .affMetric small{font-size:11px;line-height:1.3}body.affiliateDashboard .affBuyerControls{display:grid;gap:7px;margin:8px 0}body.affiliateDashboard .affBuyerControls :is(input,select){width:100%;min-width:0;box-sizing:border-box}body.affiliateDashboard #affiliateOverview .affSetup{display:grid;gap:5px;font-size:12px;line-height:1.4}body.affiliateDashboard #affiliateOverview button{min-height:38px;width:100%}';document.head.append(overviewStyle);
+type Traffic={game_visits:number;kulwa_visits:number};let personalTraffic:Traffic|null=null,trafficEpoch=0,latestUnconverted:number|null=null;
 function renderOverview(a:Referral,unconverted:number|null=null){
+ latestUnconverted=unconverted;
  overview.replaceChildren();const heading=document.createElement('h3');heading.textContent='Performa jualan';overview.append(heading);
  const grid=document.createElement('div');grid.className='affMetrics';
- for(const [label,value] of [['Referral game',String(a.referrals)],['Lunas',String(a.paid_referrals)],['KULWA belum checkout',unconverted===null?'—':String(unconverted)],['Konversi game',a.referrals?(100*a.paid_referrals/a.referrals).toFixed(1)+'%':'—']]){
+ for(const [label,value] of [['Referral game',String(a.referrals)],['Lunas',String(a.paid_referrals)],['KULWA belum checkout',unconverted===null?'—':String(unconverted)],['Kunjungan game · 30 hari',personalTraffic?String(personalTraffic.game_visits):'—'],['Kunjungan KULWA · 30 hari',personalTraffic?String(personalTraffic.kulwa_visits):'—'],['Konversi game',a.referrals?(100*a.paid_referrals/a.referrals).toFixed(1)+'%':'—']]){
   const card=document.createElement('div');card.className='affMetric';const l=document.createElement('small'),v=document.createElement('strong');l.textContent=label;v.textContent=value;card.append(l,v);grid.append(card);
- }overview.append(grid);
+ }overview.append(grid);const note=document.createElement('small');note.textContent=personalTraffic?'Estimasi kunjungan 30 hari sejak tracking aktif; konversi game dihitung dari seluruh riwayat pendaftaran.':'Statistik kunjungan belum tersedia.';overview.append(note);
  if(a.eligible&&a.enabled){const setup=document.createElement('div');setup.className='affSetup';const code=personal(a.code),coupon=personal(a.coupon_code??a.code),parent=Boolean(a.parent_coupon_code&&a.parent_coupons?.some(p=>p.code===a.parent_coupon_code));const h=document.createElement('strong');h.textContent='Persiapan jualan · '+[code,coupon,parent].filter(Boolean).length+'/3';setup.append(h);for(const [ok,label] of [[code,'Kode affiliate pribadi'],[coupon,'Kode kupon pribadi'],[parent,'Kupon induk aktif']] as [boolean,string][]){const line=document.createElement('span');line.textContent=(ok?'✓ ':'○ ')+label;setup.append(line);}
  if(!code||!coupon||!parent){const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent='Lengkapi kode';b.onclick=()=>{const target=!code?field:!coupon?couponField:parentField;target.closest('.affiliateSetting')?.scrollIntoView({block:'start'});if(!target.disabled)target.focus();};setup.append(b);}overview.append(setup);}
 }
@@ -71,7 +73,11 @@ async function renderKulwa(a:Referral){
   try{const r=await fetch('/api/kulwa?code='+encodeURIComponent(a.code),{cache:'no-store',signal:timeoutSignal(7000)});const d=await r.json();if(g===kulwaGeneration&&r.ok&&typeof d.open==='boolean')$('kulwaStats').textContent=(d.open?'Pendaftaran dibuka. ':'Pendaftaran belum dibuka. ')+'Statistik belum dapat dimuat.';}catch{/* Do not fabricate a registration status or participant count. */}
  }
 }
-function render(a:Referral){void renderKulwa(a);
+async function loadPersonalTraffic(a:Referral){
+ const g=++trafficEpoch;personalTraffic=null;if(!a.eligible||!a.enabled)return;
+ try{const res=await fetch('/api/kulwa',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'traffic'}),signal:timeoutSignal(9000)});const d=await res.json();if(!res.ok||typeof d.game_visits!=='number'||typeof d.kulwa_visits!=='number')return;if(g!==trafficEpoch)return;personalTraffic=d;renderOverview(a,latestUnconverted);}catch{/* Leave traffic unknown; never invent zero. */}
+}
+function render(a:Referral){void renderKulwa(a);void loadPersonalTraffic(a);
  const active=a.eligible&&a.enabled,custom=!a.code.startsWith('HJ-');$('affiliateData').hidden=false;
  notice.textContent=active?'Program affiliate aktif.':a.eligible?'Program referral sedang dinonaktifkan admin.':'Affiliate belum aktif. Hubungi admin jika tiket sudah lunas.';
  $('affiliateEligibility').textContent=a.eligible?'Tiket lunas. Affiliate aktif tanpa syarat level.':'Akses affiliate belum aktif.';
