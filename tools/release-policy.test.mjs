@@ -32,7 +32,7 @@ test('release integrity checks JS module references and required chapter entries
  validTree(root);fs.unlinkSync(path.join(root,'hajj-adventure.html'));fs.unlinkSync(path.join(root,'assets','shared.js'));const result=auditRelease(root);assert.equal(result.passed,false);assert(result.issues.some(s=>s==='Missing required file: hajj-adventure.html'));assert(result.issues.some(s=>s.includes('assets/shared.js')));
 }));
 
-import middleware,{classify,readMemberCookie,verifyMember,referralSlug} from '../middleware.js';
+import middleware,{classify,readMemberCookie,verifyMember,referralSlug,trafficTarget} from '../middleware.js';
 const base='https://hajidigital.vercel.app';
 const token='a'.repeat(64);
 const env={VITE_SUPABASE_URL:'https://example.invalid',VITE_SUPABASE_PUBLISHABLE_KEY:'test',HAJJI_TICKET_GATEWAY:'test'};
@@ -798,4 +798,11 @@ test('Tukang Bubur walk-in customers queue, order portions, and pay per portion'
  assert.ok(market.includes('function leadAdmit('));
  assert.ok(lobby.includes("label:'TERIMA PESANAN'"));
  assert.ok(lobby.includes('sales.totalPortions+=portions'));
+});
+
+test('affiliate traffic recognizes all canonical and legacy referral links but not member and checkout routes',()=>{
+ const base='https://hajji.digital';
+ for(const route of ['/vini','/lp3?ref=VINI','/?ref=VINI','/index.html?ref=VINI','/lp1?ref=VINI','/lp2?ref=VINI','/landing-v3.html?ref=VINI'])assert.deepEqual(trafficTarget(new URL(base+route)),{code:'VINI',channel:'game'},route);
+ for(const route of ['/kulwa/vini','/kulwa?ref=VINI','/kulwa.html?ref=VINI'])assert.deepEqual(trafficTarget(new URL(base+route)),{code:'VINI',channel:'kulwa'},route);
+ for(const route of ['/','/lp3','/lp3?ref=LP2','/index.html?access=1&ref=VINI','/checkout?ref=VINI','/district.html?ref=VINI','/vini/','/api/kulwa'])assert.equal(trafficTarget(new URL(base+route)),null,route);
 });
