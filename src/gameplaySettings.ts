@@ -1,3 +1,6 @@
+import {mountControlHelp} from './gameControlHelp.ts';
+import {mountComfort} from './comfortMode.ts';
+import './gameAccessibility.css';
 import {mountRecoveryActions} from './gameRecovery.ts';
 import {mountCameraSettings} from './gameplayCamera.ts';
 import {mountGraphics} from './graphicsQuality.ts';
@@ -7,6 +10,7 @@ import {parseGraphics} from './graphicsModel.ts';
 export const gearIcon='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 3-.6 2.3-2 .9-2.2-1.2-2 3.5 1.8 1.6-.1 2.3-1.8 1.6 2 3.5 2.2-1.1 2 .9.7 2.3h4l.6-2.3 2-.9 2.2 1.1 2-3.5-1.8-1.6.1-2.3 1.8-1.6-2-3.5-2.2 1.2-2-.9L14 3z"/><circle cx="12" cy="11.5" r="3"/></svg>';
 export function mountGameplaySettings(host:HTMLElement,options:{affiliate?:boolean;resetCamera?:()=>void}={}){
  const panel=document.createElement('div');panel.className='gameplaySettingsRows';
+ mountComfort(panel,{intro:true});mountControlHelp(panel);
  const graphics=mountGraphics(panel);graphics.querySelector('.graphicsNote')?.remove();
  const select=graphics.querySelector('select')!;
  select.addEventListener('change',()=>{const setup=readSetup();if(setup){const p=gameAudioPreferences();saveSetup({...setup,graphics:parseGraphics(select.value),voice:p.enabled,ambience:p.enabled,volume:p.volume});}});

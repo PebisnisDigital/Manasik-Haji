@@ -4,7 +4,7 @@ type Identity={name:string;email:string;phone:string};
 type Anchor={x:number;z:number};
 type Options={title:string;intro?:string;entryLabel?:string;playerName:string;practice:boolean;example:boolean;validCode:(code:string)=>boolean;verify:(identity:Identity)=>Promise<boolean>;check:(code:string)=>{allowed:boolean;done:boolean;message:string};onEnter:(code:string,replay?:boolean)=>void;onDone:()=>void;onClose:()=>void};
 export function mountDistrictGuard(o:Options){
- const root=document.createElement('section');root.className='districtGuardTalk';root.setAttribute('aria-label','Percakapan dengan '+o.title);
+ const root=document.createElement('section');root.className='districtGuardTalk';root.setAttribute('aria-label','Percakapan dengan '+o.title);root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');
  const bubble=document.createElement('div');bubble.className='districtSpeech';bubble.setAttribute('aria-live','polite');
  const who=document.createElement('strong'),line=document.createElement('p');bubble.append(who,line);
  const answer=document.createElement('div');answer.className='districtGuardAnswer';answer.setAttribute('aria-label','Pilihan dan isian percakapan');
@@ -18,7 +18,7 @@ export function mountDistrictGuard(o:Options){
  const identity:Identity={name:o.playerName,email:'',phone:''};
  function say(text:string,s:'guard'|'player'='guard'){side=s;who.textContent=s==='guard'?o.title:identity.name||'Pemain';line.textContent=text;}
  function dispose(){if(disposed)return;disposed=true;clearTimeout(timer);document.removeEventListener('keydown',escape);window.removeEventListener('resize',syncViewport);document.removeEventListener('fullscreenchange',syncViewport);viewport?.removeEventListener('resize',syncViewport);viewport?.removeEventListener('scroll',syncViewport);root.remove();document.documentElement.classList.remove('districtTalking');o.onClose();}
- function escape(e:KeyboardEvent){if(e.key==='Escape'){e.preventDefault();dispose();}}
+ function escape(e:KeyboardEvent){if(e.key==='Escape'){e.preventDefault();dispose();return;}if(e.key!=='Tab')return;const items=Array.from(root.querySelectorAll<HTMLElement>('button:not(:disabled),input:not(:disabled),a[href]')).filter(e=>e.getClientRects().length>0);if(!items.length)return;const first=items[0],last=items[items.length-1];if(!root.contains(document.activeElement)){e.preventDefault();first.focus();}else if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}
  close.onclick=dispose;document.addEventListener('keydown',escape);
  function choose(label:string,run:()=>void){const b=document.createElement('button');b.type='button';b.className='primary';b.textContent=label;b.onclick=run;answer.append(b);panel.scrollTop=0;}
  function ask(text:string){clearTimeout(timer);answer.replaceChildren();say(text);}
@@ -34,7 +34,7 @@ export function mountDistrictGuard(o:Options){
  function name(){field('Boleh tahu namanya siapa?','Nama lengkap','text',identity.name,v=>v.length>=2,v=>{identity.name=v;reply('Nama saya '+v+'.',email);},60);}
  function exampleCode(){field('Untuk latihan gratis, masukkan kata kunci akses.','Kata kunci','text',code,o.validCode,v=>{code=v;reply('Kode sudah saya isi.',result);},30);}
  ask(o.intro??'Assalamualaikum! Selamat datang. Saya periksa akses dan progres perjalanan Anda dulu, ya.');
- choose('LANJUT',()=>o.example?exampleCode():o.practice?result():name());
+ choose('LANJUT',()=>o.example?exampleCode():o.practice?result():name());answer.querySelector('button')?.focus({preventScroll:true});
  function layout(camera:THREE.Camera,guard:Anchor){
   if(root.classList.contains('districtGuardCompact')){bubble.dataset.side=side;return;}
   const p=new THREE.Vector3(guard.x,2.18,guard.z).project(camera),w=root.clientWidth,h=root.clientHeight,bw=bubble.offsetWidth,bh=bubble.offsetHeight;
