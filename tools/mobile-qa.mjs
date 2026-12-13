@@ -374,7 +374,7 @@ try {
     page.on('pageerror', (error) => errors.push(String(error)));
     const started = Date.now();
     try {
-      await page.goto(BASE, { waitUntil: 'load' });
+      await page.goto(new URL('/explore.html', BASE).href, { waitUntil: 'load' });
       await page.waitForFunction(() => Boolean(window.__haram), null, { timeout: TIMEOUT });
       await page.locator('.overlay').waitFor({ state: 'hidden' });
       if (mobile) await inspectMobile(page, await context.newCDPSession(page), name, name === 'phone');
