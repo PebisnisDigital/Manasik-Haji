@@ -32,6 +32,7 @@ import {Clip} from '../sim/States.ts';
 import {graphicsTier,createRenderBudget} from '../graphicsQuality.ts';
 import {scopedKey,tenantUrl} from '../tenant.ts';
 import {attachAdventureControls,cameraMove} from './adventureControls.ts';
+import {stepManualVelocity,type MoveVector} from '../playerMovement.ts';
 import {ThirdPersonCamera,followAlpha} from './thirdPersonCamera.ts';
 import {createDistrictWorld} from './districtWorld.ts';
 import {DistrictLocomotion,DistrictCameraPresentation,wheelTravel} from './districtPresentation.ts';
@@ -302,10 +303,12 @@ function boot(hub?:{access:import('./districtBoard.ts').DistrictBoardAccess;modu
   el('mapRoute').setAttribute('points',TERMINAL_ROUTE.map(p=>`${p.x+70},${p.z+57}`).join(' '));
   function text(id:string,value:string){if(cache.get(id)!==value){el(id).textContent=value;cache.set(id,value);}}
   let previous=performance.now(),frame=0,lastInputDraw=0;
+  let manualVelocity:MoveVector={x:0,z:0};
   function tick(now:number){
-    frame=requestAnimationFrame(tick);if(document.hidden||budget.lost()){previous=now;return;}if(graphicsTier()==='low'&&now-previous<38)return;const dt=Math.min(.1,Math.max(0,(now-previous)/1000));previous=now;const active=controls.playable(),step=active?dt:0;clock+=step*1000;
+    frame=requestAnimationFrame(tick);if(document.hidden||budget.lost()){previous=now;manualVelocity={x:0,z:0};return;}if(graphicsTier()==='low'&&now-previous<38)return;const dt=Math.min(.1,Math.max(0,(now-previous)/1000));previous=now;const active=controls.playable(),step=active?dt:0;clock+=step*1000;
     const beforeX=hero.x,beforeZ=hero.z;
     const followingQueue=queuedBuilding!==null&&queueStage===2;
+    if(!active||driving||cityVehicle||queuedBuilding!==null||entering||leavingBuilding)manualVelocity={x:0,z:0};
     city?.advanceQueues(hero,guardTalk?dt:step);
     const nearbyBodies=humanBodies(world.scene).filter(b=>Math.hypot(b.x-hero.x,b.z-hero.z)<12);
     if(hub&&active&&lookStick.lengthSq()>.005){cameraYaw-=lookStick.x*dt*2.2*cameraPrefs.sensitivity;rig.orbitPitch(lookStick.y*dt*420*cameraPrefs.sensitivity);lastLook=now;}
@@ -332,9 +335,10 @@ function boot(hub?:{access:import('./districtBoard.ts').DistrictBoardAccess;modu
       const guard=queueStage===3?city.guardPoint(queuedBuilding):null;const q=guard?{x:guard.x+Math.sin(city.places.find(b=>b.number===queuedBuilding)!.yaw)*1.6,z:guard.z+Math.cos(city.places.find(b=>b.number===queuedBuilding)!.yaw)*1.6}:city.queueApproach(queuedBuilding,queueStage);if(q){const next=stepQueueWalk(hero,q,step);hero.x=next.x;hero.z=next.z;if(next.yaw!==null&&next.travel>.00005){heading+=Math.atan2(Math.sin(next.yaw-heading),Math.cos(next.yaw-heading))*followAlpha(14,step);audio.step();}if(next.arrived){if(queueStage===3){cityEnter();}else if(queueStage<2)queueStage++;else if(city.queueAhead(queuedBuilding)===0){queueAuthorized=queuedBuilding;queueStage=3;}}}
     }else if(active){
       const m=cameraMove(forward,right,cameraYaw),speed=((simpleSprinting()||fast||keys.has('ShiftLeft')||keys.has('ShiftRight'))&&life.canSprint()?4.4:2.8)*life.factor(hero);
-      const nextX=hero.x+m.x*speed*step,nextZ=hero.z+m.z*speed*step;
+      manualVelocity=stepManualVelocity(manualVelocity,{x:m.x*speed,z:m.z*speed},step);
+      const nextX=hero.x+manualVelocity.x*step,nextZ=hero.z+manualVelocity.z*step;
       const moved=sweepGround(hero,{x:nextX,z:nextZ},hub?nearbyBodies:[...nearbyBodies,...npcs],(x,z)=>walkAllowed(x,z)&&(!!city||!insideBus({x,z},bus)));hero.x=moved.x;hero.z=moved.z;reportContact(moved.hit);
-      if(Math.hypot(hero.x-beforeX,hero.z-beforeZ)>.001){const desired=Math.atan2(m.x,m.z);heading+=Math.atan2(Math.sin(desired-heading),Math.cos(desired-heading))*followAlpha(14,step);audio.step();}
+      if(Math.hypot(hero.x-beforeX,hero.z-beforeZ)>.001){const desired=Math.atan2(hero.x-beforeX,hero.z-beforeZ);heading+=Math.atan2(Math.sin(desired-heading),Math.cos(desired-heading))*followAlpha(14,step);audio.step();}
     }
     if(city){document.documentElement.dataset.playerQueue=guardTalk?'serving':queuedBuilding===null?'idle':String(city.queueAhead(queuedBuilding));}
     if(!hub)life.tick(step,hero,active,simpleSprinting()||fast||keys.has('ShiftLeft')||keys.has('ShiftRight'),driving);
