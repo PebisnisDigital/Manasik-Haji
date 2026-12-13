@@ -17,7 +17,7 @@ import {defaultSetup,UMRAH_LEVELS} from '../frontModel.ts';
 import {readStory,saveStory,miqatEntryUrl,withTransfer,umrahDeparture} from '../travelStory.ts';
 import {readCore,coreUrl,gamePage} from '../coreProgress.ts';
 import {tenantUrl} from '../tenant.ts';
-import {recommendQuest,questLevelLabel} from './questGuide.ts';
+import {recommendQuest,questLevelLabel,type QuestSuggestion} from './questGuide.ts';
 import {checkGateProgress} from './gateProgress.ts';
 import './districtBoard.css';
 type Program='hajj'|'umrah';
@@ -69,7 +69,8 @@ export function createWorldJourneyBoard(scene:THREE.Scene,access:DistrictBoardAc
  const sheet=elem('section','districtJourneyBoard'),top=elem('header','boardHeader'),brand=elem('span','boardBrand','HAJJI.DIGITAL'),count=elem('span','boardProgress'),heading=elem('h1','','Peta Perjalanan'),subtitle=elem('p','boardSubtitle'),grid=elem('div','boardLevels'),guide=elem('section','boardQuestGuide'),foot=elem('footer','boardFooter'),close=elem('button','boardBack','Kembali ke kawasan');close.type='button';
  top.append(brand,count);sheet.append(top,heading,subtitle,guide,grid,foot);dialog.append(sheet);document.body.append(dialog);
  let list:Level[]=[],launching=false,cachedBonusReady=false,cachedStars:number[]=[];
- const suggestion=()=>recommendQuest(list,cachedStars,{hajj:program==='hajj',bonusReady:cachedBonusReady,preview});
+ let cachedSuggestion:QuestSuggestion=recommendQuest([],[],{hajj:program==='hajj',bonusReady:false,preview});
+ const suggestion=()=>cachedSuggestion;
  const targetTitle=(n:number)=>n===SOUVENIR_NUMBER?'Gedung Oleh-Oleh':list.find(l=>l.number===n)?.title??'Gedung '+n;
  const hitZones:{x:number;y:number;w:number;h:number;number:number}[]=[];
  const closeMap=()=>{dialog.hidden=true;if(dialog.open)dialog.close();};close.onclick=closeMap;dialog.addEventListener('cancel',e=>{e.preventDefault();closeMap();});
@@ -97,7 +98,7 @@ export function createWorldJourneyBoard(scene:THREE.Scene,access:DistrictBoardAc
  function bonus(){if(!bonusReady()){toast(bonusMessage());return;}if(onSelect){closeMap();onSelect(SOUVENIR_NUMBER);return;}location.assign(tenantUrl('./oleh-oleh.html'));}
  const boardLogo=new Image();boardLogo.onload=()=>draw();boardLogo.src='./hajji-logo-v2.svg';
  function draw(){
-  list=levels(program);const completed=list.filter(l=>l.done).length,stars=program==='hajj'?readStars(list):[];cachedStars=stars;cachedBonusReady=program==='hajj'&&canOpenSouvenir(completed===12,stars,example,preview);
+  list=levels(program);const completed=list.filter(l=>l.done).length,stars=program==='hajj'?readStars(list):[];cachedStars=stars;cachedBonusReady=program==='hajj'&&canOpenSouvenir(completed===12,stars,example,preview);cachedSuggestion=recommendQuest(list,cachedStars,{hajj:program==='hajj',bonusReady:cachedBonusReady,preview});
   const w=c.width,h=c.height;ctx.fillStyle='#141414';ctx.fillRect(0,0,w,h);ctx.strokeStyle='#c9ac6c';ctx.lineWidth=8;ctx.strokeRect(16,16,w-32,h-32);
   ctx.textAlign='left';ctx.fillStyle='#edc97b';ctx.font='bold 31px system-ui';if(boardLogo.complete&&boardLogo.naturalWidth)ctx.drawImage(boardLogo,66,25,260,70);else ctx.fillText('HAJJI.DIGITAL',66,70);
   ctx.fillStyle='#ffffff';ctx.font='bold 66px system-ui';ctx.fillText(program==='hajj'?'PETA PERJALANAN HAJI':'PETA PERJALANAN UMROH',66,151);
