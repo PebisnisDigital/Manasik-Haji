@@ -60,7 +60,7 @@ export function createLivePlazas(scene:THREE.Scene,places:readonly Place[]){
   for(const lane of lanes){const {place:p,actors}=lane;const distance=Math.hypot(hero.x-p.x,hero.z-p.z);const next=advanceQueueClock(lane.clock,dt,QUEUE_PERIOD,lane.ticket);lane.clock=next.clock;lane.ticket=next.ticket;const cycle=next.cycle,t=lane.clock%QUEUE_PERIOD;cycles+=next.completed;
    if(distance>30&&!lane.ticket){if(lane.decor.userData.nearby!==false){for(const a of actors)a.root.visible=false;lane.decor.userData.nearby=false;}continue;}lane.decor.userData.nearby=true;
    // The building crown stays visible from afar. Only people and labels use distance culling.
-   for(let i=0;i<actors.length;i++){const slot=actors.length<QUEUE_COUNT+1?Math.round(i*QUEUE_COUNT/Math.max(1,actors.length-1)):i;const a=actors[(i+cycle)%actors.length]!,q=queuePose(slot,t),offset=lane.ticket&&slot>=lane.ticket.ahead ? .76 : 0,pos=point(p,q.x-offset,q.z);a.root.visible=q.visible&&(distance<24||!!lane.ticket)&&!(lane.ticket?.ahead===0&&slot===0);a.root.position.set(pos.x,.07,pos.z);a.root.rotation.y=p.yaw+q.yaw;a.tag.visible=a.root.visible&&Math.hypot(hero.x-pos.x,hero.z-pos.z)<11;}
+   for(let i=0;i<actors.length;i++){const slot=actors.length<QUEUE_COUNT+1?Math.round(i*QUEUE_COUNT/Math.max(1,actors.length-1)):i;const a=actors[(i+cycle)%actors.length]!,q=queuePose(slot,t),offset=lane.ticket&&slot>=lane.ticket.ahead ? .76 : 0,pos=point(p,q.x-offset,q.z);a.root.visible=q.visible&&(distance<24||!!lane.ticket);a.root.position.set(pos.x,.07,pos.z);a.root.rotation.y=p.yaw+q.yaw;a.tag.visible=a.root.visible&&Math.hypot(hero.x-pos.x,hero.z-pos.z)<11;}
   }
  }
  update({x:0,z:0},0);
