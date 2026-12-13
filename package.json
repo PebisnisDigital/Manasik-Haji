@@ -6,7 +6,7 @@
   "scripts": {
     "registration:server": "node server/registration-server.mjs",
     "registration:admin": "node server/registration-admin.mjs",
-    "test:registration": "node --test server/registration.test.mjs server/buatqris.test.mjs server/autojualanWorker.test.mjs server/waConnection.test.mjs server/threadsConnection.test.mjs",
+    "test:registration": "node --test server/registration.test.mjs server/buatqris.test.mjs server/autojualanWorker.test.mjs server/waConnection.test.mjs server/threadsConnection.test.mjs server/pushPolicy.test.mjs",
     "dev": "vite",
     "dev:lp2": "vite --mode lp2",
     "build": "tsc --noEmit && npm run test:core && npm run test:release && npm run test:registration && node tools/pwa-build.mjs prepare && vite build && node tools/pwa-build.mjs finish && node tools/release-check.mjs",
@@ -52,7 +52,8 @@
     "qa:nusuk": "node tools/nusuk-route-qa.mjs",
     "qa:simple": "node tools/simple-play-qa.mjs early && node tools/simple-play-qa.mjs field && node tools/simple-play-qa.mjs late && node tools/simple-play-qa.mjs bus && node tools/simple-play-qa.mjs smoke",
     "prebuild": "node tools/build-character-models.mjs && node tools/validate-character-models.mjs",
-    "predev": "node tools/build-character-models.mjs && node tools/validate-character-models.mjs"
+    "predev": "node tools/build-character-models.mjs && node tools/validate-character-models.mjs",
+    "test:push": "node --test server/pushPolicy.test.mjs"
   },
   "dependencies": {
     "three": "^0.185.1"
