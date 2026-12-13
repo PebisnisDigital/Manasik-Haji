@@ -315,7 +315,7 @@ function boot(hub?:{access:import('./districtBoard.ts').DistrictBoardAccess;modu
     if(!active||driving||cityVehicle||queuedBuilding!==null||entering||leavingBuilding)manualVelocity={x:0,z:0};
     if(driving||cityVehicle||queuedBuilding!==null||entering||leavingBuilding)lastSafeGround=null;
     city?.advanceQueues(hero,guardTalk?dt:step);
-    const nearbyBodies=humanBodies(world.scene).filter(b=>Math.hypot(b.x-hero.x,b.z-hero.z)<12);
+    const allBodies=humanBodies(world.scene),nearbyBodies=allBodies.filter(b=>Math.hypot(b.x-hero.x,b.z-hero.z)<12);
     if(!active)resetCityLook();
     if(hub&&active&&lookStick.lengthSq()>0){cameraYaw-=lookStick.x*dt*2.2*cameraPrefs.sensitivity;rig.orbitPitch(lookStick.y*dt*420*cameraPrefs.sensitivity);lastLook=now;}
     const forward=Number(keys.has('KeyW')||keys.has('ArrowUp'))-Number(keys.has('KeyS')||keys.has('ArrowDown'))-joy.y;
@@ -365,7 +365,7 @@ function boot(hub?:{access:import('./districtBoard.ts').DistrictBoardAccess;modu
     if(crowd){crowd.beginFrame();submit(crowd,STATIONS.briefing.x,STATIONS.briefing.z,Math.atan2(hero.x+12,hero.z-17),clock*.00015,false,9);
     for(const n of npcs){
       n.waiting=npcWaiting(Math.hypot(n.x-hero.x,n.z-hero.z),n.waiting)||insideBus(n,bus,.9);let travel=0,travelYaw:number|null=null;
-      if(active&&!n.waiting){const next=stepRoamingNpc(n,n.route,step,[hero,...npcs.filter(p=>p!==n),...nearbyBodies],(x,z)=>walkAllowed(x,z)&&!insideBus({x,z},bus,.4));n.x=next.x;n.z=next.z;n.index=next.index;n.blockedFor=next.blockedFor;travel=next.travel;travelYaw=next.yaw;}else if(n.waiting)n.blockedFor=0;
+      if(active&&!n.waiting){const next=stepRoamingNpc(n,n.route,step,[hero,...npcs.filter(p=>p!==n),...allBodies],(x,z)=>walkAllowed(x,z)&&!insideBus({x,z},bus,.4));n.x=next.x;n.z=next.z;n.index=next.index;n.blockedFor=next.blockedFor;travel=next.travel;travelYaw=next.yaw;}else if(n.waiting)n.blockedFor=0;
       n.motion.update(travel,step,active);
       if(active){const desired=n.waiting?Math.atan2(hero.x-n.x,hero.z-n.z):travelYaw??n.yaw;n.yaw+=Math.atan2(Math.sin(desired-n.yaw),Math.cos(desired-n.yaw))*followAlpha(8,step);}
       submit(crowd,n.x,n.z,n.yaw,0,false,n.palette,n.motion);
