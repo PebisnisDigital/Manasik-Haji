@@ -56,7 +56,7 @@ jobs:
           curl --fail --silent "http://127.0.0.1:$port/offline.html" >/dev/null
           export ADVENTURE_QA_URL="http://127.0.0.1:$port"
           case "$SUITE" in
-            early|field|late|bus|smoke) node tools/simple-play-qa.mjs "$SUITE" ;;
+            early|field|late|bus|smoke) node --experimental-strip-types tools/simple-play-qa.mjs "$SUITE" ;;
             recovery) npm run qa:recovery ;;
             souvenir) node tools/souvenir-exit-qa.mjs ;;
             magic) npm run qa:magic ;;
@@ -93,10 +93,18 @@ jobs:
           npm audit --json > qa-output/npm-full-audit-qa.json || true
           npm audit --omit=dev --json > qa-output/npm-runtime-audit-qa.json || true
           npm audit --audit-level=high
+      - name: Prepare reviewed lockfile patch (no force, no scripts)
+        if: failure()
+        run: |
+          npm audit fix --package-lock-only --ignore-scripts --no-force || true
+          node --input-type=module -e 'import fs from "node:fs"; const s=fs.readFileSync("package-lock.json","utf8"); console.log("QA_LOCK_BEGIN"); for(const line of s.split("\n")) console.log("QA_LOCK_LINE "+line); console.log("QA_LOCK_END");'
+          cp package-lock.json qa-output/candidate-package-lock.json
       - name: Save dependency audit
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: game-qa-dependencies
-          path: qa-output/npm-*-audit-qa.json
+          path: |
+            qa-output/npm-*-audit-qa.json
+            qa-output/candidate-package-lock.json
           retention-days: 7
