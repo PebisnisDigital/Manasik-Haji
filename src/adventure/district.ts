@@ -44,6 +44,8 @@ import {createMissionCity,type CityVehicle,CITY_BUILDINGS} from './missionCity.t
 import {BUILDINGS,STATIONS,DISTRICT_STEPS,advanceDistrict,decodeDistrict,storeDistrict,districtSpawn,districtReward,busSpawn,stepBus,insideBus,canStand,exitPoint,atTerminal,type DistrictEvent,type DistrictSave,type Point} from './districtModel.ts';
 import {loadProgress,decodeRoute,decodeTahallul,QUEST_KEYS,chapterSummary,npcWaiting} from './questProgress.ts';
 import {Ambience} from './ambience.ts';
+import {starCelebration} from './immersionModel.ts';
+import './immersion.css';
 import {loadJourney} from './journeyView.ts';
 import {NEW_ERRANDS,ERRAND_STATIONS,ESCORT_PATH,TERMINAL_ROUTE,decodeErrands,storeErrands,advanceErrand,errandReward,errandSpawn,companionSpawn,stepCompanion,routeCue,walkingRoute,type ErrandSave} from './districtActivities.ts';
 
@@ -85,7 +87,9 @@ function boot(hub?:{access:import('./districtBoard.ts').DistrictBoardAccess;modu
   let bus=journeyBus(),heading=returning?returning.yaw:quick?first.yaw+Math.PI:hub?Math.PI:1.3,cameraYaw=returning?returning.yaw:quick?first.yaw+Math.PI:hub?Math.PI:1.3,driving=false,started=false,lastLook=0,clock=0,fast=false,sound=journeyAmbience(),wheelAngle=0;
   const playerMotion=new DistrictLocomotion(),hasanMotion=new DistrictLocomotion(),cameraPresentation=new DistrictCameraPresentation();
   const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
-  const keys=new Set<string>(),joy={x:0,y:0},audio=new Ambience();window.addEventListener('hajji-game-audio-change',()=>{sound=journeyAmbience();if(sound)void audio.start();else audio.stop();});
+  const keys=new Set<string>(),joy={x:0,y:0},audio=new Ambience(hub?'city':arafahToMuzdalifah?'night-travel':'day-travel');
+  const audioEvents=new AbortController();const resumeAudio=()=>{if(sound&&started&&!document.hidden&&!dialog.open&&!guardTalk)void audio.start();};
+  window.addEventListener('hajji-game-audio-change',()=>{sound=journeyAmbience();if(sound)resumeAudio();else audio.stop();},{signal:audioEvents.signal});
   const quality={lod0Budget:hub?4:8,lod1Budget:hub?8:16,lod0Distance:hub?12:20,lod1Distance:hub?32:60,blobShadows:graphicsTier()!=='low'};
   let player: PlayerRenderer;
   function makePlayer(){
@@ -121,10 +125,10 @@ function boot(hub?:{access:import('./districtBoard.ts').DistrictBoardAccess;modu
   function toast(text:string){el('notification').textContent=text;el('notification').hidden=false;clearTimeout(toastTimer);toastTimer=window.setTimeout(()=>el('notification').hidden=true,3500);}
   function advance(event:DistrictEvent){const next=advanceDistrict(save,event);if(next===save)return;save=next;persist();audio.reward();toast(transfer?(save.stage===4?'Bus tiba · rem, turun, lalu temui '+transferGuide:save.stage===5?'Siap memulai misi':'Ikuti rute bersama rombongan'):'+20 poin · '+(save.stage===5?'Misi kawasan selesai':DISTRICT_STEPS[save.stage].title));}
   function advanceBonus(event:Parameters<typeof advanceErrand>[1]){const next=advanceErrand(errands,event);if(next===errands)return;const points=errandReward(next)-errandReward(errands);errands=next;persistErrands();if(points){audio.reward();toast('+'+points+' poin · '+(event==='finishEscort'?'Pak Hasan tiba di halte':'Paket sampai ke pembimbing'));}}
-  function closeDialog(){dialog.classList.remove('gameplaySettingsDialog');dialog.hidden=true;dialog.close();delete dialog.dataset.speaker;delete dialog.dataset.node;controls.clear();fast=false;el('fastButton').setAttribute('aria-pressed','false');if(sound)void audio.start();canvas.focus();}
+  function closeDialog(){dialog.classList.remove('gameplaySettingsDialog');dialog.hidden=true;dialog.close();delete dialog.dataset.speaker;delete dialog.dataset.node;dialog.querySelector('.earnedStar')?.remove();controls.clear();fast=false;el('fastButton').setAttribute('aria-pressed','false');if(sound)void audio.start();canvas.focus();}
   type Action={text:string;run?:()=>void;href?:string;secondary?:boolean;keepOpen?:boolean;id?:string};
   function showDialog(title:string,text:string,actions:Action[],eyebrow='PERCAKAPAN'){
-    closeSettings(false);delete dialog.dataset.speaker;delete dialog.dataset.node;
+    closeSettings(false);delete dialog.dataset.speaker;delete dialog.dataset.node;dialog.querySelector('.earnedStar')?.remove();
     controls.clear();audio.stop();el('dialogTitle').textContent=title;el('dialogText').textContent=text;el('dialogEyebrow').textContent=eyebrow;
     el('dialogActions').replaceChildren();el('graphicsOptions').replaceChildren();
     for(const a of actions){const item=document.createElement(a.href?'a':'button');item.className=a.secondary?'secondary':'primary';item.textContent=a.text;
@@ -165,14 +169,16 @@ function boot(hub?:{access:import('./districtBoard.ts').DistrictBoardAccess;modu
   function frameCamera(cut=false){cameraPresentation.transition(driving,cut||reducedMotion.matches);if(cut||reducedMotion.matches)rig.reset();playerMotion.reset();lastLook=performance.now();}
   function exitBus(){const p=transfer?transferExit(bus):exitPoint(bus);if(!p){toast('Berhenti dahulu dan pastikan sisi bus bebas.');return;}clearSimpleInput();hero.set(p.x,0,p.z);heading=bus.yaw;cameraYaw=heading;driving=false;bus.speed=0;frameCamera();controls.clear();}
   function boardBus(){clearSimpleInput();driving=true;bus.speed=0;cameraYaw=bus.yaw;frameCamera();controls.clear();advance('board');toast('Joystick untuk gas dan kemudi · Rem untuk berhenti · TURUN BUS untuk keluar');}
-  let starSaving=false;
+  let starSaving=false;const uncelebratedStars=new Set<number>();
   async function receiveStar(number:number){if(starSaving||!journeyBoard||!city)return;const building=city.places.find(b=>b.number===number);if(!building)return;const status=journeyBoard.check(number);const title=building.guardName+' · Gedung '+number;
     if(!status.done){showDialog(title,'Misi Level '+number+' belum selesai. Checkpoint tetap tersimpan. Silakan kembali mengantre untuk melanjutkan.',[{text:'Baik',run:()=>{pendingExit=null;clearDistrictVisit();}}],'PEMERIKSAAN KELUAR');return;}
     const award=journeyBoard.claim(number);if(!award.stored){showDialog(title,'Bintang belum tersimpan. Periksa penyimpanan browser, lalu coba lagi.',[{text:'Coba lagi',run:()=>receiveStar(number)}],'BINTANG BELUM TERSIMPAN');return;}
-    starSaving=true;controls.clear();showDialog(title,'Menyimpan progres dan bintang ke akun pemain…',[],'SIMPAN PROGRES');
+    if(award.awarded)uncelebratedStars.add(number);starSaving=true;controls.clear();showDialog(title,'Menyimpan progres dan bintang ke akun pemain…',[],'SIMPAN PROGRES');
     try{await journeyBoard.sync();}catch{showDialog(title,'Bintang tersimpan di perangkat ini. Sinkronisasi akun belum berhasil; coba lagi sebelum keluar agar progres tersedia di perangkat lain.',[{text:'Coba lagi',run:()=>{void receiveStar(number);}}],'SINKRONISASI BELUM BERHASIL');return;}finally{starSaving=false;}
     award.stars=journeyBoard.stars();refreshStars();targetLevel=journeyBoard.next();pendingExit=null;clearDistrictVisit();
+    const celebration=starCelebration(number,award.stars.length,uncelebratedStars.has(number)&&award.stars.includes(number));uncelebratedStars.delete(number);
     showDialog(title,(award.awarded?'Alhamdulillah! Level '+number+' telah selesai. Saya berikan satu bintang emas.':'Level '+number+' sudah selesai dan bintangnya sudah tercatat.')+' Total bintang: '+award.stars.length+'/12. '+(award.stars.length===12?'Selamat! Semua bintang terkumpul.':'Silakan lanjutkan perjalanan ke gedung berikutnya.'),[{text:award.stars.length===12?'Menuju Gedung Oleh-Oleh':'Lanjut perjalanan',id:'guardStar',run:()=>{if(award.stars.length===12){targetLevel=SOUVENIR_NUMBER;toast('Ikuti jalur hijau menuju Gedung Oleh-Oleh.');}}}],'★ '+award.stars.length+' / 12 BINTANG PERJALANAN');
+    if(celebration){const badge=document.createElement('section');badge.className='earnedStar';const symbol=document.createElement('span');symbol.textContent='★';symbol.setAttribute('aria-hidden','true');const title=document.createElement('strong');title.textContent=celebration.title;const detail=document.createElement('small');detail.textContent=celebration.detail;badge.append(symbol,title,detail);el('dialogText').before(badge);if(celebration.complete)badge.dataset.complete='true';}
   }
   function souvenirEnter(){
     if(!city||!journeyBoard||cityVehicle||guardTalk||!hub)return;
@@ -281,7 +287,13 @@ function boot(hub?:{access:import('./districtBoard.ts').DistrictBoardAccess;modu
   const brake=el('brakeButton');brake.addEventListener('pointerdown',e=>{if(controls.playable()){e.preventDefault();keys.add('Space');brake.setPointerCapture(e.pointerId);}});
   for(const event of ['pointerup','pointercancel','lostpointercapture'])brake.addEventListener(event,()=>keys.delete('Space'));
   window.addEventListener('blur',()=>{fast=false;el('fastButton').setAttribute('aria-pressed','false');audio.stop();});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)audio.stop();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)audio.stop();else resumeAudio();},{signal:audioEvents.signal});
+  window.addEventListener('focus',resumeAudio,{signal:audioEvents.signal});
+  // A genuine user gesture unlocks audio on mobile browsers. No forced autoplay.
+  canvas.addEventListener('pointerdown',resumeAudio,{signal:audioEvents.signal});
+  window.addEventListener('keydown',e=>{if(!e.repeat&&['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))resumeAudio();},{signal:audioEvents.signal});
+  joyElementAudio();
+  function joyElementAudio(){el('joy').addEventListener('pointerdown',resumeAudio,{signal:audioEvents.signal});}
   const avatar=el<HTMLSelectElement>('districtAvatar');avatar.value=save.avatar;avatar.disabled=!!readSetup();
   if(transfer){const article=intro.querySelector('article')!;article.querySelector('h1,h2')!.textContent='Bersama '+transferGuide+' menuju '+transfer.title;const description=article.querySelector('p');if(description)description.textContent='Naik bus, kemudikan mengikuti rute kota, lalu temui '+transferGuide+' di terminal. Setelah perjalanan ini, kamu langsung memulai misi '+transfer.title+'.';el('npcFarid').innerHTML='PETUGAS ROMBONGAN';el('npcSalma').textContent=transferGuide.toUpperCase()+' · PENDAMPING';el('districtCoins').closest('.rewardCard')?.setAttribute('hidden','');}
   el<HTMLButtonElement>('startDistrict').disabled=false;el('startDistrict').textContent=save.stage?'Lanjutkan perjalanan':'Mulai jelajahi kawasan';
@@ -327,10 +339,10 @@ function boot(hub?:{access:import('./districtBoard.ts').DistrictBoardAccess;modu
     if(hub&&active&&lookStick.lengthSq()>0){cameraYaw-=lookStick.x*dt*2.2*cameraPrefs.sensitivity*lookFactor();rig.orbitPitch(lookStick.y*dt*420*cameraPrefs.sensitivity*lookFactor());lastLook=now;}
     const forward=Number(keys.has('KeyW')||keys.has('ArrowUp'))-Number(keys.has('KeyS')||keys.has('ArrowDown'))-joy.y;
     const right=Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft'))+joy.x;
-    if(leavingBuilding&&city&&active){const b=leavingBuilding,next=stepQueueWalk(hero,doorwayPoint(b,12.9),step,2.1);hero.x=next.x;hero.z=next.z;if(next.yaw!==null&&next.travel>.00005){heading=next.yaw;audio.step();}if(next.arrived){city.openDoor(b.number,0);leavingBuilding=null;if(b.number===SOUVENIR_NUMBER){clearDistrictVisit();toast('Oleh-oleh tersimpan. Sampai jumpa!');}else receiveStar(b.number);}}
+    if(leavingBuilding&&city&&active){const b=leavingBuilding,next=stepQueueWalk(hero,doorwayPoint(b,12.9),step,2.1);hero.x=next.x;hero.z=next.z;if(next.yaw!==null&&next.travel>.00005){heading=next.yaw;}if(next.arrived){city.openDoor(b.number,0);leavingBuilding=null;if(b.number===SOUVENIR_NUMBER){clearDistrictVisit();toast('Oleh-oleh tersimpan. Sampai jumpa!');}else receiveStar(b.number);}}
     else if(entering&&city&&journeyBoard){
       const transition=entering,b=city.places.find(p=>p.number===transition.number);if(b&&active){
-        const walkTo=(depth:number)=>{const next=stepQueueWalk(hero,doorwayPoint(b,depth),step,2.1);hero.x=next.x;hero.z=next.z;if(next.yaw!==null&&next.travel>.00005){heading+=Math.atan2(Math.sin(next.yaw-heading),Math.cos(next.yaw-heading))*followAlpha(14,step);audio.step();}return next.arrived;};
+        const walkTo=(depth:number)=>{const next=stepQueueWalk(hero,doorwayPoint(b,depth),step,2.1);hero.x=next.x;hero.z=next.z;if(next.yaw!==null&&next.travel>.00005){heading+=Math.atan2(Math.sin(next.yaw-heading),Math.cos(next.yaw-heading))*followAlpha(14,step);}return next.arrived;};
         const look=b.yaw+Math.PI;if(!hub)cameraYaw+=Math.atan2(Math.sin(look-cameraYaw),Math.cos(look-cameraYaw))*followAlpha(4,step);
         if(transition.phase==='approach'&&walkTo(11.5)){transition.phase='open';transition.elapsed=0;}
         else if(transition.phase==='open'){transition.elapsed+=step;city.openDoor(b.number,Math.min(1,transition.elapsed/.8));if(transition.elapsed>=.8)transition.phase='walk';}
@@ -345,7 +357,7 @@ function boot(hub?:{access:import('./districtBoard.ts').DistrictBoardAccess;modu
         if(save.stage===3&&atTerminal(bus)&&(!transfer||(save as TransferSave).gate===TRANSFER_ROUTE.length))advance('arrive');}
       hero.set(bus.x,0,bus.z);
     }else if(active&&city&&queuedBuilding!==null){
-      const guard=queueStage===3?city.guardPoint(queuedBuilding):null;const q=guard?{x:guard.x+Math.sin(city.places.find(b=>b.number===queuedBuilding)!.yaw)*1.6,z:guard.z+Math.cos(city.places.find(b=>b.number===queuedBuilding)!.yaw)*1.6}:city.queueApproach(queuedBuilding,queueStage);if(q){const next=stepQueueWalk(hero,q,step);hero.x=next.x;hero.z=next.z;if(next.yaw!==null&&next.travel>.00005){heading+=Math.atan2(Math.sin(next.yaw-heading),Math.cos(next.yaw-heading))*followAlpha(14,step);audio.step();}if(next.arrived){if(queueStage===3){cityEnter();}else if(queueStage<2)queueStage++;else if(city.queueAhead(queuedBuilding)===0){queueAuthorized=queuedBuilding;queueStage=3;}}}
+      const guard=queueStage===3?city.guardPoint(queuedBuilding):null;const q=guard?{x:guard.x+Math.sin(city.places.find(b=>b.number===queuedBuilding)!.yaw)*1.6,z:guard.z+Math.cos(city.places.find(b=>b.number===queuedBuilding)!.yaw)*1.6}:city.queueApproach(queuedBuilding,queueStage);if(q){const next=stepQueueWalk(hero,q,step);hero.x=next.x;hero.z=next.z;if(next.yaw!==null&&next.travel>.00005){heading+=Math.atan2(Math.sin(next.yaw-heading),Math.cos(next.yaw-heading))*followAlpha(14,step);}if(next.arrived){if(queueStage===3){cityEnter();}else if(queueStage<2)queueStage++;else if(city.queueAhead(queuedBuilding)===0){queueAuthorized=queuedBuilding;queueStage=3;}}}
     }else if(active){
       const m=cameraMove(forward,right,cameraYaw),speed=((simpleSprinting()||fast||keys.has('ShiftLeft')||keys.has('ShiftRight'))&&life.canSprint()&&!comfortable()?4.4:2.8)*life.factor(hero)*walkFactor();
       const bodies=hub?nearbyBodies:[...nearbyBodies,...npcs],walkable=(x:number,z:number)=>walkAllowed(x,z)&&(!!city||!insideBus({x,z},bus));
@@ -353,11 +365,12 @@ function boot(hub?:{access:import('./districtBoard.ts').DistrictBoardAccess;modu
       manualVelocity=stepManualVelocity(manualVelocity,{x:m.x*speed,z:m.z*speed},step);
       const nextX=hero.x+manualVelocity.x*step,nextZ=hero.z+manualVelocity.z*step;
       const moved=sweepGround(hero,{x:nextX,z:nextZ},bodies,walkable);hero.x=moved.x;hero.z=moved.z;reportContact(moved.hit);if(walkable(hero.x,hero.z)&&clearGroundPoint(hero,bodies))lastSafeGround={x:hero.x,z:hero.z};
-      if(Math.hypot(hero.x-beforeX,hero.z-beforeZ)>.001){const desired=Math.atan2(hero.x-beforeX,hero.z-beforeZ);heading+=Math.atan2(Math.sin(desired-heading),Math.cos(desired-heading))*followAlpha(14,step);audio.step();}
+      if(Math.hypot(hero.x-beforeX,hero.z-beforeZ)>.001){const desired=Math.atan2(hero.x-beforeX,hero.z-beforeZ);heading+=Math.atan2(Math.sin(desired-heading),Math.cos(desired-heading))*followAlpha(14,step);}
     }
     if(city){document.documentElement.dataset.playerQueue=guardTalk?'serving':queuedBuilding===null?'idle':String(city.queueAhead(queuedBuilding));}
     if(!hub)life.tick(step,hero,active,simpleSprinting()||fast||keys.has('ShiftLeft')||keys.has('ShiftRight'),driving);
-    playerMotion.update(driving?0:Math.hypot(hero.x-beforeX,hero.z-beforeZ),step,active&&!driving,followingQueue?.76:1.42);
+    const travelled=driving?0:Math.hypot(hero.x-beforeX,hero.z-beforeZ);audio.walk(travelled,active&&!driving&&!guardTalk);
+    playerMotion.update(travelled,step,active&&!driving,followingQueue?.76:1.42);
     let companionTravel=0;
     if(!hub&&!transfer&&save.stage===5&&errands.stage===1&&active){const next=stepCompanion(hasan,hero,step,driving,bus);companionTravel=Math.hypot(next.x-hasan.x,next.z-hasan.z);
       if(next.gate!==hasan.gate){errands={...errands,escortGate:next.gate};persistErrands();}hasan=next;}
@@ -426,6 +439,6 @@ function boot(hub?:{access:import('./districtBoard.ts').DistrictBoardAccess;modu
     Object.defineProperty(window,'__districtDebug',{configurable:true,value:Object.freeze({snapshot:()=>({stage:save.stage,transfer:transfer?{id:transfer.id,gate:(save as TransferSave).gate}:null,avatar:save.avatar,life:life.snapshot(),driving,x:hero.x,z:hero.z,heading,cameraYaw,bus:{...bus},errands:{...errands},hasan:{...hasan},calls:renderer.info.render.calls,performance:budget.snapshot(),npcs:npcs.length,waiting:npcs.filter(n=>n.waiting).length,playable:controls.playable(),presentation:{focus:{...cameraPresentation.focus},framing:{...rig.framing},camera:camera.position.toArray(),fov:camera.fov,locomotion:{moving:playerMotion.moving,phase:playerMotion.phase,...playerMotion.pose},wheels:world.wheels.map(w=>({front:w.front,steer:w.steering.rotation.y,roll:w.rolling.rotation.x}))},lighting:{lights:[...lights],casters,environment:!!world.scene.environment,shadowMap:renderer.shadowMap.enabled,toneMapping:renderer.toneMapping,colorMapsNotSRGB:[...colorMapsNotSRGB]}})})});
   }
   frame=requestAnimationFrame(tick);
-  window.addEventListener('pagehide',e=>{controls.clear();audio.stop();if(e.persisted)return;cancelAnimationFrame(frame);cancelAnimationFrame(resizeFrame);canvasObserver?.disconnect();window.removeEventListener('resize',scheduleResize);window.removeEventListener('orientationchange',scheduleResize);document.removeEventListener('fullscreenchange',onFullscreen);viewport?.removeEventListener('resize',scheduleResize);promptObserver?.disconnect();cityMinimap?.dispose();if(navigationArrow){world.scene.remove(navigationArrow);navigationArrow.dispose();}journeyBoard?.dispose();city?.dispose();life.dispose();controls.dispose();audio.dispose();player.dispose();crowd?.dispose();salma?.dispose();budget.dispose();world.dispose();renderer.dispose();},{once:true});
+  window.addEventListener('pagehide',e=>{controls.clear();audio.stop();if(e.persisted)return;cancelAnimationFrame(frame);cancelAnimationFrame(resizeFrame);canvasObserver?.disconnect();window.removeEventListener('resize',scheduleResize);window.removeEventListener('orientationchange',scheduleResize);document.removeEventListener('fullscreenchange',onFullscreen);viewport?.removeEventListener('resize',scheduleResize);promptObserver?.disconnect();cityMinimap?.dispose();if(navigationArrow){world.scene.remove(navigationArrow);navigationArrow.dispose();}journeyBoard?.dispose();city?.dispose();life.dispose();controls.dispose();audioEvents.abort();audio.dispose();player.dispose();crowd?.dispose();salma?.dispose();budget.dispose();world.dispose();renderer.dispose();},{once:true});
 }
 if(new URLSearchParams(location.search).has('board')){document.documentElement.classList.add('districtHubLoading');void import('./districtBoard.ts').then(async m=>{const access=await m.verifyDistrictBoard();save={...save,stage:0,avatar:journeyAvatar(save.avatar)};document.documentElement.classList.remove('districtHubLoading');boot({access,module:m});}).catch(error=>{document.documentElement.classList.remove('districtHubLoading');el('districtError').hidden=false;el('districtError').querySelector('h2')!.textContent='GAME BELUM DAPAT DIMUAT';el('errorMessage').textContent=error instanceof Error?error.message:'Buka kembali magic link pribadi.';const panel=el('districtError');panel.querySelectorAll('a').forEach(a=>a.remove());const a=document.createElement('a');a.className='primary';a.href=tenantUrl('./lp3?member=required');a.textContent='Masuk kembali';panel.append(a);});}else if(requestedTransfer&&!transfer){location.replace(tenantUrl('./adventure-map.html?journey='+readSetup()?.program));}else try{boot();}catch(error){intro.hidden=true;if(intro.open)intro.close();el('districtError').hidden=false;el('errorMessage').textContent='Kawasan membutuhkan WebGL. '+(error instanceof Error?error.message:'Coba muat ulang browser.');console.error(error);}
