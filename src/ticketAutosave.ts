@@ -1,4 +1,4 @@
-import {captureTicketProgress,fingerprint,saveTicketProgress,syncTicketProgress,ticketOwner,snapshotConfirmed,notifyTicketSync,type Snapshot} from './ticketProgress.ts';
+import {captureTicketProgress,fingerprint,saveTicketProgress,syncTicketProgress,ticketOwner,snapshotConfirmed,notifyTicketSync,ticketSyncState,type Snapshot} from './ticketProgress.ts';
 import {loadNusukRoute} from './adventure/nusukRoute.ts';
 import {readStars} from './adventure/cityStars.ts';
 import {readCore,type Program} from './coreProgress.ts';
@@ -22,6 +22,7 @@ export function installTicketAutosave(program:Program=readSetup()?.program??'haj
   if(!navigator.onLine){notifyTicketSync('pending');return;}
   const local=captureTicketProgress(id),rank=ticketProgressRank(program);
   if(!pull&&!dirty(local))return;
+  if(dirty(local)&&ticketSyncState()!=='pending')notifyTicketSync('pending');
   if(!force&&rank<=rankAtSave&&Date.now()-lastAttempt<60000)return;
   if(!force&&rank>rankAtSave&&Date.now()-lastAttempt<4000)return;
   inFlight=true;lastAttempt=Date.now();
