@@ -37,7 +37,7 @@ export function createRenderBudget(renderer:THREE.WebGLRenderer,options:{enabled
   if(adaptive()&&!paused&&prev>0){const ms=performanceWindow(prev,now);if(ms>0){elapsed+=ms;frames++;if(elapsed>=2800&&frames>=12){const next=adaptWindow(adapt,elapsed/frames,target);if(next.scale!==adapt.scale){adapt=next;ratio();}else adapt=next;elapsed=0;frames=0;}}else{elapsed=0;frames=0;}}
   if(paused){elapsed=0;frames=0;}prev=now;
   if(!options.externalCadence){const next=nextFrameDeadline(now,deadline,target);if(next===null)return;deadline=next;}
-  const interval=performanceWindow(lastDraw,now);if(interval)measuredFps=measuredFps?measuredFps*.9+1000/interval*.1:1000/interval;lastDraw=now;renderer.render(scene,camera);
+  const interval=performanceWindow(lastDraw,now);if(interval)measuredFps=measuredFps?1000/(1000/measuredFps*.9+interval*.1):1000/interval;lastDraw=now;renderer.render(scene,camera);
  }
  return {resize,draw,targetFps,lost:()=>lost,snapshot:()=>({tier:graphicsTier(),targetFps:targetFps(),fpsEstimate:Math.round(measuredFps*10)/10,scale:adapt.scale,dpr:applied,bufferWidth:renderer.domElement.width,bufferHeight:renderer.domElement.height,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,textures:renderer.info.memory.textures,geometries:renderer.info.memory.geometries}),dispose(){abort.abort();warning?.remove();}};
 }
