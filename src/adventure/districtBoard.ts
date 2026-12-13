@@ -17,6 +17,7 @@ import {defaultSetup,UMRAH_LEVELS} from '../frontModel.ts';
 import {readStory,saveStory,miqatEntryUrl,withTransfer,umrahDeparture} from '../travelStory.ts';
 import {readCore,coreUrl,gamePage} from '../coreProgress.ts';
 import {tenantUrl} from '../tenant.ts';
+import {recommendQuest,questLevelLabel} from './questGuide.ts';
 import {checkGateProgress} from './gateProgress.ts';
 import './districtBoard.css';
 type Program='hajj'|'umrah';
@@ -65,9 +66,11 @@ export function createWorldJourneyBoard(scene:THREE.Scene,access:DistrictBoardAc
  const texture=new THREE.CanvasTexture(c);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=4;
  const face=new THREE.Mesh(new THREE.PlaneGeometry(width,height),new THREE.MeshBasicMaterial({map:texture,toneMapped:false}));face.position.z=.181;group.add(face);
  const dialog=elem('dialog','overlay boardReadDialog');dialog.hidden=true;dialog.setAttribute('aria-label','Peta perjalanan');
- const sheet=elem('section','districtJourneyBoard'),top=elem('header','boardHeader'),brand=elem('span','boardBrand','HAJJI.DIGITAL'),count=elem('span','boardProgress'),heading=elem('h1','','Peta Perjalanan'),subtitle=elem('p','boardSubtitle'),grid=elem('div','boardLevels'),foot=elem('footer','boardFooter'),close=elem('button','boardBack','Kembali ke kawasan');close.type='button';
- top.append(brand,count);sheet.append(top,heading,subtitle,grid,foot);dialog.append(sheet);document.body.append(dialog);
- let list:Level[]=[],launching=false,cachedBonusReady=false;
+ const sheet=elem('section','districtJourneyBoard'),top=elem('header','boardHeader'),brand=elem('span','boardBrand','HAJJI.DIGITAL'),count=elem('span','boardProgress'),heading=elem('h1','','Peta Perjalanan'),subtitle=elem('p','boardSubtitle'),grid=elem('div','boardLevels'),guide=elem('section','boardQuestGuide'),foot=elem('footer','boardFooter'),close=elem('button','boardBack','Kembali ke kawasan');close.type='button';
+ top.append(brand,count);sheet.append(top,heading,subtitle,guide,grid,foot);dialog.append(sheet);document.body.append(dialog);
+ let list:Level[]=[],launching=false,cachedBonusReady=false,cachedStars:number[]=[];
+ const suggestion=()=>recommendQuest(list,cachedStars,{hajj:program==='hajj',bonusReady:cachedBonusReady,preview});
+ const targetTitle=(n:number)=>n===SOUVENIR_NUMBER?'Gedung Oleh-Oleh':list.find(l=>l.number===n)?.title??'Gedung '+n;
  const hitZones:{x:number;y:number;w:number;h:number;number:number}[]=[];
  const closeMap=()=>{dialog.hidden=true;if(dialog.open)dialog.close();};close.onclick=closeMap;dialog.addEventListener('cancel',e=>{e.preventDefault();closeMap();});
  function check(number:number){const fresh=levels(program),result=checkGateProgress(fresh,number);return {...result,preview,example,done:fresh.some(l=>l.number===number&&l.done),starred:readStars(fresh).includes(number),title:fresh.find(l=>l.number===number)?.title??'Level '+number,previousTitle:fresh.find(l=>l.number===number-1)?.title??'',total:fresh.length};}
@@ -91,10 +94,10 @@ export function createWorldJourneyBoard(scene:THREE.Scene,access:DistrictBoardAc
  function select(number:number){const level=levels(program).find(l=>l.number===number);if(!level?.available){toast('Selesaikan level sebelumnya terlebih dahulu.');return;}if(onSelect){closeMap();onSelect(number);}else launch(number);}
  function bonusReady(){return program==='hajj'&&!preview&&!example&&canOpenSouvenir(loadNusukRoute().complete,readStars(levels(program)),example,preview);}
  function bonusMessage(){return example?'Mode CONTOH tidak menerbitkan hadiah peserta berbayar.':preview?'Pratinjau gedung oleh-oleh.': 'Kumpulkan seluruh 12 bintang untuk membuka oleh-oleh.';}
- function bonus(){if(onSelect){closeMap();onSelect(SOUVENIR_NUMBER);return;}if(!bonusReady()){toast(bonusMessage());return;}location.assign(tenantUrl('./oleh-oleh.html'));}
+ function bonus(){if(!bonusReady()){toast(bonusMessage());return;}if(onSelect){closeMap();onSelect(SOUVENIR_NUMBER);return;}location.assign(tenantUrl('./oleh-oleh.html'));}
  const boardLogo=new Image();boardLogo.onload=()=>draw();boardLogo.src='./hajji-logo-v2.svg';
  function draw(){
-  list=levels(program);const completed=list.filter(l=>l.done).length,stars=program==='hajj'?readStars(list):[];cachedBonusReady=program==='hajj'&&canOpenSouvenir(completed===12,stars,example,preview);
+  list=levels(program);const completed=list.filter(l=>l.done).length,stars=program==='hajj'?readStars(list):[];cachedStars=stars;cachedBonusReady=program==='hajj'&&canOpenSouvenir(completed===12,stars,example,preview);
   const w=c.width,h=c.height;ctx.fillStyle='#141414';ctx.fillRect(0,0,w,h);ctx.strokeStyle='#c9ac6c';ctx.lineWidth=8;ctx.strokeRect(16,16,w-32,h-32);
   ctx.textAlign='left';ctx.fillStyle='#edc97b';ctx.font='bold 31px system-ui';if(boardLogo.complete&&boardLogo.naturalWidth)ctx.drawImage(boardLogo,66,25,260,70);else ctx.fillText('HAJJI.DIGITAL',66,70);
   ctx.fillStyle='#ffffff';ctx.font='bold 66px system-ui';ctx.fillText(program==='hajj'?'PETA PERJALANAN HAJI':'PETA PERJALANAN UMROH',66,151);
@@ -112,15 +115,16 @@ export function createWorldJourneyBoard(scene:THREE.Scene,access:DistrictBoardAc
    ctx.fillStyle=l.available&&!l.done?'#25211b':'#ffffff';ctx.font='bold 55px system-ui';ctx.fillText(String(l.number).padStart(2,'0'),x+22,y+63);
    ctx.font='bold 32px system-ui';const words=l.title.split(' ');let line='',yy=y+108;
    for(const word of words){const next=line?line+' '+word:word;if(ctx.measureText(next).width>tw-42&&line){ctx.fillText(line,x+22,yy,tw-42);yy+=39;line=word;}else line=next;}ctx.fillText(line,x+22,yy,tw-42);
-   ctx.font='bold 25px system-ui';ctx.fillStyle=l.done?'#edc97b':l.available?'#473512':'#e9dec8';ctx.fillText(stars.includes(l.number)?'★ BINTANG DITERIMA':l.done?'SELESAI · CEK PENJAGA':l.available?'KUNJUNGI GEDUNG':'TERKUNCI',x+22,y+185,tw-42);
+   ctx.font='bold 25px system-ui';ctx.fillStyle=l.done?'#edc97b':l.available?'#473512':'#e9dec8';ctx.fillText(questLevelLabel(l,stars,program==='hajj',preview).toUpperCase(),x+22,y+185,tw-42);
   }
   ctx.fillStyle='#edc97b';ctx.font='bold 26px system-ui';ctx.fillText(program==='hajj'?'GEDUNG OLEH-OLEH · '+(bonusReady()?'TERBUKA':example?'MODE LATIHAN':'KUMPULKAN 12 BINTANG'):'JALUR LATIHAN UMROH',66,989);
   if(program==='hajj')hitZones.push({x:66,y:936,w:1000,h:65,number:0});
   if(preview||example){ctx.textAlign='right';ctx.font='23px system-ui';ctx.fillText(example?'MODE CONTOH · GRATIS':'PRATINJAU DESAIN',w-66,989);ctx.textAlign='left';}
   texture.needsUpdate=true;
   count.textContent=program==='hajj'?'★ '+stars.length+' / 12 BINTANG':completed+' / '+list.length+' LEVEL';heading.textContent=program==='hajj'?'Peta Perjalanan Haji':'Peta Perjalanan Umroh';subtitle.textContent=(preview?'Pratinjau tanpa transaksi':example?'Mode CONTOH · gratis':demo?'Demo lokal':'Selamat datang, '+name)+' · Pilih gedung tujuan.';
-  grid.replaceChildren();for(const l of list){const b=elem('button','boardLevel '+(l.done?'done':l.available?'available':'locked'));b.type='button';b.dataset.level=String(l.number);b.disabled=!l.available||(!preview&&!l.href);b.append(elem('span','boardNumber',String(l.number).padStart(2,'0')),elem('strong','boardLevelTitle',l.title),elem('small','boardLevelStatus',stars.includes(l.number)?'★ Bintang diterima':l.done?'Selesai · temui penjaga':l.available?'Kunjungi gedung':'Terkunci'));b.onclick=()=>select(l.number);grid.append(b);}
-  foot.replaceChildren(close);if(program==='hajj'){const b=elem('button','boardBonus',bonusReady()?'Kunjungi Gedung Oleh-Oleh':'Gedung Oleh-Oleh · '+stars.length+'/12 bintang');b.disabled=!onSelect&&!bonusReady();b.onclick=bonus;foot.append(b);}
+  const suggested=suggestion();guide.replaceChildren(elem('strong','',suggested.label),elem('p','',suggested.detail));if(suggested.number!==null){const n=suggested.number,b=elem('button','boardNext',suggested.kind==='claim'?'Ambil bintang':suggested.kind==='bonus'?'Ambil oleh-oleh':suggested.kind==='resume'?'Lanjutkan misi':'Mulai misi');b.type='button';b.onclick=()=>n===SOUVENIR_NUMBER?bonus():select(n);guide.append(b);}
+  grid.replaceChildren();for(const l of list){const b=elem('button','boardLevel '+(l.done?'done':l.available?'available':'locked'));b.type='button';b.dataset.level=String(l.number);b.disabled=!l.available||(!preview&&!l.href);b.append(elem('span','boardNumber',String(l.number).padStart(2,'0')),elem('strong','boardLevelTitle',l.title),elem('small','boardLevelStatus',questLevelLabel(l,stars,program==='hajj',preview)));b.onclick=()=>select(l.number);grid.append(b);}
+  foot.replaceChildren(close);if(program==='hajj'){const b=elem('button','boardBonus',bonusReady()?'Kunjungi Gedung Oleh-Oleh':'Gedung Oleh-Oleh · '+stars.length+'/12 bintang');b.disabled=!cachedBonusReady;b.onclick=bonus;foot.append(b);}
  }
  const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();
  function tap(clientX:number,clientY:number,camera:THREE.Camera,canvas:HTMLCanvasElement){
@@ -134,5 +138,5 @@ export function createWorldJourneyBoard(scene:THREE.Scene,access:DistrictBoardAc
  function open(){draw();dialog.hidden=false;if(!dialog.open)dialog.showModal();close.focus();}
  draw();group.updateMatrixWorld(true);window.addEventListener('storage',draw);window.addEventListener(TICKET_PROGRESS_EVENT,draw);window.addEventListener('pageshow',e=>{if(e.persisted){launching=false;draw();}});
  document.documentElement.dataset.districtBoardReady='true';
- return {tap,open,launch,check,bonusReady,bonusMessage,refresh:draw,stars:()=>program==='hajj'&&!preview?readStars(levels(program)):[],claim:(n:number)=>{if(preview||program!=='hajj')return {stars:[],awarded:false,stored:false};const result=claimStar(levels(program),n);draw();return result;},sync:async()=>{if(ticketOwner()&&!demo&&!preview&&!example){await saveTicketProgress(progressRank(program));draw();}},available:()=>[...list.filter(l=>l.available).map(l=>l.number),...(cachedBonusReady?[SOUVENIR_NUMBER]:[])],next:()=>program==='hajj'&&!preview&&readStars(levels(program)).length===12?SOUVENIR_NUMBER:list.find(l=>l.available&&!l.done)?.number??(program==='hajj'?list.find(l=>l.done&&!readStars(list).includes(l.number))?.number:undefined)??list.at(-1)?.number??1,progress:()=>({done:list.filter(l=>l.done).length,total:list.length}),dispose:()=>{window.removeEventListener('storage',draw);window.removeEventListener(TICKET_PROGRESS_EVENT,draw);dialog.remove();texture.dispose();}};
+ return {tap,open,launch,check,bonusReady,bonusMessage,refresh:draw,stars:()=>program==='hajj'&&!preview?readStars(levels(program)):[],claim:(n:number)=>{if(preview||program!=='hajj')return {stars:[],awarded:false,stored:false};const result=claimStar(levels(program),n);draw();return result;},sync:async()=>{if(ticketOwner()&&!demo&&!preview&&!example){await saveTicketProgress(progressRank(program));draw();}},available:()=>[...list.filter(l=>l.available).map(l=>l.number),...(cachedBonusReady?[SOUVENIR_NUMBER]:[])],suggestion,targetTitle,next:()=>suggestion().number??list.at(-1)?.number??1,progress:()=>({done:list.filter(l=>l.done).length,total:list.length}),dispose:()=>{window.removeEventListener('storage',draw);window.removeEventListener(TICKET_PROGRESS_EVENT,draw);dialog.remove();texture.dispose();}};
 }
