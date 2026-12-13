@@ -48,7 +48,7 @@ export function mountSimplePlayHud(kind:Kind,character:CharacterMenuOptions={}){
  function candidates(includeNavigation=false):HTMLElement[]{
   let selector=kind==='field'?'#actions button':kind==='miqat'?'#miqatInteract,#miqatWalk':kind==='district'?'#interactButton':kind==='tawaf'?'#nextSai,#auto':kind==='sai'?'#next,#auto':'#cutButton,#action';
   let nodes=selector.split(',').flatMap(s=>Array.from(document.querySelectorAll<HTMLElement>(s))).filter(e=>shown(e)&&!(e as HTMLButtonElement).disabled);
-  if(!includeNavigation)nodes=nodes.filter(e=>!isNavigationAction(e.textContent??''));
+  if(!includeNavigation){const nearby=nodes.filter(e=>!isNavigationAction(e.textContent??''));if(nearby.length)nodes=nearby;else nodes=nodes.slice(0,1);}
   if(kind==='miqat'&&!includeNavigation)nodes=nodes.slice(0,1);
   if((kind==='tawaf'||kind==='sai')&&!includeNavigation)nodes=nodes.slice(0,1);
   return nodes;
