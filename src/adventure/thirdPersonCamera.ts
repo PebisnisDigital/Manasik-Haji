@@ -9,7 +9,7 @@ export class ThirdPersonCamera {
   private focus=new THREE.Vector3();private desired=new THREE.Vector3();
   private constrain:ReturnType<typeof createCameraCollision>;
   constructor(private camera:THREE.PerspectiveCamera,blockers:readonly THREE.Box3[]=[]){this.constrain=createCameraCollision(blockers,.24);}
-  orbitPitch(dy:number){if(Number.isFinite(dy))this.pitch=THREE.MathUtils.clamp(this.pitch+dy*.003,.045,.75);}
+  orbitPitch(dy:number){if(Number.isFinite(dy))this.pitch=THREE.MathUtils.clamp(this.pitch+dy*.003,.08,.65);}
   reset(){this.initialized=false;this.pitch=cameraPrefs.pitch;this.settingsRevision=-1;}
   update(x:number,z:number,yaw:number,dt:number,settings?:{indoor?:boolean;vehicle?:boolean;eye?:number}){
     const first=!!settings&&!settings.vehicle&&cameraPrefs.mode==='first';
