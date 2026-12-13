@@ -24,7 +24,7 @@ try{
  if(process.env.DISTRICT_QA_ONLY!=='vehicle'){
   const sentinels={'manasik-adventure-v46':'legacy-sentinel','manasik-tawaf-quest-v1':{version:1,stage:3,laps:7},'manasik-sai-quest-v1':{version:1,stage:1,legs:2}};
   const ctx=await context({},sentinels),p=await load(ctx);
-  await p.keyboard.down('KeyW');await p.locator('#pauseButton').click();await p.getByRole('button',{name:'Lanjutkan',exact:true}).click();const before=await snapshot(p);await p.waitForTimeout(350);const after=await snapshot(p);await p.keyboard.up('KeyW');assert(Math.hypot(after.x-before.x,after.z-before.z)<.02);
+  await p.keyboard.down('KeyW');await p.locator('#simpleGear').click();await p.locator('#simpleSettings[open]').waitFor();await p.locator('#simpleResume').click();const before=await snapshot(p);await p.waitForTimeout(350);const after=await snapshot(p);await p.keyboard.up('KeyW');assert(Math.hypot(after.x-before.x,after.z-before.z)<.02);
   await walk(p,-12,17);await p.keyboard.press('KeyE');await p.getByRole('button',{name:'Terima misi',exact:true}).click();assert.equal((await snapshot(p)).stage,1);
   await walk(p,-5,15,1);await p.keyboard.press('KeyE');await p.getByRole('button',{name:'Bawa koper',exact:true}).click();assert.equal((await snapshot(p)).stage,2);
   await walk(p,-4,21.5,.6);await p.keyboard.press('KeyE');assert.equal((await snapshot(p)).driving,true);assert.equal((await snapshot(p)).stage,3);

@@ -19,3 +19,5 @@
 .hasHajjField #guideArrival{display:none}
 
 @media(orientation:portrait) and (max-width:720px){.coreTouch .card{bottom:132px;left:10px;right:10px;width:auto;max-height:38vh;padding:12px}.coreTouch .walkJoy{width:88px;height:88px;bottom:16px;left:12px}.coreTouch .walkInfo{bottom:112px;left:12px}.coreTouch .guideArrival,.coreTouch .fieldClock{max-width:75vw;font-size:11px}.coreTouch .top{gap:5px;left:8px;right:8px}.coreTouch .top button,.coreTouch .top a{padding:8px;min-height:44px}}
+
+#coreScene.fallback{z-index:12;align-content:center;gap:16px;text-align:center}#coreScene.fallback .coreRecoveryLink{display:inline-flex;align-items:center;justify-content:center;padding:12px 20px;min-height:44px;border-radius:10px;background:#173d30;color:#fff5d9;font-weight:750;text-decoration:none;pointer-events:auto;position:relative;z-index:1}
