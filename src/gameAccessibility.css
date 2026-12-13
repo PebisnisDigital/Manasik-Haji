@@ -1,0 +1,30 @@
+/* Shared accessibility adjustments; do not alter game canvas or ritual geometry. */
+.gameControlHelp{display:grid;gap:8px;margin:8px 0;min-width:0}
+.gameControlHelp button{min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere;cursor:pointer;touch-action:manipulation}
+.gameControlHelp>button{width:100%;padding:8px 12px;border:1px solid #b99a50;border-radius:9px;background:#f2d695;color:#19382e;font-weight:750}
+.gameControlHelp>div:not([hidden]){display:grid;gap:8px;border:1px solid #b99a5077;border-radius:8px;padding:10px;font:inherit;line-height:1.5}
+.gameControlHelp [hidden]{display:none!important}
+.gameControlHelp p{margin:0;font-size:14px;line-height:1.5}
+.gameControlHelp span{font-size:12px;font-variant-numeric:tabular-nums}
+.gameHelpNav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.gameHelpNav button{border:1px solid #b99a50;border-radius:7px;padding:6px;background:#244638;color:#fff8e7;font-weight:700}
+.gameplaySettingsRows .comfortIntro{display:grid;grid-template-columns:1fr;gap:6px;margin:0 0 8px}
+.gameplaySettingsRows .comfortIntro .comfortNote{color:inherit!important;font-size:13px!important}
+.gameplaySettingsRows .comfortToggle{width:100%;min-height:44px;font-size:14px!important}
+.gameplaySettingsRows select,.gameplaySettingsRows button{min-height:44px}
+.gameplaySettingsRows input[type=range]{min-height:36px;width:100%;max-width:100%}
+.gameplaySettingsRows button:focus-visible,.gameplaySettingsRows input:focus-visible,.districtContextPrompt button:focus-visible,.simpleWorldPrompt button:focus-visible,.boardQuestGuide button:focus-visible{outline:3px solid #b88b2e;outline-offset:2px}
+html.comfortMode .districtHubMode .districtJoy,html.comfortMode.districtHubMode .districtJoy{width:clamp(96px,26vh,128px);height:clamp(96px,26vh,128px);background:#143c33d9;border:2px solid #f5ead0}
+html.comfortMode .simplePlay .walkJoy,html.comfortMode .simplePlay #joy,html.comfortMode .simplePlay .arenaLookPad{width:clamp(96px,26vh,128px)!important;height:clamp(96px,26vh,128px)!important;background:#143c33d9;border:2px solid #f5ead0}
+html.comfortMode .simplePlay .simpleGuide{font-size:16px;line-height:1.4;max-width:min(360px,58vw);background:#123a30f5}
+html.comfortMode .simplePlay .simpleTop strong,html.comfortMode .simplePlay .simpleTop small{font-size:16px}
+html.comfortMode .simplePlay .simpleWorldPrompt #simpleAction,html.comfortMode .simpleWorldChoices button,html.comfortMode .districtContextPrompt button{min-height:48px;font-size:15px;line-height:1.35}
+html.comfortMode .simpleWorldPrompt strong,html.comfortMode .districtContextPrompt strong{font-size:13px}
+html.comfortMode .districtGuardTalk .districtSpeech p{font-size:16px;line-height:1.5}
+html.comfortMode .districtGuardAnswer button,html.comfortMode .districtGuardAnswer input{min-height:48px;font-size:16px}
+html.comfortMode .districtHubMode .miniMap .cityNavHint,html.comfortMode.districtHubMode .miniMap .cityNavHint{font-size:13px;line-height:1.35;color:#fff0bd}
+html.comfortMode .boardLevelTitle,html.comfortMode .boardQuestGuide strong{font-size:15px;line-height:1.3}
+html.comfortMode .boardLevelStatus,html.comfortMode .boardQuestGuide p{font-size:13px;line-height:1.35}
+html.comfortMode .boardNext,html.comfortMode .boardBonus,html.comfortMode .boardBack,html.comfortMode .cityNavRetry{min-height:44px;font-size:13px}
+@media(max-height:420px){html.comfortMode .simplePlay .simpleGuide{font-size:14px;max-width:46vw}html.comfortMode .districtGuardTalk .districtSpeech p{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.gameplaySettingsRows *, .gameControlHelp *, .simpleWorldPrompt *, .districtContextPrompt *, .boardQuestGuide *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
