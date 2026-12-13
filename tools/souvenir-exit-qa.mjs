@@ -17,9 +17,9 @@ async function open(seed={},visit=false){
 try{
  await open();await page.goto(BASE+'/oleh-oleh.html?city=1');await page.locator('.roomFallback').waitFor();assert.match(await page.locator('.roomFallback').innerText(),/terkunci/);await ctx.close();report.push('Locked reward room without completion or visit');
  await open();await page.route('**/assets/*.js',r=>r.abort());await page.goto(BASE+'/oleh-oleh.html');await page.locator('#souvenirBootRecovery a').waitFor();assert.match(await page.locator('#souvenirBootRecovery a').getAttribute('href'),/district.html/);await ctx.close();report.push('Static exit remains visible if game module fails');
- await open(full,true);await page.goto(BASE+'/oleh-oleh.html?city=1');await page.locator('#souvenirRoom[data-ready=true]').waitFor();await page.locator('#giftDialog[open] [data-souvenir-exit]').waitFor();
+ await open(full,true);await page.goto(BASE+'/oleh-oleh.html?city=1');await page.locator('#souvenirRoom[data-ready=true]').waitFor();await page.locator('#souvenirExit').waitFor({state:'visible'});assert.equal(await page.locator('#giftDialog').evaluate(e=>e.open),false);
  await page.screenshot({path:'qa-output/souvenir-exit-ready.png'});
- await page.locator('#giftDialog[open] [data-souvenir-exit]').click();await page.waitForURL(u=>u.pathname.endsWith('/district.html')&&u.searchParams.get('board')==='demo',{timeout:40000});
+ await page.locator('#souvenirExit').click();await page.waitForURL(u=>u.pathname.endsWith('/district.html')&&u.searchParams.get('board')==='demo',{timeout:40000});
  assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('manasik-city-stars-v1'))),full['manasik-city-stars-v1']);
  assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('manasik-hajj-wada-v1'))),full['manasik-hajj-wada-v1']);
  await ctx.close();report.push('Completed local fixture can exit reward dialog to District within 40 seconds, preserving stars and Wada checkpoint');
