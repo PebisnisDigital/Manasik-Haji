@@ -31,6 +31,7 @@ import * as THREE from 'three';
 import {CrowdRenderer} from '../characters/CrowdRenderer.ts';
 import {resolveFrames} from '../characters/CrowdView.ts';
 import {Clip} from '../sim/States.ts';
+import {nextFrameDeadline} from '../mobilePerformance.ts';
 import {graphicsTier,createRenderBudget} from '../graphicsQuality.ts';
 import {scopedKey,tenantUrl} from '../tenant.ts';
 import {attachAdventureControls,cameraMove,stickVector} from './adventureControls.ts';
@@ -72,7 +73,7 @@ function boot(hub?:{access:import('./districtBoard.ts').DistrictBoardAccess;modu
   const canvas=el<HTMLCanvasElement>('districtWorld');canvas.tabIndex=0;
   const renderer=new THREE.WebGLRenderer({canvas,antialias:!hub&&graphicsTier()!=='low',powerPreference:graphicsTier()==='low'?'low-power':'high-performance'});
   renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;
-  const budget=createRenderBudget(renderer),world=createDistrictWorld(renderer,arafahToMuzdalifah,!!hub),camera=new THREE.PerspectiveCamera(61,1,.1,hub?125:230);
+  const budget=createRenderBudget(renderer,{externalCadence:true}),world=createDistrictWorld(renderer,arafahToMuzdalifah,!!hub),camera=new THREE.PerspectiveCamera(61,1,.1,hub?125:230);
   camera.far=graphicsTier()==='low'?(hub?100:130):(hub?320:230);camera.updateProjectionMatrix();
   const rig=new ThirdPersonCamera(camera,(hub?(hub.access.program==='hajj'?[...CITY_BUILDINGS,SOUVENIR_BUILDING]:CITY_BUILDINGS.slice(0,5)):BUILDINGS).map(b=>new THREE.Box3(new THREE.Vector3(b.x-b.w/2,0,b.z-b.d/2),new THREE.Vector3(b.x+b.w/2,b.height,b.z+b.d/2))));
   const journeyBus=()=>transfer?transferBus(save as TransferSave):busSpawn(save);
@@ -309,11 +310,11 @@ function boot(hub?:{access:import('./districtBoard.ts').DistrictBoardAccess;modu
   let walkingPath:Point[]=[],navigationTime=-Infinity,navigationStage=-1;
   el('mapRoute').setAttribute('points',TERMINAL_ROUTE.map(p=>`${p.x+70},${p.z+57}`).join(' '));
   function text(id:string,value:string){if(cache.get(id)!==value){el(id).textContent=value;cache.set(id,value);}}
-  let previous=performance.now(),frame=0,lastInputDraw=0;
+  let previous=performance.now(),frame=0,lastInputDraw=0,nextTick=-Infinity,lastTargetFps=0;
   let manualVelocity:MoveVector={x:0,z:0};
   let lastSafeGround:GroundPoint|null=null;
   function tick(now:number){
-    frame=requestAnimationFrame(tick);if(document.hidden||budget.lost()){previous=now;manualVelocity={x:0,z:0};return;}if(graphicsTier()==='low'&&now-previous<38)return;const dt=Math.min(.1,Math.max(0,(now-previous)/1000));previous=now;const active=controls.playable(),step=active?dt:0;clock+=step*1000;
+    frame=requestAnimationFrame(tick);if(document.hidden||budget.lost()){previous=now;nextTick=-Infinity;manualVelocity={x:0,z:0};return;}const targetFps=budget.targetFps();if(targetFps!==lastTargetFps){lastTargetFps=targetFps;nextTick=-Infinity;}const deadline=nextFrameDeadline(now,nextTick,targetFps);if(deadline===null)return;nextTick=deadline;const dt=Math.min(.1,Math.max(0,(now-previous)/1000));previous=now;const active=controls.playable(),step=active?dt:0;clock+=step*1000;
     let beforeX=hero.x,beforeZ=hero.z;
     const followingQueue=queuedBuilding!==null&&queueStage===2;
     if(!active||driving||cityVehicle||queuedBuilding!==null||entering||leavingBuilding)manualVelocity={x:0,z:0};
@@ -420,7 +421,7 @@ function boot(hub?:{access:import('./districtBoard.ts').DistrictBoardAccess;modu
   if(import.meta.env.DEV){
     const lights:string[]=[],colorMapsNotSRGB:string[]=[];let casters=0;
     world.scene.traverse(o=>{if(o instanceof THREE.Light)lights.push(o.type+':'+o.intensity);if(o instanceof THREE.Mesh){if(o.castShadow)casters++;for(const m of Array.isArray(o.material)?o.material:[o.material])if('map'in m&&m.map instanceof THREE.Texture&&m.map.colorSpace!==THREE.SRGBColorSpace)colorMapsNotSRGB.push(m.type);}});
-    Object.defineProperty(window,'__districtDebug',{configurable:true,value:Object.freeze({snapshot:()=>({stage:save.stage,transfer:transfer?{id:transfer.id,gate:(save as TransferSave).gate}:null,avatar:save.avatar,life:life.snapshot(),driving,x:hero.x,z:hero.z,heading,cameraYaw,bus:{...bus},errands:{...errands},hasan:{...hasan},calls:renderer.info.render.calls,npcs:npcs.length,waiting:npcs.filter(n=>n.waiting).length,playable:controls.playable(),presentation:{focus:{...cameraPresentation.focus},framing:{...rig.framing},camera:camera.position.toArray(),fov:camera.fov,locomotion:{moving:playerMotion.moving,phase:playerMotion.phase,...playerMotion.pose},wheels:world.wheels.map(w=>({front:w.front,steer:w.steering.rotation.y,roll:w.rolling.rotation.x}))},lighting:{lights:[...lights],casters,environment:!!world.scene.environment,shadowMap:renderer.shadowMap.enabled,toneMapping:renderer.toneMapping,colorMapsNotSRGB:[...colorMapsNotSRGB]}})})});
+    Object.defineProperty(window,'__districtDebug',{configurable:true,value:Object.freeze({snapshot:()=>({stage:save.stage,transfer:transfer?{id:transfer.id,gate:(save as TransferSave).gate}:null,avatar:save.avatar,life:life.snapshot(),driving,x:hero.x,z:hero.z,heading,cameraYaw,bus:{...bus},errands:{...errands},hasan:{...hasan},calls:renderer.info.render.calls,performance:budget.snapshot(),npcs:npcs.length,waiting:npcs.filter(n=>n.waiting).length,playable:controls.playable(),presentation:{focus:{...cameraPresentation.focus},framing:{...rig.framing},camera:camera.position.toArray(),fov:camera.fov,locomotion:{moving:playerMotion.moving,phase:playerMotion.phase,...playerMotion.pose},wheels:world.wheels.map(w=>({front:w.front,steer:w.steering.rotation.y,roll:w.rolling.rotation.x}))},lighting:{lights:[...lights],casters,environment:!!world.scene.environment,shadowMap:renderer.shadowMap.enabled,toneMapping:renderer.toneMapping,colorMapsNotSRGB:[...colorMapsNotSRGB]}})})});
   }
   frame=requestAnimationFrame(tick);
   window.addEventListener('pagehide',e=>{controls.clear();audio.stop();if(e.persisted)return;cancelAnimationFrame(frame);cancelAnimationFrame(resizeFrame);canvasObserver?.disconnect();window.removeEventListener('resize',scheduleResize);window.removeEventListener('orientationchange',scheduleResize);document.removeEventListener('fullscreenchange',onFullscreen);viewport?.removeEventListener('resize',scheduleResize);promptObserver?.disconnect();cityMinimap?.dispose();if(navigationArrow){world.scene.remove(navigationArrow);navigationArrow.dispose();}journeyBoard?.dispose();city?.dispose();life.dispose();controls.dispose();audio.dispose();player.dispose();crowd?.dispose();salma?.dispose();budget.dispose();world.dispose();renderer.dispose();},{once:true});

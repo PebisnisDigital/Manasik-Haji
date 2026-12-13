@@ -29,13 +29,14 @@ export function createLivePlazas(scene:THREE.Scene,places:readonly Place[]){
  const cream=material(0xfffaf0),gold=material(0xd6b46b,.18),light=material(0xffd88d,1.9);
  const cube=new THREE.BoxGeometry(1,1,1);geometries.push(cube);
  const signGeo=new THREE.PlaneGeometry(1,1);geometries.push(signGeo);
+ const signMaterials=new Map<string,THREE.MeshBasicMaterial>(),lite=graphicsTier()==='low';
  const obj=new THREE.Object3D();
  function sign(parent:THREE.Group,title:string,sub:string,x:number,y:number,z:number,w:number,h:number,background='#173d32'){
-  const c=document.createElement('canvas');c.width=768;c.height=192;const ctx=c.getContext('2d')!;ctx.fillStyle=background;ctx.fillRect(0,0,768,192);ctx.strokeStyle='#d7b776';ctx.lineWidth=5;ctx.strokeRect(5,5,758,182);ctx.fillStyle='#fff1c9';ctx.textAlign='center';ctx.font='bold 62px system-ui';ctx.fillText(title,384,86,728);ctx.font='bold 31px system-ui';ctx.fillText(sub,384,143,728);
-  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;textures.push(tex);const m=new THREE.MeshBasicMaterial({map:tex,toneMapped:false});materials.push(m);
+  const key=JSON.stringify([title,sub,background]);let m=signMaterials.get(key);if(!m){const c=document.createElement('canvas');c.width=lite?384:768;c.height=lite?96:192;const ctx=c.getContext('2d')!;if(lite)ctx.scale(.5,.5);ctx.fillStyle=background;ctx.fillRect(0,0,768,192);ctx.strokeStyle='#d7b776';ctx.lineWidth=5;ctx.strokeRect(5,5,758,182);ctx.fillStyle='#fff1c9';ctx.textAlign='center';ctx.font='bold 62px system-ui';ctx.fillText(title,384,86,728);ctx.font='bold 31px system-ui';ctx.fillText(sub,384,143,728);
+  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;textures.push(tex);m=new THREE.MeshBasicMaterial({map:tex,toneMapped:false});materials.push(m);signMaterials.set(key,m);}
   const mesh=new THREE.Mesh(signGeo,m);mesh.position.set(x,y,z);mesh.scale.set(w,h,1);parent.add(mesh);
  }
- function tag(root:THREE.Group,name:string,height:number){const c=document.createElement('canvas');c.width=384;c.height=80;const ctx=c.getContext('2d')!;drawNamePlate(ctx,name);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;textures.push(t);const m=new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false});materials.push(m);const s=new THREE.Sprite(m);s.position.set(0,height+.30,0);s.scale.set(1.85,.385,1);root.add(s);return s;}
+ function tag(root:THREE.Group,name:string,height:number){const c=document.createElement('canvas');c.width=lite?256:384;c.height=lite?64:80;const ctx=c.getContext('2d')!;drawNamePlate(ctx,name);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;textures.push(t);const m=new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false});materials.push(m);const s=new THREE.Sprite(m);s.position.set(0,height+.30,0);s.scale.set(1.85,.385,1);root.add(s);return s;}
  function point(p:Place,x:number,z:number):Point{return {x:p.x+Math.cos(p.yaw)*x+Math.sin(p.yaw)*z,z:p.z-Math.sin(p.yaw)*x+Math.cos(p.yaw)*z};}
  const lanes:{place:Place;actors:QueueActor[];decor:THREE.Group;clock:number;ticket:QueueTicket|null}[]=[];
  for(const p of places){
@@ -52,7 +53,7 @@ export function createLivePlazas(scene:THREE.Scene,places:readonly Place[]){
   // Only functional queue furniture is built; shared driveable vehicles live in missionCity.
   for(const b of batches.values()){const mesh=new THREE.InstancedMesh(b.geo,b.mat,b.matrices.length);b.matrices.forEach((matrix,i)=>mesh.setMatrixAt(i,matrix));mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();g.add(mesh);}
   const actors:QueueActor[]=[];
-  for(let i=0;i<=(graphicsTier()==='low'?2:QUEUE_COUNT);i++){const female=i%2===1,height=female?1.57+(i%3)*.045:1.67+(i%3)*.06;const root=humanActor(scene,0xf1e7d4,female,height,undefined,{palette:(p.number*3+i)%10,build:.91+(i%4)*.06,brightness:.95+(i%3)*.025,cull:true,registration:true});root.userData.noCollision=true;const label=tag(root,plazaName(p.number,i),height);actors.push({root,tag:label});}
+  for(let i=0;i<=(lite?2:QUEUE_COUNT);i++){const female=i%2===1,height=female?1.57+(i%3)*.045:1.67+(i%3)*.06;const root=humanActor(scene,0xf1e7d4,female,height,undefined,{palette:(p.number*3+i)%10,build:.91+(i%4)*.06,brightness:.95+(i%3)*.025,cull:true,registration:true});root.userData.noCollision=true;const label=tag(root,plazaName(p.number,i),height);actors.push({root,tag:label});}
   lanes.push({place:p,actors,decor:g,clock:(p.number*.71)%QUEUE_PERIOD,ticket:null});
  }
  let cycles=0;

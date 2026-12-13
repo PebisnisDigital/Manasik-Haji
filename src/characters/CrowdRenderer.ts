@@ -1,3 +1,4 @@
+import {activeUploadRange} from '../mobilePerformance.ts';
 import {graphicsTier} from '../graphicsQuality.ts';
 /**
  * CrowdRenderer.ts — draws the whole crowd in a handful of draw calls.
@@ -439,10 +440,11 @@ export class CrowdRenderer {
       l.geometry.instanceCount = l.count;
       this.stats.perLod[this.lite?2:i] = l.count;
       if (l.count > 0) {
-        l.iPos.addUpdateRange(0, l.count * 3);
-        l.iOrient.addUpdateRange(0, l.count * 3);
-        l.iAnim.addUpdateRange(0, l.count * 4);
-        l.iMisc.addUpdateRange(0, l.count * 3);
+        // Full active range is rewritten every frame. Discard queued ranges
+        // when rendering was throttled or a group was not drawn.
+        for(const attr of [l.iPos,l.iOrient,l.iAnim,l.iMisc]){
+          attr.clearUpdateRanges();const range=activeUploadRange(l.count,attr.itemSize);attr.addUpdateRange(range.start,range.count);
+        }
         l.iPos.needsUpdate = true;
         l.iOrient.needsUpdate = true;
         l.iAnim.needsUpdate = true;
@@ -456,7 +458,7 @@ export class CrowdRenderer {
       const n = this.quality.blobShadows ? this.stats.drawn : 0;
       this.blobGeom.instanceCount = n;
       if (n > 0) {
-        this.blobPos.addUpdateRange(0, n * 4);
+        this.blobPos.clearUpdateRanges();this.blobPos.addUpdateRange(0, n * 4);
         this.blobPos.needsUpdate = true;
         calls++;
         tris += 8 * n;
