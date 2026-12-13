@@ -177,19 +177,19 @@ function boot(hub?:{access:import('./districtBoard.ts').DistrictBoardAccess;modu
     try{await journeyBoard.sync();}catch{showDialog(title,'Bintang tersimpan di perangkat ini. Sinkronisasi akun belum berhasil; coba lagi sebelum keluar agar progres tersedia di perangkat lain.',[{text:'Coba lagi',run:()=>{void receiveStar(number);}}],'SINKRONISASI BELUM BERHASIL');return;}finally{starSaving=false;}
     award.stars=journeyBoard.stars();refreshStars();targetLevel=journeyBoard.next();pendingExit=null;clearDistrictVisit();
     const celebration=starCelebration(number,award.stars.length,uncelebratedStars.has(number)&&award.stars.includes(number));uncelebratedStars.delete(number);
-    showDialog(title,(award.awarded?'Alhamdulillah! Level '+number+' telah selesai. Saya berikan satu bintang emas.':'Level '+number+' sudah selesai dan bintangnya sudah tercatat.')+' Total bintang: '+award.stars.length+'/12. '+(award.stars.length===12?'Selamat! Semua bintang terkumpul.':'Silakan lanjutkan perjalanan ke gedung berikutnya.'),[{text:award.stars.length===12?'Menuju Gedung Oleh-Oleh':'Lanjut perjalanan',id:'guardStar',run:()=>{if(award.stars.length===12){targetLevel=SOUVENIR_NUMBER;toast('Ikuti jalur hijau menuju Gedung Oleh-Oleh.');}}}],'★ '+award.stars.length+' / 12 BINTANG PERJALANAN');
+    showDialog(title,(award.awarded?'Alhamdulillah! Level '+number+' telah selesai. Saya berikan satu bintang emas.':'Level '+number+' sudah selesai dan bintangnya sudah tercatat.')+' Total bintang: '+award.stars.length+'/12. '+(award.stars.length===12?'Selamat! Semua bintang terkumpul.':'Silakan lanjutkan perjalanan ke gedung berikutnya.'),[{text:award.stars.length===12?'Menuju Gedung Oleh-Oleh':'Lanjut perjalanan',id:'guardStar',run:()=>{if(celebration&&sound)void audio.start().then(ok=>{if(ok&&!document.hidden&&!guardTalk&&!dialog.open)audio.reward();});if(award.stars.length===12){targetLevel=SOUVENIR_NUMBER;toast('Ikuti jalur hijau menuju Gedung Oleh-Oleh.');}}}],'★ '+award.stars.length+' / 12 BINTANG PERJALANAN');
     if(celebration){const badge=document.createElement('section');badge.className='earnedStar';const symbol=document.createElement('span');symbol.textContent='★';symbol.setAttribute('aria-hidden','true');const title=document.createElement('strong');title.textContent=celebration.title;const detail=document.createElement('small');detail.textContent=celebration.detail;badge.append(symbol,title,detail);el('dialogText').before(badge);if(celebration.complete)badge.dataset.complete='true';}
   }
   function souvenirEnter(){
     if(!city||!journeyBoard||cityVehicle||guardTalk||!hub)return;
     const b=SOUVENIR_BUILDING,g=city.guardPoint(b.number);if(!g||Math.hypot(hero.x-g.x,hero.z-g.z)>3.5){toast('Dekati Pak Rahmat di depan Gedung Oleh-Oleh.');return;}
     targetLevel=SOUVENIR_NUMBER;guardNumber=b.number;controls.clear();lookStick.set(0,0);
-    guardTalk=mountDistrictGuard({
+    audio.stop();guardTalk=mountDistrictGuard({
      title:b.guardName+' · Gedung Oleh-Oleh',intro:'Assalamualaikum! Saya periksa tiket dan 12 bintang sebelum Anda menerima oleh-oleh.',entryLabel:'POTONG PITA & MASUK',
      playerName:hub.access.name,practice:new URLSearchParams(location.search).get('board')==='preview'||(['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(location.search).get('board')==='demo'),example:isExampleMode(),validCode:validExampleCode,
      verify:identity=>verifyDistrictIdentity(identity,hub.access.program),
      check:()=>{const allowed=journeyBoard.bonusReady();return {allowed,done:false,message:allowed?'Alhamdulillah, 12 bintang lengkap! Mari potong pita dan ambil oleh-oleh perjalanan Anda.':journeyBoard.bonusMessage()+' Bintang: '+journeyBoard.stars().length+'/12.'};},
-     onClose:()=>{guardNumber=null;guardTalk=null;rig.reset();controls.clear();canvas.focus();},
+     onClose:()=>{guardNumber=null;guardTalk=null;rig.reset();controls.clear();resumeAudio();canvas.focus();},
      onDone:()=>{},
      onEnter:()=>{if(!journeyBoard.bonusReady())return;city.celebrateSouvenir();entering={number:SOUVENIR_NUMBER,code:'',phase:'approach',elapsed:0};controls.clear();}
     });
@@ -199,11 +199,11 @@ function boot(hub?:{access:import('./districtBoard.ts').DistrictBoardAccess;modu
     const building=city.places.find(b=>b.number===queueAuthorized);if(!building)return;
     const number=building.number,initial=journeyBoard.check(number);
     guardNumber=number;controls.clear();lookStick.set(0,0);
-    guardTalk=mountDistrictGuard({
+    audio.stop();guardTalk=mountDistrictGuard({
      title:building.guardName+' · Gedung '+number,playerName:hub?.access.name??'',practice:initial.preview||(['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(location.search).get('board')==='demo'),example:initial.example,validCode:validExampleCode,
      verify:identity=>verifyDistrictIdentity(identity,hub!.access.program),
      check:code=>{const r=journeyBoard.check(number);const done=r.done&&hub?.access.program==='hajj'&&!r.preview;const allowed=r.allowed&&(!r.example||validExampleCode(code));return {done,allowed,message:done?'Alhamdulillah, level ini sudah selesai. Mau main lagi atau langsung terima bintang?':allowed?'Alhamdulillah, '+(r.preview?'izin masuk simulasi tersedia.':'akses aktif dan progres sesuai. Silakan masuk.'):'Maaf, '+(r.example&&!validExampleCode(code)?'kode akses belum benar.':'Selesaikan Level '+(number-1)+' · '+r.previousTitle+' terlebih dahulu.')};},
-     onClose:()=>{city.leaveQueue(number);queuedBuilding=null;queueAuthorized=null;guardNumber=null;guardTalk=null;rig.reset();controls.clear();canvas.focus();},
+     onClose:()=>{city.leaveQueue(number);queuedBuilding=null;queueAuthorized=null;guardNumber=null;guardTalk=null;rig.reset();controls.clear();resumeAudio();canvas.focus();},
      onDone:()=>receiveStar(number),
      onEnter:(code,replay)=>{if(initial.preview){journeyBoard.launch(number,code);return;}entering={number,code,replay,phase:'approach',elapsed:0};controls.clear();document.documentElement.dataset.cityEntry='approach';}
     });
@@ -292,8 +292,7 @@ function boot(hub?:{access:import('./districtBoard.ts').DistrictBoardAccess;modu
   // A genuine user gesture unlocks audio on mobile browsers. No forced autoplay.
   canvas.addEventListener('pointerdown',resumeAudio,{signal:audioEvents.signal});
   window.addEventListener('keydown',e=>{if(!e.repeat&&['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))resumeAudio();},{signal:audioEvents.signal});
-  joyElementAudio();
-  function joyElementAudio(){el('joy').addEventListener('pointerdown',resumeAudio,{signal:audioEvents.signal});}
+  el('joy').addEventListener('pointerdown',resumeAudio,{signal:audioEvents.signal});
   const avatar=el<HTMLSelectElement>('districtAvatar');avatar.value=save.avatar;avatar.disabled=!!readSetup();
   if(transfer){const article=intro.querySelector('article')!;article.querySelector('h1,h2')!.textContent='Bersama '+transferGuide+' menuju '+transfer.title;const description=article.querySelector('p');if(description)description.textContent='Naik bus, kemudikan mengikuti rute kota, lalu temui '+transferGuide+' di terminal. Setelah perjalanan ini, kamu langsung memulai misi '+transfer.title+'.';el('npcFarid').innerHTML='PETUGAS ROMBONGAN';el('npcSalma').textContent=transferGuide.toUpperCase()+' · PENDAMPING';el('districtCoins').closest('.rewardCard')?.setAttribute('hidden','');}
   el<HTMLButtonElement>('startDistrict').disabled=false;el('startDistrict').textContent=save.stage?'Lanjutkan perjalanan':'Mulai jelajahi kawasan';
