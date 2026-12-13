@@ -1,0 +1,76 @@
+name: Game final QA (isolated)
+on:
+  push:
+    branches: ['game/final-qa-12']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: game-final-qa-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  browser-qa:
+    if: github.ref == 'refs/heads/game/final-qa-12'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        suite: [early, field, late, bus, smoke, recovery, souvenir, magic, nusuk, district, mobile]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.16.0'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Execute isolated local browser suite
+        env:
+          SUITE: ${{ matrix.suite }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p qa-output
+          if [[ "$SUITE" == mobile ]]; then
+            npm run qa:mobile
+            exit
+          fi
+          if [[ "$SUITE" == district ]]; then
+            npm run dev -- --host 127.0.0.1 --port 5173 --strictPort > /tmp/game-qa-server.log 2>&1 &
+            port=5173
+          else
+            npm run preview -- --host 127.0.0.1 --port 4173 --strictPort > /tmp/game-qa-server.log 2>&1 &
+            port=4173
+          fi
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for n in $(seq 1 90); do
+            if curl --fail --silent "http://127.0.0.1:$port/offline.html" >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent "http://127.0.0.1:$port/offline.html" >/dev/null
+          export ADVENTURE_QA_URL="http://127.0.0.1:$port"
+          case "$SUITE" in
+            early|field|late|bus|smoke) node tools/simple-play-qa.mjs "$SUITE" ;;
+            recovery) npm run qa:recovery ;;
+            souvenir) node tools/souvenir-exit-qa.mjs ;;
+            magic) npm run qa:magic ;;
+            nusuk) npm run qa:nusuk ;;
+            district) npm run qa:district ;;
+            *) exit 2 ;;
+          esac
+      - name: Save test evidence (no database, no auth state)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: game-qa-${{ matrix.suite }}
+          path: |
+            qa-output/*-qa.json
+            qa-output/*-failure.png
+          if-no-files-found: ignore
+          retention-days: 7
