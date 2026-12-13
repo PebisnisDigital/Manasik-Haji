@@ -39,7 +39,7 @@ export function updateHumanActors(scene:THREE.Scene,dt:number,active:boolean,cam
   camera.updateMatrixWorld();visibleFrustum.setFromProjectionMatrix(clipMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
   const low=graphicsTier()==='low';
   for(const a of pool.actors){
-    if(!a.root.parent||!a.root.visible)continue;
+    if(!a.root.parent||!a.root.visible){if(a.ready){a.ready=false;a.motion.reset();}continue;}
     const p=a.root.position,distance=a.ready?Math.hypot(p.x-a.x,p.z-a.z):0;
     const pose=a.motion.update(Math.min(distance,.6),dt,active);a.ready=true;a.x=p.x;a.z=p.z;
     if(a.root.userData.praying){if(active)a.prayerTime=(a.prayerTime+dt*.15)%1;resolveFrames(Clip.DUA,a.prayerTime,pose);pose.frameB=pose.f0;pose.blend=0;}
