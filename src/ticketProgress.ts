@@ -16,7 +16,11 @@ export const uniqueStars=(raw:unknown):number[]=>Array.isArray(raw)?[...new Set(
 export function mergeStars(...lists:unknown[]){return uniqueStars(lists.flatMap(uniqueStars));}
 export const fingerprint=(s:Snapshot)=>JSON.stringify(Object.entries(s).sort(([a],[b])=>a.localeCompare(b)));
 export const TICKET_PROGRESS_EVENT='hajji-ticket-progress-sync';
-const notify=(state:'saving'|'saved'|'pending')=>{if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent(TICKET_PROGRESS_EVENT,{detail:state}));};
+export type TicketSyncState='saving'|'saved'|'pending';
+let syncState:TicketSyncState='pending';
+export const ticketSyncState=()=>syncState;
+export const notifyTicketSync=(state:TicketSyncState)=>{syncState=state;if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent(TICKET_PROGRESS_EVENT,{detail:state}));};
+const notify=notifyTicketSync;
 function parse(raw:string|null){try{return JSON.parse(raw??'null');}catch{return null;}}
 const nameKey=(n:unknown)=>typeof n==='string'?n.trim().replace(/\s+/g,' ').toLowerCase():'';
 function legacyMatches(name:string,program:string){const expected=nameKey(name);if(!expected||expected==='petualang')return false;const story=parse(localStorage.getItem('manasik-travel-story-v1'));const key=program==='hajj'?'manasik-hajj-miqat-v1':'umroh-digital-preview-umrah';const core=parse(localStorage.getItem(key))??parse(localStorage.getItem(key+'.backup'));return nameKey(story?.name)===expected&&nameKey(core?.name)===expected&&core?.program===program&&core?.version===1;}
@@ -41,26 +45,36 @@ async function request(op:'progress-get'|'progress-save',id:string,extra:object=
  const p=data.progress;if(p!==null&&(!Number.isInteger(p?.rank)||p.rank<0||p.rank>168||!p.snapshot||typeof p.snapshot!=='object'||Array.isArray(p.snapshot)))throw Error('Cadangan progres tidak valid.');
  return p;
 }
+/** Server may merge additional stars or choose a newer canonical checkpoint. Never acknowledge a local write absent from its receipt. */
+export function snapshotConfirmed(local:Snapshot,remote:Snapshot){return Object.entries(local).every(([base,raw])=>base===STAR_BASE?uniqueStars(parse(raw)).every(n=>uniqueStars(parse(remote[base]??null)).includes(n)):remote[base]===raw);}
 function confirmSaved(result:Remote,snapshot:Snapshot){
  if(!result||uniqueStars(parse(snapshot[STAR_BASE]??null)).some(n=>!uniqueStars(parse(result.snapshot[STAR_BASE]??null)).includes(n)))throw Error('Bintang belum dikonfirmasi server.');
 }
-export async function syncTicketProgress(rank:()=>number){
- const id=ticketOwner();if(!id)return;
- const remote=await request('progress-get',id),local=captureTicketProgress(id);
- // Never skip uploads merely because both devices have the same aggregate score.
- const differs=Object.keys(local).some(k=>local[k]!==remote?.snapshot[k]);
- if(differs){await saveTicketProgress(Math.max(rank(),remote?.rank??0));return;}
- if(remote)restoreTicketProgress(remote.snapshot,true,id,local);
- notify('saved');
-}
-export async function saveTicketProgress(rank:number,options:{restore?:boolean;keepalive?:boolean}={}){
- const id=ticketOwner();if(!id)return;
- const snapshot=captureTicketProgress(id);if(!Object.keys(snapshot).length)return;
+export async function syncTicketProgress(rank:()=>number):Promise<Snapshot|null>{
+ const id=ticketOwner();if(!id)return null;
  notify('saving');
  try{
-  const result=await request('progress-save',id,{rank:Math.max(0,Math.min(168,Math.round(rank))),snapshot},options.keepalive??false);
+  const remote=await request('progress-get',id),local=captureTicketProgress(id);
+  // Compare every record, not merely the aggregate rank.
+  const differs=Object.keys(local).some(k=>local[k]!==remote?.snapshot[k]);
+  if(differs)return await saveTicketProgress(Math.max(rank(),remote?.rank??0));
+  if(remote)restoreTicketProgress(remote.snapshot,true,id,local);
+  const receipt=remote?.snapshot??{};
+  notify(snapshotConfirmed(captureTicketProgress(id),receipt)?'saved':'pending');return receipt;
+ }catch(error){if(ticketOwner()===id)notify('pending');throw error;}
+}
+export async function saveTicketProgress(rank:number,options:{restore?:boolean;keepalive?:boolean}={}):Promise<Snapshot|null>{
+ const id=ticketOwner();if(!id)return null;
+ const snapshot=captureTicketProgress(id);if(!Object.keys(snapshot).length)return {};
+ notify('saving');
+ try{
+  // Fetch keepalive has a small body quota. Do not truncate a checkpoint or claim success.
+  const payload={rank:Math.max(0,Math.min(168,Math.round(rank))),snapshot};
+  if(options.keepalive&&new TextEncoder().encode(JSON.stringify({member_id:id,...payload})).byteLength>60000)throw Error('Cadangan terlalu besar untuk dikirim saat keluar.');
+  const result=await request('progress-save',id,payload,options.keepalive??false);
   confirmSaved(result,snapshot);
   if(options.restore!==false&&result)restoreTicketProgress(result.snapshot,true,id,snapshot);
-  notify('saved');
- }catch(error){notify('pending');throw error;}
+  const receipt=result?.snapshot??{};
+  notify(snapshotConfirmed(captureTicketProgress(id),receipt)?'saved':'pending');return receipt;
+ }catch(error){if(ticketOwner()===id)notify('pending');throw error;}
 }
