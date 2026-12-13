@@ -1,3 +1,4 @@
+import {promptPlacement} from './gameControlHelp.ts';
 import {installTicketAutosave} from './ticketAutosave.ts';
 import {mountCharacterMenu,type CharacterMenuOptions} from './characterMenu.ts';
 import {mountAffiliateHud} from './gameAffiliateHud.ts';
@@ -24,12 +25,12 @@ export function mountSimplePlayHud(kind:Kind,character:CharacterMenuOptions={}){
  let choiceSignature='';
  function placeWorldPrompt(){
   const a=worldActionAnchor(),w=innerWidth,h=innerHeight;
-  if(!prompt.hidden){const pw=prompt.offsetWidth,ph=prompt.offsetHeight;const assist=/^(BANTU JALAN|HENTIKAN BANTUAN)/i.test(action.textContent??'');const anchored=!assist&&!!a?.near&&a.visible;
+  if(!prompt.hidden){const pw=prompt.offsetWidth,ph=prompt.offsetHeight;const assist=/^(BANTU JALAN|HENTIKAN BANTUAN)/i.test(action.textContent??'');const anchored=promptPlacement(!!a?.near,!!a?.visible,assist)==='anchored';
    const x=anchored?a.x:w*.5,y=anchored?a.y:h-38;
    prompt.style.left=Math.round(Math.max(10,Math.min(w-pw-10,x-pw/2)))+'px';
    prompt.style.top=Math.round(Math.max(65,Math.min(h-ph-12,y-ph-14)))+'px';
    prompt.classList.toggle('worldAnchored',anchored);
-   prompt.style.visibility=!assist&&a?.near&&!a.visible?'hidden':'visible';
+   prompt.style.visibility='visible';
   }
   if(!disposed)worldFrame=requestAnimationFrame(placeWorldPrompt);
  }
@@ -79,7 +80,7 @@ export function mountSimplePlayHud(kind:Kind,character:CharacterMenuOptions={}){
  const reset=()=>{clearSimpleInput();queue();};
  window.addEventListener('keydown',e=>{if(e.code.startsWith('Shift')&&!overlay()&&!simpleMenuOpen()){setSimpleShift(true);queue();}if(e.code==='KeyE'&&!e.repeat&&['field','tawaf','sai'].includes(kind)&&!simpleMenuOpen()&&!overlay()){e.preventDefault();if(candidates().length>1)choices.querySelector('button')?.focus();else if(!action.hidden)action.click();}});
  window.addEventListener('keyup',e=>{if(e.code.startsWith('Shift')){setSimpleShift(false);queue();}});window.addEventListener('blur',reset);window.addEventListener('orientationchange',reset);document.addEventListener('visibilitychange',reset);
- document.addEventListener('keydown',e=>{if(e.key!=='Tab'||!activePopup||activePopup.hidden)return;const items=Array.from(activePopup.querySelectorAll<HTMLElement>('button:not(:disabled),a[href],select:not(:disabled),[tabindex="0"]')).filter(e=>e.getClientRects().length>0);if(!items.length)return;const first=items[0],last=items.at(-1)!;if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}});
+ document.addEventListener('keydown',e=>{if(e.key!=='Tab'||!activePopup||activePopup.hidden)return;const items=Array.from(activePopup.querySelectorAll<HTMLElement>('button:not(:disabled),a[href],select:not(:disabled),input:not(:disabled),textarea:not(:disabled),[tabindex="0"]')).filter(e=>e.getClientRects().length>0);if(!items.length)return;const first=items[0],last=items.at(-1)!;if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}});
  const observer=new MutationObserver(records=>{if(records.some(r=>!(r.target instanceof Element?r.target:r.target.parentElement)?.closest('#simplePlay,#simpleSettings')))queue();});observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden','disabled','class','open']});
  document.addEventListener('close',e=>{if(e.target!==dialog){queue();requestAnimationFrame(()=>{if(!disposed&&!overlay()&&!simpleMenuOpen())el('simpleGear').focus();});}},true);
  window.addEventListener('pageshow',event=>{if(event.persisted&&kind!=='field'&&kind!=='miqat')location.reload();});
