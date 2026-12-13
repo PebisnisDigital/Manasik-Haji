@@ -1,0 +1,22 @@
+name: Push foundation tests
+on:
+  push:
+    branches: [feature/haji-push-stage-01]
+  pull_request:
+    paths:
+      - 'server/pushPolicy*'
+      - 'tools/pwa-worker.js'
+      - '.github/workflows/push-foundation.yml'
+      - 'package.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  push-foundation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm run test:push
