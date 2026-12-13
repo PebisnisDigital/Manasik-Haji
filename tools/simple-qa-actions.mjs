@@ -2,9 +2,10 @@
 export async function pressAction(page,name,touch=false){
  const press=l=>touch?l.tap():l.click();
  if(!await page.locator('#simplePlay').count())return press(page.getByRole('button',{name,exact:true}));
- await press(page.locator('#simpleAction'));
- const menu=page.locator('#simpleSettings[open]');
- if(await menu.count())await press(menu.getByRole('button',{name,exact:true}));
+ const choice=page.locator('.simpleWorldChoices').getByRole('button',{name,exact:true});
+ const single=page.locator('#simpleAction');
+ await page.waitForFunction(name=>{const single=document.querySelector('#simpleAction');const choices=Array.from(document.querySelectorAll('.simpleWorldChoices button'));return choices.some(b=>b.textContent===name&&b.getClientRects().length>0)||!!single&&!single.hidden&&!single.disabled&&single.getClientRects().length>0&&single.textContent?.trim().toLocaleUpperCase('id-ID')===name.trim().toLocaleUpperCase('id-ID');},name,{timeout:150000});
+ if(await choice.isVisible())await press(choice);else await press(single);
 }
 export async function fieldAction(page,name,touch=false){
  await page.waitForFunction(name=>Array.from(document.querySelectorAll('#actions button')).some(b=>!b.disabled&&(b.textContent===name||b.textContent==='Jalan ke lokasi'||b.textContent?.startsWith('Dekati '))),name,{timeout:150000});
