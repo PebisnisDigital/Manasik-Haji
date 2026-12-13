@@ -6,7 +6,23 @@ const within=(p:Point,r:Rect,pad=0)=>Math.abs(p.x-r.x)<r.w/2+pad&&Math.abs(p.z-r
 const STEP=3,W=Math.floor((CITY_BOUNDS.maxX-CITY_BOUNDS.minX-2)/STEP)+1,H=Math.floor((CITY_BOUNDS.maxZ-CITY_BOUNDS.minZ-2)/STEP)+1;
 const point=(id:number):Point=>({x:CITY_BOUNDS.minX+1+id%W*STEP,z:CITY_BOUNDS.minZ+1+Math.floor(id/W)*STEP});
 const blocked=(p:Point,solids:readonly Rect[],pad:number)=>p.x<CITY_BOUNDS.minX+pad||p.x>CITY_BOUNDS.maxX-pad||p.z<CITY_BOUNDS.minZ+pad||p.z>CITY_BOUNDS.maxZ-pad||solids.some(r=>within(p,r,pad));
-function clear(a:Point,b:Point,solids:readonly Rect[],pad:number){const n=Math.max(1,Math.ceil(dist(a,b)/.8));for(let i=0;i<=n;i++)if(blocked({x:a.x+(b.x-a.x)*i/n,z:a.z+(b.z-a.z)*i/n},solids,pad))return false;return true;}
+/** Exact segment-vs-expanded-rectangle check, including thin obstacles between grid samples. */
+export function citySegmentClear(a:Point,b:Point,solids:readonly Rect[],pad=.4){
+ if(![a.x,a.z,b.x,b.z,pad].every(Number.isFinite)||blocked(a,solids,pad)||blocked(b,solids,pad))return false;
+ for(const r of solids){
+  let lo=0,hi=1,intersects=true;
+  for(const [start,end,min,max] of [[a.x,b.x,r.x-r.w/2-pad+1e-8,r.x+r.w/2+pad-1e-8],[a.z,b.z,r.z-r.d/2-pad+1e-8,r.z+r.d/2+pad-1e-8]]){
+   const d=end-start;
+   if(Math.abs(d)<1e-10){if(start<min||start>max){intersects=false;break;}continue;}
+   const t1=(min-start)/d,t2=(max-start)/d;
+   lo=Math.max(lo,Math.min(t1,t2));hi=Math.min(hi,Math.max(t1,t2));
+   if(lo>hi){intersects=false;break;}
+  }
+  if(intersects)return false;
+ }
+ return true;
+}
+const clear=citySegmentClear;
 /** A* on the same geometry used by the city. Prefer roads; use open plaza only to connect them. */
 export function cityRoute(start:Point,goal:Point,roads:readonly Rect[],solids:readonly Rect[],pad=.55):Point[]{
  if(clear(start,goal,solids,pad))return [start,goal];
