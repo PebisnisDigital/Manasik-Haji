@@ -4,7 +4,7 @@ import {mkdir,writeFile} from 'node:fs/promises';
 import {reachCamp} from './mina-camp-play.mjs';
 const base='http://127.0.0.1:4173',errors=[],report=[];let page;
 await mkdir('qa-output',{recursive:true});
-const browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+const browser=await chromium.launch({executablePath:process.env.ADVENTURE_QA_EXECUTABLE||(process.platform==='win32'?'C:/Program Files/Google/Chrome/Application/chrome.exe':undefined),headless:true,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
 async function make({initial=false,umrah=false,full=false,phone=false,ifadah=false}={}){
  const c=await browser.newContext({viewport:phone?{width:844,height:390}:{width:1280,height:720},hasTouch:phone,isMobile:phone,deviceScaleFactor:.6});
  await c.addInitScript(({initial,umrah,full,ifadah})=>{if(sessionStorage.getItem('nusukQA'))return;sessionStorage.setItem('nusukQA','1');const set=(k,v)=>localStorage.setItem(k,JSON.stringify(v)),avatar='male';localStorage.setItem('umroh-graphics-v1','low');localStorage.setItem('umroh-tutorial-v1:field','done');localStorage.setItem('manasik-tutorial-district-v1','done');set('manasik-journey-setup-v1',{version:1,program:umrah?'umrah':'hajj',avatar,graphics:'low',voice:false,ambience:false,volume:0});set('manasik-player-appearance-v1',{version:1,hair:'natural',ihram:true});set('manasik-travel-story-v1',{version:1,name:'QA',briefed:true,arrivals:['hajj:miqat','hajj:arrival','hajj:ihram']});localStorage.setItem('old-sentinel','keep-original');
