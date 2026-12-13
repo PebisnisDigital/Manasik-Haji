@@ -19,7 +19,8 @@ export default defineConfig({
   // including a plain file server or a subdirectory.
   base: './',
   build: {
-    target: 'es2022',
+    // Transpile newer syntax for older module-capable Android browsers; WebGL2 and runtime APIs are still required.
+    target: 'es2020',
     sourcemap: false,
     chunkSizeWarningLimit: 1200,
     rollupOptions: {
