@@ -21,3 +21,5 @@
 .cityStarCounter{display:block!important;text-align:center;color:#f6d47d;font-size:13px;font-weight:900;letter-spacing:.06em;padding:3px 0 1px;border-top:1px solid #d6c18f44}.boardLevel.done .boardLevelStatus{color:#ffe09a}
 
 .guardExampleCode{display:block;width:100%;min-height:44px;box-sizing:border-box;padding:10px 12px;border:1px solid #bcaa7a;border-radius:7px;background:#f9f5e8;color:#173d32;font:inherit;margin-bottom:10px;outline-offset:3px}
+
+.boardQuestGuide{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;padding:9px 12px;margin:0 0 9px;border:1px solid #c9ac6c;border-radius:8px;background:#203b32;color:#fff8e5}.boardQuestGuide strong{font-size:13px;color:#f0d38d}.boardQuestGuide p{grid-column:1;margin:0;font-size:11px;line-height:1.3}.boardNext{grid-column:2;grid-row:1/span 2;min-height:44px;padding:8px 12px;background:#e8c77e;color:#193b2d;border:1px solid #ffe2a2;border-radius:6px;font-weight:800;font-size:12px}.boardNext:focus-visible{outline:3px solid white;outline-offset:2px}@media(max-width:420px){.boardQuestGuide{grid-template-columns:1fr}.boardNext{grid-column:1;grid-row:auto;width:100%}}
