@@ -7,7 +7,7 @@ import {cameraPrefs} from '../gameplayCamera.ts';
 import {endReplay} from './levelReplay.ts';
 import {mountGameplaySettings,gearIcon} from '../gameplaySettings.ts';
 import {humanBodies} from '../characters/HumanActors.ts';
-import {sweepGround,reportContact} from '../sim/GroundCollision.ts';
+import {sweepGround,reportContact,clearGroundPoint,recoverLocalGround,type GroundPoint} from '../sim/GroundCollision.ts';
 import {publishWorldAction} from '../worldInteraction.ts';
 import {mountDistrictGuard,verifyDistrictIdentity} from './districtGuardTalk.ts';
 import {SOUVENIR_BUILDING,SOUVENIR_NUMBER} from './citySouvenir.ts';
@@ -306,11 +306,13 @@ function boot(hub?:{access:import('./districtBoard.ts').DistrictBoardAccess;modu
   function text(id:string,value:string){if(cache.get(id)!==value){el(id).textContent=value;cache.set(id,value);}}
   let previous=performance.now(),frame=0,lastInputDraw=0;
   let manualVelocity:MoveVector={x:0,z:0};
+  let lastSafeGround:GroundPoint|null=null;
   function tick(now:number){
     frame=requestAnimationFrame(tick);if(document.hidden||budget.lost()){previous=now;manualVelocity={x:0,z:0};return;}if(graphicsTier()==='low'&&now-previous<38)return;const dt=Math.min(.1,Math.max(0,(now-previous)/1000));previous=now;const active=controls.playable(),step=active?dt:0;clock+=step*1000;
-    const beforeX=hero.x,beforeZ=hero.z;
+    let beforeX=hero.x,beforeZ=hero.z;
     const followingQueue=queuedBuilding!==null&&queueStage===2;
     if(!active||driving||cityVehicle||queuedBuilding!==null||entering||leavingBuilding)manualVelocity={x:0,z:0};
+    if(driving||cityVehicle||queuedBuilding!==null||entering||leavingBuilding)lastSafeGround=null;
     city?.advanceQueues(hero,guardTalk?dt:step);
     const nearbyBodies=humanBodies(world.scene).filter(b=>Math.hypot(b.x-hero.x,b.z-hero.z)<12);
     if(!active)resetCityLook();
@@ -338,9 +340,11 @@ function boot(hub?:{access:import('./districtBoard.ts').DistrictBoardAccess;modu
       const guard=queueStage===3?city.guardPoint(queuedBuilding):null;const q=guard?{x:guard.x+Math.sin(city.places.find(b=>b.number===queuedBuilding)!.yaw)*1.6,z:guard.z+Math.cos(city.places.find(b=>b.number===queuedBuilding)!.yaw)*1.6}:city.queueApproach(queuedBuilding,queueStage);if(q){const next=stepQueueWalk(hero,q,step);hero.x=next.x;hero.z=next.z;if(next.yaw!==null&&next.travel>.00005){heading+=Math.atan2(Math.sin(next.yaw-heading),Math.cos(next.yaw-heading))*followAlpha(14,step);audio.step();}if(next.arrived){if(queueStage===3){cityEnter();}else if(queueStage<2)queueStage++;else if(city.queueAhead(queuedBuilding)===0){queueAuthorized=queuedBuilding;queueStage=3;}}}
     }else if(active){
       const m=cameraMove(forward,right,cameraYaw),speed=((simpleSprinting()||fast||keys.has('ShiftLeft')||keys.has('ShiftRight'))&&life.canSprint()?4.4:2.8)*life.factor(hero);
+      const bodies=hub?nearbyBodies:[...nearbyBodies,...npcs],walkable=(x:number,z:number)=>walkAllowed(x,z)&&(!!city||!insideBus({x,z},bus));
+      if(Math.hypot(m.x,m.z)>.01){const safe=recoverLocalGround(hero,lastSafeGround,bodies,walkable);if(safe){hero.set(safe.x,0,safe.z);beforeX=safe.x;beforeZ=safe.z;manualVelocity={x:0,z:0};controls.clear();resetCityLook();rig.reset();toast('Posisi aman dipulihkan.');}}
       manualVelocity=stepManualVelocity(manualVelocity,{x:m.x*speed,z:m.z*speed},step);
       const nextX=hero.x+manualVelocity.x*step,nextZ=hero.z+manualVelocity.z*step;
-      const moved=sweepGround(hero,{x:nextX,z:nextZ},hub?nearbyBodies:[...nearbyBodies,...npcs],(x,z)=>walkAllowed(x,z)&&(!!city||!insideBus({x,z},bus)));hero.x=moved.x;hero.z=moved.z;reportContact(moved.hit);
+      const moved=sweepGround(hero,{x:nextX,z:nextZ},bodies,walkable);hero.x=moved.x;hero.z=moved.z;reportContact(moved.hit);if(walkable(hero.x,hero.z)&&clearGroundPoint(hero,bodies))lastSafeGround={x:hero.x,z:hero.z};
       if(Math.hypot(hero.x-beforeX,hero.z-beforeZ)>.001){const desired=Math.atan2(hero.x-beforeX,hero.z-beforeZ);heading+=Math.atan2(Math.sin(desired-heading),Math.cos(desired-heading))*followAlpha(14,step);audio.step();}
     }
     if(city){document.documentElement.dataset.playerQueue=guardTalk?'serving':queuedBuilding===null?'idle':String(city.queueAhead(queuedBuilding));}

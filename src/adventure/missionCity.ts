@@ -1,3 +1,4 @@
+import {clearGroundPoint,vehicleExitCandidates} from '../sim/GroundCollision.ts';
 import {graphicsTier} from '../graphicsQuality.ts';
 import {drawNamePlate} from '../characters/NamePlate.ts';
 import {createSouvenirCelebration} from './souvenirCelebration.ts';
@@ -23,6 +24,7 @@ const initial=():CityVehicle[]=>[{kind:'motor',x:-12,z:12,yaw:Math.PI/2,speed:0,
 const footprint=(v:CityVehicle):Rect=>{const p=profiles[v.kind],c=Math.abs(Math.cos(v.yaw)),s=Math.abs(Math.sin(v.yaw));return {x:v.x,z:v.z,w:2*(c*p.w+s*p.d),d:2*(s*p.w+c*p.d)};};
 function inside(p:Point,r:Rect,pad=0){return Math.abs(p.x-r.x)<r.w/2+pad&&Math.abs(p.z-r.z)<r.d/2+pad;}
 export function cityCanStand(p:Point,solids:readonly Rect[],radius=.4){const b=CITY_BOUNDS;return p.x>b.minX+radius&&p.x<b.maxX-radius&&p.z>b.minZ+radius&&p.z<b.maxZ-radius&&!solids.some(r=>inside(p,r,radius));}
+function cityExitPoint(v:CityVehicle,profile:{w:number;d:number},clear:(p:Point)=>boolean){return vehicleExitCandidates(v,profile.w,profile.d).find(clear)??null;}
 export function cityDrive(v:CityVehicle,forward:number,right:number,brake:boolean,dt:number,solids:readonly Rect[]){
  const p=profiles[v.kind];let out={...v},left=Math.min(.08,Math.max(0,dt));
  while(left>1e-6){const t=Math.min(left,1/90);left-=t;const gas=THREE.MathUtils.clamp(forward,-1,1),steer=THREE.MathUtils.clamp(right,-1,1);
@@ -119,7 +121,7 @@ export function createMissionCity(scene:THREE.Scene,program:'hajj'|'umrah',board
  const near=(p:Point)=>vehicles.filter(v=>distance(p,v)<profiles[v.kind].d+2.4).sort((a,b)=>distance(a,p)-distance(b,p))[0]??null;
  function take(kind:CityKind){selected=get(kind);return {...selected};}
  function update(v:CityVehicle){Object.assign(get(v.kind),v);selected=get(v.kind);}
- function leave(v:CityVehicle){if(Math.abs(v.speed)>.5)return null;const profile=profiles[v.kind];for(const side of [-1,1]){const p={x:v.x+Math.cos(v.yaw)*side*(profile.w+1.1),z:v.z-Math.sin(v.yaw)*side*(profile.w+1.1)};if(cityCanStand(p,otherSolids())){selected=null;return p;}}return null;}
+ function leave(v:CityVehicle){if(Math.abs(v.speed)>.5)return null;const profile=profiles[v.kind],obstacles=otherSolids(),bodies=humanBodies(scene);const p=cityExitPoint(v,profile,point=>cityCanStand(point,obstacles)&&clearGroundPoint(point,bodies));if(p)selected=null;return p;}
  function render(active:CityVehicle|null,wheel:number,available:number[],target:number){
   souvenirUnlocked=available.includes(SOUVENIR_NUMBER);
   for(const [kind,g,ws] of [['motor',motor,motorWheels],['mobil',car,carWheels]] as const){const v=get(kind);g.position.set(v.x,0,v.z);g.rotation.y=v.yaw;for(const w of ws)w.rotation.x=active?.kind===kind?wheel:0;}

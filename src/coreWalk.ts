@@ -3,7 +3,7 @@ import {cameraMove,stickVector,stepManualVelocity} from './playerMovement.ts';
 import {DistrictLocomotion} from './characters/Locomotion.ts';
 import {cameraPrefs,cameraRevision,cameraDistance} from './gameplayCamera.ts';
 import {humanBodies} from './characters/HumanActors.ts';
-import {sweepGround,reportContact} from './sim/GroundCollision.ts';
+import {sweepGround,reportContact,clearGroundPoint,recoverLocalGround,clearGroundSegment,type GroundPoint} from './sim/GroundCollision.ts';
 import {mountArenaLookPad,publishWorldAction,clearWorldActionAnchor} from './worldInteraction.ts';
 import {cityArenaLevel,createArenaDoor,exitButton,registerArenaExit} from './adventure/arenaDoor.ts';
 import {districtReturnUrl} from './adventure/districtReturn.ts';
@@ -22,10 +22,11 @@ export function safePosition(x:number,z:number,obs:readonly Obstacle[],bounds:re
 export function walkPath(start:readonly [number,number],goal:readonly [number,number],obs:readonly Obstacle[],bounds:readonly [number,number,number,number]):[number,number][]{
  const step=.5,w=Math.floor((bounds[1]-bounds[0])/step)+1,h=Math.floor((bounds[3]-bounds[2])/step)+1,n=w*h;
  const point=(i:number):[number,number]=>[bounds[0]+(i%w)*step,bounds[2]+Math.floor(i/w)*step];
+ const walkable=(x:number,z:number)=>safePosition(x,z,obs,bounds);
  const valid=new Uint8Array(n);let initial=-1,best=Infinity;
- for(let i=0;i<n;i++){const [x,z]=point(i);if(!safePosition(x,z,obs,bounds))continue;valid[i]=1;const d=Math.hypot(start[0]-x,start[1]-z);if(d<best&&safePosition((start[0]+x)/2,(start[1]+z)/2,obs,bounds)){best=d;initial=i;}}
+ for(let i=0;i<n;i++){const [x,z]=point(i);if(!safePosition(x,z,obs,bounds))continue;valid[i]=1;const d=Math.hypot(start[0]-x,start[1]-z);if(d<best&&clearGroundSegment({x:start[0],z:start[1]},{x,z},walkable)){best=d;initial=i;}}
  if(initial<0)return [];const prev=new Int32Array(n).fill(-2),queue=[initial];prev[initial]=-1;let found=-1;
- for(let k=0;k<queue.length;k++){const i=queue[k],[x,z]=point(i);if(Math.hypot(x-goal[0],z-goal[1])<=.7){found=i;break;}for(const [dc,dr] of [[1,0],[-1,0],[0,1],[0,-1]]){const c=i%w+dc,r=Math.floor(i/w)+dr;if(c<0||c>=w||r<0||r>=h)continue;const j=r*w+c;if(!valid[j]||prev[j]!==-2)continue;const [a,b]=point(j);if(!safePosition((a+x)/2,(b+z)/2,obs,bounds))continue;prev[j]=i;queue.push(j);}}
+ for(let k=0;k<queue.length;k++){const i=queue[k],[x,z]=point(i);if(Math.hypot(x-goal[0],z-goal[1])<=.7){found=i;break;}for(const [dc,dr] of [[1,0],[-1,0],[0,1],[0,-1]]){const c=i%w+dc,r=Math.floor(i/w)+dr;if(c<0||c>=w||r<0||r>=h)continue;const j=r*w+c;if(!valid[j]||prev[j]!==-2)continue;const [a,b]=point(j);if(!clearGroundSegment({x,z},{x:a,z:b},walkable))continue;prev[j]=i;queue.push(j);}}
  if(found<0)return [];const path:[number,number][]=[];for(let i=found;i>=0;i=prev[i])path.push(point(i));return path.reverse();
 }
 export function attachWalker(scene:THREE.Scene,cam:THREE.PerspectiveCamera,canvas:HTMLCanvasElement,host:HTMLElement,options:WalkOptions,bounds:readonly [number,number,number,number],obstacles:Obstacle[],start:readonly [number,number],initialGoal:readonly [number,number]){
@@ -58,10 +59,13 @@ export function attachWalker(scene:THREE.Scene,cam:THREE.PerspectiveCamera,canva
  canvas.addEventListener('wheel',e=>{if(isBlocked())return;e.preventDefault();radius=THREE.MathUtils.clamp(radius+e.deltaY*.003,2.5,10.6);},{signal,passive:false});reset.onclick=()=>{focus=null;yaw=heading;pitch=cameraPrefs.pitch;radius=cameraDistance(options.lifeKind==='souvenir'||options.lifeKind==='prep');initialized=false;};
  mountArenaLookPad(()=>!isBlocked(),(dx,dy)=>{focus=null;yaw-=dx*.006*lookFactor()*cameraPrefs.sensitivity;pitch=THREE.MathUtils.clamp(pitch+dy*.004*lookFactor()*cameraPrefs.sensitivity,pitchMin,pitchMax);},signal);
  const angle=(a:number,b:number)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
- function moveAxis(x:number,z:number){const moved=sweepGround(pos,{x,z},humanBodies(scene),(a,b)=>safePosition(a,b,obstacles,bounds));pos.x=moved.x;pos.z=moved.z;reportContact(moved.hit);}
+ const walkable=(a:number,b:number)=>safePosition(a,b,obstacles,bounds);
+ let lastSafe:GroundPoint|null=null;
+ function moveAxis(x:number,z:number){const bodies=humanBodies(scene);const moved=sweepGround(pos,{x,z},bodies,walkable);pos.x=moved.x;pos.z=moved.z;reportContact(moved.hit);if(walkable(pos.x,pos.z)&&clearGroundPoint(pos,bodies))lastSafe={x:pos.x,z:pos.z};}
+ function recoverPosition(){const safe=recoverLocalGround(pos,lastSafe,humanBodies(scene),walkable);if(!safe)return false;stop();pos.set(safe.x,0,safe.z);initialized=false;return true;}
  function update(now:number){const dt=Math.min(.05,last?(now-last)/1000:0);last=now;const blocked=isBlocked();if(blocked)stop();let dx=0,dz=0;
  if(!isBlocked()){if(auto){while(route.length&&Math.hypot(route[0][0]-pos.x,route[0][1]-pos.z)<.18)route.shift();if(!route.length||Math.hypot(goal.x-pos.x,goal.y-pos.z)<=.65)auto=false;else {const x=route[0][0]-pos.x,z=route[0][1]-pos.z,d=Math.hypot(x,z);dx=x/Math.max(.3,d);dz=z/Math.max(.3,d);}}else{const a=joy.x+Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft')),f=-joy.y+Number(keys.has('w')||keys.has('arrowup'))-Number(keys.has('s')||keys.has('arrowdown'));const m=cameraMove(f,a,yaw);dx=m.x;dz=m.z;}}
- const n=Math.hypot(dx,dz);const wish=new THREE.Vector2(dx,dz).multiplyScalar(2.8*(simpleSprinting()?1.65:1)*walkFactor(auto)*life.factor(pos)/Math.max(1,n));if(auto)v.copy(wish);else{const next=stepManualVelocity({x:v.x,z:v.y},{x:wish.x,z:wish.y},dt,!blocked);v.set(next.x,next.z);}if(blocked)v.set(0,0);const ox=pos.x,oz=pos.z;moveAxis(pos.x+v.x*dt,pos.z+v.y*dt);const dist=Math.hypot(pos.x-ox,pos.z-oz);if(dist>.001&&!isBlocked())options.onWalk?.(dist);
+ const n=Math.hypot(dx,dz);const wish=new THREE.Vector2(dx,dz).multiplyScalar(2.8*(simpleSprinting()?1.65:1)*walkFactor(auto)*life.factor(pos)/Math.max(1,n));if(auto)v.copy(wish);else{const next=stepManualVelocity({x:v.x,z:v.y},{x:wish.x,z:wish.y},dt,!blocked);v.set(next.x,next.z);}if(blocked)v.set(0,0);if(!blocked&&!auto&&Math.hypot(dx,dz)>.01)recoverPosition();const ox=pos.x,oz=pos.z;moveAxis(pos.x+v.x*dt,pos.z+v.y*dt);const dist=Math.hypot(pos.x-ox,pos.z-oz);if(dist>.001&&!isBlocked())options.onWalk?.(dist);
  if(dist>.001){heading+=angle(heading,Math.atan2(pos.x-ox,pos.z-oz))*(1-Math.exp(-dt*14));}
  // Automatic walking does not override a player-controlled camera.
  life.tick(dt,pos,!isBlocked());
