@@ -31,7 +31,7 @@ import {resolveFrames} from '../characters/CrowdView.ts';
 import {Clip} from '../sim/States.ts';
 import {graphicsTier,createRenderBudget} from '../graphicsQuality.ts';
 import {scopedKey,tenantUrl} from '../tenant.ts';
-import {attachAdventureControls,cameraMove} from './adventureControls.ts';
+import {attachAdventureControls,cameraMove,stickVector} from './adventureControls.ts';
 import {stepManualVelocity,type MoveVector} from '../playerMovement.ts';
 import {ThirdPersonCamera,followAlpha} from './thirdPersonCamera.ts';
 import {createDistrictWorld} from './districtWorld.ts';
@@ -219,7 +219,7 @@ function boot(hub?:{access:import('./districtBoard.ts').DistrictBoardAccess;modu
   }
   const settingsPanel=document.createElement('aside');settingsPanel.id='districtSettingsPopover';settingsPanel.hidden=true;settingsPanel.setAttribute('aria-label','Pengaturan');settingsPanel.setAttribute('role','region');
   const settingsTitle=document.createElement('h2');settingsTitle.textContent='Pengaturan';
-  const settingsHost=document.createElement('div');mountGameplaySettings(settingsHost,{affiliate:false,resetCamera:()=>{controls.clear();clearSimpleInput();lookStick.set(0,0);cameraYaw=heading;frameCamera(true);toast('Kamera dipulihkan.');}});
+  const settingsHost=document.createElement('div');mountGameplaySettings(settingsHost,{affiliate:false,resetCamera:()=>{controls.clear();clearSimpleInput();lookStick.set(0,0);cameraYaw=driving?bus.yaw:heading;frameCamera(true);toast('Kamera dipulihkan.');}});
   const settingsClose=document.createElement('button');settingsClose.type='button';settingsClose.className='secondary';settingsClose.textContent='Tutup';
   settingsPanel.append(settingsTitle,settingsHost,settingsClose);document.body.append(settingsPanel);
   const gear=el<HTMLButtonElement>('pauseButton');
@@ -237,16 +237,18 @@ function boot(hub?:{access:import('./districtBoard.ts').DistrictBoardAccess;modu
   el('missionButton').onclick=hub?()=>journeyBoard?.open():missionBook;
   if(hub){let tap:{x:number;y:number;id:number}|null=null;canvas.addEventListener('pointerdown',e=>{if(e.button===0&&controls.playable())tap={x:e.clientX,y:e.clientY,id:e.pointerId};});canvas.addEventListener('pointerup',e=>{const t=tap;tap=null;if(t&&t.id===e.pointerId&&Math.hypot(e.clientX-t.x,e.clientY-t.y)<8&&controls.playable()&&boardPoint&&Math.hypot(hero.x-boardPoint.x,hero.z-boardPoint.z)<22)journeyBoard?.tap(e.clientX,e.clientY,camera,canvas);});canvas.addEventListener('pointercancel',()=>{tap=null;});}
   let cityPrompt:HTMLElement|undefined,cityPromptTitle:HTMLElement|undefined,cityPad:HTMLElement|undefined;
+  let resetCityLook=()=>{};
   let promptWidth=200,promptHeight=90,promptObserver:ResizeObserver|undefined;
   if(hub){
    const pad=document.createElement('div');pad.className='districtJoy districtLookStick';pad.setAttribute('aria-label','Joystick kamera');const knob=document.createElement('span');pad.append(knob);document.querySelector('.districtBottom')!.append(pad);cityPad=pad;
    let pointer:number|null=null;
-   const reset=()=>{pointer=null;lookStick.set(0,0);knob.style.left=knob.style.top='50%';};
-   const move=(e:PointerEvent)=>{const r=pad.getBoundingClientRect();lookStick.set((e.clientX-r.left-r.width/2)/(r.width*.35),(e.clientY-r.top-r.height/2)/(r.height*.35));if(lookStick.length()>1)lookStick.normalize();knob.style.left=(50+lookStick.x*35)+'%';knob.style.top=(50+lookStick.y*35)+'%';};
-   pad.addEventListener('pointerdown',e=>{if(pointer!==null||!controls.playable()||e.button!==0)return;e.preventDefault();pointer=e.pointerId;pad.setPointerCapture(e.pointerId);move(e);});
+   const reset=()=>{const previous=pointer;pointer=null;lookStick.set(0,0);knob.style.left=knob.style.top='50%';if(previous!==null&&pad.hasPointerCapture(previous))pad.releasePointerCapture(previous);};
+   const move=(e:PointerEvent)=>{const r=pad.getBoundingClientRect(),radius=Math.max(1,Math.min(r.width,r.height)*.35),v=stickVector((e.clientX-r.left-r.width/2)/radius,(e.clientY-r.top-r.height/2)/radius,.12);lookStick.set(v.x,v.y);knob.style.left=(50+lookStick.x*35)+'%';knob.style.top=(50+lookStick.y*35)+'%';};
+   pad.addEventListener('pointerdown',e=>{if(pointer!==null||!controls.playable()||e.button!==0)return;e.preventDefault();pointer=e.pointerId;try{pad.setPointerCapture(e.pointerId);}catch{reset();return;}move(e);});
    pad.addEventListener('pointermove',e=>{if(pointer===e.pointerId&&controls.playable())move(e);});
    for(const evt of ['pointerup','pointercancel','lostpointercapture'])pad.addEventListener(evt,e=>{if((e as PointerEvent).pointerId===pointer)reset();});
-   window.addEventListener('blur',reset);document.addEventListener('visibilitychange',reset);
+   window.addEventListener('blur',reset);window.addEventListener('orientationchange',reset);window.addEventListener('pagehide',reset);document.addEventListener('visibilitychange',reset);
+   resetCityLook=()=>{if(pointer!==null||lookStick.lengthSq()>0)reset();};
    const p=document.createElement('section');p.className='districtContextPrompt districtSpeech';p.hidden=true;const title=document.createElement('strong');p.append(title,el('brakeButton'),el('interactButton'));document.body.append(p);cityPrompt=p;cityPromptTitle=title;if(typeof ResizeObserver!=='undefined'){promptObserver=new ResizeObserver(entries=>{const rect=entries[0]?.borderBoxSize?.[0];if(rect&&rect.inlineSize>0){promptWidth=rect.inlineSize;promptHeight=rect.blockSize;}});promptObserver.observe(p);}
   }
   function paintCityPrompt(prompt:string){
@@ -311,7 +313,8 @@ function boot(hub?:{access:import('./districtBoard.ts').DistrictBoardAccess;modu
     if(!active||driving||cityVehicle||queuedBuilding!==null||entering||leavingBuilding)manualVelocity={x:0,z:0};
     city?.advanceQueues(hero,guardTalk?dt:step);
     const nearbyBodies=humanBodies(world.scene).filter(b=>Math.hypot(b.x-hero.x,b.z-hero.z)<12);
-    if(hub&&active&&lookStick.lengthSq()>.005){cameraYaw-=lookStick.x*dt*2.2*cameraPrefs.sensitivity;rig.orbitPitch(lookStick.y*dt*420*cameraPrefs.sensitivity);lastLook=now;}
+    if(!active)resetCityLook();
+    if(hub&&active&&lookStick.lengthSq()>0){cameraYaw-=lookStick.x*dt*2.2*cameraPrefs.sensitivity;rig.orbitPitch(lookStick.y*dt*420*cameraPrefs.sensitivity);lastLook=now;}
     const forward=Number(keys.has('KeyW')||keys.has('ArrowUp'))-Number(keys.has('KeyS')||keys.has('ArrowDown'))-joy.y;
     const right=Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft'))+joy.x;
     if(leavingBuilding&&city&&active){const b=leavingBuilding,next=stepQueueWalk(hero,doorwayPoint(b,12.9),step,2.1);hero.x=next.x;hero.z=next.z;if(next.yaw!==null&&next.travel>.00005){heading=next.yaw;audio.step();}if(next.arrived){city.openDoor(b.number,0);leavingBuilding=null;if(b.number===SOUVENIR_NUMBER){clearDistrictVisit();toast('Oleh-oleh tersimpan. Sampai jumpa!');}else receiveStar(b.number);}}
@@ -367,9 +370,9 @@ function boot(hub?:{access:import('./districtBoard.ts').DistrictBoardAccess;modu
     const guidePoint=magicBoarding&&save.stage<4?{x:bus.x-3,z:bus.z+1.5}:STATIONS.arrival;
     if(salma){salma.beginFrame();if(!magicBoarding||!driving||save.stage>=4)submit(salma,guidePoint.x,guidePoint.z,Math.atan2(hero.x-guidePoint.x,hero.z-guidePoint.z),clock*.00016,false,transfer&&save.avatar==='male'?0:8);salma.endFrame();}
     cameraPresentation.update(hero,cameraYaw,step);rig.framing=cameraPresentation.framing;
-    if(guardTalk&&guardNumber!==null&&city){const g=city.guardPoint(guardNumber);if(g){camera.position.lerp(new THREE.Vector3(hero.x,save.avatar==='female'?1.52:1.64,hero.z),followAlpha(9,dt));camera.lookAt(g.x,1.58,g.z);camera.updateMatrixWorld();guardTalk.layout(camera,g);}}else rig.update(cameraPresentation.focus.x,cameraPresentation.focus.z,cameraPresentation.focus.yaw,dt,{vehicle:driving,eye:save.avatar==='female'?1.52:1.64});
+    if(guardTalk&&guardNumber!==null&&city){const g=city.guardPoint(guardNumber);if(g){camera.position.set(hero.x,save.avatar==='female'?1.52:1.64,hero.z);camera.lookAt(g.x,1.58,g.z);camera.updateMatrixWorld();guardTalk.layout(camera,g);}}else rig.update(cameraPresentation.focus.x,cameraPresentation.focus.z,cameraPresentation.focus.yaw,dt,{vehicle:driving,eye:save.avatar==='female'?1.52:1.64});
     const targetFov=guardTalk?58:driving&&!reducedMotion.matches?61+Math.abs(bus.speed)*.45:61;
-    if(Math.abs(camera.fov-targetFov)>.02){camera.fov+=(targetFov-camera.fov)*followAlpha(3,guardTalk?dt:step);camera.updateProjectionMatrix();}
+    if(Math.abs(camera.fov-targetFov)>.02){camera.fov+=(targetFov-camera.fov)*(reducedMotion.matches?1:followAlpha(3,guardTalk?dt:step));camera.updateProjectionMatrix();}
     const goal=city?.places.find(b=>b.number===targetLevel)?.door??boardPoint??(transfer?(save.stage>=4?STATIONS.arrival:save.stage===3?transferCue(bus,(save as TransferSave).gate).target:bus):save.stage===5?(bonusGoal??STATIONS.arrival):save.stage===2?bus:DISTRICT_STEPS[save.stage].target);
     if(cityMinimap)cityMinimap.update(hero,driving?bus.yaw:heading,targetLevel,now);
     else{el('mapPlayer').setAttribute('transform',`translate(${hero.x+70} ${hero.z+57}) rotate(${180-(driving?bus.yaw:heading)*180/Math.PI})`);el('mapGoal').setAttribute('cx',String(goal.x+70));el('mapGoal').setAttribute('cy',String(goal.z+57));}
