@@ -1,5 +1,5 @@
 import {installTicketAutosave} from '../ticketAutosave.ts';
-import {TICKET_PROGRESS_EVENT} from '../ticketProgress.ts';
+import {TICKET_PROGRESS_EVENT,ticketOwner,ticketSyncState} from '../ticketProgress.ts';
 import {mountCharacterMenu} from '../characterMenu.ts';
 import {mountAffiliateHud} from '../gameAffiliateHud.ts';
 import {cameraPrefs} from '../gameplayCamera.ts';
@@ -113,7 +113,9 @@ function boot(hub?:{access:import('./districtBoard.ts').DistrictBoardAccess;modu
   let pendingExit=returning?.number===SOUVENIR_NUMBER?null:returning?.number??null;
   const starCounter=document.createElement('div');starCounter.className='cityStarCounter';starCounter.setAttribute('aria-label','Bintang perjalanan');if(hub?.access.program==='hajj')document.querySelector('.miniMap')?.append(starCounter);
   function refreshStars(){if(!journeyBoard||hub?.access.program!=='hajj')return;const n=journeyBoard.stars().length;starCounter.textContent='★ '+n+' / 12';document.documentElement.dataset.cityStars=String(n);if(isExampleMode())starCounter.textContent='CONTOH · ★ '+n+' / 12';}
-  refreshStars();window.addEventListener(TICKET_PROGRESS_EVENT,e=>{refreshStars();const state=(e as CustomEvent<string>).detail;starCounter.title=state==='saved'?'Progres tersimpan di akun':state==='saving'?'Menyimpan progres ke akun':'Belum tersinkron · data lokal dipertahankan';starCounter.dataset.sync=state;if(state==='pending')starCounter.textContent+=' · Belum sinkron';});window.addEventListener('storage',refreshStars);
+  const syncLabel=document.createElement('div');syncLabel.className='citySaveStatus';syncLabel.setAttribute('role','status');syncLabel.setAttribute('aria-live','polite');if(hub&&ticketOwner()&&!isExampleMode())document.querySelector('.miniMap')?.append(syncLabel);
+  function paintSync(){refreshStars();const state=ticketSyncState();const label=state==='saved'?'Tersimpan di akun':state==='saving'?'Menyimpan…':'Belum sinkron';if(syncLabel.textContent!==label)syncLabel.textContent=label;syncLabel.dataset.sync=state;syncLabel.title=state==='pending'?'Data lokal dipertahankan jika penyimpanan perangkat berhasil. Sinkronisasi akan dicoba lagi saat online.':label;}
+  paintSync();window.addEventListener(TICKET_PROGRESS_EVENT,paintSync);window.addEventListener('storage',paintSync);
   const boardPoint=hub?.module.BOARD_POINT;
   const walkAllowed=(x:number,z:number)=>city?city.walk({x,z}):canStand(x,z)&&(!hub||Math.abs(x-hub.module.BOARD_SOLID.x)>=hub.module.BOARD_SOLID.w/2+.4||Math.abs(z-hub.module.BOARD_SOLID.z)>=hub.module.BOARD_SOLID.d/2+.4);
   function toast(text:string){el('notification').textContent=text;el('notification').hidden=false;clearTimeout(toastTimer);toastTimer=window.setTimeout(()=>el('notification').hidden=true,3500);}

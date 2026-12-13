@@ -46,7 +46,8 @@ export async function verifyDistrictBoard():Promise<{program:Program;name:string
  bindTicket(r.id,r.name??'',r.program);endReplay();
  if(!saveSetup({...readSetup()??defaultSetup(),program:r.program,avatar:readSetup()?.avatar??r.avatar}))throw Error('Penyimpanan karakter tidak tersedia.');
  const name=typeof r.name==='string'&&r.name.trim().length>=2&&r.name.trim().length<=60?r.name.trim():readStory().name;
- await syncTicketProgress(()=>progressRank(r.program));
+ // Authentication has already succeeded. A temporary progress API failure must not block local recovery.
+ try{await syncTicketProgress(()=>progressRank(r.program));}catch{/* Local member-scoped checkpoints remain available; District autosave retries. */}
  if(!saveStory({name,briefed:true}))throw Error('Penyimpanan perjalanan belum tersedia.');
  return {program:r.program,name};
 }

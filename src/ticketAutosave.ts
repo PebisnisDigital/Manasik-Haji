@@ -1,4 +1,4 @@
-import {captureTicketProgress,fingerprint,saveTicketProgress,syncTicketProgress,ticketOwner} from './ticketProgress.ts';
+import {captureTicketProgress,fingerprint,saveTicketProgress,syncTicketProgress,ticketOwner,snapshotConfirmed,notifyTicketSync,ticketSyncState,type Snapshot} from './ticketProgress.ts';
 import {loadNusukRoute} from './adventure/nusukRoute.ts';
 import {readStars} from './adventure/cityStars.ts';
 import {readCore,type Program} from './coreProgress.ts';
@@ -12,22 +12,43 @@ export function ticketProgressRank(program:Program=readSetup()?.program??'hajj')
 /** Only changed data is uploaded. Never import remote state into a live ritual arena. */
 export function installTicketAutosave(program:Program=readSetup()?.program??'hajj',district=false){
  const id=ticketOwner();if(!id||isExampleMode()||activeReplay())return;
- let acknowledged=district?fingerprint(captureTicketProgress(id)):'',rankAtSave=ticketProgressRank(program),lastAttempt=0,inFlight=false,exitSent='',timer=0;
+ // A prior boot may have failed to sync. Never treat disk contents as a receipt.
+ let receipt:Snapshot|null=null,rankAtSave=ticketProgressRank(program),lastAttempt=0,inFlight=false,exitSent='',timer=0,retryRequested=false;
  const valid=()=>ticketOwner()===id&&!activeReplay()&&!isExampleMode();
- const snapshot=()=>fingerprint(captureTicketProgress(id));
+ const dirty=(local:Snapshot)=>receipt===null||!snapshotConfirmed(local,receipt);
  async function flush(force=false,pull=false){
-  if(!valid()||inFlight||!navigator.onLine)return;
-  const current=snapshot(),rank=ticketProgressRank(program);
-  if(!pull&&current===acknowledged)return;
+  if(!valid())return;
+  if(inFlight){if(force)retryRequested=true;return;}
+  if(!navigator.onLine){notifyTicketSync('pending');return;}
+  const local=captureTicketProgress(id),rank=ticketProgressRank(program);
+  if(!pull&&!dirty(local))return;
+  if(dirty(local)&&ticketSyncState()!=='pending')notifyTicketSync('pending');
   if(!force&&rank<=rankAtSave&&Date.now()-lastAttempt<60000)return;
   if(!force&&rank>rankAtSave&&Date.now()-lastAttempt<4000)return;
   inFlight=true;lastAttempt=Date.now();
-  try{if(pull)await syncTicketProgress(()=>ticketProgressRank(program));else await saveTicketProgress(rank,{restore:district});acknowledged=pull||district?snapshot():current;rankAtSave=ticketProgressRank(program);}catch{/* Local checkpoints remain durable and are retried. */}finally{inFlight=false;}
+  try{
+   const result=pull?await syncTicketProgress(()=>ticketProgressRank(program)):await saveTicketProgress(rank,{restore:district});
+   if(!valid())return;
+   if(result!==null)receipt=result;
+   if(!dirty(captureTicketProgress(id))){rankAtSave=ticketProgressRank(program);notifyTicketSync('saved');}else notifyTicketSync('pending');
+  }catch{if(valid())notifyTicketSync('pending');}finally{
+   inFlight=false;
+   if(retryRequested){retryRequested=false;if(valid()&&!document.hidden&&navigator.onLine)void flush(true,district);}
+  }
  }
- function leave(){if(!valid()||!navigator.onLine)return;const current=snapshot();if(current===acknowledged||current===exitSent)return;exitSent=current;void saveTicketProgress(ticketProgressRank(program),{restore:false,keepalive:true}).catch(()=>{exitSent='';});}
+ function leave(){
+  if(!valid())return;
+  if(!navigator.onLine){notifyTicketSync('pending');return;}
+  const local=captureTicketProgress(id),current=fingerprint(local);
+  if(!dirty(local)||current===exitSent)return;
+  exitSent=current;
+  void saveTicketProgress(ticketProgressRank(program),{restore:false,keepalive:true}).then(result=>{if(valid()&&result&&!dirtyAgainst(result))receipt=result;}).catch(()=>{exitSent='';});
+ }
+ const dirtyAgainst=(r:Snapshot)=>!snapshotConfirmed(captureTicketProgress(id),r);
  function visible(){if(document.hidden)leave();else{exitSent='';void flush(true,district);}}
- function start(){if(!timer)timer=window.setInterval(()=>void flush(),5000);}
+ function start(){if(!timer)timer=window.setInterval(()=>{if(!document.hidden)void flush();},5000);}
  document.addEventListener('visibilitychange',visible);window.addEventListener('online',()=>{exitSent='';void flush(true,district);});
+ window.addEventListener('offline',()=>{if(valid())notifyTicketSync('pending');});
  window.addEventListener('pagehide',()=>{leave();clearInterval(timer);timer=0;});window.addEventListener('pageshow',e=>{if(e.persisted){exitSent='';start();void flush(true,district);}});
- start();
+ start();void flush(true,district);
 }
