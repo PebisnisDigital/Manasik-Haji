@@ -1,3 +1,4 @@
+import {requestGameReload} from '../gameRecovery.ts';
 import {installTicketAutosave} from '../ticketAutosave.ts';
 import {TICKET_PROGRESS_EVENT} from '../ticketProgress.ts';
 import {mountCharacterMenu} from '../characterMenu.ts';
@@ -217,10 +218,11 @@ function boot(hub?:{access:import('./districtBoard.ts').DistrictBoardAccess;modu
   }
   const settingsPanel=document.createElement('aside');settingsPanel.id='districtSettingsPopover';settingsPanel.hidden=true;settingsPanel.setAttribute('aria-label','Pengaturan');settingsPanel.setAttribute('role','region');
   const settingsTitle=document.createElement('h2');settingsTitle.textContent='Pengaturan';
-  const settingsHost=document.createElement('div');mountGameplaySettings(settingsHost,{affiliate:false});
+  const settingsHost=document.createElement('div');mountGameplaySettings(settingsHost,{affiliate:false,resetCamera:()=>{controls.clear();clearSimpleInput();lookStick.set(0,0);cameraYaw=heading;frameCamera(true);toast('Kamera dipulihkan.');}});
   const settingsClose=document.createElement('button');settingsClose.type='button';settingsClose.className='secondary';settingsClose.textContent='Tutup';
   settingsPanel.append(settingsTitle,settingsHost,settingsClose);document.body.append(settingsPanel);
-  const gear=el<HTMLButtonElement>('pauseButton');gear.setAttribute('aria-controls',settingsPanel.id);gear.setAttribute('aria-expanded','false');
+  const gear=el<HTMLButtonElement>('pauseButton');
+  const help=document.createElement('button');help.type='button';help.id='districtRecovery';help.className='iconButton secondary';help.textContent='?';help.title='Bantuan · pulihkan dari checkpoint';help.setAttribute('aria-label','Bantuan: pulihkan dari checkpoint');help.onclick=()=>requestGameReload();gear.parentElement?.prepend(help);gear.setAttribute('aria-controls',settingsPanel.id);gear.setAttribute('aria-expanded','false');
   function positionSettings(){const rect=gear.getBoundingClientRect();settingsPanel.style.top=Math.round(rect.bottom+(gear.dataset.hudLabel?25:8))+'px';settingsPanel.style.right=Math.max(8,Math.round(window.innerWidth-rect.right))+'px';settingsPanel.style.maxHeight=Math.max(80,window.innerHeight-rect.bottom-(gear.dataset.hudLabel?37:20))+'px';}
   function closeSettings(restoreFocus=true){if(settingsPanel.hidden)return;settingsPanel.hidden=true;gear.setAttribute('aria-expanded','false');controls.clear();if(restoreFocus)gear.focus({preventScroll:true});}
   window.addEventListener('resize',()=>{if(!settingsPanel.hidden)positionSettings();});
