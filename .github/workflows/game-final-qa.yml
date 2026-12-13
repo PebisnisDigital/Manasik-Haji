@@ -71,7 +71,9 @@ jobs:
           name: game-qa-${{ matrix.suite }}
           path: |
             qa-output/*-qa.json
+            qa-output/mobile-report.json
             qa-output/*-failure.png
+            qa-output/*-FAILED.png
           if-no-files-found: ignore
           retention-days: 7
 
@@ -93,6 +95,7 @@ jobs:
           npm audit --json > qa-output/npm-full-audit-qa.json || true
           npm audit --omit=dev --json > qa-output/npm-runtime-audit-qa.json || true
           npm audit --audit-level=high
+          npm audit --omit=dev --audit-level=high
       - name: Prepare reviewed lockfile patch (no force, no scripts)
         if: failure()
         run: |
