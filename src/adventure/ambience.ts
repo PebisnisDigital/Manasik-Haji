@@ -16,7 +16,8 @@ export class Ambience{
  private remainder=0;
  constructor(private readonly kind:AmbienceKind='city'){}
  async start(){
-  if(this.disposed||document.hidden||journeyVolume()<=0)return false;
+  if(this.disposed)return false;if(document.hidden||journeyVolume()<=0){this.stop();return false;}
+  if(this.enabled&&this.ctx?.state==='running'&&this.gain){this.gain.gain.value=.35*journeyVolume();return true;}
   const generation=++this.generation,profile=AMBIENCE_PROFILES[this.kind];
   try{
    this.ctx??=new AudioContext();
