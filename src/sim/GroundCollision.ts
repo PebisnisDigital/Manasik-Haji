@@ -63,3 +63,9 @@ export function reportContact(hit:boolean){
  const now=performance.now();if(now-lastContact<2200)return;lastContact=now;
  document.dispatchEvent(new CustomEvent('simple-play-notice',{detail:'Jalan terhalang. Beri ruang dan lewat dengan tertib.'}));
 }
+
+/** Try both sides first, then nearby front/rear access; never relocate the vehicle. */
+export function vehicleExitCandidates(v:GroundPoint&{yaw:number},halfWidth:number,halfLength:number):GroundPoint[]{
+ const side=halfWidth+1.1,end=halfLength+1.1,c=Math.cos(v.yaw),s=Math.sin(v.yaw);
+ return [[-side,0],[side,0],[-side,halfLength*.65],[side,halfLength*.65],[-side,-halfLength*.65],[side,-halfLength*.65],[0,-end],[0,end]].map(([a,b])=>({x:v.x+c*a+s*b,z:v.z-s*a+c*b}));
+}
