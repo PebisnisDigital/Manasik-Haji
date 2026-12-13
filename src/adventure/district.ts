@@ -1,10 +1,10 @@
-import {requestGameReload} from '../gameRecovery.ts';
 import {installTicketAutosave} from '../ticketAutosave.ts';
 import {TICKET_PROGRESS_EVENT} from '../ticketProgress.ts';
 import {mountCharacterMenu} from '../characterMenu.ts';
 import {mountAffiliateHud} from '../gameAffiliateHud.ts';
 import {cameraPrefs} from '../gameplayCamera.ts';
 import {endReplay} from './levelReplay.ts';
+import {walkFactor,lookFactor,comfortable} from '../comfortMode.ts';
 import {mountGameplaySettings,gearIcon} from '../gameplaySettings.ts';
 import {humanBodies} from '../characters/HumanActors.ts';
 import {sweepGround,reportContact,clearGroundPoint,recoverLocalGround,type GroundPoint} from '../sim/GroundCollision.ts';
@@ -227,15 +227,16 @@ function boot(hub?:{access:import('./districtBoard.ts').DistrictBoardAccess;modu
   const settingsClose=document.createElement('button');settingsClose.type='button';settingsClose.className='secondary';settingsClose.textContent='Tutup';
   settingsPanel.append(settingsTitle,settingsHost,settingsClose);document.body.append(settingsPanel);
   const gear=el<HTMLButtonElement>('pauseButton');
-  const help=document.createElement('button');help.type='button';help.id='districtRecovery';help.className='iconButton secondary';help.textContent='?';help.title='Bantuan · pulihkan dari checkpoint';help.setAttribute('aria-label','Bantuan: pulihkan dari checkpoint');help.onclick=()=>requestGameReload();gear.parentElement?.prepend(help);gear.setAttribute('aria-controls',settingsPanel.id);gear.setAttribute('aria-expanded','false');
+  const help=document.createElement('button');help.type='button';help.id='districtRecovery';help.className='iconButton secondary';help.textContent='?';help.title='Bantuan cara bermain';help.setAttribute('aria-label','Bantuan cara bermain');help.onclick=()=>{if(settingsPanel.hidden)pause();if(!settingsPanel.hidden){const button=settingsHost.querySelector<HTMLButtonElement>('.gameControlHelp>button');if(button?.getAttribute('aria-expanded')==='false')button.click();button?.scrollIntoView({block:'nearest'});}};gear.parentElement?.prepend(help);gear.setAttribute('aria-controls',settingsPanel.id);gear.setAttribute('aria-expanded','false');
   function positionSettings(){const rect=gear.getBoundingClientRect();settingsPanel.style.top=Math.round(rect.bottom+(gear.dataset.hudLabel?25:8))+'px';settingsPanel.style.right=Math.max(8,Math.round(window.innerWidth-rect.right))+'px';settingsPanel.style.maxHeight=Math.max(80,window.innerHeight-rect.bottom-(gear.dataset.hudLabel?37:20))+'px';}
   function closeSettings(restoreFocus=true){if(settingsPanel.hidden)return;settingsPanel.hidden=true;gear.setAttribute('aria-expanded','false');controls.clear();if(restoreFocus)gear.focus({preventScroll:true});}
   window.addEventListener('resize',()=>{if(!settingsPanel.hidden)positionSettings();});
+  window.addEventListener('umroh-comfort-change',()=>{controls.clear();resetCityLook();manualVelocity={x:0,z:0};});
   document.addEventListener('pointerdown',e=>{if(!settingsPanel.hidden&&e.target instanceof Node&&!settingsPanel.contains(e.target)&&!gear.contains(e.target))closeSettings(false);},true);
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!settingsPanel.hidden){e.preventDefault();e.stopPropagation();closeSettings();}},true);
   settingsClose.onclick=()=>closeSettings();
   function pause(){if(!settingsPanel.hidden){closeSettings();return;}if(!started||entering||guardTalk||dialog.open||intro.open)return;controls.clear();lookStick.set(0,0);clearSimpleInput();positionSettings();settingsPanel.hidden=false;gear.setAttribute('aria-expanded','true');settingsHost.querySelector('select')?.focus({preventScroll:true});}
-  const controls=attachAdventureControls({canvas,keys,joy,active:()=>started&&!budget.lost()&&!guardTalk&&settingsPanel.hidden,look:(dx,dy)=>{cameraYaw-=dx*.004;rig.orbitPitch(dy);lastLook=performance.now();},interact,pause,extraKeys:['Space']});
+  const controls=attachAdventureControls({canvas,keys,joy,active:()=>started&&!budget.lost()&&!guardTalk&&settingsPanel.hidden,look:(dx,dy)=>{cameraYaw-=dx*.004*lookFactor();rig.orbitPitch(dy*lookFactor());lastLook=performance.now();},interact,pause,extraKeys:['Space']});
   dialog.addEventListener('cancel',e=>{e.preventDefault();closeDialog();});intro.addEventListener('cancel',e=>e.preventDefault());
   el('pauseButton').innerHTML=gearIcon;el('pauseButton').setAttribute('aria-label','Pengaturan');el('pauseButton').onclick=pause;el('missionButton').style.display=hub?'':'none';el('interactButton').onclick=interact;
   el('missionButton').onclick=hub?()=>journeyBoard?.open():missionBook;
@@ -244,7 +245,7 @@ function boot(hub?:{access:import('./districtBoard.ts').DistrictBoardAccess;modu
   let resetCityLook=()=>{};
   let promptWidth=200,promptHeight=90,promptObserver:ResizeObserver|undefined;
   if(hub){
-   const pad=document.createElement('div');pad.className='districtJoy districtLookStick';pad.setAttribute('aria-label','Joystick kamera');const knob=document.createElement('span');pad.append(knob);document.querySelector('.districtBottom')!.append(pad);cityPad=pad;
+   const pad=document.createElement('div');pad.className='districtJoy districtLookStick';pad.setAttribute('role','group');pad.setAttribute('aria-label','Joystick kanan untuk melihat sekeliling');const knob=document.createElement('span');pad.append(knob);document.querySelector('.districtBottom')!.append(pad);cityPad=pad;
    let pointer:number|null=null;
    const reset=()=>{const previous=pointer;pointer=null;lookStick.set(0,0);knob.style.left=knob.style.top='50%';if(previous!==null&&pad.hasPointerCapture(previous))pad.releasePointerCapture(previous);};
    const move=(e:PointerEvent)=>{const r=pad.getBoundingClientRect(),radius=Math.max(1,Math.min(r.width,r.height)*.35),v=stickVector((e.clientX-r.left-r.width/2)/radius,(e.clientY-r.top-r.height/2)/radius,.12);lookStick.set(v.x,v.y);knob.style.left=(50+lookStick.x*35)+'%';knob.style.top=(50+lookStick.y*35)+'%';};
@@ -268,7 +269,7 @@ function boot(hub?:{access:import('./districtBoard.ts').DistrictBoardAccess;modu
    else if(prompt.startsWith('Naik ')){point=city.near(hero)??hero;cityPromptTitle.textContent=prompt.slice(5).toUpperCase();}
    else if(boardPoint){point=boardPoint;cityPromptTitle.textContent='PAPAN PERJALANAN';}
    const p=new THREE.Vector3(point.x,height,point.z),view=p.clone().applyMatrix4(camera.matrixWorldInverse);p.project(camera);
-   if(view.z>=-camera.near||Math.abs(p.x)>1||Math.abs(p.y)>1){if(!waiting&&!cityVehicle){cityPrompt.hidden=true;return;}p.set(0,-.25,0);}
+   if(view.z>=-camera.near||Math.abs(p.x)>1||Math.abs(p.y)>1){p.set(0,-.25,0);}
    const w=Math.min(promptWidth,innerWidth-16),h=promptHeight;cityPrompt.style.left=Math.max(8,Math.min(innerWidth-w-8,(p.x*.5+.5)*innerWidth-w/2))+'px';cityPrompt.style.top=Math.max(64,Math.min(innerHeight-h-(innerWidth<innerHeight?140:16),(.5-p.y*.5)*innerHeight-h-10))+'px';
   }
   el('cameraButton').onclick=()=>{cameraYaw=driving?bus.yaw:heading;lastLook=0;rig.reset();};
@@ -320,7 +321,7 @@ function boot(hub?:{access:import('./districtBoard.ts').DistrictBoardAccess;modu
     city?.advanceQueues(hero,guardTalk?dt:step);
     const allBodies=humanBodies(world.scene),nearbyBodies=allBodies.filter(b=>Math.hypot(b.x-hero.x,b.z-hero.z)<12);
     if(!active)resetCityLook();
-    if(hub&&active&&lookStick.lengthSq()>0){cameraYaw-=lookStick.x*dt*2.2*cameraPrefs.sensitivity;rig.orbitPitch(lookStick.y*dt*420*cameraPrefs.sensitivity);lastLook=now;}
+    if(hub&&active&&lookStick.lengthSq()>0){cameraYaw-=lookStick.x*dt*2.2*cameraPrefs.sensitivity*lookFactor();rig.orbitPitch(lookStick.y*dt*420*cameraPrefs.sensitivity*lookFactor());lastLook=now;}
     const forward=Number(keys.has('KeyW')||keys.has('ArrowUp'))-Number(keys.has('KeyS')||keys.has('ArrowDown'))-joy.y;
     const right=Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft'))+joy.x;
     if(leavingBuilding&&city&&active){const b=leavingBuilding,next=stepQueueWalk(hero,doorwayPoint(b,12.9),step,2.1);hero.x=next.x;hero.z=next.z;if(next.yaw!==null&&next.travel>.00005){heading=next.yaw;audio.step();}if(next.arrived){city.openDoor(b.number,0);leavingBuilding=null;if(b.number===SOUVENIR_NUMBER){clearDistrictVisit();toast('Oleh-oleh tersimpan. Sampai jumpa!');}else receiveStar(b.number);}}
@@ -343,7 +344,7 @@ function boot(hub?:{access:import('./districtBoard.ts').DistrictBoardAccess;modu
     }else if(active&&city&&queuedBuilding!==null){
       const guard=queueStage===3?city.guardPoint(queuedBuilding):null;const q=guard?{x:guard.x+Math.sin(city.places.find(b=>b.number===queuedBuilding)!.yaw)*1.6,z:guard.z+Math.cos(city.places.find(b=>b.number===queuedBuilding)!.yaw)*1.6}:city.queueApproach(queuedBuilding,queueStage);if(q){const next=stepQueueWalk(hero,q,step);hero.x=next.x;hero.z=next.z;if(next.yaw!==null&&next.travel>.00005){heading+=Math.atan2(Math.sin(next.yaw-heading),Math.cos(next.yaw-heading))*followAlpha(14,step);audio.step();}if(next.arrived){if(queueStage===3){cityEnter();}else if(queueStage<2)queueStage++;else if(city.queueAhead(queuedBuilding)===0){queueAuthorized=queuedBuilding;queueStage=3;}}}
     }else if(active){
-      const m=cameraMove(forward,right,cameraYaw),speed=((simpleSprinting()||fast||keys.has('ShiftLeft')||keys.has('ShiftRight'))&&life.canSprint()?4.4:2.8)*life.factor(hero);
+      const m=cameraMove(forward,right,cameraYaw),speed=((simpleSprinting()||fast||keys.has('ShiftLeft')||keys.has('ShiftRight'))&&life.canSprint()&&!comfortable()?4.4:2.8)*life.factor(hero)*walkFactor();
       const bodies=hub?nearbyBodies:[...nearbyBodies,...npcs],walkable=(x:number,z:number)=>walkAllowed(x,z)&&(!!city||!insideBus({x,z},bus));
       if(Math.hypot(m.x,m.z)>.01){const safe=recoverLocalGround(hero,lastSafeGround,bodies,walkable);if(safe){hero.set(safe.x,0,safe.z);beforeX=safe.x;beforeZ=safe.z;manualVelocity={x:0,z:0};controls.clear();resetCityLook();rig.reset();toast('Posisi aman dipulihkan.');}}
       manualVelocity=stepManualVelocity(manualVelocity,{x:m.x*speed,z:m.z*speed},step);
