@@ -39,3 +39,6 @@
 .simplePlay.simpleModalOpen .arenaLookPad{visibility:hidden!important}
 .arenaExitAction[hidden]{display:none!important}
 @media(max-height:520px){.simplePlay .simpleGuide{top:66px;max-width:min(280px,46vw);font-size:11px;padding:5px 8px}.simplePlay .simpleWorldPrompt{max-width:min(250px,48vw);padding:7px 9px}.simplePlay .simpleWorldPrompt #simpleAction,.simpleWorldChoices button{font-size:12px}.arenaLookPad{width:84px;height:84px}}
+
+/* Keep the existing run/brake control reachable without covering either joystick. */
+.simplePlay .simpleButtons{display:flex!important;right:max(18px,env(safe-area-inset-right));bottom:calc(max(18px,env(safe-area-inset-bottom)) + 112px);max-width:none}.simplePlay .simpleButtons #simpleRun{width:48px;height:48px;min-height:48px;font-size:12px}.simplePlay .simpleCovered .simpleButtons{visibility:hidden!important}.simplePlay #simpleSettings[open]{visibility:visible;overflow:auto}.simplePlay #simpleSettings #simpleResume{visibility:visible!important;flex-shrink:0}@media(max-height:520px){.simplePlay .simpleButtons{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 92px)}}
