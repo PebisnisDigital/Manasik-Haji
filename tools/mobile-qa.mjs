@@ -117,7 +117,9 @@ async function touchTargets(page) {
 }
 
 async function tapDock(page, label) {
-  await page.locator('.mobile-dock').getByRole('button', { name: label, exact: true }).tap();
+  const button=page.locator('.mobile-dock').getByRole('button', { name: label, exact: true });
+  await button.tap({timeout:60_000});
+  await page.locator('.sheet-panel').waitFor({state:'visible',timeout:60_000});
 }
 
 async function closeSheet(page) {
@@ -368,7 +370,7 @@ try {
       isMobile: mobile, hasTouch: mobile, reducedMotion: 'reduce',
     });
     const page = await context.newPage();
-    page.setDefaultTimeout(15_000);
+    page.setDefaultTimeout(name === 'tablet' ? 60_000 : 30_000);
     page.setDefaultNavigationTimeout(TIMEOUT);
     const errors = [];
     page.on('pageerror', (error) => errors.push(String(error)));

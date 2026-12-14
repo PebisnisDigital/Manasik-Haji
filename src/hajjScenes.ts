@@ -1,5 +1,6 @@
 import {cityArenaLevel} from './adventure/arenaDoor.ts';
 import {aqabahActivities} from './env/AqabahActivities.ts';
+import {ARAFAH_PRAYER_SLOT} from './adventure/arafahActivityModel.ts';
 import {MUZDALIFAH_STONES} from './adventure/muzdalifahModel.ts';
 import {humanActor,updateHumanActors,disposeHumanActors} from './characters/HumanActors.ts';
 import {placeDetails} from './env/PlaceDetails.ts';
@@ -29,7 +30,7 @@ export function createSite(host:HTMLElement,site:Site,walk?:WalkOptions,options:
  let updatePeople:(dt:number,player?:Position)=>void=()=>{};
  function people(n:number):void{
   const candidates:Patrol[]=[];const limit=Math.max(6,Math.round(n*profile.fieldDensity));
-  const reserved:Position[]=site==='jamarat'?[-8,0,8].map(x=>({x,z:4.5})):[{x:0,z:site==='muzdalifah'?3.5:-3},{x:0,z:12}];
+  const reserved:Position[]=site==='jamarat'?[-8,0,8].map(x=>({x,z:4.5})):[{x:0,z:site==='muzdalifah'?3.5:-3},{x:0,z:12},...(site==='arafah'?[{x:ARAFAH_PRAYER_SLOT[0],z:ARAFAH_PRAYER_SLOT[1]}]:[])];
   for(let i=0;i<limit*8&&candidates.length<limit;i++){
     const x=site==='jamarat'?(Math.sin(i*2.31)*.5+.5)*26-13:(Math.sin(i*2.31)*.5+.5)*42-21,z=site==='jamarat'?6.6+(Math.cos(i*4.19)*.5+.5)*2.5:(Math.cos(i*4.19)*.5+.5)*24-9;
     if(walk&&Math.abs(x)<2.5||!patrolClear(x,z,obstacles,reserved)||candidates.some(p=>Math.hypot(p.x-x,p.z-z)<1.1))continue;
@@ -77,6 +78,7 @@ export function createSite(host:HTMLElement,site:Site,walk?:WalkOptions,options:
   box(2.8,.08,2.5,white,-2,2.6,1);for(const x of [-3.3,-.7])for(const z of [-.1,2.1])box(.06,2.5,.06,base,x,1.25,z);
   box(2,.02,1.5,green,-2,.025,1);sign('TEMPAT TEDUH',-4.1,2.3,.6,2.4);
   for(let i=0;i<6;i++){const x=(i%3-1)*.8,z=-1.5-Math.floor(i/3)*1.4;box(.68,.015,1.2,green,x,.025,z);const actor=humanActor(s,0xf4f0e4,walk?.avatar==='female',walk?.avatar==='female'?1.62:1.74);actor.position.set(x,0,z);actor.rotation.y=Math.PI;actor.visible=false;campRows.push(actor);}
+  box(.68,.015,1.2,green,ARAFAH_PRAYER_SLOT[0],.025,ARAFAH_PRAYER_SLOT[1]);
   lostPilgrim=humanActor(s,0xe7ddca,false,1.7);lostPilgrim.position.set(4.4,0,-4);lostPilgrim.visible=false;
   const guide=humanActor(s,0x285846,walk?.avatar==='female',walk?.avatar==='female'?1.62:1.74);guide.position.set(1.6,0,-3);guide.rotation.y=Math.PI;
  }

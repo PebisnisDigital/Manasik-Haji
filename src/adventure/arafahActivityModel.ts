@@ -2,14 +2,16 @@ import {playerKey} from '../playerCloud.ts';
 import {minaPrayer} from './minaCampModel.ts';
 import {Clip} from '../sim/States.ts';
 import type {FieldActivity} from './hajjFieldModel.ts';
+/** Reserved player position alongside the first prayer row. */
+export const ARAFAH_PRAYER_SLOT=[-1.6,-1.5] as const;
 export const ARAFAH_BEATS=[
  {id:'group',title:'Temukan rombongan Arafah',body:'Dari titik turun bus, cari pembimbing di area rombongan. Ingat penanda tenda agar dapat kembali.',action:'Laporkan kedatangan ke pembimbing',goal:[0,-3],time:.05,seconds:0},
  {id:'boundary',title:'Kenali batas tempat wukuf',body:'Dekati papan batas dan tetap di wilayah Arafah. Tidak perlu mendaki Jabal Rahmah. Tempat dalam game adalah ilustrasi, bukan peta navigasi lapangan.',action:'Batas Arafah sudah dikenali',goal:[-4,-5.5],time:.08,seconds:0},
  {id:'water',title:'Isi air sebelum wukuf',body:'Datangi pos air. Isi bekal dan minum agar siap mengikuti kegiatan bersama rombongan.',action:'Isi bekal air & minum',goal:[4.4,-1],time:.12,seconds:0},
  {id:'shade',title:'Temukan tempat berteduh',body:'Kenali tempat teduh dekat rombongan. Beristirahat sejenak dan siapkan diri; meneduh tidak mengharuskan keluar dari area wukuf.',action:'Istirahat sejenak di tempat teduh',goal:[-2,1],time:.16,seconds:4},
  {id:'khutbah',title:'Zuhur · arahan sebelum salat',body:'Pelajari ringkasan arahan pembimbing: jaga ketenangan, perbanyak taubat, doa dan dzikir, serta tetap berada di wilayah Arafah hingga matahari terbenam.',action:'Simak ringkasan arahan khutbah',goal:[0,-3],time:.24,seconds:6},
- {id:'zuhr',title:'Zuhur · jamak takdim dan qasar',body:'Bergabung dalam saf. Dalam contoh alur ini, Zuhur dua rakaat lalu Asar dua rakaat pada waktu Zuhur. Gerakan dan waktu game dipadatkan untuk pembelajaran.',action:'Ikuti salat Zuhur dua rakaat',goal:[0,0],time:.28,rakaat:2,seconds:0},
- {id:'asr',title:'Asar · dilanjutkan pada waktu Zuhur',body:'Lanjutkan Asar dua rakaat secara qasar dalam jamak takdim. Sesudah salat, gunakan waktu untuk doa dan dzikir.',action:'Ikuti salat Asar dua rakaat',goal:[0,0],time:.28,rakaat:2,seconds:0},
+ {id:'zuhr',title:'Zuhur · jamak takdim dan qasar',body:'Bergabung dalam saf. Dalam contoh alur ini, Zuhur dua rakaat lalu Asar dua rakaat pada waktu Zuhur. Gerakan dan waktu game dipadatkan untuk pembelajaran.',action:'Ikuti salat Zuhur dua rakaat',goal:[...ARAFAH_PRAYER_SLOT],time:.28,rakaat:2,seconds:0},
+ {id:'asr',title:'Asar · dilanjutkan pada waktu Zuhur',body:'Lanjutkan Asar dua rakaat secara qasar dalam jamak takdim. Sesudah salat, gunakan waktu untuk doa dan dzikir.',action:'Ikuti salat Asar dua rakaat',goal:[...ARAFAH_PRAYER_SLOT],time:.28,rakaat:2,seconds:0},
  {id:'dua',title:'Wukuf · doa dengan bahasa yang dipahami',body:'Pilih pengingat doa, lalu berdoa dengan tenang. Pilihan ini membantu belajar; tidak menilai diterima atau tidaknya ibadah.',action:'Mulai doa wukuf',goal:[0,-3],time:.32,seconds:12},
  {id:'help',title:'Jemaah membutuhkan tempat teduh',body:'Temui jemaah yang kelelahan di tepi jalur. Tawarkan bantuan agar ia dapat beristirahat bersama rombongan.',action:'Tawarkan bantuan kepada jemaah',goal:[4.4,-4],time:.5,seconds:0},
  {id:'escort',title:'Dampingi jemaah menuju tempat teduh',body:'Jemaah berjalan mengikuti di belakangmu. Antarkan dengan tenang hingga tempat teduh dalam area Arafah.',action:'Pastikan jemaah tiba di tempat teduh',goal:[-2,1],time:.52,seconds:0},

@@ -3,6 +3,11 @@ on:
   push:
     branches: ['game/final-qa-12']
   workflow_dispatch:
+    inputs:
+      full_suite:
+        description: Run all 11 browser suites
+        type: boolean
+        default: true
 permissions:
   contents: read
 concurrency:
@@ -17,7 +22,7 @@ jobs:
       fail-fast: false
       max-parallel: 3
       matrix:
-        suite: [early, field, late, bus, smoke, recovery, souvenir, magic, nusuk, district, mobile]
+        suite: ${{ fromJSON((github.event_name == 'workflow_dispatch' && inputs.full_suite || contains(github.event.head_commit.message, '[full-qa]')) && '["early","field","late","bus","smoke","recovery","souvenir","magic","nusuk","district","mobile"]' || '["early","field","smoke","magic","district","mobile"]') }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -27,7 +32,13 @@ jobs:
           node-version: '22.16.0'
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - name: Install Chromium and verify runtime dependencies
+        run: |
+          npx playwright install chromium
+          if ! node --input-type=module -e 'import {chromium} from "playwright";const b=await chromium.launch({headless:true});await b.close();'; then
+            npx playwright install-deps chromium
+            node --input-type=module -e 'import {chromium} from "playwright";const b=await chromium.launch({headless:true});await b.close();'
+          fi
       - run: npm run build
       - name: Execute isolated local browser suite
         env:

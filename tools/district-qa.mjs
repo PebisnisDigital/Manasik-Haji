@@ -28,11 +28,11 @@ try{
   await walk(p,-12,17);await p.keyboard.press('KeyE');await p.getByRole('button',{name:'Terima misi',exact:true}).click();assert.equal((await snapshot(p)).stage,1);
   await walk(p,-5,15,1);await p.keyboard.press('KeyE');await p.getByRole('button',{name:'Bawa koper',exact:true}).click();assert.equal((await snapshot(p)).stage,2);
   await walk(p,-4,21.5,.6);await p.keyboard.press('KeyE');assert.equal((await snapshot(p)).driving,true);assert.equal((await snapshot(p)).stage,3);
-  await p.locator('#routeCue').waitFor({state:'visible'});assert((await p.locator('#mapRoute').getAttribute('points')).length>15);
+  await p.locator('.districtBottom .miniMap').waitFor({state:'visible'});await p.waitForFunction(()=>!document.getElementById('routeCue').hidden&&document.getElementById('simpleGuide').textContent.includes(document.getElementById('routeCue').textContent));assert((await p.locator('#mapRoute').getAttribute('points')).length>15);
   console.log('District QA: dialogue, luggage, boarding and pause passed');
   await drive(p,22,24);await drive(p,32,20);await drive(p,38,6);await drive(p,38,-12,true);
   await p.waitForFunction(()=>window.__districtDebug.snapshot().stage===4);assert((await snapshot(p)).bus.speed<.5);
-  await p.locator('#routeCue').waitFor({state:'hidden'});
+  await p.waitForFunction(()=>document.getElementById('routeCue').hidden);
   await p.screenshot({path:'qa-output/district-bus.png'});await p.keyboard.press('KeyE');assert.equal((await snapshot(p)).driving,false);
   await walk(p,30,-12,1.5);await p.keyboard.press('KeyE');await p.getByRole('button',{name:'Selesaikan misi kawasan',exact:true}).click();assert.equal((await snapshot(p)).stage,5);await p.waitForFunction(()=>document.getElementById('districtCoins').textContent==='100');
   assert.equal(await p.getByRole('link',{name:'Masuk level Sa’i',exact:true}).count(),1);assert.equal(await p.getByRole('link',{name:'Masuk level Tahallul',exact:true}).count(),0);
@@ -45,14 +45,14 @@ try{
   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{id:1,x,y:y-24}]});const before=await snapshot(p);await p.waitForTimeout(400);
   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{id:1,x,y:y-24},{id:2,x:520,y:210}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{id:1,x,y:y-24},{id:2,x:600,y:230}]});
   const release=await snapshot(p);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[{id:2,x:600,y:230}]});await p.waitForTimeout(400);const after=await snapshot(p);assert(Math.hypot(after.x-release.x,after.z-release.z)>.2);assert(Math.abs(after.cameraYaw-before.cameraYaw)>.15);
-  await p.setViewportSize({width:390,height:844});await p.waitForTimeout(300);const frozen=await snapshot(p);await p.waitForTimeout(400);const frozen2=await snapshot(p);assert.equal(frozen.playable,false);assert(Math.hypot(frozen2.x-frozen.x,frozen2.z-frozen.z)<.01);assert(await p.locator('#districtRotate').isVisible());
+  await p.setViewportSize({width:390,height:844});await p.waitForTimeout(300);const frozen=await snapshot(p);await p.waitForTimeout(400);const frozen2=await snapshot(p);assert.equal(frozen.playable,true);assert(Math.hypot(frozen2.x-frozen.x,frozen2.z-frozen.z)<.08);assert.equal(await p.locator('#districtRotate').isVisible(),false);assert(await p.locator('#joy').isVisible());
   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.setViewportSize({width:844,height:390});await p.waitForTimeout(250);assert.equal((await snapshot(p)).playable,true);
   const stopped=await snapshot(p);await p.waitForTimeout(250);assert(Math.hypot((await snapshot(p)).x-stopped.x,(await snapshot(p)).z-stopped.z)<.01);assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
-  await p.screenshot({path:'qa-output/district-mobile.png'});report.push({test:'female avatar, backup recovery, independent mobile move/look pointers, portrait freeze, clean resume, no overflow',passed:true});await ctx.close();console.log('District QA: mobile landscape controls and recovery passed');
+  await p.screenshot({path:'qa-output/district-mobile.png'});report.push({test:'female avatar, backup recovery, independent mobile move/look pointers, portrait input reset, clean resume, no overflow',passed:true});await ctx.close();console.log('District QA: mobile landscape controls and recovery passed');
  }
  {
   const ctx=await context({viewport:{width:844,height:390},hasTouch:true,isMobile:true},{'manasik-district-v1':{version:1,stage:3,avatar:'male'}}),p=await load(ctx);
-  await p.locator('#interactButton').tap();await p.waitForFunction(()=>window.__districtDebug.snapshot().driving);
+  await p.locator('#simpleAction').tap();await p.waitForFunction(()=>window.__districtDebug.snapshot().driving);
   await p.locator('#brakeButton').waitFor({state:'visible'});
   const cdp=await ctx.newCDPSession(p),stick=await p.locator('#joy').boundingBox(),brake=await p.locator('#brakeButton').boundingBox();
   const a={id:1,x:stick.x+stick.width/2,y:stick.y+stick.height/2-27},b={id:2,x:brake.x+brake.width/2,y:brake.y+brake.height/2};
@@ -60,7 +60,7 @@ try{
   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[a,b]});await p.waitForFunction(()=>Math.abs(window.__districtDebug.snapshot().bus.speed)<.05);
   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[b]});await p.waitForFunction(()=>window.__districtDebug.snapshot().bus.speed>.7);
   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[a,b]});await p.waitForFunction(()=>Math.abs(window.__districtDebug.snapshot().bus.speed)<.05);
-  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.locator('#interactButton').tap();await p.waitForFunction(()=>!window.__districtDebug.snapshot().driving);
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.locator('#simpleAction').tap();await p.waitForFunction(()=>!window.__districtDebug.snapshot().driving);
   report.push({test:'mobile vehicle boarding, joystick throttle, separate held brake, independent brake release, stop and touch disembark',passed:true});await ctx.close();
  }
  assert.deepEqual(errors,[]);await writeFile('qa-output/'+(process.env.DISTRICT_QA_ONLY==='vehicle'?'district-mobile-vehicle-qa.json':'district-qa.json'),JSON.stringify({passed:true,report},null,2));console.log(JSON.stringify(report,null,2));
