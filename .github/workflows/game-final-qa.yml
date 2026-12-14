@@ -22,7 +22,7 @@ jobs:
       fail-fast: false
       max-parallel: 3
       matrix:
-        suite: ${{ fromJSON((github.event_name == 'workflow_dispatch' && inputs.full_suite || contains(github.event.head_commit.message, '[full-qa]')) && '["early","field","late","bus","smoke","recovery","souvenir","magic","nusuk","district","mobile"]' || '["early","field","smoke","magic","mobile"]') }}
+        suite: ${{ fromJSON((github.event_name == 'workflow_dispatch' && inputs.full_suite || contains(github.event.head_commit.message, '[full-qa]')) && '["early","field","late","bus","smoke","recovery","souvenir","magic","nusuk","district","mobile"]' || '["early","field"]') }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:

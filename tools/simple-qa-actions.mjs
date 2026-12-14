@@ -16,7 +16,7 @@ export async function fieldAction(page,name,touch=false){
 }
 export async function miqatArrive(page){
  if(await page.locator('#miqatInteract').isDisabled())await page.locator('#simpleAction').click();
- await page.waitForFunction(()=>!document.querySelector('#miqatInteract').disabled,null,{timeout:150000});
+ try{await page.waitForFunction(()=>!document.querySelector('#miqatInteract').disabled,null,{timeout:150000});}catch(error){console.error('Arrival approach diagnostics',await page.locator('.miqatRoom').evaluate(e=>({...e.dataset})),await page.locator('[data-qa-walk]').first().getAttribute('data-qa-walk',{timeout:3000}).catch(()=>null));throw error;}
  const phase=await page.locator('.miqatRoom').getAttribute('data-phase'),step=await page.locator('.miqatRoom').getAttribute('data-transfer-step');
  await page.locator('#simpleAction').click();
  if(phase==='sai-transfer'&&Number(step)<3)return;

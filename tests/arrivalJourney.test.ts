@@ -1,6 +1,6 @@
 import {describe,it,expect,vi,afterEach} from 'vitest';
 import {ARRIVAL_BOUNDS,ARRIVAL_SOLIDS,ARRIVAL_STOPS,decodeArrivalJourney,readArrivalJourney,storeArrivalJourney,arrivalJourneyKey,completeArrivalJourney,stepEscort,type Escort} from '../src/arrivalJourneyModel.ts';
-import {walkPath,safePosition} from '../src/coreWalk.ts';
+import {walkPath,safePosition,walkPathAroundBodies} from '../src/coreWalk.ts';
 import {MIQAT_OBSTACLES} from '../src/miqatLessonModel.ts';
 import {loadCampaign} from '../src/adventure/campaignProgress.ts';
 class Memory{map=new Map<string,string>();getItem(k:string){return this.map.get(k)??null;}setItem(k:string,v:string){this.map.set(k,v);}removeItem(k:string){this.map.delete(k);}}
@@ -19,3 +19,5 @@ describe('continuous Level 2 discoveries and guide escort',()=>{
  it('waits for a lagging player, resumes with hysteresis, pauses with a dialog and catches an ahead player',()=>{const a:Escort={x:0,z:2,yaw:0,waiting:false,cursor:0,path:[[0,20]],state:'walking'};stepEscort(a,{x:0,z:-5},.05,false,[],ARRIVAL_BOUNDS);expect(a.state).toBe('waiting');const z=a.z;stepEscort(a,{x:0,z:0},.05,true,[],ARRIVAL_BOUNDS);expect(a.z).toBe(z);stepEscort(a,{x:0,z:0},.05,false,[],ARRIVAL_BOUNDS);expect(a.z).toBeGreaterThan(z);a.waiting=true;stepEscort(a,{x:0,z:15},.05,false,[],ARRIVAL_BOUNDS);expect(a.state).toBe('walking');expect(a.waiting).toBe(false);});
  it('reaches a cached route at different frame rates without overshoot or stuck corners',()=>{const obs=[...MIQAT_OBSTACLES,...ARRIVAL_SOLIDS];for(const hz of [20,30,60]){const path=walkPath([1.3,3.5],[14.3,25],obs,ARRIVAL_BOUNDS),a:Escort={x:1.3,z:3.5,yaw:0,waiting:false,cursor:0,path,state:'walking'};for(let i=0;i<hz*45&&a.state!=='arrived';i++)stepEscort(a,{x:a.x,z:a.z-1},1/hz,false,obs,ARRIVAL_BOUNDS);expect(a.state).toBe('arrived');expect(safePosition(a.x,a.z,obs,ARRIVAL_BOUNDS)).toBe(true);}});
 });
+
+it('keeps the assisted approach to the Kaaba viewpoint west of the green group',()=>{const bodies=Array.from({length:3},(_,i)=>({x:26.4+i*.9,z:41.2+(i%2)*.7,radius:.32}));let from:[number,number]=[26,38];for(const point of ARRIVAL_STOPS[3].route){const goal:[number,number]=[point[0],point[1]],route=walkPathAroundBodies(from,goal,ARRIVAL_SOLIDS,ARRIVAL_BOUNDS,bodies);expect(route.length).toBeGreaterThan(0);expect(route.every(([x,z])=>bodies.every(b=>Math.hypot(x-b.x,z-b.z)>=.64-1e-8))).toBe(true);from=route.at(-1)!;}expect(Math.hypot(from[0]-24,from[1]-50)).toBeLessThanOrEqual(1);});
