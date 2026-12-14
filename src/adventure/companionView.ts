@@ -20,7 +20,7 @@ export function mountCompanion(host:HTMLElement,o:Options){
   }
   button.onclick=()=>{if(disposed||opened||document.hidden||portrait.matches||o.blocked())return;home();try{dialog.showModal();}catch{return;}opened=true;o.onPause?.();window.dispatchEvent(new Event('blur'));choices.querySelector('button')?.focus();};
   close.onclick=()=>dialog.close();
-  dialog.addEventListener('close',()=>{opened=false;window.dispatchEvent(new Event('blur'));o.onResume?.();if(!disposed&&button.isConnected&&!button.hidden)button.focus();});
+  dialog.addEventListener('close',()=>{opened=false;window.dispatchEvent(new Event('blur'));o.onResume?.();if(!disposed&&button.isConnected&&!button.hidden){const gear=document.getElementById('simpleGear');if(gear&&gear.getClientRects().length)gear.focus();else button.focus();}});
   const orient=()=>{if(portrait.matches&&dialog.open)dialog.close();};portrait.addEventListener('change',orient);
   const hide=()=>{if(dialog.open)dialog.close();};window.addEventListener('pagehide',hide);
   return {button,dispose(){disposed=true;hide();portrait.removeEventListener('change',orient);window.removeEventListener('pagehide',hide);button.remove();dialog.remove();}};

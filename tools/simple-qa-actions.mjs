@@ -11,7 +11,7 @@ export async function fieldAction(page,name,touch=false){
  await page.waitForFunction(name=>Array.from(document.querySelectorAll('#actions button')).some(b=>!b.disabled&&(b.textContent===name||b.textContent==='Jalan ke lokasi'||b.textContent?.startsWith('Dekati '))),name,{timeout:150000});
  const approach=await page.locator('#actions button').evaluateAll(bs=>bs.find(b=>!b.disabled&&(b.textContent==='Jalan ke lokasi'||b.textContent?.startsWith('Dekati ')))?.textContent);
  if(approach)await pressAction(page,approach,touch);
- await page.waitForFunction(name=>Array.from(document.querySelectorAll('#actions button')).some(b=>!b.disabled&&b.textContent===name),name,{timeout:150000});
+ try{await page.waitForFunction(name=>Array.from(document.querySelectorAll('#actions button')).some(b=>!b.disabled&&b.textContent===name),name,{timeout:150000});}catch(error){console.error('Field approach diagnostics',name,await page.locator('#coreScene').getAttribute('data-qa-walk'));throw error;}
  await pressAction(page,name,touch);
 }
 export async function miqatArrive(page){

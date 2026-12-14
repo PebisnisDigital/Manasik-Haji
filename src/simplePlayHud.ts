@@ -75,7 +75,7 @@ export function mountSimplePlayHud(kind:Kind,character:CharacterMenuOptions={}){
  const settingsHost=document.createElement('div');mountGameplaySettings(settingsHost,{affiliate:false});
  mountAffiliateHud(el('simpleGear'),()=>!overlay()&&!simpleMenuOpen());
  mountCharacterMenu(el('simpleGear'),{...character,canOpen:()=>!overlay()&&!simpleMenuOpen()&&character.canOpen?.()!==false});
- el('simpleGear').onclick=()=>{if(overlay())return;options.replaceChildren(settingsHost);open('Pengaturan');};
+ el('simpleGear').onclick=()=>{if(overlay())return;options.replaceChildren(settingsHost);const radio=document.querySelector<HTMLElement>('.companionButton');if(radio)proxy(radio);open('Pengaturan');};
  action.onclick=()=>{if(action.disabled)return;const list=candidates();if(list.length>1){options.replaceChildren();list.forEach(proxy);open(kind==='field'?text('#title')||'Pilih kegiatan':'Pilih kegiatan',kind==='field'?[level(),text('#body')].filter(Boolean).join(' — '):'');}else list[0]?.click();queue();};
  run.onclick=()=>{toggleSimpleRun();paint();};
  const reset=()=>{clearSimpleInput();queue();};

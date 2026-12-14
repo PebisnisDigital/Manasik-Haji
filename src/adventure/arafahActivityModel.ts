@@ -3,7 +3,7 @@ import {minaPrayer} from './minaCampModel.ts';
 import {Clip} from '../sim/States.ts';
 import type {FieldActivity} from './hajjFieldModel.ts';
 /** Reserved player position alongside the first prayer row. */
-export const ARAFAH_PRAYER_SLOT=[-1.6,-1.5] as const;
+export const ARAFAH_PRAYER_SLOT=[-1.6,-1.3] as const;
 export const ARAFAH_BEATS=[
  {id:'group',title:'Temukan rombongan Arafah',body:'Dari titik turun bus, cari pembimbing di area rombongan. Ingat penanda tenda agar dapat kembali.',action:'Laporkan kedatangan ke pembimbing',goal:[0,-3],time:.05,seconds:0},
  {id:'boundary',title:'Kenali batas tempat wukuf',body:'Dekati papan batas dan tetap di wilayah Arafah. Tidak perlu mendaki Jabal Rahmah. Tempat dalam game adalah ilustrasi, bukan peta navigasi lapangan.',action:'Batas Arafah sudah dikenali',goal:[-4,-5.5],time:.08,seconds:0},

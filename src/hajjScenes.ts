@@ -77,10 +77,10 @@ export function createSite(host:HTMLElement,site:Site,walk?:WalkOptions,options:
   sign('BATAS ARAFAH',-6.3,2,-6,2.5);sign('AREA SALAT & DOA',3.2,2.3,-2,2.7);sign('KUMPUL MUZDALIFAH',3.8,2.3,11.2,3);
   box(2.8,.08,2.5,white,-2,2.6,1);for(const x of [-3.3,-.7])for(const z of [-.1,2.1])box(.06,2.5,.06,base,x,1.25,z);
   box(2,.02,1.5,green,-2,.025,1);sign('TEMPAT TEDUH',-4.1,2.3,.6,2.4);
-  for(let i=0;i<6;i++){const x=(i%3-1)*.8,z=-1.5-Math.floor(i/3)*1.4;box(.68,.015,1.2,green,x,.025,z);const actor=humanActor(s,0xf4f0e4,walk?.avatar==='female',walk?.avatar==='female'?1.62:1.74);actor.position.set(x,0,z);actor.rotation.y=Math.PI;actor.visible=false;campRows.push(actor);}
+  for(let i=0;i<6;i++){const x=(i%3-1)*.8,z=.1-Math.floor(i/3)*1.4;box(.68,.015,1.2,green,x,.025,z);const actor=humanActor(s,0xf4f0e4,walk?.avatar==='female',walk?.avatar==='female'?1.62:1.74);actor.position.set(x,0,z);actor.rotation.y=Math.PI;actor.visible=false;campRows.push(actor);}
   box(.68,.015,1.2,green,ARAFAH_PRAYER_SLOT[0],.025,ARAFAH_PRAYER_SLOT[1]);
   lostPilgrim=humanActor(s,0xe7ddca,false,1.7);lostPilgrim.position.set(4.4,0,-4);lostPilgrim.visible=false;
-  const guide=humanActor(s,0x285846,walk?.avatar==='female',walk?.avatar==='female'?1.62:1.74);guide.position.set(1.6,0,-3);guide.rotation.y=Math.PI;
+  const guide=humanActor(s,0x285846,walk?.avatar==='female',walk?.avatar==='female'?1.62:1.74);guide.position.set(2.4,0,-3);guide.rotation.y=Math.PI;
  }
  if(site==='muzdalifah'){
   sign('SALAT MAGRIB · ISYA',3.7,2.3,-1.8,3);sign('POS AIR',6.3,2.1,5.5,2.5);box(1.2,.7,.6,green,5.3,.35,5.5);

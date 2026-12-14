@@ -119,7 +119,7 @@ async function touchTargets(page) {
 async function tapDock(page, label) {
   const button=page.locator('.mobile-dock').getByRole('button', { name: label, exact: true });
   await button.tap({timeout:60_000});
-  await page.locator('.sheet-panel').waitFor({state:'visible',timeout:60_000});
+  if(label!=='Pause'&&label!=='Resume')await page.locator('.sheet-panel').waitFor({state:'visible',timeout:60_000});
 }
 
 async function closeSheet(page) {
