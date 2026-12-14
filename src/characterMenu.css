@@ -17,4 +17,4 @@ html body #gameCharacterDialog{box-sizing:border-box;width:min(420px,calc(100vw 
 #gameCharacterDialog .characterChoices strong{font-size:15px}
 #gameCharacterDialog .characterChoices small{font-size:11px;color:#6c552a}
 #gameCharacterDialog .characterNotice:empty{display:none}
-@media(max-width:650px),(max-height:500px){html body .simpleTop.memberHudLabeled{gap:4px!important}html body .simpleTop.memberHudLabeled>button:is(#gameCharacterButton,#simpleGear,.gameAffiliateButton){width:36px!important;height:36px!important;min-height:36px!important}html body .simpleTop.memberHudLabeled button svg{width:19px;height:19px}html body .memberHudLabeled #gameCharacterButton{width:36px;height:36px;min-height:36px}}
+@media(max-width:650px),(max-height:500px){html body .simpleTop.memberHudLabeled{gap:4px!important}html body .simpleTop.memberHudLabeled>button:is(#gameCharacterButton,#simpleGear,.gameAffiliateButton){width:44px!important;height:44px!important;min-height:44px!important}html body .simpleTop.memberHudLabeled button svg{width:19px;height:19px}html body .memberHudLabeled #gameCharacterButton{width:36px;height:36px;min-height:36px}}
