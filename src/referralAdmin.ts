@@ -18,67 +18,118 @@ function node<K extends keyof HTMLElementTagNameMap>(tag:K,text=''){const el=doc
 export function mountReferralAdmin(){
  const f=document.getElementById('referralSettings') as HTMLFormElement,n=document.getElementById('referralNotice')!,t=document.getElementById('referralTotals')!;
  const settings=document.createElement('fieldset');settings.innerHTML='<legend>Pengaturan pencairan</legend><label><input type="checkbox" name="payout_enabled"> Buka pengajuan pencairan</label><label>Minimum pencairan (Rp)<input type="number" name="payout_minimum" min="1000" max="100000000" step="1" required value="50000"></label><p class="muted">Transfer manual. Saldo pengajuan dicadangkan hingga selesai atau ditolak.</p>';f.insertBefore(settings,f.querySelector('button'));
- const list=node('div'),payout=node('div');list.className=payout.className='panel';f.after(list,payout);
- let active=false,epoch=0;let search='',filter='all',sort='earned';let currentConfig:Config|null=null;const command=mountAffiliateCommand(f,id=>{if(!currentConfig)return;search=id;filter='all';render(currentConfig);list.scrollIntoView({block:'start'});});const field=(name:string)=>f.elements.namedItem(name) as HTMLInputElement;
+ const list=node('div'),payout=node('div'),overview=node('div'),tabs=node('nav'),settingsPanel=node('div'),commandPanel=node('div');
+ list.className=payout.className=settingsPanel.className=commandPanel.className='affiliateWorkspace';overview.className='affiliateOverview';tabs.className='affiliateTabs';tabs.setAttribute('aria-label','Menu pengelolaan affiliate');
+ f.before(overview,tabs,list,payout,commandPanel,settingsPanel);
+ const styles=node('style');styles.textContent=`
+ #referrals{min-width:0}#referrals .affiliateWorkspace[hidden],#referrals .affiliateOverview[hidden]{display:none!important}
+ #referrals .affiliateOverview{margin:20px 0}#referrals .affiliateFinanceGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px}
+ #referrals .affiliateMetric{min-width:0;padding:15px;border:1px solid #b99a5444;border-radius:12px;background:#b99a5408}
+ #referrals .affiliateMetric strong{display:block;font-size:clamp(1.1rem,2vw,1.55rem);margin-top:8px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;color:#e4c580}
+ #referrals .affiliateTabs{display:flex;gap:6px;flex-wrap:wrap;margin:20px 0 12px;border-bottom:1px solid #b99a5444;padding-bottom:10px}
+ #referrals .affiliateTabs button{padding:10px 14px;border:1px solid #b99a5444;border-radius:8px;background:transparent;color:inherit;cursor:pointer}
+ #referrals .affiliateTabs button[aria-pressed=true]{background:#d6b66c;color:#17130c;border-color:#d6b66c;font-weight:700}
+ #referrals .affiliateWorkspace{min-width:0;padding:16px 0}
+ #referrals .affiliateWorkspace h3{margin:0 0 12px}#referrals .affiliateWorkspace .panel{margin:0}
+ #referrals .affiliateTableWrap{overflow-x:auto;max-width:100%;border:1px solid #b99a5440;border-radius:10px}
+ #referrals .affiliateTable{width:100%;min-width:900px;border-collapse:collapse;font-size:.88rem}
+ #referrals .affiliateTable th,#referrals .affiliateTable td{padding:12px 10px;border-bottom:1px solid #b99a5426;text-align:left;vertical-align:middle}
+ #referrals .affiliateTable th{background:#b99a5414;font-size:.76rem;white-space:nowrap}
+ #referrals .affiliateTable tbody tr:last-child td{border-bottom:0}#referrals .affiliateTable tbody tr:hover{background:#b99a5408}
+ #referrals .affiliateTable small{display:block;margin-top:4px;opacity:.75;overflow-wrap:anywhere}
+ #referrals .affiliateTable .affMoney{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+ #referrals .affiliateTable details{min-width:140px}#referrals .affiliateTable summary{cursor:pointer;color:#e4c580}
+ #referrals .affStatus{display:inline-block;border:1px solid #b99a5455;border-radius:20px;padding:3px 8px;white-space:nowrap;font-size:.75rem}
+ #referrals .affStatus[data-state=active],#referrals .affStatus[data-state=paid]{color:#86d6a1;border-color:#86d6a155}
+ #referrals .affStatus[data-state=processing],#referrals .affStatus[data-state=pending]{color:#e4c580}
+ #referrals .affiliatePager{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:12px}
+ #referrals .affiliateWorkspace .affiliateFilters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin:14px 0}
+ #referrals .affiliateFilters>*{width:100%;min-width:0;box-sizing:border-box}
+ @media(max-width:640px){#referrals .affiliateFinanceGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#referrals .affiliateMetric{padding:10px}#referrals .affiliateWorkspace .affiliateFilters{grid-template-columns:1fr}#referrals .affiliateTabs button{flex:1 1 40%}#referrals .affiliateWorkspace{padding:8px 0}}
+ `;document.head.append(styles);
+ const views=[['members','Data Affiliate',list],['payout','Pencairan',payout],['command','Pembinaan',commandPanel],['settings','Pengaturan',settingsPanel]] as const;
+ let selected='members';
+ const tabButtons=views.map(([key,label])=>{const b=node('button',label);b.type='button';b.onclick=()=>showView(key);tabs.append(b);return b;});
+ function showView(key:string){selected=key;views.forEach(([id,,panel],i)=>{panel.hidden=id!==key;tabButtons[i].setAttribute('aria-pressed',String(id===key));});}
+ function metric(label:string,value:string){const tile=node('div');tile.className='affiliateMetric';tile.append(node('small',label),node('strong',value));return tile;}
+ function table(headers:string[],moneyColumns:number[]=[]){const wrap=node('div'),tbl=node('table'),head=node('thead'),tr=node('tr'),body=node('tbody');wrap.className='affiliateTableWrap';tbl.className='affiliateTable';for(const [i,label] of headers.entries()){const th=node('th',label);th.scope='col';if(moneyColumns.includes(i))th.className='affMoney';tr.append(th);}head.append(tr);tbl.append(head,body);wrap.append(tbl);return {wrap,body};}
+ function cell(row:HTMLTableRowElement,value:string,cls=''){const td=node('td',value);td.className=cls;row.append(td);return td;}
+ function chip(label:string,state:string){const badge=node('span',label);badge.className='affStatus';badge.dataset.state=state;return badge;}
+ showView(selected);
+ let active=false,epoch=0;let search='',filter='all',sort='earned';let currentConfig:Config|null=null;let page=0;const pageSize=20;const command=mountAffiliateCommand(f,id=>{if(!currentConfig)return;search=id;filter='all';page=0;showView('members');render(currentConfig);list.scrollIntoView({block:'start'});});const commandHost=f.previousElementSibling;if(commandHost)commandPanel.append(commandHost);settingsPanel.append(f,t);const help=node('p','Pencairan dilakukan melalui transfer manual dan dicatat setelah berhasil.');help.className='muted';settingsPanel.append(help);const field=(name:string)=>f.elements.namedItem(name) as HTMLInputElement;
  function action(label:string,op:string,data:()=>object|null){const b=node('button',label);b.type='button';b.onclick=async()=>{if(!active)return;const value=data();if(!value)return;const ep=epoch;b.disabled=true;try{const next=await rpc(op,value);if(active&&ep===epoch)render(next);}catch(e){if(active&&ep===epoch)n.textContent=e instanceof Error?e.message:'Gagal menyimpan.';b.disabled=false;}};return b;}
  function render(c:Config){
   currentConfig=c;
   list.replaceChildren(node('h3','Data affiliate'));payout.replaceChildren(node('h3','Pencairan komisi'));
   const members=c.members??[],withdrawals=c.withdrawals??[];
-  const parents=c.parent_coupons??[];const parentSummary=node('div');parentSummary.append(node('strong','Kupon induk pusat'));for(const p of parents)parentSummary.append(node('p',p.code+' · '+(p.kind==='percent'?p.value+'%':money(p.value))+' · '+(p.enabled?'Aktif':'Nonaktif')));if(!parents.length)parentSummary.append(node('p','Belum ada kupon pusat.'));const pricing=node('a','Atur di Lainnya → Harga & Kode Kupon');pricing.href='#settings';parentSummary.append(pricing);list.append(parentSummary);
+  const parents=c.parent_coupons??[];
+  const previous=settingsPanel.querySelector('.affiliateParents');if(previous)previous.remove();const parentSummary=node('div');parentSummary.className='affiliateParents';parentSummary.append(node('h3','Kupon induk pusat'));for(const p of parents)parentSummary.append(node('p',p.code+' · '+(p.kind==='percent'?p.value+'%':money(p.value))+' · '+(p.enabled?'Aktif':'Nonaktif')));if(!parents.length)parentSummary.append(node('p','Belum ada kupon pusat.'));const pricing=node('a','Atur di Lainnya → Harga & Kode Kupon');pricing.href='#settings';parentSummary.append(pricing);settingsPanel.append(parentSummary);
   const personal=(code?:string|null)=>Boolean(code&&!code.startsWith('HJ-'));
   const ready=members.filter(m=>m.active&&personal(m.code)&&personal(m.coupon_code)&&parents.some(p=>p.enabled&&p.code===m.parent_coupon_code)).length;
   const activeCount=members.filter(m=>m.active).length, selling=members.filter(m=>m.active&&m.paid_referrals>0).length;
   const leads=members.reduce((sum,m)=>sum+(m.referrals??0),0);
   const visits=(m:Member)=>c.traffic?.[m.id]??{game_visits:0,kulwa_visits:0};const totalTraffic=(m:Member)=>Number(visits(m).game_visits)+Number(visits(m).kulwa_visits);
-  const summary=node('div');summary.className='affiliateAdminMetrics';summary.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:12px 0';
-  for(const [label,value] of [['Affiliate aktif',String(activeCount)+' / '+members.length],['Siap jualan',String(ready)+' / '+activeCount],['Affiliate menghasilkan',String(selling)],['Kunjungan game · 30 hari',c.traffic?String(members.reduce((sum,m)=>sum+Number(visits(m).game_visits),0)):'—'],['Kunjungan KULWA · 30 hari',c.traffic?String(members.reduce((sum,m)=>sum+Number(visits(m).kulwa_visits),0)):'—'],['Referral game',String(leads)],['Referral lunas',String(c.paid_referrals)],['Konversi game',leads?(100*c.paid_referrals/leads).toFixed(1)+'%':'—'],['Komisi tercatat',money(c.earned)],['Saldo tersedia',money(members.reduce((sum,m)=>sum+(m.wallet?.available??0),0))]]){
-    const card=node('div');card.style.cssText='padding:12px;border:1px solid #b99a544d;border-radius:12px;min-width:0';const labelEl=node('small',label),valueEl=node('strong',value);valueEl.style.cssText='display:block;font-size:1.2rem;margin-top:5px;overflow-wrap:anywhere;color:inherit';card.append(labelEl,valueEl);summary.append(card);
-  }
-  const trafficNote=node('p',c.traffic?'Kunjungan: estimasi per 30 menit, data 30 hari terakhir sejak tracking aktif. Referral dan konversi game: seluruh riwayat.':'Statistik kunjungan belum tersedia. Data referral tetap dapat dilihat.');trafficNote.className='muted';list.prepend(summary,trafficNote);
-  const controls=node('div');controls.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px;margin:14px 0';
+  const sumWallet=(key:keyof Wallet)=>members.reduce((sum,m)=>sum+(m.wallet?.[key]??0),0);
+  const completeWallets=members.every(m=>!!m.wallet);
+  const walletMoney=(key:keyof Wallet)=>completeWallets?money(sumWallet(key)):'—';
+  overview.replaceChildren(node('h3','Ringkasan komisi'));
+  const finance=node('div');finance.className='affiliateFinanceGrid';
+  finance.append(metric('Total komisi tercatat',money(c.earned)),metric('Sudah dicairkan',walletMoney('paid')),metric('Saldo siap dicairkan',walletMoney('available')),metric('Dalam proses / ditahan',walletMoney('reserved')));overview.append(finance);
+  if(!completeWallets)overview.append(node('p','Sebagian data dompet belum tersedia.'));
+  if(sumWallet('shortfall')>0)overview.append(node('p','Perlu rekonsiliasi: '+money(sumWallet('shortfall'))));
+  const performance=node('details');performance.append(node('summary','Lihat statistik penjualan & traffic'));const summary=node('div');summary.className='affiliateFinanceGrid';summary.style.marginTop='12px';
+  for(const [label,value] of [['Affiliate aktif',String(activeCount)+' / '+members.length],['Siap jualan',String(ready)+' / '+activeCount],['Affiliate menghasilkan',String(selling)],['Kunjungan game · 30 hari',c.traffic?String(members.reduce((sum,m)=>sum+Number(visits(m).game_visits),0)):'—'],['Kunjungan KULWA · 30 hari',c.traffic?String(members.reduce((sum,m)=>sum+Number(visits(m).kulwa_visits),0)):'—'],['Referral game',String(leads)],['Referral lunas',String(c.paid_referrals)],['Konversi game',leads?(100*c.paid_referrals/leads).toFixed(1)+'%':'—']])summary.append(metric(label,value));
+  const trafficNote=node('p',c.traffic?'Kunjungan: estimasi per 30 menit, data 30 hari terakhir sejak tracking aktif. Referral dan konversi game: seluruh riwayat.':'Statistik kunjungan belum tersedia. Data referral tetap dapat dilihat.');trafficNote.className='muted';performance.append(summary,trafficNote);performance.style.marginTop='14px';overview.append(performance);
+  const controls=node('div');controls.className='affiliateFilters';
   const query=node('input');query.type='search';query.placeholder='Cari nama, kode, email, WA';query.setAttribute('aria-label','Cari affiliate');query.value=search;
   const select=node('select');select.setAttribute('aria-label','Filter affiliate');for(const [v,l] of [['all','Semua affiliate'],['active','Aktif'],['inactive','Nonaktif'],['setup','Kode belum lengkap'],['selling','Sudah menghasilkan'],['zero','Belum menghasilkan']])select.add(new Option(l,v));select.value=filter;
-  const ordering=node('select');ordering.setAttribute('aria-label','Urutkan affiliate');for(const [v,l] of [['earned','Komisi tertinggi'],['paid','Penjualan terbanyak'],['traffic','Kunjungan terbanyak (30 hari)'],['recent','Terbaru'],['name','Nama A–Z']])ordering.add(new Option(l,v));ordering.value=sort;
+  const ordering=node('select');ordering.setAttribute('aria-label','Urutkan affiliate');for(const [v,l] of [['earned','Komisi tertinggi'],['paid','Penjualan terbanyak'],['traffic','Kunjungan terbanyak (30 hari)'],['available','Saldo tersedia tertinggi'],['withdrawn','Pencairan tertinggi'],['recent','Terbaru'],['name','Nama A–Z']])ordering.add(new Option(l,v));ordering.value=sort;
   controls.append(query,select,ordering);list.append(controls);
   const result=node('p');result.setAttribute('aria-live','polite');list.append(result);
-  const memberRows=node('div');list.append(memberRows);
+  const memberRows=node('div'),pager=node('div');pager.className='affiliatePager';list.append(memberRows,pager);
   function drawMembers(){
    memberRows.replaceChildren();const q=search.trim().toLowerCase();
    const displayed=members.filter(m=>{
     const matches=!q||[m.name,m.code,m.coupon_code,m.email,m.phone,m.id].some(x=>String(x??'').toLowerCase().includes(q));
     const incomplete=!personal(m.code)||!personal(m.coupon_code)||!parents.some(p=>p.enabled&&p.code===m.parent_coupon_code);
     return matches&&(filter==='all'||filter==='active'&&m.active||filter==='inactive'&&!m.active||filter==='setup'&&m.active&&incomplete||filter==='selling'&&m.paid_referrals>0||filter==='zero'&&m.paid_referrals===0);
-   }).sort((a,b)=>sort==='name'?a.name.localeCompare(b.name,'id'):sort==='recent'?Date.parse(b.requested_at)-Date.parse(a.requested_at):sort==='paid'?b.paid_referrals-a.paid_referrals:sort==='traffic'&&c.traffic?totalTraffic(b)-totalTraffic(a):(b.wallet?.earned??b.earned)-(a.wallet?.earned??a.earned));
-   result.textContent=displayed.length+' dari '+members.length+' affiliate';
-   for(const m of displayed){
-   const row=node('div');row.style.cssText='padding:12px 0;border-bottom:1px solid #aaa5';
-   row.append(node('strong',m.name+' · '+(m.code??m.id)),node('p',[m.email,m.phone].filter(Boolean).join(' · ')),node('p',(m.active?'Aktif':'Belum aktif / menunggu verifikasi')+' · '+(m.referrals??0)+' referral · '+m.paid_referrals+' lunas'));
-   row.append(node('p','Kupon: '+(m.coupon_code??m.code??m.id)+' · Induk: '+(m.parent_coupon_code??'Belum dipilih')));if(m.wallet){row.append(node('p','Komisi '+money(m.wallet.earned)+' · Tersedia '+money(m.wallet.available)+' · Ditahan '+money(m.wallet.reserved)+' · Dibayar '+money(m.wallet.paid)));if(m.wallet.shortfall>0)row.append(node('p','Perlu rekonsiliasi '+money(m.wallet.shortfall)));}
-   const readiness=node('small',(!personal(m.code)||!personal(m.coupon_code)||!parents.some(p=>p.enabled&&p.code===m.parent_coupon_code)?'Kode belum lengkap':'Kode siap digunakan')+' · Konversi game '+(m.referrals?(100*m.paid_referrals/m.referrals).toFixed(1)+'%':'—'));
-   const trafficLine=node('p',c.traffic?'30 hari · '+visits(m).game_visits+' kunjungan game · '+visits(m).kulwa_visits+' kunjungan KULWA':'Kunjungan: belum tersedia');row.append(trafficLine);
-   readiness.style.cssText='display:block;margin:8px 0';row.append(readiness);
-   row.append(action(m.active?'Nonaktifkan':'Aktifkan',m.active?'disable':'approve',()=>confirm(m.active?'Nonaktifkan affiliate ini?':'Aktifkan kembali affiliate dengan tiket lunas?')?{id:m.id}:null));memberRows.append(row);
+   }).sort((a,b)=>sort==='name'?a.name.localeCompare(b.name,'id'):sort==='recent'?Date.parse(b.requested_at)-Date.parse(a.requested_at):sort==='paid'?b.paid_referrals-a.paid_referrals:sort==='traffic'&&c.traffic?totalTraffic(b)-totalTraffic(a):sort==='available'?(b.wallet?.available??0)-(a.wallet?.available??0):sort==='withdrawn'?(b.wallet?.paid??0)-(a.wallet?.paid??0):(b.wallet?.earned??b.earned)-(a.wallet?.earned??a.earned));
+   const pages=Math.max(1,Math.ceil(displayed.length/pageSize));page=Math.min(page,pages-1);
+   result.textContent=displayed.length+' dari '+members.length+' affiliate · Geser tabel untuk melihat semua kolom.';
+   const {wrap,body}=table(['Affiliate','Status','Referral / Lunas','Total komisi','Sudah cair','Saldo tersedia','Ditahan','Detail & aksi'],[3,4,5,6]);
+   for(const m of displayed.slice(page*pageSize,(page+1)*pageSize)){
+    const row=node('tr');const identity=cell(row,'');identity.append(node('strong',m.name),node('small',m.code??m.id));
+    cell(row,'').append(chip(m.active?'Aktif':'Nonaktif',m.active?'active':'inactive'));
+    cell(row,(m.referrals??0)+' / '+m.paid_referrals);
+    for(const key of ['earned','paid','available','reserved'] as const)cell(row,m.wallet?money(m.wallet[key]):key==='earned'?money(m.earned):'—','affMoney');
+    const detail=cell(row,''),d=node('details');d.append(node('summary','Lihat detail'));
+    d.append(node('small',[m.email,m.phone].filter(Boolean).join(' · ')),node('small','Kupon: '+(m.coupon_code??m.code??m.id)),node('small','Induk: '+(m.parent_coupon_code??'Belum dipilih')));
+    d.append(node('small',(!personal(m.code)||!personal(m.coupon_code)||!parents.some(p=>p.enabled&&p.code===m.parent_coupon_code)?'Kode belum lengkap':'Kode siap digunakan')+' · Konversi '+(m.referrals?(100*m.paid_referrals/m.referrals).toFixed(1)+'%':'—')));
+    d.append(node('small',c.traffic?'30 hari: '+visits(m).game_visits+' kunjungan game · '+visits(m).kulwa_visits+' kunjungan KULWA':'Kunjungan belum tersedia'));
+    if(m.wallet&&m.wallet.shortfall>0)d.append(node('small','Perlu rekonsiliasi '+money(m.wallet.shortfall)));
+    d.append(action(m.active?'Nonaktifkan':'Aktifkan',m.active?'disable':'approve',()=>confirm(m.active?'Nonaktifkan affiliate ini?':'Aktifkan kembali affiliate dengan tiket lunas?')?{id:m.id}:null));detail.append(d);body.append(row);
    }
-   if(!displayed.length)memberRows.append(node('p','Tidak ada affiliate yang sesuai.'));
+   if(!displayed.length)memberRows.append(node('p','Tidak ada affiliate yang sesuai.'));else memberRows.append(wrap);
+   pager.replaceChildren();const prev=node('button','Sebelumnya'),next=node('button','Berikutnya');prev.type=next.type='button';prev.disabled=page===0;next.disabled=page+1>=pages;prev.onclick=()=>{page--;drawMembers();};next.onclick=()=>{page++;drawMembers();};pager.append(prev,node('span','Halaman '+(page+1)+' / '+pages),next);
   }
-  query.oninput=()=>{search=query.value;drawMembers();};select.onchange=()=>{filter=select.value;drawMembers();};ordering.onchange=()=>{sort=ordering.value;drawMembers();};drawMembers();
+  query.oninput=()=>{search=query.value;page=0;drawMembers();};select.onchange=()=>{filter=select.value;page=0;drawMembers();};ordering.onchange=()=>{sort=ordering.value;page=0;drawMembers();};drawMembers();
   const reserved=withdrawals.filter(w=>w.status==='pending'||w.status==='processing').reduce((s,w)=>s+w.amount,0),paid=withdrawals.filter(w=>w.status==='paid').reduce((s,w)=>s+w.amount,0);
-  payout.append(node('p','Menunggu / diproses: '+money(reserved)+' · Sudah dibayar: '+money(paid)));
-  for(const w of withdrawals){
-   const row=node('div');row.style.cssText='padding:12px 0;border-bottom:1px solid #aaa5';
-   row.append(node('strong',w.name+' · '+money(w.amount)),node('p',(status[w.status]??w.status)+' · '+new Date(w.created_at).toLocaleString('id-ID')),node('p',w.bank+' · '+w.holder+' · '+w.account));
-   if(w.reference)row.append(node('p','Referensi: '+w.reference));if(w.note)row.append(node('p','Catatan: '+w.note));
+  const payoutMetrics=node('div');payoutMetrics.className='affiliateFinanceGrid';payoutMetrics.append(metric('Menunggu / diproses',money(reserved)),metric('Sudah dibayar (riwayat)',money(paid)));payout.append(payoutMetrics);
+  const payoutFilter=node('select');payoutFilter.setAttribute('aria-label','Filter status pencairan');for(const [v,l] of [['all','Semua status'],['pending','Menunggu'],['processing','Diproses'],['paid','Dibayar'],['rejected','Ditolak']])payoutFilter.add(new Option(l,v));payoutFilter.style.margin='12px 0';payout.append(payoutFilter);
+  const payoutRows=node('div');payout.append(payoutRows);
+  function drawPayouts(){payoutRows.replaceChildren();const {wrap,body}=table(['Affiliate','Nominal','Status','Tanggal pengajuan','Rekening & referensi','Tindakan'],[1]);const found=withdrawals.filter(w=>payoutFilter.value==='all'||w.status===payoutFilter.value).slice().sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at));
+  for(const w of found){
+   const tr=node('tr');cell(tr,'').append(node('strong',w.name));cell(tr,money(w.amount),'affMoney');cell(tr,'').append(chip(status[w.status]??w.status,w.status));cell(tr,new Date(w.created_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})+' WIB');const bank=cell(tr,w.bank);bank.append(node('small',w.holder+' · '+w.account));if(w.reference)bank.append(node('small','Referensi: '+w.reference));if(w.note)bank.append(node('small','Catatan: '+w.note));const row=cell(tr,'');body.append(tr);
    if(w.status==='pending')row.append(action('Mulai proses','payout-process',()=>confirm('Ambil pengajuan ini untuk diproses? Belum ada transfer otomatis.')?{id:w.id}:null));
    if(w.status==='processing'&&w.mine)row.append(action('Tandai sudah dibayar','payout-paid',()=>{const reference=prompt('Masukkan referensi transfer yang sudah berhasil (bukan rencana transfer).');return reference&&confirm('Konfirmasi: '+money(w.amount)+' benar-benar telah ditransfer ke rekening ini?')?{id:w.id,reference}:null;}));
    if(w.status==='pending'||(w.status==='processing'&&w.mine))row.append(action('Tolak pengajuan','payout-reject',()=>{const note=prompt('Alasan penolakan. Pastikan belum ada transfer uang.');return note&&confirm('Tolak dan kembalikan saldo yang dicadangkan?')?{id:w.id,note}:null;}));
    if(w.status==='processing'&&!w.mine)row.append(node('p','Sedang ditangani admin lain.'));
-   payout.append(row);
   }
-  if(!withdrawals.length)payout.append(node('p','Belum ada permintaan pencairan.'));
+  if(!found.length)payoutRows.append(node('p','Tidak ada permintaan pencairan sesuai filter.'));else payoutRows.append(wrap);
+  }payoutFilter.onchange=drawPayouts;drawPayouts();
   field('enabled').checked=c.enabled;field('commission_percent').value=String(c.commission_percent);field('payout_enabled').checked=!!c.payout_enabled;field('payout_minimum').value=String(c.payout_minimum??50000);
   n.textContent=c.enabled?'Kupon referral aktif.':'Kupon belum aktif. Atur kupon induk pusat dan komisi, lalu aktifkan.';t.textContent=c.paid_referrals+' referral lunas · '+money(c.earned)+' komisi tercatat.';
  }
  f.onsubmit=async e=>{e.preventDefault();if(!active)return;const ep=epoch,b=f.querySelector('button')!;b.disabled=true;try{const c=await rpc('save',{enabled:field('enabled').checked,commission_percent:Number(field('commission_percent').value),payout_enabled:field('payout_enabled').checked,payout_minimum:Number(field('payout_minimum').value)});if(active&&ep===epoch)render(c);}catch(e){if(active&&ep===epoch)n.textContent=e instanceof Error?e.message:'Gagal menyimpan.';}finally{b.disabled=false;}};
- return {async start(){active=true;command.start();const ep=++epoch;try{const c=await rpc('get');if(active&&ep===epoch)render(c);}catch{if(active&&ep===epoch)n.textContent='Pengaturan referral belum tersedia.';}},stop(){active=false;command.stop();currentConfig=null;epoch++;f.reset();list.replaceChildren();payout.replaceChildren();n.textContent=t.textContent='';}};
+ return {async start(){active=true;command.start();const ep=++epoch;try{const c=await rpc('get');if(active&&ep===epoch)render(c);}catch{if(active&&ep===epoch)n.textContent='Pengaturan referral belum tersedia.';}},stop(){active=false;command.stop();currentConfig=null;epoch++;f.reset();overview.replaceChildren();list.replaceChildren();payout.replaceChildren();page=0;n.textContent=t.textContent='';}};
 }
