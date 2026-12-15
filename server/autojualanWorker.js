@@ -1,4 +1,5 @@
 import {randomBytes} from 'node:crypto';
+import {migrateLead} from './leadFactoryMigration.js';
 const origin='https://hajji.digital';
 const states={pending:'scheduled',process:'publishing',success:'published',error:'failed'};
 export async function autoWorker(req,res){
@@ -10,9 +11,11 @@ export async function autoWorker(req,res){
  const db=async(op,data={})=>{const r=await fetch(url+'/rest/v1/rpc/hajji_autojualan_worker',{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify({k,op,data:{ticket,...data}}),signal:AbortSignal.timeout(5000)});if(!r.ok)throw Error('Database operation failed');return r.json();};
  const provider=async(path,method='GET',body)=>{const r=await fetch('https://api.repliz.com/public'+path,{method,headers:{Authorization:'Basic '+Buffer.from(access+':'+secret).toString('base64'),'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(7000),redirect:'error'});if(!r.ok)throw Object.assign(Error('Provider HTTP '+r.status),{status:r.status});return r.status===204||method==='DELETE'?{}:r.json();};
  try{await db('open');}catch{return reply(403,{error:'Lease invalid'});}
- let count=0;const started=Date.now(),accounts=new Map();
+ let count=0,leadCount=0;const started=Date.now(),accounts=new Map();
+ const lead=async()=>{if(leadCount>=4||Date.now()-started>=18000)return false;const nonce=randomBytes(32).toString('hex');let p;try{p=await db('lead-next',{nonce});}catch{return false;}if(p.empty)return false;leadCount++;try{await migrateLead({db,provider,nonce,p});}catch{console.warn('Lead Factory migration interrupted; existing claim will expire');}return true;};
  try{while(Date.now()-started<18000&&count<12){
-  const nonce=randomBytes(32).toString('hex'),p=await db('next',{nonce});if(p.empty)break;
+  if(count===1&&leadCount===0)await lead();
+  const nonce=randomBytes(32).toString('hex'),p=await db('next',{nonce});if(p.empty){if(await lead()){count++;continue;}break;}
   if(p.kind==='disconnect'){
    const report=(removed,note)=>db('disconnect-result',{registration_id:p.registration_id,account_id:p.account_id,nonce,removed,note});
    try{

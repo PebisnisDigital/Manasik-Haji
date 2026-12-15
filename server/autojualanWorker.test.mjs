@@ -1,12 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {autoWorker} from './autojualanWorker.js';
+import {migrateLead} from './leadFactoryMigration.js';
 const account='a'.repeat(24),schedule='b'.repeat(24),id='12345678-1234-1234-1234-123456789012',ticket='c'.repeat(64);
 const plan={id,kind:'submit',account_id:account,platform:'threads',target_id:'feed',schedule_at:new Date(Date.now()+86400000).toISOString(),body:'Test fixture only',media_url:null,media_type:null};
 async function scenario(p,verify=true,providerFailure=false,wrongAccount=false,savedTopic=''){
  const original=globalThis.fetch,keys=['VITE_SUPABASE_URL','VITE_SUPABASE_PUBLISHABLE_KEY','HAJJI_TICKET_GATEWAY','REPLIZ_ACCESS_KEY','REPLIZ_SECRET_KEY'],old=keys.map(k=>process.env[k]);keys.forEach(k=>process.env[k]='fixture');process.env.VITE_SUPABASE_URL='https://db.test';
  let next=0,finish,posted=0,deleted=0;
- globalThis.fetch=async(u,o)=>{const path=String(u);if(path.startsWith('https://db.test')){const r=JSON.parse(o.body);assert.equal(r.data.ticket,ticket);if(r.op==='open'||r.op==='release')return Response.json({ok:true});if(r.op==='next')return Response.json(next++?{empty:true}:p);if(r.op==='verify')return Response.json({ok:verify});if(r.op==='finish'||r.op==='disconnect-result'){finish=r.data;return Response.json({ok:true});}throw Error('Unexpected DB call');}
+ globalThis.fetch=async(u,o)=>{const path=String(u);if(path.startsWith('https://db.test')){const r=JSON.parse(o.body);assert.equal(r.data.ticket,ticket);if(r.op==='open'||r.op==='release')return Response.json({ok:true});if(r.op==='next')return Response.json(next++?{empty:true}:p);if(r.op==='lead-next')return Response.json({empty:true});if(r.op==='verify')return Response.json({ok:verify});if(r.op==='finish'||r.op==='disconnect-result'){finish=r.data;return Response.json({ok:true});}throw Error('Unexpected DB call');}
  assert.ok(path.startsWith('https://api.repliz.com/public/'));
  if(path.endsWith('/account/'+account)){if(o.method==='DELETE'){deleted++;if(providerFailure)throw Error('simulated timeout');return new Response(null,{status:204});}if(p.kind==='disconnect'&&deleted)return new Response(null,{status:404});return Response.json({id:p.kind==='disconnect'&&wrongAccount?'wrong':account,type:'threads',isConnected:true});}
  if(path.endsWith('/schedule')&&o.method==='POST'){posted++;const b=JSON.parse(o.body);assert.equal(b.accountId,account);assert.equal(b.scheduleAt,p.schedule_at);assert.equal(b.topic,'');if(providerFailure)throw Error('simulated timeout');return Response.json({scheduleId:schedule});}
@@ -32,3 +33,16 @@ test('disconnect timeout does not release local account',async()=>{const r=await
 test('unexpected public topic on first Threads schedule is flagged without retry',async()=>{const r=await scenario({...plan,first_for_target:true},true,false,false,'HAJJI AUTO '+id);assert.equal(r.finish.state,'uncertain');assert.equal(r.finish.schedule_id,schedule);assert.equal(r.posted,1);});
 
 test('retired WhatsApp group cannot create a provider schedule',async()=>{const r=await scenario({...plan,platform:'whatsapp',target_id:'123@g.us'});assert.equal(r.posted,0);assert.equal(r.finish.state,'cancelled');});
+
+const leadPlan={id,account_id:account,schedule_id:schedule,platform:'threads',schedule_at:new Date(Date.now()+86400000).toISOString(),old_body:'old',new_body:'new'};
+async function leadScenario({initial='old',consent=true,wrong=false,channel=false,timeout=false,custom=false}={}){
+ let body=initial,puts=0,final;
+ const db=async(op,d)=>{if(op==='lead-verify')return {ok:consent};if(op==='lead-finish'){final=d;return {ok:true};}throw Error('Unexpected operation');};
+ const provider=async(path,method='GET',payload)=>{assert.equal(path,'/schedule/'+schedule);if(method==='PUT'){puts++;assert.equal(payload.scheduleAt,leadPlan.schedule_at);assert.equal(payload.topic,'');body=payload.description;if(timeout)throw Error('timeout after edit');return {};}assert.equal(method,'GET');return {id:schedule,accountId:wrong?'wrong':account,scheduleAt:leadPlan.schedule_at,status:'pending',type:'text',description:body,topic:'',medias:[],replies:[],additionalInfo:channel?{channel:{id:'123@g.us'}}:custom?{textAttachment:{text:'custom'}}:{isDraft:false}};};
+ await migrateLead({db,provider,nonce:'d'.repeat(64),p:leadPlan});
+ return {puts,final,body};
+}
+test('lead migration edits only existing pending schedule and verifies result',async()=>{const r=await leadScenario();assert.equal(r.puts,1);assert.equal(r.final.state,'verified');assert.equal(r.body,'new');});
+test('lead migration resumes after provider success without duplicate edit',async()=>{const r=await leadScenario({initial:'new'});assert.equal(r.puts,0);assert.equal(r.final.state,'verified');});
+test('lead migration never edits revoked or mismatched target',async()=>{for(const opts of [{consent:false},{wrong:true},{channel:true},{custom:true},{initial:'changed manually'}]){const r=await leadScenario(opts);assert.equal(r.puts,0);assert.equal(r.final.state,'review');}});
+test('lead migration timeout uses retry and does not create a schedule',async()=>{const r=await leadScenario({timeout:true});assert.equal(r.puts,1);assert.equal(r.final.state,'retry');});
