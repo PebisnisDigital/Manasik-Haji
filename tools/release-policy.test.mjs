@@ -821,7 +821,7 @@ test('KULWA signup does not opt into affiliate contact and links to privacy outs
  assert.match(privacy,/pendaftaran Kuliah Whatsapp serta pencatatan affiliate/);
 });
 
-test('KULWA Vol. 02 has one hero with the existing registration flow',()=>{const html=fs.readFileSync(new URL('../public/kulwa.html',import.meta.url),'utf8');for(const value of ['VOL. 02','id="kulwaHeroTitle"','Cara Membangun <em>Kolam Uang</em>','class="event-tagline"','min-height:100svh','id="kulwaForm"','id="kulwaPopup"','id="eventLabel"'])assert.ok(html.includes(value),value);assert.doesNotMatch(html,/poster-lessons|Yang akan dipelajari/);});
+test('KULWA Vol. 02 has one hero with the existing registration flow',()=>{const html=fs.readFileSync(new URL('../public/kulwa.html',import.meta.url),'utf8');for(const value of ['VOL. 02','id="kulwaHeroTitle"','Cara Membangun <em>Kolam Uang</em>','class="event-tagline"','min-height:100svh','id="kulwaForm"','id="kulwaPopup"','id="eventLabel"','id="openKulwaSignup"','<dialog id="kulwaSignupDialog"'])assert.ok(html.includes(value),value);assert.doesNotMatch(html,/poster-lessons|Yang akan dipelajari/);assert.doesNotMatch(html.split('</main>')[0],/id="kulwaForm"/);});
 
 test('Materi KULWA is reserved, redirects to admin, and is not a public file',async()=>{
  assert.equal(fs.existsSync(new URL('../public/materikulwa.html',import.meta.url)),false);
