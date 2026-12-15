@@ -2,12 +2,6 @@
 <style>
 :root{color-scheme:dark;--gold:#ffdb76;--muted:#c9c4b4;--ink:#111510}
 body{min-height:100vh;background:radial-gradient(ellipse at 16% 0%,#253628 0%,#121912 34%,#0e1410 80%);color:#fff8e7}
-main.kulwa{width:100%;max-width:none;min-height:100vh;min-height:100svh;margin:0;display:grid;grid-template-columns:minmax(0,1.13fr) minmax(0,1fr);grid-template-rows:1fr auto auto;gap:10px clamp(26px,5vw,100px);padding:clamp(24px,4vh,58px) clamp(26px,6vw,116px) 16px;align-items:center}
-.mast{max-width:none;margin:0;padding:0;color:#fff8e7;min-width:0;display:grid;grid-template-columns:1fr;gap:10px}
-.mast .tag{width:max-content;max-width:100%;font-size:11px;letter-spacing:.08em;padding:4px 10px}
-.mast h1{font-size:clamp(38px,min(6vw,12vh),96px);line-height:.98;letter-spacing:-.055em;margin:0}
-.pitch{font-size:clamp(17px,1.3vw,22px);max-width:42ch;color:#e8e3d3;line-height:1.48;margin:0}
-.scene{width:auto;max-width:100%;height:clamp(165px,33vh,295px);justify-self:center;overflow:visible}
 .scene-guide{transform-origin:108px 103px;animation:kw-greet 1.75s ease-in-out 2}
 .scene-hand{transform-origin:143px 127px;animation:kw-wave .64s ease-in-out 5}
 .scene-dot{animation:kw-pulse 1.66s ease-in-out 2}
@@ -16,113 +10,44 @@ main.kulwa{width:100%;max-width:none;min-height:100vh;min-height:100svh;margin:0
 @keyframes kw-pulse{0%,100%{opacity:.5}50%{opacity:1}}
 @media(prefers-reduced-motion:reduce){.scene *{animation:none!important}}
 .event-label{margin:0;color:var(--gold);font-size:14px;line-height:1.4;font-weight:700}
-.registration{background:#191c15;border:1px solid #847347;padding:24px;box-shadow:0 16px 50px #0005;align-self:center}
-.registration h2{font-size:clamp(23px,2.25vw,36px);line-height:1.12;letter-spacing:-.025em;margin:0 0 12px;color:var(--gold)}
-.registration-intro{margin:6px 0 14px;color:var(--muted);font-size:14px;line-height:1.4}
 #status{margin:0 0 10px;font-size:14px;line-height:1.4}
 #status:empty{display:none}
-#kulwaFields{border:0;margin:0;padding:0;min-width:0;display:grid;gap:9px}
 #kulwaFields label{font-size:14px;line-height:1.35;color:#fff8e7;gap:4px}
 #kulwaFields input:not([type=checkbox]):not([type=hidden]){background:#f7f4e9;border-color:#cfcebf;color:#171c15;padding:9px 11px;font-size:16px;min-height:44px}
-.signup{min-width:0;width:min(100%,600px);justify-self:center}.page-footer{grid-column:1/-1;text-align:right}.page-footer a{display:inline-grid;place-items:center;min-height:36px;color:var(--muted);font-size:13px;text-underline-offset:3px}
-#submit{background:var(--gold);color:#1c1a10;min-height:48px;padding:10px 12px;box-shadow:0 5px 22px #ffd34a19}
 :focus-visible{outline:3px solid #efbe53;outline-offset:3px}
-.lesson{grid-column:1/-1;border-top:1px solid #666149;padding:0;align-self:start;color:#dfdacb}
-.lesson summary{padding:13px 0;min-height:44px;cursor:pointer;color:var(--gold);font-weight:700}
-.lesson ol{margin:0 0 10px;padding-left:22px;font-size:15px}
-.lesson li+li{margin-top:4px}
-.lead-note{color:var(--muted);font-size:12px;line-height:1.5;margin:0}
 .kulwa-pop{position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;padding:18px;background:#000d}.kulwa-pop-card{position:relative;width:100%;max-width:440px;border:1px solid #9d7e3f;border-radius:24px;background:#191712;text-align:center;padding:34px 24px 24px;box-shadow:0 18px 80px #0009}.kulwa-pop-card h2{margin:12px 0;color:#ffdc79;font-size:28px;line-height:1.15}.kulwa-pop-card p{color:#e8dfcc}.kulwa-pop-check{margin:auto;display:grid;place-items:center;width:66px;height:66px;border-radius:50%;background:#176b43;color:white;font-size:36px;font-weight:bold}.kulwa-pop-close{position:absolute;top:8px;right:8px;width:44px;min-height:44px;padding:0;background:transparent;color:#fff;font-size:26px}.kulwa-wa{background:#16804a;color:#fff}.kulwa-pop-card .fine{font-size:12px;margin-bottom:0}body.kulwa-modal-open{overflow:hidden}
-@media(max-width:760px){
-main.kulwa{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto 1fr;gap:12px;width:100%;padding:16px clamp(14px,4vw,24px) 10px}.page-footer{align-self:end}.signup{width:100%}
-.mast{grid-template-columns:minmax(0,1fr) clamp(80px,26vw,128px);column-gap:6px;row-gap:6px}
-.mast .tag,.mast .pitch,.mast .event-label{grid-column:1/-1}
-.mast h1{font-size:clamp(34px,9.6vw,48px);align-self:center}
-.mast .scene{grid-column:2;grid-row:2;align-self:center;width:100%;height:auto}
-.pitch{max-width:none;font-size:15px;line-height:1.38}
-.registration{padding:16px;border-radius:16px}
-.registration h2{font-size:23px}
-.registration-intro{margin:4px 0 10px}
-}
-
-main.kulwa{grid-template-areas:"poster signup" "lesson signup" "footer footer";grid-template-rows:auto auto auto;align-content:center;gap:16px clamp(24px,5vw,92px)}
-.poster-intro{grid-area:poster;min-width:0;align-self:end}
-.mast{grid-template-columns:minmax(0,1fr) minmax(84px,34%);gap:9px clamp(8px,1.3vw,20px)}
-.poster-brand{grid-column:1/-1;color:var(--muted);font-size:11px;letter-spacing:.16em;font-weight:850}
-.mast .tag{grid-column:1;grid-row:2;background:#eac46a;color:#201d12;border-color:transparent}
-.mast h1{grid-column:1;grid-row:3;font-size:clamp(33px,4.45vw,79px);line-height:.96}
-.mast .pitch{grid-column:1;grid-row:4;max-width:31ch;font-size:clamp(15px,1.4vw,23px);line-height:1.36;font-weight:650}
-.mast .scene{grid-column:2;grid-row:2/5;width:100%;height:auto;align-self:center}
-.poster-lessons{grid-area:lesson;min-width:0;align-self:start}
-.lesson{border:0;margin:0}
-.lesson h2{font-size:13px;color:var(--gold);text-transform:uppercase;letter-spacing:.1em;margin:0 0 7px}
-.lesson .lead-flow{list-style:none;display:grid;gap:6px;margin:0;padding:0;counter-reset:poster-lesson}
-.lesson .lead-flow li{counter-increment:poster-lesson;display:grid;grid-template-columns:28px minmax(0,1fr);align-items:center;gap:9px;min-height:37px;margin:0;padding:5px 9px 5px 6px;background:#212b23;border:1px solid #435145;border-radius:8px;color:#fbf2df;font-size:clamp(13px,1.1vw,16px);line-height:1.3;font-weight:670}
-.lesson .lead-flow li::before{content:counter(poster-lesson);width:27px;height:25px;display:grid;place-items:center;background:#e7c36c;color:#1c1d13;border-radius:5px;font-weight:850;font-size:14px}
-.lesson .lead-note{margin-top:7px;font-size:11px}
-.signup{grid-area:signup}.page-footer{grid-area:footer}
-@media(max-width:760px){
- main.kulwa{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto 1fr;grid-template-areas:"poster" "signup" "lesson" "footer";align-content:normal;gap:12px}
- .mast{grid-template-columns:minmax(0,1fr) clamp(83px,25vw,130px);row-gap:6px}
- .mast .poster-brand,.mast .tag{font-size:10px}
- .mast h1{font-size:clamp(30px,9vw,46px)}
- .mast .pitch{font-size:14px}
-}
-
-main.kulwa{grid-template-areas:"heading heading" "poster signup" "lesson signup" "footer footer";grid-template-rows:auto auto auto 1fr;align-content:normal;row-gap:16px}
-.event-heading{grid-area:heading;text-align:center;min-width:0;margin:0;padding:0;max-width:none;display:grid;justify-items:center;gap:7px}
-.event-heading .tag{background:#eac46a;color:#201d12;border:0;letter-spacing:.05em}
-.event-heading h1{margin:0;color:#fff8e7;line-height:1.02;font-size:clamp(36px,5vw,80px)}
-.event-heading h1 em{display:inline}
-.event-tagline{margin:0;color:#e8e3d3;font-size:clamp(16px,1.45vw,24px);font-weight:650;line-height:1.28}
-.poster-intro{align-self:center}
-.poster-intro .mast{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,37%);align-items:center;gap:12px}
-.poster-intro .scene{grid-column:2;grid-row:1;width:min(100%,220px);height:auto;justify-self:center}
-.poster-intro .event-label{grid-column:1;grid-row:1}
-.page-footer{align-self:end}
-@media(max-width:760px){
- main.kulwa{grid-template-areas:"heading" "poster" "signup" "lesson" "footer";grid-template-rows:auto auto auto auto 1fr;row-gap:10px}
- .event-heading{gap:5px}
- .event-heading h1{font-size:clamp(29px,8vw,46px)}
- .event-heading h1 em{display:block}
- .event-tagline{font-size:14px;line-height:1.32}
- .poster-intro .mast{grid-template-columns:minmax(0,1fr) 74px;gap:8px}
- .poster-intro .scene{width:74px}
-}
-
-/* Compact frame with readable fields and touch targets at every width. */
-main.kulwa{width:min(100%,1120px);min-height:0;margin:0 auto;padding:clamp(18px,3vw,34px);padding-bottom:16px;gap:12px clamp(22px,3vw,38px);grid-template-rows:auto auto auto auto}
-.event-heading{gap:5px;margin-bottom:2px}
-.event-heading h1{font-size:clamp(31px,4.6vw,54px)}
-.event-tagline{font-size:clamp(15px,1.7vw,19px)}
-.poster-intro .mast{grid-template-columns:minmax(0,1fr) minmax(70px,32%)}
-.poster-intro .scene{width:min(100%,140px)}
-.registration{padding:clamp(14px,2vw,22px)}
-.registration h2{font-size:clamp(20px,2.7vw,28px);margin-bottom:9px}
-#kulwaFields{gap:7px}
 #kulwaFields label{gap:3px}
-#submit{min-height:46px}
-.lesson h2{margin-bottom:6px}
-.lesson .lead-flow{gap:5px}
-.lesson .lead-flow li{min-height:34px}
-.page-footer a{min-height:32px}
+main.kulwa{width:100%;max-width:none;min-height:100vh;min-height:100svh;margin:0;display:grid;grid-template-columns:minmax(0,530px) minmax(0,530px);grid-template-areas:"heading heading" "poster signup" "footer footer";justify-content:center;align-content:center;align-items:center;gap:14px clamp(22px,5vw,76px);padding:clamp(18px,4vh,42px) clamp(18px,5vw,74px) 12px}
+.event-heading{grid-area:heading;text-align:center;min-width:0;margin:0;padding:0;max-width:none;display:grid;justify-items:center;gap:6px}
+.event-heading .tag{background:#eac46a;color:#201d12;border:0;letter-spacing:.05em}
+.event-heading h1{margin:0;color:#fff8e7;line-height:1.02;font-size:clamp(32px,4.8vw,68px)}
+.event-heading h1 em{display:inline}
+.event-tagline{margin:0;color:#e8e3d3;font-size:clamp(15px,1.5vw,21px);font-weight:650;line-height:1.3}
+.poster-intro{grid-area:poster;min-width:0;text-align:center}
+.mast{display:grid;justify-items:center;gap:6px}
+.scene{display:block;width:min(100%,370px);height:auto;max-height:37vh;overflow:visible}
+.signup{grid-area:signup;min-width:0;width:100%}
+.registration{background:#191c15;border:1px solid #847347;padding:clamp(14px,2vw,24px);box-shadow:0 16px 50px #0005}
+.registration h2{font-size:clamp(21px,2.7vw,32px);line-height:1.12;letter-spacing:-.025em;margin:0 0 9px;color:var(--gold)}
+#kulwaFields{border:0;margin:0;padding:0;min-width:0;display:grid;gap:7px}
+#submit{background:var(--gold);color:#1c1a10;min-height:46px;padding:10px 12px;box-shadow:0 5px 22px #ffd34a19}
+.page-footer{grid-area:footer;text-align:right}
+.page-footer a{display:inline-grid;place-items:center;min-height:32px;color:var(--muted);font-size:13px;text-underline-offset:3px}
 @media(max-width:860px){
- main.kulwa{width:min(100%,560px);grid-template-columns:minmax(0,1fr);grid-template-areas:"heading" "poster" "signup" "lesson" "footer";grid-template-rows:auto;align-content:start;padding:14px 16px 8px;gap:8px}
- .event-heading{gap:4px;margin:0}
- .event-heading h1{font-size:clamp(27px,7vw,40px)}
+ main.kulwa{grid-template-columns:minmax(0,540px);grid-template-areas:"heading" "poster" "signup" "footer";align-content:start;gap:8px;padding:14px 16px 8px}
+ .event-heading{gap:4px}
+ .event-heading h1{font-size:clamp(27px,7vw,42px)}
  .event-heading h1 em{display:block}
  .event-tagline{font-size:14px}
- .poster-intro .mast{grid-template-columns:minmax(0,1fr) 62px;gap:8px}
- .poster-intro .scene{width:62px}
+ .scene{width:76px;max-height:none}
  .registration{padding:13px}
  .registration h2{font-size:clamp(19px,4.7vw,24px)}
- .lesson .lead-note{margin-top:5px}
 }
 </style></head>
-<body><main class="kulwa" aria-label="Pendaftaran Kuliah WhatsApp">
+<body><main class="kulwa" aria-labelledby="kulwaHeroTitle">
 <header class="event-heading">
 <span class="tag">Kuliah Whatsapp</span>
-<h1>Cara Membangun <em>Kolam Uang</em></h1>
+<h1 id="kulwaHeroTitle">Cara Membangun <em>Kolam Uang</em></h1>
 <p class="event-tagline">Biar bisa memiliki aset digital jangka panjang,<br>biar bisa berangkat haji dan umroh</p>
 </header>
 <div class="poster-intro"><div class="mast">
@@ -151,6 +76,5 @@ main.kulwa{width:min(100%,1120px);min-height:0;margin:0 auto;padding:clamp(18px,
 </div></div>
 <div class="signup"><section class="registration" id="daftar" aria-labelledby="judul-daftar"><h2 id="judul-daftar">Daftar Kuliah Whatsapp</h2><p id="status" role="status">Memeriksa status pendaftaran…</p><form id="kulwaForm"><fieldset id="kulwaFields" disabled><label>Nama lengkap<input name="name" required minlength="2" maxlength="60" autocomplete="name"></label><label>Email<input name="email" type="email" required maxlength="150" autocomplete="email"></label><label>WhatsApp<input name="phone" type="tel" required autocomplete="tel" placeholder="Contoh: 081234567890"></label><input name="consent" type="hidden" value="on"><button id="submit" type="submit" aria-describedby="kulwaPrivacyLink">Daftar →</button></fieldset></form><a id="group" class="cta" hidden rel="noopener noreferrer" target="_blank">MASUK GRUP WHATSAPP →</a></section>
 </div>
-<div class="poster-lessons"><section class="lesson" aria-labelledby="judul-materi"><h2 id="judul-materi">Yang akan dipelajari</h2><ol class="lead-flow"><li>Anda siapkan kolamnya.</li><li>Autojualan bantu cari prospek.</li><li>Teh Vini bantu closing.</li></ol><p class="lead-note">Penghasilan tidak dijamin; komisi bergantung pada penjualan yang valid.</p></section></div>
 <footer class="page-footer"><a id="kulwaPrivacyLink" href="./kulwa-privasi.html" target="_blank" rel="noopener">Privasi</a></footer>
 </main><div id="kulwaPopup" class="kulwa-pop" hidden role="dialog" aria-modal="true" aria-labelledby="kulwaPopupTitle" aria-describedby="kulwaPopupDesc"><div class="kulwa-pop-card"><button type="button" id="kulwaPopupClose" class="kulwa-pop-close" aria-label="Tutup pop-up">×</button><div class="kulwa-pop-check" aria-hidden="true">✓</div><h2 id="kulwaPopupTitle">Pendaftaran Berhasil!</h2><p id="kulwaPopupDesc">Materi Kuliah Whatsapp dibagikan di grup WhatsApp.</p><a id="kulwaPopupJoin" class="cta kulwa-wa" rel="noopener noreferrer" target="_blank">MASUK GRUP WHATSAPP</a><p class="fine">Pakai email dan nomor WA yang sama jika membeli tiket.</p></div></div></body></html>
