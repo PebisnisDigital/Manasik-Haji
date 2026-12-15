@@ -68,6 +68,14 @@ dialog.kulwa-signup{color-scheme:dark}
  .poster-art .scene{width:min(52vw,245px);max-height:32vh}
  .poster-art .nameplate{padding:5px 12px;margin-top:-5px}
 }
+
+.poster-portrait{margin:0;width:min(35vw,510px);height:min(70vh,540px);overflow:hidden;border-radius:48% 48% 17px 17px / 30% 30% 17px 17px;background:#faf7f3;border:1px solid #fce8b3;box-shadow:0 20px 65px #10291f5c}
+.poster-portrait img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0%}
+.poster-art .nameplate{margin-top:-17px}
+@media(max-width:760px){
+ .poster-portrait{width:min(58vw,278px);height:clamp(172px,31svh,302px)}
+ .poster-art .nameplate{margin-top:-12px}
+}
 </style></head>
 <body><main class="kulwa" aria-labelledby="kulwaHeroTitle">
 <div class="poster-copy">
@@ -81,26 +89,6 @@ dialog.kulwa-signup{color-scheme:dark}
 <div class="poster-topic"><h2>Di kelas ini</h2><ol><li>Siapkan kolam calon pembeli</li><li>Cari prospek dengan Autojualan</li><li>Pelajari cara Teh Vini bantu closing</li></ol></div>
 <div class="signup"><button type="button" id="openKulwaSignup" aria-haspopup="dialog" aria-controls="kulwaSignupDialog">Daftar →</button></div>
 </div>
-<div class="poster-art"><svg class="scene" viewBox="41 9 160 145" aria-hidden="true" focusable="false">
-<defs>
-<linearGradient id="kw-shawl" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#ffde89"/><stop offset="1" stop-color="#c99139"/></linearGradient>
-<linearGradient id="kw-coat" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#7ba075"/><stop offset="1" stop-color="#3b5947"/></linearGradient>
-</defs>
-<rect x="13" y="11" width="202" height="146" rx="48" fill="#293c2e"/>
-<path d="M19 125c26-17 47-12 62-4s36 14 63 0 50-12 65-1" stroke="#98b498" opacity=".35" fill="none" stroke-width="2"/>
-<path d="M25 139c24-14 48-5 62 1s36 8 60-3 43-10 55-6" stroke="#98b498" opacity=".25" fill="none" stroke-width="2"/>
-<g class="scene-dot" fill="#ffe096"><path d="M180 23l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><path d="M53 43l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><circle cx="193" cy="52" r="3"/></g>
-<g class="scene-guide">
-<path d="M68 147c1-33 19-53 44-53s41 20 43 53z" fill="url(#kw-coat)"/>
-<g class="scene-hand"><path d="M145 133q25 0 36-31" fill="none" stroke="#658762" stroke-width="17" stroke-linecap="round"/><path d="M176 106c-6-8-7-17-3-17 4-1 4 4 6 5l3-13c1-4 6-3 6 1l-1 8 4-8c2-3 6-1 5 3l-4 14c-3 8-8 12-13 12z" fill="#f4b985"/></g>
-<path d="M75 66c0-26 17-45 38-45 23 0 41 16 41 44 0 19-7 34-1 51-21 2-39 1-59-9-14-8-19-22-19-41z" fill="url(#kw-shawl)"/>
-<path d="M89 67c0-18 11-31 25-31 17 0 29 14 29 31 0 20-11 32-26 32-17 0-28-12-28-32z" fill="#f8c49a"/>
-<path d="M89 65c4-14 15-23 25-25 11 3 21 10 28 24-1-18-13-30-28-30-13 1-26 13-25 31z" fill="#554432"/>
-<path d="M102 67q3-3 7 0m14 0q3-3 7 0" fill="none" stroke="#49372c" stroke-width="2.6" stroke-linecap="round"/>
-<path d="M109 80q7 9 15 0" fill="#994e46" stroke="#994e46" stroke-width="1.5" stroke-linecap="round"/>
-<ellipse cx="100" cy="76" rx="4" ry="2.3" fill="#e5907e"/><ellipse cx="133" cy="76" rx="4" ry="2.3" fill="#e5907e"/>
-<path d="M87 83c8 20 21 28 43 32" fill="none" stroke="#9e772f" stroke-opacity=".65" stroke-width="2.5" stroke-linecap="round"/>
-<rect x="56" y="112" width="25" height="39" rx="5" transform="rotate(-15 56 112)" fill="#16241b" stroke="#91ab89" stroke-width="2"/><path d="M64 125l5 4 6-10" fill="none" stroke="#ffd97b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-</g></svg><span class="nameplate"><strong>Teh Vini</strong><small>Pemandu Kuliah Whatsapp</small></span></div>
+<div class="poster-art"><figure class="poster-portrait"><img src="./lp3-media/kulwa-karakter.webp" alt="Karakter berhijab merah muda dengan kardigan bermotif bunga" width="850" height="1510" decoding="async" fetchpriority="high"></figure><span class="nameplate"><strong>Teh Vini</strong><small>Pemandu Kuliah Whatsapp</small></span></div>
 <footer class="page-footer"><a id="kulwaPrivacyLink" href="./kulwa-privasi.html" target="_blank" rel="noopener">Privasi</a></footer>
 </main><dialog id="kulwaSignupDialog" class="kulwa-signup" aria-labelledby="judul-daftar"><button type="button" id="kulwaPopupClose" class="kulwa-pop-close" aria-label="Tutup">×</button><section class="registration" id="daftar" aria-labelledby="judul-daftar"><h2 id="judul-daftar" tabindex="-1">Daftar Kuliah Whatsapp</h2><p id="status" role="status" tabindex="-1">Memeriksa status pendaftaran…</p><form id="kulwaForm"><fieldset id="kulwaFields" disabled><label>Nama lengkap<input name="name" required minlength="2" maxlength="60" autocomplete="name"></label><label>Email<input name="email" type="email" required maxlength="150" autocomplete="email"></label><label>WhatsApp<input name="phone" type="tel" required autocomplete="tel" placeholder="Contoh: 081234567890"></label><input name="consent" type="hidden" value="on"><button id="submit" type="submit" aria-describedby="kulwaPrivacyLink">Daftar →</button></fieldset></form><a id="group" class="cta" hidden rel="noopener noreferrer" target="_blank">MASUK GRUP WHATSAPP →</a></section><div id="kulwaPopup" class="kulwa-pop" hidden><div class="kulwa-pop-card"><div class="kulwa-pop-check" aria-hidden="true">✓</div><h2 id="kulwaPopupTitle">Pendaftaran Berhasil!</h2><p id="kulwaPopupDesc">Materi Kuliah Whatsapp dibagikan di grup WhatsApp.</p><a id="kulwaPopupJoin" class="cta kulwa-wa" rel="noopener noreferrer" target="_blank">MASUK GRUP WHATSAPP</a><p class="fine">Pakai email dan nomor WA yang sama jika membeli tiket.</p></div></div></dialog></body></html>
