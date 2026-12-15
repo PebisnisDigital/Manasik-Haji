@@ -876,5 +876,5 @@ test('KULWA opens directly in focus view and navigates each of the 21 bubbles wi
  assert.equal(controls.position.textContent,'1 / 21');assert.equal(controls.prev.disabled,true);
  for(let i=0;i<21;i++){assert.equal(nodes.filter(n=>!n.hidden).length,1);assert.equal(nodes[i].hidden,false);assert.equal(groups.filter(g=>!g.hidden).length,1);if(i<20)controls.next.click();}
  assert.equal(controls.next.disabled,true);assert.equal(controls.position.textContent,'21 / 21');controls.prev.click();assert.equal(controls.position.textContent,'20 / 21');
- const html=fs.readFileSync(new URL('../admin.html',import.meta.url),'utf8');assert.match(html,/id="materikulwa" class="panel kulwaFocus"/);assert.match(html,/href="#kulwa">‹ Kembali ke KULWA/);
+ const html=fs.readFileSync(new URL('../admin.html',import.meta.url),'utf8');assert.match(html,/id="materikulwa" class="panel kulwaFocus"/);assert.match(html,/id="materikulwa"[\s\S]*?aria-label="Menu KULWA"/);const css=fs.readFileSync(new URL('../src/admin.css',import.meta.url),'utf8');assert.doesNotMatch(css,/#materikulwa\.kulwaFocus[^\n]*position:fixed/);
 });
