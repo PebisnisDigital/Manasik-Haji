@@ -6,7 +6,7 @@ export function mountKulwaAdmin(){
  const submit=form.querySelector('button')!;let active=false,epoch=0,busy=false,settingsLoaded=false,timer:ReturnType<typeof setInterval>|undefined;
  const refresh=document.createElement('button');refresh.type='button';refresh.className='secondary';refresh.textContent='Muat ulang peserta';refresh.disabled=true;totals.after(refresh);
  const sync=document.createElement('p');sync.className='muted';sync.setAttribute('role','status');refresh.after(sync);
- function visible(){return active&&!document.hidden&&!document.getElementById('kulwa')?.hidden;}
+ function visible(){return active&&!document.hidden&&(!document.getElementById('kulwa')?.hidden||!document.getElementById('kulwa-peserta')?.hidden);}
  async function load(op='get',data:object={},participantsOnly=false){if(busy)return;const e=epoch;busy=true;refresh.disabled=true;submit.disabled=true;if(!participantsOnly)status.textContent='Memuat…';try{const d=await rest<Snapshot>('rpc/hajji_kulwa_admin',{auth:true,method:'POST',body:{op,data}});if(!active||e!==epoch)return;
  if(!participantsOnly){field('group_url').value=d.settings.group_url;field('event_label').value=d.settings.event_label;field('enabled').checked=d.settings.enabled;settingsLoaded=true;}
  totals.textContent=d.total+' pendaftar ('+d.direct+' langsung · '+d.referred+' affiliate) · '+d.checkout+' checkout · '+d.paid+' lunas. Maksimum 200 data terbaru ditampilkan.';

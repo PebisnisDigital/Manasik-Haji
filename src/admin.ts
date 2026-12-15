@@ -4,18 +4,34 @@ import {mountAutojualanAdmin} from './autojualanAdmin.ts';
 import {mountReferralAdmin} from './referralAdmin.ts';
 import {mountQrisAdmin} from './qrisAdmin.ts';
 import {mountTicketAdmin} from './ticketAdmin.ts';
-import {configured,session,me,signIn,logout} from './commercialApi.ts';import {getSummary,getRuns,getProgramSettings,setProgramOpen} from './adminApi.ts';import {complete,rate,pages,type Summary,type AdminRun,type ProgramSetting} from './adminModel.ts';import {levelNumber} from './coreProgress.ts';import {programName} from './certificateModel.ts';import type {Program} from './coreProgress.ts';
+import {configured,session,me,signIn,logout,token} from './commercialApi.ts';import {getSummary,getRuns,getProgramSettings,setProgramOpen} from './adminApi.ts';import {complete,rate,pages,type Summary,type AdminRun,type ProgramSetting} from './adminModel.ts';import {levelNumber} from './coreProgress.ts';import {programName} from './certificateModel.ts';import type {Program} from './coreProgress.ts';
 const $=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;const btn=(id:string)=>$<HTMLButtonElement>(id);const say=(s:string)=>{const notice=$('notice');notice.textContent=s;notice.hidden=!s;};const num=(v:number)=>v.toLocaleString('id-ID');
 const proofAdmin=mountSocialProofAdmin(),kulwaAdmin=mountKulwaAdmin();
 const ticketAdmin=mountTicketAdmin(),qrisAdmin=mountQrisAdmin(),referralAdmin=mountReferralAdmin(),autoAdmin=mountAutojualanAdmin();
 let allowed=false,epoch=0,tableTicket=0,overviewTicket=0,page=0,total=0,filter={search:'',program:'',status:''},settings:ProgramSetting[]=[];
-const adminPages=['overview','tickets','participants','payments','referrals','autojualan','settings','social-proof','kulwa'] as const;
+const adminPages=['overview','tickets','participants','payments','referrals','autojualan','settings','social-proof','kulwa','kulwa-peserta','materikulwa'] as const;
 type AdminPage=typeof adminPages[number];
+let hostKitGeneration=0,hostKitLoaded=false,hostKitLoading=false;
+function stopHostKit(){hostKitGeneration++;hostKitLoaded=false;hostKitLoading=false;const frame=$<HTMLIFrameElement>('hostKitFrame');frame.hidden=true;frame.removeAttribute('srcdoc');frame.src='about:blank';$('hostKitStatus').textContent='';}
+async function startHostKit(force=false){
+ if(!allowed||location.hash!=='#materikulwa'||(!force&&(hostKitLoaded||hostKitLoading)))return;
+ if(force)stopHostKit();
+ const g=++hostKitGeneration;hostKitLoading=true;const frame=$<HTMLIFrameElement>('hostKitFrame');$('hostKitStatus').textContent='Memuat materi…';
+ try{
+  const r=await fetch('/api/kulwa?op=host-kit',{headers:{Authorization:'Bearer '+await token()},cache:'no-store'});
+  if(!r.ok)throw Error('Materi belum dapat dimuat. Pastikan sesi superadmin aktif.');
+  const d=await r.json();if(!allowed||g!==hostKitGeneration||location.hash!=='#materikulwa')return;
+  if(typeof d.html!=='string')throw Error('Materi tidak valid.');
+  frame.removeAttribute('src');frame.srcdoc=d.html;frame.hidden=false;hostKitLoaded=true;$('hostKitStatus').textContent='';
+ }catch(e){if(g===hostKitGeneration)$('hostKitStatus').textContent=e instanceof Error?e.message:'Materi gagal dimuat.';}finally{if(g===hostKitGeneration)hostKitLoading=false;}
+}
+btn('hostKitReload').onclick=()=>void startHostKit(true);
+btn('hostKitFullscreen').onclick=()=>{const f=$<HTMLIFrameElement>('hostKitFrame');if(allowed&&!f.hidden&&f.requestFullscreen)void f.requestFullscreen().catch(()=>{$('hostKitStatus').textContent='Layar penuh tidak tersedia di browser ini.';});};
 function showAdminPage(){
  const hash=location.hash.slice(1),page:AdminPage=adminPages.find(p=>p===hash)??'overview';
  for(const p of adminPages)$(p).hidden=p!==page;
  for(const link of document.querySelectorAll<HTMLAnchorElement>('[data-admin-nav]')){
-  const active=link.dataset.adminNav===(page==='participants'?'tickets':(page==='social-proof'||page==='kulwa')?'settings':page);
+  const active=link.dataset.adminNav===(page==='participants'?'tickets':page==='social-proof'?'settings':(['kulwa','kulwa-peserta','materikulwa'].includes(page)?'kulwa':page));
   if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
  }
  for(const link of document.querySelectorAll<HTMLAnchorElement>('[data-member-nav]')){
@@ -23,7 +39,11 @@ function showAdminPage(){
  }
  if(allowed&&page==='autojualan')void autoAdmin.start();
  if(allowed&&page==='social-proof')void proofAdmin.start();
- if(allowed&&page==='kulwa')void kulwaAdmin.start();
+ for(const link of document.querySelectorAll<HTMLAnchorElement>('[data-kulwa-nav]')){
+  if(link.dataset.kulwaNav===page)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
+ }
+ if(allowed&&(page==='kulwa'||page==='kulwa-peserta'))void kulwaAdmin.start();
+ if(allowed&&page==='materikulwa')void startHostKit();else stopHostKit();
  if(allowed)window.scrollTo({top:0,behavior:'instant'});
 }
 window.addEventListener('hashchange',showAdminPage);
@@ -35,6 +55,6 @@ async function refreshTable(){if(!allowed)return;const key=++tableTicket,session
 function renderSettings(){for(const p of ['umrah','hajj'] as const){const suffix=p==='umrah'?'Umrah':'Hajj',row=settings.find(v=>v.program===p),b=btn('toggle'+suffix);text('setting'+suffix,row?(row.new_sessions_open?'Sesi baru dibuka':'Sesi baru dijeda'):'Belum tersedia');b.textContent=row?(row.new_sessions_open?'Jeda sesi baru':'Buka sesi baru'):'—';b.disabled=!row;b.onclick=()=>void change(p);}}
 async function change(program:Program){const s=settings.find(v=>v.program===program);if(!allowed||!s)return;const open=!s.new_sessions_open;if(!confirm((open?'Buka':'Jeda')+' sesi baru '+programName(program)+'? Latihan lama tidak berubah.'))return;for(const id of ['toggleUmrah','toggleHajj'])btn(id).disabled=true;const e=epoch;try{const rows=await setProgramOpen(program,open);if(!allowed||e!==epoch)return;if(!rows.length)throw Error('Tidak ada perubahan.');settings=settings.map(v=>v.program===program?rows[0]:v);say('Pengaturan tersimpan.');}catch(err){if(e===epoch)say(err instanceof Error?err.message:'Gagal menyimpan.');}finally{if(allowed&&e===epoch)renderSettings();}}
 async function reload(){if(!allowed)return;const t=++overviewTicket,e=epoch;btn('reload').disabled=true;try{const [s,c]=await Promise.all([getSummary(),getProgramSettings()]);if(!allowed||t!==overviewTicket||e!==epoch)return;renderSummary(s);settings=c;renderSettings();say('');}catch{if(e===epoch&&t===overviewTicket)say('Data ringkasan belum dapat dimuat. Coba muat ulang.');}finally{if(e===epoch&&t===overviewTicket)btn('reload').disabled=false;}if(allowed&&e===epoch)void refreshTable();}
-async function load(){ticketAdmin.stop();qrisAdmin.stop();referralAdmin.stop();autoAdmin.stop();proofAdmin.stop();kulwaAdmin.stop();allowed=false;epoch++;$('console').hidden=true;$('loginPanel').hidden=false;btn('logout').hidden=!session();if(!configured){say('Database belum dikonfigurasi.');return;}if(!session()){say('Masuk dengan akun superadmin.');return;}try{const u=await me();if(u.app_metadata?.manasik_superadmin!==true){say('Akses ditolak. Hanya superadmin.');return;}allowed=true;$('loginPanel').hidden=true;$('console').hidden=false;btn('logout').hidden=false;showAdminPage();void ticketAdmin.start();void qrisAdmin.start();void referralAdmin.start();await reload();}catch{say('Sesi tidak dapat diverifikasi. Masuk kembali.');}}
+async function load(){ticketAdmin.stop();qrisAdmin.stop();referralAdmin.stop();autoAdmin.stop();proofAdmin.stop();kulwaAdmin.stop();stopHostKit();allowed=false;epoch++;$('console').hidden=true;$('loginPanel').hidden=false;btn('logout').hidden=!session();if(!configured){say('Database belum dikonfigurasi.');return;}if(!session()){say('Masuk dengan akun superadmin.');return;}try{const u=await me();if(u.app_metadata?.manasik_superadmin!==true){say('Akses ditolak. Hanya superadmin.');return;}allowed=true;$('loginPanel').hidden=true;$('console').hidden=false;btn('logout').hidden=false;showAdminPage();void ticketAdmin.start();void qrisAdmin.start();void referralAdmin.start();await reload();}catch{say('Sesi tidak dapat diverifikasi. Masuk kembali.');}}
 $<HTMLFormElement>('login').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget as HTMLFormElement,d=new FormData(f);try{await signIn(String(d.get('email')),String(d.get('password')));f.reset();await load();}catch(err){say(err instanceof Error?err.message:'Login gagal.');}};
-btn('logout').onclick=async()=>{ticketAdmin.stop();qrisAdmin.stop();referralAdmin.stop();autoAdmin.stop();proofAdmin.stop();kulwaAdmin.stop();allowed=false;epoch++;$('console').hidden=true;$('rows').replaceChildren();sessionStorage.removeItem('umroh-admin-cert-draft');await logout();await load();};btn('reload').onclick=()=>void reload();$<HTMLFormElement>('filter').onsubmit=e=>{e.preventDefault();filter={search:$<HTMLInputElement>('search').value,program:$<HTMLSelectElement>('program').value,status:$<HTMLSelectElement>('filterStatus').value};page=0;void refreshTable();};btn('prev').onclick=()=>{if(page>0){page--;void refreshTable();}};btn('next').onclick=()=>{if(page+1<pages(total)){page++;void refreshTable();}};void load();
+btn('logout').onclick=async()=>{ticketAdmin.stop();qrisAdmin.stop();referralAdmin.stop();autoAdmin.stop();proofAdmin.stop();kulwaAdmin.stop();stopHostKit();allowed=false;epoch++;$('console').hidden=true;$('rows').replaceChildren();sessionStorage.removeItem('umroh-admin-cert-draft');await logout();await load();};btn('reload').onclick=()=>void reload();$<HTMLFormElement>('filter').onsubmit=e=>{e.preventDefault();filter={search:$<HTMLInputElement>('search').value,program:$<HTMLSelectElement>('program').value,status:$<HTMLSelectElement>('filterStatus').value};page=0;void refreshTable();};btn('prev').onclick=()=>{if(page>0){page--;void refreshTable();}};btn('next').onclick=()=>{if(page+1<pages(total)){page++;void refreshTable();}};void load();
