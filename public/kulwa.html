@@ -44,9 +44,39 @@ main.kulwa{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto
 .registration h2{font-size:23px}
 .registration-intro{margin:4px 0 10px}
 }
+
+main.kulwa{grid-template-areas:"poster signup" "lesson signup" "footer footer";grid-template-rows:auto auto auto;align-content:center;gap:16px clamp(24px,5vw,92px)}
+.poster-intro{grid-area:poster;min-width:0;align-self:end}
+.mast{grid-template-columns:minmax(0,1fr) minmax(84px,34%);gap:9px clamp(8px,1.3vw,20px)}
+.poster-brand{grid-column:1/-1;color:var(--muted);font-size:11px;letter-spacing:.16em;font-weight:850}
+.mast .tag{grid-column:1;grid-row:2;background:#eac46a;color:#201d12;border-color:transparent}
+.mast h1{grid-column:1;grid-row:3;font-size:clamp(33px,4.45vw,79px);line-height:.96}
+.mast .pitch{grid-column:1;grid-row:4;max-width:31ch;font-size:clamp(15px,1.4vw,23px);line-height:1.36;font-weight:650}
+.mast .scene{grid-column:2;grid-row:2/5;width:100%;height:auto;align-self:center}
+.poster-meta{grid-column:1/-1;display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:8px 12px;margin:2px 0 0;border:1px solid #74643a;border-radius:10px;background:#242b20;color:#fff4d4;font-size:13px;font-weight:750}
+.poster-meta b{display:inline-flex;gap:7px;align-items:center}
+.poster-meta svg{width:17px;height:17px;stroke:#ffdb76}
+.poster-meta .event-label:not([hidden]){border-inline-start:1px solid #88764d;padding-inline-start:10px}
+.poster-lessons{grid-area:lesson;min-width:0;align-self:start}
+.lesson{border:0;margin:0}
+.lesson h2{font-size:13px;color:var(--gold);text-transform:uppercase;letter-spacing:.1em;margin:0 0 7px}
+.lesson .lead-flow{list-style:none;display:grid;gap:6px;margin:0;padding:0;counter-reset:poster-lesson}
+.lesson .lead-flow li{counter-increment:poster-lesson;display:grid;grid-template-columns:28px minmax(0,1fr);align-items:center;gap:9px;min-height:37px;margin:0;padding:5px 9px 5px 6px;background:#212b23;border:1px solid #435145;border-radius:8px;color:#fbf2df;font-size:clamp(13px,1.1vw,16px);line-height:1.3;font-weight:670}
+.lesson .lead-flow li::before{content:counter(poster-lesson);width:27px;height:25px;display:grid;place-items:center;background:#e7c36c;color:#1c1d13;border-radius:5px;font-weight:850;font-size:14px}
+.lesson .lead-note{margin-top:7px;font-size:11px}
+.signup{grid-area:signup}.page-footer{grid-area:footer}
+@media(max-width:760px){
+ main.kulwa{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto 1fr;grid-template-areas:"poster" "signup" "lesson" "footer";align-content:normal;gap:12px}
+ .mast{grid-template-columns:minmax(0,1fr) clamp(83px,25vw,130px);row-gap:6px}
+ .mast .poster-brand,.mast .tag{font-size:10px}
+ .mast h1{font-size:clamp(30px,9vw,46px)}
+ .mast .pitch{font-size:14px}
+ .poster-meta{padding:6px 9px;margin:0;font-size:12px}
+}
 </style></head>
 <body><main class="kulwa" aria-label="Pendaftaran Kuliah WhatsApp">
-<header class="mast">
+<div class="poster-intro"><header class="mast">
+<span class="poster-brand">HAJJI.DIGITAL</span>
 <span class="tag">KULIAH WHATSAPP · VOL. 02</span>
 <h1>Membangun <em>Kolam Uang</em></h1>
 <svg class="scene" viewBox="0 0 228 166" aria-hidden="true" focusable="false">
@@ -70,11 +100,11 @@ main.kulwa{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto
 <path d="M87 83c8 20 21 28 43 32" fill="none" stroke="#9e772f" stroke-opacity=".65" stroke-width="2.5" stroke-linecap="round"/>
 <rect x="56" y="112" width="25" height="39" rx="5" transform="rotate(-15 56 112)" fill="#16241b" stroke="#91ab89" stroke-width="2"/><path d="M64 125l5 4 6-10" fill="none" stroke="#ffd97b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
 </g></svg>
-<p class="pitch">Autojualan cari prospek dari Threads atau Status WA. Teh Vini bantu closing.</p>
-<p id="eventLabel" class="event-label" hidden></p>
-</header>
+<p class="pitch">Belajar cari calon pembeli dari HP lewat Threads atau Status WA.</p>
+<div class="poster-meta"><b><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.2 7.6L4 21l1.3-4.6A8.5 8.5 0 1 1 21 12Z"/><path d="M9 12h6m-5-3h4"/></svg>Via WhatsApp</b><span id="eventLabel" class="event-label" hidden></span></div>
+</header></div>
 <div class="signup"><section class="registration" id="daftar" aria-labelledby="judul-daftar"><h2 id="judul-daftar">Daftar Kuliah Whatsapp</h2><p id="status" role="status">Memeriksa status pendaftaran…</p><form id="kulwaForm"><fieldset id="kulwaFields" disabled><label>Nama lengkap<input name="name" required minlength="2" maxlength="60" autocomplete="name"></label><label>Email<input name="email" type="email" required maxlength="150" autocomplete="email"></label><label>WhatsApp<input name="phone" type="tel" required autocomplete="tel" placeholder="Contoh: 081234567890"></label><input name="consent" type="hidden" value="on"><button id="submit" type="submit" aria-describedby="kulwaPrivacyLink">Daftar →</button></fieldset></form><a id="group" class="cta" hidden rel="noopener noreferrer" target="_blank">MASUK GRUP WHATSAPP →</a></section>
 </div>
-<details class="lesson"><summary>Materi Kuliah Whatsapp</summary><ol class="lead-flow"><li><strong>Anda siapkan kolamnya.</strong> Siapkan Threads atau Status WA.</li><li><strong>Autojualan bantu cari prospek.</strong> Jadwalkan konten undangan Kuliah Whatsapp.</li><li><strong>Teh Vini bantu closing.</strong> Pelajari cara komisi affiliate dicatat.</li></ol><p class="lead-note">Akun perlu disiapkan dan dipantau. Penghasilan tidak dijamin; komisi bergantung pada penjualan yang valid.</p></details>
+<div class="poster-lessons"><section class="lesson" aria-labelledby="judul-materi"><h2 id="judul-materi">Yang akan dipelajari</h2><ol class="lead-flow"><li>Anda siapkan kolamnya.</li><li>Autojualan bantu cari prospek.</li><li>Teh Vini bantu closing.</li></ol><p class="lead-note">Penghasilan tidak dijamin; komisi bergantung pada penjualan yang valid.</p></section></div>
 <footer class="page-footer"><a id="kulwaPrivacyLink" href="./kulwa-privasi.html" target="_blank" rel="noopener">Privasi</a></footer>
 </main><div id="kulwaPopup" class="kulwa-pop" hidden role="dialog" aria-modal="true" aria-labelledby="kulwaPopupTitle" aria-describedby="kulwaPopupDesc"><div class="kulwa-pop-card"><button type="button" id="kulwaPopupClose" class="kulwa-pop-close" aria-label="Tutup pop-up">×</button><div class="kulwa-pop-check" aria-hidden="true">✓</div><h2 id="kulwaPopupTitle">Pendaftaran Berhasil!</h2><p id="kulwaPopupDesc">Materi Kuliah Whatsapp dibagikan di grup WhatsApp.</p><a id="kulwaPopupJoin" class="cta kulwa-wa" rel="noopener noreferrer" target="_blank">MASUK GRUP WHATSAPP</a><p class="fine">Pakai email dan nomor WA yang sama jika membeli tiket.</p></div></div></body></html>
