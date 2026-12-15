@@ -9,7 +9,7 @@ const $=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(
 const proofAdmin=mountSocialProofAdmin(),kulwaAdmin=mountKulwaAdmin();
 const ticketAdmin=mountTicketAdmin(),qrisAdmin=mountQrisAdmin(),referralAdmin=mountReferralAdmin(),autoAdmin=mountAutojualanAdmin();
 let allowed=false,epoch=0,tableTicket=0,overviewTicket=0,page=0,total=0,filter={search:'',program:'',status:''},settings:ProgramSetting[]=[];
-const adminPages=['overview','tickets','participants','payments','referrals','autojualan','settings','social-proof','kulwa','materikulwa'] as const;
+const adminPages=['overview','tickets','participants','payments','referrals','autojualan','settings','social-proof','kulwa','kulwa-peserta','materikulwa'] as const;
 type AdminPage=typeof adminPages[number];
 let hostKitGeneration=0,hostKitLoaded=false,hostKitLoading=false;
 function stopHostKit(){hostKitGeneration++;hostKitLoaded=false;hostKitLoading=false;const frame=$<HTMLIFrameElement>('hostKitFrame');frame.hidden=true;frame.removeAttribute('srcdoc');frame.src='about:blank';$('hostKitStatus').textContent='';}
@@ -31,7 +31,7 @@ function showAdminPage(){
  const hash=location.hash.slice(1),page:AdminPage=adminPages.find(p=>p===hash)??'overview';
  for(const p of adminPages)$(p).hidden=p!==page;
  for(const link of document.querySelectorAll<HTMLAnchorElement>('[data-admin-nav]')){
-  const active=link.dataset.adminNav===(page==='participants'?'tickets':(page==='social-proof'||page==='kulwa'||page==='materikulwa')?'settings':page);
+  const active=link.dataset.adminNav===(page==='participants'?'tickets':page==='social-proof'?'settings':(['kulwa','kulwa-peserta','materikulwa'].includes(page)?'kulwa':page));
   if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
  }
  for(const link of document.querySelectorAll<HTMLAnchorElement>('[data-member-nav]')){
@@ -39,7 +39,10 @@ function showAdminPage(){
  }
  if(allowed&&page==='autojualan')void autoAdmin.start();
  if(allowed&&page==='social-proof')void proofAdmin.start();
- if(allowed&&page==='kulwa')void kulwaAdmin.start();
+ for(const link of document.querySelectorAll<HTMLAnchorElement>('[data-kulwa-nav]')){
+  if(link.dataset.kulwaNav===page)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
+ }
+ if(allowed&&(page==='kulwa'||page==='kulwa-peserta'))void kulwaAdmin.start();
  if(allowed&&page==='materikulwa')void startHostKit();else stopHostKit();
  if(allowed)window.scrollTo({top:0,behavior:'instant'});
 }
