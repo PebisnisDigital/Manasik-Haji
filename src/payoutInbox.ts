@@ -1,0 +1,18 @@
+export type PayoutInbox={unread:number;items:{id:number;withdrawal_id:string;status:string;amount:number;created_at:string;read:boolean;name?:string|null}[]};
+const titles:Record<string,string>={pending:'Pengajuan pencairan diterima',processing:'Pencairan sedang diproses',paid:'Komisi berhasil dibayarkan',rejected:'Pengajuan pencairan ditolak'};
+export function createPayoutInbox(admin:boolean,markRead:(id:number)=>Promise<PayoutInbox|undefined>,reload:()=>Promise<PayoutInbox|undefined>,openQueue?:()=>void){
+ const panel=document.createElement('details');panel.className='payoutInbox';panel.style.cssText='margin:12px 0;padding:12px;border:1px solid #b99a5455;border-radius:12px;min-width:0';
+ const title=document.createElement('summary');title.style.cssText='cursor:pointer;font-weight:700;color:#e4c580';const body=document.createElement('div'),status=document.createElement('p'),rows=document.createElement('div'),controls=document.createElement('div');controls.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin:10px 0';status.setAttribute('role','status');
+ const read=document.createElement('button'),refresh=document.createElement('button');read.type=refresh.type='button';read.className=refresh.className='secondary';read.textContent='Tandai sudah dibaca';refresh.textContent='Muat ulang notifikasi';controls.append(refresh,read);
+ if(openQueue){const queue=document.createElement('button');queue.type='button';queue.className='secondary';queue.textContent='Buka pencairan';queue.onclick=openQueue;controls.append(queue);}
+ panel.append(title,body);body.append(controls,status,rows);
+ let current:PayoutInbox|undefined,busy=false;
+ function render(data:PayoutInbox|undefined){current=data;title.textContent='Notifikasi pencairan'+(data?' ('+data.unread+' baru)':'');rows.replaceChildren();read.disabled=busy||!data?.unread||!data.items.length;
+ if(!data){rows.textContent='Notifikasi belum tersedia. Muat ulang.';return;}if(!data.items.length){rows.textContent='Belum ada notifikasi pencairan.';return;}
+ for(const item of data.items){const row=document.createElement('article');row.style.cssText='padding:10px 0;border-top:1px solid #b99a5433;overflow-wrap:anywhere';const heading=document.createElement('strong');heading.textContent=(item.read?'':'• ')+(admin?'Pengajuan pencairan baru':titles[item.status]??item.status);const description=document.createElement('p');description.style.margin='4px 0';description.textContent=(admin&&item.name?item.name+' · ':'')+'Rp'+Number(item.amount).toLocaleString('id-ID');const date=document.createElement('small');date.textContent=new Date(item.created_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})+' WIB'+(item.read?' · Dibaca':' · Belum dibaca');row.append(heading,description,date);rows.append(row);}
+ const note=document.createElement('small');note.textContent='Menampilkan maksimal 50 notifikasi terbaru. Riwayat pencairan tetap tersedia.';rows.append(note);
+ }
+ async function run(action:()=>Promise<PayoutInbox|undefined>){if(busy)return;busy=true;refresh.disabled=read.disabled=true;status.textContent='Memuat…';try{const next=await action();if(!next)throw Error('Notifikasi belum tersedia.');render(next);status.textContent='';}catch(e){status.textContent=e instanceof Error?e.message:'Notifikasi gagal dimuat.';}finally{busy=false;refresh.disabled=false;read.disabled=!current?.unread||!current.items.length;}}
+ read.onclick=()=>{if(!current?.items.length)return;const last=Math.max(...current.items.map(x=>x.id));void run(()=>markRead(last));};refresh.onclick=()=>void run(reload);render(undefined);
+ return {panel,render};
+}
