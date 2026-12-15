@@ -1,4 +1,5 @@
 import { timeoutSignal } from './requestTimeout.ts';
+import {createPayoutInbox,type PayoutInbox} from './payoutInbox.ts';
 import {showPayoutProof} from './payoutProof.ts';
 import {mountAffiliateCrm} from './affiliateCrm.ts';
 import {mountAffiliateMissions} from './affiliateMissions.ts';
@@ -12,7 +13,7 @@ type BankProfile={bank:string;holder:string;masked_account:string;updated_at:str
 type Wallet={earned:number;paid:number;reserved:number;available:number;shortfall:number};
 type Buyer={id:string;name:string;program:string;status:string;amount:number;commission:number;created:string};
 type ParentCoupon={code:string;kind:'fixed'|'percent';value:number;discount:number};
-type Referral={bank_profile?:BankProfile|null;parent_coupon_code?:string|null;parent_coupons?:ParentCoupon[];coupon_code?:string;member_id?:string;member_name?:string;buyers?:Buyer[];wallet?:Wallet;payout_enabled?:boolean;payout_minimum?:number;can_withdraw?:boolean;withdrawals?:Withdrawal[];code:string;requested:boolean;eligible:boolean;enabled:boolean;discount:number;commission_percent:number;referrals:number;paid_referrals:number;earned:number};
+type Referral={payout_inbox?:PayoutInbox;bank_profile?:BankProfile|null;parent_coupon_code?:string|null;parent_coupons?:ParentCoupon[];coupon_code?:string;member_id?:string;member_name?:string;buyers?:Buyer[];wallet?:Wallet;payout_enabled?:boolean;payout_minimum?:number;can_withdraw?:boolean;withdrawals?:Withdrawal[];code:string;requested:boolean;eligible:boolean;enabled:boolean;discount:number;commission_percent:number;referrals:number;paid_referrals:number;earned:number};
 const $=(id:string)=>document.getElementById(id)!;const money=(n:number)=>'Rp'+n.toLocaleString('id-ID');
 const notice=$('affiliateNotice'),form=$('editAffiliate') as HTMLFormElement,field=$('customCode') as HTMLInputElement,requestButton=$('requestAffiliate') as HTMLButtonElement,copyCode=$('copyCode') as HTMLButtonElement,copyLink=$('copyLink') as HTMLButtonElement;
 const couponForm=$('editCoupon') as HTMLFormElement,couponField=$('customCoupon') as HTMLInputElement,wa=$('withdrawWhatsApp') as HTMLAnchorElement;
@@ -34,6 +35,8 @@ const withdrawForm=$('withdrawForm') as HTMLFormElement;let requestId:string|nul
  const rules=document.createElement('p');rules.className='muted';rules.textContent='Transfer manual oleh admin. Saldo ditahan saat pengajuan tercatat. Jika ditolak sebelum transfer, saldo dikembalikan.';withdrawForm.append(rules);
  const cancel=document.createElement('button');cancel.type='button';cancel.className='secondary';cancel.textContent='Tutup formulir';withdrawForm.append(cancel);
  const withdrawalHistory=$('withdrawHistory');
+ const payoutInbox=createPayoutInbox(false,async id=>(await api('affiliate-notification-read',{through_id:id})).payout_inbox,async()=>(await api()).payout_inbox);
+ $('affiliatePromotion').before(payoutInbox.panel);
  let bankProfile:BankProfile|null=null,bankSaving=false;
  const profilePanel=document.createElement('section');profilePanel.className='walletBankProfile';const profileTitle=document.createElement('h3');profileTitle.textContent='Rekening tujuan';const profileInfo=document.createElement('p');const profileEdit=document.createElement('button');profileEdit.type='button';profileEdit.className='secondary';profileEdit.textContent='Simpan rekening';const profileForm=document.createElement('form');profileForm.hidden=true;
  profileForm.innerHTML='<label>Nama bank<input name="bank" minlength="2" maxlength="40" required autocomplete="off"></label><label>Nama pemilik rekening<input name="holder" minlength="2" maxlength="80" required autocomplete="off"></label><label>Nomor rekening<input name="account" inputmode="numeric" pattern="[0-9]{5,30}" required autocomplete="off"></label><button class="primary">Simpan rekening tujuan</button>';
@@ -128,7 +131,7 @@ async function loadPersonalTraffic(a:Referral){
  try{const res=await fetch('/api/kulwa',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'traffic'}),signal:timeoutSignal(9000)});const d=await res.json();if(!res.ok||typeof d.game_visits!=='number'||typeof d.kulwa_visits!=='number')return;if(g!==trafficEpoch)return;personalTraffic=d;renderOverview(a,latestUnconverted);}catch{/* Leave traffic unknown; never invent zero. */}
 }
 function render(a:Referral){void renderKulwa(a);void loadPersonalTraffic(a);crm.refresh(a.eligible&&a.enabled);if(document.body.dataset.affiliateView!=='commission'){missions.refresh(a.eligible&&a.enabled);activation.refresh(a.eligible&&a.enabled);recovery.refresh(a.eligible&&a.enabled);}
- const active=a.eligible&&a.enabled,custom=!a.code.startsWith('HJ-');$('affiliateData').hidden=false;
+ const active=a.eligible&&a.enabled,custom=!a.code.startsWith('HJ-');$('affiliateData').hidden=false;payoutInbox.render(a.payout_inbox);
  notice.textContent=active?'Program affiliate aktif.':a.eligible?'Program referral sedang dinonaktifkan admin.':'Affiliate belum aktif. Hubungi admin jika tiket sudah lunas.';
  $('affiliateEligibility').textContent=a.eligible?'Tiket lunas. Affiliate aktif tanpa syarat level.':'Akses affiliate belum aktif.';
  const lockNotice=(target:HTMLFormElement)=>{if(target.querySelector('.affiliateCodeLock'))return;const note=document.createElement('p');note.className='muted affiliateCodeLock';note.textContent='Kode hanya bisa diubah sekali setiap 30 hari. Kode affiliate, link, kupon dan kupon induk dikunci sampai seluruh konten AUTOJUALAN benar-benar terbit. Pastikan kode sudah benar sebelum menyimpan.';target.append(note);};lockNotice(form);lockNotice(couponForm);
