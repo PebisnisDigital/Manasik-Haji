@@ -2,9 +2,9 @@
 <style>
 :root{color-scheme:dark;--gold:#ffd374;--ink:#090909}
 body{margin:0;background:#10151b;color:#fff;min-height:100vh}
-main.kulwa{position:relative;isolation:isolate;width:100%;max-width:none;min-height:100vh;min-height:100svh;display:grid;place-items:center;overflow:hidden;margin:0;padding:0;background:#111923}
+main.kulwa{position:relative;isolation:isolate;width:100%;max-width:none;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;grid-template-columns:none;gap:0;overflow:hidden;margin:0;padding:0;background:#111923}
 main.kulwa::before{content:"";position:absolute;z-index:-2;inset:-35px;background-image:linear-gradient(180deg,#0b14253a,#18110c30),var(--scene-bg);background-size:cover;background-position:center;filter:blur(24px);transform:scale(1.04)}
-.motion-stage{position:relative;isolation:isolate;width:min(100%,calc(100svh * 1.776833));aspect-ratio:1672/941;container-type:inline-size;overflow:hidden}
+.motion-stage{position:relative;isolation:isolate;width:min(100vw,177.6833svh);max-width:100%;flex:none;margin-inline:auto;aspect-ratio:1672/941;container-type:inline-size;overflow:hidden}
 .scene-bg{position:absolute;inset:0;background:var(--scene-bg) center/100% 100% no-repeat;z-index:-2}
 .motion-stage::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 61% 70%,#c98a1710,transparent 44%)}
 .character{position:absolute;left:4.186%;top:4.25%;width:34.988%;height:95.75%;margin:0;z-index:1;pointer-events:none;animation:portrait-in .95s ease-out both}
