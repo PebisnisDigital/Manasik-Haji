@@ -14,6 +14,7 @@ type Wallet={earned:number;paid:number;reserved:number;available:number;shortfal
 type Buyer={id:string;name:string;program:string;status:string;amount:number;commission:number;created:string};
 type ParentCoupon={code:string;kind:'fixed'|'percent';value:number;discount:number};
 type Referral={payout_inbox?:PayoutInbox;bank_profile?:BankProfile|null;parent_coupon_code?:string|null;parent_coupons?:ParentCoupon[];coupon_code?:string;member_id?:string;member_name?:string;buyers?:Buyer[];wallet?:Wallet;payout_enabled?:boolean;payout_minimum?:number;can_withdraw?:boolean;withdrawals?:Withdrawal[];code:string;requested:boolean;eligible:boolean;enabled:boolean;discount:number;commission_percent:number;referrals:number;paid_referrals:number;earned:number};
+const viewMode=new URLSearchParams(location.search).get('view'),affiliateOnly=viewMode==='affiliate',commissionOnly=viewMode==='commission',fullView=!affiliateOnly&&!commissionOnly;
 const $=(id:string)=>document.getElementById(id)!;const money=(n:number)=>'Rp'+n.toLocaleString('id-ID');
 const notice=$('affiliateNotice'),form=$('editAffiliate') as HTMLFormElement,field=$('customCode') as HTMLInputElement,requestButton=$('requestAffiliate') as HTMLButtonElement,copyCode=$('copyCode') as HTMLButtonElement,copyLink=$('copyLink') as HTMLButtonElement;
 const couponForm=$('editCoupon') as HTMLFormElement,couponField=$('customCoupon') as HTMLInputElement,wa=$('withdrawWhatsApp') as HTMLAnchorElement;
@@ -36,7 +37,7 @@ const withdrawForm=$('withdrawForm') as HTMLFormElement;let requestId:string|nul
  const cancel=document.createElement('button');cancel.type='button';cancel.className='secondary';cancel.textContent='Tutup formulir';withdrawForm.append(cancel);
  const withdrawalHistory=$('withdrawHistory');
  const payoutInbox=createPayoutInbox(false,async id=>(await api('affiliate-notification-read',{through_id:id})).payout_inbox,async()=>(await api()).payout_inbox);
- $('affiliatePromotion').before(payoutInbox.panel);
+ $('affiliateCommission').prepend(payoutInbox.panel);
  let bankProfile:BankProfile|null=null,bankSaving=false;
  const profilePanel=document.createElement('section');profilePanel.className='walletBankProfile';const profileTitle=document.createElement('h3');profileTitle.textContent='Rekening tujuan';const profileInfo=document.createElement('p');const profileEdit=document.createElement('button');profileEdit.type='button';profileEdit.className='secondary';profileEdit.textContent='Simpan rekening';const profileForm=document.createElement('form');profileForm.hidden=true;
  profileForm.innerHTML='<label>Nama bank<input name="bank" minlength="2" maxlength="40" required autocomplete="off"></label><label>Nama pemilik rekening<input name="holder" minlength="2" maxlength="80" required autocomplete="off"></label><label>Nomor rekening<input name="account" inputmode="numeric" pattern="[0-9]{5,30}" required autocomplete="off"></label><button class="primary">Simpan rekening tujuan</button>';
@@ -83,8 +84,8 @@ async function followUp(b:Buyer,button:HTMLButtonElement,row:HTMLElement){
  finally{button.disabled=false;button.textContent='Follow Up WhatsApp';}
 }
 const personal=(code?:string|null)=>Boolean(code&&!code.startsWith('HJ-'));
-const crmAnchor=$('affiliateBuyers').parentElement!;crmAnchor.classList.add('crmLegacyBuyers');const crm=mountAffiliateCrm(crmAnchor);const crmCss=document.createElement('style');crmCss.textContent='.crmLegacyBuyers[hidden]{display:none!important}';document.head.append(crmCss);
-const overview=document.createElement('section');overview.className='affiliateSetting';overview.id='affiliateOverview';$('affiliatePromotion').prepend(overview);const missions=mountAffiliateMissions(overview);const activation=mountAffiliateActivation(overview);const recovery=mountAffiliateRecovery(overview);
+const crmAnchor=$('affiliateBuyers').parentElement!;crmAnchor.classList.add('crmLegacyBuyers');const crm=fullView?mountAffiliateCrm(crmAnchor):null;if(!fullView)crmAnchor.hidden=true;const crmCss=document.createElement('style');crmCss.textContent='.crmLegacyBuyers[hidden]{display:none!important}';document.head.append(crmCss);
+const overview=document.createElement('section');overview.className='affiliateSetting';overview.id='affiliateOverview';if(fullView)$('affiliatePromotion').prepend(overview);const missions=fullView?mountAffiliateMissions(overview):null;const activation=fullView?mountAffiliateActivation(overview):null;const recovery=fullView?mountAffiliateRecovery(overview):null;
 const overviewStyle=document.createElement('style');overviewStyle.textContent='body.affiliateDashboard #affiliateOverview .affMetrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}body.affiliateDashboard #affiliateOverview .affMetric{display:grid;gap:4px;padding:9px;border:1px solid #b99a5466;border-radius:9px;min-width:0}body.affiliateDashboard #affiliateOverview .affMetric strong{font-size:17px;overflow-wrap:anywhere}body.affiliateDashboard #affiliateOverview .affMetric small{font-size:11px;line-height:1.3}body.affiliateDashboard .affBuyerControls{display:grid;gap:7px;margin:8px 0}body.affiliateDashboard .affBuyerControls :is(input,select){width:100%;min-width:0;box-sizing:border-box}body.affiliateDashboard #affiliateOverview .affSetup{display:grid;gap:5px;font-size:12px;line-height:1.4}body.affiliateDashboard #affiliateOverview button{min-height:38px;width:100%}';document.head.append(overviewStyle);
 type Traffic={game_visits:number;kulwa_visits:number};let personalTraffic:Traffic|null=null,trafficEpoch=0,latestUnconverted:number|null=null;
 function renderOverview(a:Referral,unconverted:number|null=null){
@@ -119,7 +120,7 @@ async function renderKulwa(a:Referral){
  if(!a.eligible||!a.enabled){$('kulwaStats').textContent='Program affiliate belum aktif.';return;}
  $('kulwaStats').textContent='Memuat statistik KULWA…';
  // The authenticated affiliate already owns this link; a statistics outage must not block copying it.
- button.disabled=false;
+ button.disabled=false;if(!fullView)return;
  try{const r=await fetch('/api/kulwa',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'stats'}),signal:timeoutSignal(9000)});const d=await r.json();if(g!==kulwaGeneration)return;if(!r.ok)throw Error(d.error||'Data belum tersedia.');if(Array.isArray(d.participants))renderBuyers(a,d.participants,Number(d.unconverted)||0);$('kulwaStats').textContent=(d.open?'Pendaftaran dibuka. ':'Pendaftaran belum dibuka. ')+d.leads+' peserta KULWA · '+d.checkout+' checkout · '+d.paid+' lunas';}catch{
   if(g!==kulwaGeneration)return;
   $('kulwaStats').textContent='Statistik belum dapat dimuat. Link tetap dapat disalin.';
@@ -130,9 +131,9 @@ async function loadPersonalTraffic(a:Referral){
  const g=++trafficEpoch;personalTraffic=null;if(!a.eligible||!a.enabled)return;
  try{const res=await fetch('/api/kulwa',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'traffic'}),signal:timeoutSignal(9000)});const d=await res.json();if(!res.ok||typeof d.game_visits!=='number'||typeof d.kulwa_visits!=='number')return;if(g!==trafficEpoch)return;personalTraffic=d;renderOverview(a,latestUnconverted);}catch{/* Leave traffic unknown; never invent zero. */}
 }
-function render(a:Referral){void renderKulwa(a);void loadPersonalTraffic(a);crm.refresh(a.eligible&&a.enabled);if(document.body.dataset.affiliateView!=='commission'){missions.refresh(a.eligible&&a.enabled);activation.refresh(a.eligible&&a.enabled);recovery.refresh(a.eligible&&a.enabled);}
+function render(a:Referral){if(!commissionOnly)void renderKulwa(a);if(fullView){void loadPersonalTraffic(a);crm?.refresh(a.eligible&&a.enabled);missions?.refresh(a.eligible&&a.enabled);activation?.refresh(a.eligible&&a.enabled);recovery?.refresh(a.eligible&&a.enabled);}
  const active=a.eligible&&a.enabled,custom=!a.code.startsWith('HJ-');$('affiliateData').hidden=false;payoutInbox.render(a.payout_inbox);
- notice.textContent=active?'Program affiliate aktif.':a.eligible?'Program referral sedang dinonaktifkan admin.':'Affiliate belum aktif. Hubungi admin jika tiket sudah lunas.';
+ notice.textContent=active?(affiliateOnly?'':'Program affiliate aktif.'):a.eligible?'Program referral sedang dinonaktifkan admin.':'Affiliate belum aktif. Hubungi admin jika tiket sudah lunas.';
  $('affiliateEligibility').textContent=a.eligible?'Tiket lunas. Affiliate aktif tanpa syarat level.':'Akses affiliate belum aktif.';
  const lockNotice=(target:HTMLFormElement)=>{if(target.querySelector('.affiliateCodeLock'))return;const note=document.createElement('p');note.className='muted affiliateCodeLock';note.textContent='Kode hanya bisa diubah sekali setiap 30 hari. Kode affiliate, link, kupon dan kupon induk dikunci sampai seluruh konten AUTOJUALAN benar-benar terbit. Pastikan kode sudah benar sebelum menyimpan.';target.append(note);};lockNotice(form);lockNotice(couponForm);
  requestButton.hidden=true;form.hidden=couponForm.hidden=!active;field.value=custom?a.code:'';const coupon=a.coupon_code??a.code;couponField.value=coupon.startsWith('HJ-')?'':coupon;$('couponCode').textContent=a.eligible?coupon:'Belum aktif';
@@ -141,6 +142,7 @@ function render(a:Referral){void renderKulwa(a);void loadPersonalTraffic(a);crm.
  copyCode.disabled=copyLink.disabled=!active;copyCode.onclick=()=>void copy(coupon);copyLink.onclick=()=>void copy(url.href);
  parentCoupons=a.parent_coupons??[];commissionPercent=a.commission_percent;parentField.replaceChildren(new Option('Pilih kupon induk',''));for(const p of parentCoupons)parentField.add(new Option(p.code+' · '+(p.kind==='percent'?p.value+'%':money(p.discount)),p.code));parentField.value=a.parent_coupon_code??'';previewParent();$('affiliateTerms').textContent=parentField.value?'Induk aktif: '+parentField.value+' · Potongan '+money(a.discount):'Kupon induk belum aktif. Pilih kupon induk sebelum membagikan kode.';copyCode.disabled=copyLink.disabled=!active||!parentField.value;
  $('affiliateCount').textContent=a.referrals+' pendaftar · '+a.paid_referrals+' lunas';$('affiliateEarned').textContent=money(a.wallet?.earned??a.earned);
+ if(affiliateOnly){setEditAvailability(active);return;}
  const w=a.wallet??{earned:a.earned,paid:0,reserved:0,available:0,shortfall:0},min=a.payout_minimum??50000;
  walletState={available:w.available,min,allowed:Boolean(a.wallet&&a.can_withdraw&&a.payout_enabled&&w.available>=min&&w.shortfall===0)};
  const prior=bankProfile?.updated_at;bankProfile=a.bank_profile??null;profilePanel.hidden=!a.can_withdraw;profileInfo.textContent=bankProfile?bankProfile.bank+' · '+bankProfile.holder+' · '+bankProfile.masked_account:'Belum ada rekening tersimpan.';profileEdit.textContent=bankProfile?'Ubah rekening':'Simpan rekening';if(!bankProfile||prior!==bankProfile.updated_at)savedCheck.checked=!!bankProfile;syncBankChoice();
@@ -150,13 +152,31 @@ function render(a:Referral){void renderKulwa(a);void loadPersonalTraffic(a);crm.
  $('walletPaid').textContent=a.wallet?money(w.paid):'—';
  $('walletPolicy').textContent=!a.wallet?'Saldo belum dapat diverifikasi. Muat ulang sebelum mengajukan.':w.shortfall>0?'Saldo perlu diperiksa admin.':!a.payout_enabled?'Pengajuan pencairan sedang ditutup.':!a.can_withdraw?'Akses pencairan belum tersedia.':w.available<min?'Minimum pencairan '+money(min)+' · Kurang '+money(min-w.available):'Minimum pencairan '+money(min)+' · Transfer manual oleh admin.';
  const canContact=Boolean(a.eligible&&w.available>=min);wa.setAttribute('aria-disabled',String(!canContact));if(canContact){wa.href='https://wa.me/'+ADMIN_WHATSAPP+'?text='+encodeURIComponent('Assalamualaikum Admin HAJJI.DIGITAL, saya ingin mengajukan pencairan komisi.\nNama: '+(a.member_name??'—')+'\nID: '+(a.member_id??'—')+'\nKode affiliate: '+a.code+'\nSaldo tersedia: '+money(w.available)+'\nMohon verifikasi saldo dan panduan pencairan.');}else wa.removeAttribute('href');
- renderBuyers(a);
+ if(fullView)renderBuyers(a);
  if(!walletState.allowed)withdrawForm.hidden=true;
  openWithdraw.hidden=!walletState.allowed||!withdrawForm.hidden;
  wa.hidden=walletState.allowed;
  const amount=withdrawForm.elements.namedItem('amount') as HTMLInputElement;amount.min=String(min);amount.max=String(w.available);updatePreview();
  withdrawalHistory.replaceChildren();for(const item of (a.withdrawals??[]).slice().sort((x,y)=>Date.parse(y.created_at)-Date.parse(x.created_at))){const row=document.createElement('article'),amount=document.createElement('strong'),p=document.createElement('p'),date=document.createElement('small');amount.textContent=money(item.amount);p.textContent=statusLabel[item.status]??item.status;date.textContent=new Date(item.created_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})+' WIB';row.append(amount,p,date);for(const line of [item.reference?'Referensi transfer: '+item.reference:'',item.note?'Catatan: '+item.note:''])if(line){const detail=document.createElement('p');detail.textContent=line;row.append(detail);}if(item.status==='paid'&&item.has_proof){const button=document.createElement('button'),preview=document.createElement('div');button.type='button';button.className='secondary';button.textContent='Lihat bukti transfer';button.onclick=async()=>{button.disabled=true;try{const res=await fetch('/api/registration/affiliate-proof',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:item.id}),signal:timeoutSignal(12000)});const d=await res.json();if(!res.ok||typeof d.proof!=='string')throw Error(d.error||'Bukti tidak tersedia.');showPayoutProof(preview,d.proof);}catch(e){preview.textContent=e instanceof Error?e.message:'Bukti belum tersedia.';}finally{button.disabled=false;}};row.append(button,preview);}withdrawalHistory.append(row);}if(!a.withdrawals?.length)withdrawalHistory.textContent='Belum ada pencairan.';
 
+}
+const editButtons:HTMLButtonElement[]=[];
+function setEditAvailability(active:boolean){if(!affiliateOnly)return;for(const b of editButtons)b.hidden=!active;form.hidden=couponForm.hidden=true;for(const b of editButtons)b.setAttribute('aria-expanded','false');}
+if(affiliateOnly){
+ const pairs:[HTMLFormElement,string,string][]=[[form,'Atur kode','editAffiliate'],[couponForm,'Atur kupon','editCoupon']];
+ for(const [target,label,id] of pairs){const b=document.createElement('button');b.type='button';b.className='secondary affiliateEditToggle';b.textContent=label;b.hidden=true;b.setAttribute('aria-controls',id);b.setAttribute('aria-expanded','false');target.before(b);editButtons.push(b);b.onclick=()=>{target.hidden=!target.hidden;b.setAttribute('aria-expanded',String(!target.hidden));if(!target.hidden){const input=target.querySelector('input');if(input&&!input.disabled)input.focus();}};}
+ const style=document.createElement('style');style.textContent=`
+ body.affiliateDashboard[data-affiliate-view="affiliate"] #affiliatePromotion{display:grid;gap:10px;padding-top:8px}
+ body.affiliateDashboard[data-affiliate-view="affiliate"] #affiliatePromotion>.affiliateSetting:not([hidden]){padding:13px;border:1px solid #e3d9c7;border-radius:12px;background:#fff;gap:8px}
+ body.affiliateDashboard[data-affiliate-view="affiliate"] #affiliatePromotion [hidden]{display:none!important}
+ body.affiliateDashboard[data-affiliate-view="affiliate"] #affiliateNotice:empty{display:none}
+ body.affiliateDashboard[data-affiliate-view="affiliate"] #affiliateEligibility{display:none}
+ body.affiliateDashboard[data-affiliate-view="affiliate"] #affiliatePromotion .affiliateCodeValue{font-size:18px;font-weight:750}
+ body.affiliateDashboard[data-affiliate-view="affiliate"] #affiliatePromotion .affiliateLinkValue{font-size:13px;line-height:1.5;background:#faf7ef}
+ body.affiliateDashboard[data-affiliate-view="affiliate"] #affiliatePromotion button{min-height:40px}
+ body.affiliateDashboard[data-affiliate-view="affiliate"] #affiliatePromotion form{margin-top:4px}
+ body.affiliateDashboard[data-affiliate-view="affiliate"] #affiliatePromotion .affiliateCodeLock{grid-column:1/-1;font-size:11px;line-height:1.45}
+ `;document.head.append(style);
 }
 async function loadCodeLocks(){try{const res=await fetch('/api/threads?action=auto-status',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:'{}',signal:timeoutSignal(9000)});const d=await res.json();if(!res.ok)return;autoCodeLocked=d.codes_locked===true;codeLocked=autoCodeLocked||Date.parse(d.code_edit_after??'')>Date.now();couponLocked=autoCodeLocked||Date.parse(d.coupon_edit_after??'')>Date.now();field.disabled=codeLocked;couponField.disabled=parentField.disabled=couponLocked;const show=(f:HTMLFormElement,locked:boolean,until:string)=>{const n=f.querySelector('.affiliateCodeLock');if(n&&locked)n.textContent=autoCodeLocked?'Terkunci sampai semua konten AUTOJUALAN terbit. Hubungi admin jika ada konten gagal.':'Terkunci hingga '+new Date(until).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})+' WIB.';};show(form,codeLocked,d.code_edit_after);show(couponForm,couponLocked,d.coupon_edit_after);}catch{/* Database enforces locks even if display refresh fails. */}}
 async function run(op='affiliate',data:object={}){requestButton.disabled=true;const submit=form.querySelector('button')!;submit.disabled=true;const couponSubmit=couponForm.querySelector('button')!;couponSubmit.disabled=true;try{render(await api(op,data));await loadCodeLocks();}catch(e){notice.textContent=e instanceof Error?e.message:'Akses belum tersedia.';}finally{requestButton.disabled=false;submit.disabled=codeLocked;couponSubmit.disabled=couponLocked;}}
@@ -184,4 +204,4 @@ async function bootAffiliate(){
  }
  await run();
 }
-void bootAffiliate().then(()=>mountMemberSupportShortcut());
+void bootAffiliate().then(()=>{if(!affiliateOnly)mountMemberSupportShortcut();});
