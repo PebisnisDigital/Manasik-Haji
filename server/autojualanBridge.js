@@ -27,18 +27,11 @@ export async function adminBridge(req,res){
    try{
     const a=await provider('/account/'+p.account_id);
     if(a.isConnected!==true||a.type!==p.platform||(a.id??a._id)!==p.account_id)throw new BridgeError(409,'Akun Repliz tidak aktif atau tidak cocok.');
-    let channel;
-    if(p.platform==='whatsapp'&&p.target_id!=='status'){
-     const list=await provider('/addon/whatsapp/channel?'+new URLSearchParams({accountId:p.account_id}));
-     const rows=Array.isArray(list)?list:Array.isArray(list.docs)?list.docs:null;
-     channel=rows?.find(x=>x.id===p.target_id&&x.type===p.target?.type);
-     if(!channel||typeof channel.name!=='string')throw new BridgeError(409,'Grup atau channel tidak lagi tersedia. Jadwal tidak dikirim.');
-     channel={id:channel.id,name:channel.name,type:channel.type,picture:typeof channel.picture==='string'?channel.picture:''};
-    }
-    const at=new Date(p.schedule_at);if(!Number.isFinite(at.getTime())||at.getTime()<Date.now()+600000)throw new BridgeError(409,'Waktu jadwal sudah terlalu dekat.');
+    if(p.platform==='whatsapp'&&p.target_id!=='status')throw new BridgeError(409,'Grup WA tidak lagi didukung AUTOJUALAN. Jadwal tidak dikirim.');
+     const at=new Date(p.schedule_at);if(!Number.isFinite(at.getTime())||at.getTime()<Date.now()+600000)throw new BridgeError(409,'Waktu jadwal sudah terlalu dekat.');
     if(typeof p.body!=='string'||!p.body.trim()||(p.platform==='threads'&&p.body.length>500))throw new BridgeError(400,'Isi materi tidak valid.');
     const type=p.media_url?p.media_type:'text';if(!['text','image','video'].includes(type)||p.media_url&&!/^https:\/\/[^\s]+$/.test(p.media_url))throw new BridgeError(400,'Media tidak valid.');
-    const payload={title:'',accountId:p.account_id,description:p.body,type,medias:p.media_url?[{type,url:p.media_url}]:[],scheduleAt:at.toISOString(),additionalInfo:{isDraft:false,...(channel?{channel}:{})}};
+    const payload={title:'',accountId:p.account_id,description:p.body,type,medias:p.media_url?[{type,url:p.media_url}]:[],scheduleAt:at.toISOString(),additionalInfo:{isDraft:false}};
     attempted=true;const result=await provider('/schedule','POST',payload);
     if(typeof result.scheduleId!=='string'||!/^[a-f0-9]{24}$/.test(result.scheduleId))throw new BridgeError(502,'ID jadwal tidak dapat diverifikasi.');
     await db('finish',{nonce,state:'scheduled',schedule_id:result.scheduleId,note:'Jadwal diterima Repliz.'});return reply(200,{status:'scheduled'});
