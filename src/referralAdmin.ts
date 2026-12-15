@@ -1,4 +1,5 @@
 import {rest} from './commercialApi.ts';
+import {createPayoutInbox,type PayoutInbox} from './payoutInbox.ts';
 import {encodePayoutProof,showPayoutProof} from './payoutProof.ts';
 import {mountAffiliateCommand} from './affiliateCommand.ts';
 type Wallet={earned:number;paid:number;reserved:number;available:number;shortfall:number};
@@ -6,7 +7,7 @@ type ParentCoupon={code:string;kind:'fixed'|'percent';value:number;enabled:boole
 type Member={coupon_code?:string|null;parent_coupon_code?:string|null;id:string;name:string;email:string|null;phone:string|null;code:string|null;active:boolean;requested_at:string;referrals:number;paid_referrals:number;earned:number;wallet:Wallet};
 type Withdrawal={has_proof?:boolean;id:string;registration_id:string;name:string;amount:number;bank:string;holder:string;account:string;status:string;created_at:string;reference:string|null;note:string|null;mine:boolean};
 type Traffic={game_visits:number;kulwa_visits:number};
-type Config={traffic?:Record<string,Traffic>|null;parent_coupons?:ParentCoupon[];members?:Member[];withdrawals?:Withdrawal[];enabled:boolean;discount:number;commission_percent:number;paid_referrals:number;earned:number;payout_enabled?:boolean;payout_minimum?:number};
+type Config={payout_inbox?:PayoutInbox;traffic?:Record<string,Traffic>|null;parent_coupons?:ParentCoupon[];members?:Member[];withdrawals?:Withdrawal[];enabled:boolean;discount:number;commission_percent:number;paid_referrals:number;earned:number;payout_enabled?:boolean;payout_minimum?:number};
 async function rpc(op:string,data:object={}){
  const base=await rest<Config>('rpc/hajji_referral_admin',{auth:true,method:'POST',body:{op,data}});
  let timer:ReturnType<typeof setTimeout>|undefined;
@@ -68,6 +69,7 @@ export function mountReferralAdmin(){
  function chip(label:string,state:string){const badge=node('span',label);badge.className='affStatus';badge.dataset.state=state;return badge;}
  let active=false,epoch=0,commandLoaded=false;let search='',filter='all',sort='earned';let currentConfig:Config|null=null;let page=0;const pageSize=20;const commandAnchor=node('span');commandAnchor.hidden=true;commandPanel.append(commandAnchor);const command=mountAffiliateCommand(commandAnchor,id=>{if(!currentConfig)return;search=id;filter='all';page=0;showView('members');render(currentConfig);list.scrollIntoView({block:'start'});});settingsPanel.append(f,t);const help=node('p','Pencairan dilakukan melalui transfer manual dan dicatat setelah berhasil.');help.className='muted';settingsPanel.append(help);const field=(name:string)=>f.elements.namedItem(name) as HTMLInputElement;
  showView(selected);
+ const payoutInbox=createPayoutInbox(true,async id=>{if(!active)throw Error('Sesi admin tidak aktif.');const ep=epoch;const c=await rpc('payout-notification-read',{through_id:id});if(!active||ep!==epoch)return;if(currentConfig)currentConfig.payout_inbox=c.payout_inbox;tabButtons[1].textContent='Pencairan'+(c.payout_inbox?.unread?' ('+c.payout_inbox.unread+')':'');return c.payout_inbox;},async()=>{if(!active)throw Error('Sesi admin tidak aktif.');const ep=epoch;const c=await rpc('get');if(!active||ep!==epoch)return;if(currentConfig)currentConfig.payout_inbox=c.payout_inbox;tabButtons[1].textContent='Pencairan'+(c.payout_inbox?.unread?' ('+c.payout_inbox.unread+')':'');return c.payout_inbox;},()=>{showView('payout');void load();});
  function financeHeader(){const head=node('div');head.className='affiliateSectionHeader';const title=node('h3','Ringkasan komisi');const reload=node('button','Muat ulang');reload.type='button';reload.className='secondary';reload.onclick=()=>void load();head.append(title,reload);return head;}
  function loading(){overview.replaceChildren(financeHeader());const grid=node('div');grid.className='affiliateFinanceGrid';for(const label of ['Total komisi tercatat','Sudah dicairkan','Saldo siap dicairkan','Dalam proses / ditahan'])grid.append(metric(label,'—'));overview.append(grid);list.replaceChildren(node('p','Memuat data affiliate…'));payout.replaceChildren(node('p','Memuat data pencairan…'));}
  async function load(){if(!active)return;const ep=++epoch;n.textContent='Memuat data affiliate…';try{const c=await rpc('get');if(active&&ep===epoch)render(c);}catch(e){if(active&&ep===epoch){n.textContent=e instanceof Error?e.message:'Data affiliate belum tersedia.';if(!currentConfig){list.replaceChildren(node('p','Data belum tersedia. Gunakan Muat ulang.'));payout.replaceChildren(node('p','Data belum tersedia. Gunakan Muat ulang.'));}}}}
@@ -88,7 +90,7 @@ export function mountReferralAdmin(){
   const walletMoney=(key:keyof Wallet)=>completeWallets?money(sumWallet(key)):'—';
   overview.replaceChildren(financeHeader());
   const finance=node('div');finance.className='affiliateFinanceGrid';
-  finance.append(metric('Total komisi tercatat',money(c.earned)),metric('Sudah dicairkan',walletMoney('paid')),metric('Saldo siap dicairkan',walletMoney('available')),metric('Dalam proses / ditahan',walletMoney('reserved')));overview.append(finance);
+  finance.append(metric('Total komisi tercatat',money(c.earned)),metric('Sudah dicairkan',walletMoney('paid')),metric('Saldo siap dicairkan',walletMoney('available')),metric('Dalam proses / ditahan',walletMoney('reserved')));overview.append(finance);payoutInbox.render(c.payout_inbox);overview.append(payoutInbox.panel);tabButtons[1].textContent='Pencairan'+(c.payout_inbox?.unread?' ('+c.payout_inbox.unread+')':'');
   if(!completeWallets)overview.append(node('p','Sebagian data dompet belum tersedia.'));
   if(sumWallet('shortfall')>0)overview.append(node('p','Perlu rekonsiliasi: '+money(sumWallet('shortfall'))));
   const performance=node('details');performance.append(node('summary','Lihat statistik penjualan & traffic'));const summary=node('div');summary.className='affiliateFinanceGrid';summary.style.marginTop='12px';
@@ -157,5 +159,5 @@ export function mountReferralAdmin(){
   n.textContent=c.enabled?'Kupon referral aktif.':'Kupon belum aktif. Atur kupon induk pusat dan komisi, lalu aktifkan.';t.textContent=c.paid_referrals+' referral lunas · '+money(c.earned)+' komisi tercatat.';
  }
  f.onsubmit=async e=>{e.preventDefault();if(!active)return;const ep=epoch,b=f.querySelector('button')!;b.disabled=true;try{const c=await rpc('save',{enabled:field('enabled').checked,commission_percent:Number(field('commission_percent').value),payout_enabled:field('payout_enabled').checked,payout_minimum:Number(field('payout_minimum').value)});if(active&&ep===epoch)render(c);}catch(e){if(active&&ep===epoch)n.textContent=e instanceof Error?e.message:'Gagal menyimpan.';}finally{b.disabled=false;}};
- return {async start(){active=true;commandLoaded=false;showView('members');loading();await load();},stop(){active=false;command.stop();commandLoaded=false;currentConfig=null;epoch++;f.reset();overview.replaceChildren();list.replaceChildren();payout.replaceChildren();page=0;n.textContent=t.textContent='';}};
+ return {async start(){active=true;commandLoaded=false;showView('members');loading();await load();},stop(){active=false;payoutInbox.render(undefined);tabButtons[1].textContent='Pencairan';command.stop();commandLoaded=false;currentConfig=null;epoch++;f.reset();overview.replaceChildren();list.replaceChildren();payout.replaceChildren();page=0;n.textContent=t.textContent='';}};
 }
