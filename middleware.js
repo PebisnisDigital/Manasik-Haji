@@ -1,5 +1,5 @@
 /** Server-side paid member gate. Never trust browser progress, query flags or a cookie's mere presence. */
-const publicPages=new Set(['lp1','lp2','landing-v2','lp3','landing-v3','kulwa','tukangbubur','akses-member','index','checkout','affiliate','account','admin','studio','peserta','certificate-admin','voice-admin','verify','offline']);
+const publicPages=new Set(['lp1','lp2','landing-v2','lp3','landing-v3','kulwa','materikulwa','tukangbubur','akses-member','index','checkout','affiliate','account','admin','studio','peserta','certificate-admin','voice-admin','verify','offline']);
 const arenaPages=new Set(['member-lite','bankkonten','district','manasik','player','sai','umrah','hajj','explore','legacy','adventure','adventure-map','avatar-preview','oleh-oleh','hajj-adventure','tawaf-adventure','sai-adventure','tahallul-adventure','mina-adventure','arafah-adventure','muzdalifah-adventure','aqabah-adventure','ifadah-adventure','tasyrik-adventure','wada-adventure']);
 const cacheHeaders={'Cache-Control':'private, no-store, max-age=0','CDN-Cache-Control':'no-store','Vercel-CDN-Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff'};
 function next(privatePage=false){return new Response(null,{headers:{'x-middleware-next':'1',...(privatePage?cacheHeaders:{})}});}
@@ -78,6 +78,12 @@ export default async function middleware(request,event){
  if(navigation&&/^\/kulwa(?:\/[a-z0-9][a-z0-9-]{2,29})?\/?$/i.test(url.pathname)){
   const target=new URL(url.href);target.pathname='/kulwa.html';target.hash='';
   return new Response(null,{headers:{...cacheHeaders,'x-middleware-rewrite':target.href}});
+ }
+ if(navigation&&/^\/materikulwa(?:\.html)?\/?$/i.test(url.pathname)){
+  const headers={...cacheHeaders,'X-Robots-Tag':'noindex, nofollow, noarchive'};
+  if(url.pathname==='/materikulwa.html')return new Response(null,{headers:{...headers,'x-middleware-next':'1'}});
+  const target=new URL(url.href);target.pathname='/materikulwa.html';target.hash='';
+  return new Response(null,{headers:{...headers,'x-middleware-rewrite':target.href}});
  }
  if(navigation&&/^\/tukangbubur\/$/i.test(url.pathname))return send('/tukangbubur');
  if(navigation&&/^\/tukangbubur$/i.test(url.pathname)){const target=new URL(url.href);target.pathname='/tukangbubur.html';return new Response(null,{headers:{...cacheHeaders,'x-middleware-rewrite':target.href}});}
