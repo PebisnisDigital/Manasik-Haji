@@ -8,8 +8,7 @@
   <meta name="robots" content="noindex,follow">
   <title>Cara Membangun Kolam Uang | Kuliah WhatsApp VOL. 02</title>
   <meta name="description" content="Belajar membangun aset digital untuk persiapan haji dan umroh bersama Teh Vini. Setiap Rabu pukul 19.30 WIB di WhatsApp.">
-  <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
-  <script defer src="/lp3-media/kulwa.js?v=5"></script>
+  <script>(function(){if(/^\/kulwa(?:\/|$)/i.test(location.pathname)){var b=document.createElement("base");b.href=location.origin+"/";document.head.appendChild(b);}})();</script><link rel="stylesheet" href="./lp3-media/kulwa.css?v=1"><script defer src="./lp3-media/kulwa.js?v=5"></script><link rel="icon" type="image/png" sizes="64x64" href="./favicon.png">
   <style>
 /* Heading typeface, subset renamed for this page.
 Copyright 2017 The Playfair Display Project Authors (https://github.com/clauseggers/Playfair-Display), with Reserved Font Name "Playfair Display"
@@ -113,7 +112,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 [hidden]{display:none!important}
 body,h1,p,ul,figure,h2{margin:0}
 body{background:var(--night);color:#fffaf1;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
-.kulwa{position:relative;isolation:isolate;overflow:hidden;display:grid;place-items:center;min-height:100vh;min-height:100svh;padding:22px 0 44px;background:radial-gradient(ellipse at 75% 38%,#222a39,transparent 50%),linear-gradient(130deg,#101927,transparent 54%)}
+.kulwa{grid-template-columns:100%;gap:0;max-width:none;position:relative;isolation:isolate;overflow:hidden;display:grid;place-items:center;min-height:100vh;min-height:100svh;padding:22px 0 44px;background:radial-gradient(ellipse at 75% 38%,#222a39,transparent 50%),linear-gradient(130deg,#101927,transparent 54%)}
 .kulwa:before{
   content:"";position:absolute;inset:0;z-index:-1;opacity:.12;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80' fill='none' stroke='%23eac284' stroke-width='.8'%3E%3Cpath d='M0 0h23l17 17L57 0h23v23L63 40l17 17v23H57L40 63 23 80H0V57l17-17L0 23ZM17 17h46v46H17zM40 7l33 33-33 33L7 40z'/%3E%3C/svg%3E");background-size:82px;
@@ -175,10 +174,11 @@ dialog{width:min(440px,92vw);border:1px solid #66543c;border-radius:24px;padding
 dialog::backdrop{background:#04070cda}
 .kulwa-pop-close{position:absolute;right:8px;top:8px;background:transparent;color:var(--muted);width:44px;min-height:44px;font:400 26px/1 system-ui;padding:0}
 .kulwa-pop-close:hover{background:#ffffff12}
-h2{font-size:clamp(21px,5vw,25px);line-height:1.25;letter-spacing:-.03em;color:var(--gold);margin:4px 16px 22px 0}
+.registration{background:none;border:0;padding:0}
+.registration h2,h2{font-size:clamp(21px,5vw,25px);line-height:1.25;letter-spacing:-.03em;color:var(--gold);margin:4px 16px 22px 0}
 fieldset{min-width:0;border:0;margin:0;padding:0;display:grid;gap:15px}
 label{font-size:14px;font-weight:600;display:grid;gap:5px}
-input{width:100%;background:#0b111b;color:#fff;min-height:46px;border:1px solid #455365;border-radius:10px;font:400 16px system-ui;padding:11px 12px}
+#kulwaFields input:not([type=hidden]){width:100%;background:#0b111b;color:#fff;min-height:46px;border:1px solid #455365;border-radius:10px;font:400 16px system-ui;padding:11px 12px}
 input::placeholder{color:#9ca6b5}
 input:autofill{box-shadow:0 0 0 100px #0b111b inset;-webkit-text-fill-color:#fff}
 #submit{margin-top:6px}
@@ -320,7 +320,7 @@ button:disabled{opacity:.55;cursor:wait}
       <li><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 15 13 4h22l9 11-20 29ZM4 15h40M13 4l5 11 6 29 6-29 5-11"/></svg><span>Praktik membangun<br>aset digital</span></li>
     </ul>
   </div>
-  <footer><a id="kulwaPrivacyLink" href="/kulwa-privasi.html" target="_blank" rel="noopener">Privasi</a></footer>
+  <footer class="page-footer"><a id="kulwaPrivacyLink" href="./kulwa-privasi.html" target="_blank" rel="noopener">Privasi</a></footer>
 </main>
 <dialog id="kulwaSignupDialog" class="kulwa-signup" aria-labelledby="judul-daftar"><button type="button" id="kulwaPopupClose" class="kulwa-pop-close" aria-label="Tutup">×</button><section class="registration" id="daftar" aria-labelledby="judul-daftar"><h2 id="judul-daftar" tabindex="-1">Daftar Kuliah WhatsApp</h2><p id="status" role="status" tabindex="-1">Memeriksa status pendaftaran…</p><form id="kulwaForm"><fieldset id="kulwaFields" disabled><label>Nama lengkap<input name="name" required minlength="2" maxlength="60" autocomplete="name"></label><label>Email<input name="email" type="email" required maxlength="150" autocomplete="email"></label><label>WhatsApp<input name="phone" type="tel" required autocomplete="tel" placeholder="Contoh: 081234567890"></label><input name="consent" type="hidden" value="on"><button id="submit" type="submit" aria-describedby="kulwaPrivacyLink">Daftar Sekarang →</button></fieldset></form><a id="group" class="cta" hidden rel="noopener noreferrer" target="_blank">Masuk Grup WhatsApp →</a></section><div id="kulwaPopup" class="kulwa-pop" hidden><div class="kulwa-pop-card"><div class="kulwa-pop-check" aria-hidden="true">✓</div><h2 id="kulwaPopupTitle">Pendaftaran berhasil!</h2><p id="kulwaPopupDesc">Masuk ke grup WhatsApp untuk menerima materi dari Teh Vini.</p><a id="kulwaPopupJoin" class="cta kulwa-wa" rel="noopener noreferrer" target="_blank">Masuk Grup WhatsApp</a><p class="fine">Pakai email dan nomor WA yang sama jika membeli tiket.</p></div></div></dialog>
 </body>
