@@ -54,6 +54,46 @@ dialog.kulwa-signup .registration{border:0;box-shadow:none;padding:24px 20px 20p
 .kulwa-signup .kulwa-pop-card{width:100%;max-width:none;border:0;border-radius:0;box-shadow:none;background:transparent}
 .kulwa-signup .kulwa-pop-close{right:8px;top:8px;z-index:1}
 @media(max-width:860px){#openKulwaSignup{width:100%}}
+
+/* The registration control remains the only primary action. */
+body{background-image:radial-gradient(ellipse at 16% 5%,#294232e8 0%,#17251ce8 43%,#0e1610f2 82%),url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22152%22%20height%3D%22154%22%20viewBox%3D%220%200%20152%20154%22%20fill%3D%22none%22%20stroke%3D%22%23b4c9aa%22%20stroke-width%3D%221.5%22%20opacity%3D%22.55%22%3E%3Cpath%20d%3D%22M20%2017h23a7%207%200%200%201%207%207v13a7%207%200%200%201-7%207H29l-8%206v-6h-1a7%207%200%200%201-7-7V24a7%207%200%200%201%207-7Zm2%2011h18m-18%206h11M93%2069h23a6%206%200%200%201%206%206v12a6%206%200%200%201-6%206h-2v5l-7-5H93a6%206%200%200%201-6-6V75a6%206%200%200%201%206-6Zm3%2010h17m-17%205h10M31%20106l4%208%208%204-8%204-4%208-4-8-8-4%208-4%204-8Zm91-93v14m-7-7h14%22%2F%3E%3Ccircle%20cx%3D%2263%22%20cy%3D%2276%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2275%22%20cy%3D%22130%22%20r%3D%222%22%2F%3E%3C%2Fsvg%3E");background-color:#284333;background-size:cover,152px 154px}
+main.kulwa{grid-template-columns:minmax(0,560px) minmax(0,462px);grid-template-areas:"heading preview" "signup preview" "footer footer";gap:16px clamp(24px,6vw,95px)}
+.event-heading{justify-items:start;text-align:left;align-self:end;gap:12px}
+.event-heading .tag{background:#263d2c;color:#f2db9c;border:1px solid #8e8451}
+.event-heading h1{font-size:clamp(37px,4.6vw,72px);line-height:.99;letter-spacing:-.045em}
+.event-heading h1 em{display:block}
+.event-tagline{font-weight:570;line-height:1.4}
+.signup{justify-items:start;align-self:start}
+#openKulwaSignup{width:min(100%,252px)}
+.class-preview{grid-area:preview;min-width:0;border:1px solid #546a51;border-radius:24px;background:#16261e;box-shadow:0 16px 52px #0006;overflow:hidden}
+.class-preview-top{display:flex;align-items:center;gap:12px;border-bottom:1px solid #4b614b;background:#22362a;padding:13px 16px}
+.class-preview-top .scene{width:78px;height:auto;flex:none}
+.class-preview-top h2{font-size:20px;line-height:1.2;color:#fff5d9;margin:0 0 2px}
+.class-preview-top p{font-size:12px;color:#cee0c8;margin:0}
+.class-preview-top .event-label{display:block;margin-top:3px;font-size:12px}
+.class-chat{display:grid;gap:12px;padding:18px 16px 20px}
+.class-message{width:fit-content;max-width:94%;padding:9px 12px;border-radius:13px;color:#fff8e7;line-height:1.39;animation:class-message-in .42s ease-out both}
+.class-message strong{display:block;margin-bottom:3px;font-size:12px;color:#ffdb76}
+.class-message p{margin:0;font-size:15px}
+.class-question{background:#2c4035;border-top-left-radius:4px}
+.class-answer{justify-self:end;background:#315438;border-top-right-radius:4px;animation-delay:.11s}
+@keyframes class-message-in{from{opacity:.3;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.class-message{animation:none}}
+@media(max-width:860px){
+ main.kulwa{grid-template-columns:minmax(0,540px);grid-template-areas:"heading" "signup" "preview" "footer";gap:10px;padding:16px 16px 8px}
+ .event-heading{justify-items:center;text-align:center;gap:5px}
+ .event-heading h1{font-size:clamp(27px,7vw,42px)}
+ .event-tagline{font-size:14px;line-height:1.35}
+ .signup{justify-items:stretch}
+ #openKulwaSignup{width:100%;min-height:48px}
+ .class-preview{border-radius:17px}
+ .class-preview-top{padding:8px 11px;gap:9px}
+ .class-preview-top .scene{width:52px}
+ .class-preview-top h2{font-size:16px}
+ .class-chat{padding:9px 10px 11px;gap:8px}
+ .class-message{padding:7px 10px}
+ .class-message p{font-size:14px}
+}
 </style></head>
 <body><main class="kulwa" aria-labelledby="kulwaHeroTitle">
 <header class="event-heading">
@@ -61,8 +101,9 @@ dialog.kulwa-signup .registration{border:0;box-shadow:none;padding:24px 20px 20p
 <h1 id="kulwaHeroTitle">Cara Membangun <em>Kolam Uang</em></h1>
 <p class="event-tagline">Biar bisa memiliki aset digital jangka panjang,<br>biar bisa berangkat haji dan umroh</p>
 </header>
-<div class="poster-intro"><div class="mast">
-<svg class="scene" viewBox="0 0 228 166" aria-hidden="true" focusable="false">
+<div class="signup"><button type="button" id="openKulwaSignup" aria-haspopup="dialog" aria-controls="kulwaSignupDialog">Daftar →</button></div>
+<aside class="class-preview" aria-labelledby="kulwaPreviewTitle">
+<div class="class-preview-top"><svg class="scene" viewBox="0 0 228 166" aria-hidden="true" focusable="false">
 <defs>
 <linearGradient id="kw-shawl" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#ffde89"/><stop offset="1" stop-color="#c99139"/></linearGradient>
 <linearGradient id="kw-coat" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#7ba075"/><stop offset="1" stop-color="#3b5947"/></linearGradient>
@@ -82,9 +123,11 @@ dialog.kulwa-signup .registration{border:0;box-shadow:none;padding:24px 20px 20p
 <ellipse cx="100" cy="76" rx="4" ry="2.3" fill="#e5907e"/><ellipse cx="133" cy="76" rx="4" ry="2.3" fill="#e5907e"/>
 <path d="M87 83c8 20 21 28 43 32" fill="none" stroke="#9e772f" stroke-opacity=".65" stroke-width="2.5" stroke-linecap="round"/>
 <rect x="56" y="112" width="25" height="39" rx="5" transform="rotate(-15 56 112)" fill="#16241b" stroke="#91ab89" stroke-width="2"/><path d="M64 125l5 4 6-10" fill="none" stroke="#ffd97b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-</g></svg>
-<span id="eventLabel" class="event-label" hidden></span>
-</div></div>
-<div class="signup"><button type="button" id="openKulwaSignup" aria-haspopup="dialog" aria-controls="kulwaSignupDialog">Daftar →</button></div>
+</g></svg><div><h2 id="kulwaPreviewTitle">Intip Kelasnya</h2><p>Cuplikan kelas</p><span id="eventLabel" class="event-label" hidden></span></div></div>
+<div class="class-chat">
+<div class="class-message class-question"><strong>Teh Vini</strong><p>Kalau mulai dari HP, kolam calon pembelinya dibangun dari mana?</p></div>
+<div class="class-message class-answer"><strong>Materi pertama</strong><p>Siapkan Threads atau Status WA sebagai tempat orang kenal dan tertarik.</p></div>
+</div>
+</aside>
 <footer class="page-footer"><a id="kulwaPrivacyLink" href="./kulwa-privasi.html" target="_blank" rel="noopener">Privasi</a></footer>
 </main><dialog id="kulwaSignupDialog" class="kulwa-signup" aria-labelledby="judul-daftar"><button type="button" id="kulwaPopupClose" class="kulwa-pop-close" aria-label="Tutup">×</button><section class="registration" id="daftar" aria-labelledby="judul-daftar"><h2 id="judul-daftar" tabindex="-1">Daftar Kuliah Whatsapp</h2><p id="status" role="status" tabindex="-1">Memeriksa status pendaftaran…</p><form id="kulwaForm"><fieldset id="kulwaFields" disabled><label>Nama lengkap<input name="name" required minlength="2" maxlength="60" autocomplete="name"></label><label>Email<input name="email" type="email" required maxlength="150" autocomplete="email"></label><label>WhatsApp<input name="phone" type="tel" required autocomplete="tel" placeholder="Contoh: 081234567890"></label><input name="consent" type="hidden" value="on"><button id="submit" type="submit" aria-describedby="kulwaPrivacyLink">Daftar →</button></fieldset></form><a id="group" class="cta" hidden rel="noopener noreferrer" target="_blank">MASUK GRUP WHATSAPP →</a></section><div id="kulwaPopup" class="kulwa-pop" hidden><div class="kulwa-pop-card"><div class="kulwa-pop-check" aria-hidden="true">✓</div><h2 id="kulwaPopupTitle">Pendaftaran Berhasil!</h2><p id="kulwaPopupDesc">Materi Kuliah Whatsapp dibagikan di grup WhatsApp.</p><a id="kulwaPopupJoin" class="cta kulwa-wa" rel="noopener noreferrer" target="_blank">MASUK GRUP WHATSAPP</a><p class="fine">Pakai email dan nomor WA yang sama jika membeli tiket.</p></div></div></dialog></body></html>
