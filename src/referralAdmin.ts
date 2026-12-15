@@ -20,16 +20,26 @@ export function mountReferralAdmin(){
  const settings=document.createElement('fieldset');settings.innerHTML='<legend>Pengaturan pencairan</legend><label><input type="checkbox" name="payout_enabled"> Buka pengajuan pencairan</label><label>Minimum pencairan (Rp)<input type="number" name="payout_minimum" min="1000" max="100000000" step="1" required value="50000"></label><p class="muted">Transfer manual. Saldo pengajuan dicadangkan hingga selesai atau ditolak.</p>';f.insertBefore(settings,f.querySelector('button'));
  const list=node('div'),payout=node('div'),overview=node('div'),tabs=node('nav'),settingsPanel=node('div'),commandPanel=node('div');
  list.className=payout.className=settingsPanel.className=commandPanel.className='affiliateWorkspace';overview.className='affiliateOverview';tabs.className='affiliateTabs';tabs.setAttribute('aria-label','Menu pengelolaan affiliate');
- f.before(overview,tabs,list,payout,commandPanel,settingsPanel);
+ const root=f.closest('#referrals')!;const title=root.querySelector('h2');if(title)title.textContent='Manajemen Affiliate';const intro=title?.nextElementSibling;if(intro)intro.textContent='Pantau komisi, kelola affiliate dan proses pencairan.';
+ const oldHelp=t.nextElementSibling;if(oldHelp?.classList.contains('muted'))oldHelp.remove();
+ f.before(overview,tabs,list,payout,commandPanel,settingsPanel);tabs.before(n);
  const styles=node('style');styles.textContent=`
  #referrals{min-width:0}#referrals .affiliateWorkspace[hidden],#referrals .affiliateOverview[hidden]{display:none!important}
- #referrals .affiliateOverview{margin:20px 0}#referrals .affiliateFinanceGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px}
+ #referrals .affiliateOverview{margin:20px 0}#referrals .affiliateFinanceGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
  #referrals .affiliateMetric{min-width:0;padding:15px;border:1px solid #b99a5444;border-radius:12px;background:#b99a5408}
  #referrals .affiliateMetric strong{display:block;font-size:clamp(1.1rem,2vw,1.55rem);margin-top:8px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;color:#e4c580}
  #referrals .affiliateTabs{display:flex;gap:6px;flex-wrap:wrap;margin:20px 0 12px;border-bottom:1px solid #b99a5444;padding-bottom:10px}
  #referrals .affiliateTabs button{padding:10px 14px;border:1px solid #b99a5444;border-radius:8px;background:transparent;color:inherit;cursor:pointer}
  #referrals .affiliateTabs button[aria-pressed=true]{background:#d6b66c;color:#17130c;border-color:#d6b66c;font-weight:700}
  #referrals .affiliateWorkspace{min-width:0;padding:16px 0}
+ #referrals .affiliateSectionHeader{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+ #referrals .affiliateSectionHeader h3{margin:0}
+ #referrals #referralNotice:empty{display:none}
+ #referrals .affiliateCommand.panel{padding:0;border:0;background:transparent;box-shadow:none}
+ #referrals .affiliateCommand .commandGrid{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+ #referrals .affiliateCommand .commandHint{margin:12px 0}
+ #referrals .affiliateTable td:last-child button{margin:4px 0;padding:7px 10px}
+ @media(max-width:1000px){#referrals .affiliateFinanceGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
  #referrals .affiliateWorkspace h3{margin:0 0 12px}#referrals .affiliateWorkspace .panel{margin:0}
  #referrals .affiliateTableWrap{overflow-x:auto;max-width:100%;border:1px solid #b99a5440;border-radius:10px}
  #referrals .affiliateTable{width:100%;min-width:900px;border-collapse:collapse;font-size:.88rem}
@@ -50,13 +60,16 @@ export function mountReferralAdmin(){
  const views=[['members','Data Affiliate',list],['payout','Pencairan',payout],['command','Pembinaan',commandPanel],['settings','Pengaturan',settingsPanel]] as const;
  let selected='members';
  const tabButtons=views.map(([key,label])=>{const b=node('button',label);b.type='button';b.onclick=()=>showView(key);tabs.append(b);return b;});
- function showView(key:string){selected=key;views.forEach(([id,,panel],i)=>{panel.hidden=id!==key;tabButtons[i].setAttribute('aria-pressed',String(id===key));});}
+ function showView(key:string){selected=key;views.forEach(([id,,panel],i)=>{panel.hidden=id!==key;tabButtons[i].setAttribute('aria-pressed',String(id===key));});if(active&&key==='command'&&!commandLoaded){commandLoaded=true;command.start();}}
  function metric(label:string,value:string){const tile=node('div');tile.className='affiliateMetric';tile.append(node('small',label),node('strong',value));return tile;}
  function table(headers:string[],moneyColumns:number[]=[]){const wrap=node('div'),tbl=node('table'),head=node('thead'),tr=node('tr'),body=node('tbody');wrap.className='affiliateTableWrap';tbl.className='affiliateTable';for(const [i,label] of headers.entries()){const th=node('th',label);th.scope='col';if(moneyColumns.includes(i))th.className='affMoney';tr.append(th);}head.append(tr);tbl.append(head,body);wrap.append(tbl);return {wrap,body};}
  function cell(row:HTMLTableRowElement,value:string,cls=''){const td=node('td',value);td.className=cls;row.append(td);return td;}
  function chip(label:string,state:string){const badge=node('span',label);badge.className='affStatus';badge.dataset.state=state;return badge;}
+ let active=false,epoch=0,commandLoaded=false;let search='',filter='all',sort='earned';let currentConfig:Config|null=null;let page=0;const pageSize=20;const commandAnchor=node('span');commandAnchor.hidden=true;commandPanel.append(commandAnchor);const command=mountAffiliateCommand(commandAnchor,id=>{if(!currentConfig)return;search=id;filter='all';page=0;showView('members');render(currentConfig);list.scrollIntoView({block:'start'});});settingsPanel.append(f,t);const help=node('p','Pencairan dilakukan melalui transfer manual dan dicatat setelah berhasil.');help.className='muted';settingsPanel.append(help);const field=(name:string)=>f.elements.namedItem(name) as HTMLInputElement;
  showView(selected);
- let active=false,epoch=0;let search='',filter='all',sort='earned';let currentConfig:Config|null=null;let page=0;const pageSize=20;const command=mountAffiliateCommand(f,id=>{if(!currentConfig)return;search=id;filter='all';page=0;showView('members');render(currentConfig);list.scrollIntoView({block:'start'});});const commandHost=f.previousElementSibling;if(commandHost)commandPanel.append(commandHost);settingsPanel.append(f,t);const help=node('p','Pencairan dilakukan melalui transfer manual dan dicatat setelah berhasil.');help.className='muted';settingsPanel.append(help);const field=(name:string)=>f.elements.namedItem(name) as HTMLInputElement;
+ function financeHeader(){const head=node('div');head.className='affiliateSectionHeader';const title=node('h3','Ringkasan komisi');const reload=node('button','Muat ulang');reload.type='button';reload.className='secondary';reload.onclick=()=>void load();head.append(title,reload);return head;}
+ function loading(){overview.replaceChildren(financeHeader());const grid=node('div');grid.className='affiliateFinanceGrid';for(const label of ['Total komisi tercatat','Sudah dicairkan','Saldo siap dicairkan','Dalam proses / ditahan'])grid.append(metric(label,'—'));overview.append(grid);list.replaceChildren(node('p','Memuat data affiliate…'));payout.replaceChildren(node('p','Memuat data pencairan…'));}
+ async function load(){if(!active)return;const ep=++epoch;n.textContent='Memuat data affiliate…';try{const c=await rpc('get');if(active&&ep===epoch)render(c);}catch(e){if(active&&ep===epoch){n.textContent=e instanceof Error?e.message:'Data affiliate belum tersedia.';if(!currentConfig){list.replaceChildren(node('p','Data belum tersedia. Gunakan Muat ulang.'));payout.replaceChildren(node('p','Data belum tersedia. Gunakan Muat ulang.'));}}}}
  function action(label:string,op:string,data:()=>object|null){const b=node('button',label);b.type='button';b.onclick=async()=>{if(!active)return;const value=data();if(!value)return;const ep=epoch;b.disabled=true;try{const next=await rpc(op,value);if(active&&ep===epoch)render(next);}catch(e){if(active&&ep===epoch)n.textContent=e instanceof Error?e.message:'Gagal menyimpan.';b.disabled=false;}};return b;}
  function render(c:Config){
   currentConfig=c;
@@ -72,7 +85,7 @@ export function mountReferralAdmin(){
   const sumWallet=(key:keyof Wallet)=>members.reduce((sum,m)=>sum+(m.wallet?.[key]??0),0);
   const completeWallets=members.every(m=>!!m.wallet);
   const walletMoney=(key:keyof Wallet)=>completeWallets?money(sumWallet(key)):'—';
-  overview.replaceChildren(node('h3','Ringkasan komisi'));
+  overview.replaceChildren(financeHeader());
   const finance=node('div');finance.className='affiliateFinanceGrid';
   finance.append(metric('Total komisi tercatat',money(c.earned)),metric('Sudah dicairkan',walletMoney('paid')),metric('Saldo siap dicairkan',walletMoney('available')),metric('Dalam proses / ditahan',walletMoney('reserved')));overview.append(finance);
   if(!completeWallets)overview.append(node('p','Sebagian data dompet belum tersedia.'));
@@ -131,5 +144,5 @@ export function mountReferralAdmin(){
   n.textContent=c.enabled?'Kupon referral aktif.':'Kupon belum aktif. Atur kupon induk pusat dan komisi, lalu aktifkan.';t.textContent=c.paid_referrals+' referral lunas · '+money(c.earned)+' komisi tercatat.';
  }
  f.onsubmit=async e=>{e.preventDefault();if(!active)return;const ep=epoch,b=f.querySelector('button')!;b.disabled=true;try{const c=await rpc('save',{enabled:field('enabled').checked,commission_percent:Number(field('commission_percent').value),payout_enabled:field('payout_enabled').checked,payout_minimum:Number(field('payout_minimum').value)});if(active&&ep===epoch)render(c);}catch(e){if(active&&ep===epoch)n.textContent=e instanceof Error?e.message:'Gagal menyimpan.';}finally{b.disabled=false;}};
- return {async start(){active=true;command.start();const ep=++epoch;try{const c=await rpc('get');if(active&&ep===epoch)render(c);}catch{if(active&&ep===epoch)n.textContent='Pengaturan referral belum tersedia.';}},stop(){active=false;command.stop();currentConfig=null;epoch++;f.reset();overview.replaceChildren();list.replaceChildren();payout.replaceChildren();page=0;n.textContent=t.textContent='';}};
+ return {async start(){active=true;commandLoaded=false;showView('members');loading();await load();},stop(){active=false;command.stop();commandLoaded=false;currentConfig=null;epoch++;f.reset();overview.replaceChildren();list.replaceChildren();payout.replaceChildren();page=0;n.textContent=t.textContent='';}};
 }
