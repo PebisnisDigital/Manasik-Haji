@@ -31,7 +31,7 @@ const withdrawForm=$('withdrawForm') as HTMLFormElement;let requestId:string|nul
  const preview=document.createElement('p');preview.className='walletPreview';preview.setAttribute('aria-live','polite');withdrawForm.append(preview);
  const rules=document.createElement('p');rules.className='muted';rules.textContent='Transfer manual oleh admin. Saldo ditahan saat pengajuan tercatat. Jika ditolak sebelum transfer, saldo dikembalikan.';withdrawForm.append(rules);
  const cancel=document.createElement('button');cancel.type='button';cancel.className='secondary';cancel.textContent='Tutup formulir';withdrawForm.append(cancel);
- const history=$('withdrawHistory');
+ const withdrawalHistory=$('withdrawHistory');
  const css=document.createElement('style');css.textContent=`
  #affiliateCommission{min-width:0}#affiliateCommission [hidden]{display:none!important}
  #affiliateCommission .commissionSummary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -137,7 +137,7 @@ function render(a:Referral){void renderKulwa(a);void loadPersonalTraffic(a);crm.
  openWithdraw.hidden=!walletState.allowed||!withdrawForm.hidden;
  wa.hidden=walletState.allowed;
  const amount=withdrawForm.elements.namedItem('amount') as HTMLInputElement;amount.min=String(min);amount.max=String(w.available);updatePreview();
- history.replaceChildren();for(const item of (a.withdrawals??[]).slice().sort((x,y)=>Date.parse(y.created_at)-Date.parse(x.created_at))){const row=document.createElement('article'),amount=document.createElement('strong'),p=document.createElement('p'),date=document.createElement('small');amount.textContent=money(item.amount);p.textContent=statusLabel[item.status]??item.status;date.textContent=new Date(item.created_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})+' WIB';row.append(amount,p,date);for(const line of [item.reference?'Referensi transfer: '+item.reference:'',item.note?'Catatan: '+item.note:''])if(line){const detail=document.createElement('p');detail.textContent=line;row.append(detail);}history.append(row);}if(!a.withdrawals?.length)history.textContent='Belum ada pencairan.';
+ withdrawalHistory.replaceChildren();for(const item of (a.withdrawals??[]).slice().sort((x,y)=>Date.parse(y.created_at)-Date.parse(x.created_at))){const row=document.createElement('article'),amount=document.createElement('strong'),p=document.createElement('p'),date=document.createElement('small');amount.textContent=money(item.amount);p.textContent=statusLabel[item.status]??item.status;date.textContent=new Date(item.created_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})+' WIB';row.append(amount,p,date);for(const line of [item.reference?'Referensi transfer: '+item.reference:'',item.note?'Catatan: '+item.note:''])if(line){const detail=document.createElement('p');detail.textContent=line;row.append(detail);}withdrawalHistory.append(row);}if(!a.withdrawals?.length)withdrawalHistory.textContent='Belum ada pencairan.';
 
 }
 async function loadCodeLocks(){try{const res=await fetch('/api/threads?action=auto-status',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:'{}',signal:timeoutSignal(9000)});const d=await res.json();if(!res.ok)return;autoCodeLocked=d.codes_locked===true;codeLocked=autoCodeLocked||Date.parse(d.code_edit_after??'')>Date.now();couponLocked=autoCodeLocked||Date.parse(d.coupon_edit_after??'')>Date.now();field.disabled=codeLocked;couponField.disabled=parentField.disabled=couponLocked;const show=(f:HTMLFormElement,locked:boolean,until:string)=>{const n=f.querySelector('.affiliateCodeLock');if(n&&locked)n.textContent=autoCodeLocked?'Terkunci sampai semua konten AUTOJUALAN terbit. Hubungi admin jika ada konten gagal.':'Terkunci hingga '+new Date(until).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})+' WIB.';};show(form,codeLocked,d.code_edit_after);show(couponForm,couponLocked,d.coupon_edit_after);}catch{/* Database enforces locks even if display refresh fails. */}}
@@ -158,10 +158,10 @@ async function bootAffiliate(){
   document.title=$('affiliateHeading').textContent+' — HAJJI.DIGITAL';
  }
  const hash=new URLSearchParams(location.hash.slice(1)),token=hash.get('token');
- if(location.hash){history.replaceState(null,'',location.pathname+location.search);}
+ if(location.hash){window.history.replaceState(null,'',location.pathname+location.search);}
  if(token!==null||new URLSearchParams(location.search).get('access')==='1'){
   if(!token||!/^[a-f0-9]{64}$/.test(token)){notice.textContent='Magic Link affiliate tidak valid. Gunakan tautan lengkap dari admin.';return;}
-  try{const res=await fetch('/api/registration/redeem',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({token}),signal:timeoutSignal(8000)});const data=await res.json();if(!res.ok||data.registration?.status!=='approved'||data.registration.access_suspended)throw Error(data.error||'Magic Link affiliate belum aktif.');history.replaceState(null,'',location.pathname);}
+  try{const res=await fetch('/api/registration/redeem',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({token}),signal:timeoutSignal(8000)});const data=await res.json();if(!res.ok||data.registration?.status!=='approved'||data.registration.access_suspended)throw Error(data.error||'Magic Link affiliate belum aktif.');window.history.replaceState(null,'',location.pathname);}
   catch(e){notice.textContent=e instanceof Error?e.message:'Akses affiliate gagal. Buka kembali Magic Link dari admin.';return;}
  }
  await run();
