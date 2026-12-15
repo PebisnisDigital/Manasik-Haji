@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#090909"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,follow"><title>Membangun Kolam Uang Vol. 02 | Kuliah Whatsapp</title><meta name="description" content="Belajar mencari calon pembeli lewat Threads dan Status WA bersama Teh Vini."><script>(function(){if(/^\/kulwa(?:\/|$)/i.test(location.pathname)){var b=document.createElement("base");b.href=location.origin+"/";document.head.appendChild(b);}})();</script><link rel="stylesheet" href="./lp3-media/kulwa.css?v=1"><script defer src="./lp3-media/kulwa.js?v=4"></script><link rel="icon" type="image/png" sizes="64x64" href="./favicon.png">
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#090909"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,follow"><title>Cara Membangun Kolam Uang | Kuliah Whatsapp VOL. 02</title><meta name="description" content="Belajar mencari calon pembeli lewat Threads dan Status WA bersama Teh Vini."><script>(function(){if(/^\/kulwa(?:\/|$)/i.test(location.pathname)){var b=document.createElement("base");b.href=location.origin+"/";document.head.appendChild(b);}})();</script><link rel="stylesheet" href="./lp3-media/kulwa.css?v=1"><script defer src="./lp3-media/kulwa.js?v=4"></script><link rel="icon" type="image/png" sizes="64x64" href="./favicon.png">
 <style>
 :root{color-scheme:dark;--gold:#ffdb76;--muted:#c9c4b4;--ink:#111510}
 body{min-height:100vh;background:radial-gradient(ellipse at 16% 0%,#253628 0%,#121912 34%,#0e1410 80%);color:#fff8e7}
@@ -73,12 +73,35 @@ main.kulwa{grid-template-areas:"poster signup" "lesson signup" "footer footer";g
  .mast .pitch{font-size:14px}
  .poster-meta{padding:6px 9px;margin:0;font-size:12px}
 }
+
+main.kulwa{grid-template-areas:"heading heading" "poster signup" "lesson signup" "footer footer";grid-template-rows:auto auto auto 1fr;align-content:normal;row-gap:16px}
+.event-heading{grid-area:heading;text-align:center;min-width:0;margin:0;padding:0;max-width:none;display:grid;justify-items:center;gap:7px}
+.event-heading .tag{background:#eac46a;color:#201d12;border:0;letter-spacing:.05em}
+.event-heading h1{margin:0;color:#fff8e7;line-height:1.02;font-size:clamp(36px,5vw,80px)}
+.event-heading h1 em{display:inline}
+.event-tagline{margin:0;color:#e8e3d3;font-size:clamp(16px,1.45vw,24px);font-weight:650;line-height:1.28}
+.poster-intro{align-self:center}
+.poster-intro .mast{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,37%);align-items:center;gap:12px}
+.poster-intro .scene{grid-column:2;grid-row:1;width:min(100%,220px);height:auto;justify-self:center}
+.poster-intro .poster-meta{grid-column:1;grid-row:1;margin:0}
+.page-footer{align-self:end}
+@media(max-width:760px){
+ main.kulwa{grid-template-areas:"heading" "poster" "signup" "lesson" "footer";grid-template-rows:auto auto auto auto 1fr;row-gap:10px}
+ .event-heading{gap:5px}
+ .event-heading h1{font-size:clamp(29px,8vw,46px)}
+ .event-heading h1 em{display:block}
+ .event-tagline{font-size:14px;line-height:1.32}
+ .poster-intro .mast{grid-template-columns:minmax(0,1fr) 74px;gap:8px}
+ .poster-intro .scene{width:74px}
+}
 </style></head>
 <body><main class="kulwa" aria-label="Pendaftaran Kuliah WhatsApp">
-<div class="poster-intro"><header class="mast">
-<span class="poster-brand">HAJJI.DIGITAL</span>
-<span class="tag">KULIAH WHATSAPP · VOL. 02</span>
-<h1>Membangun <em>Kolam Uang</em></h1>
+<header class="event-heading">
+<span class="tag">Kuliah Whatsapp</span>
+<h1>Cara Membangun <em>Kolam Uang</em></h1>
+<p class="event-tagline">Biar bisa memiliki aset digital jangka panjang,<br>biar bisa berangkat haji dan umroh</p>
+</header>
+<div class="poster-intro"><div class="mast">
 <svg class="scene" viewBox="0 0 228 166" aria-hidden="true" focusable="false">
 <defs>
 <linearGradient id="kw-shawl" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#ffde89"/><stop offset="1" stop-color="#c99139"/></linearGradient>
@@ -100,9 +123,8 @@ main.kulwa{grid-template-areas:"poster signup" "lesson signup" "footer footer";g
 <path d="M87 83c8 20 21 28 43 32" fill="none" stroke="#9e772f" stroke-opacity=".65" stroke-width="2.5" stroke-linecap="round"/>
 <rect x="56" y="112" width="25" height="39" rx="5" transform="rotate(-15 56 112)" fill="#16241b" stroke="#91ab89" stroke-width="2"/><path d="M64 125l5 4 6-10" fill="none" stroke="#ffd97b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
 </g></svg>
-<p class="pitch">Belajar cari calon pembeli dari HP lewat Threads atau Status WA.</p>
 <div class="poster-meta"><b><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.2 7.6L4 21l1.3-4.6A8.5 8.5 0 1 1 21 12Z"/><path d="M9 12h6m-5-3h4"/></svg>Via WhatsApp</b><span id="eventLabel" class="event-label" hidden></span></div>
-</header></div>
+</div></div>
 <div class="signup"><section class="registration" id="daftar" aria-labelledby="judul-daftar"><h2 id="judul-daftar">Daftar Kuliah Whatsapp</h2><p id="status" role="status">Memeriksa status pendaftaran…</p><form id="kulwaForm"><fieldset id="kulwaFields" disabled><label>Nama lengkap<input name="name" required minlength="2" maxlength="60" autocomplete="name"></label><label>Email<input name="email" type="email" required maxlength="150" autocomplete="email"></label><label>WhatsApp<input name="phone" type="tel" required autocomplete="tel" placeholder="Contoh: 081234567890"></label><input name="consent" type="hidden" value="on"><button id="submit" type="submit" aria-describedby="kulwaPrivacyLink">Daftar →</button></fieldset></form><a id="group" class="cta" hidden rel="noopener noreferrer" target="_blank">MASUK GRUP WHATSAPP →</a></section>
 </div>
 <div class="poster-lessons"><section class="lesson" aria-labelledby="judul-materi"><h2 id="judul-materi">Yang akan dipelajari</h2><ol class="lead-flow"><li>Anda siapkan kolamnya.</li><li>Autojualan bantu cari prospek.</li><li>Teh Vini bantu closing.</li></ol><p class="lead-note">Penghasilan tidak dijamin; komisi bergantung pada penjualan yang valid.</p></section></div>
