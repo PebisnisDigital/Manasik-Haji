@@ -76,13 +76,31 @@ export function mountReferralAdmin(){
  async function load(){if(!active)return;const ep=++epoch;n.textContent='Memuat data affiliate…';try{const c=await rpc('get');if(active&&ep===epoch)render(c);}catch(e){if(active&&ep===epoch){n.textContent=e instanceof Error?e.message:'Data affiliate belum tersedia.';if(!currentConfig){list.replaceChildren(node('p','Data belum tersedia. Gunakan Muat ulang.'));payout.replaceChildren(node('p','Data belum tersedia. Gunakan Muat ulang.'));}}}}
  function action(label:string,op:string,data:()=>object|null){const b=node('button',label);b.type='button';b.onclick=async()=>{if(!active)return;const value=data();if(!value)return;const ep=epoch;b.disabled=true;try{const next=await rpc(op,value);if(active&&ep===epoch)render(next);}catch(e){if(active&&ep===epoch)n.textContent=e instanceof Error?e.message:'Gagal menyimpan.';b.disabled=false;}};return b;}
 
+
+ function payoutWhatsApp(m:Member,w:Withdrawal,includeBalance=false){
+  const link=node('a','Kirim notifikasi WA');link.className='secondary';
+  const raw=(m.phone??'').trim();let phone=raw.replace(/[\s()+.-]/g,'');
+  if(phone.startsWith('0'))phone='62'+phone.slice(1);else if(phone.startsWith('8'))phone='62'+phone;
+  if(!/^[1-9][0-9]{7,14}$/.test(phone)){const unavailable=node('small','Nomor WhatsApp belum valid.');return unavailable;}
+  const lines=['Assalamu’alaikum, '+m.name+'.','','Alhamdulillah, komisi affiliate HAJJI.DIGITAL sebesar *'+money(w.amount)+'* sudah kami transfer.','Silakan cek rekening tujuan.'];
+  if(includeBalance&&m.wallet)lines.push('','Sisa saldo tersedia: '+money(m.wallet.available)+'.');
+  lines.push('','Terima kasih sudah menjadi bagian dari HAJJI.DIGITAL.');
+  link.href='https://wa.me/'+phone+'?text='+encodeURIComponent(lines.join('\n'));link.target='_blank';link.rel='noopener noreferrer';
+  link.style.cssText='display:inline-block;margin:6px 0;padding:8px 12px;border:1px solid #5c9c70;border-radius:8px;color:#a3e6b8;text-decoration:none;text-align:center;';
+  return link;
+ }
+ function payoutSaved(m:Member,w:Withdrawal){
+  const dialog=node('dialog');dialog.className='panel';dialog.style.cssText='width:min(94vw,460px);max-height:90dvh;overflow:auto;margin:auto;padding:22px;border:1px solid #b99a54;background:#191815;color:#fff;border-radius:14px;';
+  dialog.append(node('h3','Pencairan berhasil dicatat'),node('p',m.name+' · '+money(w.amount)),node('p','Saldo tersedia sekarang: '+(m.wallet?money(m.wallet.available):'—')),node('p','Buka WhatsApp untuk mengirim pesan yang sudah disiapkan.'),payoutWhatsApp(m,w,true));
+  const close=node('button','Selesai');close.type='button';close.className='secondary';close.onclick=()=>dialog.close();dialog.append(close);dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);dialog.showModal();
+ }
  function manualPayout(m:Member){
-  const b=node('button','Catat pencairan');b.type='button';b.className='primary';
+  const b=node('button','Cairkan komisi');b.type='button';b.className='primary';
   b.disabled=!m.wallet||m.wallet.available<=0;
   b.onclick=()=>{
    if(!active||!m.wallet||m.wallet.available<=0)return;
    const max=m.wallet.available,dialog=node('dialog');dialog.className='panel manualPayoutDialog';dialog.style.cssText='width:min(94vw,480px);max-height:90dvh;overflow:auto;margin:auto;padding:20px;border:1px solid #b99a54;background:#191815;color:#fff;border-radius:14px;';
-   const title=node('h3','Catat pencairan komisi'),intro=node('p',m.name+' · Saldo tersedia '+money(max));
+   const title=node('h3','Cairkan komisi langsung'),intro=node('p',m.name+' · Saldo tersedia '+money(max));
    const form=node('form');form.style.display='grid';form.style.gap='10px';
    function input(label:string,type:string,placeholder:string){const lab=node('label',label),el=node('input');el.type=type;el.placeholder=placeholder;el.required=true;lab.append(el);form.append(lab);return el;}
    const amount=input('Nominal dicairkan (Rp)','number','Contoh: 20000');amount.min='1';amount.max=String(max);amount.step='1';amount.value=String(max);
@@ -105,10 +123,10 @@ export function mountReferralAdmin(){
     const amt=Number(amount.value);if(!Number.isInteger(amt)||amt<=0||amt>max){message.textContent='Nominal tidak valid.';return;}
     if(!confirm('Catat '+money(amt)+' sebagai komisi yang SUDAH ditransfer kepada '+m.name+'? Tidak ada transfer otomatis.'))return;
     const ep=epoch;busy=true;submit.disabled=true;fields.forEach(x=>x.disabled=true);message.textContent='Menyimpan pencairan…';
-    try{const next=await rpc('payout-record-manual',{id:m.id,request_id:requestId,amount:amt,bank:bank.value.trim(),holder:holder.value.trim(),account:account.value.trim(),reference:ref.value.trim(),proof});busy=false;dialog.close();if(active&&ep===epoch){render(next);n.textContent='Pencairan '+money(amt)+' untuk '+m.name+' berhasil dicatat.';}}
+    try{const next=await rpc('payout-record-manual',{id:m.id,request_id:requestId,amount:amt,bank:bank.value.trim(),holder:holder.value.trim(),account:account.value.trim(),reference:ref.value.trim(),proof});busy=false;dialog.close();if(active&&ep===epoch){render(next);n.textContent='Pencairan '+money(amt)+' untuk '+m.name+' berhasil dicatat.';const saved=next.withdrawals?.find(w=>w.id===requestId&&w.status==='paid'&&w.registration_id===m.id);const updated=next.members?.find(x=>x.id===m.id);if(saved&&updated)payoutSaved(updated,saved);}}
     catch(err){busy=false;if(active&&ep===epoch){message.textContent=err instanceof Error?err.message:'Pencairan belum terkonfirmasi. Periksa riwayat sebelum mencoba ulang.';fields.forEach(x=>x.disabled=false);submit.disabled=false;}else dialog.close();}
    };
-   form.append(preview,confirmLabel,message,submit,cancel);dialog.append(title,intro,node('p','Transfer manual terlebih dahulu. Form ini hanya mencatat dana yang sudah dibayar.'),form);document.body.append(dialog);dialog.showModal();
+   form.append(preview,confirmLabel,message,submit,cancel);dialog.append(title,intro,node('p','Tidak perlu pengajuan affiliate. Transfer manual terlebih dahulu, lalu catat pembayaran dan kirim notifikasi WhatsApp.'),form);document.body.append(dialog);dialog.showModal();
   };
   return b;
  }
@@ -196,6 +214,7 @@ export function mountReferralAdmin(){
     submit.onclick=async()=>{if(!active||!proof||reference.value.trim().length<4){message.textContent='Masukkan referensi transfer dan bukti.';return;}if(!confirm('Konfirmasi: '+money(w.amount)+' benar-benar sudah ditransfer ke rekening '+w.account+' atas nama '+w.holder+'?'))return;const ep=epoch;submit.disabled=upload.disabled=reference.disabled=true;try{const next=await rpc('payout-paid',{id:w.id,reference:reference.value.trim(),proof});if(active&&ep===epoch)render(next);}catch(e){if(active&&ep===epoch){message.textContent=e instanceof Error?e.message:'Status belum terkonfirmasi. Muat ulang sebelum melakukan tindakan lain.';submit.disabled=upload.disabled=reference.disabled=false;}}};
     details.append(node('small','JPG, PNG, atau WebP · otomatis dikompres. Unggah hanya bukti transaksi ini.'),reference,upload,preview,message,submit);row.append(details);
    }
+   if(w.status==='paid'){const member=members.find(m=>m.id===w.registration_id);if(member)row.append(payoutWhatsApp(member,w));}
    if(w.status==='paid'&&w.has_proof){const view=node('button','Lihat bukti transfer'),preview=node('div');view.type='button';view.onclick=async()=>{if(!active)return;view.disabled=true;try{const data=await rest<{proof:string}>('rpc/hajji_referral_admin',{auth:true,method:'POST',body:{op:'payout-proof-get',data:{id:w.id}}});if(active&&data?.proof)showPayoutProof(preview,data.proof);else preview.textContent='Bukti tidak tersedia.';}catch(e){preview.textContent=e instanceof Error?e.message:'Bukti belum tersedia.';}finally{view.disabled=false;}};row.append(view,preview);}
    if(w.status==='pending'||(w.status==='processing'&&w.mine))row.append(action('Tolak pengajuan','payout-reject',()=>{const note=prompt('Alasan penolakan. Pastikan belum ada transfer uang.');return note&&confirm('Tolak dan kembalikan saldo yang dicadangkan?')?{id:w.id,note}:null;}));
    if(w.status==='processing'&&!w.mine)row.append(node('p','Sedang ditangani admin lain.'));
