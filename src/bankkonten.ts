@@ -12,19 +12,17 @@ let data:Bank={contents:[]},limit=20,seq=0,toastTimer:number|undefined;
 const search=$<HTMLInputElement>('search');
 $('platforms').hidden=true;$('day').closest('label')?.remove();$('category').closest('label')?.remove();$('copyLink').hidden=true;
 $('adminBack').hidden=!admin;
-document.querySelector('.bankTitle')!.textContent='Broadcast Grup WA';
-search.placeholder='Cari bahan broadcast';
-const heading=el('h2','Broadcast Grup WA');heading.className='bcHeading';const hint=el('p','Pilih teks, salin, lalu bagikan ke grup yang mengizinkan promosi.');hint.className='bcHint';$('workspace').prepend(heading,hint);
-const style=el('style');style.textContent='.bankPage .tools{grid-template-columns:1fr}.bankPage .bcHeading{font-size:18px;margin:4px 0}.bankPage .bcHint{font-size:12px;color:#675d4e;margin:0 0 12px}.bankPage:not(.bankEmbedded) .bcHeading{display:none}.bankEmbedded .contentCard{padding:12px}.bankEmbedded .contentCard .actions{flex-wrap:wrap}.bankEmbedded .contentCard .actions button{flex:1 1 100%}.bankEmbedded .bcHeading{font-size:15px}.bankEmbedded #cards{gap:10px}';document.head.append(style);
+document.querySelector('.bankTitle')!.textContent='Bank Konten';
+search.placeholder='Cari bahan promosi';
+const style=el('style');style.textContent='.bankPage .tools{grid-template-columns:1fr}.bankEmbedded .contentCard{padding:12px}.bankEmbedded .contentCard .actions{flex-wrap:wrap}.bankEmbedded .contentCard .actions button{flex:1 1 100%}.bankEmbedded #cards{gap:10px}';document.head.append(style);
 function toast(t:string){$('toast').textContent=t;if(toastTimer!==undefined)clearTimeout(toastTimer);toastTimer=window.setTimeout(()=>{$('toast').textContent='';},3500);}
 async function copy(t:string){try{await navigator.clipboard.writeText(t);toast('Berhasil disalin.');return true;}catch{const a=el('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();toast(ok?'Berhasil disalin.':'Salin teks secara manual.');return ok;}}
 function safeUrl(s:string){try{const u=new URL(s);return u.protocol==='https:'?u.href:null;}catch{return null;}}
-function share(c:Content){window.open('https://wa.me/?text='+encodeURIComponent(c.body),'_blank','noopener,noreferrer');}
 function render(){
  const term=search.value.trim().toLocaleLowerCase('id');const rows=data.contents.filter(c=>c.destination==='wa_group'&&(!term||(c.title+' '+c.body).toLocaleLowerCase('id').includes(term)));
  $('count').textContent=rows.length+' konten ditemukan';const host=$('cards');host.replaceChildren();
  for(const c of rows.slice(0,limit)){const a=el('article');a.className='contentCard';const title=el('strong',c.title.replace(/^BC\d+\s*\/\s*/,''));a.append(title);const body=el('p',c.body);body.className='copy';a.append(body);const media=c.media_url?safeUrl(c.media_url):null;if(media){const link=el('a',c.media_type==='video'?'Buka video ↗':'Buka gambar ↗');link.className='media';link.href=media;link.target='_blank';link.rel='noopener noreferrer';a.append(link);}
- const unresolved=/\{\{[^}]+\}\}/.test(c.body)||(!admin&&(!data.affiliate_link||!c.body.includes(data.affiliate_link)));const actions=el('div');actions.className='actions';const b=btn('Salin broadcast',()=>void copy(c.body));b.className='primary';const s=btn('Buka WhatsApp',()=>share(c));b.disabled=s.disabled=unresolved;a.append(actions);actions.append(b,s);if(unresolved)a.append(el('small','Lengkapi kode affiliate sebelum menyalin atau membagikan.'));host.append(a);}
+ const unresolved=/\{\{[^}]+\}\}/.test(c.body)||(!admin&&(!data.affiliate_link||!c.body.includes(data.affiliate_link)));const actions=el('div');actions.className='actions';const b=btn('Salin Bahan Promosi',()=>void copy(c.body));b.className='primary';b.disabled=unresolved;a.append(actions);actions.append(b);if(unresolved)a.append(el('small','Lengkapi kode affiliate sebelum menyalin atau membagikan.'));host.append(a);}
  if(!rows.length)host.append(el('p','Belum ada konten yang cocok. Coba ubah filter.'));
  $('more').hidden=rows.length<=limit;$('copyLink').hidden=true;
 }
