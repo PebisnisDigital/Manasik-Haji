@@ -68,7 +68,7 @@ export default async function handler(req,res){
   if(op==='status'){const d=await rpc(secret,'status');let status=d.status,username=d.username;if(status==='connected'&&enabled()){try{const a=await repliz('/'+d.account_id);if(a.isConnected===false)status='disconnected';username=a.username??username;}catch(e){if(e.status===404)status='disconnected';}}return reply(200,{enabled:enabled(),status,username,platform:d.platform,targets:d.targets??[],resumable:d.resumable,cancellable:d.cancellable,disconnectRequested:d.disconnect_requested,disconnectNote:d.disconnect_note});}
   if(op==='threads-cancel-flow'){if(typeof data.state!=='string'||!/^[a-f0-9]{64}$/.test(data.state))return reply(400,{error:'Sesi tidak valid.'});await rpc(secret,'cancel_unstarted',{platform:'threads',state:data.state});return reply(200,{status:'none'});}
   if(op==='cancel-pending'){if(data.confirm!==true||!['threads','whatsapp'].includes(data.platform))return reply(400,{error:'Konfirmasi diperlukan.'});return reply(200,await rpc(secret,op,data));}
-  if(['auto-status','auto-activate','auto-stop'].includes(op)){if(op==='auto-activate'){if(data.consent!==true)return reply(400,{error:'Persetujuan publikasi diperlukan.'});const d=await rpc(secret,'status');if(d.status!=='connected'||!d.account_id)throw new Err(409,'Hubungkan akun terlebih dahulu.');const a=await repliz('/'+d.account_id);if(a.isConnected!==true||a.type!==d.platform||(a.id??a._id)!==d.account_id)throw new Err(409,'Akun belum aktif di Repliz. Periksa koneksi.');}const result=await rpc(secret,op,data);return reply(200,result);}
+  if(['auto-status','auto-activate','auto-stop'].includes(op)){if(op==='auto-activate'){if(data.consent!==true)return reply(400,{error:'Persetujuan publikasi diperlukan.'});const d=await rpc(secret,'status');if(d.status!=='connected'||!d.account_id)throw new Err(409,'Hubungkan akun terlebih dahulu.');if(!Array.isArray(data.target_ids)||data.target_ids.length!==1||data.target_ids[0]!==(d.platform==='threads'?'feed':'status'))return reply(400,{error:'Hanya Threads atau Status WA yang dapat diaktifkan.'});const a=await repliz('/'+d.account_id);if(a.isConnected!==true||a.type!==d.platform||(a.id??a._id)!==d.account_id)throw new Err(409,'Akun belum aktif di Repliz. Periksa koneksi.');}const result=await rpc(secret,op,data);return reply(200,result);}
   if(!enabled())return reply(503,{error:'Koneksi AUTOJUALAN belum siap. Silakan hubungi tim support.'});
   if(op==='wa-start'){
    if(data.consent!==true)return reply(400,{error:'Persetujuan diperlukan.'});
@@ -102,14 +102,9 @@ export default async function handler(req,res){
   }
   if(op==='wa-targets'||op==='wa-save-targets'){
    const d=await rpc(secret,'status');if(d.platform!=='whatsapp'||d.status!=='connected'||!d.account_id)throw new Err(403,'Hubungkan akun WhatsApp terlebih dahulu.');
-   const scope=data.scope??'all';if(!['all','group','status'].includes(scope))throw new Err(400,'Jenis tujuan tidak valid.');
-   let options=scope==='group'?[]:[{id:'status',name:'Status WhatsApp',type:'status'}];
-   if(scope!=='status'){
-    const result=await repliz('/whatsapp/channel?'+new URLSearchParams({accountId:d.account_id}),'GET',undefined,'/addon');
-    const rows=Array.isArray(result)?result:Array.isArray(result.docs)?result.docs:null;if(!rows)throw new Err(502,'Daftar grup belum tersedia.');
-    options.push(...rows.filter(x=>x&&typeof x.id==='string'&&typeof x.name==='string'&&((x.type==='group'&&x.id.endsWith('@g.us'))||(scope==='all'&&x.type==='channel'&&x.id.endsWith('@newsletter')))).map(x=>({id:x.id,name:x.name.slice(0,150),type:x.type})));
-   }
-   if(op==='wa-targets')return reply(200,{options,targets:d.targets??[]});
+   const scope='status';if(data.scope!==undefined&&!['all','status'].includes(data.scope))throw new Err(400,'Grup WA tidak lagi tersedia di AUTOJUALAN.');
+    const options=[{id:'status',name:'Status WhatsApp',type:'status'}];
+    if(op==='wa-targets')return reply(200,{options,targets:d.targets??[]});
    if(data.consent!==true||!Array.isArray(data.ids)||data.ids.length>20||data.ids.some(id=>typeof id!=='string'||!options.some(x=>x.id===id)))throw new Err(400,'Pilih tujuan yang valid dan izinkan promosi.');
    const targets=options.filter(x=>data.ids.includes(x.id));const result=await rpc(secret,'targets',{platform:'whatsapp',scope,expected_account:d.account_id,targets});return reply(200,{targets:result.targets??targets});
   }
