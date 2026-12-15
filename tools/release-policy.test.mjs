@@ -852,3 +852,13 @@ test('KULWA has its own primary admin menu, not a duplicate in Lainnya',()=>{
  assert.ok(!other.includes('href="#kulwa"'));assert.ok(!other.includes('href="#materikulwa"'));
  for(const id of ['kulwaAdminForm','kulwaAdminLeads','hostKitFrame'])assert.equal(html.split('id="'+id+'"').length,2);
 });
+
+test('KULWA material is a compact sequence of 21 copy-ready WhatsApp messages',async()=>{
+ const {hostKitHtml}=await import('../server/kulwaHostKit.js');
+ assert.equal((hostKitHtml.match(/<button type="button" data-copy>Salin<\/button>/g)||[]).length,21);
+ assert.equal((hostKitHtml.match(/class="message"/g)||[]).length,21);
+ assert.match(hostKitHtml,/navigator\.clipboard\.writeText\(value\)/);
+ assert.doesNotMatch(hostKitHtml,/id="(leads|attend|conv|proofpanel|followup|settings|present|print)"/);
+ const script=hostKitHtml.match(/<script>([\s\S]*?)<\/script>/)?.[1];assert.ok(script);new Function(script);
+ const html=fs.readFileSync(new URL('../admin.html',import.meta.url),'utf8');assert.doesNotMatch(html,/id="hostKitFullscreen"/);
+});
