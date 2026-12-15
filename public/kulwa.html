@@ -94,6 +94,36 @@ main.kulwa{grid-template-areas:"heading heading" "poster signup" "lesson signup"
  .poster-intro .mast{grid-template-columns:minmax(0,1fr) 74px;gap:8px}
  .poster-intro .scene{width:74px}
 }
+
+/* Compact frame with readable fields and touch targets at every width. */
+main.kulwa{width:min(100%,1120px);min-height:0;margin:0 auto;padding:clamp(18px,3vw,34px);padding-bottom:16px;gap:12px clamp(22px,3vw,38px);grid-template-rows:auto auto auto auto}
+.event-heading{gap:5px;margin-bottom:2px}
+.event-heading h1{font-size:clamp(31px,4.6vw,54px)}
+.event-tagline{font-size:clamp(15px,1.7vw,19px)}
+.poster-intro .mast{grid-template-columns:minmax(0,1fr) minmax(70px,32%)}
+.poster-intro .scene{width:min(100%,140px)}
+.registration{padding:clamp(14px,2vw,22px)}
+.registration h2{font-size:clamp(20px,2.7vw,28px);margin-bottom:9px}
+#kulwaFields{gap:7px}
+#kulwaFields label{gap:3px}
+#submit{min-height:46px}
+.lesson h2{margin-bottom:6px}
+.lesson .lead-flow{gap:5px}
+.lesson .lead-flow li{min-height:34px}
+.page-footer a{min-height:32px}
+@media(max-width:860px){
+ main.kulwa{width:min(100%,560px);grid-template-columns:minmax(0,1fr);grid-template-areas:"heading" "poster" "signup" "lesson" "footer";grid-template-rows:auto;align-content:start;padding:14px 16px 8px;gap:8px}
+ .event-heading{gap:4px;margin:0}
+ .event-heading h1{font-size:clamp(27px,7vw,40px)}
+ .event-heading h1 em{display:block}
+ .event-tagline{font-size:14px}
+ .poster-intro .mast{grid-template-columns:minmax(0,1fr) 62px;gap:8px}
+ .poster-intro .scene{width:62px}
+ .poster-meta{font-size:12px;padding:6px 9px}
+ .registration{padding:13px}
+ .registration h2{font-size:clamp(19px,4.7vw,24px)}
+ .lesson .lead-note{margin-top:5px}
+}
 </style></head>
 <body><main class="kulwa" aria-label="Pendaftaran Kuliah WhatsApp">
 <header class="event-heading">
