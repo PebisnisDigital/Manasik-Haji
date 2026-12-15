@@ -842,3 +842,13 @@ test('host kit API denies anonymous and non-admin requests and returns private m
  try{const anon=await request(undefined);assert.equal(anon.code,401);assert.equal(calls,0);const member=await request('Bearer aaa.bbb.ccc');assert.equal(member.code,403);assert.equal(member.body.html,undefined);admin=true;const host=await request('Bearer aaa.bbb.ccc');assert.equal(host.code,200);assert.match(host.body.html,/kulwa02-host-v1/);assert.equal(host.headers['Cache-Control'],'no-store');}
  finally{globalThis.fetch=orig;if(oldUrl===undefined)delete process.env.VITE_SUPABASE_URL;else process.env.VITE_SUPABASE_URL=oldUrl;if(oldKey===undefined)delete process.env.VITE_SUPABASE_PUBLISHABLE_KEY;else process.env.VITE_SUPABASE_PUBLISHABLE_KEY=oldKey;}
 });
+
+test('KULWA has its own primary admin menu, not a duplicate in Lainnya',()=>{
+ const html=fs.readFileSync(new URL('../admin.html',import.meta.url),'utf8');
+ const nav=html.match(/<nav class="adminBottomNav"[\s\S]*?<\/nav>/)?.[0]||'';
+ assert.match(nav,/href="#kulwa" data-admin-nav="kulwa"/);
+ for(const id of ['kulwa','kulwa-peserta','materikulwa']){assert.match(html,new RegExp('id="'+id+'"'));assert.match(html,new RegExp('data-kulwa-nav="'+id+'"'));}
+ const other=html.match(/<section id="settings"[\s\S]*?<\/section>/)?.[0]||'';
+ assert.ok(!other.includes('href="#kulwa"'));assert.ok(!other.includes('href="#materikulwa"'));
+ for(const id of ['kulwaAdminForm','kulwaAdminLeads','hostKitFrame'])assert.equal(html.split('id="'+id+'"').length,2);
+});
