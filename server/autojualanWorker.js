@@ -10,7 +10,7 @@ export async function autoWorker(req,res){
  const db=async(op,data={})=>{const r=await fetch(url+'/rest/v1/rpc/hajji_autojualan_worker',{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify({k,op,data:{ticket,...data}}),signal:AbortSignal.timeout(5000)});if(!r.ok)throw Error('Database operation failed');return r.json();};
  const provider=async(path,method='GET',body)=>{const r=await fetch('https://api.repliz.com/public'+path,{method,headers:{Authorization:'Basic '+Buffer.from(access+':'+secret).toString('base64'),'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(7000),redirect:'error'});if(!r.ok)throw Object.assign(Error('Provider HTTP '+r.status),{status:r.status});return r.status===204||method==='DELETE'?{}:r.json();};
  try{await db('open');}catch{return reply(403,{error:'Lease invalid'});}
- let count=0;const started=Date.now(),accounts=new Map(),groups=new Map();
+ let count=0;const started=Date.now(),accounts=new Map();
  try{while(Date.now()-started<18000&&count<12){
   const nonce=randomBytes(32).toString('hex'),p=await db('next',{nonce});if(p.empty)break;
   if(p.kind==='disconnect'){
@@ -30,17 +30,16 @@ export async function autoWorker(req,res){
   const finish=(state,note,schedule_id)=>db('finish',{id:p.id,nonce,state,note,schedule_id});let attempted=false,knownId;
   try{
    if(p.kind==='submit'){
+    if(p.platform==='whatsapp'&&p.target_id!=='status'){await finish('cancelled','Tujuan Grup WA tidak lagi didukung AUTOJUALAN.');count++;continue;}
     let a=accounts.get(p.account_id);if(!a){a=await provider('/account/'+p.account_id);accounts.set(p.account_id,a);}
     if(a.isConnected!==true||a.type!==p.platform||(a.id??a._id)!==p.account_id)throw Error('Akun tidak aktif atau tidak cocok');
-    let channel;
-    if(p.platform==='whatsapp'&&p.target_id!=='status'){let list=groups.get(p.account_id);if(!list){const r=await provider('/addon/whatsapp/channel?'+new URLSearchParams({accountId:p.account_id}));list=Array.isArray(r)?r:r.docs;groups.set(p.account_id,list);}const g=list?.find(x=>x.id===p.target_id&&x.type==='group');if(!g||typeof g.name!=='string')throw Error('Grup tidak lagi tersedia');channel={id:g.id,name:g.name,type:'group',picture:typeof g.picture==='string'?g.picture:''};}
     const at=new Date(p.schedule_at),type=p.media_url?p.media_type:'text';
     if(!Number.isFinite(at.getTime())||at.getTime()<Date.now()+600000||typeof p.body!=='string'||!p.body.trim()||p.platform==='threads'&&p.body.length>500||!['text','image','video'].includes(type)||p.media_url&&!/^https:\/\/[^\s]+$/.test(p.media_url))throw Error('Materi atau waktu tidak valid');
     const verify=await db('verify',{id:p.id,nonce});if(!verify.ok){await finish('cancelled','Izin berubah sebelum pengiriman.');continue;}
-    attempted=true;const r=await provider('/schedule','POST',{title:'',...(p.platform==='threads'?{topic:''}:{topic:'HAJJI AUTO '+p.id}),accountId:p.account_id,description:p.body,type,medias:p.media_url?[{type,url:p.media_url}]:[],scheduleAt:at.toISOString(),additionalInfo:{isDraft:false,...(channel?{channel}:{})}});
+    attempted=true;const r=await provider('/schedule','POST',{title:'',...(p.platform==='threads'?{topic:''}:{topic:'HAJJI AUTO '+p.id}),accountId:p.account_id,description:p.body,type,medias:p.media_url?[{type,url:p.media_url}]:[],scheduleAt:at.toISOString(),additionalInfo:{isDraft:false}});
     if(typeof r.scheduleId!=='string'||!/^[a-f0-9]{24}$/.test(r.scheduleId))throw Error('ID jadwal tidak terverifikasi');
     knownId=r.scheduleId;
-    if(p.first_for_target){const saved=await provider('/schedule/'+knownId);const dest=saved.additionalInfo?.channel;const savedAccount=saved.accountId??saved.account?._id??saved.account?.id;if((saved.id??saved._id??saved.scheduleId)!==knownId||savedAccount!==p.account_id||new Date(saved.scheduleAt).getTime()!==at.getTime()||saved.status!=='pending'||saved.description!==p.body||(p.platform==='threads'&&!!saved.topic)||(channel?dest?.id!==channel.id:!!dest?.id))throw Error('Jadwal pertama tidak cocok');}
+    if(p.first_for_target){const saved=await provider('/schedule/'+knownId);const dest=saved.additionalInfo?.channel;const savedAccount=saved.accountId??saved.account?._id??saved.account?.id;if((saved.id??saved._id??saved.scheduleId)!==knownId||savedAccount!==p.account_id||new Date(saved.scheduleAt).getTime()!==at.getTime()||saved.status!=='pending'||saved.description!==p.body||(p.platform==='threads'&&!!saved.topic)||!!dest?.id)throw Error('Jadwal pertama tidak cocok');}
     await finish('scheduled','Jadwal diterima Repliz.',knownId);
    }else{
     const r=await provider('/schedule/'+p.schedule_id);
