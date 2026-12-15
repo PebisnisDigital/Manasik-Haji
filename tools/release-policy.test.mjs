@@ -686,10 +686,10 @@ test('KULWA nested public route resolves static assets from the site root while 
 
 test('KULWA direct and affiliate routes use one registration page and preserve the original source code',()=>{
  const js=fs.readFileSync(new URL('../public/lp3-media/kulwa.js',import.meta.url),'utf8');
- for(const [path,code] of [['/kulwa',''],['/kulwa/',''],['/kulwa.html',''],['/kulwa/vini','vini'],['/kulwa/mitra-01/','mitra-01']]){
+ for(const [path,code,search=''] of [['/kulwa',''],['/kulwa/',''],['/kulwa.html',''],['/kulwa/vini','vini'],['/kulwa/mitra-01/','mitra-01'],['/kulwa','VINI','?ref=VINI'],['/kulwa.html','MITRA-01','?ref=MITRA-01'],['/kulwa/vini','vini','?ref=OTHER']]){
   const calls=[],nodes={};
   for(const id of ['kulwaForm','status','group','submit','eventLabel'])nodes[id]={addEventListener(){}};
-  vm.runInNewContext(js,{location:{pathname:path},document:{getElementById:id=>nodes[id]},fetch:url=>{calls.push(url);return Promise.resolve({ok:true,json:()=>Promise.resolve({open:false})})},encodeURIComponent});
+  vm.runInNewContext(js,{location:{pathname:path,search},URLSearchParams,document:{getElementById:id=>nodes[id]},fetch:url=>{calls.push(url);return Promise.resolve({ok:true,json:()=>Promise.resolve({open:false})})},encodeURIComponent});
   assert.deepEqual(calls,['/api/kulwa?code='+code]);
  }
  const admin=fs.readFileSync(new URL('../src/kulwaAdmin.ts',import.meta.url),'utf8');
@@ -808,3 +808,5 @@ test('affiliate traffic recognizes all canonical and legacy referral links but n
 });
 
 test('KULWA affiliate contact consent is optional and separate from registration',()=>{const html=fs.readFileSync(new URL('../public/kulwa.html',import.meta.url),'utf8');const js=fs.readFileSync(new URL('../public/lp3-media/kulwa.js',import.meta.url),'utf8');assert.ok(html.includes('name="affiliate_contact_consent" type="checkbox"'));assert.ok(!/name="affiliate_contact_consent"[^>]*\b(?:required|checked)\b/.test(html));assert.ok(js.includes("affiliate_contact_consent:d.get('affiliate_contact_consent')==='on'"));});
+
+test('KULWA Vol. 02 explains the lead funnel without replacing the registration form',()=>{const html=fs.readFileSync(new URL('../public/kulwa.html',import.meta.url),'utf8');for(const value of ['VOL. 02','lead-flow','Anda siapkan kolamnya.','Autojualan bantu cari prospek.','Teh Vini bantu closing.','komisi bergantung pada penjualan yang valid','id="kulwaForm"','id="kulwaPopup"'])assert.ok(html.includes(value),value);});
