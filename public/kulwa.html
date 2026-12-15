@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#090909"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,follow"><title>Cara Membangun Kolam Uang | Kuliah Whatsapp VOL. 02</title><meta name="description" content="Belajar mencari calon pembeli lewat Threads dan Status WA bersama Teh Vini."><script>(function(){if(/^\/kulwa(?:\/|$)/i.test(location.pathname)){var b=document.createElement("base");b.href=location.origin+"/";document.head.appendChild(b);}})();</script><link rel="stylesheet" href="./lp3-media/kulwa.css?v=1"><script defer src="./lp3-media/kulwa.js?v=4"></script><link rel="icon" type="image/png" sizes="64x64" href="./favicon.png">
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#090909"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,follow"><title>Cara Membangun Kolam Uang | Kuliah Whatsapp VOL. 02</title><meta name="description" content="Belajar mencari calon pembeli lewat Threads dan Status WA bersama Teh Vini."><script>(function(){if(/^\/kulwa(?:\/|$)/i.test(location.pathname)){var b=document.createElement("base");b.href=location.origin+"/";document.head.appendChild(b);}})();</script><link rel="stylesheet" href="./lp3-media/kulwa.css?v=1"><script defer src="./lp3-media/kulwa.js?v=5"></script><link rel="icon" type="image/png" sizes="64x64" href="./favicon.png">
 <style>
 :root{color-scheme:dark;--gold:#ffdb76;--muted:#c9c4b4;--ink:#111510}
 body{min-height:100vh;background:radial-gradient(ellipse at 16% 0%,#253628 0%,#121912 34%,#0e1410 80%);color:#fff8e7}
@@ -43,6 +43,17 @@ main.kulwa{width:100%;max-width:none;min-height:100vh;min-height:100svh;margin:0
  .registration{padding:13px}
  .registration h2{font-size:clamp(19px,4.7vw,24px)}
 }
+
+.signup{display:grid;justify-items:center}
+#openKulwaSignup{width:min(100%,300px);min-height:54px;background:var(--gold);color:#1c1a10;border-radius:13px;font-size:18px;box-shadow:0 9px 24px #0007}
+dialog.kulwa-signup{width:min(calc(100% - 24px),480px);max-width:none;max-height:calc(100% - 24px);max-height:calc(100dvh - 24px);margin:auto;border:1px solid #847347;border-radius:20px;padding:0;background:#191c15;color:#fff8e7;overflow:auto;box-shadow:0 25px 80px #0009}
+dialog.kulwa-signup::backdrop{background:#080b08cc}
+dialog.kulwa-signup .registration{border:0;box-shadow:none;padding:24px 20px 20px}
+.kulwa-signup .registration h2,.kulwa-signup .kulwa-pop-card h2{padding-right:32px}
+.kulwa-signup .kulwa-pop{position:static;display:block;padding:0;background:transparent}
+.kulwa-signup .kulwa-pop-card{width:100%;max-width:none;border:0;border-radius:0;box-shadow:none;background:transparent}
+.kulwa-signup .kulwa-pop-close{right:8px;top:8px;z-index:1}
+@media(max-width:860px){#openKulwaSignup{width:100%}}
 </style></head>
 <body><main class="kulwa" aria-labelledby="kulwaHeroTitle">
 <header class="event-heading">
@@ -74,7 +85,6 @@ main.kulwa{width:100%;max-width:none;min-height:100vh;min-height:100svh;margin:0
 </g></svg>
 <span id="eventLabel" class="event-label" hidden></span>
 </div></div>
-<div class="signup"><section class="registration" id="daftar" aria-labelledby="judul-daftar"><h2 id="judul-daftar">Daftar Kuliah Whatsapp</h2><p id="status" role="status">Memeriksa status pendaftaran…</p><form id="kulwaForm"><fieldset id="kulwaFields" disabled><label>Nama lengkap<input name="name" required minlength="2" maxlength="60" autocomplete="name"></label><label>Email<input name="email" type="email" required maxlength="150" autocomplete="email"></label><label>WhatsApp<input name="phone" type="tel" required autocomplete="tel" placeholder="Contoh: 081234567890"></label><input name="consent" type="hidden" value="on"><button id="submit" type="submit" aria-describedby="kulwaPrivacyLink">Daftar →</button></fieldset></form><a id="group" class="cta" hidden rel="noopener noreferrer" target="_blank">MASUK GRUP WHATSAPP →</a></section>
-</div>
+<div class="signup"><button type="button" id="openKulwaSignup" aria-haspopup="dialog" aria-controls="kulwaSignupDialog">Daftar →</button></div>
 <footer class="page-footer"><a id="kulwaPrivacyLink" href="./kulwa-privasi.html" target="_blank" rel="noopener">Privasi</a></footer>
-</main><div id="kulwaPopup" class="kulwa-pop" hidden role="dialog" aria-modal="true" aria-labelledby="kulwaPopupTitle" aria-describedby="kulwaPopupDesc"><div class="kulwa-pop-card"><button type="button" id="kulwaPopupClose" class="kulwa-pop-close" aria-label="Tutup pop-up">×</button><div class="kulwa-pop-check" aria-hidden="true">✓</div><h2 id="kulwaPopupTitle">Pendaftaran Berhasil!</h2><p id="kulwaPopupDesc">Materi Kuliah Whatsapp dibagikan di grup WhatsApp.</p><a id="kulwaPopupJoin" class="cta kulwa-wa" rel="noopener noreferrer" target="_blank">MASUK GRUP WHATSAPP</a><p class="fine">Pakai email dan nomor WA yang sama jika membeli tiket.</p></div></div></body></html>
+</main><dialog id="kulwaSignupDialog" class="kulwa-signup" aria-labelledby="judul-daftar"><button type="button" id="kulwaPopupClose" class="kulwa-pop-close" aria-label="Tutup">×</button><section class="registration" id="daftar" aria-labelledby="judul-daftar"><h2 id="judul-daftar" tabindex="-1">Daftar Kuliah Whatsapp</h2><p id="status" role="status" tabindex="-1">Memeriksa status pendaftaran…</p><form id="kulwaForm"><fieldset id="kulwaFields" disabled><label>Nama lengkap<input name="name" required minlength="2" maxlength="60" autocomplete="name"></label><label>Email<input name="email" type="email" required maxlength="150" autocomplete="email"></label><label>WhatsApp<input name="phone" type="tel" required autocomplete="tel" placeholder="Contoh: 081234567890"></label><input name="consent" type="hidden" value="on"><button id="submit" type="submit" aria-describedby="kulwaPrivacyLink">Daftar →</button></fieldset></form><a id="group" class="cta" hidden rel="noopener noreferrer" target="_blank">MASUK GRUP WHATSAPP →</a></section><div id="kulwaPopup" class="kulwa-pop" hidden><div class="kulwa-pop-card"><div class="kulwa-pop-check" aria-hidden="true">✓</div><h2 id="kulwaPopupTitle">Pendaftaran Berhasil!</h2><p id="kulwaPopupDesc">Materi Kuliah Whatsapp dibagikan di grup WhatsApp.</p><a id="kulwaPopupJoin" class="cta kulwa-wa" rel="noopener noreferrer" target="_blank">MASUK GRUP WHATSAPP</a><p class="fine">Pakai email dan nomor WA yang sama jika membeli tiket.</p></div></div></dialog></body></html>
