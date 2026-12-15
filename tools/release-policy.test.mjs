@@ -822,3 +822,23 @@ test('KULWA signup does not opt into affiliate contact and links to privacy outs
 });
 
 test('KULWA Vol. 02 explains the lead funnel without replacing the registration form',()=>{const html=fs.readFileSync(new URL('../public/kulwa.html',import.meta.url),'utf8');for(const value of ['VOL. 02','lead-flow','Anda siapkan kolamnya.','Autojualan bantu cari prospek.','Teh Vini bantu closing.','komisi bergantung pada penjualan yang valid','id="kulwaForm"','id="kulwaPopup"'])assert.ok(html.includes(value),value);});
+
+test('Materi KULWA is reserved, redirects to admin, and is not a public file',async()=>{
+ assert.equal(fs.existsSync(new URL('../public/materikulwa.html',import.meta.url)),false);
+ for(const p of ['/materikulwa','/materikulwa/','/materikulwa.html']){
+  const url=new URL(base+p);assert.equal(referralSlug(url),null);assert.equal(trafficTarget(url),null);
+  const r=await middleware(new Request(url));assert.equal(r.status,303);assert.equal(new URL(r.headers.get('location')).pathname,'/admin.html');assert.equal(new URL(r.headers.get('location')).hash,'#materikulwa');
+ }
+ const html=fs.readFileSync(new URL('../admin.html',import.meta.url),'utf8');assert.match(html,/id="materikulwa"/);assert.match(html,/href="#materikulwa"/);
+ const js=fs.readFileSync(new URL('../src/admin.ts',import.meta.url),'utf8');assert.match(js,/\/api\/kulwa\?op=host-kit/);
+});
+test('host kit API denies anonymous and non-admin requests and returns private material only to verified admin',async()=>{
+ const {default:handler}=await import('../api/kulwa.js');
+ const orig=globalThis.fetch,oldUrl=process.env.VITE_SUPABASE_URL,oldKey=process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+ process.env.VITE_SUPABASE_URL='https://example.supabase.co';process.env.VITE_SUPABASE_PUBLISHABLE_KEY='fixture';
+ let calls=0,admin=false;
+ globalThis.fetch=async(url,options)=>{calls++;assert.equal(url,'https://example.supabase.co/auth/v1/user');assert.equal(options.headers.Authorization,'Bearer aaa.bbb.ccc');return Response.json({app_metadata:{manasik_superadmin:admin}});};
+ async function request(authorization){const res={code:0,body:null,headers:{},setHeader(k,v){this.headers[k]=v},status(n){this.code=n;return this},json(d){this.body=d;return this}};await handler({method:'GET',url:'/api/kulwa?op=host-kit',headers:{authorization}},res);return res;}
+ try{const anon=await request(undefined);assert.equal(anon.code,401);assert.equal(calls,0);const member=await request('Bearer aaa.bbb.ccc');assert.equal(member.code,403);assert.equal(member.body.html,undefined);admin=true;const host=await request('Bearer aaa.bbb.ccc');assert.equal(host.code,200);assert.match(host.body.html,/kulwa02-host-v1/);assert.equal(host.headers['Cache-Control'],'no-store');}
+ finally{globalThis.fetch=orig;if(oldUrl===undefined)delete process.env.VITE_SUPABASE_URL;else process.env.VITE_SUPABASE_URL=oldUrl;if(oldKey===undefined)delete process.env.VITE_SUPABASE_PUBLISHABLE_KEY;else process.env.VITE_SUPABASE_PUBLISHABLE_KEY=oldKey;}
+});
