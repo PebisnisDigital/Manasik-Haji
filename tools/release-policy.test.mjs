@@ -816,7 +816,7 @@ test('KULWA signup does not opt into affiliate contact and links to privacy outs
  assert.ok(form.includes('aria-describedby="kulwaPrivacyLink"'));
  assert.ok(!form.includes('id="kulwaPrivacyLink"'),'privacy link stays outside the form');
  assert.doesNotMatch(html,/class="data-use"|id="kulwaDataNotice"/);
- assert.match(html,/<footer class="page-footer"><a id="kulwaPrivacyLink" href="\/kulwa-privasi\.html"/);
+ assert.match(html,/<footer class="page-footer"><a id="kulwaPrivacyLink" href="\.\/kulwa-privasi\.html"/);
  const privacy=fs.readFileSync(new URL('../public/kulwa-privasi.html',import.meta.url),'utf8');
  assert.match(privacy,/pendaftaran Kuliah Whatsapp serta pencatatan affiliate/);
 });
