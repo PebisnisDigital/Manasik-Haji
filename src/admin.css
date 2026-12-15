@@ -257,8 +257,6 @@ body.affiliateEmbedded .commissionSummary article:last-child strong{color:#38624
 body.affiliateEmbedded #affiliateCommission h3{font-size:13px;margin:14px 0 7px}
 body.affiliateEmbedded #affiliateCommission p,body.affiliateEmbedded #withdrawHistory{font-size:12px;line-height:1.45}
 body.affiliateEmbedded #affiliateCommission{margin-top:0!important}
-body.affiliateEmbedded[data-affiliate-view="commission"] #withdrawForm{display:none!important}
-body.affiliateEmbedded[data-affiliate-view="commission"] #walletPolicy{display:none}
 body.affiliateEmbedded #withdrawWhatsApp{font-size:13px;border-radius:10px}
 
 .hajjiAdmin .adminBottomNav{grid-template-columns:repeat(6,minmax(0,1fr))}
