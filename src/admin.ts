@@ -12,21 +12,20 @@ let allowed=false,epoch=0,tableTicket=0,overviewTicket=0,page=0,total=0,filter={
 const adminPages=['overview','tickets','participants','payments','referrals','autojualan','settings','social-proof','kulwa','kulwa-peserta','materikulwa'] as const;
 type AdminPage=typeof adminPages[number];
 let hostKitGeneration=0,hostKitLoaded=false,hostKitLoading=false;
-function stopHostKit(){hostKitGeneration++;hostKitLoaded=false;hostKitLoading=false;const frame=$<HTMLIFrameElement>('hostKitFrame');frame.hidden=true;frame.removeAttribute('srcdoc');frame.src='about:blank';$('hostKitStatus').textContent='';}
+function stopHostKit(){hostKitGeneration++;hostKitLoaded=false;hostKitLoading=false;const frame=$<HTMLIFrameElement>('hostKitFrame');frame.hidden=true;frame.removeAttribute('srcdoc');frame.src='about:blank';btn('hostKitReload').hidden=true;$('hostKitStatus').textContent='';}
 async function startHostKit(force=false){
  if(!allowed||location.hash!=='#materikulwa'||(!force&&(hostKitLoaded||hostKitLoading)))return;
  if(force)stopHostKit();
- const g=++hostKitGeneration;hostKitLoading=true;const frame=$<HTMLIFrameElement>('hostKitFrame');$('hostKitStatus').textContent='Memuat materi…';
+ const g=++hostKitGeneration;hostKitLoading=true;btn('hostKitReload').hidden=true;const frame=$<HTMLIFrameElement>('hostKitFrame');$('hostKitStatus').textContent='Memuat materi…';
  try{
   const r=await fetch('/api/kulwa?op=host-kit',{headers:{Authorization:'Bearer '+await token()},cache:'no-store'});
   if(!r.ok)throw Error('Materi belum dapat dimuat. Pastikan sesi superadmin aktif.');
   const d=await r.json();if(!allowed||g!==hostKitGeneration||location.hash!=='#materikulwa')return;
   if(typeof d.html!=='string')throw Error('Materi tidak valid.');
   frame.removeAttribute('src');frame.srcdoc=d.html;frame.hidden=false;hostKitLoaded=true;$('hostKitStatus').textContent='';
- }catch(e){if(g===hostKitGeneration)$('hostKitStatus').textContent=e instanceof Error?e.message:'Materi gagal dimuat.';}finally{if(g===hostKitGeneration)hostKitLoading=false;}
+ }catch(e){if(g===hostKitGeneration){$('hostKitStatus').textContent=e instanceof Error?e.message:'Materi gagal dimuat.';btn('hostKitReload').hidden=false;}}finally{if(g===hostKitGeneration)hostKitLoading=false;}
 }
 btn('hostKitReload').onclick=()=>void startHostKit(true);
-btn('hostKitFullscreen').onclick=()=>{const f=$<HTMLIFrameElement>('hostKitFrame');if(allowed&&!f.hidden&&f.requestFullscreen)void f.requestFullscreen().catch(()=>{$('hostKitStatus').textContent='Layar penuh tidak tersedia di browser ini.';});};
 function showAdminPage(){
  const hash=location.hash.slice(1),page:AdminPage=adminPages.find(p=>p===hash)??'overview';
  for(const p of adminPages)$(p).hidden=p!==page;

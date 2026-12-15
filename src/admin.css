@@ -540,3 +540,10 @@ body.hajjiAdmin{
 }
 
 @media(max-width:767px){.hajjiAdmin #console>.adminBottomNav{grid-template-columns:repeat(7,minmax(0,1fr));gap:0;padding-inline:2px}.hajjiAdmin .adminBottomNav a{min-width:0;padding-inline:1px}.hajjiAdmin .adminBottomNav a span{font-size:clamp(8px,2.15vw,11px);white-space:nowrap}.hajjiAdmin .adminBottomNav a svg{width:19px;height:19px}}
+
+
+/* KULWA: focused content within the normal admin workspace. */
+.hajjiAdmin #materikulwa #hostKitFrame{display:block;width:100%;height:clamp(420px,65dvh,650px);min-width:0;border:1px solid #34322c;border-radius:14px;background:#0d0e0e;margin:16px 0 0}
+.hajjiAdmin #materikulwa #hostKitFrame[hidden],.hajjiAdmin #hostKitReload[hidden]{display:none!important}
+.hajjiAdmin #hostKitStatus:empty{display:none}
+@media(max-width:600px){.hajjiAdmin #materikulwa #hostKitFrame{height:clamp(400px,65dvh,600px)}}
