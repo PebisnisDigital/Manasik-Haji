@@ -7,7 +7,10 @@ const el=<K extends keyof HTMLElementTagNameMap>(tag:K,value?:string)=>{const n=
 const btn=(label:string,fn:()=>void)=>{const b=el('button',label);b.type='button';b.onclick=fn;return b;};
 const admin=new URLSearchParams(location.search).get('admin')==='1';
 const embedded=window.parent!==window&&new URLSearchParams(location.search).get('embedded')==='1'&&!admin;
-if(embedded)document.body.classList.add('bankEmbedded');
+if(embedded){document.body.classList.add('bankEmbedded');
+ const tools=document.querySelector<HTMLElement>('.tools')!;const extra=el('details');extra.className='bankExtraFilters';extra.append(el('summary','Filter tambahan'));for(const id of ['day','category']){const label=$(id).closest('label');if(label)extra.append(label);}tools.append(extra);
+ const style=el('style');style.textContent='.bankEmbedded .platforms{grid-template-columns:repeat(2,minmax(0,1fr))}.bankEmbedded .platforms b{font-size:18px}.bankEmbedded .bankExtraFilters{grid-column:1/-1;font-size:12px}.bankEmbedded .bankExtraFilters summary{cursor:pointer;color:#72521b}.bankEmbedded .bankExtraFilters label{display:block;margin-top:8px}.bankEmbedded .contentCard{padding:12px}.bankEmbedded .contentCard .actions{flex-wrap:wrap}.bankEmbedded .contentCard .actions button{flex:1 1 100%}';document.head.append(style);
+}
 const destinations=[['threads','Threads'],['wa_status','Status WA']];
 let data:Bank={contents:[]},selected='threads',limit=20,seq=0,toastTimer:number|undefined;
 const search=$<HTMLInputElement>('search'),day=$<HTMLSelectElement>('day'),category=$<HTMLSelectElement>('category');
