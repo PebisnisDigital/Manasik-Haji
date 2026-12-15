@@ -8,7 +8,7 @@ const btn=(label:string,fn:()=>void)=>{const b=el('button',label);b.type='button
 const admin=new URLSearchParams(location.search).get('admin')==='1';
 const embedded=window.parent!==window&&new URLSearchParams(location.search).get('embedded')==='1'&&!admin;
 if(embedded)document.body.classList.add('bankEmbedded');
-const destinations=[['threads','Threads'],['wa_status','Status WA'],['wa_group','Grup WA']];
+const destinations=[['threads','Threads'],['wa_status','Status WA']];
 let data:Bank={contents:[]},selected='threads',limit=20,seq=0,toastTimer:number|undefined;
 const search=$<HTMLInputElement>('search'),day=$<HTMLSelectElement>('day'),category=$<HTMLSelectElement>('category');
 for(let i=1;i<=30;i++){const o=el('option','Hari '+i);o.value=String(i);day.append(o);}
