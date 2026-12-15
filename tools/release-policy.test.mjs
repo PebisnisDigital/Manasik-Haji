@@ -807,6 +807,15 @@ test('affiliate traffic recognizes all canonical and legacy referral links but n
  for(const route of ['/','/lp3','/lp3?ref=LP2','/index.html?access=1&ref=VINI','/checkout?ref=VINI','/district.html?ref=VINI','/vini/','/api/kulwa'])assert.equal(trafficTarget(new URL(base+route)),null,route);
 });
 
-test('KULWA affiliate contact consent is optional and separate from registration',()=>{const html=fs.readFileSync(new URL('../public/kulwa.html',import.meta.url),'utf8');const js=fs.readFileSync(new URL('../public/lp3-media/kulwa.js',import.meta.url),'utf8');assert.ok(html.includes('name="affiliate_contact_consent" type="checkbox"'));assert.ok(!/name="affiliate_contact_consent"[^>]*\b(?:required|checked)\b/.test(html));assert.ok(js.includes("affiliate_contact_consent:d.get('affiliate_contact_consent')==='on'"));});
+test('KULWA signup does not opt into affiliate contact and keeps a separate data notice',()=>{
+ const html=fs.readFileSync(new URL('../public/kulwa.html',import.meta.url),'utf8');
+ const js=fs.readFileSync(new URL('../public/lp3-media/kulwa.js',import.meta.url),'utf8');
+ assert.ok(!/name="affiliate_contact_consent"/.test(html),'no consent field can opt visitors in');
+ assert.ok(js.includes("affiliate_contact_consent:d.get('affiliate_contact_consent')==='on'"),'absent consent field must serialize to false');
+ const form=html.match(/<form id="kulwaForm">[\s\S]*?<\/form>/)?.[0]||'';
+ assert.ok(form.includes('aria-describedby="kulwaDataNotice"'));
+ assert.ok(!form.includes('id="kulwaDataNotice"'),'notice stays outside the registration form');
+ assert.match(html,/<details class="data-use"><summary>Penggunaan data<\/summary><p id="kulwaDataNotice"/);
+});
 
 test('KULWA Vol. 02 explains the lead funnel without replacing the registration form',()=>{const html=fs.readFileSync(new URL('../public/kulwa.html',import.meta.url),'utf8');for(const value of ['VOL. 02','lead-flow','Anda siapkan kolamnya.','Autojualan bantu cari prospek.','Teh Vini bantu closing.','komisi bergantung pada penjualan yang valid','id="kulwaForm"','id="kulwaPopup"'])assert.ok(html.includes(value),value);});
