@@ -223,9 +223,10 @@ export function hajjiBrand():Plugin{
    if(sceneFiles.test(path)||path.endsWith('/src/pwa.ts'))return {code:sceneColors(architectureColors(locationSigns(code,path),path)).replace(/pwa-icon-(?:192|512)\.png/g,'pwa-icon.svg').replace(/UMROH\.DIGITAL/g,'HAJJI.DIGITAL').replace(/tujuan hijau/g,'tujuan emas'),map:null};
   },
   transformIndexHtml:{order:'pre',handler(html,ctx){
-   let next=html.replace(/<style([^>]*)>([\s\S]*?)<\/style>/gi,(_,attrs:string,css:string)=>'<style'+attrs+'>'+brandCSS(css)+'</style>');
-   next=next.replace(/UMROH\.DIGITAL/g,'HAJJI.DIGITAL').replace(/(<meta\s+name="theme-color"\s+content=")[^"]+"/gi,'$1#0a0a0a"').replace(/pwa-(?:apple-180|icon-192|icon-512|maskable-512)\.png/g,'pwa-icon.svg');
    const page=(ctx.filename||ctx.path).replace(/\\/g,'/').split('/').pop()||'index.html';
+   // Preserve authored superadmin inline CSS: the ivory mapper is for other pages only.
+   let next=page==='admin.html'?html:html.replace(/<style([^>]*)>([\s\S]*?)<\/style>/gi,(_,attrs:string,css:string)=>'<style'+attrs+'>'+brandCSS(css)+'</style>');
+   next=next.replace(/UMROH\.DIGITAL/g,'HAJJI.DIGITAL').replace(/(<meta\s+name="theme-color"\s+content=")[^"]+"/gi,'$1#0a0a0a"').replace(/pwa-(?:apple-180|icon-192|icon-512|maskable-512)\.png/g,'pwa-icon.svg');
    // Superadmin has its own dark theme. Do not inject the global ivory stylesheet.
    if(page==='admin.html'){
     next=next.replace(/<html\b/i,'<html data-hajji-admin="dark"').replace(/<link\b[^>]*\brel=["'](?:shortcut )?icon["'][^>]*>/gi,'');
