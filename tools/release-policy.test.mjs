@@ -862,3 +862,19 @@ test('KULWA material is a compact sequence of 21 copy-ready WhatsApp messages',a
  const script=hostKitHtml.match(/<script>([\s\S]*?)<\/script>/)?.[1];assert.ok(script);new Function(script);
  const html=fs.readFileSync(new URL('../admin.html',import.meta.url),'utf8');assert.doesNotMatch(html,/id="hostKitFullscreen"/);
 });
+
+test('KULWA opens directly in focus view and navigates each of the 21 bubbles without changing text',async()=>{
+ const {hostKitHtml}=await import('../server/kulwaHostKit.js');
+ assert.equal((hostKitHtml.match(/<article hidden>/g)||[]).length,20);
+ assert.equal((hostKitHtml.match(/<section hidden>/g)||[]).length,4);
+ const nodes=Array.from({length:21},()=>({hidden:true}));
+ const groups=[nodes.slice(0,4),nodes.slice(4,9),nodes.slice(9,13),nodes.slice(13,17),nodes.slice(17)].map(arr=>({hidden:true,contains:n=>arr.includes(n)}));
+ const controls=Object.fromEntries(['prev','next','position','copyStatus'].map(k=>[k,{disabled:false,textContent:'',addEventListener(type,fn){this[type]=fn;}}]));
+ const document={querySelectorAll:s=>s==='article'?nodes:s==='main > section'?groups:[],getElementById:id=>controls[id]};
+ const script=hostKitHtml.match(/<script>([\s\S]*?)<\/script>/)?.[1];
+ new Function('document','window',script)(document,{scrollTo(){}});
+ assert.equal(controls.position.textContent,'1 / 21');assert.equal(controls.prev.disabled,true);
+ for(let i=0;i<21;i++){assert.equal(nodes.filter(n=>!n.hidden).length,1);assert.equal(nodes[i].hidden,false);assert.equal(groups.filter(g=>!g.hidden).length,1);if(i<20)controls.next.click();}
+ assert.equal(controls.next.disabled,true);assert.equal(controls.position.textContent,'21 / 21');controls.prev.click();assert.equal(controls.position.textContent,'20 / 21');
+ const html=fs.readFileSync(new URL('../admin.html',import.meta.url),'utf8');assert.match(html,/id="materikulwa" class="panel kulwaFocus"/);assert.match(html,/href="#kulwa">‹ Kembali ke KULWA/);
+});
