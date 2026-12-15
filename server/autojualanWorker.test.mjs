@@ -30,3 +30,5 @@ test('disconnect never deletes mismatched provider account',async()=>{const r=aw
 test('disconnect timeout does not release local account',async()=>{const r=await scenario(removal,true,true);assert.equal(r.finish.removed,false);});
 
 test('unexpected public topic on first Threads schedule is flagged without retry',async()=>{const r=await scenario({...plan,first_for_target:true},true,false,false,'HAJJI AUTO '+id);assert.equal(r.finish.state,'uncertain');assert.equal(r.finish.schedule_id,schedule);assert.equal(r.posted,1);});
+
+test('retired WhatsApp group cannot create a provider schedule',async()=>{const r=await scenario({...plan,platform:'whatsapp',target_id:'123@g.us'});assert.equal(r.posted,0);assert.equal(r.finish.state,'cancelled');});
