@@ -9,7 +9,7 @@ export async function getSupportGroup():Promise<string>{
 }
 export function supportContent(){
  const body=document.createElement('div');body.className='memberSupportContent';
- const intro=document.createElement('p');intro.textContent='Yuk, bergabung dengan grup resmi HAJJI.DIGITAL agar perjalanan belajar manasik lebih lancar.';
+ const intro=document.createElement('p');intro.textContent='Bantuan dan informasi khusus member.';
  const glyph=(shape:string)=>'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+shape+'</svg>';
  const benefits=[
  ['Support dan bantuan gameplay','<path d="M3 14v-3a9 9 0 0 1 18 0v3M3 13h3a2 2 0 0 1 2 2v3H5a2 2 0 0 1-2-2zM21 13h-3a2 2 0 0 0-2 2v3h3a2 2 0 0 0 2-2zM19 18c0 2-2 3-5 3h-2"/>'],
@@ -22,9 +22,9 @@ export function supportContent(){
  const note=document.createElement('p');note.className='memberSupportNote';note.setAttribute('role','status');
  const retry=document.createElement('button');retry.type='button';retry.className='memberSupportRetry';retry.textContent='Coba lagi';retry.hidden=true;
  let gen=0;
- async function refresh(){const id=++gen;action.removeAttribute('href');action.setAttribute('aria-disabled','true');retry.hidden=true;note.textContent='Memeriksa akses member…';try{const url=await getSupportGroup();if(id!==gen)return;action.href=url;action.setAttribute('aria-disabled','false');note.textContent='Grup khusus member HAJJI.DIGITAL.';}catch(err){if(id!==gen)return;note.textContent=err instanceof Error?err.message:'Grup belum tersedia.';retry.hidden=false;}}
+ async function refresh(){const id=++gen;action.removeAttribute('href');action.setAttribute('aria-disabled','true');retry.hidden=true;note.textContent='Memeriksa akses member…';try{const url=await getSupportGroup();if(id!==gen)return;action.href=url;action.setAttribute('aria-disabled','false');note.textContent='';}catch(err){if(id!==gen)return;note.textContent=err instanceof Error?err.message:'Grup belum tersedia.';retry.hidden=false;}}
  function clear(){gen++;action.removeAttribute('href');action.setAttribute('aria-disabled','true');}
- retry.onclick=()=>void refresh();body.append(intro,list,action,note,retry);return {body,refresh,clear};
+ retry.onclick=()=>void refresh();body.append(intro,action,note,retry);return {body,refresh,clear};
 }
 export function mountMemberSupportShortcut(){
  mountStandaloneThreads();
