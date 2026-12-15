@@ -26,7 +26,6 @@ async function startHostKit(force=false){
  }catch(e){if(g===hostKitGeneration)$('hostKitStatus').textContent=e instanceof Error?e.message:'Materi gagal dimuat.';}finally{if(g===hostKitGeneration)hostKitLoading=false;}
 }
 btn('hostKitReload').onclick=()=>void startHostKit(true);
-btn('hostKitFullscreen').onclick=()=>{const f=$<HTMLIFrameElement>('hostKitFrame');if(allowed&&!f.hidden&&f.requestFullscreen)void f.requestFullscreen().catch(()=>{$('hostKitStatus').textContent='Layar penuh tidak tersedia di browser ini.';});};
 function showAdminPage(){
  const hash=location.hash.slice(1),page:AdminPage=adminPages.find(p=>p===hash)??'overview';
  for(const p of adminPages)$(p).hidden=p!==page;
