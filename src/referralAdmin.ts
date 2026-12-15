@@ -75,6 +75,43 @@ export function mountReferralAdmin(){
  function loading(){overview.replaceChildren(financeHeader());const grid=node('div');grid.className='affiliateFinanceGrid';for(const label of ['Total komisi tercatat','Sudah dicairkan','Saldo siap dicairkan','Dalam proses / ditahan'])grid.append(metric(label,'—'));overview.append(grid);list.replaceChildren(node('p','Memuat data affiliate…'));payout.replaceChildren(node('p','Memuat data pencairan…'));}
  async function load(){if(!active)return;const ep=++epoch;n.textContent='Memuat data affiliate…';try{const c=await rpc('get');if(active&&ep===epoch)render(c);}catch(e){if(active&&ep===epoch){n.textContent=e instanceof Error?e.message:'Data affiliate belum tersedia.';if(!currentConfig){list.replaceChildren(node('p','Data belum tersedia. Gunakan Muat ulang.'));payout.replaceChildren(node('p','Data belum tersedia. Gunakan Muat ulang.'));}}}}
  function action(label:string,op:string,data:()=>object|null){const b=node('button',label);b.type='button';b.onclick=async()=>{if(!active)return;const value=data();if(!value)return;const ep=epoch;b.disabled=true;try{const next=await rpc(op,value);if(active&&ep===epoch)render(next);}catch(e){if(active&&ep===epoch)n.textContent=e instanceof Error?e.message:'Gagal menyimpan.';b.disabled=false;}};return b;}
+
+ function manualPayout(m:Member){
+  const b=node('button','Catat pencairan');b.type='button';b.className='primary';
+  b.disabled=!m.wallet||m.wallet.available<=0;
+  b.onclick=()=>{
+   if(!active||!m.wallet||m.wallet.available<=0)return;
+   const max=m.wallet.available,dialog=node('dialog');dialog.className='panel manualPayoutDialog';dialog.style.cssText='width:min(94vw,480px);max-height:90dvh;overflow:auto;margin:auto;padding:20px;border:1px solid #b99a54;background:#191815;color:#fff;border-radius:14px;';
+   const title=node('h3','Catat pencairan komisi'),intro=node('p',m.name+' · Saldo tersedia '+money(max));
+   const form=node('form');form.style.display='grid';form.style.gap='10px';
+   function input(label:string,type:string,placeholder:string){const lab=node('label',label),el=node('input');el.type=type;el.placeholder=placeholder;el.required=true;lab.append(el);form.append(lab);return el;}
+   const amount=input('Nominal dicairkan (Rp)','number','Contoh: 20000');amount.min='1';amount.max=String(max);amount.step='1';amount.value=String(max);
+   const full=node('button','Gunakan seluruh saldo');full.type='button';full.className='secondary';full.onclick=()=>{amount.value=String(max);amount.dispatchEvent(new Event('input'));};form.append(full);
+   const remainder=node('p','Sisa saldo '+money(0));form.append(remainder);amount.oninput=()=>{const v=Number(amount.value);remainder.textContent=Number.isInteger(v)&&v>0&&v<=max?'Sisa saldo '+money(max-v):'Nominal harus antara Rp1 dan '+money(max);};
+   const bank=input('Bank / e-wallet tujuan','text','Contoh: BCA');bank.minLength=2;bank.maxLength=40;
+   const holder=input('Nama pemilik rekening','text','Nama penerima');holder.minLength=2;holder.maxLength=80;
+   const account=input('Nomor rekening / e-wallet','text','Nomor tujuan');account.inputMode='numeric';account.pattern='[0-9]{5,30}';
+   const ref=input('Referensi transfer','text','Nomor referensi transaksi');ref.minLength=4;ref.maxLength=120;
+   const proofInput=input('Bukti transfer','file','');proofInput.accept='image/jpeg,image/png,image/webp';
+   const preview=node('div'),message=node('p');message.setAttribute('role','status');let proof='',generation=0,busy=false;
+   const confirmLabel=node('label'),checked=node('input');checked.type='checkbox';checked.required=true;confirmLabel.append(checked,document.createTextNode(' Saya sudah mentransfer nominal ini ke penerima.'));confirmLabel.style.cssText='display:flex;align-items:flex-start;gap:8px';
+   const submit=node('button','Simpan pencairan'),cancel=node('button','Batal');submit.type='submit';submit.className='primary';submit.disabled=true;cancel.type='button';cancel.className='secondary';
+   const requestId=crypto.randomUUID();
+   proofInput.onchange=async()=>{const g=++generation;proof='';submit.disabled=true;preview.replaceChildren();const file=proofInput.files?.[0];if(!file)return;message.textContent='Menyiapkan bukti…';try{const encoded=await encodePayoutProof(file);if(g!==generation)return;showPayoutProof(preview,encoded);proof=encoded;submit.disabled=false;message.textContent='Periksa bukti sebelum menyimpan.';}catch(e){if(g===generation)message.textContent=e instanceof Error?e.message:'Bukti tidak valid.';}};
+   const fields=[amount,bank,holder,account,ref,proofInput,checked,full,cancel];
+   const close=()=>{if(!busy)dialog.close();};cancel.onclick=close;dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault();});dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+   form.onsubmit=async e=>{
+    e.preventDefault();if(!active||busy||!proof||!checked.checked)return;
+    const amt=Number(amount.value);if(!Number.isInteger(amt)||amt<=0||amt>max){message.textContent='Nominal tidak valid.';return;}
+    if(!confirm('Catat '+money(amt)+' sebagai komisi yang SUDAH ditransfer kepada '+m.name+'? Tidak ada transfer otomatis.'))return;
+    const ep=epoch;busy=true;submit.disabled=true;fields.forEach(x=>x.disabled=true);message.textContent='Menyimpan pencairan…';
+    try{const next=await rpc('payout-record-manual',{id:m.id,request_id:requestId,amount:amt,bank:bank.value.trim(),holder:holder.value.trim(),account:account.value.trim(),reference:ref.value.trim(),proof});busy=false;dialog.close();if(active&&ep===epoch){render(next);n.textContent='Pencairan '+money(amt)+' untuk '+m.name+' berhasil dicatat.';}}
+    catch(err){busy=false;if(active&&ep===epoch){message.textContent=err instanceof Error?err.message:'Pencairan belum terkonfirmasi. Periksa riwayat sebelum mencoba ulang.';fields.forEach(x=>x.disabled=false);submit.disabled=false;}else dialog.close();}
+   };
+   form.append(preview,confirmLabel,message,submit,cancel);dialog.append(title,intro,node('p','Transfer manual terlebih dahulu. Form ini hanya mencatat dana yang sudah dibayar.'),form);document.body.append(dialog);dialog.showModal();
+  };
+  return b;
+ }
  function render(c:Config){
   currentConfig=c;
   list.replaceChildren(node('h3','Data affiliate'));payout.replaceChildren(node('h3','Pencairan komisi'));
@@ -132,6 +169,7 @@ export function mountReferralAdmin(){
     d.append(node('small',(!personal(m.code)||!personal(m.coupon_code)||!parents.some(p=>p.enabled&&p.code===m.parent_coupon_code)?'Kode belum lengkap':'Kode siap digunakan')+' · Konversi '+(m.referrals?(100*m.paid_referrals/m.referrals).toFixed(1)+'%':'—')));
     d.append(node('small',c.traffic?'30 hari: '+visits(m).game_visits+' kunjungan game · '+visits(m).kulwa_visits+' kunjungan KULWA':'Kunjungan belum tersedia'));
     if(m.wallet&&m.wallet.shortfall>0)d.append(node('small','Perlu rekonsiliasi '+money(m.wallet.shortfall)));
+    detail.append(manualPayout(m));
     d.append(action(m.active?'Nonaktifkan':'Aktifkan',m.active?'disable':'approve',()=>confirm(m.active?'Nonaktifkan affiliate ini?':'Aktifkan kembali affiliate dengan tiket lunas?')?{id:m.id}:null));detail.append(d);body.append(row);
    }
    if(!displayed.length)memberRows.append(node('p','Tidak ada affiliate yang sesuai.'));else memberRows.append(wrap);
