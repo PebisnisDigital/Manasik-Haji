@@ -822,3 +822,20 @@ test('KULWA signup does not opt into affiliate contact and links to privacy outs
 });
 
 test('KULWA Vol. 02 explains the lead funnel without replacing the registration form',()=>{const html=fs.readFileSync(new URL('../public/kulwa.html',import.meta.url),'utf8');for(const value of ['VOL. 02','lead-flow','Anda siapkan kolamnya.','Autojualan bantu cari prospek.','Teh Vini bantu closing.','komisi bergantung pada penjualan yang valid','id="kulwaForm"','id="kulwaPopup"'])assert.ok(html.includes(value),value);});
+
+test('KULWA host kit has an independent nonindexed route, not an affiliate slug',async()=>{
+ const html=fs.readFileSync(new URL('../public/materikulwa.html',import.meta.url),'utf8');
+ assert.match(html,/name="robots" content="noindex, nofollow, noarchive"/);
+ assert.match(html,/kulwa02-host-v1/);
+ for(const p of ['/materikulwa','/materikulwa/','/materikulwa.html']){
+  const url=new URL(base+p);
+  assert.equal(referralSlug(url),null);
+  assert.equal(trafficTarget(url),null);
+  const r=await middleware(new Request(url));
+  assert.equal(r.status,200);
+  assert.match(r.headers.get('cache-control'),/no-store/);
+  assert.match(r.headers.get('x-robots-tag'),/noindex/);
+  if(p.endsWith('.html'))assert.equal(r.headers.get('x-middleware-next'),'1');
+  else assert.equal(new URL(r.headers.get('x-middleware-rewrite')).pathname,'/materikulwa.html');
+ }
+});
