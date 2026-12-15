@@ -5,7 +5,7 @@ import {mountAffiliateCommand} from './affiliateCommand.ts';
 type Wallet={earned:number;paid:number;reserved:number;available:number;shortfall:number};
 type ParentCoupon={code:string;kind:'fixed'|'percent';value:number;enabled:boolean};
 type Member={coupon_code?:string|null;parent_coupon_code?:string|null;id:string;name:string;email:string|null;phone:string|null;code:string|null;active:boolean;requested_at:string;referrals:number;paid_referrals:number;earned:number;wallet:Wallet};
-type Withdrawal={has_proof?:boolean;id:string;registration_id:string;name:string;amount:number;bank:string;holder:string;account:string;status:string;created_at:string;reference:string|null;note:string|null;mine:boolean};
+type Withdrawal={admin_quick_record?:boolean;has_proof?:boolean;id:string;registration_id:string;name:string;amount:number;bank:string|null;holder:string|null;account:string|null;status:string;created_at:string;reference:string|null;note:string|null;mine:boolean};
 type Traffic={game_visits:number;kulwa_visits:number};
 type Config={payout_inbox?:PayoutInbox;traffic?:Record<string,Traffic>|null;parent_coupons?:ParentCoupon[];members?:Member[];withdrawals?:Withdrawal[];enabled:boolean;discount:number;commission_percent:number;paid_referrals:number;earned:number;payout_enabled?:boolean;payout_minimum?:number};
 async function rpc(op:string,data:object={}){
@@ -106,27 +106,20 @@ export function mountReferralAdmin(){
    const amount=input('Nominal dicairkan (Rp)','number','Contoh: 20000');amount.min='1';amount.max=String(max);amount.step='1';amount.value=String(max);
    const full=node('button','Gunakan seluruh saldo');full.type='button';full.className='secondary';full.onclick=()=>{amount.value=String(max);amount.dispatchEvent(new Event('input'));};form.append(full);
    const remainder=node('p','Sisa saldo '+money(0));form.append(remainder);amount.oninput=()=>{const v=Number(amount.value);remainder.textContent=Number.isInteger(v)&&v>0&&v<=max?'Sisa saldo '+money(max-v):'Nominal harus antara Rp1 dan '+money(max);};
-   const bank=input('Bank / e-wallet tujuan','text','Contoh: BCA');bank.minLength=2;bank.maxLength=40;
-   const holder=input('Nama pemilik rekening','text','Nama penerima');holder.minLength=2;holder.maxLength=80;
-   const account=input('Nomor rekening / e-wallet','text','Nomor tujuan');account.inputMode='numeric';account.pattern='[0-9]{5,30}';
-   const ref=input('Referensi transfer','text','Nomor referensi transaksi');ref.minLength=4;ref.maxLength=120;
-   const proofInput=input('Bukti transfer','file','');proofInput.accept='image/jpeg,image/png,image/webp';
-   const preview=node('div'),message=node('p');message.setAttribute('role','status');let proof='',generation=0,busy=false;
-   const confirmLabel=node('label'),checked=node('input');checked.type='checkbox';checked.required=true;confirmLabel.append(checked,document.createTextNode(' Saya sudah mentransfer nominal ini ke penerima.'));confirmLabel.style.cssText='display:flex;align-items:flex-start;gap:8px';
-   const submit=node('button','Simpan pencairan'),cancel=node('button','Batal');submit.type='submit';submit.className='primary';submit.disabled=true;cancel.type='button';cancel.className='secondary';
+   const message=node('p');message.setAttribute('role','status');let busy=false;
+   const submit=node('button','Simpan pencairan'),cancel=node('button','Batal');submit.type='submit';submit.className='primary';cancel.type='button';cancel.className='secondary';
    const requestId=crypto.randomUUID();
-   proofInput.onchange=async()=>{const g=++generation;proof='';submit.disabled=true;preview.replaceChildren();const file=proofInput.files?.[0];if(!file)return;message.textContent='Menyiapkan bukti…';try{const encoded=await encodePayoutProof(file);if(g!==generation)return;showPayoutProof(preview,encoded);proof=encoded;submit.disabled=false;message.textContent='Periksa bukti sebelum menyimpan.';}catch(e){if(g===generation)message.textContent=e instanceof Error?e.message:'Bukti tidak valid.';}};
-   const fields=[amount,bank,holder,account,ref,proofInput,checked,full,cancel];
+   const fields=[amount,full,cancel];
    const close=()=>{if(!busy)dialog.close();};cancel.onclick=close;dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault();});dialog.addEventListener('close',()=>dialog.remove(),{once:true});
    form.onsubmit=async e=>{
-    e.preventDefault();if(!active||busy||!proof||!checked.checked)return;
+    e.preventDefault();if(!active||busy)return;
     const amt=Number(amount.value);if(!Number.isInteger(amt)||amt<=0||amt>max){message.textContent='Nominal tidak valid.';return;}
     if(!confirm('Catat '+money(amt)+' sebagai komisi yang SUDAH ditransfer kepada '+m.name+'? Tidak ada transfer otomatis.'))return;
     const ep=epoch;busy=true;submit.disabled=true;fields.forEach(x=>x.disabled=true);message.textContent='Menyimpan pencairan…';
-    try{const next=await rpc('payout-record-manual',{id:m.id,request_id:requestId,amount:amt,bank:bank.value.trim(),holder:holder.value.trim(),account:account.value.trim(),reference:ref.value.trim(),proof});busy=false;dialog.close();if(active&&ep===epoch){render(next);n.textContent='Pencairan '+money(amt)+' untuk '+m.name+' berhasil dicatat.';const saved=next.withdrawals?.find(w=>w.id===requestId&&w.status==='paid'&&w.registration_id===m.id);const updated=next.members?.find(x=>x.id===m.id);if(saved&&updated)payoutSaved(updated,saved);}}
+    try{const next=await rpc('payout-record-quick',{id:m.id,request_id:requestId,amount:amt});busy=false;dialog.close();if(active&&ep===epoch){render(next);n.textContent='Pencairan '+money(amt)+' untuk '+m.name+' berhasil dicatat.';const saved=next.withdrawals?.find(w=>w.id===requestId&&w.status==='paid'&&w.registration_id===m.id);const updated=next.members?.find(x=>x.id===m.id);if(saved&&updated)payoutSaved(updated,saved);}}
     catch(err){busy=false;if(active&&ep===epoch){message.textContent=err instanceof Error?err.message:'Pencairan belum terkonfirmasi. Periksa riwayat sebelum mencoba ulang.';fields.forEach(x=>x.disabled=false);submit.disabled=false;}else dialog.close();}
    };
-   form.append(preview,confirmLabel,message,submit,cancel);dialog.append(title,intro,node('p','Tidak perlu pengajuan affiliate. Transfer manual terlebih dahulu, lalu catat pembayaran dan kirim notifikasi WhatsApp.'),form);document.body.append(dialog);dialog.showModal();
+   form.append(message,submit,cancel);dialog.append(title,intro,node('p','Catat komisi yang sudah ditransfer. Notifikasi WhatsApp tersedia setelah disimpan.'),form);document.body.append(dialog);dialog.showModal();
   };
   return b;
  }
@@ -202,7 +195,7 @@ export function mountReferralAdmin(){
   const payoutRows=node('div');payout.append(payoutRows);
   function drawPayouts(){payoutRows.replaceChildren();const {wrap,body}=table(['Affiliate','Nominal','Status','Tanggal pengajuan','Rekening & referensi','Tindakan'],[1]);const found=withdrawals.filter(w=>payoutFilter.value==='all'||w.status===payoutFilter.value).slice().sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at));
   for(const w of found){
-   const tr=node('tr');cell(tr,'').append(node('strong',w.name));cell(tr,money(w.amount),'affMoney');cell(tr,'').append(chip(status[w.status]??w.status,w.status));cell(tr,new Date(w.created_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})+' WIB');const bank=cell(tr,w.bank);bank.append(node('small',w.holder+' · '+w.account));if(w.reference)bank.append(node('small','Referensi: '+w.reference));if(w.note)bank.append(node('small','Catatan: '+w.note));const copyAccount=node('button','Salin rekening');copyAccount.type='button';copyAccount.className='secondary';copyAccount.onclick=async()=>{try{await navigator.clipboard.writeText(w.account);n.textContent='Nomor rekening disalin. Periksa nama pemilik sebelum transfer.';}catch{n.textContent='Tidak dapat menyalin. Gunakan nomor rekening yang ditampilkan.';}};bank.append(copyAccount);const row=cell(tr,'');body.append(tr);
+   const tr=node('tr');cell(tr,'').append(node('strong',w.name));cell(tr,money(w.amount),'affMoney');cell(tr,'').append(chip(status[w.status]??w.status,w.status));cell(tr,new Date(w.created_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})+' WIB');const bank=cell(tr,w.bank??'Pencatatan manual');if(w.holder||w.account)bank.append(node('small',[w.holder,w.account].filter(Boolean).join(' · ')));if(w.reference)bank.append(node('small',(w.admin_quick_record?'ID pencatatan: ':'Referensi: ')+w.reference));if(w.note)bank.append(node('small','Catatan: '+w.note));const copyAccount=node('button','Salin rekening');copyAccount.type='button';copyAccount.className='secondary';copyAccount.onclick=async()=>{try{await navigator.clipboard.writeText(w.account??'');n.textContent='Nomor rekening disalin. Periksa nama pemilik sebelum transfer.';}catch{n.textContent='Tidak dapat menyalin. Gunakan nomor rekening yang ditampilkan.';}};if(w.account)bank.append(copyAccount);const row=cell(tr,'');body.append(tr);
    if(w.status==='pending')row.append(action('Mulai proses','payout-process',()=>confirm('Ambil pengajuan ini untuk diproses? Belum ada transfer otomatis.')?{id:w.id}:null));
    if(w.status==='processing'&&w.mine){
     const details=node('details'),head=node('summary','Konfirmasi transfer');details.append(head);
