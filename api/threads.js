@@ -65,10 +65,29 @@ export default async function handler(req,res){
  try{
   
   if(op==='bank-content')return reply(200,await rpc(secret,'bank-content'));
-  if(op==='status'){const d=await rpc(secret,'status');let status=d.status,username=d.username;if(status==='connected'&&enabled()){try{const a=await repliz('/'+d.account_id);if(a.isConnected===false)status='disconnected';username=a.username??username;}catch(e){if(e.status===404)status='disconnected';}}return reply(200,{enabled:enabled(),status,username,platform:d.platform,targets:d.targets??[],resumable:d.resumable,cancellable:d.cancellable,disconnectRequested:d.disconnect_requested,disconnectNote:d.disconnect_note});}
+  if(op==='status'){const d=await rpc(secret,'status');let status=d.status,username=d.username;if(status==='connected'&&enabled()){try{const a=await repliz('/'+d.account_id);if(a.isConnected===false)status='disconnected';username=a.username??username;}catch(e){if(e.status===404)status='disconnected';}}return reply(200,{enabled:enabled(),status,username,accountId:status==='connected'?d.account_id:undefined,platform:d.platform,targets:d.targets??[],resumable:d.resumable,cancellable:d.cancellable,disconnectRequested:d.disconnect_requested,disconnectNote:d.disconnect_note});}
   if(op==='threads-cancel-flow'){if(typeof data.state!=='string'||!/^[a-f0-9]{64}$/.test(data.state))return reply(400,{error:'Sesi tidak valid.'});await rpc(secret,'cancel_unstarted',{platform:'threads',state:data.state});return reply(200,{status:'none'});}
   if(op==='cancel-pending'){if(data.confirm!==true||!['threads','whatsapp'].includes(data.platform))return reply(400,{error:'Konfirmasi diperlukan.'});return reply(200,await rpc(secret,op,data));}
-  if(['auto-status','auto-activate','auto-stop'].includes(op)){if(op==='auto-activate'){if(data.consent!==true)return reply(400,{error:'Persetujuan publikasi diperlukan.'});const d=await rpc(secret,'status');if(d.status!=='connected'||!d.account_id)throw new Err(409,'Hubungkan akun terlebih dahulu.');if(!Array.isArray(data.target_ids)||data.target_ids.length!==1||data.target_ids[0]!==(d.platform==='threads'?'feed':'status'))return reply(400,{error:'Hanya Threads atau Status WA yang dapat diaktifkan.'});const a=await repliz('/'+d.account_id);if(a.isConnected!==true||a.type!==d.platform||(a.id??a._id)!==d.account_id)throw new Err(409,'Akun belum aktif di Repliz. Periksa koneksi.');}const result=await rpc(secret,op,data);return reply(200,result);}
+   if(['auto-status','auto-activate','auto-stop'].includes(op)){
+    if(op==='auto-activate'){
+     if(data.consent!==true)return reply(400,{error:'Persetujuan publikasi diperlukan.'});
+     const d=await rpc(secret,'status');
+     if(d.status!=='connected'||!d.account_id)throw new Err(409,'Hubungkan akun terlebih dahulu.');
+     if(data.expected_account!==undefined&&data.expected_account!==d.account_id)throw new Err(409,'Akun berubah. Muat ulang AUTOJUALAN dan konfirmasi kembali.');
+     if(!Array.isArray(data.target_ids)||data.target_ids.length!==1||data.target_ids[0]!==(d.platform==='threads'?'feed':'status'))return reply(400,{error:'Hanya Threads atau Status WA yang dapat diaktifkan.'});
+     if(data.allow_status===true&&(d.platform!=='whatsapp'||data.expected_account!==d.account_id))return reply(400,{error:'Konfirmasi akun WhatsApp yang sedang terhubung diperlukan.'});
+     const a=await repliz('/'+d.account_id);
+     if(a.isConnected!==true||a.type!==d.platform||(a.id??a._id)!==d.account_id)throw new Err(409,'Akun belum aktif di Repliz. Periksa koneksi.');
+     // Explicit combined consent: restore Status permission before creating a fresh package.
+     // Keep the existing database duplicate/affiliate checks and never resume old schedules.
+     if(data.allow_status===true&&!(d.targets??[]).some(t=>t.id==='status'&&t.type==='status')){
+      await rpc(secret,'targets',{platform:'whatsapp',scope:'status',expected_account:d.account_id,targets:[{id:'status',name:'Status WhatsApp',type:'status'}]});
+      const current=await rpc(secret,'status');
+      if(current.status!=='connected'||current.account_id!==d.account_id||current.platform!=='whatsapp'||!(current.targets??[]).some(t=>t.id==='status'&&t.type==='status'))throw new Err(409,'Akun atau izin berubah. Muat ulang AUTOJUALAN dan konfirmasi kembali.');
+     }
+    }
+    const result=await rpc(secret,op,data);return reply(200,result);
+   }
   if(!enabled())return reply(503,{error:'Koneksi AUTOJUALAN belum siap. Silakan hubungi tim support.'});
   if(op==='wa-start'){
    if(data.consent!==true)return reply(400,{error:'Persetujuan diperlukan.'});
