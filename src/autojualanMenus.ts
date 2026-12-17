@@ -1,10 +1,12 @@
 import {gearIcon,mountGameplaySettings} from './gameplaySettings.ts';
 import {mountCharacterMenu} from './characterMenu.ts';
+import {threadsContent} from './memberThreads.ts';
+import './gameAffiliateHud.css';
 type Guide='wa'|'threads'|'haji';
 type Avatar='male'|'female';
 const avatarKey='autojualan-lobi-avatar-v1';
 export const lobbyAvatar=():Avatar=>{try{return localStorage.getItem(avatarKey)==='male'?'male':'female';}catch{return 'female';}};
-type Hooks={clear:()=>void; resetCamera:()=>void; toggleSprint:()=>boolean; avatar:()=>Avatar; choose:(a:Avatar)=>void; visited:ReadonlySet<Guide>; guide:(id:Guide)=>void; playing:()=>boolean};
+type Hooks={recheck:()=>void;clear:()=>void; resetCamera:()=>void; toggleSprint:()=>boolean; avatar:()=>Avatar; choose:(a:Avatar)=>void; visited:ReadonlySet<Guide>; guide:(id:Guide)=>void; playing:()=>boolean};
 const district='./district.html?board=magic';
 const member='./akses-member.html';
 const features={
@@ -41,11 +43,25 @@ export function mountLobbyMenus(h:Hooks){
  fullscreen.onclick=async()=>{h.clear();try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{fullscreen.title='Browser menolak mode layar penuh';}};
  document.addEventListener('fullscreenchange',syncFullscreen);syncFullscreen();
  let source:HTMLElement|null=null;
+ let activation:ReturnType<typeof threadsContent>|undefined;
+ let activationOpen=false;
  function open(label:string, trigger:HTMLElement,...content:HTMLElement[]){
   if(document.querySelector('dialog[open]'))return;
   source=trigger;h.clear();heading.textContent=label;body.replaceChildren(...content);panel.showModal();
  }
- panel.addEventListener('close',()=>source?.focus({preventScroll:true}));
+ function openActivation(platform?:'wa'|'threads'){
+  const button=menu.querySelector<HTMLElement>('[data-menu="autojualan"]')!;
+  if(document.querySelector('dialog[open]'))return;
+  activation??=threadsContent({lobby:true,onActivationChange:h.recheck});
+  const intro=platform==='wa'?'Loket Status WhatsApp: pilih WhatsApp, hubungkan akun, lalu aktifkan Autojualan.':platform==='threads'?'Loket Threads: pilih Threads, hubungkan akun, lalu aktifkan Autojualan.':'Pilih satu kanal, hubungkan akun, lalu aktifkan Autojualan.';
+  open('Aktifkan Autojualan',button,node('p',intro),activation.body,links(link('Akses member',member)));
+  activationOpen=true;void activation.refresh(false);
+ }
+ panel.addEventListener('close',()=>{
+  if(panel.open)return;
+  if(activationOpen){activationOpen=false;activation?.clear();h.recheck();}
+  source?.focus({preventScroll:true});
+ });
  gear.onclick=()=>open('Pengaturan',gear,options);
  mountCharacterMenu(gear,{getAvatar:h.avatar,
   persist:a=>{try{localStorage.setItem(avatarKey,a);}catch{/* character can still change during this visit */}return true;},apply:h.choose,
@@ -71,7 +87,7 @@ export function mountLobbyMenus(h:Hooks){
  b.onclick=()=>{
   const id=b.dataset.menu||'';
   if(id==='autojualan'){
-   open('Autojualan',b,node('p','Pilih loket untuk mencoba alur WhatsApp atau Threads. Koneksi dan penjadwalan sungguhan tetap hanya lewat akses member.'),missions(),links(link('Buka Autojualan di Distrik',district+'&autojualan=1',true),link('Akses member',member)));return;
+   openActivation();return;
   }
   if(id==='missions'){
    open('Misi Autojualan',b,node('p','Misi lobi: temui tiga penjaga loket. Untuk level manasik dan Gedung Oleh-Oleh, masuk ke Distrik.'),missions(true),links(link('Buka Distrik Manasik',district,true)));return;
@@ -81,5 +97,6 @@ export function mountLobbyMenus(h:Hooks){
   open(f.title,b,node('p',f.note),links(link(f.action,f.path,true),link('Akses member',member)));
  };}
  menu.hidden=false;
- return {openSettings:()=>gear.click(),isOpen:()=>!!document.querySelector('dialog[open]')};
+ const url=new URL(location.href);if(url.searchParams.get('aktivasi')==='1'){url.searchParams.delete('aktivasi');history.replaceState(null,'',url.href);queueMicrotask(()=>openActivation('threads'));}
+ return {openActivation,openSettings:()=>gear.click(),isOpen:()=>!!document.querySelector('dialog[open]')};
 }

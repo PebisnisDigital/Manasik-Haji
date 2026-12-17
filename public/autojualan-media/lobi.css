@@ -104,3 +104,13 @@ body[data-lobby-entry="boot"] #fallback3d{display:none!important}
 .npc-game-entry p{margin-bottom:3px}
 
 .loket-category{grid-column:1/-1;margin:4px 0 0;color:#f2d288!important;font-size:.77rem;letter-spacing:.1em}
+
+.guide-bubbles{position:absolute;inset:0;pointer-events:none;z-index:3}
+.guide-bubble{position:absolute;transform:translate(-50%,-100%);width:138px;padding:6px 8px;background:#fffff3;color:#282217;
+ border:1px solid #c9aa64;border-radius:10px;font:650 .76rem/1.28 DM,system-ui,sans-serif;text-align:left;box-shadow:0 3px 10px #0002}
+.guide-bubble::after{content:'';position:absolute;left:calc(50% - 5px);bottom:-6px;transform:rotate(45deg);width:10px;height:10px;
+ border:solid #c9aa64;border-width:0 1px 1px 0;background:#fffff3}
+.guide-bubble strong,.guide-bubble span{display:block}.guide-bubble strong{font-size:.68rem;color:#705319;margin-bottom:3px}
+#npcActivate,#npcRecheck{margin-bottom:8px}.npc-inside #npcActivate{background:#e8c46f;color:#241b0b}
+#npcLobbyNotice:empty,#npcSteps:empty{display:none}
+@media(max-width:700px){.guide-bubble{width:98px;padding:4px 6px;font-size:.63rem}.guide-bubble strong{font-size:.62rem;margin-bottom:2px}}
