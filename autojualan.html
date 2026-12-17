@@ -5,18 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#111b16">
-<title>Lobi AUTOJUALAN | HAJJI.DIGITAL</title>
+<title>Gerbang 3D AUTOJUALAN | HAJJI.DIGITAL</title>
 <link rel="icon" href="./favicon.png">
-<link rel="stylesheet" href="./autojualan-media/lobi.css?v=1">
+<link rel="stylesheet" href="./autojualan-media/lobi.css?v=3">
+<script type="module" src="/src/autojualanLobby.ts"></script>
 </head>
 <body>
 <a class="skip" href="#konten">Lewati ke konten</a>
 <header class="bar"><a class="wordmark" href="#konten" aria-label="Lobi Autojualan"><span aria-hidden="true">✦</span> AUTOJUALAN</a><span class="review">Uji tampilan</span></header>
 <main id="konten">
 <section class="lobi" aria-labelledby="judul">
+<div class="world" id="scene3d" hidden>
+<h1 class="sr-only">Lobi AUTOJUALAN</h1><canvas id="arena" aria-label="Arena 3D pusat Autojualan"></canvas>
+<p class="world-status" id="worldStatus" role="status">Klik lantai atau pakai tombol panah untuk berjalan.</p>
+<div class="world-tags">
+<button type="button" class="world-tag" data-guide="wa" hidden>Bu Salma · WhatsApp</button>
+<button type="button" class="world-tag" data-guide="threads" hidden>Pak Husen · Threads</button>
+</div>
+<div class="world-dock">
+<div class="walk-pad" aria-label="Tombol gerak">
+<button type="button" data-step="up" aria-label="Maju">↑</button>
+<button type="button" data-step="left" aria-label="Ke kiri">←</button>
+<button type="button" data-step="down" aria-label="Mundur">↓</button>
+<button type="button" data-step="right" aria-label="Ke kanan">→</button>
+</div>
+<div class="quick" aria-label="Pilih loket">
+<button type="button" data-guide="wa">Loket WhatsApp</button>
+<button type="button" data-guide="threads">Loket Threads</button>
+</div>
+</div>
+</div>
+<div id="fallback3d">
 <picture class="scene" aria-hidden="true"><source media="(max-width: 620px)" srcset="./lp3-media/loket-mobile.webp"><img src="./lp3-media/loket-panorama.webp" alt="" fetchpriority="high" width="1440" height="640"></picture>
 <div class="inner">
-<div class="hero"><span class="eyebrow">LOBI AUTOJUALAN</span><h1 id="judul">Mau mulai jualan<br> dari mana?</h1><p>Pilih kanalnya. Di sinilah nanti kamu menghubungkan akun, memilih konten, dan mengatur jadwal.</p></div>
+<div class="hero"><span class="eyebrow">LOBI AUTOJUALAN</span><h1 id="judul">Masuk ke Lobi<br> Autojualan.</h1><p>Kalau arena 3D tidak bisa dibuka di perangkat ini, alur tiap loket tetap bisa dilihat di sini.</p></div>
 <div class="loket" aria-label="Pilihan loket">
 <details class="desk">
 <summary><img src="./lp3-media/bu-salma.webp" alt="" width="52" height="52"><span><small>LOKET 01 · BU SALMA</small><strong>Status WhatsApp</strong><span class="under">Lihat alur</span></span><span class="chevron" aria-hidden="true">⌄</span></summary>
@@ -26,7 +48,13 @@
 <summary><img src="./lp3-media/pak-husen.webp" alt="" width="52" height="52"><span><small>LOKET 02 · PAK HUSEN</small><strong>Threads</strong><span class="under">Lihat alur</span></span><span class="chevron" aria-hidden="true">⌄</span></summary>
 <ol><li>Hubungkan akun Threads.</li><li>Cek draf dan jadwal posting.</li><li>Aktifkan jadwal kalau sudah siap.</li></ol><p class="hint">Koneksi belum tersedia di halaman uji ini.</p>
 </details>
-</div></div></section>
+</div></div></div></section>
+<dialog class="npc-dialog" id="npcDialog" aria-labelledby="npcName"><div class="npc-inside">
+<header><img id="npcPortrait" alt="" width="54" height="54"><div><span class="eyebrow" id="npcChannel"></span><h2 id="npcName"></h2></div></header>
+<p id="npcLine"></p><ol id="npcSteps"></ol>
+<p class="notice3d">Ini uji lobi. Koneksi akun dan pengiriman konten belum diaktifkan.</p>
+<form method="dialog"><button type="submit" autofocus>Kembali ke lobi</button></form>
+</div></dialog>
 <section class="bonus" aria-labelledby="bonus-title"><div><span class="eyebrow">BONUS MEMBER</span><h2 id="bonus-title">Game HAJJI.DIGITAL</h2><p>Latihan manasik tetap punya dunianya sendiri.</p></div><a href="./district.html?board=magic">Buka Distrik Manasik <span aria-hidden="true">→</span></a></section>
 </main>
 </body></html>

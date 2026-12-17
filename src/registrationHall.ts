@@ -146,7 +146,7 @@ function createParking(scene:THREE.Scene){
 
 
 /** Upper floors are built over the original arcade; both departure tunnels stay open. */
-export function createGrandOffice(scene:THREE.Object3D,withVideotron=true){
+export function createGrandOffice(scene:THREE.Object3D,withVideotron=true,branding={title:'HAJJI.DIGITAL',subtitle:'PUSAT PENGARAHAN & PENDAFTARAN',emblem:true}){
  const stone=material(0xf2e9d9),trim=material(0xfffaf0),emerald=material(0xe1d0aa),deep=material(0x8c7049),windowMat=material(0x42474e);
  gold.metalness=.35;
  function cylinder(parent:THREE.Object3D,rt:number,rb:number,h:number,x:number,y:number,z:number,m:THREE.Material,segments=24){
@@ -191,9 +191,9 @@ export function createGrandOffice(scene:THREE.Object3D,withVideotron=true){
  const frame=box(scene,V.width+.38,V.height+.38,.19,V.x,V.y,V.z-.17,gold);frame.name='hajji-videotron-frame';
  const screen=box(scene,V.width,V.height,.065,V.x,V.y,V.z-.075,new THREE.MeshBasicMaterial({color:0x101b1d}));screen.name='hajji-videotron-screen';
  }
- sign(scene,'HAJJI.DIGITAL','PUSAT PENGARAHAN & PENDAFTARAN',0,roof-1.55,front+.22,10.6,2.10);
- const emblemTex=new THREE.TextureLoader().load('./pwa-icon.svg');emblemTex.colorSpace=THREE.SRGBColorSpace;
- const emblem=new THREE.Mesh(new THREE.PlaneGeometry(1.8,1.8),new THREE.MeshBasicMaterial({map:emblemTex,transparent:true,toneMapped:false}));emblem.position.set(7.35,roof-1.55,front+.28);scene.add(emblem);
+ sign(scene,branding.title,branding.subtitle,0,roof-1.55,front+.22,10.6,2.10);
+ if(branding.emblem){const emblemTex=new THREE.TextureLoader().load('./pwa-icon.svg');emblemTex.colorSpace=THREE.SRGBColorSpace;
+ const emblem=new THREE.Mesh(new THREE.PlaneGeometry(1.8,1.8),new THREE.MeshBasicMaterial({map:emblemTex,transparent:true,toneMapped:false}));emblem.position.set(7.35,roof-1.55,front+.28);scene.add(emblem);}
  cylinder(scene,2.5,2.5,.55,0,roof+.35,-8.25,stone,40);
  dome(0,roof+.64,-8.25,2.65,2.65);
  for(const side of [-1,1]){
