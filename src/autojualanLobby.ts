@@ -129,7 +129,7 @@ function init(){
   if(low&&now-stamp<30)return;
   stamp=now;const dt=last?Math.min(.041,(now-last)/1000):0;last=now;
   const width=world.clientWidth,height=world.clientHeight;
-  if(w!==width||h!==height){w=Math.max(1,width);h=Math.max(1,height);renderer.setPixelRatio(Math.min(devicePixelRatio,low?1:1.5));renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=camera.aspect<.8?61:50;camera.updateProjectionMatrix();}
+  if(w!==width||h!==height){w=Math.max(1,width);h=Math.max(1,height);renderer.setPixelRatio(Math.min(devicePixelRatio,low?1:1.5));renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=camera.aspect<.8?62:55;camera.updateProjectionMatrix();}
   move.set(0,0);
   if(!dialog.open){
    for(const k of new Set([...keys,...touchKeys.values()])){const d=dirs[k];if(d){move.x+=d[0];move.y+=d[1];}}
@@ -140,8 +140,8 @@ function init(){
   ring.visible=!!target&&!destination;if(target)ring.position.set(target.x,.03,target.z);
   for(const id of guideKeys){const npc=npcs[id];npc.rotation.y=clamp(Math.atan2(hero.position.x-npc.position.x,hero.position.z-npc.position.z),-1.1,1.1);}
   const portrait=camera.aspect<.82;
-  camPos.set(hero.position.x*.35,portrait?7.25:6.3,hero.position.z*.62+(portrait?10.6:7.8));
-  aim.set(hero.position.x*.16,portrait?4.3:4.9,-4.25);
+  camPos.set(hero.position.x*.35,portrait?7.15:6.45,hero.position.z*.8+(portrait?13.8:12.7));
+  aim.set(hero.position.x*.16,portrait?3.4:2.9,-1.6);
   camera.position.lerp(camPos,first||reduced?1:1-Math.exp(-dt*4));camera.lookAt(aim);camera.updateMatrixWorld();first=false;
   for(const row of labels){const npc=npcs[row.id];projected.copy(npc.position);projected.y+=2.05;projected.project(camera);row.el.hidden=projected.z>1||Math.abs(projected.x)>.94||Math.abs(projected.y)>.86;if(!row.el.hidden){row.el.style.left=(projected.x*.5+.5)*100+'%';row.el.style.top=(.5-projected.y*.5)*100+'%';}}
   updateHumanActors(scene,dt,true,camera);renderer.render(scene,camera);
