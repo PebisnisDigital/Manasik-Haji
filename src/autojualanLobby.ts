@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {createGrandOffice} from './registrationHall.ts';
+import {createAutojualanOffice,officeBounds} from './autojualanOffice.ts';
 import {humanActor, humanBodies, humanPlayer, updateHumanActors} from './characters/HumanActors.ts';
 import {attachAdventureControls, cameraMove} from './adventure/adventureControls.ts';
 import {ThirdPersonCamera, followAlpha} from './adventure/thirdPersonCamera.ts';
@@ -54,7 +54,7 @@ function init(){
  renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
  const scene=new T.Scene();scene.background=new T.Color(0xb8d9ea);scene.fog=new T.Fog(0xb8d9ea,33,70);
  const camera=new T.PerspectiveCamera(61,1,.1,80);
- const cameraWalls=[new T.Box3(new T.Vector3(-11,0,-11),new T.Vector3(11,14,-6.35))];
+ const cameraWalls=[officeBounds()];
  const rig=new ThirdPersonCamera(camera,cameraWalls),presentation=new DistrictCameraPresentation();
  let yaw=Math.PI,heading=Math.PI;
  const low=matchMedia('(pointer: coarse)').matches;
@@ -77,12 +77,7 @@ function init(){
   const panel=new T.Mesh(new T.PlaneGeometry(3.35,1.04),new T.MeshBasicMaterial({map:tex,toneMapped:false}));
   panel.position.set(x,y,z);scene.add(panel);
  }
- createGrandOffice(scene,false,{title:'AUTOJUALAN',subtitle:'PUSAT KONTEN & JADWAL',emblem:false});
- block(18,3.84,4.5,0,1.92,-8.7,cream);
- for(const x of [-6,0,6]){
-  block(2.5,2.6,.12,x,1.3,-6.38,oak);
-  block(2.65,.16,.22,x,2.66,-6.33,gold);
- }
+ createAutojualanOffice(scene);
  const floor=new T.Mesh(new T.PlaneGeometry(64,64),pavingA);floor.rotation.x=-Math.PI/2;floor.position.y=-.04;scene.add(floor);
  const tiles=new T.InstancedMesh(new T.BoxGeometry(1.965,.08,1.965),pavingB,216);
  const matrix=new T.Matrix4();let tile=0;
