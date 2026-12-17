@@ -1,6 +1,11 @@
 import * as T from 'three';
 import {createGrandOffice} from './registrationHall.ts';
-import {humanActor, humanPlayer, updateHumanActors} from './characters/HumanActors.ts';
+import {humanActor, humanBodies, humanPlayer, updateHumanActors} from './characters/HumanActors.ts';
+import {attachAdventureControls, cameraMove} from './adventure/adventureControls.ts';
+import {ThirdPersonCamera, followAlpha} from './adventure/thirdPersonCamera.ts';
+import {DistrictCameraPresentation} from './adventure/districtPresentation.ts';
+import {cameraPrefs} from './gameplayCamera.ts';
+import {sweepGround} from './sim/GroundCollision.ts';
 
 const get=<E extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as E;
 const arena=get<HTMLCanvasElement>('arena'), world=get('scene3d'), fallback=get('fallback3d');
@@ -11,13 +16,10 @@ const guides={
 } as const;
 type Guide=keyof typeof guides;
 const guideKeys:Guide[]=['wa','threads'];
-const hint='Klik lantai untuk jalan. Pilih loket untuk menemui NPC.';
+const hint='Dekati Bu Salma atau Pak Husen untuk ngobrol.';
 const clamp=T.MathUtils.clamp;
-const keys=new Set<string>();
-const touchKeys=new Map<number,string>();
-const dirs:Record<string,readonly [number,number]>={up:[0,-1],left:[-1,0],down:[0,1],right:[1,0]};
-const keyboard:Record<string,string>={w:'up',a:'left',s:'down',d:'right',arrowup:'up',arrowleft:'left',arrowdown:'down',arrowright:'right'};
-let target:T.Vector3|null=null, destination:Guide|null=null, active=true;
+const keys=new Set<string>(), joy={x:0,y:0};
+let active=true;
 function talk(id:Guide){
  if(dialog.open)return;
  const g=guides[id];
@@ -25,7 +27,7 @@ function talk(id:Guide){
  get<HTMLImageElement>('npcPortrait').src=g.portrait;
  get('npcLine').textContent=g.line;
  get('npcSteps').replaceChildren(...g.steps.map(step=>{const li=document.createElement('li');li.textContent=step;return li;}));
- keys.clear();touchKeys.clear();status.textContent='Berbicara dengan '+g.name;
+ keys.clear();status.textContent='Berbicara dengan '+g.name;
  dialog.showModal();
 }
 dialog.addEventListener('close',()=>{status.textContent=hint;});
@@ -33,7 +35,12 @@ function init(){
  const renderer=new T.WebGLRenderer({canvas:arena,antialias:!matchMedia('(pointer: coarse)').matches,powerPreference:'low-power'});
  renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
  const scene=new T.Scene();scene.background=new T.Color(0xb8d9ea);scene.fog=new T.Fog(0xb8d9ea,33,70);
- const camera=new T.PerspectiveCamera(55,1,.1,80);
+ const camera=new T.PerspectiveCamera(61,1,.1,80);
+ const cameraWalls=[new T.Box3(new T.Vector3(-11,0,-11),new T.Vector3(11,14,-6.35))];
+ const rig=new ThirdPersonCamera(camera,cameraWalls),presentation=new DistrictCameraPresentation();
+ let yaw=Math.PI,heading=Math.PI;
+ const low=matchMedia('(pointer: coarse)').matches;
+ if(low)world.dataset.touch='true';
  const hemi=new T.HemisphereLight(0xf3f9ff,0xa19a74,2.25);scene.add(hemi);
  const sun=new T.DirectionalLight(0xffe8bc,2.1);sun.position.set(-8,15,10);scene.add(sun);
  const mat=(color:number)=>new T.MeshStandardMaterial({color,roughness:.82});
@@ -64,88 +71,92 @@ function init(){
  for(let ix=-8;ix<8;ix++)for(let iz=-3;iz<12;iz++)if((ix+iz)%2===0)tiles.setMatrixAt(tile++,matrix.makeTranslation(ix*2+.98,-.042,iz*2+.98));
  tiles.count=tile;scene.add(tiles);
  block(1.5,.012,13,0,.003,5,mat(0xbea97e));
- const masks=new Map<T.Object3D,Guide>();
  const npcs={} as Record<Guide,T.Group>;
  for(const id of guideKeys){
   const g=guides[id], booth=mat(g.color);
   block(3.85,.16,3.95,g.x,.08,-2.8,cream);
-  const base=block(3.72,2.85,.22,g.x,1.60,-4.72,booth);masks.set(base,id);
-  for(const dx of [-1.72,1.72]){const post=block(.19,2.85,.2,g.x+dx,1.60,-1.06,gold);masks.set(post,id);}
-  const roof=block(3.96,.28,4.1,g.x,3.05,-2.86,booth);masks.set(roof,id);
+  block(3.72,2.85,.22,g.x,1.60,-4.72,booth);
+  for(const dx of [-1.72,1.72]){block(.19,2.85,.2,g.x+dx,1.60,-1.06,gold);}
+  block(3.96,.28,4.1,g.x,3.05,-2.86,booth);
   block(3.96,.075,.22,g.x,2.92,-.77,gold);
   sign(g.channel,g.name,g.color,g.x,2.61,-.70);
   block(2.85,1.03,.63,g.x,.66,-3.70,oak);
   block(3,.1,.77,g.x,1.22,-3.70,cream);
   const npc=humanActor(scene,0xf5ead8,id==='wa',undefined,undefined,{palette:id==='wa'?9:8,build:1,brightness:1,registration:true});
   npc.position.set(g.x,.16,-1.82);npcs[id]=npc;
-  const hit=new T.Mesh(new T.BoxGeometry(1.06,1.85,.85),new T.MeshBasicMaterial());hit.position.set(g.x,.95,-1.82);hit.layers.set(1);scene.add(hit);masks.set(hit,id);
  }
- const hero=humanPlayer(scene,'female','casual');hero.position.set(0,.015,8);hero.rotation.y=Math.PI;
- const ring=new T.Mesh(new T.RingGeometry(.26,.33,28),new T.MeshBasicMaterial({color:0xf3c664,side:T.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.visible=false;scene.add(ring);
- const ray=new T.Raycaster();ray.layers.enable(1);
- const point=new T.Vector2(), ground=new T.Plane(new T.Vector3(0,1,0),0);
- const aim=new T.Vector3(), camPos=new T.Vector3(), projected=new T.Vector3(), move=new T.Vector2();
- const labels=guideKeys.map(id=>({id,el:world.querySelector<HTMLButtonElement>('.world-tag[data-guide="'+id+'"]')!}));
- function go(id:Guide){
-  if(!active||dialog.open)return;
-  destination=id;
-  target=new T.Vector3(guides[id].x,.015,.45);status.textContent='Menuju '+guides[id].name+'…';
+ const hero=humanPlayer(scene,'female','casual');hero.position.set(0,.015,8);hero.rotation.y=heading;
+ const action=get<HTMLButtonElement>('npcAction'),actionText=get('npcActionText'),mapPlayer=document.getElementById('lobbyMapPlayer')!;
+ const projected=new T.Vector3(),eye=new T.Vector3(),lookTo=new T.Vector3();
+ const bodies=humanBodies(scene,hero);
+ const layout=(x:number,z:number)=>Math.abs(x)<=10&&z>=-3.04&&z<=14&&
+   !guideKeys.some(id=>[-1.72,1.72].some(dx=>Math.hypot(x-(guides[id].x+dx),z+1.06)<.36));
+ function near(){
+  let selected:Guide|null=null, d=2.65;
+  for(const id of guideKeys){const p=npcs[id].position,range=Math.hypot(hero.position.x-p.x,hero.position.z-p.z);
+   if(range<d){selected=id;d=range;}}
+  return selected;
  }
- const onKey=(e:KeyboardEvent,down:boolean)=>{
-  if(!active||dialog.open||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target instanceof HTMLInputElement)return;
-  const d=keyboard[e.key.toLowerCase()];
-  if(d){if(e.target instanceof HTMLButtonElement&&!e.key.startsWith('Arrow'))return;e.preventDefault();if(down)keys.add(d);else keys.delete(d);return;}
-  if(down&&e.key==='Enter'&&(e.target===document.body||e.target===arena)){
-   const closest=guideKeys.find(id=>Math.hypot(hero.position.x-guides[id].x,hero.position.z+1.82)<2.65);
-   if(closest){e.preventDefault();talk(closest);}
-  }
- };
- window.addEventListener('keydown',e=>onKey(e,true));
- window.addEventListener('keyup',e=>onKey(e,false));
- window.addEventListener('blur',()=>{keys.clear();touchKeys.clear();});
- for(const b of world.querySelectorAll<HTMLButtonElement>('[data-guide]'))b.addEventListener('click',()=>go(b.dataset.guide as Guide));
- for(const b of world.querySelectorAll<HTMLButtonElement>('[data-step]')){
-  b.addEventListener('pointerdown',e=>{b.setPointerCapture(e.pointerId);touchKeys.set(e.pointerId,b.dataset.step!);});
-  for(const event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,e=>touchKeys.delete((e as PointerEvent).pointerId));
-  b.addEventListener('click',e=>{if(e.detail!==0)return;const d=dirs[b.dataset.step!];target=new T.Vector3(clamp(hero.position.x+d[0],-9,9),.015,clamp(hero.position.z+d[1],-.55,12));destination=null;});
+ function interact(){
+  if(!controls.playable())return;
+  const id=near();if(id){controls.clear();talk(id);}
  }
- arena.addEventListener('pointerup',e=>{
-  if(!active||dialog.open||e.button!==0)return;
-  const rect=arena.getBoundingClientRect();
-  point.set((e.clientX-rect.left)/rect.width*2-1,1-(e.clientY-rect.top)/rect.height*2);
-  ray.setFromCamera(point,camera);
-  const hit=ray.intersectObjects(Array.from(masks.keys()),false)[0];if(hit){go(masks.get(hit.object)!);return;}
-  const p=ray.ray.intersectPlane(ground,new T.Vector3());
-  if(p&&p.z>=-1&&p.z<22){destination=null;target=new T.Vector3(clamp(p.x,-9,9),.015,clamp(p.z,-.55,12));status.textContent=hint;}
- });
+ function resetCamera(){
+  yaw=heading;rig.reset();
+ }
+ const controls=attachAdventureControls({canvas:arena,keys,joy,active:()=>active&&!dialog.open,
+  look:(dx,dy)=>{yaw-=dx*.004;rig.orbitPitch(dy);},interact,pause:resetCamera});
+ document.body.classList.add('simplePlay');
+ const pad=document.body.querySelector('.arenaLookPad');if(pad)world.append(pad);
+ action.onclick=interact;
+ get('cameraReset').onclick=resetCamera;
+ dialog.addEventListener('close',()=>{controls.clear();rig.reset();});
  world.hidden=false;fallback.hidden=true;
- let w=0,h=0,last=0,first=true,stamp=0;
- const low=matchMedia('(pointer: coarse)').matches;
- const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
- const stop=()=>{active=false;world.hidden=true;fallback.hidden=false;renderer.setAnimationLoop(null);};
+ let w=0,h=0,last=0,stamp=0;
+ const stop=()=>{active=false;controls.dispose();document.body.classList.remove('simplePlay');world.hidden=true;fallback.hidden=false;renderer.setAnimationLoop(null);};
  arena.addEventListener('webglcontextlost',stop,{once:true});
  renderer.setAnimationLoop((now:number)=>{
   if(!active||document.hidden)return;
   if(low&&now-stamp<30)return;
   stamp=now;const dt=last?Math.min(.041,(now-last)/1000):0;last=now;
   const width=world.clientWidth,height=world.clientHeight;
-  if(w!==width||h!==height){w=Math.max(1,width);h=Math.max(1,height);renderer.setPixelRatio(Math.min(devicePixelRatio,low?1:1.5));renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=camera.aspect<.8?62:55;camera.updateProjectionMatrix();}
-  move.set(0,0);
-  if(!dialog.open){
-   for(const k of new Set([...keys,...touchKeys.values()])){const d=dirs[k];if(d){move.x+=d[0];move.y+=d[1];}}
-   if(move.lengthSq()){target=null;if(destination)status.textContent=hint;destination=null;move.normalize();}
-   else if(target){move.set(target.x-hero.position.x,target.z-hero.position.z);if(move.length()<.19){target=null;move.set(0,0);if(destination){const id=destination;destination=null;hero.rotation.y=Math.PI;talk(id);}}else move.normalize();}
-   if(move.lengthSq()){hero.position.x=clamp(hero.position.x+move.x*dt*5,-9,9);hero.position.z=clamp(hero.position.z+move.y*dt*5,-.55,12);hero.rotation.y=Math.atan2(move.x,move.y);}
+  if(w!==width||h!==height){w=Math.max(1,width);h=Math.max(1,height);renderer.setPixelRatio(Math.min(devicePixelRatio,low?1:1.5));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+  if(controls.playable()){
+   const forward=Number(keys.has('KeyW')||keys.has('ArrowUp'))-Number(keys.has('KeyS')||keys.has('ArrowDown'))-joy.y;
+   const right=Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft'))+joy.x;
+   const m=cameraMove(forward,right,yaw),speed=keys.has('ShiftLeft')||keys.has('ShiftRight')?4.4:2.8;
+   if(Math.hypot(m.x,m.z)>1e-4){
+    const p=hero.position,moved=sweepGround(p,{x:p.x+m.x*speed*dt,z:p.z+m.z*speed*dt},bodies,layout);
+    if(Math.hypot(p.x-moved.x,p.z-moved.z)>.0001){
+     const desired=Math.atan2(m.x,m.z),turn=desired-heading;heading+=Math.atan2(Math.sin(turn),Math.cos(turn))*followAlpha(14,dt);
+     p.x=moved.x;p.z=moved.z;hero.rotation.y=heading;
+    }
+   }
   }
-  ring.visible=!!target&&!destination;if(target)ring.position.set(target.x,.03,target.z);
-  for(const id of guideKeys){const npc=npcs[id];npc.rotation.y=clamp(Math.atan2(hero.position.x-npc.position.x,hero.position.z-npc.position.z),-1.1,1.1);}
-  const portrait=camera.aspect<.82;
-  camPos.set(hero.position.x*.35,portrait?7.15:6.45,hero.position.z*.8+(portrait?13.8:12.7));
-  aim.set(hero.position.x*.16,portrait?3.4:2.9,-1.6);
-  camera.position.lerp(camPos,first||reduced?1:1-Math.exp(-dt*4));camera.lookAt(aim);camera.updateMatrixWorld();first=false;
-  for(const row of labels){const npc=npcs[row.id];projected.copy(npc.position);projected.y+=2.05;projected.project(camera);row.el.hidden=projected.z>1||Math.abs(projected.x)>.94||Math.abs(projected.y)>.86;if(!row.el.hidden){row.el.style.left=(projected.x*.5+.5)*100+'%';row.el.style.top=(.5-projected.y*.5)*100+'%';}}
+  const closest=near();
+  for(const id of guideKeys){const npc=npcs[id];const angle=Math.atan2(hero.position.x-npc.position.x,hero.position.z-npc.position.z);npc.rotation.y=clamp(angle,-1.9,1.9);}
+  hero.visible=cameraPrefs.mode!=='first'&&!dialog.open;
+  presentation.update(hero.position,yaw,dt);rig.framing=presentation.framing;
+  if(dialog.open&&closest){
+   const p=npcs[closest].position;
+   eye.set(hero.position.x,1.57,hero.position.z);
+   camera.position.lerp(eye,followAlpha(9,dt));lookTo.set(p.x,1.58,p.z);camera.lookAt(lookTo);camera.updateMatrixWorld();
+  }else rig.update(presentation.focus.x,presentation.focus.z,presentation.focus.yaw,dt,{eye:1.52});
+  action.hidden=!closest||dialog.open;
+  if(closest&&!dialog.open){
+   const p=npcs[closest].position;projected.copy(p);projected.y+=2.1;projected.project(camera);
+   if(projected.z<1&&projected.z>-1&&Math.abs(projected.x)<.73&&Math.abs(projected.y)<.78){
+    action.style.left=(projected.x*.5+.5)*100+'%';action.style.top=(.5-projected.y*.5)*100+'%';
+   }else{action.style.left='50%';action.style.top='85%';}
+   const label='Bicara dengan '+guides[closest].name;
+   if(actionText.textContent!==label){actionText.textContent=label;action.setAttribute('aria-label',label);}
+   const message='Dekat '+guides[closest].name+' · '+(low?'ketuk Bicara':'tekan E untuk bicara');
+   if(status.textContent!==message)status.textContent=message;
+  }else if(!dialog.open&&status.textContent!==hint)status.textContent=hint;
+  mapPlayer.setAttribute('transform','translate('+ (58+hero.position.x*5.5).toFixed(1)+' '+(43+hero.position.z*3.1).toFixed(1)+') rotate('+((Math.PI-heading)*180/Math.PI).toFixed(1)+')');
   updateHumanActors(scene,dt,true,camera);renderer.render(scene,camera);
-  world.dataset.ready='true';
+  if(!world.dataset.ready)world.dataset.ready='true';
  });
+
 }
 try{init();}catch(e){console.warn('Arena Autojualan belum bisa dibuka di perangkat ini.',e);world.hidden=true;fallback.hidden=false;}
