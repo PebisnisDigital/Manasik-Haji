@@ -62,11 +62,9 @@ export function mountLobbyMenus(h:Hooks){
   return ul;
  }
  const icons:Record<string,string>={"affiliate":"<circle cx=\"18\" cy=\"5\" r=\"3\"/><circle cx=\"6\" cy=\"12\" r=\"3\"/><circle cx=\"18\" cy=\"19\" r=\"3\"/><path d=\"m8.6 10.5 6.8-4m-6.8 7 6.8 4\"/>","commission":"<rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M2 9a4 4 0 0 0 4-4m12 0a4 4 0 0 0 4 4M2 15a4 4 0 0 1 4 4m12 0a4 4 0 0 1 4-4\"/>","support":"<path d=\"M20.4 11.7a8.5 8.5 0 0 1-12.6 7.5L3 20.5l1.3-4.7a8.5 8.5 0 1 1 16.1-4.1Z\"/><path d=\"M8.2 7.8c-.7.4-.9 1.3-.6 2.2.8 2.4 2.9 4.5 5.2 5.3.9.3 1.8 0 2.3-.7l.5-.8-2.4-1.2-.8.8c-1.3-.5-2.1-1.3-2.6-2.6l.7-.8-1.1-2.4-.8.2Z\"/>","autojualan":"<path d=\"M3 11v2a2 2 0 0 0 2 2h2l3 5h2l-2-5 10 4V5L7 9H5a2 2 0 0 0-2 2Z\"/><path d=\"M22 9v6\"/>","bank":"<path d=\"M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14\"/>"};
- let mission:HTMLButtonElement|null=null;
  for(const b of document.querySelectorAll<HTMLButtonElement>('[data-menu]')){
  const key=b.dataset.menu||'';
- if(key==='missions')mission=b;
- else{const label=key==='autojualan'?'AUTOJUALAN':key==='bank'?'BANK KONTEN':(b.textContent?.trim().replace(/^[^\p{L}]+/u,'')||'');
+ if(key!=='missions'){const label=key==='autojualan'?'AUTOJUALAN':key==='bank'?'BANK KONTEN':(b.textContent?.trim().replace(/^[^\p{L}]+/u,'')||'');
  b.textContent='';b.insertAdjacentHTML('afterbegin',svg(icons[key]||''));
  const caption=node('span',label);caption.className='hud-label';b.append(caption);}
  b.onclick=()=>{
@@ -75,12 +73,12 @@ export function mountLobbyMenus(h:Hooks){
    open('Autojualan',b,node('p','Pilih loket untuk mencoba alur WhatsApp atau Threads. Koneksi dan penjadwalan sungguhan tetap hanya lewat akses member.'),missions(),links(link('Buka Autojualan di Distrik',district+'&autojualan=1',true),link('Akses member',member)));return;
   }
   if(id==='missions'){
-   open('Papan Perjalanan',b,node('p','Misi lobi: temui kedua pemandu Autojualan. Untuk level manasik dan Gedung Oleh-Oleh, masuk ke Distrik.'),missions(),links(link('Buka Distrik Manasik',district,true)));return;
+   open('Misi Autojualan',b,node('p','Misi lobi: temui kedua pemandu Autojualan. Untuk level manasik dan Gedung Oleh-Oleh, masuk ke Distrik.'),missions(),links(link('Buka Distrik Manasik',district,true)));return;
   }
   if(!Object.hasOwn(features,id))return;
   const f=features[id as keyof typeof features];
   open(f.title,b,node('p',f.note),links(link(f.action,f.path,true),link('Akses member',member)));
  };}
  menu.hidden=false;
- return {openSettings:()=>gear.click(),openMissions:()=>mission?.click(),isOpen:()=>!!document.querySelector('dialog[open]')};
+ return {openSettings:()=>gear.click(),isOpen:()=>!!document.querySelector('dialog[open]')};
 }
