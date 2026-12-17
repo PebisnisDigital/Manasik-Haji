@@ -7,12 +7,21 @@
 <meta name="theme-color" content="#111b16">
 <title>Gerbang 3D AUTOJUALAN | HAJJI.DIGITAL</title>
 <link rel="icon" href="./favicon.png">
-<link rel="stylesheet" href="./autojualan-media/lobi.css?v=4">
+<link rel="stylesheet" href="./autojualan-media/lobi.css?v=5">
 <script type="module" src="/src/autojualanLobby.ts"></script>
 </head>
 <body>
 <a class="skip" href="#konten">Lewati ke konten</a>
-<header class="bar"><a class="wordmark" href="#konten" aria-label="Lobi Autojualan"><span aria-hidden="true">✦</span> AUTOJUALAN</a><span class="review">Uji tampilan</span></header>
+<header class="bar"><a class="wordmark" href="#konten" aria-label="Lobi Autojualan"><span aria-hidden="true">✦</span> AUTOJUALAN</a><span class="review">Uji lobi</span>
+<nav class="lobby-menu" aria-label="Menu Distrik di lobi Autojualan" hidden>
+<button type="button" data-menu="missions" aria-haspopup="dialog"><span aria-hidden="true">▤</span>Misi</button>
+<button type="button" data-menu="affiliate" aria-haspopup="dialog"><span aria-hidden="true">⌘</span>Affiliate</button>
+<button type="button" data-menu="commission" aria-haspopup="dialog"><span aria-hidden="true">◈</span>Komisi</button>
+<button type="button" data-menu="support" aria-haspopup="dialog"><span aria-hidden="true">◉</span>Grup WA</button>
+<button type="button" data-menu="autojualan" aria-haspopup="dialog"><span aria-hidden="true">⚑</span>Autojualan</button>
+<button type="button" data-menu="bank" aria-haspopup="dialog"><span aria-hidden="true">▥</span>Bank Konten</button>
+<button type="button" id="lobbyGear" class="iconButton" aria-label="Pengaturan" aria-haspopup="dialog"><span aria-hidden="true">⚙</span>Pengaturan</button>
+</nav></header>
 <main id="konten">
 <section class="lobi" aria-labelledby="judul">
 <div class="world" id="scene3d" hidden>
@@ -28,7 +37,7 @@
 </aside>
 <div class="world-dock">
 <div class="stake"><div id="joy" role="group" aria-label="Joystick jalan"><span id="knob"></span></div><span class="movement-label">PANEL JALAN</span></div>
-<div class="world-actions"><button type="button" id="cameraReset" aria-label="Atur kamera ke belakang">↻ Kamera</button></div>
+<div class="world-actions"><button type="button" id="lobbySprint" aria-pressed="false">Lari</button><button type="button" id="cameraReset" aria-label="Atur kamera ke belakang">↻ Kamera</button></div>
 </div>
 <button type="button" id="npcAction" class="npc-action" hidden><span id="npcActionText"></span><kbd>E</kbd></button>
 </div>
@@ -52,6 +61,10 @@
 <p class="notice3d">Ini uji lobi. Koneksi akun dan pengiriman konten belum diaktifkan.</p>
 <form method="dialog"><button type="submit" autofocus>Kembali ke lobi</button></form>
 </div></dialog>
+<dialog class="lobby-panel" id="lobbyPanel" aria-labelledby="lobbyPanelTitle">
+<header><h2 id="lobbyPanelTitle"></h2><form method="dialog"><button type="submit" aria-label="Tutup menu">×</button></form></header>
+<div id="lobbyPanelBody"></div>
+</dialog>
 <section class="bonus" aria-labelledby="bonus-title"><div><span class="eyebrow">BONUS MEMBER</span><h2 id="bonus-title">Game HAJJI.DIGITAL</h2><p>Latihan manasik tetap punya dunianya sendiri.</p></div><a href="./district.html?board=magic">Buka Distrik Manasik <span aria-hidden="true">→</span></a></section>
 </main>
 </body></html>
