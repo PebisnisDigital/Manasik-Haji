@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#111b16">
 <title>Gerbang 3D AUTOJUALAN | HAJJI.DIGITAL</title>
 <link rel="icon" href="./favicon.png">
-<link rel="stylesheet" href="./autojualan-media/lobi.css?v=3">
+<link rel="stylesheet" href="./autojualan-media/lobi.css?v=4">
 <script type="module" src="/src/autojualanLobby.ts"></script>
 </head>
 <body>
@@ -17,23 +17,20 @@
 <section class="lobi" aria-labelledby="judul">
 <div class="world" id="scene3d" hidden>
 <h1 class="sr-only">Lobi AUTOJUALAN</h1><canvas id="arena" aria-label="Arena 3D pusat Autojualan"></canvas>
-<p class="world-status" id="worldStatus" role="status">Klik lantai atau pakai tombol panah untuk berjalan.</p>
-<div class="world-tags">
-<button type="button" class="world-tag" data-guide="wa" hidden>Bu Salma · WhatsApp</button>
-<button type="button" class="world-tag" data-guide="threads" hidden>Pak Husen · Threads</button>
-</div>
+<p class="world-status" id="worldStatus" role="status">WASD / joystick untuk jalan · Geser layar untuk putar kamera.</p>
+<aside class="lobby-map" aria-label="Peta lobi Autojualan">
+<svg viewBox="0 0 116 92" aria-label="Posisi avatar dan dua loket" role="img">
+<rect x="6" y="5" width="104" height="21" rx="4" fill="#817354"/><path d="M58 25v62" stroke="#728473" stroke-width="17"/>
+<rect x="29" y="25" width="18" height="17" rx="3" fill="#519474"/><rect x="69" y="25" width="18" height="17" rx="3" fill="#967ab3"/>
+<circle cx="38" cy="38" r="3" fill="#f3ce80"/><circle cx="78" cy="38" r="3" fill="#f3ce80"/>
+<path id="lobbyMapPlayer" d="M0-5 4 4 0 2-4 4Z" fill="white" stroke="#162c25" stroke-width="1.4"/>
+</svg><small>PELATARAN AUTOJUALAN</small>
+</aside>
 <div class="world-dock">
-<div class="walk-pad" aria-label="Tombol gerak">
-<button type="button" data-step="up" aria-label="Maju">↑</button>
-<button type="button" data-step="left" aria-label="Ke kiri">←</button>
-<button type="button" data-step="down" aria-label="Mundur">↓</button>
-<button type="button" data-step="right" aria-label="Ke kanan">→</button>
+<div class="stake"><div id="joy" role="group" aria-label="Joystick jalan"><span id="knob"></span></div><span class="movement-label">PANEL JALAN</span></div>
+<div class="world-actions"><button type="button" id="cameraReset" aria-label="Atur kamera ke belakang">↻ Kamera</button></div>
 </div>
-<div class="quick" aria-label="Pilih loket">
-<button type="button" data-guide="wa">Loket WhatsApp</button>
-<button type="button" data-guide="threads">Loket Threads</button>
-</div>
-</div>
+<button type="button" id="npcAction" class="npc-action" hidden><span id="npcActionText"></span><kbd>E</kbd></button>
 </div>
 <div id="fallback3d">
 <picture class="scene" aria-hidden="true"><source media="(max-width: 620px)" srcset="./lp3-media/loket-mobile.webp"><img src="./lp3-media/loket-panorama.webp" alt="" fetchpriority="high" width="1440" height="640"></picture>
