@@ -20,7 +20,7 @@
 .lobby-map svg{width:100%;display:block}.lobby-map small{font-size:.47rem;letter-spacing:.035em;margin-top:3px}
 .world .npc-action{position:absolute;z-index:3;transform:translate(-50%,-100%);padding:7px 11px;max-width:calc(100% - 32px);font-weight:800;white-space:nowrap;font-size:.85rem;color:#252014;background:#efcd83;box-shadow:0 2px 8px #0005}
 .npc-action kbd{margin-left:7px;padding:2px 5px;background:#302a19;color:#fff5df;border-radius:3px}
-.world[data-touch] .npc-action kbd,.world:not([data-touch]) .arenaLookPad{display:none}
+ .world[data-touch] .npc-action kbd{display:none}
 @media(max-width:660px){.lobby-map{width:78px}.lobby-map small{font-size:.39rem}.world-status{top:15px;left:102px;right:12px;max-width:none;width:auto;transform:none;font-size:.72rem;text-align:left}.world #joy,.world .arenaLookPad{width:75px;height:75px}}
 .npc-dialog{width:min(440px,calc(100% - 28px));border:1px solid #bba87a;border-radius:16px;background:#1b2a22;color:#fff4de;padding:0;box-shadow:0 16px 55px #0009}
 .npc-dialog::backdrop{background:#06100bc2}.npc-inside{padding:20px}.npc-inside header{display:flex;align-items:center;gap:12px}.npc-inside img{border-radius:50%;object-fit:cover;background:#dbc78f}.npc-inside h2{margin:2px 0;font-size:1.32rem}.npc-inside ol{padding-left:22px}.notice3d{font-size:.83rem;color:#ead8ae}.npc-inside button{width:100%;font-weight:800}
@@ -28,12 +28,6 @@
 
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 
-.bar{justify-content:flex-start;flex-wrap:wrap;gap:8px 12px;padding-top:8px;padding-bottom:8px;min-height:64px}
-.bar .review{color:#645731;border-color:#887651;margin-inline-start:auto}
-.lobby-menu{display:grid;grid-template-columns:repeat(8,minmax(54px,1fr));justify-content:end;align-items:stretch;gap:5px;width:100%;min-width:0}
-.lobby-menu button{position:relative!important;inset:auto!important;transform:none!important;width:auto!important;height:auto!important;min-width:0!important;min-height:42px!important;font:750 clamp(.54rem,1.6vw,.69rem)/1.15 DM,system-ui,sans-serif!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 2px!important;border:1px solid #ad946a!important;border-radius:8px;background:#fbf7ea;color:#513c19;cursor:pointer;white-space:normal;text-align:center}
-.lobby-menu button:hover{background:#f3e2b0}.lobby-menu button span{font-size:1.04rem;line-height:1}.lobby-menu button svg{width:22px;height:19px;vertical-align:middle}
-.lobby-menu button:focus-visible,.lobby-panel button:focus-visible,.lobby-panel a:focus-visible,.lobby-panel input:focus-visible,.lobby-panel select:focus-visible{outline:2px solid #edbd63;outline-offset:3px}
 .lobby-panel{width:min(500px,calc(100% - 28px));max-height:min(82svh,680px);overflow:auto;border:1px solid #bc9f67;border-radius:13px;padding:0;background:#fbf7ef;color:#281e10;box-shadow:0 14px 60px #0008}
 .lobby-panel::backdrop{background:#111a15bb}.lobby-panel header{position:sticky;top:0;background:#fbf7ef;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #dbca9f;padding:10px 15px;z-index:1}.lobby-panel h2{margin:0;font-size:1.17rem}.lobby-panel header button{min-width:36px;min-height:36px;font-size:1.25rem}
 #lobbyPanelBody{padding:13px 15px 17px}.lobby-panel p{margin:0 0 13px}.lobby-panel select{min-height:36px;max-width:100%;font:inherit}
@@ -41,5 +35,60 @@
 .lobby-panel .menu-primary{background:#285046;color:white;border-color:#21453c}.lobby-panel .menu-links{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
 .lobby-panel ul{margin:0;padding:0;list-style:none;display:grid;gap:7px}.lobby-panel li{padding:9px 10px;background:#f0eadc;border-radius:8px}.lobby-panel li button{margin-top:7px}.lobby-panel li strong,.lobby-panel li small{display:block}
 .lobby-panel .gameplaySettingsRows{display:grid;gap:8px}.lobby-panel .gameplaySettingsRows label{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.lobby-panel .gameplaySettingsRows select{width:auto}.lobby-panel .gameplaySettingsRows input[type=range]{min-width:90px;max-width:100%}
-@media(min-width:1000px){.bar .review{margin-inline-start:0}.lobby-menu{width:auto;margin-inline-start:auto;grid-template-columns:repeat(8,minmax(55px,auto))}}
-@media(max-width:620px){.lobby-menu{grid-template-columns:repeat(4,minmax(0,1fr))}.world{height:calc(100svh - 145px)}.world-actions{display:grid;grid-template-columns:auto auto}.world .arenaLookPad{bottom:78px}}
+
+/* These controls float over the scene, consistent with the District HUD. */
+body.lobby-playing{height:100dvh;overflow:hidden}
+.lobby-playing .bonus{display:none}
+.lobby-playing .lobi{min-height:0}
+html body.lobby-playing .world{height:100dvh;min-height:0;max-height:none}
+.world-status:not([data-route]){position:absolute;clip-path:inset(50%);width:1px;height:1px;padding:0;overflow:hidden}
+.world-status[data-route]{top:auto;bottom:max(12px,env(safe-area-inset-bottom));left:50%;right:auto;max-width:calc(100% - 210px);width:max-content;transform:translateX(-50%);text-align:center}
+.lobby-menu{position:absolute;z-index:7;top:max(18px,env(safe-area-inset-top));right:max(21px,env(safe-area-inset-right));display:flex;justify-content:flex-end;align-items:flex-start;gap:clamp(10px,1.4vw,24px);padding-bottom:20px}
+html body .lobby-menu button{
+ position:relative!important;inset:auto!important;transform:none!important;box-shadow:none!important;
+ display:grid!important;place-items:center!important;
+ width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+ margin:0!important;padding:0!important;border:1px solid #eac778!important;border-radius:12px!important;
+ background:#fffdf7!important;color:#25211b!important;
+ font:500 10px/1.1 DM,system-ui,sans-serif!important;overflow:visible!important;cursor:pointer
+}
+html body .lobby-menu button:disabled{opacity:.56;cursor:default}
+html body .lobby-menu button:hover:not(:disabled){background:#f8eccb!important}
+html body .lobby-menu button svg{display:block;width:22px;height:22px;color:#25211b;stroke:#25211b}
+html body .lobby-menu button[data-menu=support] svg{color:#11864d;stroke:#11864d}
+html body .lobby-menu button .hud-label{
+ display:block;position:absolute;top:calc(100% + 5px);left:50%;transform:translateX(-50%);width:max-content;
+ font:600 10px/1 DM,system-ui,sans-serif;color:#17150f;text-shadow:0 0 3px #fff6dc,0 0 4px #fff6dc
+}
+html body .lobby-menu button[data-menu=bank] .hud-label{font-size:8px}
+html body .lobby-menu button[data-menu=autojualan] .hud-label{font-size:9px}
+.world-dock{left:max(22px,env(safe-area-inset-left));bottom:max(23px,env(safe-area-inset-bottom));right:auto}
+html body .world #joy,html body .world .arenaLookPad{
+ width:104px;height:104px;border:1px solid #dab56f;border-radius:50%;background:rgba(24,26,22,.36);box-shadow:none
+}
+html body .world #knob,html body .world .arenaLookPad span{width:38%;height:38%;border:1px solid #fff0ca;background:#cbae70}
+.world .arenaLookPad{right:max(22px,env(safe-area-inset-right));bottom:max(23px,env(safe-area-inset-bottom))}
+.world .arenaLookPad::after{display:none}
+html body .world button.lobby-map{
+ position:absolute;top:max(18px,env(safe-area-inset-top));left:max(22px,env(safe-area-inset-left));z-index:4;pointer-events:auto;
+ width:150px;border:1px solid #eac778;border-radius:13px;background:#151514;color:#fff3d3;text-align:center;padding:7px 7px 6px;
+ box-shadow:0 5px 13px #0003
+}
+.world .lobby-map small{font-size:.58rem;white-space:nowrap}
+.world .lobby-map strong{display:block;margin-top:4px;border-top:1px solid #786343;padding-top:2px;color:#f4d283;font-size:.84rem}
+body:not(.lobby-playing) #fallback3d .inner{padding-top:98px}
+@media(max-width:700px){
+ .lobby-menu{top:max(11px,env(safe-area-inset-top));right:max(9px,env(safe-area-inset-right));gap:5px}
+ html body .lobby-menu button{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;border-radius:9px!important}
+ html body .lobby-menu button svg{width:18px;height:18px}
+ html body .lobby-menu button .hud-label{font-size:8px;top:calc(100% + 4px)}
+ html body .lobby-menu button[data-menu=bank] .hud-label{font-size:6.6px}
+ html body .lobby-menu button[data-menu=autojualan] .hud-label{font-size:7px}
+ html body .world button.lobby-map{top:75px;left:max(10px,env(safe-area-inset-left));width:83px;padding:5px}
+ .world .lobby-map small{font-size:.4rem}.world .lobby-map strong{font-size:.65rem}
+ html body .world #joy,html body .world .arenaLookPad{width:80px;height:80px}
+ .world-dock{left:max(12px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom))}
+ .world .arenaLookPad{right:max(12px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom))}
+ .world-status[data-route]{max-width:calc(100% - 190px);bottom:max(19px,env(safe-area-inset-bottom));font-size:.64rem}
+}
+@media(max-width:330px){.lobby-menu{display:grid;grid-template-columns:repeat(4,36px);row-gap:18px}html body .world button.lobby-map{top:12px}body:not(.lobby-playing) #fallback3d .inner{padding-top:130px}}
