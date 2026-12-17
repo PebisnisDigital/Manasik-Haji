@@ -40,6 +40,9 @@ function talk(id:Guide){
  dialog.showModal();
 }
 dialog.addEventListener('close',()=>{status.textContent=hint;});
+function showFallback(){
+ world.hidden=true;fallback.hidden=false;document.body.dataset.lobbyEntry='fallback';
+}
 function init(){
  const renderer=new T.WebGLRenderer({canvas:arena,antialias:!matchMedia('(pointer: coarse)').matches,powerPreference:'low-power'});
  const budget=createRenderBudget(renderer);
@@ -166,7 +169,7 @@ function init(){
  dialog.addEventListener('close',()=>rig.reset());
  world.hidden=false;fallback.hidden=true;playing=true;document.body.classList.add('lobby-playing');
  let w=0,h=0,last=0;
- const stop=()=>{active=playing=false;audio.stop();budget.dispose();controls.dispose();document.body.classList.remove('simplePlay','lobby-playing');world.hidden=true;fallback.hidden=false;renderer.setAnimationLoop(null);};
+ const stop=()=>{active=playing=false;audio.stop();budget.dispose();controls.dispose();document.body.classList.remove('simplePlay','lobby-playing');showFallback();renderer.setAnimationLoop(null);};
  arena.addEventListener('webglcontextlost',stop,{once:true});
  renderer.setAnimationLoop((now:number)=>{
   if(!active||document.hidden)return;
@@ -213,8 +216,11 @@ function init(){
   destination.visible=!!marked;if(marked)destination.position.set(guides[marked].x,.024,.6);
   mapPlayer.setAttribute('transform','translate('+ (58+hero.position.x*5.5).toFixed(1)+' '+(43+hero.position.z*3.1).toFixed(1)+') rotate('+((Math.PI-heading)*180/Math.PI).toFixed(1)+')');
   updateHumanActors(scene,dt,true,camera);budget.draw(now,scene,camera,menus.isOpen());
-  if(!world.dataset.ready)world.dataset.ready='true';
+  if(!world.dataset.ready){
+   world.dataset.ready='true';
+   document.body.dataset.lobbyEntry='arena';
+  }
  });
 
 }
-try{init();}catch(e){console.warn('Arena Autojualan belum bisa dibuka di perangkat ini.',e);world.hidden=true;fallback.hidden=false;}
+try{init();}catch(e){console.warn('Arena Autojualan belum bisa dibuka di perangkat ini.',e);showFallback();}
