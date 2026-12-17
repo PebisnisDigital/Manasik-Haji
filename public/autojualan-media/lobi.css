@@ -27,3 +27,19 @@
 @media(max-width:620px){.world{height:calc(100svh - 62px);min-height:430px;max-height:780px}}
 
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+
+.bar{justify-content:flex-start;flex-wrap:wrap;gap:8px 12px;padding-top:8px;padding-bottom:8px;min-height:64px}
+.bar .review{color:#645731;border-color:#887651;margin-inline-start:auto}
+.lobby-menu{display:grid;grid-template-columns:repeat(8,minmax(54px,1fr));justify-content:end;align-items:stretch;gap:5px;width:100%;min-width:0}
+.lobby-menu button{position:relative!important;inset:auto!important;transform:none!important;width:auto!important;height:auto!important;min-width:0!important;min-height:42px!important;font:750 clamp(.54rem,1.6vw,.69rem)/1.15 DM,system-ui,sans-serif!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 2px!important;border:1px solid #ad946a!important;border-radius:8px;background:#fbf7ea;color:#513c19;cursor:pointer;white-space:normal;text-align:center}
+.lobby-menu button:hover{background:#f3e2b0}.lobby-menu button span{font-size:1.04rem;line-height:1}.lobby-menu button svg{width:22px;height:19px;vertical-align:middle}
+.lobby-menu button:focus-visible,.lobby-panel button:focus-visible,.lobby-panel a:focus-visible,.lobby-panel input:focus-visible,.lobby-panel select:focus-visible{outline:2px solid #edbd63;outline-offset:3px}
+.lobby-panel{width:min(500px,calc(100% - 28px));max-height:min(82svh,680px);overflow:auto;border:1px solid #bc9f67;border-radius:13px;padding:0;background:#fbf7ef;color:#281e10;box-shadow:0 14px 60px #0008}
+.lobby-panel::backdrop{background:#111a15bb}.lobby-panel header{position:sticky;top:0;background:#fbf7ef;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #dbca9f;padding:10px 15px;z-index:1}.lobby-panel h2{margin:0;font-size:1.17rem}.lobby-panel header button{min-width:36px;min-height:36px;font-size:1.25rem}
+#lobbyPanelBody{padding:13px 15px 17px}.lobby-panel p{margin:0 0 13px}.lobby-panel select{min-height:36px;max-width:100%;font:inherit}
+.lobby-panel button,.lobby-panel a{font:750 .86rem/1.25 DM,system-ui,sans-serif;border:1px solid #9a7e4b;border-radius:8px;padding:7px 10px;background:#f7e8bc;color:#3b2a0f;cursor:pointer;display:inline-block}
+.lobby-panel .menu-primary{background:#285046;color:white;border-color:#21453c}.lobby-panel .menu-links{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.lobby-panel ul{margin:0;padding:0;list-style:none;display:grid;gap:7px}.lobby-panel li{padding:9px 10px;background:#f0eadc;border-radius:8px}.lobby-panel li button{margin-top:7px}.lobby-panel li strong,.lobby-panel li small{display:block}
+.lobby-panel .gameplaySettingsRows{display:grid;gap:8px}.lobby-panel .gameplaySettingsRows label{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.lobby-panel .gameplaySettingsRows select{width:auto}.lobby-panel .gameplaySettingsRows input[type=range]{min-width:90px;max-width:100%}
+@media(min-width:1000px){.bar .review{margin-inline-start:0}.lobby-menu{width:auto;margin-inline-start:auto;grid-template-columns:repeat(8,minmax(55px,auto))}}
+@media(max-width:620px){.lobby-menu{grid-template-columns:repeat(4,minmax(0,1fr))}.world{height:calc(100svh - 145px)}.world-actions{display:grid;grid-template-columns:auto auto}.world .arenaLookPad{bottom:78px}}

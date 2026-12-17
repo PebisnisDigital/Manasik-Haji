@@ -6,6 +6,10 @@ import {ThirdPersonCamera, followAlpha} from './adventure/thirdPersonCamera.ts';
 import {DistrictCameraPresentation} from './adventure/districtPresentation.ts';
 import {cameraPrefs} from './gameplayCamera.ts';
 import {sweepGround} from './sim/GroundCollision.ts';
+import {mountLobbyMenus,lobbyAvatar} from './autojualanMenus.ts';
+import {createRenderBudget} from './graphicsQuality.ts';
+import {Ambience} from './adventure/ambience.ts';
+import {journeyAmbience} from './frontSettings.ts';
 
 const get=<E extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as E;
 const arena=get<HTMLCanvasElement>('arena'), world=get('scene3d'), fallback=get('fallback3d');
@@ -19,10 +23,14 @@ const guideKeys:Guide[]=['wa','threads'];
 const hint='Dekati Bu Salma atau Pak Husen untuk ngobrol.';
 const clamp=T.MathUtils.clamp;
 const keys=new Set<string>(), joy={x:0,y:0};
-let active=true;
+let active=true, playing=false, avatar=lobbyAvatar(), clearInputs=()=>{}, chooseAvatar=(a: 'male'|'female')=>{avatar=a;};
+let marked:Guide|null=null;
+const visited=new Set<Guide>();
+const menus=mountLobbyMenus({clear:()=>clearInputs(),avatar:()=>avatar,choose:a=>chooseAvatar(a),visited,playing:()=>playing,
+ guide:id=>{marked=id;status.textContent='Ikuti penanda menuju '+guides[id].name+'.';}});
 function talk(id:Guide){
  if(dialog.open)return;
- const g=guides[id];
+ const g=guides[id];visited.add(id);if(marked===id)marked=null;
  get('npcName').textContent=g.name;get('npcChannel').textContent=g.channel;
  get<HTMLImageElement>('npcPortrait').src=g.portrait;
  get('npcLine').textContent=g.line;
@@ -33,6 +41,12 @@ function talk(id:Guide){
 dialog.addEventListener('close',()=>{status.textContent=hint;});
 function init(){
  const renderer=new T.WebGLRenderer({canvas:arena,antialias:!matchMedia('(pointer: coarse)').matches,powerPreference:'low-power'});
+ const budget=createRenderBudget(renderer);
+ const audio=new Ambience();
+ const audioSync=()=>{if(journeyAmbience()&&playing)void audio.start();else audio.stop();};
+ world.addEventListener('pointerdown',audioSync);
+ window.addEventListener('hajji-game-audio-change',audioSync);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)audio.stop();});
  renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
  const scene=new T.Scene();scene.background=new T.Color(0xb8d9ea);scene.fog=new T.Fog(0xb8d9ea,33,70);
  const camera=new T.PerspectiveCamera(61,1,.1,80);
@@ -85,7 +99,11 @@ function init(){
   const npc=humanActor(scene,0xf5ead8,id==='wa',undefined,undefined,{palette:id==='wa'?9:8,build:1,brightness:1,registration:true});
   npc.position.set(g.x,.16,-1.82);npcs[id]=npc;
  }
- const hero=humanPlayer(scene,'female','casual');hero.position.set(0,.015,8);hero.rotation.y=heading;
+ let hero=humanPlayer(scene,avatar,'casual');hero.position.set(0,.015,8);hero.rotation.y=heading;
+ const characters=new Map([ [avatar,hero] ]);
+ chooseAvatar=a=>{if(a===avatar)return;const old=hero;scene.remove(old);hero=characters.get(a)??humanPlayer(scene,a,'casual');scene.add(hero);characters.set(a,hero);hero.position.copy(old.position);hero.rotation.y=heading;avatar=a;world.dataset.avatar=a;};
+ world.dataset.avatar=avatar;
+ const destination=new T.Mesh(new T.RingGeometry(.48,.60,36),new T.MeshBasicMaterial({color:0xffc44d,side:T.DoubleSide}));destination.rotation.x=-Math.PI/2;scene.add(destination);
  const action=get<HTMLButtonElement>('npcAction'),actionText=get('npcActionText'),mapPlayer=document.getElementById('lobbyMapPlayer')!;
  const projected=new T.Vector3(),eye=new T.Vector3(),lookTo=new T.Vector3();
  const bodies=humanBodies(scene,hero);
@@ -104,32 +122,35 @@ function init(){
  function resetCamera(){
   yaw=heading;rig.reset();
  }
- const controls=attachAdventureControls({canvas:arena,keys,joy,active:()=>active&&!dialog.open,
-  look:(dx,dy)=>{yaw-=dx*.004;rig.orbitPitch(dy);},interact,pause:resetCamera});
+ const controls=attachAdventureControls({canvas:arena,keys,joy,active:()=>active&&!menus.isOpen(),
+  look:(dx,dy)=>{yaw-=dx*.004;rig.orbitPitch(dy);},interact,pause:()=>menus.openSettings()});
  document.body.classList.add('simplePlay');
  const pad=document.body.querySelector('.arenaLookPad');if(pad)world.append(pad);
+ const sprint=get<HTMLButtonElement>('lobbySprint');let sprinting=false;
+ const setSprint=(value:boolean)=>{sprinting=value;sprint.setAttribute('aria-pressed',String(value));};
+ sprint.onclick=()=>setSprint(!sprinting);
+ clearInputs=()=>{controls.clear();setSprint(false);};
  action.onclick=interact;
  get('cameraReset').onclick=resetCamera;
  dialog.addEventListener('close',()=>rig.reset());
- world.hidden=false;fallback.hidden=true;
- let w=0,h=0,last=0,stamp=0;
- const stop=()=>{active=false;controls.dispose();document.body.classList.remove('simplePlay');world.hidden=true;fallback.hidden=false;renderer.setAnimationLoop(null);};
+ world.hidden=false;fallback.hidden=true;playing=true;
+ let w=0,h=0,last=0;
+ const stop=()=>{active=playing=false;audio.stop();budget.dispose();controls.dispose();document.body.classList.remove('simplePlay');world.hidden=true;fallback.hidden=false;renderer.setAnimationLoop(null);};
  arena.addEventListener('webglcontextlost',stop,{once:true});
  renderer.setAnimationLoop((now:number)=>{
   if(!active||document.hidden)return;
-  if(low&&now-stamp<30)return;
-  stamp=now;const dt=last?Math.min(.041,(now-last)/1000):0;last=now;
+  const dt=last?Math.min(.041,(now-last)/1000):0;last=now;
   const width=world.clientWidth,height=world.clientHeight;
-  if(w!==width||h!==height){w=Math.max(1,width);h=Math.max(1,height);renderer.setPixelRatio(Math.min(devicePixelRatio,low?1:1.5));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+  if(w!==width||h!==height){w=Math.max(1,width);h=Math.max(1,height);budget.resize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();}
   if(controls.playable()){
    const forward=Number(keys.has('KeyW')||keys.has('ArrowUp'))-Number(keys.has('KeyS')||keys.has('ArrowDown'))-joy.y;
    const right=Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft'))+joy.x;
-   const m=cameraMove(forward,right,yaw),speed=keys.has('ShiftLeft')||keys.has('ShiftRight')?4.4:2.8;
+   const m=cameraMove(forward,right,yaw),speed=sprinting||keys.has('ShiftLeft')||keys.has('ShiftRight')?4.4:2.8;
    if(Math.hypot(m.x,m.z)>1e-4){
     const p=hero.position,moved=sweepGround(p,{x:p.x+m.x*speed*dt,z:p.z+m.z*speed*dt},bodies,layout);
     if(Math.hypot(p.x-moved.x,p.z-moved.z)>.0001){
      const desired=Math.atan2(m.x,m.z),turn=desired-heading;heading+=Math.atan2(Math.sin(turn),Math.cos(turn))*followAlpha(14,dt);
-     p.x=moved.x;p.z=moved.z;hero.rotation.y=heading;
+     p.x=moved.x;p.z=moved.z;hero.rotation.y=heading;if(journeyAmbience())audio.step();
     }
    }
   }
@@ -142,7 +163,7 @@ function init(){
    eye.set(hero.position.x,1.57,hero.position.z);
    camera.position.lerp(eye,followAlpha(9,dt));lookTo.set(p.x,1.58,p.z);camera.lookAt(lookTo);camera.updateMatrixWorld();
   }else rig.update(presentation.focus.x,presentation.focus.z,presentation.focus.yaw,dt,{eye:1.52});
-  action.hidden=!closest||dialog.open;
+  action.hidden=!closest||menus.isOpen();
   if(closest&&!dialog.open){
    const p=npcs[closest].position;projected.copy(p);projected.y+=2.1;projected.project(camera);
    if(projected.z<1&&projected.z>-1&&Math.abs(projected.x)<.73&&Math.abs(projected.y)<.78){
@@ -152,9 +173,13 @@ function init(){
    if(actionText.textContent!==label){actionText.textContent=label;action.setAttribute('aria-label',label);}
    const message='Dekat '+guides[closest].name+' · '+(low?'ketuk Bicara':'tekan E untuk bicara');
    if(status.textContent!==message)status.textContent=message;
-  }else if(!dialog.open&&status.textContent!==hint)status.textContent=hint;
+  }else if(!menus.isOpen()){
+   const message=marked?'Ikuti penanda menuju '+guides[marked].name+'.':hint;
+   if(status.textContent!==message)status.textContent=message;
+  }
+  destination.visible=!!marked;if(marked)destination.position.set(guides[marked].x,.024,.6);
   mapPlayer.setAttribute('transform','translate('+ (58+hero.position.x*5.5).toFixed(1)+' '+(43+hero.position.z*3.1).toFixed(1)+') rotate('+((Math.PI-heading)*180/Math.PI).toFixed(1)+')');
-  updateHumanActors(scene,dt,true,camera);renderer.render(scene,camera);
+  updateHumanActors(scene,dt,true,camera);budget.draw(now,scene,camera,menus.isOpen());
   if(!world.dataset.ready)world.dataset.ready='true';
  });
 
