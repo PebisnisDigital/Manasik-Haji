@@ -102,3 +102,5 @@ body[data-lobby-entry="boot"] #fallback3d{display:none!important}
 .lobby-game-link{display:inline-flex;align-items:center;min-height:42px;color:#ffe4a4!important;text-decoration:underline;font-weight:800}
 .npc-game-entry{padding:0 0 10px}
 .npc-game-entry p{margin-bottom:3px}
+
+.loket-category{grid-column:1/-1;margin:4px 0 0;color:#f2d288!important;font-size:.77rem;letter-spacing:.1em}
