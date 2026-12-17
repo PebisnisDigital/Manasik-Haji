@@ -15,12 +15,13 @@ const get=<E extends HTMLElement=HTMLElement>(id:string)=>document.getElementByI
 const arena=get<HTMLCanvasElement>('arena'), world=get('scene3d'), fallback=get('fallback3d');
 const status=get('worldStatus'), dialog=get<HTMLDialogElement>('npcDialog');
 const guides={
- wa:{name:'Bu Salma',channel:'STATUS WHATSAPP',x:-3.6,color:0x326750,portrait:'./lp3-media/bu-salma.webp',line:'Assalamualaikum! Saya Bu Salma. Di loket ini kamu bisa menyiapkan konten jualan untuk Status WhatsApp.',steps:['Hubungkan akun WhatsApp.','Cek konten dan jam tayang Status.','Aktifkan jadwal kalau sudah siap.']},
- threads:{name:'Pak Husen',channel:'THREADS',x:3.6,color:0x644c83,portrait:'./lp3-media/pak-husen.webp',line:'Assalamualaikum! Saya Pak Husen. Di sini kamu bisa menyiapkan tulisan jualan yang akan tayang di Threads.',steps:['Hubungkan akun Threads.','Cek draf dan jam posting.','Aktifkan jadwal kalau sudah siap.']},
+ wa:{name:'Bu Salma',channel:'STATUS WHATSAPP',x:-4.18,color:0x326750,portrait:'./lp3-media/bu-salma.webp',line:'Assalamualaikum! Saya Bu Salma. Di loket ini kamu bisa menyiapkan konten jualan untuk Status WhatsApp.',steps:['Hubungkan akun WhatsApp.','Cek konten dan jam tayang Status.','Aktifkan jadwal kalau sudah siap.']},
+ threads:{name:'Pak Husen',channel:'THREADS',x:4.18,color:0x644c83,portrait:'./lp3-media/pak-husen.webp',line:'Assalamualaikum! Saya Pak Husen. Di sini kamu bisa menyiapkan tulisan jualan yang akan tayang di Threads.',steps:['Hubungkan akun Threads.','Cek draf dan jam posting.','Aktifkan jadwal kalau sudah siap.']},
+ haji:{name:'Pak Haji',channel:'HAJJI.DIGITAL',x:0,color:0x896225,portrait:'./autojualan-media/pak-haji.svg',line:'Assalamualaikum! Saya Pak Haji. Ini loket HAJJI.DIGITAL: Game Manasik Haji 3D. Di Distrik Manasik, Anda bisa berlatih tahapan ibadah haji lewat permainan.',steps:['Buka Distrik Manasik dengan akses member Anda.','Ikuti petunjuk di setiap level dan ulangi latihan kapan saja.']},
 } as const;
 type Guide=keyof typeof guides;
-const guideKeys:Guide[]=['wa','threads'];
-const hint='Dekati Bu Salma atau Pak Husen untuk ngobrol.';
+const guideKeys:Guide[]=['wa','threads','haji'];
+const hint='Dekati Bu Salma, Pak Husen, atau Pak Haji untuk ngobrol.';
 const clamp=T.MathUtils.clamp;
 const keys=new Set<string>(), joy={x:0,y:0};
 let active=true, playing=false, avatar=lobbyAvatar(), clearInputs=()=>{}, chooseAvatar=(a: 'male'|'female')=>{avatar=a;};
@@ -32,9 +33,10 @@ const menus=mountLobbyMenus({clear:()=>clearInputs(),resetCamera:()=>resetCamera
 function talk(id:Guide){
  if(dialog.open)return;
  const g=guides[id];visited.add(id);if(marked===id)marked=null;
- get('lobbyProgress').textContent='★ '+visited.size+' / 2';get('npcName').textContent=g.name;get('npcChannel').textContent=g.channel;
+ get('lobbyProgress').textContent='★ '+visited.size+' / '+guideKeys.length;get('npcName').textContent=g.name;get('npcChannel').textContent=g.channel;
  get<HTMLImageElement>('npcPortrait').src=g.portrait;
  get('npcLine').textContent=g.line;
+ get('npcGameEntry').hidden=id!=='haji';get('npcLobbyNotice').hidden=id==='haji';
  get('npcSteps').replaceChildren(...g.steps.map(step=>{const li=document.createElement('li');li.textContent=step;return li;}));
  keys.clear();status.textContent='Berbicara dengan '+g.name;
  dialog.showModal();
@@ -92,10 +94,10 @@ function init(){
   for(const dx of [-1.72,1.72]){block(.19,2.85,.2,g.x+dx,1.60,-1.06,gold);}
   block(3.96,.28,4.1,g.x,3.05,-2.86,booth);
   block(3.96,.075,.22,g.x,2.92,-.77,gold);
-  sign(g.channel,g.name,g.color,g.x,2.61,-.70);
+  sign(g.channel,id==='haji'?'Game Manasik Haji 3D · Pak Haji':g.name,g.color,g.x,2.61,-.70);
   block(2.85,1.03,.63,g.x,.66,-3.70,oak);
   block(3,.1,.77,g.x,1.22,-3.70,cream);
-  const npc=humanActor(scene,0xf5ead8,id==='wa',undefined,undefined,{palette:id==='wa'?9:8,build:1,brightness:1,registration:true});
+  const npc=humanActor(scene,0xf5ead8,id==='wa',undefined,undefined,{palette:id==='wa'?9:id==='haji'?2:8,build:1,brightness:1,registration:true});
   npc.position.set(g.x,.16,-1.82);npcs[id]=npc;
  }
  let hero=humanPlayer(scene,avatar,'casual');hero.position.set(0,.015,8);hero.rotation.y=heading;
