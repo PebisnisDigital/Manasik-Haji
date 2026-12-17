@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#111b16">
 <title>Gerbang 3D AUTOJUALAN | HAJJI.DIGITAL</title>
 <link rel="icon" href="./favicon.png">
-<link rel="stylesheet" href="./autojualan-media/lobi.css?v=8">
+<link rel="stylesheet" href="./autojualan-media/lobi.css?v=9">
 <script type="module" src="/src/autojualanLobby.ts"></script>
 </head>
 <body data-lobby-entry="boot">
@@ -28,10 +28,10 @@
 <h1 class="sr-only">Selamat Datang di AUTOJUALAN</h1><p class="sr-only">Buat Kolamnya, Hubungkan, Aktifkan, Kami yang Jualan, Anda Dibayar Komisi</p><canvas id="arena" aria-label="Arena 3D pusat Autojualan"></canvas>
 <p class="world-status" id="worldStatus" role="status">WASD / joystick untuk jalan · Geser layar untuk putar kamera.</p>
 <button type="button" class="lobby-map" data-menu="missions" aria-haspopup="dialog" aria-label="Peta dan Misi Autojualan">
-<svg viewBox="0 0 116 92" aria-label="Posisi avatar dan tiga loket" role="img">
+<svg viewBox="0 0 116 92" aria-label="Posisi avatar, dua loket Autojualan di kiri, dan loket Produk di kanan" role="img">
 <rect x="6" y="5" width="104" height="21" rx="4" fill="#817354"/><path d="M58 25v62" stroke="#728473" stroke-width="17"/>
-<rect x="27" y="25" width="16" height="17" rx="3" fill="#519474"/><rect x="50" y="25" width="16" height="17" rx="3" fill="#987140"/><rect x="73" y="25" width="16" height="17" rx="3" fill="#967ab3"/>
-<circle cx="35" cy="38" r="3" fill="#f3ce80"/><circle cx="58" cy="38" r="3" fill="#f3ce80"/><circle cx="81" cy="38" r="3" fill="#f3ce80"/>
+<rect x="21" y="25" width="19" height="17" rx="3" fill="#519474"/><rect x="44" y="25" width="19" height="17" rx="3" fill="#967ab3"/><rect x="74" y="25" width="19" height="17" rx="3" fill="#987140"/>
+<circle cx="31" cy="38" r="3" fill="#f3ce80"/><circle cx="53" cy="38" r="3" fill="#f3ce80"/><circle cx="83" cy="38" r="3" fill="#f3ce80"/>
 <path id="lobbyMapPlayer" d="M0-5 4 4 0 2-4 4Z" fill="white" stroke="#162c25" stroke-width="1.4"/>
 </svg><small>PELATARAN AUTOJUALAN</small><strong id="lobbyProgress">★ 0 / 3</strong>
 </button>
@@ -45,7 +45,7 @@
 <picture class="scene" aria-hidden="true"><img src="./autojualan-media/gedung-kantor.svg" alt="" loading="lazy" width="1440" height="640"></picture>
 <div class="inner">
 <div class="hero"><span class="eyebrow">LOBI AUTOJUALAN</span><h1 id="judul">Selamat Datang di<br> AUTOJUALAN</h1><p>Buat Kolamnya, Hubungkan, Aktifkan, Kami yang Jualan, Anda Dibayar Komisi</p><p>Kalau arena 3D tidak bisa dibuka di perangkat ini, alur tiap loket tetap bisa dilihat di sini.</p></div>
-<div class="loket" aria-label="Pilihan loket">
+<div class="loket" aria-label="Pilihan loket"><h2 class="loket-category">AUTOJUALAN</h2>
 <details class="desk">
 <summary><img src="./lp3-media/bu-salma.webp" alt="" width="52" height="52"><span><small>LOKET 01 · BU SALMA</small><strong>Status WhatsApp</strong><span class="under">Lihat alur</span></span><span class="chevron" aria-hidden="true">⌄</span></summary>
 <ol><li>Hubungkan akun WhatsApp.</li><li>Cek konten dan jam tayang Status.</li><li>Aktifkan jadwal kalau sudah siap.</li></ol><p class="hint">Koneksi belum tersedia di halaman uji ini.</p>
@@ -54,6 +54,7 @@
 <summary><img src="./lp3-media/pak-husen.webp" alt="" width="52" height="52"><span><small>LOKET 02 · PAK HUSEN</small><strong>Threads</strong><span class="under">Lihat alur</span></span><span class="chevron" aria-hidden="true">⌄</span></summary>
 <ol><li>Hubungkan akun Threads.</li><li>Cek draf dan jadwal posting.</li><li>Aktifkan jadwal kalau sudah siap.</li></ol><p class="hint">Koneksi belum tersedia di halaman uji ini.</p>
 </details>
+<h2 class="loket-category">PRODUK</h2>
 <details class="desk">
 <summary><img src="./autojualan-media/pak-haji.svg" alt="" width="52" height="52"><span><small>LOKET 03 · PAK HAJI</small><strong>HAJJI.DIGITAL: Game Manasik Haji 3D</strong><span class="under">Lihat akses game</span></span><span class="chevron" aria-hidden="true">⌄</span></summary>
 <p class="hint">Game tersedia untuk member. <a class="lobby-game-link" href="./district.html?board=magic">Buka Distrik Manasik →</a></p>

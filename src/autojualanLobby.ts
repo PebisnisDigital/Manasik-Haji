@@ -15,9 +15,9 @@ const get=<E extends HTMLElement=HTMLElement>(id:string)=>document.getElementByI
 const arena=get<HTMLCanvasElement>('arena'), world=get('scene3d'), fallback=get('fallback3d');
 const status=get('worldStatus'), dialog=get<HTMLDialogElement>('npcDialog');
 const guides={
- wa:{name:'Bu Salma',channel:'STATUS WHATSAPP',x:-4.18,color:0x326750,portrait:'./lp3-media/bu-salma.webp',line:'Assalamualaikum! Saya Bu Salma. Di loket ini kamu bisa menyiapkan konten jualan untuk Status WhatsApp.',steps:['Hubungkan akun WhatsApp.','Cek konten dan jam tayang Status.','Aktifkan jadwal kalau sudah siap.']},
- threads:{name:'Pak Husen',channel:'THREADS',x:4.18,color:0x644c83,portrait:'./lp3-media/pak-husen.webp',line:'Assalamualaikum! Saya Pak Husen. Di sini kamu bisa menyiapkan tulisan jualan yang akan tayang di Threads.',steps:['Hubungkan akun Threads.','Cek draf dan jam posting.','Aktifkan jadwal kalau sudah siap.']},
- haji:{name:'Pak Haji',channel:'HAJJI.DIGITAL',x:0,color:0x896225,portrait:'./autojualan-media/pak-haji.svg',line:'Assalamualaikum! Saya Pak Haji. Ini loket HAJJI.DIGITAL: Game Manasik Haji 3D. Di Distrik Manasik, Anda bisa berlatih tahapan ibadah haji lewat permainan.',steps:['Buka Distrik Manasik dengan akses member Anda.','Ikuti petunjuk di setiap level dan ulangi latihan kapan saja.']},
+ wa:{name:'Bu Salma',channel:'STATUS WHATSAPP',x:-4.92,color:0x326750,portrait:'./lp3-media/bu-salma.webp',line:'Assalamualaikum! Saya Bu Salma. Di loket ini kamu bisa menyiapkan konten jualan untuk Status WhatsApp.',steps:['Hubungkan akun WhatsApp.','Cek konten dan jam tayang Status.','Aktifkan jadwal kalau sudah siap.']},
+ threads:{name:'Pak Husen',channel:'THREADS',x:-.84,color:0x644c83,portrait:'./lp3-media/pak-husen.webp',line:'Assalamualaikum! Saya Pak Husen. Di sini kamu bisa menyiapkan tulisan jualan yang akan tayang di Threads.',steps:['Hubungkan akun Threads.','Cek draf dan jam posting.','Aktifkan jadwal kalau sudah siap.']},
+ haji:{name:'Pak Haji',channel:'HAJJI.DIGITAL',x:4.55,color:0x896225,portrait:'./autojualan-media/pak-haji.svg',line:'Assalamualaikum! Saya Pak Haji. Ini loket HAJJI.DIGITAL: Game Manasik Haji 3D. Di Distrik Manasik, Anda bisa berlatih tahapan ibadah haji lewat permainan.',steps:['Buka Distrik Manasik dengan akses member Anda.','Ikuti petunjuk di setiap level dan ulangi latihan kapan saja.']},
 } as const;
 type Guide=keyof typeof guides;
 const guideKeys:Guide[]=['wa','threads','haji'];
@@ -79,6 +79,18 @@ function init(){
   const panel=new T.Mesh(new T.PlaneGeometry(3.35,1.04),new T.MeshBasicMaterial({map:tex,toneMapped:false}));
   panel.position.set(x,y,z);scene.add(panel);
  }
+ function sectionLabel(title:string,x:number,width:number,color:string){
+  const y=3.66,z=-.79,c=document.createElement('canvas');c.width=1024;c.height=192;
+  const p=c.getContext('2d');if(!p)return;
+  p.fillStyle=color;p.fillRect(0,0,c.width,c.height);p.strokeStyle='#dfc081';p.lineWidth=7;p.strokeRect(10,10,c.width-20,c.height-20);
+  p.fillStyle='#fff3d7';p.textAlign='center';p.font='850 106px system-ui, sans-serif';p.fillText(title,c.width/2,133,c.width-88);
+  const texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace;
+  const sign=new T.Mesh(new T.PlaneGeometry(width,.55),new T.MeshBasicMaterial({map:texture,toneMapped:false}));
+  sign.name=title;sign.position.set(x,y,z+.073);scene.add(sign);
+  const frame=mat(0x4d4231);
+  block(width+.12,.62,.10,x,y,z,frame);
+  for(const sx of [-1,1])block(.065,.7,.07,x+sx*(width*.36),3.28,z,gold);
+ }
  createAutojualanOffice(scene);
  const floor=new T.Mesh(new T.PlaneGeometry(64,64),pavingA);floor.rotation.x=-Math.PI/2;floor.position.y=-.04;scene.add(floor);
  const tiles=new T.InstancedMesh(new T.BoxGeometry(1.965,.08,1.965),pavingB,216);
@@ -100,6 +112,8 @@ function init(){
   const npc=humanActor(scene,0xf5ead8,id==='wa',undefined,undefined,{palette:id==='wa'?9:id==='haji'?2:8,build:1,brightness:1,registration:true});
   npc.position.set(g.x,.16,-1.82);npcs[id]=npc;
  }
+ sectionLabel('AUTOJUALAN',(guides.wa.x+guides.threads.x)/2,3.85,'#244b43');
+ sectionLabel('PRODUK',guides.haji.x,2.32,'#59401c');
  let hero=humanPlayer(scene,avatar,'casual');hero.position.set(0,.015,8);hero.rotation.y=heading;
  const characters=new Map([ [avatar,hero] ]);
  chooseAvatar=a=>{if(a===avatar)return;const old=hero;scene.remove(old);hero=characters.get(a)??humanPlayer(scene,a,'casual');scene.add(hero);characters.set(a,hero);hero.position.copy(old.position);hero.rotation.y=heading;avatar=a;world.dataset.avatar=a;};

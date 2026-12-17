@@ -56,7 +56,7 @@ export function mountLobbyMenus(h:Hooks){
   const ul=node('ul');
   const destinations:Guide[]=includeGame?['wa','threads','haji']:['wa','threads'];
   for(const id of destinations){
-   const li=node('li');li.append(node('strong',names[id]),node('small',h.visited.has(id)?'Sudah ditemui':'Belum ditemui'));
+   const li=node('li');if(includeGame&&(id==='wa'||id==='haji'))li.append(node('small',id==='haji'?'PRODUK':'AUTOJUALAN'));li.append(node('strong',names[id]),node('small',h.visited.has(id)?'Sudah ditemui':'Belum ditemui'));
    if(h.playing()){const b=node('button','Tandai loket');b.type='button';b.onclick=()=>{panel.close();h.guide(id);};li.append(b);}
    ul.append(li);
   }
