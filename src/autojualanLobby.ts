@@ -7,6 +7,7 @@ import {DistrictCameraPresentation} from './adventure/districtPresentation.ts';
 import {cameraPrefs} from './gameplayCamera.ts';
 import {sweepGround} from './sim/GroundCollision.ts';
 import {mountLobbyMenus,lobbyAvatar} from './autojualanMenus.ts';
+import {lobbyAccess,type LobbyAccess} from './autojualanLobbyAccess.ts';
 import {createRenderBudget} from './graphicsQuality.ts';
 import {Ambience} from './adventure/ambience.ts';
 import {journeyAmbience} from './frontSettings.ts';
@@ -28,20 +29,60 @@ let active=true, playing=false, avatar=lobbyAvatar(), clearInputs=()=>{}, choose
 let marked:Guide|null=null;
 let resetCameraMenu=()=>{}, toggleSprintMenu=()=>false;
 const visited=new Set<Guide>();
-const menus=mountLobbyMenus({clear:()=>clearInputs(),resetCamera:()=>resetCameraMenu(),toggleSprint:()=>toggleSprintMenu(),avatar:()=>avatar,choose:a=>chooseAvatar(a),visited,playing:()=>playing,
+let access:LobbyAccess='checking', checking:Promise<void>|undefined, lastChecked=0, speaking:Guide|null=null;
+const menus=mountLobbyMenus({recheck:()=>void refreshAccess(true),clear:()=>clearInputs(),resetCamera:()=>resetCameraMenu(),toggleSprint:()=>toggleSprintMenu(),avatar:()=>avatar,choose:a=>chooseAvatar(a),visited,playing:()=>playing,
  guide:id=>{marked=id;status.textContent='Ikuti penanda menuju '+guides[id].name+'.';}});
-function talk(id:Guide){
- if(dialog.open)return;
- const g=guides[id];visited.add(id);if(marked===id)marked=null;
- get('lobbyProgress').textContent='★ '+visited.size+' / '+guideKeys.length;get('npcName').textContent=g.name;get('npcChannel').textContent=g.channel;
- get<HTMLImageElement>('npcPortrait').src=g.portrait;
- get('npcLine').textContent=g.line;
- get('npcGameEntry').hidden=id!=='haji';get('npcLobbyNotice').hidden=id==='haji';
- get('npcSteps').replaceChildren(...g.steps.map(step=>{const li=document.createElement('li');li.textContent=step;return li;}));
- keys.clear();status.textContent='Berbicara dengan '+g.name;
- dialog.showModal();
+function invitation(id:Guide){
+ if(access==='active')return id==='haji'?'Sini Kak, masuk ke HAJJI.DIGITAL.':'Autojualan sudah aktif, Kak. Silakan ke Pak Haji.';
+ if(id==='haji')return access==='checking'?'Cek status Autojualan dulu, Kak.':access==='unavailable'?'Status belum bisa dicek, Kak.':'Aktifkan Autojualan dulu, Kak.';
+ return id==='wa'?'Sini Kak, aktifkan Autojualannya di WA.':'Sini Kak, aktifkan Autojualannya di Threads.';
 }
-dialog.addEventListener('close',()=>{status.textContent=hint;});
+function fillConversation(id:Guide){
+ const g=guides[id],done=access==='active';
+ const game=get('npcGameEntry'),activate=get('npcActivate'),retry=get<HTMLButtonElement>('npcRecheck'),note=get('npcLobbyNotice');
+ get('npcName').textContent=g.name;get('npcChannel').textContent=g.channel;
+ get<HTMLImageElement>('npcPortrait').src=g.portrait;
+ const line=id==='haji'?
+  done?'Sini Kak, Autojualan sudah aktif. Sekarang silakan masuk ke HAJJI.DIGITAL: Game Manasik Haji 3D.':
+  access==='checking'?'Sebentar, Kak. Saya sedang cek apakah Autojualan sudah aktif.':
+  access==='unavailable'?'Maaf Kak, saya belum bisa mengecek status Autojualan. Coba periksa lagi dulu.':
+  'Belum bisa masuk dari loket ini, Kak. Datangi Bu Salma untuk Status WA atau Pak Husen untuk Threads. Setelah Autojualan aktif, kembali ke sini.':
+  done?'Autojualan Kakak sudah aktif. Tidak perlu aktivasi lagi di sini. Silakan ke loket PRODUK dan temui Pak Haji.':invitation(id);
+ get('npcLine').textContent=line;
+ const steps=id==='haji'&&done||id!=='haji'&&!done?g.steps:[];
+ get('npcSteps').replaceChildren(...steps.map(step=>{const li=document.createElement('li');li.textContent=step;return li;}));
+ game.hidden=id!=='haji'||!done;activate.hidden=id==='haji'||done;
+ retry.hidden=id!=='haji'||done;retry.disabled=access==='checking';
+ note.textContent=id==='haji'?'':'Cukup aktifkan salah satu kanal. Konten tidak dijadwalkan sebelum Kakak memberi persetujuan.';
+}
+function refreshAccess(force=false){
+ if(checking)return checking;
+ if(!force&&Date.now()-lastChecked<16000)return Promise.resolve();
+ const previous=access;
+ checking=lobbyAccess().then(next=>{
+  access=next;lastChecked=Date.now();
+  if(next==='active'&&previous!=='active')marked='haji';
+  if(next!=='active'&&previous==='active'&&marked==='haji')marked=null;
+  get('fallbackGameLink').hidden=next!=='active';get('fallbackGameNote').hidden=next==='active';
+  if(speaking&&dialog.open)fillConversation(speaking);
+ }).finally(()=>{checking=undefined;});
+ return checking;
+}
+function talk(id:Guide){
+ if(menus.isOpen())return;
+ speaking=id;visited.add(id);if(marked===id)marked=null;
+ get('lobbyProgress').textContent='★ '+visited.size+' / '+guideKeys.length;
+ fillConversation(id);
+ clearInputs();status.textContent='Berbicara dengan '+guides[id].name;
+ dialog.showModal();void refreshAccess();
+}
+get('npcActivate').onclick=()=>{const id=speaking;if(!id||id==='haji'||access==='active')return;dialog.close();menus.openActivation(id);};
+get('npcRecheck').onclick=()=>{if(access==='active')return;void refreshAccess(true);};
+dialog.addEventListener('close',()=>{if(!dialog.open)speaking=null;status.textContent=hint;});
+window.addEventListener('pageshow',()=>void refreshAccess());
+window.addEventListener('focus',()=>void refreshAccess());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refreshAccess();});
+void refreshAccess();
 function showFallback(){
  world.hidden=true;fallback.hidden=false;document.body.dataset.lobbyEntry='fallback';
 }
@@ -119,7 +160,9 @@ function init(){
  chooseAvatar=a=>{if(a===avatar)return;const old=hero;scene.remove(old);hero=characters.get(a)??humanPlayer(scene,a,'casual');scene.add(hero);characters.set(a,hero);hero.position.copy(old.position);hero.rotation.y=heading;avatar=a;world.dataset.avatar=a;};
  world.dataset.avatar=avatar;
  const destination=new T.Mesh(new T.RingGeometry(.48,.60,36),new T.MeshBasicMaterial({color:0xffc44d,side:T.DoubleSide}));destination.rotation.x=-Math.PI/2;scene.add(destination);
- const action=get<HTMLButtonElement>('npcAction'),actionText=get('npcActionText'),mapPlayer=document.getElementById('lobbyMapPlayer')!;
+ const mapPlayer=document.getElementById('lobbyMapPlayer')!;
+ const bubbles=guideKeys.map(id=>({id,el:get('bubble-'+id),line:get('bubble-'+id).querySelector('span')!}));
+ let dismissed:Guide|null=null,nextGuide:Guide|null=null,nearSince=0;
  const projected=new T.Vector3(),eye=new T.Vector3(),lookTo=new T.Vector3();
  const bodies=humanBodies(scene,hero);
  const layout=(x:number,z:number)=>Math.abs(x)<=10&&z>=-3.04&&z<=14&&
@@ -130,22 +173,17 @@ function init(){
    if(range<d){selected=id;d=range;}}
   return selected;
  }
- function interact(){
-  if(!controls.playable())return;
-  const id=near();if(id){controls.clear();talk(id);}
- }
  function resetCamera(){
   yaw=heading;rig.reset();
  }
  const controls=attachAdventureControls({canvas:arena,keys,joy,active:()=>active&&!menus.isOpen(),
-  look:(dx,dy)=>{yaw-=dx*.004;rig.orbitPitch(dy);},interact,pause:()=>menus.openSettings()});
+  look:(dx,dy)=>{yaw-=dx*.004;rig.orbitPitch(dy);},interact:()=>{},pause:()=>menus.openSettings()});
  document.body.classList.add('simplePlay');
  const pad=document.body.querySelector('.arenaLookPad');if(pad)world.append(pad);
  let sprinting=false;
  resetCameraMenu=resetCamera;
  toggleSprintMenu=()=>{sprinting=!sprinting;return sprinting;};
  clearInputs=()=>{controls.clear();sprinting=false;};
- action.onclick=interact;
  dialog.addEventListener('close',()=>rig.reset());
  world.hidden=false;fallback.hidden=true;playing=true;document.body.classList.add('lobby-playing');
  let w=0,h=0,last=0;
@@ -169,6 +207,11 @@ function init(){
    }
   }
   const closest=near();
+  if(dismissed){const pos=npcs[dismissed].position;if(Math.hypot(hero.position.x-pos.x,hero.position.z-pos.z)>3.20)dismissed=null;}
+  if(controls.playable()&&closest&&closest!==dismissed){
+   if(nextGuide!==closest){nextGuide=closest;nearSince=now;}
+   else if(now-nearSince>=390){dismissed=closest;nextGuide=null;talk(closest);}
+  }else nextGuide=null;
   for(const id of guideKeys){const npc=npcs[id];const angle=Math.atan2(hero.position.x-npc.position.x,hero.position.z-npc.position.z);npc.rotation.y=clamp(angle,-1.9,1.9);}
   hero.visible=cameraPrefs.mode!=='first'&&!dialog.open;
   presentation.update(hero.position,yaw,dt);rig.framing=presentation.framing;
@@ -177,18 +220,19 @@ function init(){
    eye.set(hero.position.x,1.57,hero.position.z);
    camera.position.lerp(eye,followAlpha(9,dt));lookTo.set(p.x,1.58,p.z);camera.lookAt(lookTo);camera.updateMatrixWorld();
   }else rig.update(presentation.focus.x,presentation.focus.z,presentation.focus.yaw,dt,{eye:1.52});
-  action.hidden=!closest||menus.isOpen();
-  if(closest&&!menus.isOpen()){
-   projected.copy(npcs[closest].position);projected.y+=2.1;projected.project(camera);
-   if(projected.z<1&&projected.z>-1&&Math.abs(projected.x)<.73&&Math.abs(projected.y)<.78){
-    action.style.left=(projected.x*.5+.5)*100+'%';action.style.top=(.5-projected.y*.5)*100+'%';
-   }else{action.style.left='50%';action.style.top='85%';}
-   const label='Bicara dengan '+guides[closest].name;
-   if(actionText.textContent!==label){actionText.textContent=label;action.setAttribute('aria-label',label);}
-   const message='Dekat '+guides[closest].name+' · '+(low?'ketuk Bicara':'tekan E untuk bicara');
-   if(status.textContent!==message)status.textContent=message;
-  }else if(!menus.isOpen()){
-   const message=marked?'Ikuti penanda menuju '+guides[marked].name+'.':hint;
+  const menuOpen=menus.isOpen();
+  for(const b of bubbles){
+   if(menuOpen||access==='active'&&b.id!=='haji'){b.el.hidden=true;continue;}
+   const pos=npcs[b.id].position;projected.copy(pos);projected.y+=2.05;projected.project(camera);
+   const distance=Math.hypot(hero.position.x-pos.x,hero.position.z-pos.z);
+   b.el.hidden=projected.z>=1||projected.z< -1||Math.abs(projected.x)>.98||Math.abs(projected.y)>.85||distance>19;
+   if(!b.el.hidden){
+    b.el.style.left=clamp((projected.x*.5+.5)*w,64,w-64)+'px';
+    b.el.style.top=clamp((.5-projected.y*.5)*h-(low&&b.id==='wa'?21:0),80,h-104)+'px';
+    const text=invitation(b.id);if(b.line.textContent!==text)b.line.textContent=text;
+   }
+  }
+  if(!menuOpen){const message=marked?'Ikuti penanda menuju '+guides[marked].name+'.':hint;
    if(status.textContent!==message)status.textContent=message;
   }
   status.toggleAttribute('data-route',!!marked&&!closest);

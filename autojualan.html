@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#111b16">
 <title>Gerbang 3D AUTOJUALAN | HAJJI.DIGITAL</title>
 <link rel="icon" href="./favicon.png">
-<link rel="stylesheet" href="./autojualan-media/lobi.css?v=9">
+<link rel="stylesheet" href="./autojualan-media/lobi.css?v=10">
 <script type="module" src="/src/autojualanLobby.ts"></script>
 </head>
 <body data-lobby-entry="boot">
@@ -39,7 +39,11 @@
 <div class="stake"><div id="joy" role="group" aria-label="Joystick jalan"><span id="knob"></span></div></div>
 
 </div>
-<button type="button" id="npcAction" class="npc-action" hidden><span id="npcActionText"></span><kbd>E</kbd></button>
+<div class="guide-bubbles" aria-label="Ajakan penjaga loket">
+<div class="guide-bubble" id="bubble-wa" data-guide="wa" hidden><strong>Bu Salma</strong><span></span></div>
+<div class="guide-bubble" id="bubble-threads" data-guide="threads" hidden><strong>Pak Husen</strong><span></span></div>
+<div class="guide-bubble" id="bubble-haji" data-guide="haji" hidden><strong>Pak Haji</strong><span></span></div>
+</div>
 </div>
 <div id="fallback3d" hidden>
 <picture class="scene" aria-hidden="true"><img src="./autojualan-media/gedung-kantor.svg" alt="" loading="lazy" width="1440" height="640"></picture>
@@ -57,20 +61,22 @@
 <h2 class="loket-category">PRODUK</h2>
 <details class="desk">
 <summary><img src="./autojualan-media/pak-haji.svg" alt="" width="52" height="52"><span><small>LOKET 03 · PAK HAJI</small><strong>HAJJI.DIGITAL: Game Manasik Haji 3D</strong><span class="under">Lihat akses game</span></span><span class="chevron" aria-hidden="true">⌄</span></summary>
-<p class="hint">Game tersedia untuk member. <a class="lobby-game-link" href="./district.html?board=magic">Buka Distrik Manasik →</a></p>
+<p class="hint">Aktifkan Autojualan terlebih dulu. Pak Haji akan membuka akses dari dialog saat arena 3D tersedia.</p>
 </details>
 </div></div></div></section>
 <dialog class="npc-dialog" id="npcDialog" aria-labelledby="npcName"><div class="npc-inside">
 <header><img id="npcPortrait" alt="" width="54" height="54"><div><span class="eyebrow" id="npcChannel"></span><h2 id="npcName"></h2></div></header>
 <p id="npcLine"></p><ol id="npcSteps"></ol>
-<p class="notice3d" id="npcLobbyNotice">Ini uji lobi. Koneksi akun dan pengiriman konten belum diaktifkan.</p>
+<p class="notice3d" id="npcLobbyNotice"></p>
 <div class="npc-game-entry" id="npcGameEntry" hidden><p class="notice3d">Distrik Manasik tetap memakai akses member yang sudah ada.</p><a class="lobby-game-link" href="./district.html?board=magic">Buka Game Manasik 3D →</a></div>
+<button id="npcActivate" type="button" hidden>Aktifkan Autojualan</button>
+<button id="npcRecheck" type="button" hidden>Periksa status lagi</button>
 <form method="dialog"><button type="submit" autofocus>Kembali ke lobi</button></form>
 </div></dialog>
 <dialog class="lobby-panel" id="lobbyPanel" aria-labelledby="lobbyPanelTitle">
 <header><h2 id="lobbyPanelTitle"></h2><form method="dialog"><button type="submit" aria-label="Tutup menu">×</button></form></header>
 <div id="lobbyPanelBody"></div>
 </dialog>
-<section class="bonus" aria-labelledby="bonus-title"><div><span class="eyebrow">BONUS MEMBER</span><h2 id="bonus-title">Game HAJJI.DIGITAL</h2><p>Latihan manasik tetap punya dunianya sendiri.</p></div><a href="./district.html?board=magic">Buka Distrik Manasik <span aria-hidden="true">→</span></a></section>
+<section class="bonus" aria-labelledby="bonus-title"><div><span class="eyebrow">BONUS MEMBER</span><h2 id="bonus-title">Game HAJJI.DIGITAL</h2><p>Latihan manasik tetap punya dunianya sendiri.</p></div><small id="fallbackGameNote">Aktifkan Autojualan dulu lewat menu di atas.</small><a id="fallbackGameLink" href="./district.html?board=magic" hidden>Buka Distrik Manasik <span aria-hidden="true">→</span></a></section>
 </main>
 </body></html>
