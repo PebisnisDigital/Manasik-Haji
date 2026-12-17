@@ -4,7 +4,7 @@ type Guide='wa'|'threads';
 type Avatar='male'|'female';
 const avatarKey='autojualan-lobi-avatar-v1';
 export const lobbyAvatar=():Avatar=>{try{return localStorage.getItem(avatarKey)==='male'?'male':'female';}catch{return 'female';}};
-type Hooks={clear:()=>void; avatar:()=>Avatar; choose:(a:Avatar)=>void; visited:ReadonlySet<Guide>; guide:(id:Guide)=>void; playing:()=>boolean};
+type Hooks={clear:()=>void; resetCamera:()=>void; toggleSprint:()=>boolean; avatar:()=>Avatar; choose:(a:Avatar)=>void; visited:ReadonlySet<Guide>; guide:(id:Guide)=>void; playing:()=>boolean};
 const district='./district.html?board=magic';
 const member='./akses-member.html';
 const features={
@@ -19,12 +19,27 @@ const panel=document.querySelector<HTMLDialogElement>('#lobbyPanel')!;
 const heading=document.querySelector<HTMLElement>('#lobbyPanelTitle')!;
 const body=document.querySelector<HTMLElement>('#lobbyPanelBody')!;
 const gear=document.querySelector<HTMLButtonElement>('#lobbyGear')!;
+const fullscreen=document.querySelector<HTMLButtonElement>('#lobbyFullscreen')!;
+const svg=(shape:string)=>'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+shape+'</svg>';
+
 const node=<K extends keyof HTMLElementTagNameMap>(tag:K,text?:string)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;return el;};
 function link(label:string,path:string,primary=false){const a=node('a',label);a.href=path;if(primary)a.className='menu-primary';return a;}
 function links(...nodes:HTMLElement[]){const el=node('div');el.className='menu-links';el.append(...nodes);return el;}
 export function mountLobbyMenus(h:Hooks){
  const options=node('div');mountGameplaySettings(options,{affiliate:false});
- gear.innerHTML=gearIcon+'Pengaturan';
+ gear.innerHTML=gearIcon+'<span class="hud-label">Pengaturan</span>';
+ const actions=node('div');actions.className='menu-links';
+ const camera=node('button','Balik kamera');camera.type='button';camera.onclick=()=>{h.resetCamera();panel.close();};
+ const run=node('button','Lari');run.type='button';run.onclick=()=>{run.textContent=h.toggleSprint()?'Matikan lari':'Lari';panel.close();};
+ actions.append(camera,run);options.append(actions);
+ fullscreen.innerHTML=svg('<path d="M8 4H6a2 2 0 0 0-2 2v2m12-4h2a2 2 0 0 1 2 2v2M4 16v2a2 2 0 0 0 2 2h2m12-4v2a2 2 0 0 1-2 2h-2"/>');
+ function syncFullscreen(){
+  const on=!!document.fullscreenElement,label=on?'Keluar layar penuh':'Layar penuh';
+  fullscreen.setAttribute('aria-pressed',String(on));fullscreen.setAttribute('aria-label',label);fullscreen.title=label;
+  fullscreen.disabled=!document.fullscreenEnabled||typeof document.documentElement.requestFullscreen!=='function';
+ }
+ fullscreen.onclick=async()=>{h.clear();try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{fullscreen.title='Browser menolak mode layar penuh';}};
+ document.addEventListener('fullscreenchange',syncFullscreen);syncFullscreen();
  let source:HTMLElement|null=null;
  function open(label:string, trigger:HTMLElement,...content:HTMLElement[]){
   if(document.querySelector('dialog[open]'))return;
@@ -36,7 +51,7 @@ export function mountLobbyMenus(h:Hooks){
   persist:a=>{try{localStorage.setItem(avatarKey,a);}catch{/* character can still change during this visit */}return true;},apply:h.choose,
   onOpen:h.clear,note:'Karakter ini khusus lobi Autojualan. Progres di Distrik Manasik tidak berubah.'});
  const character=menu.querySelector<HTMLButtonElement>('#gameCharacterButton');
- if(character){character.append(node('span','Karakter'));character.title='Ganti karakter';}
+ if(character){const label=node('span','Karakter');label.className='hud-label';character.append(label);character.title='Ganti karakter';}
  function missions(){
   const ul=node('ul');
   for(const id of ['wa','threads'] as const){
@@ -46,16 +61,14 @@ export function mountLobbyMenus(h:Hooks){
   }
   return ul;
  }
- const icons:Record<string,string>={
-  missions:'<rect x="4" y="3" width="15" height="18" rx="2"/><path d="M8 8h7m-7 4h7m-7 4h5"/>',
-  affiliate:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/>',
-  commission:'<rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="12" cy="12" r="3"/>',
-  support:'<path d="M21 11.5a9 9 0 0 1-13.7 7.7L3 21l1.2-4.6A9 9 0 1 1 21 11.5Z"/><path d="M9 8c0 3 3 6 6 6"/>',
-  autojualan:'<path d="M3 10h4l11-5v14L7 14H3zM7 14l2 6h3l-1.8-4.8"/>',
-  bank:'<path d="M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14"/>'
- };
- for(const b of menu.querySelectorAll<HTMLButtonElement>('[data-menu]')){
- const icon=b.querySelector('span');if(icon)icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[b.dataset.menu||'']+'</svg>';
+ const icons:Record<string,string>={"affiliate":"<circle cx=\"18\" cy=\"5\" r=\"3\"/><circle cx=\"6\" cy=\"12\" r=\"3\"/><circle cx=\"18\" cy=\"19\" r=\"3\"/><path d=\"m8.6 10.5 6.8-4m-6.8 7 6.8 4\"/>","commission":"<rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M2 9a4 4 0 0 0 4-4m12 0a4 4 0 0 0 4 4M2 15a4 4 0 0 1 4 4m12 0a4 4 0 0 1 4-4\"/>","support":"<path d=\"M20.4 11.7a8.5 8.5 0 0 1-12.6 7.5L3 20.5l1.3-4.7a8.5 8.5 0 1 1 16.1-4.1Z\"/><path d=\"M8.2 7.8c-.7.4-.9 1.3-.6 2.2.8 2.4 2.9 4.5 5.2 5.3.9.3 1.8 0 2.3-.7l.5-.8-2.4-1.2-.8.8c-1.3-.5-2.1-1.3-2.6-2.6l.7-.8-1.1-2.4-.8.2Z\"/>","autojualan":"<path d=\"M3 11v2a2 2 0 0 0 2 2h2l3 5h2l-2-5 10 4V5L7 9H5a2 2 0 0 0-2 2Z\"/><path d=\"M22 9v6\"/>","bank":"<path d=\"M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14\"/>"};
+ let mission:HTMLButtonElement|null=null;
+ for(const b of document.querySelectorAll<HTMLButtonElement>('[data-menu]')){
+ const key=b.dataset.menu||'';
+ if(key==='missions')mission=b;
+ else{const label=key==='autojualan'?'AUTOJUALAN':key==='bank'?'BANK KONTEN':(b.textContent?.trim().replace(/^[^\p{L}]+/u,'')||'');
+ b.textContent='';b.insertAdjacentHTML('afterbegin',svg(icons[key]||''));
+ const caption=node('span',label);caption.className='hud-label';b.append(caption);}
  b.onclick=()=>{
   const id=b.dataset.menu||'';
   if(id==='autojualan'){
@@ -69,5 +82,5 @@ export function mountLobbyMenus(h:Hooks){
   open(f.title,b,node('p',f.note),links(link(f.action,f.path,true),link('Akses member',member)));
  };}
  menu.hidden=false;
- return {openSettings:()=>gear.click(),isOpen:()=>!!document.querySelector('dialog[open]')};
+ return {openSettings:()=>gear.click(),openMissions:()=>mission?.click(),isOpen:()=>!!document.querySelector('dialog[open]')};
 }

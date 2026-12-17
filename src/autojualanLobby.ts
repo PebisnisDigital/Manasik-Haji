@@ -25,13 +25,14 @@ const clamp=T.MathUtils.clamp;
 const keys=new Set<string>(), joy={x:0,y:0};
 let active=true, playing=false, avatar=lobbyAvatar(), clearInputs=()=>{}, chooseAvatar=(a: 'male'|'female')=>{avatar=a;};
 let marked:Guide|null=null;
+let resetCameraMenu=()=>{}, toggleSprintMenu=()=>false;
 const visited=new Set<Guide>();
-const menus=mountLobbyMenus({clear:()=>clearInputs(),avatar:()=>avatar,choose:a=>chooseAvatar(a),visited,playing:()=>playing,
+const menus=mountLobbyMenus({clear:()=>clearInputs(),resetCamera:()=>resetCameraMenu(),toggleSprint:()=>toggleSprintMenu(),avatar:()=>avatar,choose:a=>chooseAvatar(a),visited,playing:()=>playing,
  guide:id=>{marked=id;status.textContent='Ikuti penanda menuju '+guides[id].name+'.';}});
 function talk(id:Guide){
  if(dialog.open)return;
  const g=guides[id];visited.add(id);if(marked===id)marked=null;
- get('npcName').textContent=g.name;get('npcChannel').textContent=g.channel;
+ get('lobbyProgress').textContent='★ '+visited.size+' / 2';get('npcName').textContent=g.name;get('npcChannel').textContent=g.channel;
  get<HTMLImageElement>('npcPortrait').src=g.portrait;
  get('npcLine').textContent=g.line;
  get('npcSteps').replaceChildren(...g.steps.map(step=>{const li=document.createElement('li');li.textContent=step;return li;}));
@@ -99,6 +100,26 @@ function init(){
   const npc=humanActor(scene,0xf5ead8,id==='wa',undefined,undefined,{palette:id==='wa'?9:8,build:1,brightness:1,registration:true});
   npc.position.set(g.x,.16,-1.82);npcs[id]=npc;
  }
+ const boardZ=-3.56;
+ const boardMat=mat(0x161614);
+ block(3.47,1.56,.15,0,1.52,boardZ,boardMat);
+ for(const x of [-1.36,1.36]){block(.12,1.00,.14,x,.50,boardZ,gold);block(.35,.09,.31,x,.055,boardZ,oak);}
+ const boardImage=document.createElement('canvas');boardImage.width=864;boardImage.height=392;
+ const ink=boardImage.getContext('2d')!;
+ ink.fillStyle='#161615';ink.fillRect(0,0,864,392);ink.strokeStyle='#d9b970';ink.lineWidth=11;ink.strokeRect(9,9,846,374);
+ ink.lineWidth=2;ink.strokeRect(24,24,816,344);
+ ink.fillStyle='#eacb84';ink.font='700 23px sans-serif';ink.fillText('AUTOJUALAN',49,67);
+ ink.fillStyle='#f5edde';ink.font='800 48px sans-serif';ink.fillText('PAPAN PERJALANAN',46,129);
+ for(const [i,id] of (['wa','threads'] as const).entries()){
+  const x=i===0?48:444,g=guides[id];
+  ink.fillStyle='#332b1b';ink.fillRect(x,177,370,145);ink.strokeStyle='#b79a5d';ink.strokeRect(x,177,370,145);
+  ink.fillStyle='#f0d08a';ink.font='800 23px sans-serif';ink.fillText('LOKET 0'+(i+1),x+18,216);
+  ink.fillStyle='#f9f5ea';ink.font='700 28px sans-serif';ink.fillText(g.channel,x+18,257);
+  ink.font='22px sans-serif';ink.fillText(g.name,x+18,293);
+ }
+ const boardTexture=new T.CanvasTexture(boardImage);boardTexture.colorSpace=T.SRGBColorSpace;
+ const boardSign=new T.Mesh(new T.PlaneGeometry(3.43,1.54),new T.MeshBasicMaterial({map:boardTexture,toneMapped:false}));
+ boardSign.position.set(0,1.52,boardZ+.081);scene.add(boardSign);
  let hero=humanPlayer(scene,avatar,'casual');hero.position.set(0,.015,8);hero.rotation.y=heading;
  const characters=new Map([ [avatar,hero] ]);
  chooseAvatar=a=>{if(a===avatar)return;const old=hero;scene.remove(old);hero=characters.get(a)??humanPlayer(scene,a,'casual');scene.add(hero);characters.set(a,hero);hero.position.copy(old.position);hero.rotation.y=heading;avatar=a;world.dataset.avatar=a;};
@@ -107,7 +128,7 @@ function init(){
  const action=get<HTMLButtonElement>('npcAction'),actionText=get('npcActionText'),mapPlayer=document.getElementById('lobbyMapPlayer')!;
  const projected=new T.Vector3(),eye=new T.Vector3(),lookTo=new T.Vector3();
  const bodies=humanBodies(scene,hero);
- const layout=(x:number,z:number)=>Math.abs(x)<=10&&z>=-3.04&&z<=14&&
+ const layout=(x:number,z:number)=>Math.abs(x)<=10&&z>=-3.04&&z<=14&&!(Math.abs(x)<1.92&&z<-3.01)&&
    !guideKeys.some(id=>[-1.72,1.72].some(dx=>Math.hypot(x-(guides[id].x+dx),z+1.06)<.36));
  function near(){
   let selected:Guide|null=null, d=2.65;
@@ -115,9 +136,10 @@ function init(){
    if(range<d){selected=id;d=range;}}
   return selected;
  }
+ const boardNear=()=>Math.hypot(hero.position.x,hero.position.z-boardZ)<2.65;
  function interact(){
   if(!controls.playable())return;
-  const id=near();if(id){controls.clear();talk(id);}
+  const id=near();if(id){controls.clear();talk(id);}else if(boardNear()){controls.clear();menus.openMissions();}
  }
  function resetCamera(){
   yaw=heading;rig.reset();
@@ -126,16 +148,25 @@ function init(){
   look:(dx,dy)=>{yaw-=dx*.004;rig.orbitPitch(dy);},interact,pause:()=>menus.openSettings()});
  document.body.classList.add('simplePlay');
  const pad=document.body.querySelector('.arenaLookPad');if(pad)world.append(pad);
- const sprint=get<HTMLButtonElement>('lobbySprint');let sprinting=false;
- const setSprint=(value:boolean)=>{sprinting=value;sprint.setAttribute('aria-pressed',String(value));};
- sprint.onclick=()=>setSprint(!sprinting);
- clearInputs=()=>{controls.clear();setSprint(false);};
+ let sprinting=false;
+ resetCameraMenu=resetCamera;
+ toggleSprintMenu=()=>{sprinting=!sprinting;return sprinting;};
+ clearInputs=()=>{controls.clear();sprinting=false;};
  action.onclick=interact;
- get('cameraReset').onclick=resetCamera;
+ const ray=new T.Raycaster(),point=new T.Vector2();let tap:{x:number;y:number}|null=null;
+ arena.addEventListener('pointerdown',e=>{tap=e.button===0?{x:e.clientX,y:e.clientY}:null;});
+ arena.addEventListener('pointercancel',()=>{tap=null;});
+ arena.addEventListener('pointerup',e=>{
+  if(!tap||!boardNear()||!controls.playable()||Math.hypot(tap.x-e.clientX,tap.y-e.clientY)>7){tap=null;return;}
+  tap=null;const r=arena.getBoundingClientRect();
+  point.set((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2);
+  ray.setFromCamera(point,camera);
+  if(ray.intersectObject(boardSign).length){controls.clear();menus.openMissions();}
+ });
  dialog.addEventListener('close',()=>rig.reset());
- world.hidden=false;fallback.hidden=true;playing=true;
+ world.hidden=false;fallback.hidden=true;playing=true;document.body.classList.add('lobby-playing');
  let w=0,h=0,last=0;
- const stop=()=>{active=playing=false;audio.stop();budget.dispose();controls.dispose();document.body.classList.remove('simplePlay');world.hidden=true;fallback.hidden=false;renderer.setAnimationLoop(null);};
+ const stop=()=>{active=playing=false;audio.stop();budget.dispose();controls.dispose();document.body.classList.remove('simplePlay','lobby-playing');world.hidden=true;fallback.hidden=false;renderer.setAnimationLoop(null);};
  arena.addEventListener('webglcontextlost',stop,{once:true});
  renderer.setAnimationLoop((now:number)=>{
   if(!active||document.hidden)return;
@@ -163,20 +194,22 @@ function init(){
    eye.set(hero.position.x,1.57,hero.position.z);
    camera.position.lerp(eye,followAlpha(9,dt));lookTo.set(p.x,1.58,p.z);camera.lookAt(lookTo);camera.updateMatrixWorld();
   }else rig.update(presentation.focus.x,presentation.focus.z,presentation.focus.yaw,dt,{eye:1.52});
-  action.hidden=!closest||menus.isOpen();
-  if(closest&&!dialog.open){
-   const p=npcs[closest].position;projected.copy(p);projected.y+=2.1;projected.project(camera);
+  const boardInReach=!closest&&boardNear();
+  action.hidden=(!closest&&!boardInReach)||menus.isOpen();
+  if((closest||boardInReach)&&!menus.isOpen()){
+   if(closest){projected.copy(npcs[closest].position);projected.y+=2.1;}else projected.set(0,2.42,boardZ);projected.project(camera);
    if(projected.z<1&&projected.z>-1&&Math.abs(projected.x)<.73&&Math.abs(projected.y)<.78){
     action.style.left=(projected.x*.5+.5)*100+'%';action.style.top=(.5-projected.y*.5)*100+'%';
    }else{action.style.left='50%';action.style.top='85%';}
-   const label='Bicara dengan '+guides[closest].name;
+   const label=closest?'Bicara dengan '+guides[closest].name:'Baca Papan Perjalanan';
    if(actionText.textContent!==label){actionText.textContent=label;action.setAttribute('aria-label',label);}
-   const message='Dekat '+guides[closest].name+' · '+(low?'ketuk Bicara':'tekan E untuk bicara');
+   const message=closest?'Dekat '+guides[closest].name+' · '+(low?'ketuk Bicara':'tekan E untuk bicara'):'Baca Papan Perjalanan';
    if(status.textContent!==message)status.textContent=message;
   }else if(!menus.isOpen()){
    const message=marked?'Ikuti penanda menuju '+guides[marked].name+'.':hint;
    if(status.textContent!==message)status.textContent=message;
   }
+  status.toggleAttribute('data-route',!!marked&&!closest&&!boardInReach);
   destination.visible=!!marked;if(marked)destination.position.set(guides[marked].x,.024,.6);
   mapPlayer.setAttribute('transform','translate('+ (58+hero.position.x*5.5).toFixed(1)+' '+(43+hero.position.z*3.1).toFixed(1)+') rotate('+((Math.PI-heading)*180/Math.PI).toFixed(1)+')');
   updateHumanActors(scene,dt,true,camera);budget.draw(now,scene,camera,menus.isOpen());
