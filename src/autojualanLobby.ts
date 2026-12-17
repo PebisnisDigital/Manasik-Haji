@@ -223,7 +223,7 @@ function init(){
   const menuOpen=menus.isOpen();
   for(const b of bubbles){
    if(menuOpen||access==='active'&&b.id!=='haji'){b.el.hidden=true;continue;}
-   const pos=npcs[b.id].position;projected.copy(pos);projected.y+=3.28;projected.project(camera);
+   const pos=npcs[b.id].position;projected.copy(pos);projected.y+=2.05;projected.project(camera);
    const distance=Math.hypot(hero.position.x-pos.x,hero.position.z-pos.z);
    b.el.hidden=projected.z>=1||projected.z< -1||Math.abs(projected.x)>.98||Math.abs(projected.y)>.85||distance>19;
    if(!b.el.hidden){
