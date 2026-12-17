@@ -1,6 +1,6 @@
 import {gearIcon,mountGameplaySettings} from './gameplaySettings.ts';
 import {mountCharacterMenu} from './characterMenu.ts';
-type Guide='wa'|'threads';
+type Guide='wa'|'threads'|'haji';
 type Avatar='male'|'female';
 const avatarKey='autojualan-lobi-avatar-v1';
 export const lobbyAvatar=():Avatar=>{try{return localStorage.getItem(avatarKey)==='male'?'male':'female';}catch{return 'female';}};
@@ -13,7 +13,7 @@ const features={
  support:{title:'Grup WhatsApp Member',note:'Tautan grup hanya tampil untuk member. Masuk ke Distrik Manasik lalu buka ikon Grup WA.',path:district,action:'Buka Distrik Manasik'},
  bank:{title:'Bank Konten',note:'Materi promosi lengkap tetap tersedia lewat akses member yang sudah ada.',path:'./bankkonten.html',action:'Buka Bank Konten'},
 } as const;
-const names={wa:'Bu Salma · Status WhatsApp',threads:'Pak Husen · Threads'} as const;
+const names={wa:'Bu Salma · Status WhatsApp',threads:'Pak Husen · Threads',haji:'Pak Haji · Game Manasik Haji 3D'} as const;
 const menu=document.querySelector<HTMLElement>('.lobby-menu')!;
 const panel=document.querySelector<HTMLDialogElement>('#lobbyPanel')!;
 const heading=document.querySelector<HTMLElement>('#lobbyPanelTitle')!;
@@ -52,9 +52,10 @@ export function mountLobbyMenus(h:Hooks){
   onOpen:h.clear,note:'Karakter ini khusus lobi Autojualan. Progres di Distrik Manasik tidak berubah.'});
  const character=menu.querySelector<HTMLButtonElement>('#gameCharacterButton');
  if(character){const label=node('span','Karakter');label.className='hud-label';character.append(label);character.title='Ganti karakter';}
- function missions(){
+ function missions(includeGame=false){
   const ul=node('ul');
-  for(const id of ['wa','threads'] as const){
+  const destinations:Guide[]=includeGame?['wa','threads','haji']:['wa','threads'];
+  for(const id of destinations){
    const li=node('li');li.append(node('strong',names[id]),node('small',h.visited.has(id)?'Sudah ditemui':'Belum ditemui'));
    if(h.playing()){const b=node('button','Tandai loket');b.type='button';b.onclick=()=>{panel.close();h.guide(id);};li.append(b);}
    ul.append(li);
@@ -73,7 +74,7 @@ export function mountLobbyMenus(h:Hooks){
    open('Autojualan',b,node('p','Pilih loket untuk mencoba alur WhatsApp atau Threads. Koneksi dan penjadwalan sungguhan tetap hanya lewat akses member.'),missions(),links(link('Buka Autojualan di Distrik',district+'&autojualan=1',true),link('Akses member',member)));return;
   }
   if(id==='missions'){
-   open('Misi Autojualan',b,node('p','Misi lobi: temui kedua pemandu Autojualan. Untuk level manasik dan Gedung Oleh-Oleh, masuk ke Distrik.'),missions(),links(link('Buka Distrik Manasik',district,true)));return;
+   open('Misi Autojualan',b,node('p','Misi lobi: temui tiga penjaga loket. Untuk level manasik dan Gedung Oleh-Oleh, masuk ke Distrik.'),missions(true),links(link('Buka Distrik Manasik',district,true)));return;
   }
   if(!Object.hasOwn(features,id))return;
   const f=features[id as keyof typeof features];

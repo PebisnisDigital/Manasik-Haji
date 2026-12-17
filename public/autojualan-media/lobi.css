@@ -98,3 +98,7 @@ html body[data-lobby-entry="boot"]{min-height:100dvh;background:#b8d9ea!importan
 body:not([data-lobby-entry="fallback"]) .bonus{display:none}
 body[data-lobby-entry="boot"] #fallback3d{display:none!important}
 .lobby-no-script{margin:0;padding:20px;color:#172a24}
+
+.lobby-game-link{display:inline-flex;align-items:center;min-height:42px;color:#ffe4a4!important;text-decoration:underline;font-weight:800}
+.npc-game-entry{padding:0 0 10px}
+.npc-game-entry p{margin-bottom:3px}
