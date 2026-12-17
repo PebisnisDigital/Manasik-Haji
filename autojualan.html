@@ -7,10 +7,10 @@
 <meta name="theme-color" content="#111b16">
 <title>Gerbang 3D AUTOJUALAN | HAJJI.DIGITAL</title>
 <link rel="icon" href="./favicon.png">
-<link rel="stylesheet" href="./autojualan-media/lobi.css?v=6">
+<link rel="stylesheet" href="./autojualan-media/lobi.css?v=7">
 <script type="module" src="/src/autojualanLobby.ts"></script>
 </head>
-<body>
+<body data-lobby-entry="boot">
 <a class="skip" href="#konten">Lewati ke konten</a>
 <nav class="lobby-menu" aria-label="Menu Distrik di lobi Autojualan" hidden>
 <button type="button" id="lobbyFullscreen" class="hud-full" aria-label="Layar penuh" title="Layar penuh"><span aria-hidden="true">⛶</span></button>
@@ -22,6 +22,7 @@
 <button type="button" id="lobbyGear" class="iconButton" aria-label="Pengaturan" aria-haspopup="dialog"><span aria-hidden="true">⚙</span>Pengaturan</button>
 </nav>
 <main id="konten">
+<noscript><p class="lobby-no-script">Aktifkan JavaScript di browser untuk membuka arena Autojualan.</p></noscript>
 <section class="lobi" aria-labelledby="judul">
 <div class="world" id="scene3d" hidden>
 <h1 class="sr-only">Lobi AUTOJUALAN</h1><canvas id="arena" aria-label="Arena 3D pusat Autojualan"></canvas>
@@ -40,8 +41,8 @@
 </div>
 <button type="button" id="npcAction" class="npc-action" hidden><span id="npcActionText"></span><kbd>E</kbd></button>
 </div>
-<div id="fallback3d">
-<picture class="scene" aria-hidden="true"><source media="(max-width: 620px)" srcset="./lp3-media/loket-mobile.webp"><img src="./lp3-media/loket-panorama.webp" alt="" fetchpriority="high" width="1440" height="640"></picture>
+<div id="fallback3d" hidden>
+<picture class="scene" aria-hidden="true"><source media="(max-width: 620px)" srcset="./lp3-media/loket-mobile.webp"><img src="./lp3-media/loket-panorama.webp" alt="" loading="lazy" width="1440" height="640"></picture>
 <div class="inner">
 <div class="hero"><span class="eyebrow">LOBI AUTOJUALAN</span><h1 id="judul">Masuk ke Lobi<br> Autojualan.</h1><p>Kalau arena 3D tidak bisa dibuka di perangkat ini, alur tiap loket tetap bisa dilihat di sini.</p></div>
 <div class="loket" aria-label="Pilihan loket">
