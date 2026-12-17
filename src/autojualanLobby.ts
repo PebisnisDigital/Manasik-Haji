@@ -110,7 +110,7 @@ function init(){
  const pad=document.body.querySelector('.arenaLookPad');if(pad)world.append(pad);
  action.onclick=interact;
  get('cameraReset').onclick=resetCamera;
- dialog.addEventListener('close',()=>{controls.clear();rig.reset();});
+ dialog.addEventListener('close',()=>rig.reset());
  world.hidden=false;fallback.hidden=true;
  let w=0,h=0,last=0,stamp=0;
  const stop=()=>{active=false;controls.dispose();document.body.classList.remove('simplePlay');world.hidden=true;fallback.hidden=false;renderer.setAnimationLoop(null);};
