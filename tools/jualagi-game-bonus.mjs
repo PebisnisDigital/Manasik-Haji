@@ -1,8 +1,8 @@
 import { stat } from 'node:fs/promises';
 
 export const bonusLayout = {
-  d: { before: 8534, top: 7640, height: 910 },
-  m: { before: 8589, top: 8264, height: 1200 },
+  d: { before: 8534, top: 7640, height: 1710 },
+  m: { before: 8589, top: 8264, height: 2460 },
 };
 
 const features = [
@@ -31,7 +31,7 @@ const card = ([label,title,description,img,alt]) =>
 const rail = (name, title, items) => '<div class="aj-bonus-group"><div class="aj-bonus-row"><h3 id="aj-bonus-'+name+'-label">'+title+'</h3><div class="aj-bonus-arrows" hidden>'
   + '<button type="button" data-bonus-direction="-1" aria-controls="aj-bonus-'+name+'" aria-label="'+title+' sebelumnya">‹</button>'
   + '<button type="button" data-bonus-direction="1" aria-controls="aj-bonus-'+name+'" aria-label="'+title+' berikutnya">›</button></div></div>'
-  + '<ul class="aj-bonus-rail" id="aj-bonus-'+name+'" tabindex="0" aria-labelledby="aj-bonus-'+name+'-label">'+items.map(card).join('')+'</ul></div>';
+  + '<ul class="aj-bonus-cards aj-bonus-rail" id="aj-bonus-'+name+'" tabindex="0" aria-labelledby="aj-bonus-'+name+'-label">'+items.map(card).join('')+'</ul></div>';
 
 export async function renderGameBonus(html, root) {
   // Insert directly before the existing class-catalog backdrop and headline.
@@ -46,7 +46,10 @@ export async function renderGameBonus(html, root) {
   const section = '<section id="aj-game-bonus" class="cvt-1568371626-box" aria-labelledby="aj-game-bonus-title"><div class="aj-bonus-wrap">'
     + '<header><p class="aj-bonus-kicker">BONUS EXTRA</p><h2 id="aj-game-bonus-title">Dapat Game Manasik Haji Digital 3D</h2>'
     + '<p>Setelah AUTOJUALAN aktif, temui Pak Haji di loket Produk. Jelajahi dunia 3D dan pelajari urutan manasik dari Miqat sampai Tawaf Wada’.</p></header>'
-    + rail('features','Fitur & gameplay',features) + rail('levels','12 level manasik haji',levels)
+    + rail('features','Fitur & gameplay',features)
+    + '<div class="aj-bonus-group"><div class="aj-bonus-row"><h3 id="aj-bonus-levels-label">12 level manasik haji</h3></div>'
+    + '<ol class="aj-bonus-cards aj-bonus-grid" id="aj-bonus-levels" aria-labelledby="aj-bonus-levels-label">'
+    + levels.map(card).join('') + '</ol></div>'
     + '<p class="aj-bonus-note">Cuplikan dari dalam game. Untuk latihan, bukan pengganti bimbingan manasik resmi.</p></div></section>';
   const style = `<style id="aj-game-bonus-style">
 #aj-game-bonus{position:absolute;box-sizing:border-box;left:0;top:${bonusLayout.d.top}px;width:100%;height:${bonusLayout.d.height}px;z-index:590;filter:none!important;background:#17130f;color:#fff9ec;overflow:hidden}
@@ -63,10 +66,12 @@ export async function renderGameBonus(html, root) {
 .aj-bonus-arrows button:disabled{opacity:.45;cursor:default}
 .aj-bonus-rail{box-sizing:border-box;display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 32px)/3);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;list-style:none;margin:0;padding:0 0 9px;scrollbar-color:#be9a60 #282017}
 .aj-bonus-rail:focus-visible,.aj-bonus-arrows button:focus-visible{outline:2px solid #f5cb72;outline-offset:2px}
-.aj-bonus-rail>li{scroll-snap-align:start;min-width:0;background:#fffaf1;color:#21180f;border-radius:12px;overflow:hidden}
-.aj-bonus-rail figure{position:relative;margin:0;height:150px;background:#2b241a}
-.aj-bonus-rail img{width:100%;height:100%;display:block;object-fit:cover;object-position:center 15%}
-.aj-bonus-rail figcaption{position:absolute;top:10px;left:10px;margin:0;padding:4px 9px;font:800 13px/1.2 var(--aj-heading-font);color:#331f0b;background:#f8e2ad;border-radius:30px}
+.aj-bonus-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;list-style:none;margin:0;padding:0}
+.aj-bonus-rail>li{scroll-snap-align:start}
+.aj-bonus-cards>li{min-width:0;background:#fffaf1;color:#21180f;border-radius:12px;overflow:hidden}
+.aj-bonus-cards figure{position:relative;margin:0;height:150px;background:#2b241a}
+.aj-bonus-cards img{width:100%;height:100%;display:block;object-fit:cover;object-position:center 15%}
+.aj-bonus-cards figcaption{position:absolute;top:10px;left:10px;margin:0;padding:4px 9px;font:800 13px/1.2 var(--aj-heading-font);color:#331f0b;background:#f8e2ad;border-radius:30px}
 .aj-bonus-card-copy{padding:12px 14px}
 .aj-bonus-card-copy h4{margin:0;text-align:left;font:800 19px/1.18 var(--aj-heading-font)}
 .aj-bonus-card-copy p{margin:6px 0 0;font:400 15px/1.35 var(--aj-body-font);color:#483627}
@@ -75,12 +80,21 @@ export async function renderGameBonus(html, root) {
 @media(max-width:959px){#aj-game-bonus{top:${bonusLayout.m.top}px;width:480px;height:${bonusLayout.m.height}px;transform-origin:0 -${bonusLayout.m.top}px}.aj-bonus-wrap{width:432px;padding:37px 0}
 #aj-game-bonus .aj-bonus-kicker{font-size:17px}#aj-game-bonus h2{font-size:32px}#aj-game-bonus header p:not(.aj-bonus-kicker){font-size:21px}
 .aj-bonus-row h3{font-size:24px}.aj-bonus-arrows button{width:66px;height:66px;font-size:36px}.aj-bonus-rail{grid-auto-columns:88%}.aj-bonus-rail figure{height:169px}.aj-bonus-rail figcaption{font-size:18px}
-.aj-bonus-card-copy h4{font-size:23px}.aj-bonus-card-copy p{font-size:20px}.aj-bonus-note{font-size:17px}}
+
+.aj-bonus-card-copy h4{font-size:23px}.aj-bonus-card-copy p{font-size:20px}.aj-bonus-note{font-size:17px}
+.aj-bonus-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.aj-bonus-grid figure{height:114px}
+.aj-bonus-grid figcaption{top:7px;left:7px;padding:3px 7px;font-size:16px}
+.aj-bonus-grid .aj-bonus-card-copy{padding:9px 10px}
+.aj-bonus-grid .aj-bonus-card-copy h4{font-size:21px;line-height:1.2}
+.aj-bonus-grid .aj-bonus-card-copy p{font-size:19px;line-height:1.28}}
 </style>`;
   const script = `<script>(function(){
     var box=document.getElementById('aj-game-bonus');
     box.querySelectorAll('.aj-bonus-group').forEach(function(group){
-      var rail=group.querySelector('.aj-bonus-rail'), arrows=group.querySelector('.aj-bonus-arrows'), buttons=arrows.querySelectorAll('button');
+      var rail=group.querySelector('.aj-bonus-rail'), arrows=group.querySelector('.aj-bonus-arrows');
+      if(!rail||!arrows)return;
+      var buttons=arrows.querySelectorAll('button');
       function update(){arrows.hidden=rail.scrollWidth-rail.clientWidth<2;buttons[0].disabled=rail.scrollLeft<2;buttons[1].disabled=rail.scrollLeft+rail.clientWidth>=rail.scrollWidth-2;}
       buttons.forEach(function(button){button.addEventListener('click',function(){
         var next=rail.children[1],first=rail.children[0],stride=next.offsetLeft-first.offsetLeft;
