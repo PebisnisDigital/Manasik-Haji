@@ -116,10 +116,11 @@ export function mountTicketAdmin(){
   const url=new URL(result.href,'https://hajji.digital/');
   if(url.origin!=='https://hajji.digital'||!['/index.html','/akses-member.html'].includes(url.pathname)||url.searchParams.get('access')!==(resume?'resume':'1')||!/^#token=[a-f0-9]{64}$/.test(url.hash))throw Error('Tautan tidak valid.');
   url.pathname='/akses-member.html';
+  if(!resume)url.searchParams.set('tujuan','autojualan');else url.searchParams.delete('tujuan');
   popup(resume?'Tautan pemulihan tagihan':reset?'Magic Link baru':'Member aktif · Magic Link');
   dialog.append(paragraph((reset?'Tautan lama telah dicabut. ':'')+'Kirim hanya kepada '+r.name+'.'));
   const resumeMessage='Assalamualaikum '+r.name+',\n\nIni tautan pribadi untuk melanjutkan pembayaran tiket HAJJI.DIGITAL (berlaku 24 jam):\n'+url.href+'\n\nJangan bagikan tautan ini.';
-  const paidMessage=(group:string)=>['Assalamualaikum, '+r.name+'.','Alhamdulillah, *pembayaran Anda berhasil!* 🎉','Selamat bergabung di *HAJJI.DIGITAL.*','Berikut 2 akses khusus Anda:','*1. MAGIC LINK GAME MANASIK*',url.href,'Simpan link pribadi ini untuk masuk ke dalam game.','*2. GRUP WHATSAPP MEMBER*',group,'Wajib bergabung untuk mendapatkan:\n• Bantuan & support\n• Informasi terbaru\n• Bonus member\n• Layanan ekstra','Selamat bermain dan belajar manasik!','Salam hangat,\n*Tim HAJJI.DIGITAL*'].join('\n\n');
+  const paidMessage=(group:string)=>['Assalamualaikum, '+r.name+'.','Alhamdulillah, *pembayaran Anda berhasil!* 🎉','Selamat bergabung di *AUTOJUALAN.*','Berikut 2 akses khusus Anda:','*1. MAGIC LINK AREA MEMBER AUTOJUALAN*',url.href,'Simpan link ini untuk masuk ke Autojualan. Game Manasik tersedia di loket Produk.','*2. GRUP WHATSAPP MEMBER*',group,'Wajib bergabung untuk mendapatkan:\n• Bantuan & support\n• Informasi terbaru\n• Bonus member\n• Layanan ekstra','Selamat bermain dan belajar manasik!','Salam hangat,\n*Tim HAJJI.DIGITAL*'].join('\n\n');
   let message='';
   const value=document.createElement('textarea');value.readOnly=true;value.rows=18;value.style.cssText='width:100%;box-sizing:border-box;line-height:1.65;font:400 14px/1.65 system-ui,sans-serif;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;resize:vertical;min-height:180px;max-height:48dvh';value.setAttribute('aria-label','Isi chat WhatsApp');dialog.append(paragraph(resume?'Chat pemulihan tagihan (24 jam)':'Chat konfirmasi pembayaran'),value);
   const actions=actionArea(),copyStatus=paragraph('');copyStatus.setAttribute('role','status');copyStatus.hidden=true;

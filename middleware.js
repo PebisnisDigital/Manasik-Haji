@@ -1,6 +1,6 @@
 /** Server-side paid member gate. Never trust browser progress, query flags or a cookie's mere presence. */
-const publicPages=new Set(['autojualan','lp1','lp2','landing-v2','lp3','landing-v3','kulwa','materikulwa','kulwa-privasi','tukangbubur','akses-member','index','checkout','affiliate','account','admin','studio','peserta','certificate-admin','voice-admin','verify','offline']);
-const arenaPages=new Set(['member-lite','bankkonten','district','manasik','player','sai','umrah','hajj','explore','legacy','adventure','adventure-map','avatar-preview','oleh-oleh','hajj-adventure','tawaf-adventure','sai-adventure','tahallul-adventure','mina-adventure','arafah-adventure','muzdalifah-adventure','aqabah-adventure','ifadah-adventure','tasyrik-adventure','wada-adventure']);
+const publicPages=new Set(['lp1','lp2','landing-v2','lp3','landing-v3','kulwa','materikulwa','kulwa-privasi','tukangbubur','akses-member','index','checkout','affiliate','account','admin','studio','peserta','certificate-admin','voice-admin','verify','offline']);
+const arenaPages=new Set(['autojualan','member-lite','bankkonten','district','manasik','player','sai','umrah','hajj','explore','legacy','adventure','adventure-map','avatar-preview','oleh-oleh','hajj-adventure','tawaf-adventure','sai-adventure','tahallul-adventure','mina-adventure','arafah-adventure','muzdalifah-adventure','aqabah-adventure','ifadah-adventure','tasyrik-adventure','wada-adventure']);
 const cacheHeaders={'Cache-Control':'private, no-store, max-age=0','CDN-Cache-Control':'no-store','Vercel-CDN-Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff'};
 function next(privatePage=false){return new Response(null,{headers:{'x-middleware-next':'1',...(privatePage?cacheHeaders:{})}});}
 function redirect(url,path){const target=new URL(path,url.origin);const tenant=url.searchParams.get('mitra');if(tenant&&/^[a-z0-9-]{1,64}$/i.test(tenant))target.searchParams.set('mitra',tenant);return new Response(null,{status:303,headers:{...cacheHeaders,Location:target.href}});}
@@ -80,11 +80,6 @@ export default async function middleware(request,event){
   const target=new URL(url.href);target.pathname='/kulwa.html';target.hash='';
   return new Response(null,{headers:{...cacheHeaders,'x-middleware-rewrite':target.href}});
  }
- if(navigation&&/^\/autojualan(?:\.html)?\/?$/i.test(url.pathname)){
-  if(url.pathname!=='/autojualan')return redirect(url,'/autojualan');
-  const target=new URL('/autojualan.html',url.origin);
-  return new Response(null,{headers:{...cacheHeaders,'X-Robots-Tag':'noindex, nofollow','x-middleware-rewrite':target.href}});
- }
  if(navigation&&/^\/tukangbubur\/$/i.test(url.pathname))return send('/tukangbubur');
  if(navigation&&/^\/tukangbubur$/i.test(url.pathname)){const target=new URL(url.href);target.pathname='/tukangbubur.html';return new Response(null,{headers:{...cacheHeaders,'x-middleware-rewrite':target.href}});}
  const slug=referralSlug(url);
@@ -111,7 +106,12 @@ export default async function middleware(request,event){
  if(route.name==='bankkonten'&&url.searchParams.get('admin')==='1'&&!route.demo)return next(true);
  const verdict=await verifyMember(readMemberCookie(request));
  if(verdict==='unavailable')return new Response('Layanan verifikasi member belum tersedia. Muat ulang beberapa saat lagi.',{status:503,headers:{...cacheHeaders,'Content-Type':'text/plain; charset=utf-8','Retry-After':'15'}});
- if(verdict!=='approved')return redirect(url,'/lp3?member=required');
+ if(verdict!=='approved')return redirect(url,route.name==='autojualan'?'/akses-member.html?tujuan=autojualan':'/lp3?member=required');
+ if(route.name==='autojualan'){
+  if(navigation&&url.pathname!=='/autojualan')return send('/autojualan');
+  const target=new URL(url.href);target.pathname='/autojualan.html';target.hash='';
+  return new Response(null,{headers:{...cacheHeaders,'X-Robots-Tag':'noindex, nofollow','x-middleware-rewrite':target.href}});
+ }
  if(route.demo)return redirect(url,'/district.html?board=magic');
  if(route.name==='district'&&!url.searchParams.has('transfer')&&url.searchParams.get('board')!=='magic')return redirect(url,'/district.html?board=magic');
  return next(true);

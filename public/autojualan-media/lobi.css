@@ -143,3 +143,7 @@ html body #npcDialog .npc-chat-actions #npcChatClose{
 @media(max-width:620px){html body #npcDialog{bottom:max(9px,env(safe-area-inset-bottom));max-height:min(176px,44dvh)}#npcDialog .npc-inside{padding:8px 10px}
  html body #npcDialog #npcLine{font-size:.8rem;margin-bottom:6px}#npcDialog .npc-chat-actions{justify-content:flex-start}
  html body #npcDialog .npc-chat-actions :is(button,a){min-height:36px;padding:4px 7px;font-size:.7rem}}
+undefined
+html body #lobbyPanel.member-feature-panel{width:min(1020px,calc(100% - 24px));max-height:min(90dvh,940px)}
+.lobby-member-frame{display:block;width:100%;height:clamp(240px,70dvh,760px);border:0;border-radius:8px;background:#fff}
+@media(max-width:620px){#lobbyPanel.member-feature-panel #lobbyPanelBody{padding:6px 8px}}

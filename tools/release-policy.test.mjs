@@ -47,7 +47,7 @@ test('every member entry and root gameplay alias requires access',()=>{
  for(const route of ['/','/index.html?access=1','/index.html?access=resume','/index.html?setup=1','/index.html?guide=1','/checkout.html','/admin.html'])assert(!classify(new URL(route,base)).protected,route);
 });
 test('anonymous visitors are redirected before the arena is served',async()=>{
- for(const page of MEMBER_GAME_PAGES){const r=await middleware(new Request(base+'/'+page));assert.equal(r.status,303);assert.equal(new URL(r.headers.get('location')).pathname,'/lp3');assert.match(r.headers.get('cache-control'),/no-store/);}
+ for(const page of MEMBER_GAME_PAGES){const r=await middleware(new Request(base+'/'+page));assert.equal(r.status,303);assert.equal(new URL(r.headers.get('location')).pathname,page==='autojualan.html'?'/akses-member.html':'/lp3');assert.match(r.headers.get('cache-control'),/no-store/);}
  const r=await middleware(new Request(base+'/district.html',{headers:{cookie:'manasik_registration=fake'}}));assert.equal(r.status,303);
  const head=await middleware(new Request(base+'/district.html',{method:'HEAD'}));assert.equal(head.status,303);
  assert.equal(readMemberCookie(new Request(base,{headers:{cookie:'manasik_registration='+token+'; manasik_registration='+token}})),null);
@@ -170,7 +170,7 @@ test('member login removes pasted token fields but keeps verified session gate',
  assert.ok(js.includes("data.lookup==='verified'&&r&&matches(identity,r)"));
  assert.ok(js.includes("if(r.access_suspended)"));
  assert.ok(js.includes("if(r.status==='approved')"));
- assert.ok(js.includes("location.assign('/district.html?board=magic')"));
+ assert.ok(js.includes("location.assign(memberDestination)")&&js.includes("autoDestination?'/autojualan':'/district.html?board=magic'"));
  assert.ok(!js.includes("request('/redeem'"));
 });
 
@@ -696,12 +696,12 @@ test('KULWA direct and affiliate routes use one registration page and preserve t
  assert.ok(admin.includes('Langsung / pusat'));
 });
 
-test('New and legacy magic links lead through a lightweight verified session before District; pending recovery opens LP3 invoice',()=>{
+test('Magic links use verified sessions for Autojualan or legacy District; pending recovery opens LP3 invoice',()=>{
  const js=fs.readFileSync(new URL('../public/lp3-media/member-access.js',import.meta.url),'utf8');
  assert.ok(js.includes("resume?'/resume':'/redeem'"));
  assert.ok(js.includes("history.replaceState(null,'',location.pathname+location.search)"));
  assert.ok(js.includes("r.status==='approved'&&r.access_suspended===false"));
- assert.ok(js.includes("location.replace('/district.html?board=magic')"));
+ assert.ok(js.includes("location.replace(destination)")&&js.includes("lobby?'/autojualan':'/district.html?board=magic'"));
  assert.ok(js.includes("location.replace('/lp3?resume-payment=1')"));
  const admin=fs.readFileSync(new URL('../src/ticketAdmin.ts',import.meta.url),'utf8');assert.ok(admin.includes("url.pathname='/akses-member.html'"));
  const login=fs.readFileSync(new URL('../public/lp2-media/member-login.js',import.meta.url),'utf8');assert.ok(login.includes("get('member')==='required'"));
@@ -877,4 +877,27 @@ test('KULWA opens directly in focus view and navigates each of the 21 bubbles wi
  for(let i=0;i<21;i++){assert.equal(nodes.filter(n=>!n.hidden).length,1);assert.equal(nodes[i].hidden,false);assert.equal(groups.filter(g=>!g.hidden).length,1);if(i<20)controls.next.click();}
  assert.equal(controls.next.disabled,true);assert.equal(controls.position.textContent,'21 / 21');controls.prev.click();assert.equal(controls.position.textContent,'20 / 21');
  const html=fs.readFileSync(new URL('../admin.html',import.meta.url),'utf8');assert.match(html,/id="materikulwa" class="panel kulwaFocus"/);assert.match(html,/id="materikulwa"[\s\S]*?aria-label="Menu KULWA"/);const css=fs.readFileSync(new URL('../src/admin.css',import.meta.url),'utf8');assert.doesNotMatch(css,/#materikulwa\.kulwaFocus[^\n]*position:fixed/);
+});
+
+test('Autojualan is not available to signed-out visitors at any page alias',async()=>{
+ for(const path of ['/autojualan','/autojualan/','/autojualan.html','/AUTOJUALAN','/%61utojualan','/autojualan?akses=1&aktivasi=1','/autojualan.html?demo=1']){
+  const url=new URL(base+path);
+  assert.equal(classify(url).protected,true,path);assert.equal(referralSlug(url),null,path);
+  const r=await middleware(new Request(url,{headers:{cookie:'manasik_registration=fake'}}));
+  assert.equal(r.status,303,path);assert.equal(r.headers.get('x-middleware-rewrite'),null,path);
+  const dest=new URL(r.headers.get('location'));assert.equal(dest.pathname,'/akses-member.html',path);assert.equal(dest.searchParams.get('tujuan'),'autojualan',path);
+ }
+ assert.equal(classify(new URL(base+'/akses-member.html?tujuan=autojualan')).protected,false);
+});
+
+test('Autojualan uses the verified member session; suspended tickets cannot enter',async()=>{
+ const env=['VITE_SUPABASE_URL','VITE_SUPABASE_PUBLISHABLE_KEY','HAJJI_TICKET_GATEWAY'];
+ const old=env.map(k=>process.env[k]);const originalFetch=globalThis.fetch;let suspended=false,calls=0;
+ try{
+  process.env[env[0]]='https://fixture.supabase.test';process.env[env[1]]='test-key';process.env[env[2]]='test-gate';
+  globalThis.fetch=async(url,options)=>{calls++;assert.equal(url,'https://fixture.supabase.test/rest/v1/rpc/hajji_ticket_gateway');const data=JSON.parse(options.body);assert.equal(data.op,'get');assert.equal(data.secret,'a'.repeat(64));return Response.json({registration:{status:'approved',access_suspended:suspended,program:'hajj'}});};
+  const request=()=>new Request(base+'/autojualan?aktivasi=1',{headers:{cookie:'manasik_registration='+'a'.repeat(64)}});
+  const live=await middleware(request());assert.equal(live.status,200);assert.equal(new URL(live.headers.get('x-middleware-rewrite')).pathname,'/autojualan.html');assert.match(live.headers.get('cache-control'),/no-store/);
+  suspended=true;const locked=await middleware(request());assert.equal(locked.status,303);assert.equal(new URL(locked.headers.get('location')).pathname,'/akses-member.html');assert.equal(calls,2);
+ }finally{globalThis.fetch=originalFetch;env.forEach((k,i)=>{if(old[i]===undefined)delete process.env[k];else process.env[k]=old[i];});}
 });

@@ -1,12 +1,14 @@
-/* Lightweight entry: validate the server-issued session before opening the protected District. */
+/* Lightweight entry: validate the server-issued session before opening a protected member area. */
 (function(){
  'use strict';
  var title=document.getElementById('accessTitle'),status=document.getElementById('accessStatus'),retry=document.getElementById('accessRetry'),back=document.getElementById('accessBack');
  var params=new URLSearchParams(location.search),hash=location.hash,token=new URLSearchParams(hash.slice(1)).get('token'),resume=params.get('access')==='resume',busy=false;
+ var lobby=!resume&&params.get('tujuan')==='autojualan';var destination=lobby?'/autojualan':'/district.html?board=magic';
+ if(lobby)back.href='/lp3?member=required&tujuan=autojualan';
  if(hash)history.replaceState(null,'',location.pathname+location.search);
  function fail(message){title.textContent='Akses belum bisa dibuka';status.textContent=message;retry.hidden=false;back.hidden=false;busy=false;}
  function enter(){
-  if(busy)return;busy=true;retry.hidden=true;back.hidden=true;title.textContent='Membuka District…';status.textContent='Memeriksa akses pribadi.';
+  if(busy)return;busy=true;retry.hidden=true;back.hidden=true;title.textContent=lobby?'Membuka Autojualan…':'Membuka Distrik…';status.textContent='Memeriksa akses pribadi.';
   if(hash&&(!token||!(/^[a-f0-9]{64}$/.test(token)))){fail('Magic link tidak valid. Gunakan tautan lengkap dari admin.');retry.hidden=true;return;}
   var controller=typeof AbortController==='function'?new AbortController():null;
   var timer=controller?setTimeout(function(){controller.abort();},12000):null;
@@ -15,7 +17,7 @@
   if(controller)options.signal=controller.signal;
   fetch('/api/registration'+(token?(resume?'/resume':'/redeem'):''),options).then(function(r){return r.json().then(function(d){if(!r.ok||d.error)throw Error(d.error||'Akses belum tersedia.');return d;});}).then(function(d){
    var r=d.registration;
-   if(r&&r.status==='approved'&&r.access_suspended===false&&['hajj','umrah'].indexOf(r.program)!==-1){location.replace('/district.html?board=magic');return;}
+   if(r&&r.status==='approved'&&r.access_suspended===false&&['hajj','umrah'].indexOf(r.program)!==-1){location.replace(destination);return;}
    if(resume&&r&&['pending','reported'].indexOf(r.status)!==-1&&r.access_suspended===false){location.replace('/lp3?resume-payment=1');return;}
    throw Error('Tiket belum aktif. Gunakan magic link setelah pembayaran terverifikasi atau hubungi admin.');
   }).catch(function(e){fail(e.name==='AbortError'||e instanceof TypeError?'Koneksi terputus. Coba lagi.':e.message);}).then(function(){if(timer!==null)clearTimeout(timer);});
