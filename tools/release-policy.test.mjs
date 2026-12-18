@@ -942,3 +942,18 @@ test('the Jualagi visual frame cannot access parent credentials and routes only 
  assert.ok(bridge.includes("event.source===iframe.contentWindow")&&bridge.includes("event.origin==='null'"));
  assert.ok(bridge.includes('location.assign(checkout.href)'));
 });
+
+test('the AUTOJUALAN Manasik bonus inserts 3 features and 12 distinct level screenshots before the course catalog',async()=>{
+ const {renderGameBonus}=await import('./jualagi-game-bonus.mjs');
+ const base='<head><meta http-equiv="Content-Security-Policy" content="img-src data:; connect-src \'none\'"></head><main>'
+   + '<div class=" cvt-1568371626-box d431" id="boxd1c67a01-f111-785f-3b41-1037c515f21e"></div>'
+   + '<h2 id="aj-contents-heading">Apa saja yang ada di dalam</h2></main>';
+ const html=await renderGameBonus(base,new URL('../',import.meta.url));
+ assert.match(html,/BONUS EXTRA/);
+ assert.match(html,/Dapat Game Manasik Haji Digital 3D/);
+ assert(html.indexOf('id="aj-game-bonus"')<html.indexOf('id="aj-contents-heading"'));
+ const shots=[...html.matchAll(/<img src="\.\/([^"]+)" alt="[^"]+"[^>]*loading="lazy"/g)].map(([,asset])=>asset);
+ assert.equal(shots.length,15);assert.equal(new Set(shots).size,shots.length);
+ assert.deepEqual([...html.matchAll(/<figcaption>Level (\d+)<\/figcaption>/g)].map(([,level])=>Number(level)),Array.from({length:12},(_,i)=>i+1));
+ assert.match(html,/connect-src 'none'/);assert.doesNotMatch(html,/data-hajji-checkout|<iframe/);
+});

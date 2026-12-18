@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import { gunzipSync } from 'node:zlib';
+import { bonusLayout, renderGameBonus } from './jualagi-game-bonus.mjs';
 const root = new URL('../', import.meta.url);
 const parts = (await fs.readdir(new URL('./', import.meta.url))).filter(name => /^jualagi-reference\.part-\d{2}$/.test(name)).sort();
 if (!parts.length) throw Error('Missing local Jualagi snapshot');
@@ -689,12 +690,13 @@ const removeEmptyLegacyMediaSection = (html) => {
       if (top == null) return [];
       const selector = '.main-page.page-section>#' + id;
       if (+top < start && boxHeight && +top + +boxHeight >= end) {
-        // The long ivory backdrop spans both sides of this section.
-        return [selector + '{height:' + (+boxHeight - height) + 'px!important}'];
+        // The long ivory backdrop spans the removed panel and the new bonus.
+        const insertion = +top + +boxHeight >= bonusLayout[type].before ? bonusLayout[type].height : 0;
+        return [selector + '{height:' + (+boxHeight - height + insertion) + 'px!important}'];
       }
       if (+top < end) return [];
       shifted++;
-      const nextTop = +top - height;
+      const nextTop = +top - height + (+top >= bonusLayout[type].before ? bonusLayout[type].height : 0);
       let origin = '';
       if (type === 'm') {
         const parts = [...values.matchAll(/transform-origin:\s*(-?\d+(?:\.\d+)?px|0)\s+-?\d+(?:\.\d+)?px/g)].at(-1);
@@ -704,7 +706,7 @@ const removeEmptyLegacyMediaSection = (html) => {
       return [selector + '{top:' + nextTop + 'px!important' + origin + '}'];
     });
     if (shifted < 100) throw Error('Incomplete reflow after removing the empty media section');
-    return '.main-page.page-section{height:' + (pageHeight - height * scale) + unit + '!important}' + styles.join('');
+    return '.main-page.page-section{height:' + (pageHeight + (bonusLayout[type].height - height) * scale) + unit + '!important}' + styles.join('');
   };
   return html.replace('</head>', '<style id="aj-collapse-empty-media">'
     + '@media(min-width:960px){' + geometry('d', 7562, 894, 29945) + '}'
@@ -785,14 +787,15 @@ const renderContentsHeading = (html) => {
   const slot = '.main-page.page-section>#' + heading;
   // Align the intro with the existing carousel without shifting other reference sections.
   const style = '<style id="aj-contents-heading-style">'
-    + slot + '{left:calc(50% - 420px)!important;width:840px!important;top:7658px!important;height:140px!important}'
+    + slot + `{left:calc(50% - 420px)!important;width:840px!important;top:calc(7658px + ${bonusLayout.d.height}px)!important;height:140px!important}`
     + '.main-page .aj-contents-intro{box-sizing:border-box;height:100%;display:grid;align-content:end;justify-items:center;gap:12px;padding:0 12px;text-align:center;color:#17130f}'
     + '.main-page #aj-contents-heading{margin:0;font:800 36px/1.36 var(--aj-heading-font)}'
     + '.main-page .aj-contents-intro p{margin:0;max-width:660px;font:400 20px/1.42 var(--aj-body-font)}'
-    + '@media(max-width:959px){' + slot + '{left:24px!important;width:432px!important;top:8276px!important;height:210px!important;transform-origin:-24px -8276px!important}'
+    + '@media(max-width:959px){' + slot + `{left:24px!important;width:432px!important;top:calc(8276px + ${bonusLayout.m.height}px)!important;height:210px!important;transform-origin:-24px calc(-8276px - ${bonusLayout.m.height}px)!important}`
     + '.main-page .aj-contents-intro{gap:10px;padding:0}.main-page #aj-contents-heading{font-size:30px;line-height:1.22}.main-page .aj-contents-intro p{font-size:21px;line-height:1.35}}'
     + '</style>';
   return html.replace('</head>', style + '</head>');
 };
-await fs.writeFile(new URL('public/jualagi-reference.html',root),renderBrandTypography(renderContentsHeading(clarifyReferenceGallery(removeEmptyLegacyMediaSection(renderThreeAutojualanSteps(renderAboutOfferActions(renderAboutPreview(renderLegacyBrandPalette(renderHowItWorksCheckout(renderHowItWorksScreenshots(renderHowItWorksCopy(renderProductIntroduction(html)))))))))))));
+const landing = renderBrandTypography(renderContentsHeading(clarifyReferenceGallery(removeEmptyLegacyMediaSection(renderThreeAutojualanSteps(renderAboutOfferActions(renderAboutPreview(renderLegacyBrandPalette(renderHowItWorksCheckout(renderHowItWorksScreenshots(renderHowItWorksCopy(renderProductIntroduction(html))))))))))));
+await fs.writeFile(new URL('public/jualagi-reference.html',root),await renderGameBonus(landing,root));
 console.log('Jualagi layout and '+files.length+' local style/font/runtime files ready. Square placeholders use one same-site image.');
