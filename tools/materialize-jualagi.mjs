@@ -587,11 +587,12 @@ const renderAboutPreview = (html) => {
   const css = '<style id="aj-about-preview-style">'
     + '#' + ids.heading + '{left:calc(50% - 358px)!important;width:715px!important}'
     + '.main-page .aj-about-preview-heading{margin:0;display:flex;justify-content:center;align-items:center;gap:.27em;color:#fff;font:800 40px/1.15 var(--aj-heading-font);white-space:nowrap}'
-    + '.aj-about-preview-heading img{display:block;width:176px;height:auto;mix-blend-mode:lighten}'
+    + '.aj-about-preview-heading img{display:block;width:176px;height:auto;border-radius:5px;mix-blend-mode:lighten}'
     + '#' + ids.copy + ' span{color:#fff!important;font:400 24px/1.38 var(--aj-body-font)!important}'
     + '@media(max-width:959px){#' + ids.heading + '{left:10px!important;width:460px!important;transform-origin:-10px -5937px!important}'
     + '.main-page .aj-about-preview-heading{font-size:36px}.aj-about-preview-heading img{width:158px}'
-    + '#' + ids.copy + ' span{font-size:23px!important}}'
+    + '#' + ids.copy + '{top:6011px!important;transform-origin:-10px -6011px!important}'
+    + '#' + ids.copy + ' span{font-size:22px!important;line-height:1.34!important}}'
     + '</style>';
   const sources = ['https://autojualan.biz.id', 'https://hajji.digital', 'http://127.0.0.1:5207'].map(origin => origin + logo);
   return html.replace('</head>', css + '</head>')
