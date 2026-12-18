@@ -859,6 +859,29 @@ const renderTestimonialPreview = (html) => {
   })();</script>`;
   return html.replace('</head>',style+'</head>').replace(/<\/body><\/html>\s*$/i,script+'</body></html>');
 };
+const removeMarkedClosingSection = (html) => {
+  // Remove the closing profile and crossed-out legacy copyright strip, not the FAQ.
+  const slots = [
+    ['box2ece6fa0-908f-389d-10de-0d5deff8b0df', /element-body/],
+    ['boxd87c9793-e6d2-5616-6d6c-94a7f0c970f6', /Copyright 2026/],
+    ['box6869a27f-e6c7-69b6-d4b8-e8b438b01015', /element-body/],
+    ['box952288a9-1f93-86b1-39a7-5d66465f44c0', /src="data:image\/svg\+xml,/],
+    ['box1b5dba10-3ebe-c4f8-e042-2b8b6b3e636b', /Sampai Jumpa di Member Area/],
+    ['box4bedda04-55f5-20fa-e002-dbfcff07a695', />Adhitya Tri A\.<\/span>/],
+    ['boxb73e1a47-dafc-9eb5-4635-7457f2e530dc', /button hidden data-hajji-legacy-action/],
+  ];
+  const boxTag = '<div class=" cvt-1568371626-box';
+  for (const [id, expected] of slots) {
+    const at = html.indexOf('id="' + id + '"');
+    const start = html.lastIndexOf(boxTag, at);
+    const end = html.indexOf(boxTag, at);
+    if (at < 0 || start < 0 || end <= at || end - start > 2400 || !expected.test(html.slice(start,end))) {
+      throw Error('Unexpected closing section box: ' + id);
+    }
+    html = html.slice(0,start) + html.slice(end);
+  }
+  return html;
+};
 const removeEmptyLegacyMediaSection = (html) => {
   // This isolated light panel had no copy or functioning media; keep the hero video slot.
   const ids = [
@@ -887,6 +910,7 @@ const removeEmptyLegacyMediaSection = (html) => {
     const unit = type === 'm' ? 'vw' : 'px';
     const scale = type === 'm' ? 100 / 480 : 1;
     const end = start + height;
+    const closingCut = type === 'm' ? 504 : 670;
     const gallery = memberGalleryLayout[type];
     const galleryCut = gallery.after - gallery.before - gallery.height;
     const preview = testimonialPreviewLayout[type];
@@ -899,6 +923,8 @@ const removeEmptyLegacyMediaSection = (html) => {
       const boxHeight = [...values.matchAll(/(?:^|;)\s*height:\s*(\d+(?:\.\d+)?)px/g)].at(-1)?.[1];
       if (top == null) return [];
       const selector = '.main-page.page-section>#' + id;
+      const faqTrim = id === 'box5e4a1926-e461-8a2d-6317-1db244c81387' && type === 'm'
+        ? ';height:1823px!important' : '';
       if (+top < start && boxHeight && +top + +boxHeight >= end) {
         // The long ivory backdrop spans the removed panel and the new bonus.
         const insertion = +top + +boxHeight >= bonusLayout[type].before ? bonusLayout[type].height : 0;
@@ -914,10 +940,10 @@ const removeEmptyLegacyMediaSection = (html) => {
         if (!parts) throw Error('Missing mobile transform origin: ' + id);
         origin = ';transform-origin:' + parts[1] + ' ' + (-nextTop) + 'px!important';
       }
-      return [selector + '{top:' + nextTop + 'px!important' + origin + '}'];
+      return [selector + '{top:' + nextTop + 'px!important' + origin + faqTrim + '}'];
     });
     if (shifted < 100) throw Error('Incomplete reflow after removing the empty media section');
-    return '.main-page.page-section{height:' + (pageHeight + (bonusLayout[type].height - height - galleryCut + previewGrowth) * scale) + unit + '!important}' + styles.join('');
+    return '.main-page.page-section{height:' + (pageHeight + (bonusLayout[type].height - height - galleryCut + previewGrowth - closingCut) * scale) + unit + '!important}' + styles.join('');
   };
   return html.replace('</head>', '<style id="aj-collapse-empty-media">'
     + '@media(min-width:960px){' + geometry('d', 7562, 894, 29945) + '}'
@@ -1078,35 +1104,6 @@ const renderProblemSolutionStyle = (html) => {
 </style>`;
   return html.replace('</head>',style+'</head>');
 };
-const renderClosingProfile = (html) => {
-  // Reuse just the portrait and name boxes in the closing panel.
-  const portraitId = 'box952288a9-1f93-86b1-39a7-5d66465f44c0';
-  const nameId = 'box4bedda04-55f5-20fa-e002-dbfcff07a695';
-  const path = '/lp3-media/teh-vini-profile.webp';
-  const withBox = (page, id, change) => {
-    const start = page.indexOf('id="' + id + '"');
-    const end = page.indexOf('<div class=" cvt-1568371626-box', start + 1);
-    if (start < 0 || end <= start || end - start > 1500) throw Error('Missing closing profile box: ' + id);
-    return page.slice(0,start) + change(page.slice(start,end)) + page.slice(end);
-  };
-  html = withBox(html, portraitId, (box) => {
-    const blank = /<img\b[^>]*src="data:image\/svg\+xml,[^"]*"[^>]*>/;
-    if (!blank.test(box)) throw Error('Missing closing portrait slot');
-    return box.replace(blank, '<img class="aj-closing-portrait" src=".' + path + '" width="480" height="480" loading="lazy" decoding="async" alt="Potret Teh Vini">');
-  });
-  html = withBox(html, nameId, (box) => {
-    if (!box.includes('>Adhitya Tri A.</span>')) throw Error('Missing closing profile name');
-    return box.replace('>Adhitya Tri A.</span>', '>Teh Vini</span>');
-  });
-  const allowed = ['https://autojualan.biz.id','https://hajji.digital','http://127.0.0.1:5207'].map((origin) => origin + path).join(' ');
-  const style = '<style id="aj-closing-profile-style">'
-    + '.main-page.page-section #' + portraitId + '{display:grid;place-items:center}'
-    + '.main-page .aj-closing-portrait{position:relative;display:block;width:min(100%,175px);max-height:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:50%;border:2px solid #dfbc67;box-sizing:border-box}'
-    + '</style>';
-  return html.replace('</head>', style + '</head>')
-    .replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/i, (policy) =>
-      policy.replace('img-src data: ', 'img-src data: ' + allowed + ' '));
-};
-const landing = renderBrandTypography(renderContentsHeading(clarifyReferenceGallery(removeEmptyLegacyMediaSection(renderThreeAutojualanSteps(renderAboutOfferActions(renderAboutPreview(renderLegacyBrandPalette(renderHowItWorksCheckout(renderHowItWorksScreenshots(renderHowItWorksCopy(renderProductIntroduction(html))))))))))));
-await fs.writeFile(new URL('public/jualagi-reference.html',root),await renderGameBonus(renderTestimonialPreview(renderMemberGallery(renderProblemSolutionStyle(renderBusinessBonusHeading(renderClosingProfile(landing))))),root));
+const landing = renderBrandTypography(renderContentsHeading(clarifyReferenceGallery(removeEmptyLegacyMediaSection(removeMarkedClosingSection(renderThreeAutojualanSteps(renderAboutOfferActions(renderAboutPreview(renderLegacyBrandPalette(renderHowItWorksCheckout(renderHowItWorksScreenshots(renderHowItWorksCopy(renderProductIntroduction(html)))))))))))));
+await fs.writeFile(new URL('public/jualagi-reference.html',root),await renderGameBonus(renderTestimonialPreview(renderMemberGallery(renderProblemSolutionStyle(renderBusinessBonusHeading(landing)))),root));
 console.log('Jualagi layout and '+files.length+' local style/font/runtime files ready. Square placeholders use one same-site image.');
