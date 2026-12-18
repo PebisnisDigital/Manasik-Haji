@@ -6,20 +6,22 @@ const normalizedName=s=>String(s||'').trim().replace(/\s+/g,' ').toLowerCase();
 const normalizedPhone=s=>String(s||'').replace(/\D/g,'').replace(/^0/,'62').replace(/^620/,'62');
 const normalizedEmail=s=>String(s||'').trim().toLowerCase();
 const matches=(a,b)=>normalizedName(a.name)===normalizedName(b.name)&&normalizedEmail(a.email)===normalizedEmail(b.email)&&normalizedPhone(a.phone)===normalizedPhone(b.phone);
+const autoDestination=new URLSearchParams(location.search).get('tujuan')==='autojualan';
+const memberDestination=autoDestination?'/autojualan':'/district.html?board=magic';
 let busy=false,generation=0,redirecting=false;
 function notice(message,state=''){status.textContent=message;status.dataset.state=state;}
 function reset(){generation++;redirecting=false;busy=false;form.reset();pay.hidden=register.hidden=true;submit.disabled=false;submit.setAttribute('aria-busy','false');notice('');}
 function hideMenu(){const n=$('sticky');if(n)n.hidden=true;}
 async function openLogin(){
  if(dialog.open||busy)return;reset();
- if(!dialog.showModal){location.assign('/akses-member.html?access=1');return;}
+ if(!dialog.showModal){location.assign('/akses-member.html?access=1'+(autoDestination?'&tujuan=autojualan':''));return;}
  dialog.showModal();hideMenu();setBusy(true);notice('Memeriksa sesi member…');
  const run=generation;
  try{
   const controller=typeof AbortController==='function'?new AbortController():null;
   const timer=controller?setTimeout(()=>controller.abort(),8000):null;
   try{const response=await fetch('/api/registration',{credentials:'same-origin',cache:'no-store',...(controller?{signal:controller.signal}:{})});const data=await response.json(),r=data.registration;
-   if(dialog.open&&run===generation&&response.ok&&r?.status==='approved'&&r.access_suspended===false){redirecting=true;location.assign('/district.html?board=magic');return;}
+   if(dialog.open&&run===generation&&response.ok&&r?.status==='approved'&&r.access_suspended===false){redirecting=true;location.assign(memberDestination);return;}
   }finally{if(timer!==null)clearTimeout(timer);}
  }catch{/* Let a new visitor use the existing identity form. */}
  finally{if(dialog.open&&run===generation&&!redirecting){setBusy(false);notice('');$('member-name').focus();}}
@@ -56,7 +58,7 @@ form.addEventListener('submit',async e=>{
   if(data.lookup==='verified'&&r&&matches(identity,r)){
    if(r.access_suspended){notice('Akses sedang dinonaktifkan. Hubungi admin.','error');return;}
    if(r.status==='approved'){
-    redirecting=true;location.assign('/district.html?board=magic');
+    redirecting=true;location.assign(memberDestination);
     return;
    }
    if(['pending','reported'].includes(r.status)){notice(r.status==='reported'?'Pembayaran sedang menunggu verifikasi admin.':'Pembayaran belum selesai. Lanjutkan tagihan yang sudah ada.');pay.hidden=false;return;}

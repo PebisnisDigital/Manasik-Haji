@@ -30,7 +30,7 @@ let marked:Guide|null=null;
 let resetCameraMenu=()=>{}, toggleSprintMenu=()=>false;
 const visited=new Set<Guide>();
 let access:LobbyAccess='checking', checking:Promise<void>|undefined, lastChecked=0, speaking:Guide|null=null;
-const menus=mountLobbyMenus({recheck:()=>void refreshAccess(true),clear:()=>clearInputs(),resetCamera:()=>resetCameraMenu(),toggleSprint:()=>toggleSprintMenu(),avatar:()=>avatar,choose:a=>chooseAvatar(a),visited,playing:()=>playing,
+const menus=mountLobbyMenus({gameReady:()=>access==='active',recheck:()=>void refreshAccess(true),clear:()=>clearInputs(),resetCamera:()=>resetCameraMenu(),toggleSprint:()=>toggleSprintMenu(),avatar:()=>avatar,choose:a=>chooseAvatar(a),visited,playing:()=>playing,
  guide:id=>{marked=id;status.textContent='Ikuti penanda menuju '+guides[id].name+'.';}});
 function invitation(id:Guide){
  if(access==='active')return id==='haji'?'Sini Kak, masuk ke HAJJI.DIGITAL.':'Autojualan sudah aktif, Kak. Silakan ke Pak Haji.';
