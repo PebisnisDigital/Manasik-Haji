@@ -102,7 +102,7 @@ test('LP3 stays public and preserves referral query values without claiming its 
 
 test('bank konten is not a referral slug and admin preview serves only private noncacheable shell',async()=>{for(const p of ['/bankkonten','/bankkonten.html']){const url=new URL(p,base);assert.equal(referralSlug(url),null);assert.equal(classify(url).protected,true);assert.equal((await middleware(new Request(url))).status,303);}const response=await middleware(new Request(base+'/bankkonten?admin=1'));assert.equal(response.headers.get('x-middleware-next'),'1');assert.match(response.headers.get('cache-control'),/no-store/);});
 
-test('AUTOJUALAN is the homepage; retired LP1 links preserve attribution and magic links use the lightweight access page',async()=>{
+test('Jualagi reference shell is the homepage; retired LP1 links preserve attribution and magic links use the lightweight access page',async()=>{
  for(const [route,destination,ref] of [['/index.html?ref=MITRA-DEMO','/lp3','MITRA-DEMO'],['/lp3/?ref=MITRA-DEMO','/lp3','MITRA-DEMO'],['/lp1','/lp3',null]]){
   for(const method of ['GET','HEAD']){
    const response=await middleware(new Request(base+route,{method}));
@@ -114,7 +114,7 @@ test('AUTOJUALAN is the homepage; retired LP1 links preserve attribution and mag
   for(const method of ['GET','HEAD']){
    const response=await middleware(new Request(base+route,{method}));
    assert.equal(response.status,200,route);assert.equal(response.headers.get('location'),null,route);
-   const target=new URL(response.headers.get('x-middleware-rewrite'));assert.equal(target.pathname,'/landing-autojualan.html');assert.equal(target.search,new URL(base+route).search);assert.match(response.headers.get('cache-control'),/no-store/);
+   const target=new URL(response.headers.get('x-middleware-rewrite'));assert.equal(target.pathname,'/home-jualagi.html');assert.equal(target.search,new URL(base+route).search);assert.match(response.headers.get('cache-control'),/no-store/);
   }
  }
  for(const route of ['/index.html','/index.html?member=required','/index.html?setup=1','/index.html?guide=1']){
@@ -123,7 +123,7 @@ test('AUTOJUALAN is the homepage; retired LP1 links preserve attribution and mag
  for(const route of ['/index.html?access=1&ref=MITRA-DEMO','/index.html?access=resume','/?access=1']){
   const r=await middleware(new Request(base+route));assert.equal(r.status,307,route);const target=new URL(r.headers.get('location'));assert.equal(target.pathname,'/akses-member.html');assert.equal(target.search,new URL(base+route).search);
  }
- const tenant=await middleware(new Request(base+'/?mitra=travel'));assert.equal(new URL(tenant.headers.get('x-middleware-rewrite')).pathname,'/landing-autojualan.html');
+ const tenant=await middleware(new Request(base+'/?mitra=travel'));assert.equal(new URL(tenant.headers.get('x-middleware-rewrite')).pathname,'/home-jualagi.html');
  const shell=await middleware(new Request(base+'/akses-member.html?access=1'));assert.equal(shell.headers.get('x-middleware-next'),'1');assert.match(shell.headers.get('cache-control'),/no-store/);
  const protectedGame=await middleware(new Request(base+'/?play=miqat'));assert.equal(protectedGame.status,303);
 });
@@ -917,4 +917,14 @@ test('AUTOJUALAN homepage leads with the program, keeps game a bonus and retains
  const access=await middleware(new Request(base+'/autojualan'));
  assert.equal(access.status,303);
  assert.match(access.headers.get('location'),/akses-member\.html\?tujuan=autojualan$/);
+});
+
+test('the Jualagi visual frame cannot access parent credentials and requires a product notice before the real checkout',()=>{
+ const shell=fs.readFileSync(new URL('../public/home-jualagi.html',import.meta.url),'utf8');
+ const bridge=fs.readFileSync(new URL('../public/lp3-media/jualagi-entry.js',import.meta.url),'utf8');
+ assert.ok(shell.includes('sandbox="allow-scripts allow-popups"'));
+ assert.ok(!shell.includes('allow-same-origin'));
+ assert.ok(shell.includes('hanya untuk AUTOJUALAN'));
+ assert.ok(shell.includes('./landing-autojualan.html?open-checkout=1'));
+ assert.ok(bridge.includes("event.source===iframe.contentWindow")&&bridge.includes("event.origin==='null'"));
 });

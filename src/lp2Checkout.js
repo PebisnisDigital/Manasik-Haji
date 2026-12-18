@@ -502,6 +502,14 @@ if(new URLSearchParams(location.search).get('resume-payment')==='1'){
   const clean=new URL(location.href);clean.searchParams.delete('resume-payment');history.replaceState(null,'',clean.href);
   if(!dialog.open){dialog.showModal();void run(async()=>{const data=await request('');if(!data.registration||data.registration.access_suspended)throw Error('Tagihan tidak tersedia. Hubungi admin.');paint(data);});}
 }
+// Entry from the reference page opens the actual Autojualan checkout; it does not submit an order.
+if (document.documentElement?.dataset?.checkoutTitle === 'DAFTAR AUTOJUALAN' &&
+    new URLSearchParams(location.search).get('open-checkout') === '1') {
+  const clean = new URL(location.href);
+  clean.searchParams.delete('open-checkout');
+  history.replaceState(null, '', clean.href);
+  document.querySelector('[data-checkout]')?.click();
+}
 void settings().catch(() => {
   for (const el of document.querySelectorAll('[data-amount]'))
     el.textContent = '—';
