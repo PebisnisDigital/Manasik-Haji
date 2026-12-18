@@ -307,7 +307,7 @@ const populateSquareImages = (html) => {
   return updated;
 };
 // Set an ISO-8601 WIB deadline only after the offer cut-off has been confirmed.
-const autojualanOfferDeadlineWib = null;
+const autojualanOfferDeadlineWib = '2026-12-19T23:59:00+07:00';
 const renderConfirmedOfferPanel = (html, deadline = autojualanOfferDeadlineWib) => {
   const panelId = 'box1ca939b7-331b-d128-b410-d137a64f5042';
   const oldTimerId = 'box1bdba058-59f5-81df-4e50-b61812ed520a';
