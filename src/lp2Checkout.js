@@ -215,6 +215,7 @@ function link(text, href, external = false) {
   a.rel = 'noopener noreferrer';
   if (external) a.target = '_blank';
   invoice.append(a);
+  return a;
 }
 function sameTicket(data) {
   if (!activeId || data.registration?.id !== activeId)
@@ -314,24 +315,55 @@ function paint(data) {
     return;
   }
   if (r.status === 'approved') {
-    status.textContent = 'Pembayaran terverifikasi.';
-    link('Masuk game sekarang', '/district.html?board=magic');
-    button('Tampilkan magic link', async () => {
-      const data = await request('/magic-link', {});
-      sameTicket(data);
-      const url = new URL(data.href, location.origin);
-      if (
-        url.origin !== location.origin ||
-        !['/index.html','/akses-member.html'].includes(url.pathname) ||
-        url.searchParams.get('access') !== '1' ||
-        !/^#token=[a-f0-9]{64}$/.test(url.hash)
-      )
-        throw Error('Tautan akses belum tersedia.');
-      url.pathname='/akses-member.html';
-      invoice.replaceChildren();
-      link('Masuk District', url.href);
-      status.textContent = 'Magic link pribadi Anda sudah siap.';
-    });
+    const id = r.id, version = revision;
+    const current = () => dialog.open && revision === version && activeId === id;
+    let issuing = false;
+    async function showAutojualanLink() {
+      if (issuing || !current()) return;
+      issuing = true;
+      invoice.querySelector('[data-magic-retry]')?.remove();
+      status.textContent = 'Pembayaran terverifikasi. Menyiapkan Magic Link Autojualan…';
+      try {
+        const issued = sameTicket(await request('/magic-link', {}));
+        if (!current()) return;
+        if (issued.registration.status !== 'approved' || issued.registration.access_suspended !== false)
+          throw Error('Akses member belum aktif.');
+        const url = new URL(issued.href, location.origin);
+        if (
+          url.origin !== location.origin ||
+          !['/index.html', '/akses-member.html'].includes(url.pathname) ||
+          url.searchParams.get('access') !== '1' ||
+          !/^#token=[a-f0-9]{64}$/.test(url.hash)
+        ) throw Error('Tautan akses belum tersedia.');
+        url.pathname = '/akses-member.html';
+        url.searchParams.set('tujuan', 'autojualan');
+        const access = link('Masuk Autojualan', url.href);
+        const copy = node('button', 'Salin Magic Link');
+        copy.type = 'button';
+        copy.className = 'btn secondary';
+        copy.onclick = async () => {
+          try {
+            await navigator.clipboard.writeText(url.href);
+            if (current()) status.textContent = 'Magic Link tersalin. Simpan untuk masuk kembali.';
+          } catch {
+            if (current()) status.textContent = 'Tekan lama atau klik kanan tombol Masuk Autojualan untuk menyalin tautan.';
+          }
+        };
+        access.referrerPolicy = 'no-referrer';
+        invoice.append(copy);
+        status.textContent = 'Pembayaran terverifikasi. Simpan Magic Link ini untuk masuk kembali.';
+      } catch {
+        if (!current()) return;
+        status.textContent = 'Pembayaran terverifikasi. Magic Link belum bisa dimuat.';
+        const retry = node('button', 'Coba lagi');
+        retry.type = 'button';
+        retry.className = 'btn secondary';
+        retry.setAttribute('data-magic-retry', '');
+        retry.onclick = () => void showAutojualanLink();
+        invoice.append(retry);
+      } finally { issuing = false; }
+    }
+    void showAutojualanLink();
     return;
   }
   if (r.payment_method === 'qris') {
