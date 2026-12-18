@@ -26,7 +26,6 @@ const renderBrandedPage = (html) => {
 html{overflow-x:hidden;background:#0b0b0b;color-scheme:dark}
 body{margin:0;background:#0b0b0b;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 /* Keep the reference artwork and text geometry; use the native landing’s font stack. */
-.main-page :is(h1,h2,h3,h4,h5,h6,p,li,a,button,label,summary,span,strong,small,del):not([class*="fa-"]){font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}
 .cvt-1568371626-main-page-background{background:#0b0b0b!important}
 .main-page.page-section{background:#101010}
 /* Split the reference's single long white backdrop without disturbing the six positioned cards. */
@@ -561,6 +560,27 @@ const renderLegacyBrandPalette = (html) => {
     +'</style>';
   return html.replace('</head>',style+'</head>');
 };
+const renderBrandTypography = (html) => {
+  const directory = './jualagi-assets/webfonts/';
+  const faces = ['Raleway','Nunito'].flatMap(family => ['normal','italic'].map(style =>
+    '@font-face{font-family:"' + family + '";src:url("' + directory + 'aj-' + family.toLowerCase() + '-' + style + '.woff2") format("woff2");font-style:' + style + ';font-weight:200 900;font-display:swap}'
+  )).join('');
+  const preload = ['raleway','nunito'].map(family =>
+    '<link rel="preload" href="' + directory + 'aj-' + family + '-normal.woff2" as="font" type="font/woff2" crossorigin>'
+  ).join('');
+  const style = '<style id="hajji-brand-typography">' + faces + `
+:root{--aj-heading-font:"Raleway",system-ui,sans-serif;--aj-body-font:"Nunito",system-ui,sans-serif}
+body,.main-page,.main-page .cvt-1568371626-element-body,#hajji-brand-hero,.hajji-offer-card,.hajji-flaticon-credit{font-family:var(--aj-body-font)!important}
+.main-page :is(p,li,a,label,summary,span,strong,b,small,del,em,figcaption,input,textarea,select):where(:not([class*="fa-"],.fas,.fab,.far,.material-icons)){font-family:var(--aj-body-font)!important}
+.main-page :is(h1,h2,h3,h4,h5,h6,b,strong,button),.main-page :is(h1,h2,h3,h4,h5,h6,b,strong,button) :where(:not(svg,svg *,[class*="fa-"],.fas,.fab,.far,.material-icons)){font-family:var(--aj-heading-font)!important}
+@media(min-width:960px){.main-page :is(.d16,.d16 *){font-family:var(--aj-heading-font)!important}}
+@media(max-width:959px){.main-page :is(.m15,.m15 *){font-family:var(--aj-heading-font)!important}}
+#hajji-brand-hero :is(h1,h1 span,.benefits li,.promise,button),.hajji-offer-card :is(h2,button,strong),.main-page .hajji-intro-badge,.main-page .hajji-intro-name,.main-page .hajji-how-card-copy h3,.main-page .hajji-how-shot figcaption,.main-page .hajji-square-preview-label{font-family:var(--aj-heading-font)!important}
+#hajji-brand-hero .promise small,.hajji-offer-card p,.hajji-offer-timer span,.main-page .hajji-how-card-copy p,.hajji-flaticon-credit a{font-family:var(--aj-body-font)!important}
+.hajji-offer-timer strong{font-variant-numeric:lining-nums tabular-nums}
+</style>`;
+  return html.replace('</head>',preload+style+'</head>');
+};
 const html = renderConfirmedOfferPanel(renderBrandedPage(populateSquareImages(updateAboutAutojualan(rebrandReferenceCopy(replaceActivationSteps(snapshot.html))))
   // Relative assets are served on either production alias. Leave the sandbox and all other CSP directives intact.
   .replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/i, (policy) =>
@@ -569,5 +589,5 @@ const html = renderConfirmedOfferPanel(renderBrandedPage(populateSquareImages(up
   .replace(/<script\s+src="\.\/jualagi-assets\/external\/2b0c71283684a80b19\.js"[^>]*><\/script>/gi, '')
   .replace(/(<[a-z][^>]* class=")([^"]*\bpresto-player\b[^"]*)"/gi, (_all, open, names) => open + names.replace(/\bpresto-player\b/g, 'media-placeholder') + '"')
   .replace(/<div class="play-overlay\s*">\s*<button[^>]*><\/button>\s*<\/div>/gi, '')));
-await fs.writeFile(new URL('public/jualagi-reference.html',root),renderLegacyBrandPalette(renderHowItWorksCheckout(renderHowItWorksScreenshots(renderHowItWorksCopy(renderProductIntroduction(html))))));
+await fs.writeFile(new URL('public/jualagi-reference.html',root),renderBrandTypography(renderLegacyBrandPalette(renderHowItWorksCheckout(renderHowItWorksScreenshots(renderHowItWorksCopy(renderProductIntroduction(html)))))));
 console.log('Jualagi layout and '+files.length+' local style/font/runtime files ready. Square placeholders use one same-site image.');
