@@ -413,7 +413,7 @@ const renderHowItWorksCopy = (html) => {
     ['boxd8e1e4d3-01b2-74c7-b6a2-3edf804bee6e','box35ba0301-3491-e647-2eef-3dc5be45b213','Buat Kolam Dulu','Kolamnya berupa Threads atau WhatsApp.'],
     ['boxc8cf0aba-b12b-eb71-8a7a-b5e754aa9cdf','box77e673b1-e741-08f9-3a92-ed545ab0dd0e','Aktifkan AUTOJUALAN','Daftar, lalu hubungkan akun di member area. Setelah terhubung, aktifkan AUTOJUALAN.'],
     ['box987ddc89-2bbb-342f-7017-4587c454573f','box2a44860e-93c8-6e9e-ddb2-46c888e0b98d','Ngonten Setiap Hari','Setelah aktif, tim kami akan ngonten setiap hari: pagi, siang, sore, dan malam.'],
-    ['boxb1c5d2ed-de31-8d5a-3aaf-54aab8b954b2','boxada3199b-5110-d33c-864a-b2f555a6b505','Gratis Manasik Haji Digital 3D','Setelah aktif, kamu bisa belajar manasik haji lewat game 3D.'],
+    ['boxb1c5d2ed-de31-8d5a-3aaf-54aab8b954b8','boxada3199b-5110-d33c-864a-b2f555a6b505','Gratis Manasik Haji Digital 3D','Setelah aktif, kamu bisa belajar manasik haji lewat game 3D.'],
     ['box68fdc3c5-4940-bf3a-bb93-a134736dcd03','box87196168-a9e0-dec1-e406-cd9569fafa48','Bonus Kelas AI','Bonus kelas AI untuk belajar bikin video motion.'],
     ['box5e076141-ca20-5bde-fed1-d0d59b53bf5f','box25ff60ad-af9a-c842-bce2-3e6d502b8486','Grup WA Support','Grup khusus member AUTOJUALAN untuk saling berjejaring.'],
   ];
