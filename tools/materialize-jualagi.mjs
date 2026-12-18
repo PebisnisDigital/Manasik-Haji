@@ -24,7 +24,9 @@ const renderBrandedPage = (html) => {
   ].map(id => '#box'+id).join(',');
   const css = `<style id="hajji-brand-layout">
 html{overflow-x:hidden;background:#0b0b0b;color-scheme:dark}
-body{margin:0;background:#0b0b0b}
+body{margin:0;background:#0b0b0b;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+/* Keep the reference artwork and text geometry; use the native landing’s font stack. */
+.main-page :is(h1,h2,h3,h4,h5,h6,p,li,a,button,label,summary,span,strong,small,del):not([class*="fa-"]){font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}
 .cvt-1568371626-main-page-background{background:#0b0b0b!important}
 .main-page.page-section{filter:grayscale(1);background:#101010}
 #box469b85d0-a229-3c04-0701-91c7e682c887>.cvt-1568371626-element-body{background:#101010!important}
@@ -110,6 +112,9 @@ html #hajji-brand-hero~.main-page.page-section{z-index:0!important;margin-top:va
     .replace('</head>', css + '</head>').replace(mainStart, hero + mainStart);
 };
 const html = renderBrandedPage(snapshot.html
+  // Relative assets are served on either production alias. Leave the sandbox and all other CSP directives intact.
+  .replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/i, (policy) =>
+    policy.replaceAll('https://hajji.digital http://127.0.0.1:5207', 'https://hajji.digital https://autojualan.biz.id/jualagi-assets/ http://127.0.0.1:5207'))
   .replace(/<script\s+src="\.\/jualagi-assets\/external\/2b0c71283684a80b19\.js"[^>]*><\/script>/gi, '')
   .replace(/(<[a-z][^>]* class=")([^"]*\bpresto-player\b[^"]*)"/gi, (_all, open, names) => open + names.replace(/\bpresto-player\b/g, 'media-placeholder') + '"')
   .replace(/<div class="play-overlay\s*">\s*<button[^>]*><\/button>\s*<\/div>/gi, ''));
