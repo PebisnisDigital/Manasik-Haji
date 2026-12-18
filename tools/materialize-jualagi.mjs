@@ -816,6 +816,57 @@ const renderBusinessBonusHeading = (html) => {
     + '</style>';
   return (html.slice(0, start) + intro + html.slice(end)).replace('</head>', style + '</head>');
 };
+const renderProblemSolutionStyle = (html) => {
+  // This reference panel has ten rows of seven absolute-positioned boxes.
+  // Reuse the original painted cards and the original (now empty) label slots.
+  const startsAt = 'boxc14dd59f-af35-5540-881a-c3cc61fba28d';
+  const endsAt = 'box93982204-8b0e-a983-539f-7e96f5f6145a';
+  const boxPrefix = '<div class=" cvt-1568371626-box';
+  const start = html.lastIndexOf(boxPrefix, html.indexOf('id="' + startsAt + '"'));
+  const end = html.lastIndexOf(boxPrefix, html.indexOf('id="' + endsAt + '"'));
+  const comparison = html.slice(start, end);
+  const tag = /<div class=" cvt-1568371626-box [^"]*" id="(box[a-f0-9-]+)"[^>]*>/g;
+  const slots = [...comparison.matchAll(tag)];
+  if (start < 0 || end <= start || slots.length !== 70 || slots[0]?.[1] !== startsAt) throw Error('Unexpected problem/solution panel');
+  const labels = {
+    problem: '<span class="aj-ps-tag"><span aria-hidden="true">🙁</span> Masalah:</span>',
+    solution: '<span class="aj-ps-tag"><span aria-hidden="true">😄</span> Solusi:</span>',
+  };
+  const group = ['backdrop','problem-card','problem-label','problem-copy','solution-card','solution-label','solution-copy'];
+  const styled = slots.map((slot, i) => {
+    const role = group[i % group.length];
+    const part = comparison.slice(slot.index + slot[0].length, slots[i + 1]?.index ?? comparison.length);
+    const box = slot[0].slice(0, -1) + ' data-aj-ps="' + role + '">';
+    if (role.endsWith('-label')) {
+      if (!part.endsWith('</div>') || !part.includes('src="data:image/svg+xml,')) throw Error('Expected an empty problem/solution label: '+slot[1]);
+      return box + labels[role.split('-')[0]] + '</div>';
+    }
+    if (role.endsWith('-copy') && !part.includes('<p ')) throw Error('Missing problem/solution copy');
+    if (role.endsWith('-card') && !part.includes('c44')) throw Error('Missing problem/solution card');
+    return (role === 'backdrop' ? slot[0] : box) + part;
+  }).join('');
+  html = html.slice(0,start) + styled + html.slice(end);
+  const introId = 'boxc7328e1c-4cc3-1237-9fae-9e2868e5ed77';
+  const introStart = html.indexOf('id="' + introId + '"');
+  const introEnd = html.indexOf(boxPrefix,introStart);
+  const intro = html.slice(introStart,introEnd);
+  const original = 'AUTOJUALAN adalah sebuah solusi instan untuk anda yang ingin memiliki produk digital dan tahu cara menjualnya...';
+  if (introStart < 0 || introEnd <= introStart || !intro.includes('>' + original + '</span>')) throw Error('Missing problem/solution intro');
+  html = html.slice(0,introStart) + intro.replace('>' + original + '</span>','><span class="aj-ps-brush">' + original + '</span></span>') + html.slice(introEnd);
+  const style = `<style id="aj-problem-solution-style">
+.main-page.page-section>[data-aj-ps="problem-card"]>.cvt-1568371626-element-body{background:#c2183e!important}
+.main-page.page-section>[data-aj-ps="solution-card"]>.cvt-1568371626-element-body{background:linear-gradient(130deg,#f5db99,#dfb453 58%,#d8a23c)!important}
+.main-page.page-section>[data-aj-ps="problem-copy"] :is(p,span,b,strong,em,u){color:#fff!important}
+.main-page.page-section>[data-aj-ps="solution-copy"] :is(p,span,b,strong,em,u){color:#25180b!important}
+.main-page.page-section>[data-aj-ps$="-label"]{z-index:593!important;pointer-events:none;overflow:visible!important}
+.main-page.page-section .aj-ps-tag{box-sizing:border-box;width:182px;min-height:51px;margin-top:13px;padding:0 24px 0 14px;display:flex;align-items:center;gap:12px;clip-path:polygon(0 0,89% 0,100% 50%,89% 100%,0 100%);background:#fffefa;color:#a70b2f;font:800 21px/1 var(--aj-heading-font)!important;white-space:nowrap}
+.main-page.page-section [data-aj-ps="solution-label"] .aj-ps-tag{color:#70450d}
+.main-page.page-section .aj-ps-tag span{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif!important;font-size:25px;line-height:1}
+.main-page.page-section #${introId} .aj-ps-brush{color:#24180a!important;padding:1px 12px 3px;background:linear-gradient(95deg,transparent,#f0ce77 3%,#f7dfa2 45%,#deb145 97%,transparent);border-radius:4px 15px 5px 13px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+@media(max-width:959px){.main-page.page-section .aj-ps-tag{width:155px;min-height:46px;margin-top:8px;padding:0 23px 0 11px;gap:9px;font-size:21px!important}.main-page.page-section .aj-ps-tag span{font-size:24px}.main-page.page-section #${introId} .aj-ps-brush{padding:1px 8px 3px}}
+</style>`;
+  return html.replace('</head>',style+'</head>');
+};
 const landing = renderBrandTypography(renderContentsHeading(clarifyReferenceGallery(removeEmptyLegacyMediaSection(renderThreeAutojualanSteps(renderAboutOfferActions(renderAboutPreview(renderLegacyBrandPalette(renderHowItWorksCheckout(renderHowItWorksScreenshots(renderHowItWorksCopy(renderProductIntroduction(html))))))))))));
-await fs.writeFile(new URL('public/jualagi-reference.html',root),await renderGameBonus(renderBusinessBonusHeading(landing),root));
+await fs.writeFile(new URL('public/jualagi-reference.html',root),await renderGameBonus(renderProblemSolutionStyle(renderBusinessBonusHeading(landing)),root));
 console.log('Jualagi layout and '+files.length+' local style/font/runtime files ready. Square placeholders use one same-site image.');
