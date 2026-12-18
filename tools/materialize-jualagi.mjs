@@ -65,7 +65,7 @@ html #hajji-brand-hero~.main-page.page-section{z-index:0!important;margin-top:va
 <p class="promise">Daftar, Aktifkan, Duit Datang<small>Komisi dari penjualan yang memenuhi syarat.</small></p>
 <!-- Hero video slot remains empty until an approved asset is supplied. -->
 <div id="autojualan-hero-video" class="video-slot" aria-hidden="true"></div>
-<p class="checkout-note" id="hajji-checkout-note">Pendaftaran untuk <strong>AUTOJUALAN</strong>, dengan bonus Game Haji Digital. Paket dan harga Jualagi 6.0 tidak termasuk.</p>
+<p class="checkout-note" id="hajji-checkout-note">Pendaftaran untuk <strong>AUTOJUALAN</strong>, dengan bonus Game Haji Digital. Rincian resmi dan harga berlaku ada di checkout. Katalog, lisensi, dan promo contoh di bawah bukan bagian dari paket.</p>
 <button type="button" data-hajji-checkout="1" aria-describedby="hajji-checkout-note">Daftar AUTOJUALAN</button>
 </section>`;
   const align = `<script>(() => {
@@ -147,7 +147,54 @@ const replaceActivationSteps = (html) => {
   }
   return html;
 };
-const html = renderBrandedPage(replaceActivationSteps(snapshot.html)
+// Rename visitor-facing copy only; IDs, bundle URLs, script text, and CSS stay intact.
+const rebrandReferenceCopy = (html) => {
+  const brand = () => /\bjual[\s\u00a0-]*agi(?:[\s\u00a0]+6(?:[.,]0)?\b)?\b/gi;
+  const textOnly = (content) => content.replace(/<[^>]*>/g, '').replace(/&(?:nbsp|#160);/gi, ' ').replace(/\s+/g, ' ').trim();
+  const copyRules = [
+    [/grand launching|penjualan .+ditutup/i, 'Cek penawaran AUTOJUALAN yang berlaku di checkout.'],
+    [/lisensi whitelabel|70 produk digital|50 produk digital/i, 'AUTOJUALAN membantu menyiapkan dan menjadwalkan konten promosi untuk Status WhatsApp atau Threads.'],
+    [/diskon 50%|kupon diskon|harga sangat rendah|100rban/i, 'Cek harga, kupon, dan rincian paket AUTOJUALAN di checkout.'],
+    [/elementor kit|wordpress plugin/i, 'Bank Konten AUTOJUALAN'],
+    [/dalam angka dan statistik/i, 'Kenali cara kerja AUTOJUALAN'],
+    [/4500 user|4\.500 user/i, 'Mulai dari audiens yang sudah melihat Status WhatsApp atau mengikuti Threads kamu.'],
+    [/tahun 2019|5 tahun lamanya/i, 'Hubungkan satu kanal dan cek jadwalnya sebelum promosi diaktifkan.'],
+    [/200 jam|35\.000 file|10 terabytes/i, 'Lihat bahan promosi, jadwal, dan komisi yang tercatat di lobi AUTOJUALAN.'],
+    [/marketing plan canvas|file camtasia|seluruh kontennya boleh anda edit/i, 'Buka Bank Konten AUTOJUALAN untuk melihat bahan promosi yang tersedia.'],
+    [/sistem lms|membership dan lms|template desain|template copywriting/i, 'Konten, jadwal, dan komisi bisa dicek dari lobi member AUTOJUALAN.'],
+    [/dijamin|hasil pengalaman dan riset|laris manis/i, 'Promosi berjalan setelah kamu memberi izin. Komisi mengikuti penjualan yang memenuhi syarat.'],
+    [/penjelasan tentang lisensi/i, 'Penjelasan program AUTOJUALAN'],
+    [/special bonus/i, 'Bonus member AUTOJUALAN: Game Haji Digital.'],
+    [/harga yang sangat murah|simak video demo/i, 'Kenali fitur promosi AUTOJUALAN sebelum mendaftar.'],
+    [/seluruh produk|seluruh marketing tool|panduan tutorial/i, 'Fitur promosi AUTOJUALAN'],
+  ];
+  const skip = (token) => /^<(?:script|style)\b|^<!--/i.test(token);
+  const rewriteText = (htmlText, substitute) => htmlText.replace(/<[^>]*>|[^<]+/g, (part) => part.startsWith('<') ? part : substitute(part));
+  return html.replace(/<script\b[^>]*>[\s\S]*?<\/script>|<style\b[^>]*>[\s\S]*?<\/style>|<!--[\s\S]*?-->|<(p|li|h[1-6])\b([^>]*)>([\s\S]*?)<\/\1>|<meta\b[^>]*>|<[^>]*>|[^<]+/gi,
+    (token, tag, attrs, inner) => {
+      if (skip(token)) return token;
+      if (tag && brand().test(textOnly(inner))) {
+        const clean = textOnly(inner);
+        const rule = copyRules.find(([pattern]) => pattern.test(clean));
+        if (!rule) return '<' + tag + attrs + '>' + rewriteText(inner, text => text.replace(brand(), 'AUTOJUALAN')) + '</' + tag + '>';
+        let inserted = false;
+        const updated = rewriteText(inner, text => {
+          if (!text.trim()) return text;
+          if (inserted) return '';
+          inserted = true;
+          return rule[1];
+        });
+        return '<' + tag + attrs + '>' + updated + '</' + tag + '>';
+      }
+      if (/^<meta\b/i.test(token) && /(?:name|property)="(?:application-name|title|og:title|twitter:title|description|og:description|twitter:description)"/i.test(token)) {
+        const description = /description"/i.test(token);
+        return token.replace(/\bcontent="[^"]*"/i, 'content="' + (description ? 'AUTOJUALAN membantu promosi terjadwal di Status WhatsApp atau Threads. Bonus Game Haji Digital.' : 'AUTOJUALAN') + '"');
+      }
+      if (token.startsWith('<')) return token;
+      return token.replace(brand(), 'AUTOJUALAN').replace('AUTOJUALAN - SPECIAL GRAND LAUNCHING','AUTOJUALAN');
+    });
+};
+const html = renderBrandedPage(rebrandReferenceCopy(replaceActivationSteps(snapshot.html))
   // Relative assets are served on either production alias. Leave the sandbox and all other CSP directives intact.
   .replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/i, (policy) =>
     policy.replaceAll('https://hajji.digital http://127.0.0.1:5207', 'https://hajji.digital https://autojualan.biz.id/jualagi-assets/ http://127.0.0.1:5207'))
