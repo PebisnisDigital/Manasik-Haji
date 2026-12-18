@@ -43,7 +43,7 @@ html{overflow-x:hidden;scrollbar-width:none}
 html::-webkit-scrollbar{display:none}
 body{margin:0}
 #hajji-mobile-hero{
- display:grid;position:relative;z-index:1;box-sizing:border-box;gap:20px;
+ display:grid;position:relative;z-index:10;box-sizing:border-box;gap:20px;
  padding:clamp(22px,7vw,50px) max(16px,calc((100% - 520px)/2)) 26px;
  padding-top:max(clamp(22px,7vw,50px),env(safe-area-inset-top));
  text-align:center;color:#f9f8ff;background:radial-gradient(ellipse at top,#26203d 0%,#141326 62%);
@@ -59,7 +59,7 @@ body{margin:0}
 #hajji-mobile-hero button{width:100%;min-height:52px;border:0;border-radius:10px;padding:12px;background:#ffc529;color:#261b00;font:850 16px/1.2 system-ui,sans-serif;cursor:pointer}
 #hajji-mobile-hero button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 ${legacyHeroBoxes},.whatsapp-container,.whatsapp-popup{display:none!important}
-html #hajji-mobile-hero~.main-page.page-section{margin-top:var(--hajji-mobile-page-start,-58px)!important}
+html #hajji-mobile-hero~.main-page.page-section{z-index:0!important;margin-top:var(--hajji-mobile-page-start,-58px)!important}
 }
 </style>`;
   const hero = `<section id="hajji-mobile-hero" aria-labelledby="hajji-mobile-heading">
