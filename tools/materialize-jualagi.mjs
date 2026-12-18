@@ -653,6 +653,106 @@ const renderAboutPreview = (html) => {
   return html.replace('</head>', css + '</head>')
     .replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/i, policy => policy.replace('img-src data: ', 'img-src data: ' + sources.join(' ') + ' '));
 };
+const memberGalleryLayout = {
+  d: { before: 20261, after: 23251, height: 870 },
+  m: { before: 22590, after: 24112, height: 915 },
+};
+const renderMemberGallery = (html) => {
+  const backdrop = 'box9e574385-d15f-664c-b1cb-ddfdf1670b23';
+  const obsolete = [
+    ['box2c61599b-5d80-dadc-dd3e-8f59bea3f67c', /Gambar dari Jualagi/],
+    ['box1f9bafd8-261a-af53-8e9a-b36eb3874c36', /element-body/],
+    ['box5501af36-d971-2a67-03b7-491f3ca6a5cc', /cvt-1568371626-carousel/],
+    ['box13265836-56a0-ed8b-e3e6-f1e760b715ab', /data-hajji-square-photo/],
+    ['boxef72c34d-59b4-ba55-53d5-d9cab9422366', /data-hajji-square-photo/],
+    ['box1d732eed-c613-8331-2cae-73ef0a96f9c0', /data-hajji-square-photo/],
+  ];
+  const box = '<div class=" cvt-1568371626-box';
+  const locate = id => {
+    const at = html.indexOf('id="' + id + '"');
+    const start = at < 0 ? -1 : html.lastIndexOf(box,at);
+    const end = at < 0 ? -1 : html.indexOf(box,at);
+    if (start < 0 || end <= at) throw Error('Missing gallery slot: '+id);
+    return {start, at, end};
+  };
+  for (const [id, check] of obsolete) {
+    const {start,end} = locate(id);
+    if (!check.test(html.slice(start,end))) throw Error('Unexpected legacy proof slot: '+id);
+    html = html.slice(0,start)+html.slice(end);
+  }
+  // There is no published AUTOJUALAN testimonial to show. Do not republish Jualagi's
+  // messages, identities or result claims as AUTOJUALAN social proof.
+  const cards = [
+    ['01','Hubungkan akun','Pilih Status WhatsApp atau Threads untuk mulai mengaktifkan program.','autojualan-aktivasi.webp','Pilihan platform di panel aktivasi AUTOJUALAN'],
+    ['02','Atur link Affiliate','Temukan kode, tautan promosi, dan kupon di area member.','bonus-affiliate.webp','Menu Affiliate Saya menggunakan kode contoh'],
+    ['03','Buka Bank Konten','Cari dan salin bahan promosi untuk dibagikan ke grup WhatsApp.','bonus-bank.webp','Tampilan Bank Konten dengan contoh bahan promosi'],
+  ];
+  const section = '<section class="aj-phone-gallery" aria-labelledby="aj-phone-gallery-title">'
+    + '<header><p class="aj-phone-gallery-kicker">CUPLIKAN AREA MEMBER</p><h2 id="aj-phone-gallery-title">Lihat <strong>AUTOJUALAN</strong> dari Dekat</h2>'
+    + '<p>Dari hubungkan akun sampai ambil bahan promosi, begini tampilan menunya.</p></header>'
+    + '<div class="aj-phone-stage"><div class="aj-phone-nav" hidden>'
+    + '<button type="button" data-aj-gallery-dir="-1" aria-controls="aj-phone-gallery-track" aria-label="Cuplikan sebelumnya">‹</button><span>Geser untuk lihat menu lain</span>'
+    + '<button type="button" data-aj-gallery-dir="1" aria-controls="aj-phone-gallery-track" aria-label="Cuplikan berikutnya">›</button></div>'
+    + '<ul class="aj-phone-track" id="aj-phone-gallery-track" tabindex="0" aria-label="Tiga cuplikan fitur AUTOJUALAN">'
+    + cards.map(([num,title,copy,src,alt])=>'<li><div class="aj-phone-frame"><div class="aj-phone-screen"><span class="aj-phone-camera" aria-hidden="true"></span>'
+      +'<div class="aj-phone-brand">AUTOJUALAN</div><img src="./lp3-media/'+src+'" alt="'+alt+'" loading="lazy" decoding="async">'
+      +'<div class="aj-phone-copy"><p class="aj-phone-index">'+num+' / CUPLIKAN FITUR</p><h3>'+title+'</h3><p>'+copy+'</p></div></div></div></li>').join('')
+    + '</ul><p class="aj-phone-note">Cuplikan fitur dengan data contoh, bukan testimoni member.</p></div></section>';
+  const {at,end} = locate(backdrop);
+  const open = html.indexOf('>',at)+1;
+  if (open <= at || !html.slice(open,end).includes('element-body')) throw Error('Missing gallery backdrop body');
+  html = html.slice(0,open)+section+'</div>'+html.slice(end);
+  const style = `<style id="aj-phone-gallery-style">
+.main-page.page-section>#${backdrop}{height:${memberGalleryLayout.d.height}px!important;background:#f4e9d6;filter:none!important}
+.main-page .aj-phone-gallery{box-sizing:border-box;max-width:1140px;margin:0 auto;padding:181px 24px 30px;color:#21180f}
+.aj-phone-gallery header{text-align:center;margin:0 auto 25px}
+.main-page .aj-phone-gallery-kicker{display:inline-block;margin:0 0 8px;padding:5px 12px;border:1px solid #d3b784;border-radius:99px;color:#6b4318;font:850 13px/1.2 var(--aj-heading-font)!important;letter-spacing:.14em}
+.main-page #aj-phone-gallery-title{margin:0;font:800 38px/1.16 var(--aj-heading-font)}
+.main-page #aj-phone-gallery-title strong{color:#855518}
+.main-page .aj-phone-gallery header>p:last-child{margin:10px 0 0;font:400 18px/1.3 var(--aj-body-font);color:#4c3927}
+.aj-phone-stage{max-width:1050px;margin:0 auto;background:#fff9ee;border:1px solid #dfcca9;border-radius:32px;padding:27px 27px 14px;box-shadow:0 12px 32px #38261120}
+.aj-phone-track{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;list-style:none;margin:0;padding:0}
+.aj-phone-track>li{min-width:0}
+.aj-phone-frame{max-width:258px;margin:0 auto;border:2px solid #bd9048;border-radius:28px;padding:6px;background:#17130f;box-shadow:0 9px 17px #32241124}
+.aj-phone-screen{position:relative;overflow:hidden;background:#fffdf7;border-radius:21px;min-height:366px}
+.aj-phone-camera{position:absolute;top:8px;left:50%;width:56px;height:10px;background:#17130f;border-radius:20px;transform:translateX(-50%)}
+.main-page .aj-phone-brand{margin:24px 0 0;padding:10px 13px;color:#fff6de;background:#211a12;font:850 14px/1 var(--aj-heading-font);letter-spacing:.08em}
+.aj-phone-screen img{display:block;width:100%;height:145px;object-fit:cover;object-position:center;background:#f2e9d9}
+.aj-phone-copy{padding:13px 15px 16px}
+.main-page .aj-phone-copy .aj-phone-index{margin:0 0 7px;color:#704815;font:850 10px/1.2 var(--aj-heading-font)!important;letter-spacing:.09em}
+.main-page .aj-phone-copy h3{margin:0;font:800 19px/1.2 var(--aj-heading-font);text-align:left}
+.main-page .aj-phone-copy p{margin:7px 0 0;font:400 15px/1.35 var(--aj-body-font);color:#453320}
+.aj-phone-note{margin:13px 0 0;text-align:center;font:400 14px/1.3 var(--aj-body-font);color:#513d27}
+.aj-phone-nav{display:none}
+.aj-phone-track:focus-visible,.aj-phone-nav button:focus-visible{outline:2px solid #8a571a;outline-offset:2px}
+@media(max-width:959px){
+.main-page.page-section>#${backdrop}{height:${memberGalleryLayout.m.height}px!important}
+.main-page .aj-phone-gallery{width:480px;padding:114px 18px 17px}
+.aj-phone-gallery header{margin-bottom:18px}.main-page .aj-phone-gallery-kicker{font-size:16px}
+.main-page #aj-phone-gallery-title{font-size:33px}.main-page .aj-phone-gallery header>p:last-child{font-size:21px}
+.aj-phone-stage{padding:10px 13px 12px;border-radius:24px}
+.aj-phone-track{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:83%;gap:14px;overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;padding:0 2px 8px;scrollbar-color:#ae7a2f #f3e4c5}
+.aj-phone-track>li{scroll-snap-align:start}
+.aj-phone-frame{max-width:300px;margin:0 auto}
+.aj-phone-screen{min-height:370px}.aj-phone-screen img{height:166px}.main-page .aj-phone-brand{font-size:17px}
+.main-page .aj-phone-copy h3{font-size:22px}.main-page .aj-phone-copy p{font-size:19px}.main-page .aj-phone-copy .aj-phone-index{font-size:13px!important}
+.aj-phone-note{font-size:17px;margin-top:9px}.aj-phone-nav:not([hidden]){display:flex;justify-content:space-between;align-items:center;gap:6px;margin:0 0 8px;color:#513d27;font-weight:750;font-size:18px}
+.aj-phone-nav button{display:grid;place-content:center;width:66px;height:66px;border-radius:50%;background:#231a10;color:#fff7e2;border:1px solid #9a6c2b;font:750 34px/1 var(--aj-heading-font);cursor:pointer}.aj-phone-nav button:disabled{opacity:.45;cursor:default}}
+</style>`;
+  const controls = `<script>(function(){
+    var track=document.getElementById('aj-phone-gallery-track'), box=track.parentElement,
+      nav=box.querySelector('.aj-phone-nav'), controls=nav.querySelectorAll('button');
+    function refresh(){nav.hidden=track.scrollWidth-track.clientWidth<2;controls[0].disabled=track.scrollLeft<2;controls[1].disabled=track.scrollLeft+track.clientWidth>=track.scrollWidth-2;}
+    controls.forEach(function(el){el.addEventListener('click',function(){
+      var stride=track.children[1].offsetLeft-track.children[0].offsetLeft;
+      track.scrollBy({left:Number(el.dataset.ajGalleryDir)*stride,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+    });});
+    track.addEventListener('scroll',refresh,{passive:true});window.addEventListener('resize',refresh);refresh();
+  })();</script>`;
+  const sources=['https://autojualan.biz.id','https://hajji.digital','http://127.0.0.1:5207'].flatMap(base=>cards.map(row=>base+'/lp3-media/'+row[3]));
+  return html.replace('</head>',style+'</head>').replace(/<\/body><\/html>\s*$/i, controls+'</body></html>')
+    .replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/i, policy=>policy.replace('img-src data: ','img-src data: '+sources.join(' ')+' '));
+};
 const removeEmptyLegacyMediaSection = (html) => {
   // This isolated light panel had no copy or functioning media; keep the hero video slot.
   const ids = [
@@ -681,6 +781,8 @@ const removeEmptyLegacyMediaSection = (html) => {
     const unit = type === 'm' ? 'vw' : 'px';
     const scale = type === 'm' ? 100 / 480 : 1;
     const end = start + height;
+    const gallery = memberGalleryLayout[type];
+    const galleryCut = gallery.after - gallery.before - gallery.height;
     let shifted = 0;
     const styles = boxes.flatMap(([, classes, id]) => {
       const names = new Set(classes.trim().split(/\s+/));
@@ -696,7 +798,8 @@ const removeEmptyLegacyMediaSection = (html) => {
       }
       if (+top < end) return [];
       shifted++;
-      const nextTop = +top - height + (+top >= bonusLayout[type].before ? bonusLayout[type].height : 0);
+      const nextTop = +top - height + (+top >= bonusLayout[type].before ? bonusLayout[type].height : 0)
+        - (+top >= gallery.after ? galleryCut : 0);
       let origin = '';
       if (type === 'm') {
         const parts = [...values.matchAll(/transform-origin:\s*(-?\d+(?:\.\d+)?px|0)\s+-?\d+(?:\.\d+)?px/g)].at(-1);
@@ -706,7 +809,7 @@ const removeEmptyLegacyMediaSection = (html) => {
       return [selector + '{top:' + nextTop + 'px!important' + origin + '}'];
     });
     if (shifted < 100) throw Error('Incomplete reflow after removing the empty media section');
-    return '.main-page.page-section{height:' + (pageHeight + (bonusLayout[type].height - height) * scale) + unit + '!important}' + styles.join('');
+    return '.main-page.page-section{height:' + (pageHeight + (bonusLayout[type].height - height - galleryCut) * scale) + unit + '!important}' + styles.join('');
   };
   return html.replace('</head>', '<style id="aj-collapse-empty-media">'
     + '@media(min-width:960px){' + geometry('d', 7562, 894, 29945) + '}'
@@ -868,5 +971,5 @@ const renderProblemSolutionStyle = (html) => {
   return html.replace('</head>',style+'</head>');
 };
 const landing = renderBrandTypography(renderContentsHeading(clarifyReferenceGallery(removeEmptyLegacyMediaSection(renderThreeAutojualanSteps(renderAboutOfferActions(renderAboutPreview(renderLegacyBrandPalette(renderHowItWorksCheckout(renderHowItWorksScreenshots(renderHowItWorksCopy(renderProductIntroduction(html))))))))))));
-await fs.writeFile(new URL('public/jualagi-reference.html',root),await renderGameBonus(renderProblemSolutionStyle(renderBusinessBonusHeading(landing)),root));
+await fs.writeFile(new URL('public/jualagi-reference.html',root),await renderGameBonus(renderMemberGallery(renderProblemSolutionStyle(renderBusinessBonusHeading(landing))),root));
 console.log('Jualagi layout and '+files.length+' local style/font/runtime files ready. Square placeholders use one same-site image.');
