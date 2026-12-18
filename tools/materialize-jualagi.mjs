@@ -753,6 +753,112 @@ const renderMemberGallery = (html) => {
   return html.replace('</head>',style+'</head>').replace(/<\/body><\/html>\s*$/i, controls+'</body></html>')
     .replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/i, policy=>policy.replace('img-src data: ','img-src data: '+sources.join(' ')+' '));
 };
+const testimonialPreviewLayout = {
+  d: { before: 19736, after: 20261, height: 1290 },
+  m: { before: 22306, after: 22590, height: 1270 },
+};
+const renderTestimonialPreview = (html) => {
+  // This band immediately follows the five cards. Keep the separate live member
+  // feature gallery after it, but replace the old empty reference intro.
+  const backdrop = 'box005b6f7a-450c-f83f-f2c8-636fe247a4ab';
+  const shell = '<div class=" cvt-1568371626-box';
+  const locate = id => {
+    const at = html.indexOf('id="'+id+'"');
+    const start = at < 0 ? -1 : html.lastIndexOf(shell,at);
+    const end = at < 0 ? -1 : html.indexOf(shell,at);
+    if (start < 0 || end <= at) throw Error('Missing testimonial preview slot: '+id);
+    return {start,at,end};
+  };
+  for (const [id,expected] of [
+    ['box10829a24-8c4d-9290-ecc7-72e0bf7eddbf',/Galeri Referensi/],
+    ['boxa8bf15ca-24cb-71ff-951f-e832e8b14eb2',/src="data:image\/svg\+xml,/],
+  ]) {
+    const {start,end}=locate(id);
+    if (!expected.test(html.slice(start,end))) throw Error('Unexpected testimonial reference intro: '+id);
+    html=html.slice(0,start)+html.slice(end);
+  }
+  // These are design slots, not testimonials or results. The source reference
+  // has 10 + 5 + 5 + 7 photos. No third-party chats or names are included.
+  const groups=[10,5,5,7];
+  let nextSlot=0;
+  const rail=(count,index)=>{
+    const id='aj-testimonial-track-'+index;
+    const items=Array.from({length:count},()=>{
+      const n=String(++nextSlot).padStart(2,'0');
+      return '<li><figure class="aj-testimonial-frame"><div class="aj-testimonial-screen"><div class="aj-testimonial-reserve">'
+        +'<span class="aj-testimonial-photo-icon" aria-hidden="true"></span><span>Tempat foto testimoni</span>'
+        +'<small>Slot '+n+'</small></div></div></figure></li>';
+    }).join('');
+    const name='Galeri '+(index+1);
+    return '<div class="aj-testimonial-rail'+(index===0?' aj-testimonial-main':'')+'">'
+      +'<div class="aj-testimonial-controls" hidden><button type="button" data-aj-testimonial-dir="-1" aria-controls="'+id+'" aria-label="'+name+' sebelumnya">‹</button>'
+      +'<button type="button" data-aj-testimonial-dir="1" aria-controls="'+id+'" aria-label="'+name+' berikutnya">›</button></div>'
+      +'<ul class="aj-testimonial-track" id="'+id+'" tabindex="0" aria-label="'+name+', '+count+' tempat foto">'+items+'</ul></div>';
+  };
+  const section='<section class="aj-testimonial-preview" aria-labelledby="aj-testimonial-preview-title"><header>'
+    +'<p class="aj-testimonial-kicker">PRATINJAU TATA LETAK</p>'
+    +'<h2 id="aj-testimonial-preview-title">Galeri <strong>Testimoni</strong></h2>'
+    +'<p>Tempat foto masih kosong. Testimoni asli member AUTOJUALAN belum ditampilkan.</p></header>'
+    +'<div class="aj-testimonial-stage">'+groups.map(rail).join('')+'</div></section>';
+  const {at,end}=locate(backdrop);
+  const open=html.indexOf('>',at)+1;
+  if (open<=at||!html.slice(open,end).includes('element-body')) throw Error('Missing testimonial backdrop body');
+  html=html.slice(0,open)+section+'</div>'+html.slice(end);
+  const style=`<style id="aj-testimonial-preview-style">
+.main-page.page-section>#${backdrop}{height:${testimonialPreviewLayout.d.height}px!important;background:#f4e9d6;filter:none!important;z-index:589!important}
+.aj-testimonial-preview{box-sizing:border-box;width:min(1130px,calc(100% - 56px));margin:0 auto;padding:53px 0 30px;color:#23180e}
+.aj-testimonial-preview header{text-align:center;margin:0 auto 23px}
+.main-page .aj-testimonial-kicker{display:inline-block;margin:0 0 8px;border:1px solid #cfa568;border-radius:999px;padding:5px 11px;color:#754916;font:850 13px/1.2 var(--aj-heading-font)!important;letter-spacing:.12em}
+.main-page #aj-testimonial-preview-title{margin:0;font:800 40px/1.2 var(--aj-heading-font);color:#23180e}
+.main-page #aj-testimonial-preview-title strong{color:#8c581c}
+.main-page .aj-testimonial-preview header>p:last-child{margin:9px auto 0;font:400 18px/1.36 var(--aj-body-font);color:#513a24}
+.aj-testimonial-stage{box-sizing:border-box;background:#fffaf0;border:1px solid #dfc8a2;border-radius:32px;padding:24px 42px 27px;box-shadow:0 11px 32px #3926151d}
+.aj-testimonial-rail{position:relative;margin-top:18px}.aj-testimonial-rail:first-child{margin-top:0}
+.aj-testimonial-track{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 16px)/2);gap:16px;list-style:none;margin:0;padding:0 0 4px;overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;scrollbar-width:none}
+.aj-testimonial-track::-webkit-scrollbar{display:none}
+.aj-testimonial-main .aj-testimonial-track{grid-auto-columns:calc((100% - 32px)/3)}
+.aj-testimonial-track li{min-width:0;scroll-snap-align:start}
+.aj-testimonial-frame{box-sizing:border-box;margin:0 auto;max-width:350px;padding:6px;border:2px solid #b78843;border-radius:24px;background:#20180f;box-shadow:0 5px 14px #2e1d1526}
+.aj-testimonial-main .aj-testimonial-frame{max-width:252px;border-radius:29px}
+.aj-testimonial-screen{position:relative;box-sizing:border-box;min-height:154px;padding:20px 14px 13px;background:#f9f3e7;border-radius:17px}
+.aj-testimonial-main .aj-testimonial-screen{min-height:314px;padding:47px 15px 19px;border-radius:22px}
+.aj-testimonial-main .aj-testimonial-screen::before{content:"";position:absolute;left:50%;top:9px;transform:translateX(-50%);width:62px;height:11px;border-radius:30px;background:#22180f}
+.aj-testimonial-reserve{box-sizing:border-box;min-height:118px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;padding:10px;border:1px dashed #c6a475;border-radius:10px;color:#4d361e;text-align:center}
+.aj-testimonial-main .aj-testimonial-reserve{min-height:245px}
+.main-page .aj-testimonial-reserve span:not(.aj-testimonial-photo-icon){font:800 15px/1.2 var(--aj-heading-font)!important}
+.main-page .aj-testimonial-reserve small{font:700 13px/1.25 var(--aj-body-font);color:#785733}
+.aj-testimonial-photo-icon{display:block;box-sizing:border-box;width:29px;height:23px;border:1.5px solid #9a7141;border-radius:4px;position:relative;margin:0 0 4px;overflow:hidden}
+.aj-testimonial-photo-icon::before{content:"";position:absolute;left:5px;top:4px;width:4px;height:4px;background:#ba8e50;border-radius:50%}
+.aj-testimonial-photo-icon::after{content:"";position:absolute;left:8px;bottom:-6px;width:19px;height:17px;border:1.5px solid #9a7141;transform:rotate(45deg)}
+.aj-testimonial-controls:not([hidden]){position:absolute;inset:0 -32px;z-index:1;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+.aj-testimonial-controls button{pointer-events:auto;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid #a97b47;border-radius:50%;background:#251a10;color:#fff8e8;cursor:pointer;font:800 27px/1 var(--aj-heading-font)!important}
+.aj-testimonial-controls button:disabled{opacity:.4;cursor:default}
+.aj-testimonial-track:focus-visible,.aj-testimonial-controls button:focus-visible{outline:2px solid #84531a;outline-offset:2px}
+@media(max-width:959px){
+ .main-page.page-section>#${backdrop}{height:${testimonialPreviewLayout.m.height}px!important}
+ .aj-testimonial-preview{width:452px;padding:40px 0 22px}.aj-testimonial-preview header{margin-bottom:18px;padding:0 12px}
+ .main-page .aj-testimonial-kicker{font-size:17px}.main-page #aj-testimonial-preview-title{font-size:34px}
+ .main-page .aj-testimonial-preview header>p:last-child{font-size:20px}
+ .aj-testimonial-stage{padding:19px 38px 21px;border-radius:24px}.aj-testimonial-rail{margin-top:17px}
+ .aj-testimonial-track,.aj-testimonial-main .aj-testimonial-track{grid-auto-columns:100%}
+ .aj-testimonial-main .aj-testimonial-frame{max-width:260px}.aj-testimonial-frame{max-width:312px}
+ .aj-testimonial-controls:not([hidden]){inset:0 -33px}.aj-testimonial-controls button{width:66px;height:66px;font-size:36px!important}
+ .main-page .aj-testimonial-reserve span:not(.aj-testimonial-photo-icon){font-size:20px!important}.main-page .aj-testimonial-reserve small{font-size:17px}
+}
+</style>`;
+  const script=`<script>(function(){
+    document.querySelectorAll('.aj-testimonial-rail').forEach(function(rail){
+      var track=rail.querySelector('.aj-testimonial-track'),box=rail.querySelector('.aj-testimonial-controls'),b=box.querySelectorAll('button');
+      function refresh(){box.hidden=track.scrollWidth-track.clientWidth<2;b[0].disabled=track.scrollLeft<2;b[1].disabled=track.scrollLeft+track.clientWidth>=track.scrollWidth-2;}
+      b.forEach(function(el){el.addEventListener('click',function(){
+        var stride=track.children[1].offsetLeft-track.children[0].offsetLeft;
+        track.scrollBy({left:Number(el.dataset.ajTestimonialDir)*stride,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+      });});
+      track.addEventListener('scroll',refresh,{passive:true});window.addEventListener('resize',refresh);refresh();
+    });
+  })();</script>`;
+  return html.replace('</head>',style+'</head>').replace(/<\/body><\/html>\s*$/i,script+'</body></html>');
+};
 const removeEmptyLegacyMediaSection = (html) => {
   // This isolated light panel had no copy or functioning media; keep the hero video slot.
   const ids = [
@@ -783,6 +889,8 @@ const removeEmptyLegacyMediaSection = (html) => {
     const end = start + height;
     const gallery = memberGalleryLayout[type];
     const galleryCut = gallery.after - gallery.before - gallery.height;
+    const preview = testimonialPreviewLayout[type];
+    const previewGrowth = preview.height - (preview.after - preview.before);
     let shifted = 0;
     const styles = boxes.flatMap(([, classes, id]) => {
       const names = new Set(classes.trim().split(/\s+/));
@@ -799,7 +907,7 @@ const removeEmptyLegacyMediaSection = (html) => {
       if (+top < end) return [];
       shifted++;
       const nextTop = +top - height + (+top >= bonusLayout[type].before ? bonusLayout[type].height : 0)
-        - (+top >= gallery.after ? galleryCut : 0);
+        - (+top >= gallery.after ? galleryCut : 0) + (+top >= preview.after ? previewGrowth : 0);
       let origin = '';
       if (type === 'm') {
         const parts = [...values.matchAll(/transform-origin:\s*(-?\d+(?:\.\d+)?px|0)\s+-?\d+(?:\.\d+)?px/g)].at(-1);
@@ -809,7 +917,7 @@ const removeEmptyLegacyMediaSection = (html) => {
       return [selector + '{top:' + nextTop + 'px!important' + origin + '}'];
     });
     if (shifted < 100) throw Error('Incomplete reflow after removing the empty media section');
-    return '.main-page.page-section{height:' + (pageHeight + (bonusLayout[type].height - height - galleryCut) * scale) + unit + '!important}' + styles.join('');
+    return '.main-page.page-section{height:' + (pageHeight + (bonusLayout[type].height - height - galleryCut + previewGrowth) * scale) + unit + '!important}' + styles.join('');
   };
   return html.replace('</head>', '<style id="aj-collapse-empty-media">'
     + '@media(min-width:960px){' + geometry('d', 7562, 894, 29945) + '}'
@@ -971,5 +1079,5 @@ const renderProblemSolutionStyle = (html) => {
   return html.replace('</head>',style+'</head>');
 };
 const landing = renderBrandTypography(renderContentsHeading(clarifyReferenceGallery(removeEmptyLegacyMediaSection(renderThreeAutojualanSteps(renderAboutOfferActions(renderAboutPreview(renderLegacyBrandPalette(renderHowItWorksCheckout(renderHowItWorksScreenshots(renderHowItWorksCopy(renderProductIntroduction(html))))))))))));
-await fs.writeFile(new URL('public/jualagi-reference.html',root),await renderGameBonus(renderMemberGallery(renderProblemSolutionStyle(renderBusinessBonusHeading(landing))),root));
+await fs.writeFile(new URL('public/jualagi-reference.html',root),await renderGameBonus(renderTestimonialPreview(renderMemberGallery(renderProblemSolutionStyle(renderBusinessBonusHeading(landing)))),root));
 console.log('Jualagi layout and '+files.length+' local style/font/runtime files ready. Square placeholders use one same-site image.');
