@@ -35,8 +35,6 @@ body{margin:0;background:#0b0b0b;font-family:system-ui,-apple-system,BlinkMacSys
 #box469b85d0-a229-3c04-0701-91c7e682c887>.cvt-1568371626-element-body{background:#101010!important}
 .main-page .c19.c21{background:#242424!important;box-shadow:inset 0 0 0 1px #444!important}
 #box17ed92ab-25ee-cdc4-c819-67f462144b1f>.cvt-1568371626-element-body{background:#111!important}
-#hajji-brand-hero .checkout-note{margin:0 auto;color:#d7cec0;font:500 13px/1.45 system-ui,sans-serif;max-width:43ch}
-#hajji-brand-hero .checkout-note strong{color:#f9f7f0}
 @media(max-width:767px){html{scrollbar-width:none}html::-webkit-scrollbar{display:none}}
 #hajji-brand-hero{
  display:grid;position:relative;z-index:10;box-sizing:border-box;gap:20px;
@@ -103,8 +101,7 @@ html #hajji-brand-hero~.main-page.page-section{z-index:0!important;margin-top:va
 <p class="promise">Daftar, Aktifkan, Duit Datang<small>Komisi dari penjualan yang memenuhi syarat.</small></p>
 <!-- Hero video slot remains empty until an approved asset is supplied. -->
 <div id="autojualan-hero-video" class="video-slot" aria-hidden="true"></div>
-<p class="checkout-note" id="hajji-checkout-note">Pendaftaran untuk <strong>AUTOJUALAN</strong>, dengan bonus Game Haji Digital. Rincian resmi dan harga berlaku ada di checkout. Gambar bertanda Contoh aset bukan testimoni AUTOJUALAN. Katalog, lisensi, dan promo contoh di bawah bukan bagian dari paket.</p>
-<button type="button" data-hajji-checkout="1" aria-describedby="hajji-checkout-note">Daftar AUTOJUALAN</button>
+<button type="button" data-hajji-checkout="1">Daftar AUTOJUALAN</button>
 </section>`;
   const align = `<script>(() => {
  const hero=document.getElementById('hajji-brand-hero');
