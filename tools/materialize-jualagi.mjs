@@ -782,8 +782,8 @@ const renderContentsHeading = (html) => {
       || !html.slice(c, end).includes('>' + copy + '</span>')) throw Error('Unexpected AUTOJUALAN contents heading');
   const open = html.indexOf('>', a) + 1;
   html = html.slice(0, open) + '<div class="aj-contents-intro">'
-    + '<h2 id="aj-contents-heading">' + title + '</h2>'
-    + '<p>' + copy + '</p></div></div>' + html.slice(end);
+    + '<h2 id="aj-contents-heading">Bonus Tambahan Lagi</h2>'
+    + '<p>Kelas-kelas pembelajaran AI</p></div></div>' + html.slice(end);
   const slot = '.main-page.page-section>#' + heading;
   // Align the intro with the existing carousel without shifting other reference sections.
   const style = '<style id="aj-contents-heading-style">'
