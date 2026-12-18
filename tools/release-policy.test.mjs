@@ -919,13 +919,16 @@ test('AUTOJUALAN homepage leads with the program, keeps game a bonus and retains
  assert.match(access.headers.get('location'),/akses-member\.html\?tujuan=autojualan$/);
 });
 
-test('the Jualagi visual frame cannot access parent credentials and requires a product notice before the real checkout',()=>{
+test('the Jualagi visual frame cannot access parent credentials and routes only its own CTA to the real checkout',()=>{
  const shell=fs.readFileSync(new URL('../public/home-jualagi.html',import.meta.url),'utf8');
  const bridge=fs.readFileSync(new URL('../public/lp3-media/jualagi-entry.js',import.meta.url),'utf8');
  assert.ok(shell.includes('sandbox="allow-scripts allow-popups"'));
  assert.ok(!shell.includes('allow-same-origin'));
- assert.ok(shell.includes('Lanjut daftar AUTOJUALAN?'));
- assert.ok(!shell.includes('id="checkout-notice"'));
+ assert.ok(!shell.includes('<dialog'));
+ const builder=fs.readFileSync(new URL('../tools/materialize-jualagi.mjs',import.meta.url),'utf8');
+ assert.match(builder,/Paket dan harga Jualagi 6.0 tidak termasuk/);
+ assert.equal((builder.match(/data-hajji-checkout="1"/g)||[]).length,1);
  assert.ok(shell.includes('./landing-autojualan.html?open-checkout=1'));
  assert.ok(bridge.includes("event.source===iframe.contentWindow")&&bridge.includes("event.origin==='null'"));
+ assert.ok(bridge.includes('location.assign(checkout.href)'));
 });
