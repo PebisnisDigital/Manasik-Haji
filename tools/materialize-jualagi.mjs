@@ -29,6 +29,15 @@ body{margin:0;background:#0b0b0b;font-family:system-ui,-apple-system,BlinkMacSys
 .main-page :is(h1,h2,h3,h4,h5,h6,p,li,a,button,label,summary,span,strong,small,del):not([class*="fa-"]){font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}
 .cvt-1568371626-main-page-background{background:#0b0b0b!important}
 .main-page.page-section{background:#101010}
+/* Split the reference's single long white backdrop without disturbing the six positioned cards. */
+#box9b920d7c-6ff9-229d-1166-7dca62338c39{--hajji-intro-panel-height:1734px;--hajji-how-panel-start:1784px}
+#box9b920d7c-6ff9-229d-1166-7dca62338c39>.cvt-1568371626-element-body{height:var(--hajji-intro-panel-height)!important;bottom:auto!important;border-bottom-left-radius:20px!important;border-bottom-right-radius:20px!important}
+#box9b920d7c-6ff9-229d-1166-7dca62338c39::after{content:"";position:absolute;inset:var(--hajji-how-panel-start) 0 0;background:#fcfcfc;border-radius:28px 20px 20px 20px;pointer-events:none}
+#box1faba56b-b344-8d1e-0697-c754d9727cd9{top:3795px!important}
+@media(max-width:959px){
+ #box9b920d7c-6ff9-229d-1166-7dca62338c39{--hajji-intro-panel-height:1193px;--hajji-how-panel-start:1223px}
+ #box1faba56b-b344-8d1e-0697-c754d9727cd9{top:2818px!important;transform-origin:-42px -2818px!important}
+}
 /* Keep the introduction copy dark on its white card, without recoloring other sections. */
 #box1faba56b-b344-8d1e-0697-c754d9727cd9 :is(p,p *){color:#171717!important}
 .main-page.page-section>.cvt-1568371626-box:not(:is(#boxc52de7a4-202a-f79a-2a43-4a7eda9693a1,#boxf903ffbf-6348-dd6c-e293-c4f1798553f0,#boxf5adb1eb-9dfa-966c-6d97-c20ba105dea2,#box603b7d89-8883-938e-bd50-7ef8951bb941)){filter:grayscale(1)}
