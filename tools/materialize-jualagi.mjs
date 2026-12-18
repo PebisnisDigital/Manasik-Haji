@@ -562,6 +562,40 @@ const renderLegacyBrandPalette = (html) => {
     +'</style>';
   return html.replace('</head>',style+'</head>');
 };
+const renderThreeAutojualanSteps = (html) => {
+  const headingId = 'box77d5ef20-a6cf-fb6f-f3fd-fa45ff2fa354';
+  const steps = [
+    { titleId: 'box71318fff-4f0f-e2d7-28bf-c82dad11b395', copyId: 'box10226626-253c-021a-0158-ae68804a3d48', imageId: 'box81ae00de-48f1-dd44-f71b-f87c51aeeddc', title: 'Siapkan Kolam', copy: 'Pilih Status WhatsApp atau Threads sebagai tempat membangun audiens.', image: 'autojualan-lobi.webp', alt: 'Lobi AUTOJUALAN dengan loket Status WhatsApp dan Threads' },
+    { titleId: 'boxdfe47e8d-49be-1da0-6617-51e08d234545', copyId: 'box9ef949d5-06a7-bd93-02e5-073591079d2a', imageId: 'box35b128e4-faa5-722c-0186-4b9d0d3885ec', title: 'Aktifkan AUTOJUALAN', copy: 'Daftar, hubungkan akun di area member, lalu aktifkan AUTOJUALAN.', image: 'autojualan-aktivasi.webp', alt: 'Menu untuk menghubungkan akun dan mengaktifkan AUTOJUALAN' },
+    { titleId: 'box2d3b092b-a2d4-16ab-ab38-8e49a2da8756', copyId: 'box3652a3b4-4e33-5646-3d59-a28a5424684e', imageId: 'box80998161-0a2f-c152-5b47-67a3c1cd5721', title: 'Pantau Komisi', copy: 'Sistem menjadwalkan promosi. Komisi datang dari penjualan yang memenuhi syarat.', image: 'panel-autojualan.webp', alt: 'Panel AUTOJUALAN untuk memantau promosi' },
+  ];
+
+  const replaceContent = (source, id, check, replacement) => {
+    const start = source.indexOf('id="' + id + '"');
+    const open = source.indexOf('>', start) + 1;
+    const end = source.indexOf('<div class=" cvt-1568371626-box', open);
+    if (start < 0 || open <= 0 || end <= open || end - open > 2500) throw Error('Missing three-step slot: ' + id);
+    const old = source.slice(open, end);
+    if (!check.test(old) || !old.endsWith('</div>')) throw Error('Unexpected three-step content: ' + id);
+    return source.slice(0, open) + replacement + '</div>' + source.slice(end);
+  };
+
+  html = replaceContent(html, headingId, /3 Langkah Mudah untuk Anda/, '<h2 class="aj-three-title">3 Langkah Mudah Memulai <strong>AUTOJUALAN</strong></h2>');
+  for (const step of steps) {
+    html = replaceContent(html, step.titleId, /<p\b/, '<h3 class="aj-three-step">' + step.title + '</h3>');
+    html = replaceContent(html, step.copyId, /<p\b/, '<p class="aj-three-description">' + step.copy + '</p>');
+    html = replaceContent(html, step.imageId, /data-hajji-square-photo=/, '<img class="aj-three-shot" src="./lp3-media/' + step.image + '" alt="' + step.alt + '" loading="lazy" decoding="async">');
+  }
+
+  const css = '<style id="aj-three-steps-style">'
+    + '.main-page .aj-three-title{max-width:585px;margin:0 auto;text-align:center;color:#17130f;font:800 36px/1.36 var(--aj-heading-font)}.aj-three-title strong{color:#6e481b}'
+    + '.main-page .aj-three-step{margin:0;text-align:center;color:#17130f;font:800 27px/1.18 var(--aj-heading-font)}'
+    + '.main-page .aj-three-description{margin:0;text-align:center;color:#17130f;font:400 19px/1.32 var(--aj-body-font)}'
+    + '.main-page .aj-three-shot{display:block;box-sizing:border-box;width:100%;height:100%;object-fit:contain;border-radius:8px;border:1px solid #e7d6b8;background:#19150f}'
+    + '@media(max-width:959px){.main-page .aj-three-title{max-width:none;font-size:30px;line-height:1.22}.main-page .aj-three-step{font-size:27px}.main-page .aj-three-description{font-size:21px}}'
+    + '</style>';
+  return html.replace('</head>', css + '</head>');
+};
 const renderAboutOfferActions = (html, deadline = autojualanOfferDeadlineWib) => {
   // Reuse only the dormant countdown box under the dark preview heading.
   const id = 'box9c179a64-3ea1-dcb6-58cd-69f48a2d69d8';
@@ -652,5 +686,5 @@ const html = renderConfirmedOfferPanel(renderBrandedPage(populateSquareImages(up
   .replace(/<script\s+src="\.\/jualagi-assets\/external\/2b0c71283684a80b19\.js"[^>]*><\/script>/gi, '')
   .replace(/(<[a-z][^>]* class=")([^"]*\bpresto-player\b[^"]*)"/gi, (_all, open, names) => open + names.replace(/\bpresto-player\b/g, 'media-placeholder') + '"')
   .replace(/<div class="play-overlay\s*">\s*<button[^>]*><\/button>\s*<\/div>/gi, '')));
-await fs.writeFile(new URL('public/jualagi-reference.html',root),renderBrandTypography(renderAboutOfferActions(renderAboutPreview(renderLegacyBrandPalette(renderHowItWorksCheckout(renderHowItWorksScreenshots(renderHowItWorksCopy(renderProductIntroduction(html)))))))));
+await fs.writeFile(new URL('public/jualagi-reference.html',root),renderBrandTypography(renderThreeAutojualanSteps(renderAboutOfferActions(renderAboutPreview(renderLegacyBrandPalette(renderHowItWorksCheckout(renderHowItWorksScreenshots(renderHowItWorksCopy(renderProductIntroduction(html))))))))));
 console.log('Jualagi layout and '+files.length+' local style/font/runtime files ready. Square placeholders use one same-site image.');
