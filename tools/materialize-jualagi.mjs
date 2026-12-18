@@ -27,6 +27,8 @@ html{overflow-x:hidden;background:#0b0b0b;color-scheme:dark}
 body{margin:0;background:#0b0b0b}
 .cvt-1568371626-main-page-background{background:#0b0b0b!important}
 .main-page.page-section{filter:grayscale(1);background:#101010}
+#box469b85d0-a229-3c04-0701-91c7e682c887>.cvt-1568371626-element-body{background:#101010!important}
+.main-page .c19.c21{background:#242424!important;box-shadow:inset 0 0 0 1px #444!important}
 #box17ed92ab-25ee-cdc4-c819-67f462144b1f>.cvt-1568371626-element-body{background:#111!important}
 #hajji-brand-hero .checkout-note{margin:0 auto;color:#d7cec0;font:500 13px/1.45 system-ui,sans-serif;max-width:43ch}
 #hajji-brand-hero .checkout-note strong{color:#f9f7f0}
