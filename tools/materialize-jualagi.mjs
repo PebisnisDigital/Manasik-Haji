@@ -442,6 +442,38 @@ const renderHowItWorksCopy = (html) => {
     + '</style>';
   return html.replace('</head>',style + '</head>');
 };
+const renderHowItWorksScreenshots = (html) => {
+  const shots = [
+    ['boxe28ebb0f-3329-47c2-a4ef-24ea189d551e','lp3-media/autojualan-lobi.webp','Lobi AUTOJUALAN','Lobi AUTOJUALAN dengan loket WhatsApp dan Threads'],
+    ['box604c5796-0ff4-2580-4c0f-4647dcb6333e','lp3-media/autojualan-aktivasi.webp','Menu aktivasi','Tampilan aktivasi untuk menghubungkan kanal WhatsApp atau Threads'],
+    ['boxb5e767e2-cb53-711e-a7a4-e7b2c7332957','lp3-media/panel-autojualan.webp','Panel AUTOJUALAN','Panel AUTOJUALAN untuk kanal promosi'],
+    ['boxa19d7f56-46a8-449f-f81c-f1ed1524b557','lp2-media/simulasi-mataf.webp','Gameplay manasik 3D','Tampilan latihan tawaf dalam Game Manasik Haji Digital 3D'],
+    ['boxacc39dae-8592-741d-bbd7-c725b722eb12','lp2-media/area-oleh-oleh.webp','Menu bonus di game','Area bonus dan menu latihan di Game Manasik Haji Digital 3D'],
+    ['box6369903f-e42b-3b7b-efd9-bad16434d4df','lp3-media/autojualan-grup-wa-menu.webp','Menu Grup WA','Tampilan menu Grup WhatsApp Member di lobi AUTOJUALAN'],
+  ];
+  for (const [id,path,label,alt] of shots) {
+    const marker = 'id="' + id + '">';
+    const start = html.indexOf(marker);
+    const after = html.indexOf('<div class=" cvt-1568371626-box',start + marker.length);
+    if (start < 0 || after < 0 || after - start > 1800 || !html.slice(start,after).includes('data-hajji-square-photo="slot"')) {
+      throw Error('Unexpected Autojualan screenshot slot: ' + id);
+    }
+    const figure = '<figure class="hajji-how-shot"><img src="./' + path + '" alt="' + alt + '" loading="lazy" decoding="async"><figcaption>' + label + '</figcaption></figure>';
+    html = html.slice(0,start + marker.length) + figure + '</div>' + html.slice(after);
+  }
+  const ids = shots.map(([id])=>'#' + id).join(',');
+  const styles = '<style id="hajji-how-screenshot-style">'
+    + '.main-page.page-section>.cvt-1568371626-box:is(' + ids + '){filter:none!important}'
+    + '.main-page .hajji-how-shot{position:absolute;top:0;left:50%;transform:translateX(-50%);margin:0;width:218px;height:100%;display:grid;grid-template-rows:minmax(0,1fr) 16px;gap:3px;text-align:center}'
+    + '.main-page .hajji-how-shot img{display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;height:100%!important;min-height:0;object-fit:contain;background:#f0eee9;border-radius:8px}'
+    + '.main-page .hajji-how-shot figcaption{margin:0;color:#202020;font:650 12px/16px system-ui,sans-serif;white-space:nowrap}'
+    + '@media(max-width:959px){.main-page .hajji-how-shot{width:170px;grid-template-rows:minmax(0,1fr) 13px;gap:2px}.main-page .hajji-how-shot figcaption{font-size:11px;line-height:13px}}'
+    + '</style>';
+  const paths = ['https://autojualan.biz.id','https://hajji.digital','http://127.0.0.1:5207']
+    .flatMap(origin => shots.map(([,path])=>origin + '/' + path));
+  return html.replace('</head>',styles + '</head>')
+    .replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/i,policy=>policy.replace('img-src data: ','img-src data: ' + paths.join(' ') + ' '));
+};
 const html = renderConfirmedOfferPanel(renderBrandedPage(populateSquareImages(updateAboutAutojualan(rebrandReferenceCopy(replaceActivationSteps(snapshot.html))))
   // Relative assets are served on either production alias. Leave the sandbox and all other CSP directives intact.
   .replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/i, (policy) =>
@@ -450,5 +482,5 @@ const html = renderConfirmedOfferPanel(renderBrandedPage(populateSquareImages(up
   .replace(/<script\s+src="\.\/jualagi-assets\/external\/2b0c71283684a80b19\.js"[^>]*><\/script>/gi, '')
   .replace(/(<[a-z][^>]* class=")([^"]*\bpresto-player\b[^"]*)"/gi, (_all, open, names) => open + names.replace(/\bpresto-player\b/g, 'media-placeholder') + '"')
   .replace(/<div class="play-overlay\s*">\s*<button[^>]*><\/button>\s*<\/div>/gi, '')));
-await fs.writeFile(new URL('public/jualagi-reference.html',root),renderHowItWorksCopy(renderProductIntroduction(html)));
+await fs.writeFile(new URL('public/jualagi-reference.html',root),renderHowItWorksScreenshots(renderHowItWorksCopy(renderProductIntroduction(html))));
 console.log('Jualagi layout and '+files.length+' local style/font/runtime files ready. Square placeholders use one same-site image.');
