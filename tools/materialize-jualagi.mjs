@@ -306,13 +306,51 @@ const populateSquareImages = (html) => {
   if(count !== 72)throw Error('Unexpected number of square image slots: '+count);
   return updated;
 };
-const html = renderBrandedPage(populateSquareImages(updateAboutAutojualan(rebrandReferenceCopy(replaceActivationSteps(snapshot.html))))
+// Set an ISO-8601 WIB deadline only after the offer cut-off has been confirmed.
+const autojualanOfferDeadlineWib = '2026-12-19T23:59:00+07:00';
+const renderConfirmedOfferPanel = (html, deadline = autojualanOfferDeadlineWib) => {
+  const panelId = 'box1ca939b7-331b-d128-b410-d137a64f5042';
+  const oldTimerId = 'box1bdba058-59f5-81df-4e50-b61812ed520a';
+  const panelStart = html.indexOf('id="' + panelId + '">');
+  const oldTimerStart = html.indexOf('id="' + oldTimerId + '">');
+  if (panelStart < 0 || oldTimerStart < 0) throw Error('Missing reference offer panel');
+  const hasDeadline = typeof deadline === 'string'
+    && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+07:00$/.test(deadline)
+    && Number.isFinite(Date.parse(deadline));
+  if (deadline && !hasDeadline) throw Error('Invalid confirmed offer deadline (must be ISO 8601 in WIB)');
+  const currentPanel = html.slice(panelStart, html.indexOf('</div></div>', panelStart) + 6);
+  const oldTimer = html.slice(oldTimerStart, html.indexOf('</div></div>', oldTimerStart) + 6);
+  if (!currentPanel.includes('cvt-1568371626-element-body') || !oldTimer.includes('data-countdown=')) throw Error('Unexpected reference offer markup');
+  const timer = hasDeadline
+    ? '<p id="hajji-offer-time-label">Penawaran berakhir dalam:</p><div class="hajji-offer-timer" role="group" aria-labelledby="hajji-offer-time-label" data-offer-deadline="' + deadline + '">'
+      + ['Hari','Jam','Menit','Detik'].map((label, i) => '<div><strong data-count-unit="' + i + '">00</strong><span>' + label + '</span></div>').join('') + '</div>'
+    : '<p id="hajji-offer-time-label">Lihat harga dan rincian pendaftaran di checkout.</p>';
+  const section = '<section class="hajji-offer-card" aria-labelledby="hajji-offer-title"><h2 id="hajji-offer-title">Cek penawaran AUTOJUALAN yang berlaku di checkout.</h2>'
+    + timer + '<button type="button" data-hajji-checkout="1">Daftar AUTOJUALAN</button></section>';
+  const css = '<style id="hajji-offer-panel-style">'
+    + '#box02b673f2-f9a0-cacf-828a-d4f3b1d34195,#box2ad52f5c-1fd6-8102-098b-66799c78c514,#box' + oldTimerId.replace(/^box/,'') + '{display:none!important}'
+    + '.main-page.page-section>#' + panelId + '{filter:none!important}'
+    + '.hajji-offer-card{position:absolute;inset:0;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:28px;border:1px solid #6e572e;border-radius:30px;background:#24211c;color:#f7f4ea;font:500 17px/1.4 system-ui,sans-serif}'
+    + '.hajji-offer-card h2{max-width:650px;margin:0;font:800 clamp(22px,3.3vw,32px)/1.25 system-ui,sans-serif}'
+    + '.hajji-offer-card p{margin:0;color:#e8dfca}'
+    + '.hajji-offer-timer{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:min(100%,328px)}.hajji-offer-timer[hidden]{display:none}'
+    + '.hajji-offer-timer div{padding:8px 4px;border:1px solid #867041;border-radius:8px;background:#151410}.hajji-offer-timer strong,.hajji-offer-timer span{display:block}.hajji-offer-timer strong{color:#f5ce7d;font-size:26px;line-height:1.12;font-variant-numeric:tabular-nums}.hajji-offer-timer span{font-size:13px}'
+    + '.hajji-offer-card button{width:min(100%,330px);min-height:52px;padding:10px 16px;border:0;border-radius:9px;background:#167443;color:#fff;font:850 17px/1.2 system-ui,sans-serif;cursor:pointer}.hajji-offer-card button:hover{background:#12643a}.hajji-offer-card button:focus-visible{outline:3px solid #efc46d;outline-offset:3px}'
+    + '@media(max-width:959px){.hajji-offer-card{gap:13px;padding:24px 17px;border-radius:22px}.hajji-offer-card h2{font-size:25px}.hajji-offer-card p{font-size:17px}.hajji-offer-card button{min-height:56px}}'
+    + '</style>';
+  const script = hasDeadline ? '<script>(()=>{const timer=document.querySelector(".hajji-offer-timer");if(!timer)return;const end=Date.parse(timer.dataset.offerDeadline),label=document.getElementById("hajji-offer-time-label"),units=[...timer.querySelectorAll("[data-count-unit]")];let tick;const render=()=>{let seconds=Math.max(0,Math.ceil((end-Date.now())/1000));if(!seconds){clearInterval(tick);timer.hidden=true;label.textContent="Hitung mundur selesai. Cek ketersediaan di checkout.";return;}const values=[Math.floor(seconds/86400),Math.floor(seconds/3600)%24,Math.floor(seconds/60)%60,seconds%60];units.forEach((unit,index)=>{unit.textContent=String(values[index]).padStart(2,"0");});};tick=setInterval(render,1000);render();})();</script>' : '';
+  return html.replace(currentPanel, 'id="' + panelId + '">' + section)
+    .replace(oldTimer, 'id="' + oldTimerId + '"><div hidden></div>')
+    .replace('</head>', css + '</head>')
+    .replace(/<\/body>(\s*<\/html>\s*)$/i, script + '</body>$1');
+};
+const html = renderConfirmedOfferPanel(renderBrandedPage(populateSquareImages(updateAboutAutojualan(rebrandReferenceCopy(replaceActivationSteps(snapshot.html))))
   // Relative assets are served on either production alias. Leave the sandbox and all other CSP directives intact.
   .replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/i, (policy) =>
     policy.replaceAll('https://hajji.digital http://127.0.0.1:5207', 'https://hajji.digital https://autojualan.biz.id/jualagi-assets/ http://127.0.0.1:5207')
       .replace("img-src data:;", "img-src data: https://autojualan.biz.id/lp3-media/autojualan-square-placeholder-v1.jpg https://hajji.digital/lp3-media/autojualan-square-placeholder-v1.jpg http://127.0.0.1:5207/lp3-media/autojualan-square-placeholder-v1.jpg;"))
   .replace(/<script\s+src="\.\/jualagi-assets\/external\/2b0c71283684a80b19\.js"[^>]*><\/script>/gi, '')
   .replace(/(<[a-z][^>]* class=")([^"]*\bpresto-player\b[^"]*)"/gi, (_all, open, names) => open + names.replace(/\bpresto-player\b/g, 'media-placeholder') + '"')
-  .replace(/<div class="play-overlay\s*">\s*<button[^>]*><\/button>\s*<\/div>/gi, ''));
+  .replace(/<div class="play-overlay\s*">\s*<button[^>]*><\/button>\s*<\/div>/gi, '')));
 await fs.writeFile(new URL('public/jualagi-reference.html',root),html);
 console.log('Jualagi layout and '+files.length+' local style/font/runtime files ready. Square placeholders use one same-site image.');
