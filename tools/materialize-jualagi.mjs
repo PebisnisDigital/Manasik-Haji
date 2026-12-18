@@ -574,7 +574,7 @@ const renderAboutOfferActions = (html, deadline = autojualanOfferDeadlineWib) =>
     + (deadline ? buildOfferTimer('aj-about-offer-time-label', deadline) : '')
     + '<button id="aj-about-register" type="button" data-hajji-checkout="1">Daftar</button></div>';
   const style = '<style id="aj-about-offer-style">'
-    + '.main-page>#' + id + '{top:5878px!important;height:auto!important;z-index:5}'
+    + '.main-page>#' + id + '{top:5878px!important;height:auto!important;z-index:600!important}'
     + '#boxe30e3830-b6ba-2c59-20a6-8eea471427a2{display:none!important}'
     + '.aj-about-offer-actions{display:flex;flex-direction:column;align-items:center;gap:13px;text-align:center;color:#f7f4ea;font-size:16px;line-height:1.3}'
     + '.aj-about-offer-actions p{margin:0;color:#eadfca}'
