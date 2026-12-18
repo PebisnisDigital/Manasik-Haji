@@ -762,5 +762,37 @@ const html = renderConfirmedOfferPanel(renderBrandedPage(populateSquareImages(up
   .replace(/<script\s+src="\.\/jualagi-assets\/external\/2b0c71283684a80b19\.js"[^>]*><\/script>/gi, '')
   .replace(/(<[a-z][^>]* class=")([^"]*\bpresto-player\b[^"]*)"/gi, (_all, open, names) => open + names.replace(/\bpresto-player\b/g, 'media-placeholder') + '"')
   .replace(/<div class="play-overlay\s*">\s*<button[^>]*><\/button>\s*<\/div>/gi, '')));
-await fs.writeFile(new URL('public/jualagi-reference.html',root),renderBrandTypography(clarifyReferenceGallery(removeEmptyLegacyMediaSection(renderThreeAutojualanSteps(renderAboutOfferActions(renderAboutPreview(renderLegacyBrandPalette(renderHowItWorksCheckout(renderHowItWorksScreenshots(renderHowItWorksCopy(renderProductIntroduction(html))))))))))));
+const renderContentsHeading = (html) => {
+  const heading = 'box8856b6a6-9ebf-2551-cdf0-39b6c9d21935';
+  const blank = 'box5c4d87de-aabb-9aab-78be-a51cea608c70';
+  const subtitle = 'boxc7b7ee36-7503-1666-5561-8bcfaef81b1d';
+  const title = 'Apa saja yang ada di dalam';
+  const copy = 'AUTOJUALAN membantu menyiapkan dan menjadwalkan konten promosi untuk Status WhatsApp atau Threads.';
+  const boxStart = (id) => {
+    const at = html.indexOf('id="' + id + '"');
+    return at < 0 ? -1 : html.lastIndexOf('<div class=" cvt-1568371626-box', at);
+  };
+  const a = boxStart(heading), b = boxStart(blank), c = boxStart(subtitle);
+  const end = html.indexOf('<div class=" cvt-1568371626-box', c + 1);
+  if (a < 0 || !(a < b && b < c && c < end) || end - a > 2600
+      || !html.slice(a, b).includes('>' + title + '</span>')
+      || !html.slice(b, c).includes('src="data:image/svg+xml,')
+      || !html.slice(c, end).includes('>' + copy + '</span>')) throw Error('Unexpected AUTOJUALAN contents heading');
+  const open = html.indexOf('>', a) + 1;
+  html = html.slice(0, open) + '<div class="aj-contents-intro">'
+    + '<h2 id="aj-contents-heading">' + title + '</h2>'
+    + '<p>' + copy + '</p></div></div>' + html.slice(end);
+  const slot = '.main-page.page-section>#' + heading;
+  // Align the intro with the existing carousel without shifting other reference sections.
+  const style = '<style id="aj-contents-heading-style">'
+    + slot + '{left:calc(50% - 420px)!important;width:840px!important;top:7658px!important;height:140px!important}'
+    + '.main-page .aj-contents-intro{box-sizing:border-box;height:100%;display:grid;align-content:end;justify-items:center;gap:12px;padding:0 12px;text-align:center;color:#17130f}'
+    + '.main-page #aj-contents-heading{margin:0;font:800 36px/1.36 var(--aj-heading-font)}'
+    + '.main-page .aj-contents-intro p{margin:0;max-width:660px;font:400 20px/1.42 var(--aj-body-font)}'
+    + '@media(max-width:959px){' + slot + '{left:24px!important;width:432px!important;top:8276px!important;height:210px!important;transform-origin:-24px -8276px!important}'
+    + '.main-page .aj-contents-intro{gap:10px;padding:0}.main-page #aj-contents-heading{font-size:30px;line-height:1.22}.main-page .aj-contents-intro p{font-size:21px;line-height:1.35}}'
+    + '</style>';
+  return html.replace('</head>', style + '</head>');
+};
+await fs.writeFile(new URL('public/jualagi-reference.html',root),renderBrandTypography(renderContentsHeading(clarifyReferenceGallery(removeEmptyLegacyMediaSection(renderThreeAutojualanSteps(renderAboutOfferActions(renderAboutPreview(renderLegacyBrandPalette(renderHowItWorksCheckout(renderHowItWorksScreenshots(renderHowItWorksCopy(renderProductIntroduction(html)))))))))))));
 console.log('Jualagi layout and '+files.length+' local style/font/runtime files ready. Square placeholders use one same-site image.');
