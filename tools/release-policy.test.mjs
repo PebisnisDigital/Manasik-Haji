@@ -170,7 +170,7 @@ test('member login removes pasted token fields but keeps verified session gate',
  assert.ok(js.includes("data.lookup==='verified'&&r&&matches(identity,r)"));
  assert.ok(js.includes("if(r.access_suspended)"));
  assert.ok(js.includes("if(r.status==='approved')"));
- assert.ok(js.includes("location.assign('/district.html?board=magic')"));
+ assert.ok(js.includes("location.assign(memberDestination)")&&js.includes("autoDestination?'/autojualan':'/district.html?board=magic'"));
  assert.ok(!js.includes("request('/redeem'"));
 });
 
@@ -696,12 +696,12 @@ test('KULWA direct and affiliate routes use one registration page and preserve t
  assert.ok(admin.includes('Langsung / pusat'));
 });
 
-test('New and legacy magic links lead through a lightweight verified session before District; pending recovery opens LP3 invoice',()=>{
+test('Magic links use verified sessions for Autojualan or legacy District; pending recovery opens LP3 invoice',()=>{
  const js=fs.readFileSync(new URL('../public/lp3-media/member-access.js',import.meta.url),'utf8');
  assert.ok(js.includes("resume?'/resume':'/redeem'"));
  assert.ok(js.includes("history.replaceState(null,'',location.pathname+location.search)"));
  assert.ok(js.includes("r.status==='approved'&&r.access_suspended===false"));
- assert.ok(js.includes("location.replace('/district.html?board=magic')"));
+ assert.ok(js.includes("location.replace(destination)")&&js.includes("lobby?'/autojualan':'/district.html?board=magic'"));
  assert.ok(js.includes("location.replace('/lp3?resume-payment=1')"));
  const admin=fs.readFileSync(new URL('../src/ticketAdmin.ts',import.meta.url),'utf8');assert.ok(admin.includes("url.pathname='/akses-member.html'"));
  const login=fs.readFileSync(new URL('../public/lp2-media/member-login.js',import.meta.url),'utf8');assert.ok(login.includes("get('member')==='required'"));
