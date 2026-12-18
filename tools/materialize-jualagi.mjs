@@ -111,7 +111,43 @@ html #hajji-brand-hero~.main-page.page-section{z-index:0!important;margin-top:va
   return noLegacyCheckout(html.slice(0, bodyEnd) + align + html.slice(bodyEnd))
     .replace('</head>', css + '</head>').replace(mainStart, hero + mainStart);
 };
-const html = renderBrandedPage(snapshot.html
+// Update only the four cards immediately below the hero.
+const replaceActivationSteps = (html) => {
+  const steps = [
+  [
+    "boxc52de7a4-202a-f79a-2a43-4a7eda9693a1",
+    "Bisa dijual kembali dengan lisensi personal",
+    "Siapkan Kolam Nya"
+  ],
+  [
+    "boxf903ffbf-6348-dd6c-e293-c4f1798553f0",
+    "Bisa dijual kembali dengan lisensi PLR",
+    "Aktifkan Sekarang"
+  ],
+  [
+    "boxf5adb1eb-9dfa-966c-6d97-c20ba105dea2",
+    "Bisa dijadikan bonus (affiliate atau produk lain) dengan lisensi personal",
+    "Langsung Running"
+  ],
+  [
+    "box603b7d89-8883-938e-bd50-7ef8951bb941",
+    "Bisa dijadikan bonus (affiliate atau produk lain) dengan lisensi PLR",
+    "Siap Terima Komisi"
+  ]
+];
+  for (const [id, before, after] of steps) {
+    const anchor = 'id="' + id + '"';
+    const start = html.indexOf(anchor);
+    const end = html.indexOf('</ul>', start);
+    if (start < 0 || end < start || end - start > 1200) throw Error('Missing activation step: '+id);
+    const section = html.slice(start,end);
+    const phrase = '>' + before + '</span>';
+    if (section.split(phrase).length !== 2) throw Error('Unexpected activation step copy: '+id);
+    html = html.slice(0,start) + section.replace(phrase,'>' + after + '</span>') + html.slice(end);
+  }
+  return html;
+};
+const html = renderBrandedPage(replaceActivationSteps(snapshot.html)
   // Relative assets are served on either production alias. Leave the sandbox and all other CSP directives intact.
   .replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/i, (policy) =>
     policy.replaceAll('https://hajji.digital http://127.0.0.1:5207', 'https://hajji.digital https://autojualan.biz.id/jualagi-assets/ http://127.0.0.1:5207'))
