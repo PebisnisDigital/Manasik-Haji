@@ -1,5 +1,5 @@
 /** Server-side paid member gate. Never trust browser progress, query flags or a cookie's mere presence. */
-const publicPages=new Set(['lp1','lp2','landing-v2','lp3','landing-v3','kulwa','materikulwa','kulwa-privasi','tukangbubur','akses-member','index','checkout','affiliate','account','admin','studio','peserta','certificate-admin','voice-admin','verify','offline']);
+const publicPages=new Set(['lp1','lp2','landing-v2','lp3','landing-v3','landing-autojualan','kulwa','materikulwa','kulwa-privasi','tukangbubur','akses-member','index','checkout','affiliate','account','admin','studio','peserta','certificate-admin','voice-admin','verify','offline']);
 const arenaPages=new Set(['autojualan','member-lite','bankkonten','district','manasik','player','sai','umrah','hajj','explore','legacy','adventure','adventure-map','avatar-preview','oleh-oleh','hajj-adventure','tawaf-adventure','sai-adventure','tahallul-adventure','mina-adventure','arafah-adventure','muzdalifah-adventure','aqabah-adventure','ifadah-adventure','tasyrik-adventure','wada-adventure']);
 const cacheHeaders={'Cache-Control':'private, no-store, max-age=0','CDN-Cache-Control':'no-store','Vercel-CDN-Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff'};
 function next(privatePage=false){return new Response(null,{headers:{'x-middleware-next':'1',...(privatePage?cacheHeaders:{})}});}
@@ -41,7 +41,7 @@ export function trafficTarget(url){
  if(kulwa)return {code:kulwa[1].toUpperCase(),channel:'kulwa'};
  if(path==='/kulwa'||path==='/kulwa.html'){const ref=url.searchParams.get('ref')||'';return /^[a-z0-9][a-z0-9-]{2,29}$/i.test(ref)?{code:ref.toUpperCase(),channel:'kulwa'}:null;}
  const slug=referralSlug(url);if(slug&&!url.pathname.endsWith('/'))return {code:slug.toUpperCase(),channel:'game'};
- if(['','/index','/index.html','/lp1','/lp2','/lp3','/landing-v2.html','/landing-v3.html'].includes(path)&&!url.searchParams.has('access')){
+ if(['','/index','/index.html','/lp1','/lp2','/lp3','/landing-v2.html','/landing-v3.html','/landing-autojualan.html'].includes(path)&&!url.searchParams.has('access')){
   const ref=url.searchParams.get('ref')||'';if(/^[a-z0-9][a-z0-9-]{2,29}$/i.test(ref)&&!/^lp[123]$/i.test(ref))return {code:ref.toUpperCase(),channel:'game'};
  }
  return null;
@@ -84,9 +84,9 @@ export default async function middleware(request,event){
  if(navigation&&/^\/tukangbubur$/i.test(url.pathname)){const target=new URL(url.href);target.pathname='/tukangbubur.html';return new Response(null,{headers:{...cacheHeaders,'x-middleware-rewrite':target.href}});}
  const slug=referralSlug(url);
  if(navigation&&!route.protected&&slug){
-  // Canonicalize only a trailing slash, so relative LP3 assets resolve at the site root.
+  // Canonicalize only a trailing slash, so relative sales-page assets resolve at the site root.
   if(url.pathname.endsWith('/'))return send(url.pathname.slice(0,-1));
-  const target=new URL(url.href);target.pathname='/landing-v3.html';target.hash='';target.searchParams.set('ref',slug.toUpperCase());
+  const target=new URL(url.href);target.pathname='/landing-autojualan.html';target.hash='';target.searchParams.set('ref',slug.toUpperCase());
   return new Response(null,{headers:{...cacheHeaders,'x-middleware-rewrite':target.href}});
  }
  const marketingOnly=[...url.searchParams.keys()].every(k=>k==='ref'||/^utm_[a-z_]+$/i.test(k)||['fbclid','gclid','ttclid','msclkid'].includes(k));
@@ -95,12 +95,12 @@ export default async function middleware(request,event){
   if(url.pathname==='/'&&/^lp2$/i.test(ref))return send('/lp2');
   if(url.pathname==='/'&&/^lp1$/i.test(ref)){url.searchParams.delete('ref');return send('/lp3');}
   if(url.pathname==='/'){
-   const target=new URL(url.href);target.pathname='/landing-v3.html';target.hash='';
+   const target=new URL(url.href);target.pathname='/landing-autojualan.html';target.hash='';
    return new Response(null,{headers:{...cacheHeaders,'x-middleware-rewrite':target.href}});
   }
 
  }
- if(navigation&&url.pathname==='/'&&!route.protected){const target=new URL(url.href);target.pathname='/landing-v3.html';return new Response(null,{headers:{...cacheHeaders,'x-middleware-rewrite':target.href}});}
+ if(navigation&&url.pathname==='/'&&!route.protected){const target=new URL(url.href);target.pathname='/landing-autojualan.html';return new Response(null,{headers:{...cacheHeaders,'x-middleware-rewrite':target.href}});}
  if(!route.protected)return next(route.name==='akses-member');
  // Admin preview serves only the empty HTML shell; its RPC independently verifies superadmin.
  if(route.name==='bankkonten'&&url.searchParams.get('admin')==='1'&&!route.demo)return next(true);

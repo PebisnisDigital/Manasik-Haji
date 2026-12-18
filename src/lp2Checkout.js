@@ -184,7 +184,7 @@ dialog.addEventListener('close', () => {
   form.hidden = invoice.hidden = true;
   invoice.replaceChildren();
   status.textContent = '';
-  el('dialog-title').textContent = 'PENDAFTARAN HAJJI.DIGITAL';
+  el('dialog-title').textContent = document.documentElement?.dataset?.checkoutTitle || 'PENDAFTARAN HAJJI.DIGITAL';
 });
 coupon.oninput = () => {
   quote = null;
