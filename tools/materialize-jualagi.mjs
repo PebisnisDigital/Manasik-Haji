@@ -234,6 +234,13 @@ const rebrandReferenceCopy = (html) => {
 };
 // The first “Apa itu” description is a separate box from the FAQ.
 const updateAboutAutojualan = (html) => {
+  // Remove only the crossed-out heading, not the About paragraph or the later FAQ.
+  const heading = html.indexOf('id="box68d722c8-8103-3ec5-b5b8-12b84d5080f3">');
+  const headingStart = html.lastIndexOf('<div class=', heading);
+  const headingEnd = html.indexOf('<div class=" cvt-1568371626-box', heading);
+  if (headingStart < 0 || heading < 0 || headingEnd < 0 || headingEnd - heading > 900
+    || !/>Apa itu(?:&nbsp;|\s)*<\/span>/i.test(html.slice(headingStart, headingEnd))) throw Error('Unexpected Autojualan About heading');
+  html = html.slice(0, headingStart) + html.slice(headingEnd);
   const start = html.indexOf('id="box1faba56b-b344-8d1e-0697-c754d9727cd9"');
   const end = html.indexOf('</p>', start);
   if (start === -1 || end === -1 || end - start > 1100) throw Error('Missing Autojualan introduction');
