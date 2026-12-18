@@ -555,6 +555,9 @@ const renderLegacyBrandPalette = (html) => {
   const style='<style id="hajji-legacy-palette">'+prefix+'{'+palette+';filter:none!important}'
     +prefix+' .c19.c21{background:#634722!important;box-shadow:inset 0 0 0 1px #9e7536!important}'
     +prefix+' img[data-hajji-square-photo]{filter:grayscale(1) sepia(.28) saturate(1.18) contrast(1.04)}'
+    // The reference reuses two placeholders in different sections on phone and desktop.
+    + '@media(max-width:959px){.main-page.page-section>#box042382ff-58b0-8a10-c281-273c8d671e2e{filter:none!important}#box042382ff-58b0-8a10-c281-273c8d671e2e img[data-hajji-square-photo]{filter:grayscale(1) sepia(.28) saturate(1.18) contrast(1.04)}}'
+    + '@media(min-width:960px){.main-page.page-section>#box542d76b8-523a-4f36-7e3a-4cf0fe1ad1a4{filter:none!important}#box542d76b8-523a-4f36-7e3a-4cf0fe1ad1a4 img[data-hajji-square-photo]{filter:grayscale(1) sepia(.28) saturate(1.18) contrast(1.04)}}'
     +'</style>';
   return html.replace('</head>',style+'</head>');
 };
