@@ -194,7 +194,17 @@ const rebrandReferenceCopy = (html) => {
       return token.replace(brand(), 'AUTOJUALAN').replace('AUTOJUALAN - SPECIAL GRAND LAUNCHING','AUTOJUALAN');
     });
 };
-const html = renderBrandedPage(rebrandReferenceCopy(replaceActivationSteps(snapshot.html))
+// The first “Apa itu” description is a separate box from the FAQ.
+const updateAboutAutojualan = (html) => {
+  const start = html.indexOf('id="box1faba56b-b344-8d1e-0697-c754d9727cd9"');
+  const end = html.indexOf('</p>', start);
+  if (start === -1 || end === -1 || end - start > 1100) throw Error('Missing Autojualan introduction');
+  const box = html.slice(start, end);
+  const previous = '>AUTOJUALAN membantu menyiapkan dan menjadwalkan konten promosi untuk Status WhatsApp atau Threads.</span>';
+  if (box.split(previous).length !== 2) throw Error('Unexpected Autojualan introduction copy');
+  return html.slice(0, start) + box.replace(previous, '>AUTOJUALAN adalah program untuk membantu Anda mengelola program afiliasi, mengurus kolam Anda, mendatangkan traffic ke kolam Anda, dan berpromosi untuk Anda agar Anda bisa mendapatkan komisi dari program ini.</span>') + html.slice(end);
+};
+const html = renderBrandedPage(updateAboutAutojualan(rebrandReferenceCopy(replaceActivationSteps(snapshot.html)))
   // Relative assets are served on either production alias. Leave the sandbox and all other CSP directives intact.
   .replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/i, (policy) =>
     policy.replaceAll('https://hajji.digital http://127.0.0.1:5207', 'https://hajji.digital https://autojualan.biz.id/jualagi-assets/ http://127.0.0.1:5207'))
