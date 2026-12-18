@@ -931,7 +931,9 @@ test('the Jualagi visual frame cannot access parent credentials and routes only 
  assert.doesNotMatch(builder,/hajji-checkout-note/);
  assert.match(builder,/id="autojualan-hero-video"/);
  assert.match(builder,/Komisi dari penjualan yang memenuhi syarat\./);
- assert.match(builder,/hajji-square-preview-label/);
+ assert.doesNotMatch(builder,/hajji-square-preview-label/);
+ assert.match(builder,/Bukan testimoni AUTOJUALAN/);
+ assert.match(builder,/MEMBANGUN KOLAM UANG/);
  assert.match(builder,/<button id="autojualan-how-register" type="button" data-hajji-checkout="1">Daftar Sekarang Juga<\/button>/);
  assert.match(builder,/<button id="aj-about-register" type="button" data-hajji-checkout="1">Daftar<\/button>/);
  assert.match(builder,/buildOfferTimer\('aj-about-offer-time-label', deadline\)/);

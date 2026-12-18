@@ -52,8 +52,9 @@ body{margin:0;background:#0b0b0b;font-family:system-ui,-apple-system,BlinkMacSys
  font:500 16px/1.45 system-ui,sans-serif;
 }
 #hajji-brand-hero *{box-sizing:border-box}
-#hajji-brand-hero h1{margin:0;color:#efc46d;font:850 clamp(25px,6.9vw,59px)/1.12 system-ui,sans-serif;letter-spacing:-.035em;text-wrap:balance}
-#hajji-brand-hero h1 span{display:block;margin-top:7px;color:#f6f4ed;font-size:.74em;line-height:1.22}
+#hajji-brand-hero h1{margin:0;color:#efc46d;font:850 clamp(19px,6.1vw,53px)/1.12 system-ui,sans-serif;letter-spacing:-.025em;text-wrap:balance}
+#hajji-brand-hero h1 span{display:block;margin-top:6px;color:#f6f4ed;font-size:.82em;line-height:1.15}
+#hajji-brand-hero h1 .hero-title-main{color:inherit;font-size:1em}
 #hajji-brand-hero .benefits{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0;padding:0;list-style:none}
 #hajji-brand-hero .benefits li{padding:7px 10px;border:1px solid #6e552e;border-radius:999px;background:#221b12;color:#fff;font-size:clamp(10px,2.8vw,14px);font-weight:800;line-height:1.2}
 #hajji-brand-hero .promise{margin:0;padding:12px 8px;border:1px solid #795e32;border-radius:12px;background:#201a12;color:#f4ce7e;font-weight:800;font-size:clamp(16px,4.7vw,22px)}
@@ -99,12 +100,12 @@ html #hajji-brand-hero~.main-page.page-section{z-index:0!important;margin-top:va
  .main-page #boxf5adb1eb-9dfa-966c-6d97-c20ba105dea2{top:1037px!important;transform-origin:-12px -1037px!important}
  .main-page #box603b7d89-8883-938e-bd50-7ef8951bb941{top:1117px!important;transform-origin:-12px -1117px!important}
 }
-.hajji-square-preview-label{position:absolute;z-index:3;left:0;right:0;bottom:0;background:#0b0b0b;color:#fff;text-align:center;font:650 clamp(8px,1vw,12px)/1.2 system-ui,sans-serif;padding:3px 1px;pointer-events:none}
-.hajji-square-preview-small{font-size:7px;padding:1px 0}
+.main-page.page-section>:is(#box19e45a12-84e3-2668-cc28-32a25803c221,#box042382ff-58b0-8a10-c281-273c8d671e2e,#box542d76b8-523a-4f36-7e3a-4cf0fe1ad1a4){filter:none!important}
+.main-page img[data-hajji-square-photo]{filter:none!important}
 [data-hajji-legacy-action],a:has(> [data-hajji-legacy-action]){display:none!important}
 </style>`;
   const hero = `<section id="hajji-brand-hero" aria-labelledby="hajji-brand-heading">
-<h1 id="hajji-brand-heading">Solusi Cepat Punya Bisnis Digital<span>Tanpa Harus Buat Dari NOL</span></h1>
+<h1 id="hajji-brand-heading">SOLUSI CEPAT<span class="hero-title-main">MEMBANGUN KOLAM UANG</span><span>SEBAGAI ASET DIGITAL</span></h1>
 <ul class="benefits"><li>TANPA HARUS NGONTEN</li><li>TANPA HARUS JUALAN</li><li>TANPA NGEJAR2 ORANG</li></ul>
 <p class="promise">Daftar, Aktifkan, Duit Datang<small>Komisi dari penjualan yang memenuhi syarat.</small></p>
 <!-- Hero video slot remains empty until an approved asset is supplied. -->
@@ -313,9 +314,7 @@ const populateSquareImages = (html) => {
     const image = tag
       .replace(/\sclass="([^"]*)"/i, (_, classes) => ' class="' + classes.split(/\s+/).filter((c) => c && c !== 'lazy-bg').join(' ') + '"')
       .replace(/\ssrc="data:image\/svg\+xml,[^"]*"/i, ' data-hajji-square-photo="' + (slot ? 'slot' : 'slide') + '" src="./lp3-media/autojualan-square-placeholder-v1.jpg"');
-    if (slide && !/class="carousel-img-desktop"/.test(tag)) return image;
-    const small = ["box32dc2c65-4c34-a8c3-a81a-f3adf0b8c829"].includes(box);
-    return image + '<span class="hajji-square-preview-label' + (small ? ' hajji-square-preview-small' : '') + '" aria-hidden="true">' + (small ? 'Contoh' : 'Contoh aset') + '</span>';
+    return image;
   });
   if(count !== 72)throw Error('Unexpected number of square image slots: '+count);
   return updated;
@@ -555,10 +554,6 @@ const renderLegacyBrandPalette = (html) => {
   const prefix='.main-page.page-section>.cvt-1568371626-box[data-aj-legacy-palette]';
   const style='<style id="hajji-legacy-palette">'+prefix+'{'+palette+';filter:none!important}'
     +prefix+' .c19.c21{background:#634722!important;box-shadow:inset 0 0 0 1px #9e7536!important}'
-    +prefix+' img[data-hajji-square-photo]{filter:grayscale(1) sepia(.28) saturate(1.18) contrast(1.04)}'
-    // The reference reuses two placeholders in different sections on phone and desktop.
-    + '@media(max-width:959px){.main-page.page-section>#box042382ff-58b0-8a10-c281-273c8d671e2e{filter:none!important}#box042382ff-58b0-8a10-c281-273c8d671e2e img[data-hajji-square-photo]{filter:grayscale(1) sepia(.28) saturate(1.18) contrast(1.04)}}'
-    + '@media(min-width:960px){.main-page.page-section>#box542d76b8-523a-4f36-7e3a-4cf0fe1ad1a4{filter:none!important}#box542d76b8-523a-4f36-7e3a-4cf0fe1ad1a4 img[data-hajji-square-photo]{filter:grayscale(1) sepia(.28) saturate(1.18) contrast(1.04)}}'
     +'</style>';
   return html.replace('</head>',style+'</head>');
 };
@@ -716,6 +711,28 @@ const removeEmptyLegacyMediaSection = (html) => {
     + '@media(max-width:959px){' + geometry('m', 8243, 325, 6378.3333333333) + '}'
     + '</style></head>');
 };
+const clarifyReferenceGallery = (html) => {
+  // Keep the temporary reference artwork visible without presenting it as AUTOJUALAN customer evidence.
+  const headings = [
+    ['box10829a24-8c4d-9290-ecc7-72e0bf7eddbf', /Para Expert/i, 'Galeri Referensi'],
+    ['box2c61599b-5d80-dadc-dd3e-8f59bea3f67c', /6500\+ Member/, 'Gambar dari Jualagi. Bukan testimoni AUTOJUALAN.'],
+  ];
+  for (const [id, original, replacement] of headings) {
+    const start = html.indexOf('id="' + id + '"');
+    const end = html.indexOf('</p>', start);
+    if (start < 0 || end < 0 || end - start > 1500 || !original.test(html.slice(start,end))) throw Error('Missing reference gallery heading: ' + id);
+    const previous = html.slice(start,end);
+    let written = false;
+    const next = previous.replace(/(<span\b[^>]*>)[^<]*(<\/span>)/g,(_all,open,close)=>{
+      if (written) return '';
+      written = true;
+      return open + replacement + close;
+    });
+    if (!written) throw Error('Missing reference gallery text: ' + id);
+    html = html.slice(0,start) + next + html.slice(end);
+  }
+  return html;
+};
 const renderBrandTypography = (html) => {
   const directory = './jualagi-assets/webfonts/';
   const faces = ['Raleway','Nunito'].flatMap(family => ['normal','italic'].map(style =>
@@ -731,7 +748,7 @@ body,.main-page,.main-page .cvt-1568371626-element-body,#hajji-brand-hero,.hajji
 .main-page :is(h1,h2,h3,h4,h5,h6,b,strong,button),.main-page :is(h1,h2,h3,h4,h5,h6,b,strong,button) :where(:not(svg,svg *,[class*="fa-"],.fas,.fab,.far,.material-icons)){font-family:var(--aj-heading-font)!important}
 @media(min-width:960px){.main-page :is(.d16,.d16 *){font-family:var(--aj-heading-font)!important}}
 @media(max-width:959px){.main-page :is(.m15,.m15 *){font-family:var(--aj-heading-font)!important}}
-#hajji-brand-hero :is(h1,h1 span,.benefits li,.promise,button),.hajji-offer-card :is(h2,button,strong),.main-page .hajji-intro-badge,.main-page .hajji-intro-name,.main-page .hajji-how-card-copy h3,.main-page .hajji-how-shot figcaption,.main-page .hajji-square-preview-label{font-family:var(--aj-heading-font)!important}
+#hajji-brand-hero :is(h1,h1 span,.benefits li,.promise,button),.hajji-offer-card :is(h2,button,strong),.main-page .hajji-intro-badge,.main-page .hajji-intro-name,.main-page .hajji-how-card-copy h3,.main-page .hajji-how-shot figcaption{font-family:var(--aj-heading-font)!important}
 #hajji-brand-hero .promise small,.hajji-offer-card p,.hajji-offer-timer span,.main-page .hajji-how-card-copy p,.hajji-flaticon-credit a{font-family:var(--aj-body-font)!important}
 .hajji-offer-timer strong{font-variant-numeric:lining-nums tabular-nums}
 </style>`;
@@ -745,5 +762,5 @@ const html = renderConfirmedOfferPanel(renderBrandedPage(populateSquareImages(up
   .replace(/<script\s+src="\.\/jualagi-assets\/external\/2b0c71283684a80b19\.js"[^>]*><\/script>/gi, '')
   .replace(/(<[a-z][^>]* class=")([^"]*\bpresto-player\b[^"]*)"/gi, (_all, open, names) => open + names.replace(/\bpresto-player\b/g, 'media-placeholder') + '"')
   .replace(/<div class="play-overlay\s*">\s*<button[^>]*><\/button>\s*<\/div>/gi, '')));
-await fs.writeFile(new URL('public/jualagi-reference.html',root),renderBrandTypography(removeEmptyLegacyMediaSection(renderThreeAutojualanSteps(renderAboutOfferActions(renderAboutPreview(renderLegacyBrandPalette(renderHowItWorksCheckout(renderHowItWorksScreenshots(renderHowItWorksCopy(renderProductIntroduction(html)))))))))));
+await fs.writeFile(new URL('public/jualagi-reference.html',root),renderBrandTypography(clarifyReferenceGallery(removeEmptyLegacyMediaSection(renderThreeAutojualanSteps(renderAboutOfferActions(renderAboutPreview(renderLegacyBrandPalette(renderHowItWorksCheckout(renderHowItWorksScreenshots(renderHowItWorksCopy(renderProductIntroduction(html))))))))))));
 console.log('Jualagi layout and '+files.length+' local style/font/runtime files ready. Square placeholders use one same-site image.');
