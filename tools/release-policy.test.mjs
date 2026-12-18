@@ -102,7 +102,7 @@ test('LP3 stays public and preserves referral query values without claiming its 
 
 test('bank konten is not a referral slug and admin preview serves only private noncacheable shell',async()=>{for(const p of ['/bankkonten','/bankkonten.html']){const url=new URL(p,base);assert.equal(referralSlug(url),null);assert.equal(classify(url).protected,true);assert.equal((await middleware(new Request(url))).status,303);}const response=await middleware(new Request(base+'/bankkonten?admin=1'));assert.equal(response.headers.get('x-middleware-next'),'1');assert.match(response.headers.get('cache-control'),/no-store/);});
 
-test('Jualagi reference shell is the homepage; retired LP1 links preserve attribution and magic links use the lightweight access page',async()=>{
+test('Native Autojualan landing is the homepage; retired LP1 links preserve attribution and magic links use the lightweight access page',async()=>{
  for(const [route,destination,ref] of [['/index.html?ref=MITRA-DEMO','/lp3','MITRA-DEMO'],['/lp3/?ref=MITRA-DEMO','/lp3','MITRA-DEMO'],['/lp1','/lp3',null]]){
   for(const method of ['GET','HEAD']){
    const response=await middleware(new Request(base+route,{method}));
@@ -114,7 +114,7 @@ test('Jualagi reference shell is the homepage; retired LP1 links preserve attrib
   for(const method of ['GET','HEAD']){
    const response=await middleware(new Request(base+route,{method}));
    assert.equal(response.status,200,route);assert.equal(response.headers.get('location'),null,route);
-   const target=new URL(response.headers.get('x-middleware-rewrite'));assert.equal(target.pathname,'/home-jualagi.html');assert.equal(target.search,new URL(base+route).search);assert.match(response.headers.get('cache-control'),/no-store/);
+   const target=new URL(response.headers.get('x-middleware-rewrite'));assert.equal(target.pathname,'/landing-autojualan.html');assert.equal(target.search,new URL(base+route).search);assert.match(response.headers.get('cache-control'),/no-store/);
   }
  }
  for(const route of ['/index.html','/index.html?member=required','/index.html?setup=1','/index.html?guide=1']){
@@ -123,7 +123,7 @@ test('Jualagi reference shell is the homepage; retired LP1 links preserve attrib
  for(const route of ['/index.html?access=1&ref=MITRA-DEMO','/index.html?access=resume','/?access=1']){
   const r=await middleware(new Request(base+route));assert.equal(r.status,307,route);const target=new URL(r.headers.get('location'));assert.equal(target.pathname,'/akses-member.html');assert.equal(target.search,new URL(base+route).search);
  }
- const tenant=await middleware(new Request(base+'/?mitra=travel'));assert.equal(new URL(tenant.headers.get('x-middleware-rewrite')).pathname,'/home-jualagi.html');
+ const tenant=await middleware(new Request(base+'/?mitra=travel'));assert.equal(new URL(tenant.headers.get('x-middleware-rewrite')).pathname,'/landing-autojualan.html');
  const shell=await middleware(new Request(base+'/akses-member.html?access=1'));assert.equal(shell.headers.get('x-middleware-next'),'1');assert.match(shell.headers.get('cache-control'),/no-store/);
  const protectedGame=await middleware(new Request(base+'/?play=miqat'));assert.equal(protectedGame.status,303);
 });
@@ -912,7 +912,9 @@ test('AUTOJUALAN homepage leads with the program, keeps game a bonus and retains
  assert.ok(page.indexOf('id="cara-kerja"') < page.indexOf('id="bonus"'));
  assert.match(page,/Game Haji Digital/);
  for(const id of ['checkout','member-login','order-form','invoice','open-member-login','full-name','email','whatsapp','method']) assert.equal(page.split('id="'+id+'"').length,2,id);
- assert.equal((page.match(/\bdata-checkout\b(?=[\s>])/g)||[]).length,3);
+ assert.equal((page.match(/\bdata-checkout\b(?=[\s>])/g)||[]).length,1);
+ assert.match(page,/id="autojualan-hero-video"/);
+ assert.doesNotMatch(page,/JUALAGI|lisensi PLR/i);
  for(const attr of ['normal','promo','percent','saving'])assert.ok(page.includes('data-amount="'+attr+'"'),attr);
  const access=await middleware(new Request(base+'/autojualan'));
  assert.equal(access.status,303);
