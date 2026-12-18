@@ -933,7 +933,9 @@ test('the Jualagi visual frame cannot access parent credentials and routes only 
  assert.match(builder,/Komisi dari penjualan yang memenuhi syarat\./);
  assert.match(builder,/hajji-square-preview-label/);
  assert.match(builder,/<button id="autojualan-how-register" type="button" data-hajji-checkout="1">Daftar Sekarang Juga<\/button>/);
- assert.equal((builder.match(/data-hajji-checkout="1"/g)||[]).length,3);
+ assert.match(builder,/<button id="aj-about-register" type="button" data-hajji-checkout="1">Daftar<\/button>/);
+ assert.match(builder,/buildOfferTimer\('aj-about-offer-time-label', deadline\)/);
+ assert.equal((builder.match(/data-hajji-checkout="1"/g)||[]).length,4);
  assert.ok(shell.includes('./landing-autojualan.html?open-checkout=1'));
  assert.ok(bridge.includes("event.source===iframe.contentWindow")&&bridge.includes("event.origin==='null'"));
  assert.ok(bridge.includes('location.assign(checkout.href)'));
