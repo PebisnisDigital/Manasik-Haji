@@ -796,6 +796,26 @@ const renderContentsHeading = (html) => {
     + '</style>';
   return html.replace('</head>', style + '</head>');
 };
+const renderBusinessBonusHeading = (html) => {
+  // Only the marked title above the existing marketing cards.
+  const id = 'box32d467bd-e55c-30db-e830-6a7f92b2093f';
+  const at = html.indexOf('id="' + id + '"');
+  const start = html.indexOf('>', at) + 1;
+  const end = html.indexOf('<div class=" cvt-1568371626-box', start);
+  const original = '70 Produk di atas di lengkapi dengan berbagai peralatan marketingnya seperti....';
+  if (at < 0 || start <= at || end <= start || end - start > 950 || !html.slice(start, end).includes('>' + original + '</span>')) {
+    throw Error('Unexpected business bonus heading');
+  }
+  const intro = '<div class="aj-business-bonus-intro"><h2 id="aj-business-bonus-heading">Bonus Lagi</h2>'
+    + '<p>Kelas-kelas Belajar Bisnis &amp; Digital Marketing</p></div></div>';
+  const style = '<style id="aj-business-bonus-style">'
+    + '.main-page .aj-business-bonus-intro{display:flex;box-sizing:border-box;height:100%;flex-direction:column;justify-content:center;align-items:center;gap:10px;padding:0 12px;text-align:center;color:#17130f}'
+    + '.main-page #aj-business-bonus-heading{margin:0;font:800 36px/1.36 var(--aj-heading-font)}'
+    + '.main-page .aj-business-bonus-intro p{margin:0;font:400 20px/1.42 var(--aj-body-font)}'
+    + '@media(max-width:959px){.main-page #aj-business-bonus-heading{font-size:30px;line-height:1.22}.main-page .aj-business-bonus-intro p{font-size:21px;line-height:1.35}}'
+    + '</style>';
+  return (html.slice(0, start) + intro + html.slice(end)).replace('</head>', style + '</head>');
+};
 const landing = renderBrandTypography(renderContentsHeading(clarifyReferenceGallery(removeEmptyLegacyMediaSection(renderThreeAutojualanSteps(renderAboutOfferActions(renderAboutPreview(renderLegacyBrandPalette(renderHowItWorksCheckout(renderHowItWorksScreenshots(renderHowItWorksCopy(renderProductIntroduction(html))))))))))));
-await fs.writeFile(new URL('public/jualagi-reference.html',root),await renderGameBonus(landing,root));
+await fs.writeFile(new URL('public/jualagi-reference.html',root),await renderGameBonus(renderBusinessBonusHeading(landing),root));
 console.log('Jualagi layout and '+files.length+' local style/font/runtime files ready. Square placeholders use one same-site image.');
