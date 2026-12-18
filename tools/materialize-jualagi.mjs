@@ -30,7 +30,7 @@ body{margin:0;background:#0b0b0b;font-family:system-ui,-apple-system,BlinkMacSys
 .cvt-1568371626-main-page-background{background:#0b0b0b!important}
 .main-page.page-section{background:#101010}
 /* Split the reference's single long white backdrop without disturbing the six positioned cards. */
-#box9b920d7c-6ff9-229d-1166-7dca62338c39{--hajji-intro-panel-height:1734px;--hajji-how-panel-start:1784px}
+#box9b920d7c-6ff9-229d-1166-7dca62338c39{--hajji-intro-panel-height:1768px;--hajji-how-panel-start:1811px}
 #box9b920d7c-6ff9-229d-1166-7dca62338c39>.cvt-1568371626-element-body{height:var(--hajji-intro-panel-height)!important;bottom:auto!important;border-bottom-left-radius:20px!important;border-bottom-right-radius:20px!important}
 #box9b920d7c-6ff9-229d-1166-7dca62338c39::after{content:"";position:absolute;inset:var(--hajji-how-panel-start) 0 0;background:#fcfcfc;border-radius:28px 20px 20px 20px;pointer-events:none}
 #box1faba56b-b344-8d1e-0697-c754d9727cd9{top:3795px!important}
