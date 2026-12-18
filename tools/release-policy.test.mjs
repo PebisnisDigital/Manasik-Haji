@@ -929,7 +929,7 @@ test('the Jualagi visual frame cannot access parent credentials and routes only 
  assert.ok(!shell.includes('<dialog'));
  const builder=fs.readFileSync(new URL('../tools/materialize-jualagi.mjs',import.meta.url),'utf8');
  assert.match(builder,/Rincian resmi dan harga berlaku ada di checkout/);
- assert.equal((builder.match(/data-hajji-checkout="1"/g)||[]).length,1);
+ assert.equal((builder.match(/data-hajji-checkout="1"/g)||[]).length,2);
  assert.ok(shell.includes('./landing-autojualan.html?open-checkout=1'));
  assert.ok(bridge.includes("event.source===iframe.contentWindow")&&bridge.includes("event.origin==='null'"));
  assert.ok(bridge.includes('location.assign(checkout.href)'));
