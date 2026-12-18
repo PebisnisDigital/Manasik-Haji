@@ -57,6 +57,10 @@ body{margin:0;background:#0b0b0b;font-family:system-ui,-apple-system,BlinkMacSys
 ${legacyHeroBoxes},.whatsapp-container,.whatsapp-popup{display:none!important}
 html #hajji-brand-hero~.main-page.page-section{z-index:0!important;margin-top:var(--hajji-brand-page-start,-58px)!important}
 #hajji-brand-hero button:focus-visible{outline-color:#efc46d}
+/* The shared image is a reference example, not an Autojualan testimonial. */
+#box13265836-56a0-ed8b-e3e6-f1e760b715ab div[class^="cvt-1568371626-carouselImage"],#boxef72c34d-59b4-ba55-53d5-d9cab9422366 div[class^="cvt-1568371626-carouselImage"],#box1d732eed-c613-8331-2cae-73ef0a96f9c0 div[class^="cvt-1568371626-carouselImage"]{position:relative}
+.hajji-square-preview-label{position:absolute;z-index:3;left:0;right:0;bottom:0;background:#0b0b0b;color:#fff;text-align:center;font:650 clamp(8px,1vw,12px)/1.2 system-ui,sans-serif;padding:3px 1px;pointer-events:none}
+.hajji-square-preview-small{font-size:7px;padding:1px 0}
 [data-hajji-legacy-action],a:has(> [data-hajji-legacy-action]){display:none!important}
 </style>`;
   const hero = `<section id="hajji-brand-hero" aria-labelledby="hajji-brand-heading">
@@ -65,7 +69,7 @@ html #hajji-brand-hero~.main-page.page-section{z-index:0!important;margin-top:va
 <p class="promise">Daftar, Aktifkan, Duit Datang<small>Komisi dari penjualan yang memenuhi syarat.</small></p>
 <!-- Hero video slot remains empty until an approved asset is supplied. -->
 <div id="autojualan-hero-video" class="video-slot" aria-hidden="true"></div>
-<p class="checkout-note" id="hajji-checkout-note">Pendaftaran untuk <strong>AUTOJUALAN</strong>, dengan bonus Game Haji Digital. Rincian resmi dan harga berlaku ada di checkout. Katalog, lisensi, dan promo contoh di bawah bukan bagian dari paket.</p>
+<p class="checkout-note" id="hajji-checkout-note">Pendaftaran untuk <strong>AUTOJUALAN</strong>, dengan bonus Game Haji Digital. Rincian resmi dan harga berlaku ada di checkout. Gambar bertanda Contoh aset bukan testimoni AUTOJUALAN. Katalog, lisensi, dan promo contoh di bawah bukan bagian dari paket.</p>
 <button type="button" data-hajji-checkout="1" aria-describedby="hajji-checkout-note">Daftar AUTOJUALAN</button>
 </section>`;
   const align = `<script>(() => {
@@ -204,12 +208,77 @@ const updateAboutAutojualan = (html) => {
   if (box.split(previous).length !== 2) throw Error('Unexpected Autojualan introduction copy');
   return html.slice(0, start) + box.replace(previous, '>AUTOJUALAN adalah program untuk membantu Anda mengelola program afiliasi, mengurus kolam Anda, mendatangkan traffic ke kolam Anda, dan berpromosi untuk Anda agar Anda bisa mendapatkan komisi dari program ini.</span>') + html.slice(end);
 };
-const html = renderBrandedPage(updateAboutAutojualan(rebrandReferenceCopy(replaceActivationSteps(snapshot.html)))
+// Square image slots from the reference artboards: equal width/height on both desktop and mobile.
+const populateSquareImages = (html) => {
+  const squareBoxes = new Set([
+  "box81ae00de-48f1-dd44-f71b-f87c51aeeddc",
+  "box35b128e4-faa5-722c-0186-4b9d0d3885ec",
+  "box80998161-0a2f-c152-5b47-67a3c1cd5721",
+  "box95f0e677-2df6-c146-d633-b6dca58894bc",
+  "box70b3b84f-413a-3ea3-7553-6889f581b983",
+  "boxd7f511a8-eccf-d37e-3e39-bac43858f3d5",
+  "box7c3d9dd2-d9e4-c146-1814-457b839d2c84",
+  "box1352184e-34c4-7cdf-6f0b-90919c22778f",
+  "box1f46dd75-5620-602f-49c0-fe01e92df5ed",
+  "boxa5ceb73f-a685-c159-c6fb-998b535dd666",
+  "boxa3554676-0926-8a7a-0267-ed5073d76af1",
+  "box4990aa47-ff6f-66f9-3745-130391cf22b3",
+  "box0b687f9d-1722-1ddf-7bc5-d6cfa63db195",
+  "box1f91f8fd-ac4c-e435-4e8a-87fa10721de5",
+  "box56325f5c-0fa2-e5b4-da99-6a674730cb24",
+  "box19e45a12-84e3-2668-cc28-32a25803c221",
+  "box042382ff-58b0-8a10-c281-273c8d671e2e",
+  "box542d76b8-523a-4f36-7e3a-4cf0fe1ad1a4",
+  "box8a332d75-1761-a0de-5b10-1d8c62e6a85d",
+  "boxdc3f026c-1e96-06a4-39fb-b9f69b55df78",
+  "box04b4e9c2-bb3c-9db6-4dbc-75e47725b703",
+  "box74823fd1-3d93-69bb-acd7-f3cbad7dc278",
+  "boxfa642cc2-d724-0fc5-cbc3-c5cd6a366eed",
+  "boxe5b7bc73-07c0-ba9c-e9c9-f61798f83ced",
+  "box24677225-0d43-0ac2-3a07-ac26aeef3933",
+  "box12541cce-8730-24b5-5dc1-479199a64a86",
+  "box04aacbe9-679a-8806-0e73-8cda933007f5",
+  "box98055f85-9b49-72cf-d96f-39b4313934e6",
+  "box4e8ea72a-6b98-f970-edee-a3911a27cb38",
+  "box21c3efce-c539-9ee4-bdd8-c4b2a60827bd",
+  "box9da03eec-7514-c15d-82de-d6d4d64f7643",
+  "boxe28ebb0f-3329-47c2-a4ef-24ea189d551e",
+  "box604c5796-0ff4-2580-4c0f-4647dcb6333e",
+  "boxb5e767e2-cb53-711e-a7a4-e7b2c7332957",
+  "boxa19d7f56-46a8-449f-f81c-f1ed1524b557",
+  "boxacc39dae-8592-741d-bbd7-c725b722eb12",
+  "box6369903f-e42b-3b7b-efd9-bad16434d4df",
+  "box32dc2c65-4c34-a8c3-a81a-f3adf0b8c829"
+]);
+  const squareCarousels = new Set([
+  "box13265836-56a0-ed8b-e3e6-f1e760b715ab",
+  "boxef72c34d-59b4-ba55-53d5-d9cab9422366",
+  "box1d732eed-c613-8331-2cae-73ef0a96f9c0"
+]);
+  let box = '';
+  let count = 0;
+  const updated = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>|<style\b[^>]*>[\s\S]*?<\/style>|<!--[\s\S]*?-->|<div\b[^>]*\bid="(box[a-f0-9-]+)"[^>]*>|<img\b[^>]*>/gi, (tag, id) => {
+    if(id) { box = id; return tag; }
+    if(!/^<img\b/i.test(tag) || !/\ssrc="data:image\/svg\+xml,[^"]*"/i.test(tag))return tag;
+    const slot = squareBoxes.has(box) && /class="[^"]*\bcvt-1568371626-image-/.test(tag);
+    const slide = squareCarousels.has(box) && /class="carousel-img-(?:desktop|mobile)"/.test(tag);
+    if(!slot && !slide)return tag;
+    count++;
+    const image = tag.replace(/\ssrc="data:image\/svg\+xml,[^"]*"/i, ' src="./lp3-media/autojualan-square-placeholder-v1.jpg"');
+    if (slide && !/class="carousel-img-desktop"/.test(tag)) return image;
+    const small = ["box32dc2c65-4c34-a8c3-a81a-f3adf0b8c829"].includes(box);
+    return image + '<span class="hajji-square-preview-label' + (small ? ' hajji-square-preview-small' : '') + '" aria-hidden="true">' + (small ? 'Contoh' : 'Contoh aset') + '</span>';
+  });
+  if(count !== 72)throw Error('Unexpected number of square image slots: '+count);
+  return updated;
+};
+const html = renderBrandedPage(populateSquareImages(updateAboutAutojualan(rebrandReferenceCopy(replaceActivationSteps(snapshot.html))))
   // Relative assets are served on either production alias. Leave the sandbox and all other CSP directives intact.
   .replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/i, (policy) =>
-    policy.replaceAll('https://hajji.digital http://127.0.0.1:5207', 'https://hajji.digital https://autojualan.biz.id/jualagi-assets/ http://127.0.0.1:5207'))
+    policy.replaceAll('https://hajji.digital http://127.0.0.1:5207', 'https://hajji.digital https://autojualan.biz.id/jualagi-assets/ http://127.0.0.1:5207')
+      .replace("img-src data:;", "img-src data: https://autojualan.biz.id/lp3-media/autojualan-square-placeholder-v1.jpg https://hajji.digital/lp3-media/autojualan-square-placeholder-v1.jpg http://127.0.0.1:5207/lp3-media/autojualan-square-placeholder-v1.jpg;"))
   .replace(/<script\s+src="\.\/jualagi-assets\/external\/2b0c71283684a80b19\.js"[^>]*><\/script>/gi, '')
   .replace(/(<[a-z][^>]* class=")([^"]*\bpresto-player\b[^"]*)"/gi, (_all, open, names) => open + names.replace(/\bpresto-player\b/g, 'media-placeholder') + '"')
   .replace(/<div class="play-overlay\s*">\s*<button[^>]*><\/button>\s*<\/div>/gi, ''));
 await fs.writeFile(new URL('public/jualagi-reference.html',root),html);
-console.log('Jualagi layout and '+files.length+' local style/font/runtime files ready. No network media.');
+console.log('Jualagi layout and '+files.length+' local style/font/runtime files ready. Square placeholders use one same-site image.');
