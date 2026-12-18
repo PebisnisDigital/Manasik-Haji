@@ -924,7 +924,8 @@ test('the Jualagi visual frame cannot access parent credentials and requires a p
  const bridge=fs.readFileSync(new URL('../public/lp3-media/jualagi-entry.js',import.meta.url),'utf8');
  assert.ok(shell.includes('sandbox="allow-scripts allow-popups"'));
  assert.ok(!shell.includes('allow-same-origin'));
- assert.ok(shell.includes('hanya untuk AUTOJUALAN'));
+ assert.ok(shell.includes('Lanjut daftar AUTOJUALAN?'));
+ assert.ok(!shell.includes('id="checkout-notice"'));
  assert.ok(shell.includes('./landing-autojualan.html?open-checkout=1'));
  assert.ok(bridge.includes("event.source===iframe.contentWindow")&&bridge.includes("event.origin==='null'"));
 });

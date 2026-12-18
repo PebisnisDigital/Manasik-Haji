@@ -13,7 +13,9 @@ await Promise.all(files.map(async ([name,base64]) => {
   await fs.mkdir(new URL('./',out),{recursive:true});
   await fs.writeFile(out,Buffer.from(base64,'base64'));
 }));
+const headerlessCss = '<style id="hajji-hide-reference-navigation">#box6169a527-2885-1639-4bc6-4e04a6f3618b{display:none!important}.main-page.page-section{margin-top:-89px!important}@media(max-width:959px){.main-page.page-section{margin-top:-58px!important}}</style>';
 const html = snapshot.html
+  .replace('</head>', headerlessCss + '</head>')
   .replace(/<script\s+src="\.\/jualagi-assets\/external\/2b0c71283684a80b19\.js"[^>]*><\/script>/gi, '')
   .replace(/(<[a-z][^>]* class=")([^"]*\bpresto-player\b[^"]*)"/gi, (_all, open, names) => open + names.replace(/\bpresto-player\b/g, 'media-placeholder') + '"')
   .replace(/<div class="play-overlay\s*">\s*<button[^>]*><\/button>\s*<\/div>/gi, '');
