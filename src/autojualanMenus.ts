@@ -9,7 +9,6 @@ const avatarKey='autojualan-lobi-avatar-v1';
 export const lobbyAvatar=():Avatar=>{try{return localStorage.getItem(avatarKey)==='male'?'male':'female';}catch{return 'female';}};
 type Hooks={recheck:()=>void;gameReady:()=>boolean;clear:()=>void; resetCamera:()=>void; toggleSprint:()=>boolean; avatar:()=>Avatar; choose:(a:Avatar)=>void; visited:ReadonlySet<Guide>; guide:(id:Guide)=>void; playing:()=>boolean};
 const district='./district.html?board=magic';
-const member='./akses-member.html?tujuan=autojualan';
 const features={
  affiliate:{title:'Affiliate Saya',path:'./affiliate.html?embedded=1&view=affiliate'},
  commission:{title:'Komisi Saya',path:'./affiliate.html?embedded=1&view=commission'},
@@ -58,7 +57,7 @@ export function mountLobbyMenus(h:Hooks){
   if(document.querySelector('dialog[open]'))return;
   activation??=threadsContent({lobby:true,onActivationChange:h.recheck});
   const intro=platform==='wa'?'Loket Status WhatsApp: pilih WhatsApp, hubungkan akun, lalu aktifkan Autojualan.':platform==='threads'?'Loket Threads: pilih Threads, hubungkan akun, lalu aktifkan Autojualan.':'Pilih satu kanal, hubungkan akun, lalu aktifkan Autojualan.';
-  open('Aktifkan Autojualan',button,node('p',intro),activation.body,links(link('Akses member',member)));
+  open('Aktifkan Autojualan',button,node('p',intro),activation.body);
   activationOpen=true;void activation.refresh(false);
  }
  function showSupport(button:HTMLButtonElement){
