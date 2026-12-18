@@ -359,27 +359,37 @@ const renderProductIntroduction = (html) => {
     return source.slice(0, start + open.length) + body + source.slice(next);
   };
   const image = '<img class="hajji-intro-product-image" src=".' + asset + '" width="1600" height="901" loading="lazy" decoding="async" alt="Paket digital AUTOJUALAN: Program AUTOJUALAN, Game Manasik Haji Digital 3D, Grup WhatsApp Support, Kelas Video AI, Kelas Bisnis Digital, dan Ebook Bisnis.">';
-  // Original double-chevron artwork; no third-party requests or animation library.
-  const arrow = '<div class="hajji-intro-scroll-cue" aria-hidden="true"><svg viewBox="0 0 64 64" width="64" height="64" focusable="false" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18 17 17 17-17m-34 15 17 17 17-17"/></svg></div>'
-    + '<script>(()=>{const cue=document.currentScript.previousElementSibling;if(!("IntersectionObserver" in window)||matchMedia("(prefers-reduced-motion: reduce)").matches)return;const observer=new IntersectionObserver(([entry])=>{if(entry.isIntersecting){cue.dataset.animate="true";observer.disconnect();}},{threshold:0.5});observer.observe(cue);})();</script>';
+  // Original animation from Flaticon (Magnific), resized and compressed for the page.
+  const animatedArrow = '/lp3-media/flaticon-down-16046438.webp';
+  const stillArrow = '/lp3-media/flaticon-down-16046438-still.webp';
+  const credit = '<footer class="hajji-flaticon-credit"><a href="https://www.flaticon.com/free-animated-icon/down_16046438" target="_blank" rel="noopener noreferrer">Ikon panah oleh Magnific – Flaticon</a></footer>';
+  const arrow = '<div class="hajji-intro-scroll-cue"><button type="button" aria-label="Putar animasi panah" title="Putar animasi panah"><img width="96" height="96" alt="" src=".' + stillArrow + '" data-still=".' + stillArrow + '" data-animation=".' + animatedArrow + '"></button></div>'
+    + '<script>(()=>{const cue=document.currentScript.previousElementSibling,button=cue.querySelector("button"),img=button.firstElementChild,reduced=matchMedia("(prefers-reduced-motion: reduce)");let visible=false,choice=null;const wantsMotion=()=>choice??!reduced.matches;const sync=()=>{const playing=visible&&wantsMotion(),src=playing?img.dataset.animation:img.dataset.still,label=wantsMotion()?"Jeda animasi panah":"Putar animasi panah";if(img.getAttribute("src")!==src)img.setAttribute("src",src);button.setAttribute("aria-label",label);button.title=label;};button.addEventListener("click",()=>{choice=!wantsMotion();sync();});if("IntersectionObserver" in window){new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync();},{threshold:0.25}).observe(cue);}else{visible=true;sync();}reduced.addEventListener?.("change",sync);})();</script>';
   const styles = '<style id="hajji-intro-style">'
     + '#' + brushId + '{display:none!important}'
-    + '.main-page.page-section> :is(#' + headingId + ',#' + nameId + ',#' + imageId + '){filter:none!important}'
+    + '.main-page.page-section> :is(#' + headingId + ',#' + nameId + ',#' + imageId + ',#' + arrowId + '){filter:none!important}'
     + '#' + headingId + ',#' + nameId + '{display:grid!important;place-items:center;visibility:visible!important}'
     + '.hajji-intro-badge{display:inline-grid;place-items:center;box-sizing:border-box;width:min(100%,360px);min-height:64px;padding:10px 22px;margin:0;background:#121212;color:#fff;text-align:center;font:750 clamp(20px,3.4vw,32px)/1.15 system-ui,sans-serif;clip-path:polygon(3% 5%,52% 1%,95% 7%,100% 14%,95% 24%,99% 38%,96% 49%,100% 62%,96% 74%,100% 83%,96% 94%,48% 99%,2% 96%,0 82%,1% 22%)}'
     + '.hajji-intro-name{margin:0;color:#151515;text-align:center;font:900 clamp(32px,5.6vw,65px)/1.06 system-ui,sans-serif;letter-spacing:.075em}'
     + '#' + imageId + '{visibility:visible!important}'
     + '#' + imageId + '>.hajji-intro-product-image{position:absolute;inset:0;display:block!important;width:100%!important;height:100%!important;object-fit:contain;object-position:center top;visibility:visible!important;opacity:1!important}'
-    + '.hajji-intro-scroll-cue{position:absolute;inset:0;display:grid;place-items:center;background:transparent;color:#171717;pointer-events:none}'
-    + '.hajji-intro-scroll-cue svg{display:block;width:clamp(42px,5.5vw,62px);height:auto}'
-    + '@keyframes hajji-intro-chevron-down{0%,100%{transform:translateY(0)}48%{transform:translateY(9px)}}'
-    + '@media(prefers-reduced-motion:no-preference){.hajji-intro-scroll-cue[data-animate=true] svg{animation:hajji-intro-chevron-down 950ms ease-in-out 4}}'
+    + '.hajji-intro-scroll-cue{position:absolute;inset:0;display:grid;place-items:center;background:transparent}'
+    + '.hajji-intro-scroll-cue button{display:grid;place-items:center;box-sizing:border-box;margin:0;padding:0;width:76px;height:76px;border:0;border-radius:12px;background:transparent;cursor:pointer}'
+    + '.hajji-intro-scroll-cue button:focus-visible{outline:2px solid #333;outline-offset:2px}'
+    + '.hajji-intro-scroll-cue img{display:block!important;width:100%!important;height:100%!important;object-fit:contain;visibility:visible!important;opacity:1!important}'
+    + '.hajji-flaticon-credit{position:relative;text-align:center;padding:12px 16px;background:#0b0b0b;color:#c7c7c7;font:500 12px/1.4 system-ui,sans-serif}.hajji-flaticon-credit a{color:inherit;text-decoration:underline}'
+    + '@media(max-width:959px){.hajji-intro-scroll-cue button{width:68px;height:68px}}'
     + '@media(min-width:960px){#' + imageId + '{width:900px;left:calc(50% - 450px)}}'
     + '@media(max-width:959px){.hajji-intro-badge{min-height:46px;width:100%;padding:8px 15px;font-size:23px}.hajji-intro-name{font-size:32px}}'
     + '</style>';
   return fill(fill(fill(fill(html, headingId, '<h2 class="hajji-intro-badge">Memperkenalkan</h2>'), nameId, '<p class="hajji-intro-name">AUTOJUALAN</p>'), imageId, image), arrowId, arrow)
     .replace('</head>', styles + '</head>')
-    .replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/i, (policy) => policy.replace('img-src data: ', 'img-src data: https://autojualan.biz.id' + asset + ' https://hajji.digital' + asset + ' http://127.0.0.1:5207' + asset + ' '));
+    .replace(/<\/body>(\s*<\/html>\s*)$/i, credit + '</body>$1')
+    .replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/i, (policy) => {
+      const sources = ['https://autojualan.biz.id','https://hajji.digital','http://127.0.0.1:5207']
+        .flatMap(origin => [asset,animatedArrow,stillArrow].map(path => origin + path));
+      return policy.replace('img-src data: ', 'img-src data: ' + sources.join(' ') + ' ');
+    });
 };
 const html = renderConfirmedOfferPanel(renderBrandedPage(populateSquareImages(updateAboutAutojualan(rebrandReferenceCopy(replaceActivationSteps(snapshot.html))))
   // Relative assets are served on either production alias. Leave the sandbox and all other CSP directives intact.
