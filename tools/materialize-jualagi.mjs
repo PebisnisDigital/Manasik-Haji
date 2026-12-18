@@ -560,6 +560,43 @@ const renderLegacyBrandPalette = (html) => {
     +'</style>';
   return html.replace('</head>',style+'</head>');
 };
+const renderAboutPreview = (html) => {
+  const ids = {
+    heading: 'box33c1d9ac-8cb1-3fe7-1de5-0f451ffbbd1d',
+    logo: 'box8960d896-048f-42fd-aef3-ee4623934113',
+    question: 'box19399ba3-c49e-567c-a49a-a8f2fc16c738',
+    copy: 'box943ea96e-c63b-73d1-9edf-f19949bcce22',
+  };
+  const logo = '/lp3-media/autojualan-about-logo.png';
+  const copy = 'Dengan AUTOJUALAN, Anda bisa punya kolam uang sebagai aset digital yang jalan sendiri setiap hari. Tinggal terima komisi. Mantap, kan?';
+  const start = html.indexOf('id="' + ids.heading + '"');
+  const end = html.indexOf('<div class=" cvt-1568371626-box', html.indexOf('id="' + ids.copy + '"', start));
+  if (start < 0 || end < 0 || end - start > 3500) throw Error('Missing AUTOJUALAN preview introduction');
+  const section = html.slice(start, end);
+  const before = 'Kenali fitur promosi AUTOJUALAN sebelum mendaftar.';
+  const headerEnd = section.indexOf('>', section.indexOf('id="' + ids.heading + '"')) + 1;
+  const bodyStart = section.lastIndexOf('<div class=" cvt-1568371626-box', section.indexOf('id="' + ids.copy + '"'));
+  if (!section.includes('id="' + ids.logo + '"') || !section.includes('id="' + ids.question + '"')
+    || !section.includes('>Apa itu</span>') || bodyStart < headerEnd || section.slice(bodyStart).split(before).length !== 2) {
+    throw Error('Unexpected AUTOJUALAN preview introduction');
+  }
+  const header = '<h2 class="aj-about-preview-heading">Apa itu <img src=".' + logo + '" alt="AUTOJUALAN" width="700" height="250" decoding="async" loading="lazy">?</h2>';
+  html = html.slice(0, start) + section.slice(0, headerEnd) + header + '</div>'
+    + section.slice(bodyStart).replace(before, copy) + html.slice(end);
+
+  const css = '<style id="aj-about-preview-style">'
+    + '#' + ids.heading + '{left:calc(50% - 358px)!important;width:715px!important}'
+    + '.main-page .aj-about-preview-heading{margin:0;display:flex;justify-content:center;align-items:center;gap:.27em;color:#fff;font:800 40px/1.15 var(--aj-heading-font);white-space:nowrap}'
+    + '.aj-about-preview-heading img{display:block;width:176px;height:auto;mix-blend-mode:lighten}'
+    + '#' + ids.copy + ' span{color:#fff!important;font:400 24px/1.38 var(--aj-body-font)!important}'
+    + '@media(max-width:959px){#' + ids.heading + '{left:10px!important;width:460px!important;transform-origin:-10px -5937px!important}'
+    + '.main-page .aj-about-preview-heading{font-size:36px}.aj-about-preview-heading img{width:158px}'
+    + '#' + ids.copy + ' span{font-size:23px!important}}'
+    + '</style>';
+  const sources = ['https://autojualan.biz.id', 'https://hajji.digital', 'http://127.0.0.1:5207'].map(origin => origin + logo);
+  return html.replace('</head>', css + '</head>')
+    .replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/i, policy => policy.replace('img-src data: ', 'img-src data: ' + sources.join(' ') + ' '));
+};
 const renderBrandTypography = (html) => {
   const directory = './jualagi-assets/webfonts/';
   const faces = ['Raleway','Nunito'].flatMap(family => ['normal','italic'].map(style =>
@@ -589,5 +626,5 @@ const html = renderConfirmedOfferPanel(renderBrandedPage(populateSquareImages(up
   .replace(/<script\s+src="\.\/jualagi-assets\/external\/2b0c71283684a80b19\.js"[^>]*><\/script>/gi, '')
   .replace(/(<[a-z][^>]* class=")([^"]*\bpresto-player\b[^"]*)"/gi, (_all, open, names) => open + names.replace(/\bpresto-player\b/g, 'media-placeholder') + '"')
   .replace(/<div class="play-overlay\s*">\s*<button[^>]*><\/button>\s*<\/div>/gi, '')));
-await fs.writeFile(new URL('public/jualagi-reference.html',root),renderBrandTypography(renderLegacyBrandPalette(renderHowItWorksCheckout(renderHowItWorksScreenshots(renderHowItWorksCopy(renderProductIntroduction(html)))))));
+await fs.writeFile(new URL('public/jualagi-reference.html',root),renderBrandTypography(renderAboutPreview(renderLegacyBrandPalette(renderHowItWorksCheckout(renderHowItWorksScreenshots(renderHowItWorksCopy(renderProductIntroduction(html))))))));
 console.log('Jualagi layout and '+files.length+' local style/font/runtime files ready. Square placeholders use one same-site image.');
