@@ -928,7 +928,10 @@ test('the Jualagi visual frame cannot access parent credentials and routes only 
  assert.ok(!shell.includes('allow-same-origin'));
  assert.ok(!shell.includes('<dialog'));
  const builder=fs.readFileSync(new URL('../tools/materialize-jualagi.mjs',import.meta.url),'utf8');
- assert.match(builder,/Rincian resmi dan harga berlaku ada di checkout/);
+ assert.doesNotMatch(builder,/hajji-checkout-note/);
+ assert.match(builder,/id="autojualan-hero-video"/);
+ assert.match(builder,/Komisi dari penjualan yang memenuhi syarat\./);
+ assert.match(builder,/hajji-square-preview-label/);
  assert.equal((builder.match(/data-hajji-checkout="1"/g)||[]).length,2);
  assert.ok(shell.includes('./landing-autojualan.html?open-checkout=1'));
  assert.ok(bridge.includes("event.source===iframe.contentWindow")&&bridge.includes("event.origin==='null'"));
