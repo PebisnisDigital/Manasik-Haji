@@ -95,12 +95,12 @@ export default async function middleware(request,event){
   if(url.pathname==='/'&&/^lp2$/i.test(ref))return send('/lp2');
   if(url.pathname==='/'&&/^lp1$/i.test(ref)){url.searchParams.delete('ref');return send('/lp3');}
   if(url.pathname==='/'){
-   const target=new URL(url.href);target.pathname='/landing-autojualan.html';target.hash='';
+   const target=new URL(url.href);target.pathname='/home-jualagi.html';target.hash='';
    return new Response(null,{headers:{...cacheHeaders,'x-middleware-rewrite':target.href}});
   }
 
  }
- if(navigation&&url.pathname==='/'&&!route.protected){const target=new URL(url.href);target.pathname='/landing-autojualan.html';return new Response(null,{headers:{...cacheHeaders,'x-middleware-rewrite':target.href}});}
+ if(navigation&&url.pathname==='/'&&!route.protected){const target=new URL(url.href);target.pathname='/home-jualagi.html';return new Response(null,{headers:{...cacheHeaders,'x-middleware-rewrite':target.href}});}
  if(!route.protected)return next(route.name==='akses-member');
  // Admin preview serves only the empty HTML shell; its RPC independently verifies superadmin.
  if(route.name==='bankkonten'&&url.searchParams.get('admin')==='1'&&!route.demo)return next(true);
