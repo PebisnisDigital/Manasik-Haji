@@ -68,7 +68,7 @@ test('LP2 and its static file are public, never interpreted as affiliate codes',
   const url=new URL(route,base);assert.equal(classify(url).protected,false,route);assert.equal(referralSlug(url),null,route);
   for(const method of ['GET','HEAD']){const response=await middleware(new Request(url,{method}));assert.equal(response.headers.get('x-middleware-next'),'1',route);assert.equal(response.headers.get('location'),null,route);}
  }
- const ref=await middleware(new Request(base+'/vini'));assert.equal(ref.status,200);assert.equal(ref.headers.get('location'),null);assert.equal(new URL(ref.headers.get('x-middleware-rewrite')).searchParams.get('ref'),'VINI');assert.equal(new URL(ref.headers.get('x-middleware-rewrite')).pathname,'/landing-v3.html');
+ const ref=await middleware(new Request(base+'/vini'));assert.equal(ref.status,200);assert.equal(ref.headers.get('location'),null);assert.equal(new URL(ref.headers.get('x-middleware-rewrite')).searchParams.get('ref'),'VINI');assert.equal(new URL(ref.headers.get('x-middleware-rewrite')).pathname,'/landing-autojualan.html');
  const locked=await middleware(new Request(base+'/district.html'));assert.equal(locked.status,303);
 });
 
@@ -102,7 +102,7 @@ test('LP3 stays public and preserves referral query values without claiming its 
 
 test('bank konten is not a referral slug and admin preview serves only private noncacheable shell',async()=>{for(const p of ['/bankkonten','/bankkonten.html']){const url=new URL(p,base);assert.equal(referralSlug(url),null);assert.equal(classify(url).protected,true);assert.equal((await middleware(new Request(url))).status,303);}const response=await middleware(new Request(base+'/bankkonten?admin=1'));assert.equal(response.headers.get('x-middleware-next'),'1');assert.match(response.headers.get('cache-control'),/no-store/);});
 
-test('LP3 is the homepage; retired LP1 links preserve attribution and magic links use the lightweight access page',async()=>{
+test('AUTOJUALAN is the homepage; retired LP1 links preserve attribution and magic links use the lightweight access page',async()=>{
  for(const [route,destination,ref] of [['/index.html?ref=MITRA-DEMO','/lp3','MITRA-DEMO'],['/lp3/?ref=MITRA-DEMO','/lp3','MITRA-DEMO'],['/lp1','/lp3',null]]){
   for(const method of ['GET','HEAD']){
    const response=await middleware(new Request(base+route,{method}));
@@ -114,7 +114,7 @@ test('LP3 is the homepage; retired LP1 links preserve attribution and magic link
   for(const method of ['GET','HEAD']){
    const response=await middleware(new Request(base+route,{method}));
    assert.equal(response.status,200,route);assert.equal(response.headers.get('location'),null,route);
-   const target=new URL(response.headers.get('x-middleware-rewrite'));assert.equal(target.pathname,'/landing-v3.html');assert.equal(target.search,new URL(base+route).search);assert.match(response.headers.get('cache-control'),/no-store/);
+   const target=new URL(response.headers.get('x-middleware-rewrite'));assert.equal(target.pathname,'/landing-autojualan.html');assert.equal(target.search,new URL(base+route).search);assert.match(response.headers.get('cache-control'),/no-store/);
   }
  }
  for(const route of ['/index.html','/index.html?member=required','/index.html?setup=1','/index.html?guide=1']){
@@ -123,7 +123,7 @@ test('LP3 is the homepage; retired LP1 links preserve attribution and magic link
  for(const route of ['/index.html?access=1&ref=MITRA-DEMO','/index.html?access=resume','/?access=1']){
   const r=await middleware(new Request(base+route));assert.equal(r.status,307,route);const target=new URL(r.headers.get('location'));assert.equal(target.pathname,'/akses-member.html');assert.equal(target.search,new URL(base+route).search);
  }
- const tenant=await middleware(new Request(base+'/?mitra=travel'));assert.equal(new URL(tenant.headers.get('x-middleware-rewrite')).pathname,'/landing-v3.html');
+ const tenant=await middleware(new Request(base+'/?mitra=travel'));assert.equal(new URL(tenant.headers.get('x-middleware-rewrite')).pathname,'/landing-autojualan.html');
  const shell=await middleware(new Request(base+'/akses-member.html?access=1'));assert.equal(shell.headers.get('x-middleware-next'),'1');assert.match(shell.headers.get('cache-control'),/no-store/);
  const protectedGame=await middleware(new Request(base+'/?play=miqat'));assert.equal(protectedGame.status,303);
 });
@@ -136,7 +136,7 @@ test('short affiliate URLs are rewritten without changing the browser URL or los
    const response=await middleware(new Request(url,{method}));
    assert.equal(response.status,200,path);assert.equal(response.headers.get('location'),null,path);
    const target=new URL(response.headers.get('x-middleware-rewrite'));
-   assert.equal(target.pathname,'/landing-v3.html');assert.equal(target.searchParams.get('ref'),code);
+   assert.equal(target.pathname,'/landing-autojualan.html');assert.equal(target.searchParams.get('ref'),code);
    assert.equal(target.searchParams.get('utm_source'),url.searchParams.get('utm_source'));
    assert.match(response.headers.get('cache-control'),/no-store/);
    assert.equal(landingReferral(url),code);
@@ -900,4 +900,21 @@ test('Autojualan uses the verified member session; suspended tickets cannot ente
   const live=await middleware(request());assert.equal(live.status,200);assert.equal(new URL(live.headers.get('x-middleware-rewrite')).pathname,'/autojualan.html');assert.match(live.headers.get('cache-control'),/no-store/);
   suspended=true;const locked=await middleware(request());assert.equal(locked.status,303);assert.equal(new URL(locked.headers.get('location')).pathname,'/akses-member.html');assert.equal(calls,2);
  }finally{globalThis.fetch=originalFetch;env.forEach((k,i)=>{if(old[i]===undefined)delete process.env[k];else process.env[k]=old[i];});}
+});
+
+test('AUTOJUALAN homepage leads with the program, keeps game a bonus and retains checkout contracts',async()=>{
+ const p='/landing-autojualan.html',page=fs.readFileSync(new URL('../public'+p,import.meta.url),'utf8');
+ assert.equal(classify(new URL(p,base)).protected,false);
+ assert.equal(referralSlug(new URL('/landing-autojualan',base)),null);
+ assert.equal(landingReferral(new URL('/landing-autojualan',base)),'');
+ assert.match(page,/<title>AUTOJUALAN/);
+ assert.match(page,/data-member-destination="autojualan"/);
+ assert.ok(page.indexOf('id="cara-kerja"') < page.indexOf('id="bonus"'));
+ assert.match(page,/Game Haji Digital/);
+ for(const id of ['checkout','member-login','order-form','invoice','open-member-login','full-name','email','whatsapp','method']) assert.equal(page.split('id="'+id+'"').length,2,id);
+ assert.equal((page.match(/\bdata-checkout\b(?=[\s>])/g)||[]).length,2);
+ for(const attr of ['normal','promo','percent','saving'])assert.ok(page.includes('data-amount="'+attr+'"'),attr);
+ const access=await middleware(new Request(base+'/autojualan'));
+ assert.equal(access.status,303);
+ assert.match(access.headers.get('location'),/akses-member\.html\?tujuan=autojualan$/);
 });

@@ -6,7 +6,7 @@ const normalizedName=s=>String(s||'').trim().replace(/\s+/g,' ').toLowerCase();
 const normalizedPhone=s=>String(s||'').replace(/\D/g,'').replace(/^0/,'62').replace(/^620/,'62');
 const normalizedEmail=s=>String(s||'').trim().toLowerCase();
 const matches=(a,b)=>normalizedName(a.name)===normalizedName(b.name)&&normalizedEmail(a.email)===normalizedEmail(b.email)&&normalizedPhone(a.phone)===normalizedPhone(b.phone);
-const autoDestination=new URLSearchParams(location.search).get('tujuan')==='autojualan';
+const autoDestination=document.documentElement?.dataset?.memberDestination==='autojualan'||new URLSearchParams(location.search).get('tujuan')==='autojualan';
 const memberDestination=autoDestination?'/autojualan':'/district.html?board=magic';
 let busy=false,generation=0,redirecting=false;
 function notice(message,state=''){status.textContent=message;status.dataset.state=state;}
