@@ -492,6 +492,75 @@ const renderHowItWorksCheckout = (html) => {
     + '</style>';
   return (html.slice(0,start + marker.length) + action + html.slice(end)).replace('</head>',style + '</head>');
 };
+const renderLegacyBrandPalette = (html) => {
+  // Keep the owner-approved introduction, how-it-works cards, and checkout appearance intact.
+  const keep = new Set([
+    'boxc52de7a4-202a-f79a-2a43-4a7eda9693a1','boxf903ffbf-6348-dd6c-e293-c4f1798553f0','boxf5adb1eb-9dfa-966c-6d97-c20ba105dea2','box603b7d89-8883-938e-bd50-7ef8951bb941',
+    'box1ca939b7-331b-d128-b410-d137a64f5042','box9b920d7c-6ff9-229d-1166-7dca62338c39',
+    'boxd46ca3cc-03a1-9022-a8f6-e0fed58596fd','box485c1c5f-5970-eec7-50a6-2e83f5f8cff8','box898fb66f-7f03-9755-1e09-97d19cd6d9fb','boxbba9ce97-abbe-815f-69f6-e4f382b5b281','boxfdbe561c-e0b0-3f2d-0134-663877aca52c',
+    'box19e45a12-84e3-2668-cc28-32a25803c221','box042382ff-58b0-8a10-c281-273c8d671e2e','box542d76b8-523a-4f36-7e3a-4cf0fe1ad1a4','box1faba56b-b344-8d1e-0697-c754d9727cd9',
+    'boxe2b3ab2b-97b8-2acf-0093-7eeb07edbd21','boxe659f3e5-d3e1-3786-396d-f0199b4d96e3',
+    'box4d76aa72-fd8a-1445-a9f2-da3255256402','box628d92fa-8173-1ebe-0b89-e9d0292ce347','box7632ba25-b359-db3b-31e5-71e9c65a0e89','box8b9439f7-19af-00da-a8f5-0c7510f9f543','boxb3aa7d66-2139-7774-fc15-6383db15820c','box20d213ed-05b9-678e-20dd-e20b2782b805',
+    'box21261836-cb6d-0da6-b88f-32a5f09bdf06','box3b03f229-607b-8c9b-aa8f-97e3eeb30448','box753dea1d-8e95-a788-47de-417863f7cd55','box68c13e8f-e260-bae5-43f2-559246495bcf','boxe2cc1c17-106d-6a0b-5c09-215dfa2b796c','box817448f5-38ec-27c6-ff0a-6e8d9de528b4',
+    'boxe28ebb0f-3329-47c2-a4ef-24ea189d551e','box604c5796-0ff4-2580-4c0f-4647dcb6333e','boxb5e767e2-cb53-711e-a7a4-e7b2c7332957','boxa19d7f56-46a8-449f-f81c-f1ed1524b557','boxacc39dae-8592-741d-bbd7-c725b722eb12','box6369903f-e42b-3b7b-efd9-bad16434d4df',
+    'boxd8e1e4d3-01b2-74c7-b6a2-3edf804bee6e','boxc8cf0aba-b12b-eb71-8a7a-b5e754aa9cdf','box987ddc89-2bbb-342f-7017-4587c454573f','boxb1c5d2ed-de31-8d5a-3aaf-54aab8b954b8','box68fdc3c5-4940-bf3a-bb93-a134736dcd03','box5e076141-ca20-5bde-fed1-d0d59b53bf5f',
+  ]);
+  const colors = {
+    ink:'#211a13', body:'#372c21', cream:'#faf3e7', linen:'#f2e7d5', lightInk:'#eee2ce',
+    charcoal:'#221a12', deep:'#15110d', bronze:'#704c1b', deepBronze:'#553812',
+    gold:'#efc46d', paleGold:'#f9dd9e', line:'#c7ab77', softLine:'#dfd0b7',
+  };
+  const textColors = {
+    'rgb(129,129,130)':'ink','rgba(0,0,0,0.73)':'body','rgb(43,42,42)':'ink','rgb(73,73,73)':'body','rgb(64,64,64)':'body',
+    'rgb(24,164,26)':'bronze','rgb(14,141,16)':'bronze','rgb(255,112,0)':'bronze','#18a41a':'bronze','#03a3fe':'bronze',
+    'rgb(255,211,10)':'gold','rgb(246,198,46)':'gold','rgb(209,209,209)':'lightInk','rgb(5,13,34)':'deep','rgb(5,12,35)':'deep',
+  };
+  const surfaceColors = {
+    'rgb(17,18,41)':'charcoal','rgb(48,37,225)':'bronze','rgb(229,232,245)':'linen','rgb(5,13,34)':'deep','rgb(5,12,35)':'deep',
+    'rgb(239,242,245)':'cream','#efefef':'cream','rgb(243,253,244)':'cream',
+    'rgb(24,164,26)':'bronze','rgb(9,122,10)':'deepBronze','rgb(9,100,10)':'deepBronze','rgb(14,141,16)':'bronze',
+    'rgb(255,112,0)':'bronze','rgb(222,99,2)':'deepBronze','rgb(242,89,62)':'bronze','rgb(153,22,22)':'deepBronze',
+    'rgb(255,10,81)':'bronze','rgb(255,113,1)':'bronze','rgb(222,99,5)':'deepBronze',
+    'rgb(252,177,2)':'gold','rgb(252,207,2)':'paleGold','#03a3fe':'bronze',
+  };
+  const borderColors = {
+    ...surfaceColors,'rgb(244,241,241)':'softLine','rgb(224,224,224)':'softLine','rgb(228,228,228)':'softLine','rgb(208,208,208)':'line',
+    'rgb(139,139,139)':'line','rgb(248,153,42)':'line','rgb(94,167,163)':'line','#757575':'line','#d7d7d7':'softLine',
+  };
+  // Wrap only legacy declarations in opt-in custom properties. Unmarked boxes resolve the exact original color.
+  let authoredSheets=0;
+  html=html.replace(/<style>([\s\S]*?)<\/style>/gi,(tag,css)=>{
+    if(!css.includes('.c19.lazy-bg-loaded')||!css.includes('.cvt-1568371626-main-page-background'))return tag;
+    authoredSheets++;
+    const recolored=css.replace(/([a-z][a-z-]*)(\s*:\s*)([^;{}]+)(?=[;}])/gi,(original,property,separator,value)=>{
+      const p=property.toLowerCase();
+      const map=p==='color'?textColors:/^background(?:-|$)/.test(p)?surfaceColors:/^(?:border(?:-|$)|box-shadow$|outline(?:-|$))/.test(p)?borderColors:null;
+      if(!map)return original;
+      return property+separator+value.replace(/#[a-f\d]{3,8}\b|rgba?\([^)]*\)/gi,token=>{
+        const name=map[token.replace(/\s+/g,'').toLowerCase()];
+        return name?'var(--aj-legacy-'+name+','+token+')':token;
+      });
+    });
+    return '<style>'+recolored+'</style>';
+  });
+  if(authoredSheets!==1)throw Error('Unexpected reference palette stylesheet');
+  let boxes=0;
+  html=html.replace(/<div\b(?=[^>]*\bclass="[^"]*\bcvt-1568371626-box\b)[^>]*\bid="(box[a-f0-9-]+)"[^>]*>/gi,(tag,id)=>{
+    if(keep.has(id))return tag;
+    boxes++;return tag.slice(0,-1)+' data-aj-legacy-palette="">';
+  });
+  if(boxes<200)throw Error('Missing legacy reference panels');
+  const palette=Object.entries(colors).map(([key,value])=>'--aj-legacy-'+key+':'+value).join(';');
+  const prefix='.main-page.page-section>.cvt-1568371626-box[data-aj-legacy-palette]';
+  const style='<style id="hajji-legacy-palette">'+prefix+'{'+palette+';filter:none!important}'
+    +prefix+' .c19.c21{background:#634722!important;box-shadow:inset 0 0 0 1px #9e7536!important}'
+    +prefix+' img[data-hajji-square-photo]{filter:grayscale(1) sepia(.28) saturate(1.18) contrast(1.04)}'
+    // The reference reuses two placeholders in different sections on phone and desktop.
+    + '@media(max-width:959px){.main-page.page-section>#box042382ff-58b0-8a10-c281-273c8d671e2e{filter:none!important}#box042382ff-58b0-8a10-c281-273c8d671e2e img[data-hajji-square-photo]{filter:grayscale(1) sepia(.28) saturate(1.18) contrast(1.04)}}'
+    + '@media(min-width:960px){.main-page.page-section>#box542d76b8-523a-4f36-7e3a-4cf0fe1ad1a4{filter:none!important}#box542d76b8-523a-4f36-7e3a-4cf0fe1ad1a4 img[data-hajji-square-photo]{filter:grayscale(1) sepia(.28) saturate(1.18) contrast(1.04)}}'
+    +'</style>';
+  return html.replace('</head>',style+'</head>');
+};
 const html = renderConfirmedOfferPanel(renderBrandedPage(populateSquareImages(updateAboutAutojualan(rebrandReferenceCopy(replaceActivationSteps(snapshot.html))))
   // Relative assets are served on either production alias. Leave the sandbox and all other CSP directives intact.
   .replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/i, (policy) =>
@@ -500,5 +569,5 @@ const html = renderConfirmedOfferPanel(renderBrandedPage(populateSquareImages(up
   .replace(/<script\s+src="\.\/jualagi-assets\/external\/2b0c71283684a80b19\.js"[^>]*><\/script>/gi, '')
   .replace(/(<[a-z][^>]* class=")([^"]*\bpresto-player\b[^"]*)"/gi, (_all, open, names) => open + names.replace(/\bpresto-player\b/g, 'media-placeholder') + '"')
   .replace(/<div class="play-overlay\s*">\s*<button[^>]*><\/button>\s*<\/div>/gi, '')));
-await fs.writeFile(new URL('public/jualagi-reference.html',root),renderHowItWorksCheckout(renderHowItWorksScreenshots(renderHowItWorksCopy(renderProductIntroduction(html)))));
+await fs.writeFile(new URL('public/jualagi-reference.html',root),renderLegacyBrandPalette(renderHowItWorksCheckout(renderHowItWorksScreenshots(renderHowItWorksCopy(renderProductIntroduction(html))))));
 console.log('Jualagi layout and '+files.length+' local style/font/runtime files ready. Square placeholders use one same-site image.');
