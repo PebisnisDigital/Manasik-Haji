@@ -882,7 +882,43 @@ const removeMarkedClosingSection = (html) => {
   }
   return html;
 };
+const emptyDemoBand = {
+  d: { start: 23535, end: 26007 },
+  m: { start: 24328, end: 26315 },
+};
+const removeEmptyLegacyDemoBand = (html) => {
+  // Isolate the illustrated band with four orphaned Video Demo links.
+  // Earlier course demos, offer and FAQ are outside these slots.
+  const boxes = {
+    'element-body': ['box2b1a30bd-7390-b35c-3d53-16cb750f7677'],
+    'src="data:image/svg+xml,': [
+      'box802e2a30-5378-4aa3-d621-ba0ad39026ad',
+      'box49c3baa3-ae7d-47e6-e2a8-820ab50e3bf3','boxe254f702-f880-dc6a-3b7b-8643275ac3c9',
+      'boxee972a8e-cd07-392a-987d-0177e365656c','boxe17b1a67-732a-1122-0556-532ebe151790',
+      'box96d212b6-35a7-895e-14a2-7b6ff9348fb0','box882c85d9-171b-3799-47b3-e3b18e613fbd',
+      'boxfd5f421b-f731-0727-145b-de3c6d68151c','boxfbdc4064-857b-c6d2-8356-2ffbddefe9b7',
+      'box6a98daf4-466d-b402-d4d0-b3f034442b4d','box6d2dfc5d-1420-a0eb-2b1f-60a4ded059c3',
+      'box0715ff3b-0549-e255-ece1-99dd934dc4f5','box0451b7d3-c995-e20d-3917-bde9555f1d3a',
+    ],
+    '>Video Demo</a>': [
+      'box75a81ba4-bba4-06ba-a162-d0de50a74e94','box457f7347-c441-7c8f-db2e-f4b4f7f0b5d1',
+      'boxcc728ecc-f40a-a10b-1c62-924897f5aeff','box53565f21-1755-5451-fd36-b1728e6beac8',
+    ],
+  };
+  const prefix = '<div class=" cvt-1568371626-box';
+  for (const [expected, ids] of Object.entries(boxes)) for (const id of ids) {
+    const at = html.indexOf('id="' + id + '"');
+    const start = html.lastIndexOf(prefix, at);
+    const end = html.indexOf(prefix, at);
+    if (at < 0 || start < 0 || end <= at || end - start > 10000 || !html.slice(start,end).includes(expected)) {
+      throw Error('Unexpected legacy demo band box: ' + id);
+    }
+    html = html.slice(0,start) + html.slice(end);
+  }
+  return html;
+};
 const removeEmptyLegacyMediaSection = (html) => {
+  html = removeEmptyLegacyDemoBand(html);
   // This isolated light panel had no copy or functioning media; keep the hero video slot.
   const ids = [
     ['boxceb90730-ffaa-ab59-a8a1-533392e6978b', /class="[^"]*element-body[^"]*"/],
@@ -911,6 +947,8 @@ const removeEmptyLegacyMediaSection = (html) => {
     const scale = type === 'm' ? 100 / 480 : 1;
     const end = start + height;
     const closingCut = type === 'm' ? 504 : 670;
+    const demo = emptyDemoBand[type];
+    const demoCut = demo.end - demo.start;
     const gallery = memberGalleryLayout[type];
     const galleryCut = gallery.after - gallery.before - gallery.height;
     const preview = testimonialPreviewLayout[type];
@@ -925,25 +963,28 @@ const removeEmptyLegacyMediaSection = (html) => {
       const selector = '.main-page.page-section>#' + id;
       const faqTrim = id === 'box5e4a1926-e461-8a2d-6317-1db244c81387' && type === 'm'
         ? ';height:1823px!important' : '';
+      const demoOverlap = +top < demo.start && boxHeight
+        ? Math.max(0, Math.min(+top + +boxHeight, demo.end) - demo.start) : 0;
       if (+top < start && boxHeight && +top + +boxHeight >= end) {
         // The long ivory backdrop spans the removed panel and the new bonus.
         const insertion = +top + +boxHeight >= bonusLayout[type].before ? bonusLayout[type].height : 0;
-        return [selector + '{height:' + (+boxHeight - height + insertion) + 'px!important}'];
+        return [selector + '{height:' + (+boxHeight - height + insertion - demoOverlap) + 'px!important}'];
       }
       if (+top < end) return [];
       shifted++;
       const nextTop = +top - height + (+top >= bonusLayout[type].before ? bonusLayout[type].height : 0)
-        - (+top >= gallery.after ? galleryCut : 0) + (+top >= preview.after ? previewGrowth : 0);
+        - (+top >= gallery.after ? galleryCut : 0) + (+top >= preview.after ? previewGrowth : 0)
+        - (+top >= demo.end ? demoCut : 0);
       let origin = '';
       if (type === 'm') {
         const parts = [...values.matchAll(/transform-origin:\s*(-?\d+(?:\.\d+)?px|0)\s+-?\d+(?:\.\d+)?px/g)].at(-1);
         if (!parts) throw Error('Missing mobile transform origin: ' + id);
         origin = ';transform-origin:' + parts[1] + ' ' + (-nextTop) + 'px!important';
       }
-      return [selector + '{top:' + nextTop + 'px!important' + origin + faqTrim + '}'];
+      return [selector + '{top:' + nextTop + 'px!important' + origin + (demoOverlap ? ';height:' + (+boxHeight - demoOverlap) + 'px!important' : faqTrim) + '}'];
     });
     if (shifted < 100) throw Error('Incomplete reflow after removing the empty media section');
-    return '.main-page.page-section{height:' + (pageHeight + (bonusLayout[type].height - height - galleryCut + previewGrowth - closingCut) * scale) + unit + '!important}' + styles.join('');
+    return '.main-page.page-section{height:' + (pageHeight + (bonusLayout[type].height - height - galleryCut + previewGrowth - closingCut - demoCut) * scale) + unit + '!important}' + styles.join('');
   };
   return html.replace('</head>', '<style id="aj-collapse-empty-media">'
     + '@media(min-width:960px){' + geometry('d', 7562, 894, 29945) + '}'
