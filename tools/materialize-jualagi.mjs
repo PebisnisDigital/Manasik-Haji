@@ -474,6 +474,24 @@ const renderHowItWorksScreenshots = (html) => {
   return html.replace('</head>',styles + '</head>')
     .replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/i,policy=>policy.replace('img-src data: ','img-src data: ' + paths.join(' ') + ' '));
 };
+const renderHowItWorksCheckout = (html) => {
+  // Reuse the disabled reference button's slot at the end of the six-card white panel.
+  const id = 'boxe659f3e5-d3e1-3786-396d-f0199b4d96e3';
+  const marker = 'id="' + id + '">';
+  const start = html.indexOf(marker);
+  const end = html.indexOf('<div class=" cvt-1568371626-box',start + marker.length);
+  if (start < 0 || end < 0 || end - start > 1800
+    || !html.slice(start,end).includes('data-hajji-legacy-action')) throw Error('Unexpected Autojualan section checkout slot');
+  const action = '<div class="hajji-how-register"><button id="autojualan-how-register" type="button" data-hajji-checkout="1">Daftar Sekarang Juga</button></div></div>';
+  const style = '<style id="hajji-how-register-style">'
+    + '.main-page.page-section>#' + id + '{filter:none!important}'
+    + '.main-page .hajji-how-register{position:absolute;inset:0;display:grid;place-items:center}'
+    + '.main-page .hajji-how-register button{appearance:none;display:block;width:100%;min-height:52px;box-sizing:border-box;margin:0;padding:12px 18px;border:0;border-radius:10px;background:#167443;color:#fff;text-align:center;font:850 18px/1.2 system-ui,sans-serif;cursor:pointer}'
+    + '.main-page .hajji-how-register button:hover{background:#12643a}.main-page .hajji-how-register button:focus-visible{outline:3px solid #987228;outline-offset:3px}'
+    + '@media(max-width:959px){.main-page .hajji-how-register button{min-height:58px;font-size:20px}}'
+    + '</style>';
+  return (html.slice(0,start + marker.length) + action + html.slice(end)).replace('</head>',style + '</head>');
+};
 const html = renderConfirmedOfferPanel(renderBrandedPage(populateSquareImages(updateAboutAutojualan(rebrandReferenceCopy(replaceActivationSteps(snapshot.html))))
   // Relative assets are served on either production alias. Leave the sandbox and all other CSP directives intact.
   .replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/i, (policy) =>
@@ -482,5 +500,5 @@ const html = renderConfirmedOfferPanel(renderBrandedPage(populateSquareImages(up
   .replace(/<script\s+src="\.\/jualagi-assets\/external\/2b0c71283684a80b19\.js"[^>]*><\/script>/gi, '')
   .replace(/(<[a-z][^>]* class=")([^"]*\bpresto-player\b[^"]*)"/gi, (_all, open, names) => open + names.replace(/\bpresto-player\b/g, 'media-placeholder') + '"')
   .replace(/<div class="play-overlay\s*">\s*<button[^>]*><\/button>\s*<\/div>/gi, '')));
-await fs.writeFile(new URL('public/jualagi-reference.html',root),renderHowItWorksScreenshots(renderHowItWorksCopy(renderProductIntroduction(html))));
+await fs.writeFile(new URL('public/jualagi-reference.html',root),renderHowItWorksCheckout(renderHowItWorksScreenshots(renderHowItWorksCopy(renderProductIntroduction(html)))));
 console.log('Jualagi layout and '+files.length+' local style/font/runtime files ready. Square placeholders use one same-site image.');
