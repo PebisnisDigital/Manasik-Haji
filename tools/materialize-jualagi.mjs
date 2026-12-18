@@ -349,6 +349,7 @@ const renderProductIntroduction = (html) => {
   const headingId = 'box485c1c5f-5970-eec7-50a6-2e83f5f8cff8';
   const nameId = 'box898fb66f-7f03-9755-1e09-97d19cd6d9fb';
   const imageId = 'boxbba9ce97-abbe-815f-69f6-e4f382b5b281';
+  const arrowId = 'boxfdbe561c-e0b0-3f2d-0134-663877aca52c';
   const asset = '/lp3-media/autojualan-product-white.webp';
   const fill = (source, id, body) => {
     const open = 'id="' + id + '">';
@@ -358,6 +359,9 @@ const renderProductIntroduction = (html) => {
     return source.slice(0, start + open.length) + body + source.slice(next);
   };
   const image = '<img class="hajji-intro-product-image" src=".' + asset + '" width="1600" height="901" loading="lazy" decoding="async" alt="Paket digital AUTOJUALAN: Program AUTOJUALAN, Game Manasik Haji Digital 3D, Grup WhatsApp Support, Kelas Video AI, Kelas Bisnis Digital, dan Ebook Bisnis.">';
+  // Original double-chevron artwork; no third-party requests or animation library.
+  const arrow = '<div class="hajji-intro-scroll-cue" aria-hidden="true"><svg viewBox="0 0 64 64" width="64" height="64" focusable="false" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18 17 17 17-17m-34 15 17 17 17-17"/></svg></div>'
+    + '<script>(()=>{const cue=document.currentScript.previousElementSibling;if(!("IntersectionObserver" in window)||matchMedia("(prefers-reduced-motion: reduce)").matches)return;const observer=new IntersectionObserver(([entry])=>{if(entry.isIntersecting){cue.dataset.animate="true";observer.disconnect();}},{threshold:0.5});observer.observe(cue);})();</script>';
   const styles = '<style id="hajji-intro-style">'
     + '#' + brushId + '{display:none!important}'
     + '.main-page.page-section> :is(#' + headingId + ',#' + nameId + ',#' + imageId + '){filter:none!important}'
@@ -366,10 +370,14 @@ const renderProductIntroduction = (html) => {
     + '.hajji-intro-name{margin:0;color:#151515;text-align:center;font:900 clamp(32px,5.6vw,65px)/1.06 system-ui,sans-serif;letter-spacing:.075em}'
     + '#' + imageId + '{visibility:visible!important}'
     + '#' + imageId + '>.hajji-intro-product-image{position:absolute;inset:0;display:block!important;width:100%!important;height:100%!important;object-fit:contain;object-position:center top;visibility:visible!important;opacity:1!important}'
+    + '.hajji-intro-scroll-cue{position:absolute;inset:0;display:grid;place-items:center;background:transparent;color:#171717;pointer-events:none}'
+    + '.hajji-intro-scroll-cue svg{display:block;width:clamp(42px,5.5vw,62px);height:auto}'
+    + '@keyframes hajji-intro-chevron-down{0%,100%{transform:translateY(0)}48%{transform:translateY(9px)}}'
+    + '@media(prefers-reduced-motion:no-preference){.hajji-intro-scroll-cue[data-animate=true] svg{animation:hajji-intro-chevron-down 950ms ease-in-out 4}}'
     + '@media(min-width:960px){#' + imageId + '{width:900px;left:calc(50% - 450px)}}'
     + '@media(max-width:959px){.hajji-intro-badge{min-height:46px;width:100%;padding:8px 15px;font-size:23px}.hajji-intro-name{font-size:32px}}'
     + '</style>';
-  return fill(fill(fill(html, headingId, '<h2 class="hajji-intro-badge">Memperkenalkan</h2>'), nameId, '<p class="hajji-intro-name">AUTOJUALAN</p>'), imageId, image)
+  return fill(fill(fill(fill(html, headingId, '<h2 class="hajji-intro-badge">Memperkenalkan</h2>'), nameId, '<p class="hajji-intro-name">AUTOJUALAN</p>'), imageId, image), arrowId, arrow)
     .replace('</head>', styles + '</head>')
     .replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/i, (policy) => policy.replace('img-src data: ', 'img-src data: https://autojualan.biz.id' + asset + ' https://hajji.digital' + asset + ' http://127.0.0.1:5207' + asset + ' '));
 };
