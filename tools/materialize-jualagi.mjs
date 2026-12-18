@@ -47,6 +47,8 @@ body{margin:0;background:#0b0b0b}
 #hajji-brand-hero .benefits li{padding:7px 10px;border:1px solid #6e552e;border-radius:999px;background:#221b12;color:#fff;font-size:clamp(10px,2.8vw,14px);font-weight:800;line-height:1.2}
 #hajji-brand-hero .promise{margin:0;padding:12px 8px;border:1px solid #795e32;border-radius:12px;background:#201a12;color:#f4ce7e;font-weight:800;font-size:clamp(16px,4.7vw,22px)}
 #hajji-brand-hero .promise small{display:block;margin-top:3px;font-size:12px;font-weight:500;color:#e2d9cb}
+#hajji-brand-hero .video-slot{width:100%;aspect-ratio:16 / 9;margin:0;border:1px solid #795e32;border-radius:14px;background:#0e0e0e;overflow:hidden}
+#hajji-brand-hero .video-slot :is(video,iframe){display:block;width:100%;height:100%;border:0}
 #hajji-brand-hero button{justify-self:center;width:min(100%,410px);min-height:52px;border:0;border-radius:10px;padding:12px;background:#167443;color:#fff;font:850 16px/1.2 system-ui,sans-serif;cursor:pointer}
 #hajji-brand-hero button:hover{background:#12643a}
 #hajji-brand-hero button:focus-visible{outline:3px solid #fff;outline-offset:3px}
@@ -59,6 +61,8 @@ html #hajji-brand-hero~.main-page.page-section{z-index:0!important;margin-top:va
 <h1 id="hajji-brand-heading">Solusi Cepat Punya Bisnis Digital<span>Tanpa Harus Buat Dari NOL</span></h1>
 <ul class="benefits"><li>TANPA HARUS NGONTEN</li><li>TANPA HARUS JUALAN</li><li>TANPA NGEJAR2 ORANG</li></ul>
 <p class="promise">Daftar, Aktifkan, Duit Datang<small>Komisi dari penjualan yang memenuhi syarat.</small></p>
+<!-- Hero video slot remains empty until an approved asset is supplied. -->
+<div id="autojualan-hero-video" class="video-slot" aria-hidden="true"></div>
 <p class="checkout-note" id="hajji-checkout-note">Pendaftaran untuk <strong>AUTOJUALAN</strong>, dengan bonus Game Haji Digital. Paket dan harga Jualagi 6.0 tidak termasuk.</p>
 <button type="button" data-hajji-checkout="1" aria-describedby="hajji-checkout-note">Daftar AUTOJUALAN</button>
 </section>`;
