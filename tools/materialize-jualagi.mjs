@@ -574,13 +574,14 @@ const renderAboutOfferActions = (html, deadline = autojualanOfferDeadlineWib) =>
     + (deadline ? buildOfferTimer('aj-about-offer-time-label', deadline) : '')
     + '<button id="aj-about-register" type="button" data-hajji-checkout="1">Daftar</button></div>';
   const style = '<style id="aj-about-offer-style">'
-    + '.main-page>#' + id + '{top:5878px!important;height:auto!important}'
+    + '.main-page>#' + id + '{top:5878px!important;height:auto!important;z-index:5}'
+    + '#boxe30e3830-b6ba-2c59-20a6-8eea471427a2{display:none!important}'
     + '.aj-about-offer-actions{display:flex;flex-direction:column;align-items:center;gap:13px;text-align:center;color:#f7f4ea;font-size:16px;line-height:1.3}'
     + '.aj-about-offer-actions p{margin:0;color:#eadfca}'
     + '.aj-about-offer-actions .hajji-offer-timer{width:min(100%,330px)}'
     + '.aj-about-offer-actions button{width:min(100%,330px);min-height:54px;padding:10px 18px;border:0;border-radius:9px;background:#167443;color:#fff;cursor:pointer;font:850 19px/1.2 var(--aj-heading-font)}'
     + '.aj-about-offer-actions button:hover{background:#12643a}.aj-about-offer-actions button:focus-visible{outline:3px solid #efc46d;outline-offset:3px}'
-    + '@media(max-width:959px){.main-page>#' + id + '{top:6280px!important;transform-origin:-10px -6280px!important}.aj-about-offer-actions button{min-height:66px;font-size:22px}.aj-about-offer-actions p{font-size:20px}.aj-about-offer-actions .hajji-offer-timer span{font-size:16px}}'
+    + '@media(max-width:959px){.main-page>#' + id + '{top:6236px!important;transform-origin:-10px -6236px!important}.aj-about-offer-actions button{min-height:66px;font-size:22px}.aj-about-offer-actions p{font-size:20px}.aj-about-offer-actions .hajji-offer-timer span{font-size:16px}}'
     + '</style>';
   return (html.slice(0, body) + controls + '</div>' + html.slice(end)).replace('</head>', style + '</head>');
 };
