@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#111b16">
 <title>Gerbang 3D AUTOJUALAN | HAJJI.DIGITAL</title>
 <link rel="icon" href="./favicon.png">
-<link rel="stylesheet" href="./autojualan-media/lobi.css?v=10">
+<link rel="stylesheet" href="./autojualan-media/lobi.css?v=11">
 <script type="module" src="/src/autojualanLobby.ts"></script>
 </head>
 <body data-lobby-entry="boot">
@@ -64,15 +64,22 @@
 <p class="hint">Aktifkan Autojualan terlebih dulu. Pak Haji akan membuka akses dari dialog saat arena 3D tersedia.</p>
 </details>
 </div></div></div></section>
-<dialog class="npc-dialog" id="npcDialog" aria-labelledby="npcName"><div class="npc-inside">
-<header><img id="npcPortrait" alt="" width="54" height="54"><div><span class="eyebrow" id="npcChannel"></span><h2 id="npcName"></h2></div></header>
-<p id="npcLine"></p><ol id="npcSteps"></ol>
-<p class="notice3d" id="npcLobbyNotice"></p>
-<div class="npc-game-entry" id="npcGameEntry" hidden><p class="notice3d">Distrik Manasik tetap memakai akses member yang sudah ada.</p><a class="lobby-game-link" href="./district.html?board=magic">Buka Game Manasik 3D →</a></div>
+<dialog class="npc-dialog" id="npcDialog" aria-labelledby="npcName" aria-describedby="npcLine">
+<div class="npc-inside">
+<div class="npc-speaker"><h2 id="npcName" tabindex="-1" autofocus></h2><span id="npcChatStep" aria-hidden="true"></span></div>
+<p id="npcLine" role="status" aria-live="polite"></p>
+<div class="npc-chat-actions">
+<button id="npcNext" type="button" hidden>Lanjut</button>
 <button id="npcActivate" type="button" hidden>Aktifkan Autojualan</button>
-<button id="npcRecheck" type="button" hidden>Periksa status lagi</button>
-<form method="dialog"><button type="submit" autofocus>Kembali ke lobi</button></form>
-</div></dialog>
+<button id="npcRecheck" type="button" hidden>Cek status lagi</button>
+<button id="npcGoWA" type="button" hidden>Tandai loket WA</button>
+<button id="npcGoThreads" type="button" hidden>Tandai loket Threads</button>
+<button id="npcGoHaji" type="button" hidden>Tandai loket Pak Haji</button>
+<a id="npcGameEntry" href="./district.html?board=magic" hidden>Masuk HAJJI.DIGITAL</a>
+<button id="npcChatClose" type="button" class="npc-chat-exit">Tutup</button>
+</div>
+</div>
+</dialog>
 <dialog class="lobby-panel" id="lobbyPanel" aria-labelledby="lobbyPanelTitle">
 <header><h2 id="lobbyPanelTitle"></h2><form method="dialog"><button type="submit" aria-label="Tutup menu">×</button></form></header>
 <div id="lobbyPanelBody"></div>
