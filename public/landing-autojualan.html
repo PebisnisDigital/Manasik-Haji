@@ -9,45 +9,96 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="AUTOJUALAN | Jualan Terjadwal">
 <meta property="og:description" content="Bangun kolamnya. Hubungkan akun. Aktifkan promosi. Dapat komisi dari penjualan yang memenuhi syarat.">
-<link rel="stylesheet" href="./lp3-media/autojualan-sales.css?v=1">
+<link rel="stylesheet" href="./lp3-media/autojualan-sales.css?v=2">
 <link rel="stylesheet" href="./lp2-media/manual-invoice.css?v=6">
 <script type="module" src="./lp2-media/checkout.js?v=20261218-autojualan-sales"></script>
 <script src="./lp2-media/member-login.js?v=20261218-autojualan-sales" defer></script>
+<script src="./lp3-media/autojualan-sales.js?v=1" defer></script>
 </head>
 <body>
-<header class="top"><div class="wrap top-inner"><a class="brand" href="./" aria-label="AUTOJUALAN beranda"><span class="brand-mark" aria-hidden="true">A</span>AUTOJUALAN</a><nav aria-label="Navigasi"><a href="#cara-kerja">Cara kerja</a><a href="#bonus">Bonus game</a></nav><button id="open-member-login" class="btn secondary small" type="button">Masuk Member</button></div></header>
+<header class="top"><div class="wrap top-inner"><a class="brand" href="./" aria-label="AUTOJUALAN beranda"><span class="brand-mark" aria-hidden="true">A</span>AUTOJUALAN</a><nav aria-label="Navigasi"><a href="#fitur">Fitur</a><a href="#cara-kerja">Cara kerja</a><a href="#faq">FAQ</a></nav><div class="nav-actions"><button id="open-member-login" class="btn secondary small" type="button">Masuk Member</button><a class="btn primary small nav-price" href="#harga">Harga</a></div></div></header>
 <main>
 <section class="hero wrap" aria-labelledby="hero-title">
-<div class="hero-copy"><p class="eyebrow"><span aria-hidden="true"></span> PROGRAM AFFILIATE UNTUK PEMULA</p>
-<h1 id="hero-title">Pengen jualan online, tapi <em>nggak sempat posting?</em></h1>
-<p class="intro">Dengan <strong>AUTOJUALAN</strong>, kamu fokus bangun audiens. Hubungkan Status WhatsApp atau Threads, lalu kami bantu siapkan dan jadwalkan konten promosinya.</p>
-<div class="hero-actions"><button class="btn primary" type="button" data-checkout>Daftar AUTOJUALAN <span aria-hidden="true">→</span></button><a class="how" href="#cara-kerja">Lihat cara kerjanya <span aria-hidden="true">↓</span></a></div>
-<p class="hero-note">Sudah termasuk bonus <a href="#bonus">Game Haji Digital</a>.</p>
-</div>
-<figure class="visual"><div class="visual-halo" aria-hidden="true"></div>
-<div class="dashboard"><div class="dash-top"><span class="dash-name"><span class="brand-mark" aria-hidden="true">A</span> AUTOJUALAN</span><span class="dash-example">Ilustrasi alur</span></div>
-<p class="dash-label">KANAL PROMOSI</p>
-<div class="channels"><span><span class="mini" aria-hidden="true">WA</span> Status WhatsApp</span><span><span class="mini" aria-hidden="true">@</span> Threads</span></div>
-<ul class="dash-steps"><li><span>01</span><div><strong>Hubungkan akunmu</strong><small>Pilih kanal yang mau dipakai</small></div></li><li><span>02</span><div><strong>Cek konten dan jadwal</strong><small>Setujui dulu sebelum diaktifkan</small></div></li><li><span>03</span><div><strong>Pantau komisi</strong><small>Dari penjualan lewat referral yang memenuhi syarat</small></div></li></ul>
-</div></figure></section>
-<section class="section wrap" id="cara-kerja" aria-labelledby="steps-title">
-<p class="eyebrow">CARA KERJA</p><h2 id="steps-title">Bangun kolamnya dulu.<br>Promosinya kami bantu.</h2>
-<p class="section-intro">Kolam itu kumpulan orang yang tertarik dengan kontenmu. Mulai dari orang yang sudah melihat Status WA atau mengikuti Threads kamu.</p>
-<ol class="steps"><li><span>01</span><h3>Buat kolamnya</h3><p>Bagikan konten yang berguna supaya orang punya alasan untuk tetap mengikuti kamu.</p></li><li><span>02</span><h3>Hubungkan akun</h3><p>Pilih Status WhatsApp atau Threads dari lobi member.</p></li><li><span>03</span><h3>Aktifkan promosi</h3><p>Periksa konten dan jadwalnya, lalu beri izin untuk mulai tayang.</p></li><li><span>04</span><h3>Pantau komisi</h3><p>Cek penjualan yang tercatat lewat referral dan komisi yang memenuhi syarat.</p></li></ol>
+  <p class="badge">PROGRAM AFFILIATE UNTUK PEMULA</p>
+  <h1 id="hero-title">Pengen jualan online,<br> tapi <em>nggak sempat posting?</em></h1>
+  <p class="hero-desc">Dengan <strong>AUTOJUALAN</strong>, kamu fokus bangun audiens. Hubungkan Status WhatsApp atau Threads, lalu kami bantu siapkan dan jadwalkan konten promosinya.</p>
+  <figure class="demo showcase" id="demo">
+    <div class="showcase-top"><span class="live-dot" aria-hidden="true"></span><strong>DI DALAM AUTOJUALAN</strong><span class="showcase-note">Cuplikan aplikasi</span></div>
+    <img id="product-shot" src="./lp3-media/autojualan-lobi.webp" width="1440" height="900" fetchpriority="high" alt="Lobi AUTOJUALAN dengan loket Status WhatsApp, Threads, dan Produk">
+    <div class="demo-tabs" role="group" aria-label="Tampilan dalam lobi">
+      <button type="button" data-shot="lobi" aria-pressed="true">01 <span>Lobi member</span></button>
+      <button type="button" data-shot="panel" aria-pressed="false">02 <span>Pilih kanal</span></button>
+    </div>
+  </figure>
+  <div class="actions"><button class="btn primary" type="button" data-checkout>Daftar AUTOJUALAN <span aria-hidden="true">›</span></button><a class="btn secondary" href="#fitur">Lihat fitur lengkap</a></div>
+  <p class="fine">Sudah termasuk bonus <a href="#bonus">Game Haji Digital</a>.</p>
 </section>
-<section class="section wrap" id="bonus" aria-labelledby="bonus-title">
-<div class="bonus-card"><img src="./lp3-media/loket-panorama.webp" width="1440" height="640" alt="Cuplikan arena 3D Game Haji Digital" loading="lazy" decoding="async"><div><p class="eyebrow">BONUS MEMBER</p><h2 id="bonus-title">Game Haji Digital</h2><p>Latihan mengenal tempat dan urutan ibadah haji lewat 12 level 3D. Setelah Autojualan aktif, temui Pak Haji di loket Produk untuk membuka aksesnya.</p><p class="fine">Game ini mendampingi, bukan menggantikan bimbingan haji resmi.</p></div></div>
+
+<section class="band" aria-labelledby="kolam-title"><div class="wrap split">
+  <div><p class="label">MULAI DARI AUDIENS YANG SUDAH ADA</p><h2 id="kolam-title">Bangun kolamnya dulu.<br><em>Promosinya kami bantu.</em></h2></div>
+  <p>Kolam itu kumpulan orang yang tertarik dengan kontenmu. Mulai dari orang yang sudah melihat Status WA atau mengikuti Threads kamu.</p>
+</div></section>
+
+<section class="wrap section center" id="fitur" aria-labelledby="features-title">
+  <p class="badge">MEMPERKENALKAN AUTOJUALAN</p>
+  <h2 id="features-title">Apa yang kamu dapat <em>di dalamnya?</em></h2>
+  <p class="lead">Akses alat promosi dan fitur member dari satu lobi.</p>
+  <div class="feature-browser">
+    <div class="tabs" role="group" aria-label="Pilih fitur">
+      <button type="button" data-feature="kanal" aria-pressed="true">Pilih kanal</button>
+      <button type="button" data-feature="jadwal" aria-pressed="false">Jadwal promosi</button>
+      <button type="button" data-feature="konten" aria-pressed="false">Bank Konten</button>
+      <button type="button" data-feature="komisi" aria-pressed="false">Affiliate &amp; Komisi</button>
+    </div>
+    <div class="feature-layout">
+      <div class="feature-copy" aria-live="polite"><p class="label" id="feat-label">01 / KANAL PROMOSI</p><h3 id="feat-title">Mulai dari satu kanal dulu.</h3><p id="feat-desc">Pilih Status WhatsApp atau Threads dari lobi member. Mulai dari kanal yang sudah kamu pakai.</p><a class="btn secondary" href="#cara-kerja">Lihat alurnya <span aria-hidden="true">›</span></a></div>
+      <img id="feat-shot" src="./lp3-media/autojualan-aktivasi.webp" width="850" height="530" alt="Tangkapan layar pilihan menghubungkan Status WhatsApp atau Threads" loading="lazy" decoding="async">
+    </div>
+  </div>
 </section>
-<section class="section wrap" id="harga" aria-labelledby="offer-title">
-<div class="offer"><div><p class="eyebrow">PAKET AUTOJUALAN</p><h2 id="offer-title">Mulai dari satu kanal dulu.</h2><ul class="included"><li>Autojualan untuk Status WhatsApp atau Threads</li><li>Bank konten dan dashboard komisi</li><li>Bonus Game Haji Digital</li></ul></div>
-<div class="offer-side"><span class="fine">Harga saat ini</span><div class="offer-prices"><span hidden><del data-amount="normal"></del></span><strong data-amount="promo">Lihat saat daftar</strong><span class="discount" data-amount="percent" hidden></span></div><p class="savings" hidden>Hemat <span data-amount="saving"></span></p><button class="btn primary full" type="button" data-checkout>Daftar AUTOJUALAN <span aria-hidden="true">→</span></button><p class="fine">Cek harga akhir dan metode bayar sebelum lanjut.</p></div></div>
+
+<section class="wrap section center" aria-labelledby="aud-title">
+  <p class="label">UNTUK SIAPA?</p><h2 id="aud-title">Buat kamu yang mau <em>mulai jualan online.</em></h2>
+  <div class="cards">
+    <article><span class="num">01</span><h3>Baru mau mulai</h3><p>Mulai dari satu kanal yang sudah kamu pakai. Nggak harus menjalankan semuanya sekaligus.</p></article>
+    <article><span class="num">02</span><h3>Sudah punya audiens</h3><p>Pakai Status WhatsApp atau Threads untuk menjangkau orang yang sudah mengikuti kontenmu.</p></article>
+    <article><span class="num">03</span><h3>Waktu posting terbatas</h3><p>Cek rencana konten dan jadwal, lalu aktifkan setelah kamu setuju.</p></article>
+  </div>
 </section>
-<section class="section wrap faq" id="faq" aria-labelledby="faq-title"><p class="eyebrow">YANG SERING DITANYAKAN</p><h2 id="faq-title">Sebelum kamu mulai</h2>
-<details><summary>Kalau belum pernah jualan online, bisa ikut?</summary><p>Bisa. Mulai dari satu kanal yang sudah kamu pakai. Di lobi, kamu bisa lihat langkah menghubungkan akun dan mengaktifkan jadwal.</p></details>
-<details><summary>Apakah konten langsung diposting setelah bayar?</summary><p>Tidak. Kamu perlu menghubungkan akun, memeriksa rencana konten dan jadwal, lalu memberi izin aktivasi.</p></details>
-<details><summary>Kapan saya dapat Magic Link?</summary><p>Setelah pembayaran terverifikasi, Magic Link pribadi muncul di checkout. Link ini membuka lobi AUTOJUALAN.</p></details>
-<details><summary>Apakah pasti dapat komisi?</summary><p>Tidak. Komisi mengikuti penjualan yang tercatat lewat referral dan memenuhi ketentuan program. Hasil bergantung pada audiens dan penjualanmu.</p></details>
+
+<section class="band" id="cara-kerja" aria-labelledby="steps-title"><div class="wrap section">
+  <div class="center"><p class="label">CARA KERJA</p><h2 id="steps-title">Dari kolam ke <em>promosi terjadwal.</em></h2></div>
+  <ol class="steps">
+    <li><span>01</span><h3>Buat kolamnya</h3><p>Bagikan konten yang berguna supaya orang punya alasan untuk tetap mengikuti kamu.</p></li>
+    <li><span>02</span><h3>Hubungkan akun</h3><p>Pilih Status WhatsApp atau Threads dari lobi member.</p></li>
+    <li><span>03</span><h3>Aktifkan promosi</h3><p>Periksa konten dan jadwalnya, lalu beri izin untuk mulai tayang.</p></li>
+    <li><span>04</span><h3>Pantau komisi</h3><p>Cek penjualan yang tercatat lewat referral dan komisi yang memenuhi syarat.</p></li>
+  </ol>
+</div></section>
+
+<section class="wrap section center" id="harga" aria-labelledby="offer-title">
+  <p class="badge">PAKET AUTOJUALAN</p><h2 id="offer-title">Mulai dari <em>satu kanal dulu.</em></h2>
+  <div class="offer">
+    <div><span class="label">ISI PAKET</span><ul class="included"><li>Autojualan untuk Status WhatsApp atau Threads</li><li>Bank Konten dan dashboard komisi</li><li>Bonus Game Haji Digital</li></ul></div>
+    <div class="offer-side"><span class="fine">Harga saat ini</span><div class="offer-prices"><span hidden><del data-amount="normal"></del></span><strong data-amount="promo">Lihat saat daftar</strong><span class="discount" data-amount="percent" hidden></span></div><p class="savings" hidden>Hemat <span data-amount="saving"></span></p><button class="btn primary full" type="button" data-checkout>Daftar AUTOJUALAN <span aria-hidden="true">›</span></button><p class="fine">Cek harga akhir dan metode bayar sebelum lanjut.</p></div>
+  </div>
 </section>
+
+<section class="band" id="bonus" aria-labelledby="bonus-title"><div class="wrap section bonus-main">
+  <div><p class="badge">BONUS MEMBER</p><h2 id="bonus-title">Game <em>Haji Digital.</em></h2><p class="lead">Latihan mengenal tempat dan urutan ibadah haji lewat 12 level 3D. Setelah Autojualan aktif, temui Pak Haji di loket Produk untuk membuka aksesnya.</p><p class="fine">Game ini mendampingi, bukan menggantikan bimbingan haji resmi.</p></div>
+  <div class="bonus-visual"><img src="./lp2-media/simulasi-mataf.webp" width="902" height="654" alt="Cuplikan Game Haji Digital di area tawaf" loading="lazy" decoding="async"><img src="./lp2-media/area-arafah.webp" width="960" height="540" alt="Cuplikan Game Haji Digital di area Arafah" loading="lazy" decoding="async"></div>
+</div></section>
+
+<section class="wrap section center faq-section" id="faq" aria-labelledby="faq-title">
+  <p class="label">TANYA JAWAB</p><h2 id="faq-title">Sebelum <em>kamu mulai.</em></h2>
+  <div class="faq">
+    <details><summary>Kalau belum pernah jualan online, bisa ikut?</summary><p>Bisa. Mulai dari satu kanal yang sudah kamu pakai. Di lobi, kamu bisa lihat langkah menghubungkan akun dan mengaktifkan jadwal.</p></details>
+    <details><summary>Apakah konten langsung diposting setelah bayar?</summary><p>Tidak. Kamu perlu menghubungkan akun, memeriksa rencana konten dan jadwal, lalu memberi izin aktivasi.</p></details>
+    <details><summary>Kapan saya dapat Magic Link?</summary><p>Setelah pembayaran terverifikasi, Magic Link pribadi muncul di checkout. Link ini membuka lobi AUTOJUALAN.</p></details>
+    <details><summary>Apakah pasti dapat komisi?</summary><p>Tidak. Komisi mengikuti penjualan yang tercatat lewat referral dan memenuhi ketentuan program. Hasil bergantung pada audiens dan penjualanmu.</p></details>
+  </div>
+</section>
+<section class="wrap section center closing"><p class="label">AUTOJUALAN</p><h2>Mulai dari yang <em>sudah kamu punya.</em></h2><p class="lead">Pilih Status WA atau Threads. Promosi baru aktif setelah kamu setuju.</p><button class="btn primary" type="button" data-checkout>Daftar AUTOJUALAN <span aria-hidden="true">›</span></button></section>
 </main>
 <footer><div class="wrap foot-inner"><span><strong>AUTOJUALAN</strong> <span class="fine">oleh HAJJI.DIGITAL</span></span><a href="#hero-title">Kembali ke atas ↑</a></div></footer>
 <noscript><p class="wrap">Aktifkan JavaScript untuk melihat harga dan membuka pendaftaran.</p></noscript>

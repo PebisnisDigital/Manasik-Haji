@@ -912,7 +912,7 @@ test('AUTOJUALAN homepage leads with the program, keeps game a bonus and retains
  assert.ok(page.indexOf('id="cara-kerja"') < page.indexOf('id="bonus"'));
  assert.match(page,/Game Haji Digital/);
  for(const id of ['checkout','member-login','order-form','invoice','open-member-login','full-name','email','whatsapp','method']) assert.equal(page.split('id="'+id+'"').length,2,id);
- assert.equal((page.match(/\bdata-checkout\b(?=[\s>])/g)||[]).length,2);
+ assert.equal((page.match(/\bdata-checkout\b(?=[\s>])/g)||[]).length,3);
  for(const attr of ['normal','promo','percent','saving'])assert.ok(page.includes('data-amount="'+attr+'"'),attr);
  const access=await middleware(new Request(base+'/autojualan'));
  assert.equal(access.status,303);
