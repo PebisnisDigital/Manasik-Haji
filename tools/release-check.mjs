@@ -9,8 +9,8 @@ export const RELEASE_PAGES=[...PUBLIC_GAME_PAGES.filter(Boolean),...PRIVATE_PAGE
 export function localReferences(file,text){
   const refs=[];
   const markup=file.endsWith('.html')?text.replace(/(<script\b[^>]*>)[\s\S]*?<\/script>/gi,'$1</script>'):text;
-  if(file.endsWith('.html'))for(const m of markup.matchAll(/\b(?:href|src|poster|action)\s*=\s*(["'])(.*?)\1/gi))refs.push(m[2]);
-  if(/\.(?:css|html)$/.test(file))for(const m of text.matchAll(/url\(\s*(["']?)(.*?)\1\s*\)/gi))refs.push(m[2]);
+  if(file.endsWith('.html'))for(const m of markup.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi,'').matchAll(/\b(?:href|src|poster|action)\s*=\s*(["'])(.*?)\1/gi))refs.push(m[2]);
+  if(/\.(?:css|html)$/.test(file))for(const m of markup.matchAll(/url\(\s*(["']?)(.*?)\1\s*\)/gi))refs.push(m[2]);
   if(file.endsWith('.js'))for(const m of text.matchAll(/\b(?:from|import|new URL)\s*(?:\(\s*)?(["'])([^"']+)\1/g))if(m[2].startsWith('.')||m[2].startsWith('/'))refs.push(m[2]);
   return refs;
 }
