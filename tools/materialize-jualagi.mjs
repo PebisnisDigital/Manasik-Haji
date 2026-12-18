@@ -98,7 +98,10 @@ html #hajji-mobile-hero~.main-page.page-section{margin-top:var(--hajji-mobile-pa
 })();</script>`;
   const mainStart = '<div class="main-page page-section funnel-entry-page">';
   if (html.split(mainStart).length !== 2) throw Error('Unexpected Jualagi page structure');
-  return html.replace('</head>', css + '</head>').replace(mainStart, hero + mainStart).replace('</body>', align + '</body>');
+  const bodyEnd = html.lastIndexOf('</body>');
+  if (bodyEnd === -1) throw Error('Missing Jualagi document end');
+  return (html.slice(0, bodyEnd) + align + html.slice(bodyEnd))
+    .replace('</head>', css + '</head>').replace(mainStart, hero + mainStart);
 };
 const html = renderMobileHero(updatedCopy
   .replace('</head>', headerlessCss + heroCopyCss + '</head>')
