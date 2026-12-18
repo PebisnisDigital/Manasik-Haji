@@ -406,6 +406,42 @@ const renderProductIntroduction = (html) => {
       return policy.replace('img-src data: ', 'img-src data: ' + sources.join(' ') + ' ');
     });
 };
+const renderHowItWorksCopy = (html) => {
+  // Keep the six reference card positions and authored mobile/desktop artwork.
+  // Put title and body in one flow so longer titles cannot overlap the paragraph.
+  const cards = [
+    ['boxd8e1e4d3-01b2-74c7-b6a2-3edf804bee6e','box35ba0301-3491-e647-2eef-3dc5be45b213','Buat Kolam Dulu','Kolamnya berupa Threads atau WhatsApp.'],
+    ['boxc8cf0aba-b12b-eb71-8a7a-b5e754aa9cdf','box77e673b1-e741-08f9-3a92-ed545ab0dd0e','Aktifkan AUTOJUALAN','Daftar, lalu hubungkan akun di member area. Setelah terhubung, aktifkan AUTOJUALAN.'],
+    ['box987ddc89-2bbb-342f-7017-4587c454573f','box2a44860e-93c8-6e9e-ddb2-46c888e0b98d','Ngonten Setiap Hari','Setelah aktif, tim kami akan ngonten setiap hari: pagi, siang, sore, dan malam.'],
+    ['boxb1c5d2ed-de31-8d5a-3aaf-54aab8b954b2','boxada3199b-5110-d33c-864a-b2f555a6b505','Gratis Manasik Haji Digital 3D','Setelah aktif, kamu bisa belajar manasik haji lewat game 3D.'],
+    ['box68fdc3c5-4940-bf3a-bb93-a134736dcd03','box87196168-a9e0-dec1-e406-cd9569fafa48','Bonus Kelas AI','Bonus kelas AI untuk belajar bikin video motion.'],
+    ['box5e076141-ca20-5bde-fed1-d0d59b53bf5f','box25ff60ad-af9a-c842-bce2-3e6d502b8486','Grup WA Support','Grup khusus member AUTOJUALAN untuk saling berjejaring.'],
+  ];
+  const editBox = (source, id, replacement) => {
+    const marker = 'id="' + id + '">';
+    const start = source.indexOf(marker);
+    const node = source.lastIndexOf('<div class=',start);
+    const after = source.indexOf('<div class=" cvt-1568371626-box',start + marker.length);
+    if (start < 0 || node < 0 || after < 0 || after - start > 1600 || !source.slice(start,after).includes('te-scope')) {
+      throw Error('Unexpected Autojualan how-it-works text box: ' + id);
+    }
+    return replacement == null
+      ? source.slice(0,node) + source.slice(after)
+      : source.slice(0,start + marker.length) + replacement + '</div>' + source.slice(after);
+  };
+  for (const [titleId, bodyId, title, body] of cards) {
+    html = editBox(html,titleId,'<div class="hajji-how-card-copy"><h3>' + title + '</h3><p>' + body + '</p></div>');
+    html = editBox(html,bodyId,null);
+  }
+  const style = '<style id="hajji-how-copy-style">'
+    + '#boxe2b3ab2b-97b8-2acf-0093-7eeb07edbd21 :is(p,p *){color:#171717!important}'
+    + '.main-page .hajji-how-card-copy{position:absolute;inset:0 0 auto;display:grid;gap:8px;text-align:center;color:#171717!important}'
+    + '.main-page .hajji-how-card-copy h3{margin:0!important;color:inherit!important;font:800 28px/1.14 system-ui,sans-serif!important;text-wrap:balance}'
+    + '.main-page .hajji-how-card-copy p{margin:0!important;color:inherit!important;font:500 19px/1.35 system-ui,sans-serif!important}'
+    + '@media(max-width:959px){.main-page .hajji-how-card-copy{gap:8px}.main-page .hajji-how-card-copy h3{font-size:26px!important}}'
+    + '</style>';
+  return html.replace('</head>',style + '</head>');
+};
 const html = renderConfirmedOfferPanel(renderBrandedPage(populateSquareImages(updateAboutAutojualan(rebrandReferenceCopy(replaceActivationSteps(snapshot.html))))
   // Relative assets are served on either production alias. Leave the sandbox and all other CSP directives intact.
   .replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/i, (policy) =>
@@ -414,5 +450,5 @@ const html = renderConfirmedOfferPanel(renderBrandedPage(populateSquareImages(up
   .replace(/<script\s+src="\.\/jualagi-assets\/external\/2b0c71283684a80b19\.js"[^>]*><\/script>/gi, '')
   .replace(/(<[a-z][^>]* class=")([^"]*\bpresto-player\b[^"]*)"/gi, (_all, open, names) => open + names.replace(/\bpresto-player\b/g, 'media-placeholder') + '"')
   .replace(/<div class="play-overlay\s*">\s*<button[^>]*><\/button>\s*<\/div>/gi, '')));
-await fs.writeFile(new URL('public/jualagi-reference.html',root),renderProductIntroduction(html));
+await fs.writeFile(new URL('public/jualagi-reference.html',root),renderHowItWorksCopy(renderProductIntroduction(html)));
 console.log('Jualagi layout and '+files.length+' local style/font/runtime files ready. Square placeholders use one same-site image.');
