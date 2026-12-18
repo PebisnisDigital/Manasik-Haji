@@ -114,3 +114,32 @@ body[data-lobby-entry="boot"] #fallback3d{display:none!important}
 #npcActivate,#npcRecheck{margin-bottom:8px}.npc-inside #npcActivate{background:#e8c46f;color:#241b0b}
 #npcLobbyNotice:empty,#npcSteps:empty{display:none}
 @media(max-width:700px){.guide-bubble{width:98px;padding:4px 6px;font-size:.63rem}.guide-bubble strong{font-size:.62rem;margin-bottom:2px}}
+
+/* NPC dialogue is a bottom subtitle strip; keep the 3D portrait unobstructed. */
+html body #npcDialog{
+ position:fixed;inset:auto 12px max(14px,env(safe-area-inset-bottom)) 12px;margin:0 auto;
+ width:min(690px,calc(100% - 24px));max-width:calc(100% - 24px);
+ max-height:min(200px,46dvh);overflow:auto;padding:0;
+ border:1px solid #d6b56d;border-radius:12px;background:#172820f7!important;color:#fff4dc!important;
+ box-shadow:0 5px 18px #0004;
+}
+html body #npcDialog::backdrop{background:transparent!important}
+#npcDialog .npc-inside{padding:10px 14px}
+#npcDialog .npc-speaker{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+html body #npcDialog .npc-speaker h2{
+ margin:0;color:#f2cf7e!important;font-size:.88rem;font-weight:800;line-height:1.25;
+}
+#npcChatStep{font-size:.68rem;color:#ead7a8}
+html body #npcDialog #npcLine{color:#fff5e4!important;margin:4px 0 8px;line-height:1.35;font-size:.91rem}
+#npcDialog .npc-chat-actions{display:flex;gap:6px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+html body #npcDialog .npc-chat-actions :is(button,a){
+ display:inline-flex;justify-content:center;align-items:center;
+ width:auto;min-height:34px;margin:0;padding:5px 10px;border-radius:6px;border:1px solid #debf7b;
+ color:#261f13!important;background:#e4c578!important;font-size:.76rem;font-weight:750;text-decoration:none;
+}
+html body #npcDialog .npc-chat-actions #npcChatClose{
+ color:#fff0d1!important;background:#253630!important;border-color:#9f8c5f;
+}
+@media(max-width:620px){html body #npcDialog{bottom:max(9px,env(safe-area-inset-bottom));max-height:min(176px,44dvh)}#npcDialog .npc-inside{padding:8px 10px}
+ html body #npcDialog #npcLine{font-size:.8rem;margin-bottom:6px}#npcDialog .npc-chat-actions{justify-content:flex-start}
+ html body #npcDialog .npc-chat-actions :is(button,a){min-height:36px;padding:4px 7px;font-size:.7rem}}

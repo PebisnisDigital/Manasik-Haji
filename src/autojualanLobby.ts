@@ -16,9 +16,9 @@ const get=<E extends HTMLElement=HTMLElement>(id:string)=>document.getElementByI
 const arena=get<HTMLCanvasElement>('arena'), world=get('scene3d'), fallback=get('fallback3d');
 const status=get('worldStatus'), dialog=get<HTMLDialogElement>('npcDialog');
 const guides={
- wa:{name:'Bu Salma',channel:'STATUS WHATSAPP',x:-4.92,color:0x326750,portrait:'./lp3-media/bu-salma.webp',line:'Assalamualaikum! Saya Bu Salma. Di loket ini kamu bisa menyiapkan konten jualan untuk Status WhatsApp.',steps:['Hubungkan akun WhatsApp.','Cek konten dan jam tayang Status.','Aktifkan jadwal kalau sudah siap.']},
- threads:{name:'Pak Husen',channel:'THREADS',x:-.84,color:0x644c83,portrait:'./lp3-media/pak-husen.webp',line:'Assalamualaikum! Saya Pak Husen. Di sini kamu bisa menyiapkan tulisan jualan yang akan tayang di Threads.',steps:['Hubungkan akun Threads.','Cek draf dan jam posting.','Aktifkan jadwal kalau sudah siap.']},
- haji:{name:'Pak Haji',channel:'HAJJI.DIGITAL',x:4.55,color:0x896225,portrait:'./autojualan-media/pak-haji.svg',line:'Assalamualaikum! Saya Pak Haji. Ini loket HAJJI.DIGITAL: Game Manasik Haji 3D. Di Distrik Manasik, Anda bisa berlatih tahapan ibadah haji lewat permainan.',steps:['Buka Distrik Manasik dengan akses member Anda.','Ikuti petunjuk di setiap level dan ulangi latihan kapan saja.']},
+ wa:{name:'Bu Salma',channel:'STATUS WHATSAPP',x:-4.92,color:0x326750},
+ threads:{name:'Pak Husen',channel:'THREADS',x:-.84,color:0x644c83},
+ haji:{name:'Pak Haji',channel:'HAJJI.DIGITAL',x:4.55,color:0x896225},
 } as const;
 type Guide=keyof typeof guides;
 const guideKeys:Guide[]=['wa','threads','haji'];
@@ -37,23 +37,33 @@ function invitation(id:Guide){
  if(id==='haji')return access==='checking'?'Cek status Autojualan dulu, Kak.':access==='unavailable'?'Status belum bisa dicek, Kak.':'Aktifkan Autojualan dulu, Kak.';
  return id==='wa'?'Sini Kak, aktifkan Autojualannya di WA.':'Sini Kak, aktifkan Autojualannya di Threads.';
 }
+type ChatAction='npcNext'|'npcActivate'|'npcRecheck'|'npcGoWA'|'npcGoThreads'|'npcGoHaji'|'npcGameEntry';
+const chatActions:ChatAction[]=['npcNext','npcActivate','npcRecheck','npcGoWA','npcGoThreads','npcGoHaji','npcGameEntry'];
+let chatPage=0,lastChatKind='';
+function chatFor(id:Guide):{key:string;lines:string[];actions:ChatAction[]}{
+ if(id==='haji'){
+  if(access==='active')return {key:'haji-active',lines:['Sini, Kak. Autojualan sudah aktif. Yuk, masuk ke HAJJI.DIGITAL dan mulai latihan manasik!'],actions:['npcGameEntry']};
+  if(access==='checking')return {key:'haji-checking',lines:['Sebentar, Kak. Saya cek dulu apakah Autojualan sudah aktif.'],actions:[]};
+  if(access==='unavailable')return {key:'haji-unavailable',lines:['Maaf, Kak. Statusnya belum bisa saya cek. Coba lagi, ya.'],actions:['npcRecheck']};
+  return {key:'haji-locked',lines:['Aktifkan Autojualan dulu, Kak. Temui Bu Salma di loket WA atau Pak Husen di loket Threads.'],actions:['npcGoWA','npcGoThreads','npcRecheck']};
+ }
+ if(access==='active')return {key:id+'-active',lines:['Autojualannya sudah aktif, Kak. Silakan ke loket Produk dan temui Pak Haji.'],actions:['npcGoHaji']};
+ const platform=id==='wa'?'WhatsApp':'Threads';
+ return {key:id+'-setup',lines:[
+  id==='wa'?'Sini, Kak. Kita aktifkan Autojualannya di Status WA.':'Sini, Kak. Kita aktifkan Autojualannya di Threads.',
+  'Hubungkan akun '+platform+' dulu, ya. Setelah terhubung, Kakak bisa cek konten dan jam tayangnya.',
+  'Kalau sudah cocok, tekan Aktifkan Autojualan dan beri izin. Konten baru masuk jadwal setelah Kakak setuju.'
+ ],actions:['npcActivate']};
+}
 function fillConversation(id:Guide){
- const g=guides[id],done=access==='active';
- const game=get('npcGameEntry'),activate=get('npcActivate'),retry=get<HTMLButtonElement>('npcRecheck'),note=get('npcLobbyNotice');
- get('npcName').textContent=g.name;get('npcChannel').textContent=g.channel;
- get<HTMLImageElement>('npcPortrait').src=g.portrait;
- const line=id==='haji'?
-  done?'Sini Kak, Autojualan sudah aktif. Sekarang silakan masuk ke HAJJI.DIGITAL: Game Manasik Haji 3D.':
-  access==='checking'?'Sebentar, Kak. Saya sedang cek apakah Autojualan sudah aktif.':
-  access==='unavailable'?'Maaf Kak, saya belum bisa mengecek status Autojualan. Coba periksa lagi dulu.':
-  'Belum bisa masuk dari loket ini, Kak. Datangi Bu Salma untuk Status WA atau Pak Husen untuk Threads. Setelah Autojualan aktif, kembali ke sini.':
-  done?'Autojualan Kakak sudah aktif. Tidak perlu aktivasi lagi di sini. Silakan ke loket PRODUK dan temui Pak Haji.':invitation(id);
- get('npcLine').textContent=line;
- const steps=id==='haji'&&done||id!=='haji'&&!done?g.steps:[];
- get('npcSteps').replaceChildren(...steps.map(step=>{const li=document.createElement('li');li.textContent=step;return li;}));
- game.hidden=id!=='haji'||!done;activate.hidden=id==='haji'||done;
- retry.hidden=id!=='haji'||done;retry.disabled=access==='checking';
- note.textContent=id==='haji'?'':'Cukup aktifkan salah satu kanal. Konten tidak dijadwalkan sebelum Kakak memberi persetujuan.';
+ const chat=chatFor(id);
+ if(lastChatKind!==chat.key){lastChatKind=chat.key;chatPage=0;}
+ chatPage=Math.min(chatPage,chat.lines.length-1);
+ get('npcName').textContent=guides[id].name;
+ const line=get('npcLine');if(line.textContent!==chat.lines[chatPage])line.textContent=chat.lines[chatPage];
+ get('npcChatStep').textContent=chat.lines.length>1?(chatPage+1)+' / '+chat.lines.length:'';
+ const visible=chatPage<chat.lines.length-1?['npcNext']:chat.actions;
+ for(const id of chatActions)get(id).hidden=!visible.includes(id);
 }
 function refreshAccess(force=false){
  if(checking)return checking;
@@ -70,7 +80,7 @@ function refreshAccess(force=false){
 }
 function talk(id:Guide){
  if(menus.isOpen())return;
- speaking=id;visited.add(id);if(marked===id)marked=null;
+ speaking=id;chatPage=0;lastChatKind='';visited.add(id);if(marked===id)marked=null;
  get('lobbyProgress').textContent='★ '+visited.size+' / '+guideKeys.length;
  fillConversation(id);
  clearInputs();status.textContent='Berbicara dengan '+guides[id].name;
@@ -78,6 +88,14 @@ function talk(id:Guide){
 }
 get('npcActivate').onclick=()=>{const id=speaking;if(!id||id==='haji'||access==='active')return;dialog.close();menus.openActivation(id);};
 get('npcRecheck').onclick=()=>{if(access==='active')return;void refreshAccess(true);};
+get('npcNext').onclick=()=>{if(!speaking)return;chatPage++;fillConversation(speaking);if(get('npcNext').hidden)get('npcActivate').focus({preventScroll:true});};
+get('npcChatClose').onclick=()=>dialog.close();
+function markFromChat(id:Guide){
+ marked=id;status.textContent='Ikuti penanda menuju '+guides[id].name+'.';dialog.close();
+}
+get('npcGoWA').onclick=()=>markFromChat('wa');
+get('npcGoThreads').onclick=()=>markFromChat('threads');
+get('npcGoHaji').onclick=()=>markFromChat('haji');
 dialog.addEventListener('close',()=>{if(!dialog.open)speaking=null;status.textContent=hint;});
 window.addEventListener('pageshow',()=>void refreshAccess());
 window.addEventListener('focus',()=>void refreshAccess());
@@ -217,8 +235,9 @@ function init(){
   presentation.update(hero.position,yaw,dt);rig.framing=presentation.framing;
   if(dialog.open&&closest){
    const p=npcs[closest].position;
-   eye.set(hero.position.x,1.57,hero.position.z);
-   camera.position.lerp(eye,followAlpha(9,dt));lookTo.set(p.x,1.58,p.z);camera.lookAt(lookTo);camera.updateMatrixWorld();
+   const dx=hero.position.x-p.x,dz=hero.position.z-p.z,distance=Math.max(.25,Math.hypot(dx,dz));
+   eye.set(hero.position.x+dx/distance*.62,1.57,hero.position.z+dz/distance*.62);
+   camera.position.lerp(eye,followAlpha(9,dt));lookTo.set(p.x,1.43,p.z);camera.lookAt(lookTo);camera.updateMatrixWorld();
   }else rig.update(presentation.focus.x,presentation.focus.z,presentation.focus.yaw,dt,{eye:1.52});
   const menuOpen=menus.isOpen();
   for(const b of bubbles){
