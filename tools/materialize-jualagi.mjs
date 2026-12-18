@@ -657,6 +657,65 @@ const renderAboutPreview = (html) => {
   return html.replace('</head>', css + '</head>')
     .replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/i, policy => policy.replace('img-src data: ', 'img-src data: ' + sources.join(' ') + ' '));
 };
+const removeEmptyLegacyMediaSection = (html) => {
+  // This isolated light panel had no copy or functioning media; keep the hero video slot.
+  const ids = [
+    ['boxceb90730-ffaa-ab59-a8a1-533392e6978b', /class="[^"]*element-body[^"]*"/],
+    ['box1f371e9a-4d57-4578-364b-80c8e8202526', /<img\b[^>]*src="data:image\/svg\+xml,/],
+    ['box4a9691dc-8d96-d3a6-63dd-e9494d8f8547', /data-empty-media="true"/],
+  ];
+  for (const [id, check] of ids) {
+    const at = html.indexOf('id="' + id + '"');
+    const start = html.lastIndexOf('<div class=" cvt-1568371626-box', at);
+    const end = html.indexOf('<div class=" cvt-1568371626-box', at);
+    if (at < 0 || start < 0 || end <= at || end - start > 1400 || !check.test(html.slice(start, end))) {
+      throw Error('Unexpected empty media section box: ' + id);
+    }
+    html = html.slice(0, start) + html.slice(end);
+  }
+
+  const authored = [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].find(([, css]) =>
+    /\.d315\s*\{[^{}]*top:7699px/.test(css) && /\.m341\s*\{[^{}]*top:8285px/.test(css))?.[1];
+  if (!authored) throw Error('Missing empty panel desktop/mobile geometry');
+  const rules = [...authored.matchAll(/\.(d\d+|m\d+)\s*\{([^{}]+)\}/g)].map(([, name, val]) => [name, val]);
+  const scopeStart = html.indexOf('<div class="main-page page-section funnel-entry-page">');
+  if (scopeStart < 0) throw Error('Missing landing page canvas');
+  const boxes = [...html.slice(scopeStart).matchAll(/<div class=" cvt-1568371626-box ([^"]*)" id="(box[a-f0-9-]+)"[^>]*>/g)];
+  const geometry = (type, start, height, pageHeight) => {
+    const unit = type === 'm' ? 'vw' : 'px';
+    const scale = type === 'm' ? 100 / 480 : 1;
+    const end = start + height;
+    let shifted = 0;
+    const styles = boxes.flatMap(([, classes, id]) => {
+      const names = new Set(classes.trim().split(/\s+/));
+      const values = rules.filter(([name]) => name.startsWith(type) && names.has(name)).map(([, val]) => val).join(';');
+      const top = [...values.matchAll(/(?:^|;)\s*top:\s*(-?\d+(?:\.\d+)?)px/g)].at(-1)?.[1];
+      const boxHeight = [...values.matchAll(/(?:^|;)\s*height:\s*(\d+(?:\.\d+)?)px/g)].at(-1)?.[1];
+      if (top == null) return [];
+      const selector = '.main-page.page-section>#' + id;
+      if (+top < start && boxHeight && +top + +boxHeight >= end) {
+        // The long ivory backdrop spans both sides of this section.
+        return [selector + '{height:' + (+boxHeight - height) + 'px!important}'];
+      }
+      if (+top < end) return [];
+      shifted++;
+      const nextTop = +top - height;
+      let origin = '';
+      if (type === 'm') {
+        const parts = [...values.matchAll(/transform-origin:\s*(-?\d+(?:\.\d+)?px|0)\s+-?\d+(?:\.\d+)?px/g)].at(-1);
+        if (!parts) throw Error('Missing mobile transform origin: ' + id);
+        origin = ';transform-origin:' + parts[1] + ' ' + (-nextTop) + 'px!important';
+      }
+      return [selector + '{top:' + nextTop + 'px!important' + origin + '}'];
+    });
+    if (shifted < 100) throw Error('Incomplete reflow after removing the empty media section');
+    return '.main-page.page-section{height:' + (pageHeight - height * scale) + unit + '!important}' + styles.join('');
+  };
+  return html.replace('</head>', '<style id="aj-collapse-empty-media">'
+    + '@media(min-width:960px){' + geometry('d', 7562, 894, 29945) + '}'
+    + '@media(max-width:959px){' + geometry('m', 8243, 325, 6378.3333333333) + '}'
+    + '</style></head>');
+};
 const renderBrandTypography = (html) => {
   const directory = './jualagi-assets/webfonts/';
   const faces = ['Raleway','Nunito'].flatMap(family => ['normal','italic'].map(style =>
@@ -686,5 +745,5 @@ const html = renderConfirmedOfferPanel(renderBrandedPage(populateSquareImages(up
   .replace(/<script\s+src="\.\/jualagi-assets\/external\/2b0c71283684a80b19\.js"[^>]*><\/script>/gi, '')
   .replace(/(<[a-z][^>]* class=")([^"]*\bpresto-player\b[^"]*)"/gi, (_all, open, names) => open + names.replace(/\bpresto-player\b/g, 'media-placeholder') + '"')
   .replace(/<div class="play-overlay\s*">\s*<button[^>]*><\/button>\s*<\/div>/gi, '')));
-await fs.writeFile(new URL('public/jualagi-reference.html',root),renderBrandTypography(renderThreeAutojualanSteps(renderAboutOfferActions(renderAboutPreview(renderLegacyBrandPalette(renderHowItWorksCheckout(renderHowItWorksScreenshots(renderHowItWorksCopy(renderProductIntroduction(html))))))))));
+await fs.writeFile(new URL('public/jualagi-reference.html',root),renderBrandTypography(removeEmptyLegacyMediaSection(renderThreeAutojualanSteps(renderAboutOfferActions(renderAboutPreview(renderLegacyBrandPalette(renderHowItWorksCheckout(renderHowItWorksScreenshots(renderHowItWorksCopy(renderProductIntroduction(html)))))))))));
 console.log('Jualagi layout and '+files.length+' local style/font/runtime files ready. Square placeholders use one same-site image.');
