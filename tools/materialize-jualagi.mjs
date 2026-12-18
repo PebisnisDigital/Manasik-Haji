@@ -28,7 +28,8 @@ body{margin:0;background:#0b0b0b;font-family:system-ui,-apple-system,BlinkMacSys
 /* Keep the reference artwork and text geometry; use the native landing’s font stack. */
 .main-page :is(h1,h2,h3,h4,h5,h6,p,li,a,button,label,summary,span,strong,small,del):not([class*="fa-"]){font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}
 .cvt-1568371626-main-page-background{background:#0b0b0b!important}
-.main-page.page-section{filter:grayscale(1);background:#101010}
+.main-page.page-section{background:#101010}
+.main-page.page-section>.cvt-1568371626-box:not(:is(#boxc52de7a4-202a-f79a-2a43-4a7eda9693a1,#boxf903ffbf-6348-dd6c-e293-c4f1798553f0,#boxf5adb1eb-9dfa-966c-6d97-c20ba105dea2,#box603b7d89-8883-938e-bd50-7ef8951bb941)){filter:grayscale(1)}
 #box469b85d0-a229-3c04-0701-91c7e682c887>.cvt-1568371626-element-body{background:#101010!important}
 .main-page .c19.c21{background:#242424!important;box-shadow:inset 0 0 0 1px #444!important}
 #box17ed92ab-25ee-cdc4-c819-67f462144b1f>.cvt-1568371626-element-body{background:#111!important}
@@ -59,6 +60,37 @@ html #hajji-brand-hero~.main-page.page-section{z-index:0!important;margin-top:va
 #hajji-brand-hero button:focus-visible{outline-color:#efc46d}
 /* The shared image is a reference example, not an Autojualan testimonial. */
 #box13265836-56a0-ed8b-e3e6-f1e760b715ab div[class^="cvt-1568371626-carouselImage"],#boxef72c34d-59b4-ba55-53d5-d9cab9422366 div[class^="cvt-1568371626-carouselImage"],#box1d732eed-c613-8331-2cae-73ef0a96f9c0 div[class^="cvt-1568371626-carouselImage"]{position:relative}
+/* A real placeholder image must not inherit Convertri's hidden lazy background fallback. */
+.main-page img[data-hajji-square-photo]{visibility:visible!important;opacity:1!important}
+.main-page img[data-hajji-square-photo="slot"]{display:block!important;position:absolute!important;inset:0;width:100%!important;height:100%!important;object-fit:cover;z-index:1}
+/* The four reference step cards retain their original positions, but use one size and finish. */
+.main-page :is(#boxc52de7a4-202a-f79a-2a43-4a7eda9693a1,#boxf903ffbf-6348-dd6c-e293-c4f1798553f0,#boxf5adb1eb-9dfa-966c-6d97-c20ba105dea2,#box603b7d89-8883-938e-bd50-7ef8951bb941){height:80px!important}
+.main-page :is(#boxc52de7a4-202a-f79a-2a43-4a7eda9693a1,#boxf903ffbf-6348-dd6c-e293-c4f1798553f0,#boxf5adb1eb-9dfa-966c-6d97-c20ba105dea2,#box603b7d89-8883-938e-bd50-7ef8951bb941)>.cvt-1568371626-element-body{
+  position:absolute!important;inset:0;width:100%!important;height:100%!important;
+  display:flex!important;align-items:center;justify-content:center;overflow:hidden;
+  border:1px solid #e8bd6d!important;border-radius:14px!important;
+  background:linear-gradient(110deg,#b97a20 0%,#ebbd62 30%,#ffe8ad 51%,#e4b351 72%,#bd7c20 100%)!important;
+  box-shadow:inset 0 1px 0 #fff2cc,0 6px 16px #0004!important
+}
+.main-page :is(#boxc52de7a4-202a-f79a-2a43-4a7eda9693a1,#boxf903ffbf-6348-dd6c-e293-c4f1798553f0,#boxf5adb1eb-9dfa-966c-6d97-c20ba105dea2,#box603b7d89-8883-938e-bd50-7ef8951bb941)>.cvt-1568371626-element-body::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(105deg,transparent 38%,#fff4cb88 49%,transparent 60%);
+  background-size:240% 100%;background-position:100% 0;
+  animation:hajji-step-gold-shine 7s ease-in-out 2
+}
+@keyframes hajji-step-gold-shine{0%,100%{background-position:100% 0}45%,55%{background-position:0 0}}
+@media(prefers-reduced-motion:reduce){.main-page :is(#boxc52de7a4-202a-f79a-2a43-4a7eda9693a1,#boxf903ffbf-6348-dd6c-e293-c4f1798553f0,#boxf5adb1eb-9dfa-966c-6d97-c20ba105dea2,#box603b7d89-8883-938e-bd50-7ef8951bb941)>.cvt-1568371626-element-body::after{animation:none}}
+.main-page :is(#boxc52de7a4-202a-f79a-2a43-4a7eda9693a1,#boxf903ffbf-6348-dd6c-e293-c4f1798553f0,#boxf5adb1eb-9dfa-966c-6d97-c20ba105dea2,#box603b7d89-8883-938e-bd50-7ef8951bb941) .te-scope{position:relative!important;z-index:1;width:100%!important;padding:0 14px!important;text-align:center!important}
+.main-page :is(#boxc52de7a4-202a-f79a-2a43-4a7eda9693a1,#boxf903ffbf-6348-dd6c-e293-c4f1798553f0,#boxf5adb1eb-9dfa-966c-6d97-c20ba105dea2,#box603b7d89-8883-938e-bd50-7ef8951bb941) :is(ul,li){list-style:none!important;padding:0!important;margin:0!important;text-align:center!important;line-height:1.2!important}
+.main-page :is(#boxc52de7a4-202a-f79a-2a43-4a7eda9693a1,#boxf903ffbf-6348-dd6c-e293-c4f1798553f0,#boxf5adb1eb-9dfa-966c-6d97-c20ba105dea2,#box603b7d89-8883-938e-bd50-7ef8951bb941) li::before{content:none!important}
+.main-page :is(#boxc52de7a4-202a-f79a-2a43-4a7eda9693a1,#boxf903ffbf-6348-dd6c-e293-c4f1798553f0,#boxf5adb1eb-9dfa-966c-6d97-c20ba105dea2,#box603b7d89-8883-938e-bd50-7ef8951bb941) li span{color:#281905!important;font-weight:800!important;font-size:20px!important;line-height:1.25!important}
+@media(max-width:959px){
+ .main-page :is(#boxc52de7a4-202a-f79a-2a43-4a7eda9693a1,#boxf903ffbf-6348-dd6c-e293-c4f1798553f0,#boxf5adb1eb-9dfa-966c-6d97-c20ba105dea2,#box603b7d89-8883-938e-bd50-7ef8951bb941){height:68px!important}
+ .main-page #boxc52de7a4-202a-f79a-2a43-4a7eda9693a1{top:877px!important;transform-origin:-12px -877px!important}
+ .main-page #boxf903ffbf-6348-dd6c-e293-c4f1798553f0{top:957px!important;transform-origin:-12px -957px!important}
+ .main-page #boxf5adb1eb-9dfa-966c-6d97-c20ba105dea2{top:1037px!important;transform-origin:-12px -1037px!important}
+ .main-page #box603b7d89-8883-938e-bd50-7ef8951bb941{top:1117px!important;transform-origin:-12px -1117px!important}
+}
 .hajji-square-preview-label{position:absolute;z-index:3;left:0;right:0;bottom:0;background:#0b0b0b;color:#fff;text-align:center;font:650 clamp(8px,1vw,12px)/1.2 system-ui,sans-serif;padding:3px 1px;pointer-events:none}
 .hajji-square-preview-small{font-size:7px;padding:1px 0}
 [data-hajji-legacy-action],a:has(> [data-hajji-legacy-action]){display:none!important}
@@ -264,7 +296,9 @@ const populateSquareImages = (html) => {
     const slide = squareCarousels.has(box) && /class="carousel-img-(?:desktop|mobile)"/.test(tag);
     if(!slot && !slide)return tag;
     count++;
-    const image = tag.replace(/\ssrc="data:image\/svg\+xml,[^"]*"/i, ' src="./lp3-media/autojualan-square-placeholder-v1.jpg"');
+    const image = tag
+      .replace(/\sclass="([^"]*)"/i, (_, classes) => ' class="' + classes.split(/\s+/).filter((c) => c && c !== 'lazy-bg').join(' ') + '"')
+      .replace(/\ssrc="data:image\/svg\+xml,[^"]*"/i, ' data-hajji-square-photo="' + (slot ? 'slot' : 'slide') + '" src="./lp3-media/autojualan-square-placeholder-v1.jpg"');
     if (slide && !/class="carousel-img-desktop"/.test(tag)) return image;
     const small = ["box32dc2c65-4c34-a8c3-a81a-f3adf0b8c829"].includes(box);
     return image + '<span class="hajji-square-preview-label' + (small ? ' hajji-square-preview-small' : '') + '" aria-hidden="true">' + (small ? 'Contoh' : 'Contoh aset') + '</span>';
