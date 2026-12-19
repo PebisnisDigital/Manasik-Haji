@@ -116,6 +116,7 @@ html #hajji-brand-hero~.main-page.page-section{z-index:0!important;margin-top:va
   const align = `<script>(() => {
  const hero=document.getElementById('hajji-brand-hero');
  const page=document.querySelector('.main-page.page-section');
+ const faq=document.getElementById('faq');
  const first=document.getElementById('boxc52de7a4-202a-f79a-2a43-4a7eda9693a1');
  if(!hero||!page||!first)return;
  let pending=false;
@@ -129,6 +130,8 @@ html #hajji-brand-hero~.main-page.page-section{z-index:0!important;margin-top:va
      const pagePosition=page.getBoundingClientRect().top+scrollY-current;
      const heroBottom=hero.getBoundingClientRect().bottom+scrollY;
      page.style.setProperty('--hajji-brand-page-start',Math.round(heroBottom+16-bodyOffset-pagePosition)+'px');
+     // The legacy canvas is absolute; reserve its space before the flow-based FAQ.
+     if(faq) faq.style.marginTop=Math.max(0,Math.round(page.getBoundingClientRect().bottom-hero.getBoundingClientRect().bottom))+'px';
    });
  };
  if(typeof ResizeObserver==='function'){
@@ -917,6 +920,33 @@ const removeEmptyLegacyDemoBand = (html) => {
   }
   return html;
 };
+const legacyFaqIds = new Set([
+  'box5e4a1926-e461-8a2d-6317-1db244c81387','box3cfbbe43-9872-07e6-f34a-acaf6121f814',
+  'box9580d828-1167-c435-85eb-6c0208a19738','box5c8fbc2c-965e-0b1a-2b39-4bc3ba5c9c0e',
+  'box08c30cc7-6249-3bb4-a5ca-739e0292558a','boxfbdc5161-cf0d-2497-2476-3932468614ff',
+  'box18a2f6a7-4ab5-c7d7-4971-f63605fed40c','box669f7bcc-861f-0667-8443-b8c9c2594d80',
+  'boxaf95bdd2-05e1-6d9c-71b1-05b7221bb4ac','box876d0c91-a945-90be-1f37-b062650281a6',
+  'boxc3ca5d2d-3765-5d16-2c74-05b160d7def7','box614f364d-8607-bb6d-b00f-51d3e034649a',
+  'boxe5ca1694-2de0-d7d7-7f1c-056ef96d5757','box4e9388b7-01c7-3da4-2e79-78c20aaffa4a',
+  'box220166f6-06ae-8036-7e5f-46b5184672c1','box6e24b33a-4b99-dadf-7480-dea21d88c245',
+  'box0dfde1ba-001e-739a-c32d-899d8fccee99','box95633d18-ab18-39e7-858f-cf77ae2c4d01',
+  'box3cf1f653-7bc3-2668-63ef-aa4920530e70','box14e34d71-6026-1ca7-f3bd-450e479f13a8',
+  'boxac27f884-cff3-fe2e-bbf4-67b0cdf69973','box719c90c0-4a11-a448-65ea-18bcd2590bfb',
+  'box59457087-6540-e366-ca61-89ec3b6c8328','box4764114d-75e0-4dd1-bd6e-cd1fe5234c5b',
+  'boxb3fc7b29-dcbf-a811-de54-25625b7ed4b3','box750908ed-6235-bf6d-b574-0544486f9f3e',
+  'boxb02e103d-dea5-8bd2-33cb-a0ba76127936','box9dcd1191-e349-2460-5b27-984b2f7f212e',
+  'box50976216-1e4a-8da8-1b12-e0abcf58d594','box056a088f-e706-68a2-9490-6eed0ab112f2',
+  'boxe44d0e37-8588-80ee-3873-60b35846fbcb','boxc933846d-abbf-6b3e-773c-1e2bdff89e06',
+  'box15672bee-2b30-8e2a-bf2d-8502b348f64e','box99b05bbf-56ce-eba6-7b70-bb683a9b5a2e',
+  'boxd78cc0d5-fb2c-6edf-4881-b2c8fdd78a9c','box47800237-90f8-072e-34ba-79c710402f68',
+  'box24b2d4fc-c47e-8525-ae37-ee9d054876de','box26ba54d8-4dd9-b261-ac0b-9f8edabfe676',
+  'box8c199d38-c958-5d3e-4bf7-181dd9d0e0b6','box295b5033-a275-5aa0-fab0-a0e3d125df13',
+  'box1a080f6e-c346-6cf2-a873-26e246eb265b','boxce11c4e7-46a9-5e71-5d21-f1ab484a52a7',
+  'box48f8c6a7-5469-b304-f3d4-39de3bf03538','box1c6a1fe6-4345-5ee4-512a-441c2952de76',
+  'boxe123429a-eb66-1585-0907-2e06933332e2','box088aa2a4-07d1-ad57-04b6-0e178cd7d91f',
+  'box96f6e252-a3c5-1b3b-dddb-9dd1e1c1ed3f','box21430479-6cc9-d7db-6555-f0513449447b',
+  'box918496b9-9341-7ed7-7028-1ce555e53f6d'
+]);
 const removeEmptyLegacyMediaSection = (html) => {
   html = removeEmptyLegacyDemoBand(html);
   // This isolated light panel had no copy or functioning media; keep the hero video slot.
@@ -942,11 +972,20 @@ const removeEmptyLegacyMediaSection = (html) => {
   const scopeStart = html.indexOf('<div class="main-page page-section funnel-entry-page">');
   if (scopeStart < 0) throw Error('Missing landing page canvas');
   const boxes = [...html.slice(scopeStart).matchAll(/<div class=" cvt-1568371626-box ([^"]*)" id="(box[a-f0-9-]+)"[^>]*>/g)];
-  const geometry = (type, start, height, pageHeight) => {
+  // Strip the original FAQ only; the replacement is a normal-flow section.
+  for (const [, , id] of boxes) if (legacyFaqIds.has(id)) {
+    const at = html.indexOf('id="' + id + '"', scopeStart);
+    const prefix = '<div class=" cvt-1568371626-box';
+    const begin = html.lastIndexOf(prefix, at);
+    const end = html.indexOf(prefix, at);
+    if (begin < scopeStart || end <= at) throw Error('Unexpected old FAQ slot: ' + id);
+    html = html.slice(0,begin) + html.slice(end);
+  }
+  const geometry = (type, start, height) => {
     const unit = type === 'm' ? 'vw' : 'px';
     const scale = type === 'm' ? 100 / 480 : 1;
     const end = start + height;
-    const closingCut = type === 'm' ? 504 : 670;
+    const faqStart = type === 'm' ? 28200 : 27945;
     const demo = emptyDemoBand[type];
     const demoCut = demo.end - demo.start;
     const gallery = memberGalleryLayout[type];
@@ -959,10 +998,10 @@ const removeEmptyLegacyMediaSection = (html) => {
       const values = rules.filter(([name]) => name.startsWith(type) && names.has(name)).map(([, val]) => val).join(';');
       const top = [...values.matchAll(/(?:^|;)\s*top:\s*(-?\d+(?:\.\d+)?)px/g)].at(-1)?.[1];
       const boxHeight = [...values.matchAll(/(?:^|;)\s*height:\s*(\d+(?:\.\d+)?)px/g)].at(-1)?.[1];
-      if (top == null) return [];
+      if (top == null || legacyFaqIds.has(id)) return [];
       const selector = '.main-page.page-section>#' + id;
-      const faqTrim = id === 'box5e4a1926-e461-8a2d-6317-1db244c81387' && type === 'm'
-        ? ';height:1823px!important' : '';
+      const faqTrim = id === 'boxd8930a1a-d87f-95bc-d64d-8dad26dba051'
+        ? ';height:' + (faqStart - +top) + 'px!important' : '';
       const demoOverlap = +top < demo.start && boxHeight
         ? Math.max(0, Math.min(+top + +boxHeight, demo.end) - demo.start) : 0;
       if (+top < start && boxHeight && +top + +boxHeight >= end) {
@@ -984,11 +1023,11 @@ const removeEmptyLegacyMediaSection = (html) => {
       return [selector + '{top:' + nextTop + 'px!important' + origin + (demoOverlap ? ';height:' + (+boxHeight - demoOverlap) + 'px!important' : faqTrim) + '}'];
     });
     if (shifted < 100) throw Error('Incomplete reflow after removing the empty media section');
-    return '.main-page.page-section{height:' + (pageHeight + (bonusLayout[type].height - height - galleryCut + previewGrowth - closingCut - demoCut) * scale) + unit + '!important}' + styles.join('');
+    return '.main-page.page-section{height:' + ((faqStart + bonusLayout[type].height - height - galleryCut + previewGrowth - demoCut) * scale) + unit + '!important}' + styles.join('');
   };
   return html.replace('</head>', '<style id="aj-collapse-empty-media">'
-    + '@media(min-width:960px){' + geometry('d', 7562, 894, 29945) + '}'
-    + '@media(max-width:959px){' + geometry('m', 8243, 325, 6378.3333333333) + '}'
+    + '@media(min-width:960px){' + geometry('d', 7562, 894) + '}'
+    + '@media(max-width:959px){' + geometry('m', 8243, 325) + '}'
     + '</style></head>');
 };
 const clarifyReferenceGallery = (html) => {
@@ -1145,6 +1184,40 @@ const renderProblemSolutionStyle = (html) => {
 </style>`;
   return html.replace('</head>',style+'</head>');
 };
+const renderAutojualanFaq = (html) => {
+  const questions = [
+    ['Apa itu AUTOJUALAN?', 'AUTOJUALAN membantu menyiapkan dan menjadwalkan konten promosi untuk kolam yang Anda hubungkan. Kolamnya bisa berupa Status WhatsApp atau Threads.'],
+    ['Bagaimana cara mulai?', 'Daftar terlebih dulu. Setelah mendapat akses Member Area, hubungkan akun WhatsApp atau Threads, lalu aktifkan AUTOJUALAN.'],
+    ['Apakah saya harus bisa jualan atau punya website?', 'Tidak perlu punya website sendiri. Anda bisa mulai dengan akun WhatsApp atau Threads dan mengikuti panduan di Member Area.'],
+    ['Apakah bisa digunakan dari HP?', 'Bisa. Buka Member Area dari browser HP untuk mengikuti panduan dan menghubungkan akun.'],
+    ['Bagaimana cara mendapatkan komisi?', 'Bagikan link affiliate Anda. Komisi berasal dari penjualan yang tercatat melalui link itu dan memenuhi ketentuan program. Aktivasi AUTOJUALAN saja tidak otomatis menghasilkan komisi.'],
+    ['Apa saja yang saya dapatkan?', 'Anda mendapat akses AUTOJUALAN. Bonusnya mencakup Game Manasik Haji Digital 3D, kelas AI, kelas Bisnis &amp; Digital Marketing, ebook bisnis, dan grup WhatsApp support.'],
+    ['Kapan bonus Game Manasik Haji Digital 3D bisa diakses?', 'Setelah AUTOJUALAN aktif, temui Pak Haji di loket Produk dalam Member Area.'],
+    ['Di mana saya bisa cek harga dan rincian paket?', 'Klik tombol Daftar AUTOJUALAN di halaman ini untuk melihat rincian dan total pembayaran sebelum melanjutkan.'],
+  ];
+  const list = questions.map(([q, a]) => '<details><summary>' + q + '</summary><p>' + a + '</p></details>').join('');
+  const tail = '<div style="clear:both"></div></div><div id="box72b8d1e2-54f4-171d-0c62-a054ea2aa965"';
+  if (html.split(tail).length !== 2) throw Error('Unexpected landing end before FAQ');
+  const section = '<section id="faq" class="aj-faq" aria-labelledby="aj-faq-title"><div class="aj-faq-inner"><header><p>FAQ</p><h2 id="aj-faq-title">Pertanyaan yang Sering Ditanyakan</h2></header>' + list + '</div></section>';
+  const anchor = '<div id="box72b8d1e2-54f4-171d-0c62-a054ea2aa965"';
+  const style = `<style id="aj-faq-style">
+.aj-faq{position:relative;box-sizing:border-box;padding:clamp(36px,6vw,78px) 16px;color:#f8f0df;background:#17130f;border-top:1px solid #775b35}
+.aj-faq-inner{max-width:760px;margin-inline:auto}
+.aj-faq header{text-align:center;margin:0 0 clamp(22px,4vw,38px)}
+.aj-faq header p{margin:0 0 8px;color:#e4bd75;letter-spacing:.15em;font:800 .8rem/1.3 var(--aj-heading-font)}
+.aj-faq h2{margin:0;font:800 clamp(1.55rem,3.8vw,2.35rem)/1.2 var(--aj-heading-font);text-wrap:balance}
+.aj-faq details{box-sizing:border-box;margin:10px 0 0;border:1px solid #625035;border-radius:12px;background:#231c15}
+.aj-faq details[open]{border-color:#b78d51}
+.aj-faq summary{box-sizing:border-box;list-style:none;display:grid;grid-template-columns:minmax(0,1fr) 1.7rem;align-items:center;gap:12px;min-height:56px;padding:14px clamp(13px,3vw,22px);font:800 clamp(1rem,2.3vw,1.12rem)/1.36 var(--aj-heading-font);cursor:pointer}
+.aj-faq summary::-webkit-details-marker{display:none}
+.aj-faq summary::after{content:"";display:block;justify-self:center;width:.58rem;height:.58rem;border-right:2px solid #e4bd75;border-bottom:2px solid #e4bd75;transform:translateY(-2px) rotate(45deg)}
+.aj-faq details[open] summary::after{transform:translateY(2px) rotate(225deg)}
+.aj-faq summary:focus-visible{outline:2px solid #f2c77d;outline-offset:3px;border-radius:10px}
+.aj-faq details p{margin:0;padding:0 clamp(13px,3vw,22px) 17px;color:#f2e3cb;font:500 1rem/1.55 var(--aj-body-font)}
+</style>`;
+  return html.replace(tail, '<div style="clear:both"></div></div>' + section + anchor)
+    .replace('</head>',style+'</head>');
+};
 const landing = renderBrandTypography(renderContentsHeading(clarifyReferenceGallery(removeEmptyLegacyMediaSection(removeMarkedClosingSection(renderThreeAutojualanSteps(renderAboutOfferActions(renderAboutPreview(renderLegacyBrandPalette(renderHowItWorksCheckout(renderHowItWorksScreenshots(renderHowItWorksCopy(renderProductIntroduction(html)))))))))))));
-await fs.writeFile(new URL('public/jualagi-reference.html',root),await renderGameBonus(renderTestimonialPreview(renderMemberGallery(renderProblemSolutionStyle(renderBusinessBonusHeading(landing)))),root));
+await fs.writeFile(new URL('public/jualagi-reference.html',root),renderAutojualanFaq(await renderGameBonus(renderTestimonialPreview(renderMemberGallery(renderProblemSolutionStyle(renderBusinessBonusHeading(landing)))),root)));
 console.log('Jualagi layout and '+files.length+' local style/font/runtime files ready. Square placeholders use one same-site image.');
