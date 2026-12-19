@@ -1,6 +1,7 @@
 import {autoWorker} from '../server/autojualanWorker.js';
 import {adminBridge} from '../server/autojualanBridge.js';
 import {capacityAdmin,getCapacity} from '../server/autojualanCapacity.js';
+import {clearWaReconnect,readWaReconnect,saveWaReconnect} from '../server/waReconnectSession.js';
 import {randomBytes} from 'node:crypto';
 const ORIGIN='https://hajji.digital';
 const enabled=()=>Boolean(process.env.REPLIZ_ACCESS_KEY&&process.env.REPLIZ_SECRET_KEY);
@@ -65,7 +66,17 @@ export default async function handler(req,res){
  try{
   
   if(op==='bank-content')return reply(200,await rpc(secret,'bank-content'));
-  if(op==='status'){const d=await rpc(secret,'status');let status=d.status,username=d.username;if(status==='connected'&&enabled()){try{const a=await repliz('/'+d.account_id);if(a.isConnected===false)status='disconnected';username=a.username??username;}catch(e){if(e.status===404)status='disconnected';}}return reply(200,{enabled:enabled(),status,username,accountId:status==='connected'?d.account_id:undefined,platform:d.platform,targets:d.targets??[],resumable:d.resumable,cancellable:d.cancellable,disconnectRequested:d.disconnect_requested,disconnectNote:d.disconnect_note});}
+  if(op==='status'){
+   const d=await rpc(secret,'status');let status=d.status,username=d.username,waReconnect=false;
+   if(status==='connected'&&enabled()){
+    try{
+     const a=await repliz('/'+d.account_id);
+     if(a.isConnected===false){status='disconnected';waReconnect=d.platform==='whatsapp'&&a.type==='whatsapp'&&(a.id??a._id)===d.account_id&&Boolean(normalizeWaIdentity(a.generatedId))&&!d.disconnect_requested;}
+     username=a.username??username;
+    }catch(e){if(e.status===404)status='disconnected';}
+   }
+   return reply(200,{enabled:enabled(),status,username,accountId:status==='connected'?d.account_id:undefined,platform:d.platform,targets:d.targets??[],resumable:d.resumable,cancellable:d.cancellable,disconnectRequested:d.disconnect_requested,disconnectNote:d.disconnect_note,waReconnect});
+  }
   if(op==='threads-cancel-flow'){if(typeof data.state!=='string'||!/^[a-f0-9]{64}$/.test(data.state))return reply(400,{error:'Sesi tidak valid.'});await rpc(secret,'cancel_unstarted',{platform:'threads',state:data.state});return reply(200,{status:'none'});}
   if(op==='cancel-pending'){if(data.confirm!==true||!['threads','whatsapp'].includes(data.platform))return reply(400,{error:'Konfirmasi diperlukan.'});return reply(200,await rpc(secret,op,data));}
    if(['auto-status','auto-activate','auto-stop'].includes(op)){
@@ -89,6 +100,53 @@ export default async function handler(req,res){
     const result=await rpc(secret,op,data);return reply(200,result);
    }
   if(!enabled())return reply(503,{error:'Koneksi AUTOJUALAN belum siap. Silakan hubungi tim support.'});
+  if(op==='wa-reconnect-start'||op==='wa-reconnect-poll'||op==='wa-reconnect-cancel'){
+   if(op==='wa-reconnect-start'&&data.consent!==true)return reply(400,{error:'Persetujuan diperlukan.'});
+   // Resolve ownership from the authenticated member, never from a browser-supplied account ID.
+   const owned=async(expected)=>{
+    const d=await rpc(secret,'status');
+    if(d.platform!=='whatsapp'||d.status!=='connected'||d.disconnect_requested||!/^[a-f0-9]{24}$/.test(d.account_id??'')||(expected&&expected!==d.account_id))throw new Err(409,'Akun WhatsApp lama tidak tersedia untuk disambungkan ulang. Hubungi admin.','wa-reconnect-owner');
+    return d.account_id;
+   };
+   const aid=await owned();
+   const pending=readWaReconnect(req,secret);
+   if(op==='wa-reconnect-cancel'){clearWaReconnect(res);return reply(200,{status:'none'});}
+   if(op==='wa-reconnect-poll'&&(!pending||pending.accountId!==aid)){clearWaReconnect(res);return reply(200,{status:'none',expired:true});}
+   const account=async()=>{
+    const a=await repliz('/'+aid),identity=normalizeWaIdentity(a.generatedId);
+    if(a.type!=='whatsapp'||(a.id??a._id)!==aid||!identity||typeof a.isConnected!=='boolean')throw new Err(409,'Identitas akun WhatsApp lama belum dapat dipastikan. Hubungi admin.','wa-reconnect-account');
+    return {connected:a.isConnected,identity};
+   };
+   const a=await account();
+   if(pending?.accountId===aid&&a.identity!==pending.identity){clearWaReconnect(res);throw new Err(409,'Nomor di akun lama berubah. Hubungi admin.','wa-reconnect-identity');}
+   if(a.connected){clearWaReconnect(res);return reply(200,{status:'connected',platform:'whatsapp'});}
+   if(op==='wa-reconnect-start'){
+    if(pending?.accountId===aid)return reply(200,{status:'pending',platform:'whatsapp'});
+    const w=await repliz('/whatsapp/session','POST',{});
+    if(typeof w.token!=='string'||w.token.length<16||w.token.length>2048)throw new Err(502,'Sesi QR belum tersedia. Coba lagi.','wa-reconnect-token');
+    saveWaReconnect(res,secret,{token:w.token,accountId:aid,identity:a.identity});
+    return reply(200,{status:'pending',platform:'whatsapp'});
+   }
+   let session;
+   try{session=await repliz('/whatsapp/session?'+new URLSearchParams({token:pending.token}));}
+   catch(e){if(e.status===404){clearWaReconnect(res);return reply(200,{status:'none',expired:true});}throw e;}
+   if(session.isConnected!==true)return reply(200,{status:'pending',platform:'whatsapp',qrcode:normalizeWaQr(session.qrcode)});
+   const scan=normalizeWaIdentity(session.generatedId);
+   if(!scan&&['missing','empty'].includes(identityShape(session.generatedId)))return reply(200,{status:'pending',platform:'whatsapp',scanned:true,identityPending:true});
+   if(scan!==a.identity){clearWaReconnect(res);throw new Err(409,'Nomor yang dipindai berbeda dari akun lama. Lepaskan perangkat yang baru dipindai, lalu gunakan nomor yang sama.','wa-reconnect-scan');}
+   await owned(aid);
+   if(pending.until<=Date.now()){clearWaReconnect(res);return reply(200,{status:'none',expired:true});}
+   try{await repliz('/whatsapp/connect/'+aid,'POST',{token:pending.token});}
+   catch(e){if(![400,403,404,409].includes(e.status))throw e;
+    // If a second poll already completed the same reconnect, verify before reporting.
+    const latest=await account();
+    if(!latest.connected||latest.identity!==scan){clearWaReconnect(res);throw new Err(409,'Sesi QR ditolak Repliz. Coba buat QR baru dengan nomor yang sama.','wa-reconnect-provider');}
+   }
+   const done=await account();
+   if(!done.connected||done.identity!==scan)throw new Err(503,'Repliz belum mengonfirmasi koneksi. Coba periksa lagi.','wa-reconnect-verify');
+   clearWaReconnect(res);
+   return reply(200,{status:'connected',platform:'whatsapp'});
+  }
   if(op==='wa-start'){
    if(data.consent!==true)return reply(400,{error:'Persetujuan diperlukan.'});
    if((await rpc(secret,'auto-status')).affiliate_ready!==true)return reply(403,{error:'Atur kode affiliate dan kupon pribadi terlebih dahulu.'});

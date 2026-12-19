@@ -35,3 +35,65 @@ test('combined explicit consent restores empty WhatsApp Status target and create
 test('combined activation cannot change permissions without confirmed account and explicit consent',async()=>{const statusData={status:'connected',platform:'whatsapp',account_id:'c'.repeat(24),targets:[]};for(const [requestBody,code,calls] of [[{consent:false,allow_status:true,target_ids:['status'],expected_account:statusData.account_id},400,[]],[{consent:true,allow_status:true,target_ids:['status']},400,['status']],[{consent:true,allow_status:true,target_ids:['status'],expected_account:'b'.repeat(24)},409,['status']]]){const r=await scenario('auto-activate',{statusData,requestBody});assert.equal(r.code,code);assert.deepEqual(r.calls,calls);}});
 test('combined activation does not restore permission if provider is disconnected',async()=>{const statusData={status:'connected',platform:'whatsapp',account_id:'c'.repeat(24),targets:[]};const r=await scenario('auto-activate',{statusData,accountConnected:false,requestBody:{consent:true,allow_status:true,target_ids:['status'],expected_account:statusData.account_id}});assert.equal(r.code,409);assert.deepEqual(r.calls,['status']);});
 test('combined activation reuses an already permitted status without saving it again',async()=>{const statusData={status:'connected',platform:'whatsapp',account_id:'c'.repeat(24),targets:[{id:'status',name:'Status WhatsApp',type:'status'}]};const r=await scenario('auto-activate',{statusData,requestBody:{consent:true,allow_status:true,target_ids:['status'],expected_account:statusData.account_id}});assert.equal(r.code,200);assert.deepEqual(r.calls,['status','auto-activate']);});
+
+async function reconnectScenario({scan='628123456789@s.whatsapp.net',changeOwner=false,memberChanged=false,revoked=false,missingAccount=false,consent=true,expired=false,cancel=false,zeroStatus=false}={}){
+ const original=globalThis.fetch,keys=['VITE_SUPABASE_URL','VITE_SUPABASE_PUBLISHABLE_KEY','HAJJI_TICKET_GATEWAY','REPLIZ_ACCESS_KEY','REPLIZ_SECRET_KEY'];
+ const saved=keys.map(k=>process.env[k]);keys.forEach(k=>process.env[k]='fixture');process.env.VITE_SUPABASE_URL='https://db.test';process.env.HAJJI_TICKET_GATEWAY='e'.repeat(64);
+ const aid='c'.repeat(24),identity='628123456789@s.whatsapp.net',token='private-provider-token-'+('x'.repeat(130));
+ const calls=[];let connected=false,scanned=false,owner=aid;
+ globalThis.fetch=async(url,opts)=>{
+  const u=new URL(url);
+  if(u.hostname==='db.test'){
+   const d=JSON.parse(opts.body);calls.push('db:'+d.op);assert.equal(d.op,'status');
+   return Response.json({status:'connected',platform:'whatsapp',account_id:missingAccount?null:owner,disconnect_requested:revoked,targets:[{id:'status',type:'status'}]});
+  }
+  if(u.pathname==='/public/account/'+aid){calls.push('account');return Response.json({id:aid,type:'whatsapp',generatedId:identity,isConnected:connected});}
+  if(u.pathname==='/public/account/whatsapp/session'){
+   if(opts.method==='POST'){calls.push('session-new');return Response.json({token});}
+   calls.push('session-read');assert.equal(u.searchParams.get('token'),token);if(expired)return new Response('',{status:404});
+   return Response.json(scanned?{isConnected:true,generatedId:scan}:{isConnected:false,qrcode:png});
+  }
+  if(u.pathname==='/public/account/whatsapp/connect/'+aid){
+   calls.push('same-account-reconnect');assert.deepEqual(JSON.parse(opts.body),{token});assert.equal(opts.method,'POST');connected=true;return new Response(null,{status:204});
+  }
+  assert.fail('Unexpected provider write or request: '+u.pathname);
+ };
+ const memberA='a'.repeat(64),memberB='b'.repeat(64);
+ async function invoke(phase,body,cookie='',member=memberA){
+  const res={code:0,data:null,headers:{},setHeader(k,v){this.headers[k]=v},status(s){this.code=s;return this},json(d){this.data=d;return this}};
+  await handler({method:'POST',url:'/api/threads?action='+phase,headers:{origin:'https://hajji.digital',host:'hajji.digital','content-type':'application/json',cookie:'manasik_registration='+member+(cookie?'; '+cookie:'')},body},res);
+  return res;
+ }
+ try{
+  const status=await invoke('status',{});
+  const start=await invoke('wa-reconnect-start',{consent,accountId:'f'.repeat(24)});
+  if(start.code!==200||zeroStatus)return {status,start,calls};
+  const header=start.headers['Set-Cookie'];assert.ok(header.includes('HttpOnly; Secure; SameSite=Strict'));assert.ok(!header.includes(token));
+  const cookie=header.split(';')[0];
+  if(changeOwner)owner='d'.repeat(24);
+  if(cancel){const result=await invoke('wa-reconnect-cancel',{},cookie);return {start,result,calls};}
+  const qr=await invoke('wa-reconnect-poll',{},cookie,memberChanged?memberB:memberA);
+  if(changeOwner||memberChanged||expired)return {qr,calls};
+  scanned=true;
+  const result=await invoke('wa-reconnect-poll',{},cookie);
+  return {status,start,qr,result,calls};
+ }finally{globalThis.fetch=original;keys.forEach((k,i)=>saved[i]===undefined?delete process.env[k]:process.env[k]=saved[i]);}
+}
+test('existing member reconnect keeps the same ID without activation or schedule writes',async()=>{
+ const x=await reconnectScenario({scan:'628123456789:2@s.whatsapp.net'});assert.equal(x.status.data.waReconnect,true);
+ assert.equal(x.qr.data.qrcode,'data:image/png;base64,'+png);assert.equal(x.result.data.status,'connected');assert.equal(x.calls.filter(x=>x==='same-account-reconnect').length,1);assert.match(x.result.headers['Set-Cookie'],/Max-Age=0/);
+});
+test('reconnect rejects a different WhatsApp number or identity namespace',async()=>{
+ for(const scan of ['628000000000@s.whatsapp.net','628123456789@lid']){const x=await reconnectScenario({scan});assert.equal(x.result.code,409);assert.ok(!x.calls.includes('same-account-reconnect'));}
+});
+test('reconnect rejects missing consent, revoked access and a missing member account',async()=>{
+ assert.equal((await reconnectScenario({consent:false})).start.code,400);
+ for(const opts of [{revoked:true},{missingAccount:true}]){const x=await reconnectScenario(opts);assert.equal(x.start.code,409);assert.ok(!x.calls.includes('session-new'));}
+});
+test('reconnect cookie cannot be used after account ownership or member session changes',async()=>{
+ for(const opts of [{changeOwner:true},{memberChanged:true}]){const x=await reconnectScenario(opts);assert.equal(x.qr.data.expired,true);assert.ok(!x.calls.includes('session-read'));assert.ok(!x.calls.includes('same-account-reconnect'));}
+});
+test('expired and cancelled QR sessions are cleared without changing the old account',async()=>{
+ const a=await reconnectScenario({expired:true});assert.equal(a.qr.data.expired,true);assert.match(a.qr.headers['Set-Cookie'],/Max-Age=0/);
+ const b=await reconnectScenario({cancel:true});assert.match(b.result.headers['Set-Cookie'],/Max-Age=0/);assert.ok(!b.calls.includes('same-account-reconnect'));
+});
