@@ -67,14 +67,20 @@ function displayOffer() {
     !offer.discount;
 }
 async function loadSettings() {
-  const data = await request('');
+  // Independent reads: the quote contains no participant data and creates no order.
+  const [data, quoted] = await Promise.all([
+    request(''),
+    request('/coupon', { reward_ref: ref }).then(
+      (value) => ({ value }),
+      (error) => ({ error }),
+    ),
+  ]);
   if (!Number.isInteger(data.ticket?.amount) || data.ticket.amount <= 0)
     throw Error('Harga belum tersedia.');
   ticket = data.ticket;
-  // The public referral quote contains no participant data and creates no order.
   try {
-    const result = await request('/coupon', { reward_ref: ref });
-    offer = checkedQuote(result);
+    if ('error' in quoted) throw quoted.error;
+    offer = checkedQuote(quoted.value);
   } catch (error) {
     if (ref) throw error;
     offer = {
@@ -170,8 +176,10 @@ async function setup() {
 }
 for (const button of document.querySelectorAll('[data-checkout]'))
   button.addEventListener('click', () => {
-    if (busy || dialog.open) return;
-    dialog.showModal();
+    const inline = dialog.hasAttribute('data-inline-checkout-pending');
+    if (busy || (dialog.open && !inline)) return;
+    dialog.removeAttribute('data-inline-checkout-pending');
+    if (!dialog.open) dialog.showModal();
     void run(setup);
   });
 el('retry-settings').onclick = () => run(setup);

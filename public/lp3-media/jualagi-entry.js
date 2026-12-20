@@ -17,30 +17,35 @@
 
   const dialog = document.querySelector('#checkout');
   const trigger = document.querySelector('#autojualan-checkout-trigger');
-  const loading = document.querySelector('#checkout-loading');
-  let opening = false;
+  const status = document.querySelector('#checkout-status');
+  let revision = 0;
   let checkoutModule;
-  dialog?.addEventListener('close', () => iframe.focus({preventScroll: true}));
+  dialog?.addEventListener('close', () => {
+    revision++;
+    iframe.focus({preventScroll: true});
+  });
+  const close = document.querySelector('#close-checkout');
+  if (close) close.onclick = () => dialog.close();
 
   addEventListener('message', async event => {
     if (event.source !== iframe.contentWindow || event.origin !== 'null' || event.data !== 'hajji-review-start-checkout') return;
-    if (opening || dialog?.open || dialog?.hasAttribute('aria-busy')) return;
-    if (!dialog || !trigger || typeof dialog.showModal !== 'function') {
+    if (dialog?.open || dialog?.hasAttribute('aria-busy')) return;
+    if (!dialog || !trigger || !status || typeof dialog.showModal !== 'function') {
       location.assign(checkout.href);
       return;
     }
-    opening = true;
-    loading.hidden = false;
+    const attempt = ++revision;
     try {
-      checkoutModule ||= import('../lp2-media/checkout.js?v=20261218-autojualan-sales');
+      status.textContent = 'Mengambil harga dan metode pembayaran…';
+      dialog.setAttribute('data-inline-checkout-pending', '');
+      dialog.showModal();
+      checkoutModule ||= import('../lp2-media/checkout.js?v=20261220-fast-checkout');
       await checkoutModule;
+      if (attempt !== revision || !dialog.open) return;
       trigger.click();
-      if (!dialog.open) throw new Error('Checkout not available inline');
+      if (dialog.hasAttribute('data-inline-checkout-pending')) throw new Error('Checkout not ready');
     } catch {
-      location.assign(checkout.href);
-    } finally {
-      loading.hidden = true;
-      opening = false;
+      if (attempt === revision) location.assign(checkout.href);
     }
   });
 })();
