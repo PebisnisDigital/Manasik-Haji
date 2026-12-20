@@ -75,6 +75,14 @@ body{margin:0;background:#0b0b0b;font-family:system-ui,-apple-system,BlinkMacSys
 .aj-motion-demo figcaption{min-width:0;display:grid;gap:.35rem;color:#fff;line-height:1.32}
 .aj-motion-demo figcaption strong{color:#ffde59;font:850 clamp(15px,3vw,32px)/1.12 var(--aj-heading-font,system-ui)}
 .aj-motion-demo figcaption span{font-size:clamp(11px,2vw,16px)}
+.aj-motion-demo .aj-demo-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;min-height:38px}
+.aj-motion-demo .aj-demo-head #aj-demo-heading{margin:0}
+.aj-motion-demo .aj-demo-head button{appearance:none;background:transparent;color:#ffde59;border:1px solid #626262;border-radius:7px;padding:4px 8px;min-height:36px;font:750 12px/1.1 var(--aj-body-font,system-ui);cursor:pointer}
+.aj-motion-demo .aj-demo-head button[hidden]{display:none}
+.aj-motion-demo .aj-demo-head button:focus-visible{outline:2px solid #ffde59;outline-offset:2px}
+.aj-motion-demo.is-playing #aj-demo-heading::before{content:"";display:inline-block;width:6px;height:6px;margin-right:6px;vertical-align:.18em;border-radius:50%;background:#ffde59;animation:aj-demo-signal 1.25s ease-in-out infinite alternate}
+@keyframes aj-demo-signal{from{opacity:.45}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.aj-motion-demo.is-playing #aj-demo-heading::before{animation:none}}
 .aj-motion-demo .aj-demo-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:7px}
 .aj-motion-demo label{min-height:44px;display:flex;align-items:center;justify-content:center;gap:.34em;padding:3px;border-radius:7px;border:1px solid #626262;color:#fff;font:750 clamp(10px,2vw,14px)/1.2 var(--aj-body-font,system-ui);cursor:pointer;text-align:center}
 #aj-demo-0:checked~.aj-demo-stage .aj-demo-scene-0{display:grid}
@@ -93,12 +101,12 @@ body{margin:0;background:#0b0b0b;font-family:system-ui,-apple-system,BlinkMacSys
 #hajji-brand-hero .aj-hero-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;max-width:680px;width:100%;justify-self:center;margin:0;padding:0;list-style:none}
 #hajji-brand-hero .aj-hero-steps li{display:grid;place-items:center;min-height:34px;padding:6px 8px;border:1px solid #6c6c6c;border-radius:8px;background:#151515;color:#ffde59;font:750 clamp(11px,1.7vw,14px)/1.25 system-ui,sans-serif}
 @media(max-width:600px){#hajji-brand-hero .aj-hero-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
-#hajji-brand-hero button{justify-self:center;width:min(100%,520px);min-height:66px;border:1px solid #ffde59;border-radius:12px;padding:14px 18px;background:#ffde59;color:#111111;box-shadow:0 0 28px #ffde5948,inset 0 1px 0 #ffde59;font:900 clamp(17px,4.5vw,23px)/1.2 system-ui,sans-serif;cursor:pointer}
-#hajji-brand-hero button:hover{background:#ffeb8a;box-shadow:0 0 32px #ffde5969}
-#hajji-brand-hero button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#hajji-brand-hero button[data-hajji-checkout]{justify-self:center;width:min(100%,520px);min-height:66px;border:1px solid #ffde59;border-radius:12px;padding:14px 18px;background:#ffde59;color:#111111;box-shadow:0 0 28px #ffde5948,inset 0 1px 0 #ffde59;font:900 clamp(17px,4.5vw,23px)/1.2 system-ui,sans-serif;cursor:pointer}
+#hajji-brand-hero button[data-hajji-checkout]:hover{background:#ffeb8a;box-shadow:0 0 32px #ffde5969}
+#hajji-brand-hero button[data-hajji-checkout]:focus-visible{outline:3px solid #fff;outline-offset:3px}
 ${legacyHeroBoxes},.whatsapp-container,.whatsapp-popup{display:none!important}
 html #hajji-brand-hero~.main-page.page-section{z-index:0!important;margin-top:var(--hajji-brand-page-start,-58px)!important}
-#hajji-brand-hero button:focus-visible{outline-color:#ffde59}
+#hajji-brand-hero button[data-hajji-checkout]:focus-visible{outline-color:#ffde59}
 /* The shared image is a reference example, not an Autojualan testimonial. */
 #box13265836-56a0-ed8b-e3e6-f1e760b715ab div[class^="cvt-1568371626-carouselImage"],#boxef72c34d-59b4-ba55-53d5-d9cab9422366 div[class^="cvt-1568371626-carouselImage"],#box1d732eed-c613-8331-2cae-73ef0a96f9c0 div[class^="cvt-1568371626-carouselImage"]{position:relative}
 /* A real placeholder image must not inherit Convertri's hidden lazy background fallback. */
@@ -122,13 +130,62 @@ html #hajji-brand-hero~.main-page.page-section{z-index:0!important;margin-top:va
 <h1 id="hajji-brand-heading">SOLUSI CEPAT<span class="hero-title-main">MEMBANGUN KOLAM UANG</span><span>SEBAGAI ASET DIGITAL</span></h1>
 <ul class="benefits"><li>TANPA HARUS NGONTEN</li><li>TANPA HARUS JUALAN</li><li>TANPA NGEJAR2 ORANG</li></ul>
 <p class="promise">Daftar, Aktifkan, Duit Datang<small>Komisi dari penjualan yang memenuhi syarat.</small></p>
-<section id="autojualan-hero-video" class="aj-motion-demo" aria-labelledby="aj-demo-heading"><p id="aj-demo-heading">CUPLIKAN AREA MEMBER</p>
+<section id="autojualan-hero-video" class="aj-motion-demo" aria-labelledby="aj-demo-heading"><div class="aj-demo-head"><p id="aj-demo-heading">CUPLIKAN AREA MEMBER</p><button type="button" data-aj-demo-play hidden>Jeda</button></div>
 <input type="radio" name="aj-demo-step" id="aj-demo-0" aria-label="Pilih kanal" checked><input type="radio" name="aj-demo-step" id="aj-demo-1" aria-label="Hubungkan"><input type="radio" name="aj-demo-step" id="aj-demo-2" aria-label="Pantau">
 <div class="aj-demo-stage"><figure class="aj-demo-scene aj-demo-scene-0"><div class="aj-demo-screen"><img src="./lp3-media/autojualan-lobi.webp" alt="Lobi AUTOJUALAN dengan loket WA Status dan Threads" decoding="async"></div><figcaption><strong>Pilih kanal</strong><span>Status WhatsApp atau Threads.</span></figcaption></figure><figure class="aj-demo-scene aj-demo-scene-1"><div class="aj-demo-screen"><img src="./lp3-media/autojualan-aktivasi.webp" alt="Tampilan aktivasi di area member" decoding="async" loading="lazy"></div><figcaption><strong>Hubungkan</strong><span>Sambungkan akun, lalu aktifkan.</span></figcaption></figure><figure class="aj-demo-scene aj-demo-scene-2"><div class="aj-demo-screen"><img src="./lp3-media/panel-autojualan.webp" alt="Tampilan panel AUTOJUALAN" decoding="async" loading="lazy"></div><figcaption><strong>Pantau</strong><span>Cek promosi di panel AUTOJUALAN.</span></figcaption></figure></div>
 <div class="aj-demo-controls"><label for="aj-demo-0"><span aria-hidden="true">01</span> Pilih kanal</label><label for="aj-demo-1"><span aria-hidden="true">02</span> Hubungkan</label><label for="aj-demo-2"><span aria-hidden="true">03</span> Pantau</label></div></section>
 <ul class="aj-hero-steps" aria-label="Langkah AUTOJUALAN"><li>Siapkan Kolam Nya</li><li>Aktifkan Sekarang</li><li>Langsung Running</li><li>Siap Terima Komisi</li></ul>
 <button type="button" data-hajji-checkout="1">Daftar AUTOJUALAN</button>
 </section>`;
+  const motion = `<script>(() => {
+ const demo=document.querySelector('.aj-motion-demo');
+ if(!demo)return;
+ const frames=[...demo.querySelectorAll('input[type="radio"]')];
+ const control=demo.querySelector('[data-aj-demo-play]');
+ if(frames.length!==3||!control)return;
+ const preference=window.matchMedia('(prefers-reduced-motion: reduce)');
+ if(preference.matches)return;
+ let index=Math.max(0,frames.findIndex(frame=>frame.checked));
+ let run=true,visible=false,timer;
+ control.hidden=false;
+ const clear=()=>clearTimeout(timer);
+ const refresh=()=>{
+   clear();
+   const playing=run&&visible&&!document.hidden&&!preference.matches;
+   demo.classList.toggle('is-playing',playing);
+   control.textContent=run?'Jeda':index===frames.length-1?'Putar ulang':'Putar';
+   if(playing)timer=setTimeout(()=>{
+     if(index<frames.length-1){
+       index++;
+       frames[index].checked=true;
+       refresh();
+     }else{
+       run=false;
+       refresh();
+     }
+   },2800);
+ };
+ const stop=()=>{run=false;refresh();};
+ demo.querySelector('.aj-demo-controls').addEventListener('click',stop);
+ for(const frame of frames){
+   frame.addEventListener('focus',stop);
+   frame.addEventListener('change',()=>{
+     index=frames.indexOf(frame);
+     stop();
+   });
+ }
+ control.addEventListener('click',()=>{
+   if(run){stop();return;}
+   if(index===frames.length-1){index=0;frames[0].checked=true;}
+   run=true;
+   refresh();
+ });
+ document.addEventListener('visibilitychange',refresh);
+ preference.addEventListener?.('change',()=>{control.hidden=preference.matches;if(preference.matches)stop();else refresh();});
+ if(typeof IntersectionObserver==='function'){
+   new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;refresh();},{threshold:0.2}).observe(demo);
+ }else{visible=true;refresh();}
+})();</script>`;
   const align = `<script>(() => {
  const hero=document.getElementById('hajji-brand-hero');
  const page=document.querySelector('.main-page.page-section');
@@ -172,7 +229,7 @@ html #hajji-brand-hero~.main-page.page-section{z-index:0!important;margin-top:va
         ? '<button hidden data-hajji-legacy-action'+attrs.replace(/\sdata-hajji-checkout="[^"]*"/gi,'')+'>'+inner+'</button>' : match;
     }).replace(/<a\b[^>]*>/gi, tag => /\bdata-hajji-checkout\b/i.test(tag)
       ? tag.replace(/^<a\b/i,'<a hidden data-hajji-legacy-action').replace(/\sdata-hajji-checkout="[^"]*"/gi,'') : tag);
-  return noLegacyCheckout(html.slice(0, bodyEnd) + align + html.slice(bodyEnd))
+  return noLegacyCheckout(html.slice(0, bodyEnd) + align + motion + html.slice(bodyEnd))
     .replace('</head>', css + '</head>').replace(mainStart, hero + mainStart)
     .replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/i,policy => {
       const paths = ["/lp3-media/autojualan-lobi.webp","/lp3-media/autojualan-aktivasi.webp","/lp3-media/panel-autojualan.webp"];
