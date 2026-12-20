@@ -32,7 +32,7 @@
     opening = true;
     loading.hidden = false;
     try {
-      checkoutModule ||= import('/lp2-media/checkout.js?v=20261218-autojualan-sales');
+      checkoutModule ||= import('../lp2-media/checkout.js?v=20261218-autojualan-sales');
       await checkoutModule;
       trigger.click();
       if (!dialog.open) throw new Error('Checkout not available inline');

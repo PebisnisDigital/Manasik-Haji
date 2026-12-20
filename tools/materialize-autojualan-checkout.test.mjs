@@ -12,7 +12,7 @@ test('homepage uses a single up-to-date copy of the sales checkout', () => {
   assert.equal((home.match(/<dialog id="checkout"/g) || []).length, 1);
   assert.match(home, /data-member-destination="autojualan"/);
   assert.match(home, /sandbox="allow-scripts allow-popups"/);
-  assert.match(home, /data-checkout-url="\/landing-autojualan.html\?open-checkout=1"/);
+  assert.match(home, /data-checkout-url="\.\/landing-autojualan.html\?open-checkout=1"/);
   assert.doesNotMatch(home, /<dialog id="member-login"/);
 });
 
