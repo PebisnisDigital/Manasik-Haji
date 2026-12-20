@@ -926,7 +926,9 @@ test('the Jualagi visual frame cannot access parent credentials and routes only 
  const bridge=fs.readFileSync(new URL('../public/lp3-media/jualagi-entry.js',import.meta.url),'utf8');
  assert.ok(shell.includes('sandbox="allow-scripts allow-popups"'));
  assert.ok(!shell.includes('allow-same-origin'));
- assert.ok(!shell.includes('<dialog'));
+ assert.equal((shell.match(/<dialog id="checkout"/g)||[]).length,1);
+ assert.match(shell,/<button id="autojualan-checkout-trigger"[^>]*data-checkout[^>]*hidden/);
+ assert.doesNotMatch(shell,/<iframe[^>]*allow-same-origin/);
  const builder=fs.readFileSync(new URL('../tools/materialize-jualagi.mjs',import.meta.url),'utf8');
  assert.doesNotMatch(builder,/hajji-checkout-note/);
  assert.match(builder,/id="autojualan-hero-video"/);
@@ -938,8 +940,10 @@ test('the Jualagi visual frame cannot access parent credentials and routes only 
  assert.match(builder,/<button id="aj-about-register" type="button" data-hajji-checkout="1">Daftar<\/button>/);
  assert.match(builder,/buildOfferTimer\('aj-about-offer-time-label', deadline\)/);
  assert.equal((builder.match(/data-hajji-checkout="1"/g)||[]).length,4);
- assert.ok(shell.includes('./landing-autojualan.html?open-checkout=1'));
- assert.ok(bridge.includes("event.source===iframe.contentWindow")&&bridge.includes("event.origin==='null'"));
+ assert.ok(shell.includes('/landing-autojualan.html?open-checkout=1'));
+ assert.match(bridge,/event\.source !== iframe\.contentWindow \|\| event\.origin !== 'null' \|\| event\.data !== 'hajji-review-start-checkout'/);
+ assert.match(bridge,/if \(checkout\.origin !== location\.origin\) return/);
+ assert.match(bridge,/trigger\.click\(\)/);
  assert.ok(bridge.includes('location.assign(checkout.href)'));
 });
 
