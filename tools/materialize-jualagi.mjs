@@ -62,8 +62,11 @@ body{margin:0;background:#0b0b0b;font-family:system-ui,-apple-system,BlinkMacSys
 #hajji-brand-hero .promise small{display:block;margin-top:3px;font-size:12px;font-weight:500;color:#e2d9cb}
 #hajji-brand-hero .video-slot{width:100%;aspect-ratio:16 / 9;margin:0;border:1px solid #795e32;border-radius:14px;background:#0e0e0e;overflow:hidden}
 #hajji-brand-hero .video-slot :is(video,iframe){display:block;width:100%;height:100%;border:0}
-#hajji-brand-hero button{justify-self:center;width:min(100%,410px);min-height:52px;border:0;border-radius:10px;padding:12px;background:#167443;color:#fff;font:850 16px/1.2 system-ui,sans-serif;cursor:pointer}
-#hajji-brand-hero button:hover{background:#12643a}
+#hajji-brand-hero .aj-hero-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;max-width:680px;width:100%;justify-self:center;margin:0;padding:0;list-style:none}
+#hajji-brand-hero .aj-hero-steps li{display:grid;place-items:center;min-height:34px;padding:6px 8px;border:1px solid #76592f;border-radius:8px;background:#201911;color:#f5d598;font:750 clamp(11px,1.7vw,14px)/1.25 system-ui,sans-serif}
+@media(max-width:600px){#hajji-brand-hero .aj-hero-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#hajji-brand-hero button{justify-self:center;width:min(100%,520px);min-height:66px;border:1px solid #ffe9b1;border-radius:12px;padding:14px 18px;background:linear-gradient(110deg,#edb44c,#ffe6a4 48%,#efbd61);color:#231606;box-shadow:0 0 28px #f4c76b48,inset 0 1px 0 #fff3d0;font:900 clamp(17px,4.5vw,23px)/1.2 system-ui,sans-serif;cursor:pointer}
+#hajji-brand-hero button:hover{background:linear-gradient(110deg,#f6cf78,#fff0c7 48%,#f6cf78);box-shadow:0 0 32px #f4c76b69}
 #hajji-brand-hero button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 ${legacyHeroBoxes},.whatsapp-container,.whatsapp-popup{display:none!important}
 html #hajji-brand-hero~.main-page.page-section{z-index:0!important;margin-top:var(--hajji-brand-page-start,-58px)!important}
@@ -73,29 +76,11 @@ html #hajji-brand-hero~.main-page.page-section{z-index:0!important;margin-top:va
 /* A real placeholder image must not inherit Convertri's hidden lazy background fallback. */
 .main-page img[data-hajji-square-photo]{visibility:visible!important;opacity:1!important}
 .main-page img[data-hajji-square-photo="slot"]{display:block!important;position:absolute!important;inset:0;width:100%!important;height:100%!important;object-fit:cover;z-index:1}
-/* The four reference step cards retain their original positions, but use one size and finish. */
-.main-page :is(#boxc52de7a4-202a-f79a-2a43-4a7eda9693a1,#boxf903ffbf-6348-dd6c-e293-c4f1798553f0,#boxf5adb1eb-9dfa-966c-6d97-c20ba105dea2,#box603b7d89-8883-938e-bd50-7ef8951bb941){height:80px!important}
-.main-page :is(#boxc52de7a4-202a-f79a-2a43-4a7eda9693a1,#boxf903ffbf-6348-dd6c-e293-c4f1798553f0,#boxf5adb1eb-9dfa-966c-6d97-c20ba105dea2,#box603b7d89-8883-938e-bd50-7ef8951bb941)>.cvt-1568371626-element-body{
-  position:absolute!important;inset:0;width:100%!important;height:100%!important;
-  display:flex!important;align-items:center;justify-content:center;overflow:hidden;
-  border:1px solid #e8bd6d!important;border-radius:14px!important;
-  background:linear-gradient(110deg,#b97a20 0%,#ebbd62 30%,#ffe8ad 51%,#e4b351 72%,#bd7c20 100%)!important;
-  box-shadow:inset 0 1px 0 #fff2cc,0 6px 16px #0004!important
-}
-.main-page :is(#boxc52de7a4-202a-f79a-2a43-4a7eda9693a1,#boxf903ffbf-6348-dd6c-e293-c4f1798553f0,#boxf5adb1eb-9dfa-966c-6d97-c20ba105dea2,#box603b7d89-8883-938e-bd50-7ef8951bb941)>.cvt-1568371626-element-body::after{
-  content:"";position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(105deg,transparent 38%,#fff4cb88 49%,transparent 60%);
-  background-size:240% 100%;background-position:100% 0;
-  animation:hajji-step-gold-shine 7s ease-in-out 2
-}
-@keyframes hajji-step-gold-shine{0%,100%{background-position:100% 0}45%,55%{background-position:0 0}}
-@media(prefers-reduced-motion:reduce){.main-page :is(#boxc52de7a4-202a-f79a-2a43-4a7eda9693a1,#boxf903ffbf-6348-dd6c-e293-c4f1798553f0,#boxf5adb1eb-9dfa-966c-6d97-c20ba105dea2,#box603b7d89-8883-938e-bd50-7ef8951bb941)>.cvt-1568371626-element-body::after{animation:none}}
-.main-page :is(#boxc52de7a4-202a-f79a-2a43-4a7eda9693a1,#boxf903ffbf-6348-dd6c-e293-c4f1798553f0,#boxf5adb1eb-9dfa-966c-6d97-c20ba105dea2,#box603b7d89-8883-938e-bd50-7ef8951bb941) .te-scope{position:relative!important;z-index:1;width:100%!important;padding:0 14px!important;text-align:center!important}
-.main-page :is(#boxc52de7a4-202a-f79a-2a43-4a7eda9693a1,#boxf903ffbf-6348-dd6c-e293-c4f1798553f0,#boxf5adb1eb-9dfa-966c-6d97-c20ba105dea2,#box603b7d89-8883-938e-bd50-7ef8951bb941) :is(ul,li){list-style:none!important;padding:0!important;margin:0!important;text-align:center!important;line-height:1.2!important}
-.main-page :is(#boxc52de7a4-202a-f79a-2a43-4a7eda9693a1,#boxf903ffbf-6348-dd6c-e293-c4f1798553f0,#boxf5adb1eb-9dfa-966c-6d97-c20ba105dea2,#box603b7d89-8883-938e-bd50-7ef8951bb941) li::before{content:none!important}
-.main-page :is(#boxc52de7a4-202a-f79a-2a43-4a7eda9693a1,#boxf903ffbf-6348-dd6c-e293-c4f1798553f0,#boxf5adb1eb-9dfa-966c-6d97-c20ba105dea2,#box603b7d89-8883-938e-bd50-7ef8951bb941) li span{color:#281905!important;font-weight:800!important;font-size:20px!important;line-height:1.25!important}
+/* Retain measurable anchors for the positioned reference canvas without showing the old cards. */
+.main-page [data-aj-retired-step],.main-page [data-aj-retired-step] *{visibility:hidden!important;pointer-events:none!important}
+.main-page [data-aj-retired-step]{height:80px!important}
 @media(max-width:959px){
- .main-page :is(#boxc52de7a4-202a-f79a-2a43-4a7eda9693a1,#boxf903ffbf-6348-dd6c-e293-c4f1798553f0,#boxf5adb1eb-9dfa-966c-6d97-c20ba105dea2,#box603b7d89-8883-938e-bd50-7ef8951bb941){height:68px!important}
+ .main-page [data-aj-retired-step]{height:68px!important}
  .main-page #boxc52de7a4-202a-f79a-2a43-4a7eda9693a1{top:877px!important;transform-origin:-12px -877px!important}
  .main-page #boxf903ffbf-6348-dd6c-e293-c4f1798553f0{top:957px!important;transform-origin:-12px -957px!important}
  .main-page #boxf5adb1eb-9dfa-966c-6d97-c20ba105dea2{top:1037px!important;transform-origin:-12px -1037px!important}
@@ -109,23 +94,24 @@ html #hajji-brand-hero~.main-page.page-section{z-index:0!important;margin-top:va
 <h1 id="hajji-brand-heading">SOLUSI CEPAT<span class="hero-title-main">MEMBANGUN KOLAM UANG</span><span>SEBAGAI ASET DIGITAL</span></h1>
 <ul class="benefits"><li>TANPA HARUS NGONTEN</li><li>TANPA HARUS JUALAN</li><li>TANPA NGEJAR2 ORANG</li></ul>
 <p class="promise">Daftar, Aktifkan, Duit Datang<small>Komisi dari penjualan yang memenuhi syarat.</small></p>
+<ul class="aj-hero-steps" aria-label="Langkah AUTOJUALAN"><li>Siapkan Kolam Nya</li><li>Aktifkan Sekarang</li><li>Langsung Running</li><li>Siap Terima Komisi</li></ul>
+<button type="button" data-hajji-checkout="1">Daftar AUTOJUALAN</button>
 <!-- Hero video slot remains empty until an approved asset is supplied. -->
 <div id="autojualan-hero-video" class="video-slot" aria-hidden="true"></div>
-<button type="button" data-hajji-checkout="1">Daftar AUTOJUALAN</button>
 </section>`;
   const align = `<script>(() => {
  const hero=document.getElementById('hajji-brand-hero');
  const page=document.querySelector('.main-page.page-section');
  const faq=document.getElementById('faq');
- const first=document.getElementById('boxc52de7a4-202a-f79a-2a43-4a7eda9693a1');
- if(!hero||!page||!first)return;
+ const retired=[...document.querySelectorAll('[data-aj-retired-step]')];
+ if(!hero||!page||retired.length!==4)return;
  let pending=false;
  const align=()=>{
    if(pending)return;
    pending=true;
    requestAnimationFrame(()=>{
      pending=false;
-     const bodyOffset=first.getBoundingClientRect().top-page.getBoundingClientRect().top;
+     const bodyOffset=Math.max(...retired.map(el=>el.getBoundingClientRect().bottom))-page.getBoundingClientRect().top;
      const current=parseFloat(getComputedStyle(page).marginTop)||0;
      const pagePosition=page.getBoundingClientRect().top+scrollY-current;
      const heroBottom=hero.getBoundingClientRect().bottom+scrollY;
@@ -136,7 +122,7 @@ html #hajji-brand-hero~.main-page.page-section{z-index:0!important;margin-top:va
  };
  if(typeof ResizeObserver==='function'){
    const observer=new ResizeObserver(align);
-   for(const el of [hero,page,first])observer.observe(el);
+   for(const el of [hero,page,...retired])observer.observe(el);
  }
  addEventListener('resize',align);
  addEventListener('load',align);
@@ -159,7 +145,7 @@ html #hajji-brand-hero~.main-page.page-section{z-index:0!important;margin-top:va
   return noLegacyCheckout(html.slice(0, bodyEnd) + align + html.slice(bodyEnd))
     .replace('</head>', css + '</head>').replace(mainStart, hero + mainStart);
 };
-// Update only the four cards immediately below the hero.
+// Retire the reference cards now that the activation steps live in the hero.
 const replaceActivationSteps = (html) => {
   const steps = [
   [
@@ -191,7 +177,7 @@ const replaceActivationSteps = (html) => {
     const section = html.slice(start,end);
     const phrase = '>' + before + '</span>';
     if (section.split(phrase).length !== 2) throw Error('Unexpected activation step copy: '+id);
-    html = html.slice(0,start) + section.replace(phrase,'>' + after + '</span>') + html.slice(end);
+    html = html.slice(0,start) + section.replace(anchor,anchor+' aria-hidden="true" data-aj-retired-step').replace(phrase,'></span>') + html.slice(end);
   }
   return html;
 };
@@ -1067,7 +1053,7 @@ body,.main-page,.main-page .cvt-1568371626-element-body,#hajji-brand-hero,.hajji
 .main-page :is(h1,h2,h3,h4,h5,h6,b,strong,button),.main-page :is(h1,h2,h3,h4,h5,h6,b,strong,button) :where(:not(svg,svg *,[class*="fa-"],.fas,.fab,.far,.material-icons)){font-family:var(--aj-heading-font)!important}
 @media(min-width:960px){.main-page :is(.d16,.d16 *){font-family:var(--aj-heading-font)!important}}
 @media(max-width:959px){.main-page :is(.m15,.m15 *){font-family:var(--aj-heading-font)!important}}
-#hajji-brand-hero :is(h1,h1 span,.benefits li,.promise,button),.hajji-offer-card :is(h2,button,strong),.main-page .hajji-intro-badge,.main-page .hajji-intro-name,.main-page .hajji-how-card-copy h3,.main-page .hajji-how-shot figcaption{font-family:var(--aj-heading-font)!important}
+#hajji-brand-hero :is(h1,h1 span,.benefits li,.aj-hero-steps li,.promise,button),.hajji-offer-card :is(h2,button,strong),.main-page .hajji-intro-badge,.main-page .hajji-intro-name,.main-page .hajji-how-card-copy h3,.main-page .hajji-how-shot figcaption{font-family:var(--aj-heading-font)!important}
 #hajji-brand-hero .promise small,.hajji-offer-card p,.hajji-offer-timer span,.main-page .hajji-how-card-copy p,.hajji-flaticon-credit a{font-family:var(--aj-body-font)!important}
 .hajji-offer-timer strong{font-variant-numeric:lining-nums tabular-nums}
 </style>`;

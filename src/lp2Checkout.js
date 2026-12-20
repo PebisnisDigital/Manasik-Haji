@@ -12,6 +12,8 @@ const method = el('method');
 const status = el('checkout-status');
 const money = (n) => 'Rp' + n.toLocaleString('id-ID');
 const ref = landingReferral(location);
+const autojualan = document.documentElement?.dataset?.checkoutTitle === 'DAFTAR AUTOJUALAN';
+const pricingControls = '#coupon,#apply-coupon,#method,button[type="submit"]';
 let ticket,
   offer,
   quote,
@@ -145,13 +147,19 @@ async function run(action) {
   const version = revision;
   busy = true;
   dialog.setAttribute('aria-busy', 'true');
+  const loadingOffer = autojualan && action === setup;
   const controls = [
-    ...dialog.querySelectorAll('button:not(#close-checkout),input,select'),
+    ...(loadingOffer
+      ? form.querySelectorAll(pricingControls)
+      : dialog.querySelectorAll('button:not(#close-checkout),input,select')),
   ];
   for (const control of controls) control.disabled = true;
-  status.textContent = 'Mohon tunggu…';
+  status.textContent = autojualan ? '' : 'Mohon tunggu…';
+  if (loadingOffer) form.hidden = false;
+  let succeeded = false;
   try {
     await action();
+    succeeded = version === revision && dialog.open;
   } catch (e) {
     if (dialog.open && version === revision) {
       status.textContent =
@@ -161,7 +169,7 @@ async function run(action) {
       if (!activeId) el('retry-settings').hidden = false;
     }
   } finally {
-    for (const control of controls) control.disabled = false;
+    for (const control of controls) control.disabled = loadingOffer && !succeeded;
     busy = false;
     dialog.removeAttribute('aria-busy');
   }
@@ -189,6 +197,10 @@ dialog.addEventListener('close', () => {
   clearInterval(timer);
   activeId = null;
   form.reset();
+  if (autojualan) {
+    method.replaceChildren();
+    for (const id of ['base', 'discount', 'total']) el(id).textContent = '—';
+  }
   form.hidden = invoice.hidden = true;
   invoice.replaceChildren();
   status.textContent = '';
@@ -458,6 +470,7 @@ function paint(data) {
 }
 form.onsubmit = (e) => {
   e.preventDefault();
+  if (autojualan && (busy || form.querySelector('button[type="submit"]').disabled)) return;
   const identity = {
     name: el('full-name').value.trim(),
     email: el('email').value.trim().toLowerCase(),
