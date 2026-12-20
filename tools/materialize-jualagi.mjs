@@ -1159,12 +1159,13 @@ const renderProblemSolutionStyle = (html) => {
   if (introStart < 0 || introEnd <= introStart || !intro.includes('>' + original + '</span>')) throw Error('Missing problem/solution intro');
   html = html.slice(0,introStart) + intro.replace('>' + original + '</span>','><span class="aj-ps-brush">' + original + '</span></span>') + html.slice(introEnd);
   const style = `<style id="aj-problem-solution-style">
-.main-page.page-section>[data-aj-ps="problem-card"]>.cvt-1568371626-element-body{background:#262626!important}
+.main-page.page-section>[data-aj-ps="problem-card"]>.cvt-1568371626-element-body{background:#c2183e!important}
 .main-page.page-section>[data-aj-ps="solution-card"]>.cvt-1568371626-element-body{background:#ffde59!important}
 .main-page.page-section>[data-aj-ps="problem-copy"] :is(p,span,b,strong,em,u){color:#fff!important}
 .main-page.page-section>[data-aj-ps="solution-copy"] :is(p,span,b,strong,em,u){color:#111111!important}
 .main-page.page-section>[data-aj-ps$="-label"]{z-index:593!important;pointer-events:none;overflow:visible!important}
 .main-page.page-section .aj-ps-tag{box-sizing:border-box;width:182px;min-height:51px;margin-top:13px;padding:0 24px 0 14px;display:flex;align-items:center;gap:12px;clip-path:polygon(0 0,89% 0,100% 50%,89% 100%,0 100%);background:#ffffff;color:#262626;font:800 21px/1 var(--aj-heading-font)!important;white-space:nowrap}
+.main-page.page-section [data-aj-ps="problem-label"] .aj-ps-tag{color:#a70b2f}
 .main-page.page-section [data-aj-ps="solution-label"] .aj-ps-tag{background:#111111;color:#ffde59}
 .main-page.page-section .aj-ps-tag span{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif!important;font-size:25px;line-height:1}
 .main-page.page-section #${introId} .aj-ps-brush{color:#111111!important;padding:1px 12px 3px;background:#ffeba0;border-radius:4px 15px 5px 13px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
