@@ -79,27 +79,27 @@ export async function renderGameBonus(html, root) {
     + grid('levels','12 level manasik haji',levels,true)
     + '<p class="aj-bonus-note">Cuplikan dari dalam game. Tampilan dashboard memakai data contoh. Game ini untuk latihan, bukan pengganti bimbingan manasik resmi.</p></div></section>';
   const style = `<style id="aj-game-bonus-style">
-#aj-game-bonus{position:absolute;box-sizing:border-box;left:0;top:${bonusLayout.d.top}px;width:100%;height:${bonusLayout.d.height}px;z-index:590;filter:none!important;background:#181713;color:#fffbe9;overflow:hidden}
+#aj-game-bonus{position:absolute;box-sizing:border-box;left:0;top:${bonusLayout.d.top}px;width:100%;height:${bonusLayout.d.height}px;z-index:590;filter:none!important;background:#0b0b0b;color:#ffffff;overflow:hidden}
 .aj-bonus-wrap{box-sizing:border-box;width:min(1100px,calc(100% - 64px));margin:0 auto;padding:35px 0}
 #aj-game-bonus header{margin:0 auto 21px;text-align:center}
-#aj-game-bonus .aj-bonus-kicker{display:inline-block;margin:0 0 9px;padding:4px 12px;border:1px solid #65561d;border-radius:999px;color:#ffde59;font-size:13px;letter-spacing:.13em;font-weight:800}
+#aj-game-bonus .aj-bonus-kicker{display:inline-block;margin:0 0 9px;padding:4px 12px;border:1px solid #6c6c6c;border-radius:999px;color:#ffde59;font-size:13px;letter-spacing:.13em;font-weight:800}
 #aj-game-bonus h2{margin:0;font:800 36px/1.2 var(--aj-heading-font)}
-#aj-game-bonus header p:not(.aj-bonus-kicker){max-width:640px;margin:10px auto 0;font:400 17px/1.4 var(--aj-body-font);color:#f6f2dd}
+#aj-game-bonus header p:not(.aj-bonus-kicker){max-width:640px;margin:10px auto 0;font:400 17px/1.4 var(--aj-body-font);color:#ffffff}
 .aj-bonus-group+.aj-bonus-group{margin-top:14px}
 .aj-bonus-row{display:flex;min-height:42px;justify-content:space-between;align-items:center;gap:10px;margin-bottom:7px}
 .aj-bonus-row h3{margin:0;font:800 22px/1.15 var(--aj-heading-font)}
 .aj-bonus-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;list-style:none;margin:0;padding:0}
-.aj-bonus-cards>li{min-width:0;background:#fffbe9;color:#21180f;border-radius:12px;overflow:hidden}
-.aj-bonus-cards figure{position:relative;margin:0;height:150px;background:#201f17}
+.aj-bonus-cards>li{min-width:0;background:#ffffff;color:#111111;border-radius:12px;overflow:hidden}
+.aj-bonus-cards figure{position:relative;margin:0;height:150px;background:#151515}
 .aj-bonus-cards img{width:100%;height:100%;display:block;object-fit:cover;object-position:center 15%}
-.aj-bonus-cards figcaption{position:absolute;top:10px;left:10px;margin:0;padding:4px 9px;font:800 13px/1.2 var(--aj-heading-font);color:#331f0b;background:#fff0ae;border-radius:30px}
+.aj-bonus-cards figcaption{position:absolute;top:10px;left:10px;margin:0;padding:4px 9px;font:800 13px/1.2 var(--aj-heading-font);color:#111111;background:#ffde59;border-radius:30px}
 .aj-bonus-card-copy{padding:12px 14px}
 .aj-bonus-card-copy h4{margin:0;text-align:left;font:800 19px/1.18 var(--aj-heading-font)}
-.aj-bonus-card-copy p{margin:6px 0 0;font:400 15px/1.35 var(--aj-body-font);color:#483627}
+.aj-bonus-card-copy p{margin:6px 0 0;font:400 15px/1.35 var(--aj-body-font);color:#303030}
 #aj-bonus-menus img{object-position:center top}
-.aj-bonus-points{margin:10px 0 0;padding:9px 0 0 18px;border-top:1px solid #d8cb84;color:#483627;font:700 14px/1.35 var(--aj-body-font);list-style:disc}
+.aj-bonus-points{margin:10px 0 0;padding:9px 0 0 18px;border-top:1px solid #d9d9d9;color:#303030;font:700 14px/1.35 var(--aj-body-font);list-style:disc}
 .aj-bonus-points li+li{margin-top:4px}
-.aj-bonus-note{margin:11px 0 0;font:400 13px/1.25 var(--aj-body-font);color:#f6f2dd}
+.aj-bonus-note{margin:11px 0 0;font:400 13px/1.25 var(--aj-body-font);color:#ffffff}
 @media(min-width:960px){#aj-bonus-features .aj-bonus-card-copy{min-height:90px}}
 @media(max-width:959px){#aj-game-bonus{top:${bonusLayout.m.top}px;width:480px;height:${bonusLayout.m.height}px;transform-origin:0 -${bonusLayout.m.top}px}.aj-bonus-wrap{width:432px;padding:37px 0}
 #aj-game-bonus .aj-bonus-kicker{font-size:17px}#aj-game-bonus h2{font-size:32px}#aj-game-bonus header p:not(.aj-bonus-kicker){font-size:21px}
