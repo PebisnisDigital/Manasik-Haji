@@ -1,7 +1,62 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>AUTOJUALAN | HAJJI.DIGITAL</title>
-<link rel="icon" type="image/png" sizes="64x64" href="./lp3-media/autojualan-favicon-v2.png">
+<!doctype html>
+<html lang="id" data-member-destination="autojualan" data-checkout-title="DAFTAR AUTOJUALAN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>AUTOJUALAN | HAJJI.DIGITAL</title>
+<link rel="icon" type="image/png" sizes="64x64" href="/lp3-media/autojualan-favicon-v2.png">
+<link rel="stylesheet" href="/lp3-media/autojualan-sales.css?v=3">
+<link rel="stylesheet" href="/lp2-media/manual-invoice.css?v=6">
 <style>
-body{margin:0;background:#0b0b0b;height:100vh;height:100dvh;display:flex;flex-direction:column}.frame{border:0;flex:1;min-height:0;width:100%;background:#0b0b0b}
-</style><script src="./lp3-media/jualagi-entry.js?v=3" defer></script></head><body>
-<iframe class="frame" title="AUTOJUALAN oleh HAJJI.DIGITAL" id="jualagi-frame" src="./jualagi-reference.html" sandbox="allow-scripts allow-popups" referrerpolicy="no-referrer" data-checkout-url="./landing-autojualan.html?open-checkout=1"></iframe>
-</body></html>
+body{margin:0;background:#0b0b0b;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.frame{border:0;flex:1;min-height:0;width:100%;background:#0b0b0b}
+#checkout{max-height:calc(100dvh - 2rem);overflow:auto}
+#checkout-loading{position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);z-index:2;width:max-content;max-width:calc(100vw - 2rem);background:#fffcf5;color:#231d12;border:1px solid #d3b46e;border-radius:10px;padding:.6rem 1rem}
+</style>
+<script src="/lp3-media/jualagi-entry.js?v=4" defer></script>
+</head>
+<body>
+<iframe class="frame" title="AUTOJUALAN oleh HAJJI.DIGITAL" id="jualagi-frame" src="/jualagi-reference.html" sandbox="allow-scripts allow-popups" referrerpolicy="no-referrer" data-checkout-url="/landing-autojualan.html?open-checkout=1"></iframe>
+<p id="checkout-loading" role="status" hidden>Membuka pendaftaran…</p>
+<button id="autojualan-checkout-trigger" type="button" data-checkout hidden tabindex="-1">Daftar AUTOJUALAN</button>
+<!-- Legacy offer display hooks; the landing frame renders its own price presentation. -->
+<div hidden aria-hidden="true"><span class="savings"></span><span class="discount"></span><span class="offer-prices"><span><del></del></span></span></div>
+<!-- AUTOJUALAN_CHECKOUT_START -->
+<dialog id="checkout" aria-labelledby="dialog-title">
+      <div class="dialog-head">
+        <h2 class="kicker" style="margin:0;font-size:clamp(14px,4vw,19px);line-height:1.3">
+          <svg class="icon" aria-hidden="true"><use href="./lp2-media/icons.svg#ticket"></use></svg> <span id="dialog-title" tabindex="-1">DAFTAR AUTOJUALAN</span>
+        </h2>
+        <button id="close-checkout" class="icon-button" type="button" aria-label="Tutup checkout">
+          <svg class="icon" aria-hidden="true"><use href="./lp2-media/icons.svg#x"></use></svg>
+        </button>
+      </div>
+      <!-- LP3_CHECKOUT_NOTICE -->
+      <p id="checkout-status" role="status" aria-live="polite"></p>
+      <button id="retry-settings" type="button" class="btn secondary" hidden>Muat ulang penawaran</button>
+      <form id="order-form" hidden>
+        <label>Nama lengkap<input id="full-name" autocomplete="name" required minlength="2" maxlength="60"></label>
+        <div class="contact-fields">
+          <label>Email<input id="email" type="email" autocomplete="email" required maxlength="150"></label>
+          <label>Nomor WhatsApp<input id="whatsapp" type="tel" autocomplete="tel" required maxlength="24"></label>
+        </div>
+        <label for="coupon">Kode kupon (opsional)</label>
+        <div class="coupon"><input id="coupon" maxlength="30"><button id="apply-coupon" class="btn secondary" type="button">Terapkan</button></div>
+        <label for="method">Metode pembayaran</label><select id="method" required></select>
+        <div class="summary"><h3>Ringkasan pembayaran</h3><dl>
+          <div><dt>Harga paket</dt><dd id="base"></dd></div>
+          <div><dt>Potongan kupon</dt><dd id="discount"></dd></div>
+          <div class="total"><dt>Total bayar</dt><dd id="total"></dd></div>
+        </dl></div>
+        <button class="btn primary full" type="submit">Lanjut ke pembayaran <svg class="icon" aria-hidden="true" focusable="false"><use href="./lp2-media/icons.svg#arrow-right"></use></svg></button>
+        <details class="hint" style="font-size:11px;line-height:1.35;text-align:center;margin:0">
+          <summary style="cursor:pointer">Dengan lanjut, Anda setuju penggunaan data</summary>
+          <p style="margin:4px 0 0;font-size:inherit">Data digunakan untuk pendaftaran, pembayaran, dan referral.</p>
+        </details>
+      </form>
+      <section id="invoice" aria-live="polite" hidden></section>
+    </dialog>
+<!-- AUTOJUALAN_CHECKOUT_END -->
+</body>
+</html>
