@@ -94,10 +94,10 @@ html #hajji-brand-hero~.main-page.page-section{z-index:0!important;margin-top:va
 <h1 id="hajji-brand-heading">SOLUSI CEPAT<span class="hero-title-main">MEMBANGUN KOLAM UANG</span><span>SEBAGAI ASET DIGITAL</span></h1>
 <ul class="benefits"><li>TANPA HARUS NGONTEN</li><li>TANPA HARUS JUALAN</li><li>TANPA NGEJAR2 ORANG</li></ul>
 <p class="promise">Daftar, Aktifkan, Duit Datang<small>Komisi dari penjualan yang memenuhi syarat.</small></p>
-<ul class="aj-hero-steps" aria-label="Langkah AUTOJUALAN"><li>Siapkan Kolam Nya</li><li>Aktifkan Sekarang</li><li>Langsung Running</li><li>Siap Terima Komisi</li></ul>
-<button type="button" data-hajji-checkout="1">Daftar AUTOJUALAN</button>
 <!-- Hero video slot remains empty until an approved asset is supplied. -->
 <div id="autojualan-hero-video" class="video-slot" aria-hidden="true"></div>
+<ul class="aj-hero-steps" aria-label="Langkah AUTOJUALAN"><li>Siapkan Kolam Nya</li><li>Aktifkan Sekarang</li><li>Langsung Running</li><li>Siap Terima Komisi</li></ul>
+<button type="button" data-hajji-checkout="1">Daftar AUTOJUALAN</button>
 </section>`;
   const align = `<script>(() => {
  const hero=document.getElementById('hajji-brand-hero');
