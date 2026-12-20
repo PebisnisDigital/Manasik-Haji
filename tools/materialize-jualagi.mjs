@@ -31,13 +31,15 @@ body{margin:0;background:#0b0b0b;font-family:system-ui,-apple-system,BlinkMacSys
 .main-page.page-section{background:#101010}
 /* Split the reference's single long white backdrop without disturbing the six positioned cards. */
 #box9b920d7c-6ff9-229d-1166-7dca62338c39{--hajji-intro-panel-height:1768px;--hajji-how-panel-start:1811px}
-#box9b920d7c-6ff9-229d-1166-7dca62338c39>.cvt-1568371626-element-body{height:var(--hajji-intro-panel-height)!important;bottom:auto!important;border-bottom-left-radius:20px!important;border-bottom-right-radius:20px!important}
+#box9b920d7c-6ff9-229d-1166-7dca62338c39>.cvt-1568371626-element-body{background:#ffffff!important;height:var(--hajji-intro-panel-height)!important;bottom:auto!important;border-bottom-left-radius:20px!important;border-bottom-right-radius:20px!important}
 #box9b920d7c-6ff9-229d-1166-7dca62338c39::after{content:"";position:absolute;inset:var(--hajji-how-panel-start) 0 0;background:#ffffff;border-radius:28px 20px 20px 20px;pointer-events:none}
 #box1faba56b-b344-8d1e-0697-c754d9727cd9{top:3795px!important}
 @media(max-width:959px){
  #box9b920d7c-6ff9-229d-1166-7dca62338c39{--hajji-intro-panel-height:1193px;--hajji-how-panel-start:1223px}
  #box1faba56b-b344-8d1e-0697-c754d9727cd9{top:2818px!important;transform-origin:-42px -2818px!important}
 }
+/* Use pure white on the existing light cards, including the retained how-it-works boxes. */
+.main-page.page-section>.cvt-1568371626-box>.cvt-1568371626-element-body:is(.c37,.c46,.c48,.c52){background-color:#ffffff!important}
 /* Keep the introduction copy dark on its white card, without recoloring other sections. */
 #box1faba56b-b344-8d1e-0697-c754d9727cd9 :is(p,p *){color:#171717!important}
 .main-page.page-section>.cvt-1568371626-box:not(:is(#boxc52de7a4-202a-f79a-2a43-4a7eda9693a1,#boxf903ffbf-6348-dd6c-e293-c4f1798553f0,#boxf5adb1eb-9dfa-966c-6d97-c20ba105dea2,#box603b7d89-8883-938e-bd50-7ef8951bb941)){filter:grayscale(1)}
@@ -455,7 +457,7 @@ const renderHowItWorksScreenshots = (html) => {
   const styles = '<style id="hajji-how-screenshot-style">'
     + '.main-page.page-section>.cvt-1568371626-box:is(' + ids + '){filter:none!important}'
     + '.main-page .hajji-how-shot{position:absolute;top:0;left:50%;transform:translateX(-50%);margin:0;width:218px;height:100%;display:grid;grid-template-rows:minmax(0,1fr) 16px;gap:3px;text-align:center}'
-    + '.main-page .hajji-how-shot img{display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;height:100%!important;min-height:0;object-fit:contain;background:#f5f5f5;border-radius:8px}'
+    + '.main-page .hajji-how-shot img{display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;height:100%!important;min-height:0;object-fit:contain;background:#ffffff;border-radius:8px}'
     + '.main-page .hajji-how-shot figcaption{margin:0;color:#202020;font:650 12px/16px system-ui,sans-serif;white-space:nowrap}'
     + '@media(max-width:959px){.main-page .hajji-how-shot{width:170px;grid-template-rows:minmax(0,1fr) 13px;gap:2px}.main-page .hajji-how-shot figcaption{font-size:11px;line-height:13px}}'
     + '</style>';
