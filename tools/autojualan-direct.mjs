@@ -70,21 +70,17 @@ export function renderDirectHome(reference, shell) {
   if (courses.length < 9) throw Error('Missing AUTOJUALAN classes');
 
   const button = (label = 'Daftar AUTOJUALAN') => '<button type="button" class="mp-button" data-hajji-checkout="1">'+label+' <span aria-hidden="true">→</span></button>';
-  const galleryItems = [
-    ['panel-autojualan.webp',900,720,'Panel promosi','Lihat kanal yang terhubung dan siap dijadwalkan.'],
-    ['bonus-bank.webp',784,442,'Bank konten','Lihat contoh materi yang bisa disalin dan dibagikan.'],
-    ['autojualan-aktivasi.webp',850,530,'Aktivasi kanal','Pilih Status WhatsApp atau Threads sebelum mengaktifkan promosi.'],
-    ['autojualan-lobi.webp',1440,900,'Area member','Loket untuk memilih kanal dan mengakses menu.'],
-    ['autojualan-grup-wa-menu.webp',680,391,'Dukungan member','Akses grup WhatsApp dari area member.'],
-    ['bonus-aff-dashboard.webp',784,410,'Dashboard afiliasi','Contoh tampilan untuk memantau penjualan dan kunjungan.']
-  ];
+  // Only use screenshots matched to published posts and cleared for public use.
+  // Items: same-site filename, width, height, source channel, and caption.
+  const galleryItems = [];
+  const proofHref = galleryItems.length ? '#demo' : '#autojualan-hero-video';
   const gallery = galleryItems.map(([file,w,h,title,copy],i)=>{
     const number=String(i+1).padStart(2,'0');
-    return '<li id="bukti-'+number+'"><figure class="mp-shot"><img width="'+w+'" height="'+h+'" loading="lazy" decoding="async" src="./lp3-media/'+file+'" alt="Contoh '+title+'"><span class="mp-proof-card-tag">Contoh tampilan</span><figcaption><small>'+number+'</small><div><strong>'+title+'</strong><p>'+copy+'</p></div></figcaption></figure></li>';
+    return '<li id="bukti-'+number+'"><figure class="mp-shot"><img width="'+w+'" height="'+h+'" loading="lazy" decoding="async" src="./lp3-media/'+file+'" alt="Postingan tayang di '+title+'"><span class="mp-proof-card-tag">Sudah tayang</span><figcaption><small>'+number+'</small><div><strong>'+title+'</strong><p>'+copy+'</p></div></figcaption></figure></li>';
   }).join('');
   const galleryIndex = galleryItems.map(([, , ,title],i)=>{
     const number=String(i+1).padStart(2,'0');
-    return '<a href="#bukti-'+number+'" aria-label="Lihat contoh '+number+': '+title+'">'+number+'</a>';
+    return '<a href="#bukti-'+number+'" aria-label="Lihat postingan '+number+': '+title+'">'+number+'</a>';
   }).join('');
   const courseList = safe(...courses);
   const demoMarkup = safe(demo);
@@ -96,7 +92,7 @@ export function renderDirectHome(reference, shell) {
 <div class="mp-nav-dock">
 <nav class="mp-nav mp-wrap" aria-label="Navigasi halaman">
  <a class="mp-logo" href="#atas"><img src="./lp3-media/autojualan-about-logo.png" width="700" height="250" alt="AUTOJUALAN"></a>
- <div class="mp-nav-links"><a href="#demo">Demo</a><a href="#fitur">Fitur</a><a href="#paket">Isi paket</a><a href="#faq">FAQ</a></div>
+ <div class="mp-nav-links"><a href="${proofHref}">Demo</a><a href="#fitur">Fitur</a><a href="#paket">Isi paket</a><a href="#faq">FAQ</a></div>
  <button class="mp-nav-cta" type="button" data-hajji-checkout="1">Daftar Sekarang <span aria-hidden="true">→</span></button>
 </nav>
 </div>
@@ -106,7 +102,7 @@ export function renderDirectHome(reference, shell) {
   <p class="mp-label"><span aria-hidden="true"></span> SISTEM PROMOSI AFILIASI</p>
   <h1 id="hajji-brand-heading">Kolamnya kamu siapkan.<br> <em>Promosinya kami bantu jalankan.</em></h1>
   <p class="mp-lead">Hubungkan Status WhatsApp atau Threads. Setelah aktif, AUTOJUALAN membantu menyiapkan dan menjadwalkan konten promosi, tanpa kamu harus menulis postingan dari nol setiap hari.</p>
-  <div class="mp-actions">${button()}<a class="mp-link" href="#demo">Lihat cara kerjanya <span aria-hidden="true">↓</span></a></div>
+  <div class="mp-actions">${button()}<a class="mp-link" href="${proofHref}">Lihat cara kerjanya <span aria-hidden="true">↓</span></a></div>
   <p class="mp-fine">Komisi berasal dari penjualan yang memenuhi ketentuan program.</p>
  </div>
  <div class="mp-highlights"><p>Yang bisa kamu jalankan dari satu tempat:</p><ul class="mp-badges" aria-label="Yang dibantu AUTOJUALAN"><li>✦ Status WhatsApp</li><li>✦ Threads</li><li>✦ Jadwal konten</li><li>✦ Pantau komisi</li></ul></div>
@@ -117,15 +113,15 @@ export function renderDirectHome(reference, shell) {
  </div>
  </section>
 </div>
-<section id="demo" class="mp-band mp-cream mp-proof" aria-labelledby="mp-demo-title">
+${galleryItems.length ? `<section id="demo" class="mp-band mp-cream mp-proof" aria-labelledby="mp-demo-title">
  <div class="mp-wrap" id="bukti">
-  <header class="mp-section-head"><p class="mp-label">01 / GALERI AUTOJUALAN</p><h2 id="mp-demo-title">Lihat AUTOJUALAN <em>dari dekat.</em></h2><p>Galeri ini berisi contoh tampilan sementara, bukan hasil penjualan atau performa akun member.</p></header>
-  <div class="mp-proof-number"><strong>${String(galleryItems.length).padStart(2,'0')}</strong><span>cuplikan tampilan AUTOJUALAN</span></div>
+  <header class="mp-section-head"><p class="mp-label">01 / BUKTI POSTING</p><h2 id="mp-demo-title">Ini postingan yang <em>sudah tayang.</em></h2><p>Cuplikan postingan yang dipublikasikan lewat AUTOJUALAN di akun member dan diizinkan untuk ditampilkan.</p></header>
+  <div class="mp-proof-number"><strong>${String(galleryItems.length).padStart(2,'0')}</strong><span>postingan tayang yang ditampilkan</span></div>
   <ol class="mp-proof-gallery" tabindex="0" aria-label="Galeri contoh AUTOJUALAN">${gallery}</ol>
   <nav class="mp-proof-index" aria-label="Pilih cuplikan">${galleryIndex}</nav>
   <p class="mp-proof-tip">Geser galeri atau pilih nomor untuk melihat gambar berikutnya.</p>
  </div>
-</section>
+</section>` : '<section id="demo" hidden></section>'}
 <section id="fitur" class="mp-band" aria-labelledby="mp-feature-title"><div class="mp-wrap">
  <header class="mp-section-head"><p class="mp-label">02 / YANG DIKERJAKAN SISTEM</p><h2 id="mp-feature-title">Promosi rutin.<br>Tanpa mulai dari halaman kosong.</h2></header>
  <div class="mp-feature-grid">
