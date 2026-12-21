@@ -836,112 +836,16 @@ const renderMemberGallery = (html) => {
   return html.replace('</head>',style+'</head>').replace(/<\/body><\/html>\s*$/i, controls+'</body></html>')
     .replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/i, policy=>policy.replace('img-src data: ','img-src data: '+sources.join(' ')+' '));
 };
-const testimonialPreviewLayout = {
-  d: { before: 19736, after: 20261, height: 1290 },
-  m: { before: 22306, after: 22590, height: 1270 },
+// Retire the empty testimonial preview; preserve the actual member feature gallery.
+const oldTestimonialBand = {
+  d: {before: 19736, after: 20261},
+  m: {before: 22306, after: 22590},
 };
-const renderTestimonialPreview = (html) => {
-  // This band immediately follows the five cards. Keep the separate live member
-  // feature gallery after it, but replace the old empty reference intro.
-  const backdrop = 'box005b6f7a-450c-f83f-f2c8-636fe247a4ab';
-  const shell = '<div class=" cvt-1568371626-box';
-  const locate = id => {
-    const at = html.indexOf('id="'+id+'"');
-    const start = at < 0 ? -1 : html.lastIndexOf(shell,at);
-    const end = at < 0 ? -1 : html.indexOf(shell,at);
-    if (start < 0 || end <= at) throw Error('Missing testimonial preview slot: '+id);
-    return {start,at,end};
-  };
-  for (const [id,expected] of [
-    ['box10829a24-8c4d-9290-ecc7-72e0bf7eddbf',/Galeri Referensi/],
-    ['boxa8bf15ca-24cb-71ff-951f-e832e8b14eb2',/src="data:image\/svg\+xml,/],
-  ]) {
-    const {start,end}=locate(id);
-    if (!expected.test(html.slice(start,end))) throw Error('Unexpected testimonial reference intro: '+id);
-    html=html.slice(0,start)+html.slice(end);
-  }
-  // These are design slots, not testimonials or results. The source reference
-  // has 10 + 5 + 5 + 7 photos. No third-party chats or names are included.
-  const groups=[10,5,5,7];
-  let nextSlot=0;
-  const rail=(count,index)=>{
-    const id='aj-testimonial-track-'+index;
-    const items=Array.from({length:count},()=>{
-      const n=String(++nextSlot).padStart(2,'0');
-      return '<li><figure class="aj-testimonial-frame"><div class="aj-testimonial-screen"><div class="aj-testimonial-reserve">'
-        +'<span class="aj-testimonial-photo-icon" aria-hidden="true"></span><span>Tempat foto testimoni</span>'
-        +'<small>Slot '+n+'</small></div></div></figure></li>';
-    }).join('');
-    const name='Galeri '+(index+1);
-    return '<div class="aj-testimonial-rail'+(index===0?' aj-testimonial-main':'')+'">'
-      +'<div class="aj-testimonial-controls" hidden><button type="button" data-aj-testimonial-dir="-1" aria-controls="'+id+'" aria-label="'+name+' sebelumnya">‹</button>'
-      +'<button type="button" data-aj-testimonial-dir="1" aria-controls="'+id+'" aria-label="'+name+' berikutnya">›</button></div>'
-      +'<ul class="aj-testimonial-track" id="'+id+'" tabindex="0" aria-label="'+name+', '+count+' tempat foto">'+items+'</ul></div>';
-  };
-  const section='<section class="aj-testimonial-preview" aria-labelledby="aj-testimonial-preview-title"><header>'
-    +'<p class="aj-testimonial-kicker">PRATINJAU TATA LETAK</p>'
-    +'<h2 id="aj-testimonial-preview-title">Galeri <strong>Testimoni</strong></h2>'
-    +'<p>Tempat foto masih kosong. Testimoni asli member AUTOJUALAN belum ditampilkan.</p></header>'
-    +'<div class="aj-testimonial-stage">'+groups.map(rail).join('')+'</div></section>';
-  const {at,end}=locate(backdrop);
-  const open=html.indexOf('>',at)+1;
-  if (open<=at||!html.slice(open,end).includes('element-body')) throw Error('Missing testimonial backdrop body');
-  html=html.slice(0,open)+section+'</div>'+html.slice(end);
-  const style=`<style id="aj-testimonial-preview-style">
-.main-page.page-section>#${backdrop}{height:${testimonialPreviewLayout.d.height}px!important;background:#ffffff;filter:none!important;z-index:589!important}
-.aj-testimonial-preview{box-sizing:border-box;width:min(1130px,calc(100% - 56px));margin:0 auto;padding:53px 0 30px;color:#151515}
-.aj-testimonial-preview header{text-align:center;margin:0 auto 23px}
-.main-page .aj-testimonial-kicker{display:inline-block;margin:0 0 8px;border:1px solid #8c7625;border-radius:999px;padding:5px 11px;color:#6b5700;font:850 13px/1.2 var(--aj-heading-font)!important;letter-spacing:.12em}
-.main-page #aj-testimonial-preview-title{margin:0;font:800 40px/1.2 var(--aj-heading-font);color:#151515}
-.main-page #aj-testimonial-preview-title strong{color:#6b5700}
-.main-page .aj-testimonial-preview header>p:last-child{margin:9px auto 0;font:400 18px/1.36 var(--aj-body-font);color:#303030}
-.aj-testimonial-stage{box-sizing:border-box;background:#ffffff;border:1px solid #d9d9d9;border-radius:32px;padding:24px 42px 27px;box-shadow:0 11px 32px #00000019}
-.aj-testimonial-rail{position:relative;margin-top:18px}.aj-testimonial-rail:first-child{margin-top:0}
-.aj-testimonial-track{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 16px)/2);gap:16px;list-style:none;margin:0;padding:0 0 4px;overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;scrollbar-width:none}
-.aj-testimonial-track::-webkit-scrollbar{display:none}
-.aj-testimonial-main .aj-testimonial-track{grid-auto-columns:calc((100% - 32px)/3)}
-.aj-testimonial-track li{min-width:0;scroll-snap-align:start}
-.aj-testimonial-frame{box-sizing:border-box;margin:0 auto;max-width:350px;padding:6px;border:2px solid #8c7625;border-radius:24px;background:#151515;box-shadow:0 5px 14px #00000019}
-.aj-testimonial-main .aj-testimonial-frame{max-width:252px;border-radius:29px}
-.aj-testimonial-screen{position:relative;box-sizing:border-box;min-height:154px;padding:20px 14px 13px;background:#ffffff;border-radius:17px}
-.aj-testimonial-main .aj-testimonial-screen{min-height:314px;padding:47px 15px 19px;border-radius:22px}
-.aj-testimonial-main .aj-testimonial-screen::before{content:"";position:absolute;left:50%;top:9px;transform:translateX(-50%);width:62px;height:11px;border-radius:30px;background:#151515}
-.aj-testimonial-reserve{box-sizing:border-box;min-height:118px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;padding:10px;border:1px dashed #d9d9d9;border-radius:10px;color:#303030;text-align:center}
-.aj-testimonial-main .aj-testimonial-reserve{min-height:245px}
-.main-page .aj-testimonial-reserve span:not(.aj-testimonial-photo-icon){font:800 15px/1.2 var(--aj-heading-font)!important}
-.main-page .aj-testimonial-reserve small{font:700 13px/1.25 var(--aj-body-font);color:#6c6c6c}
-.aj-testimonial-photo-icon{display:block;box-sizing:border-box;width:29px;height:23px;border:1.5px solid #8c7625;border-radius:4px;position:relative;margin:0 0 4px;overflow:hidden}
-.aj-testimonial-photo-icon::before{content:"";position:absolute;left:5px;top:4px;width:4px;height:4px;background:#8c7625;border-radius:50%}
-.aj-testimonial-photo-icon::after{content:"";position:absolute;left:8px;bottom:-6px;width:19px;height:17px;border:1.5px solid #8c7625;transform:rotate(45deg)}
-.aj-testimonial-controls:not([hidden]){position:absolute;inset:0 -32px;z-index:1;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
-.aj-testimonial-controls button{pointer-events:auto;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid #8c7625;border-radius:50%;background:#151515;color:#ffffff;cursor:pointer;font:800 27px/1 var(--aj-heading-font)!important}
-.aj-testimonial-controls button:disabled{opacity:.4;cursor:default}
-.aj-testimonial-track:focus-visible,.aj-testimonial-controls button:focus-visible{outline:2px solid #6b5700;outline-offset:2px}
-@media(max-width:959px){
- .main-page.page-section>#${backdrop}{height:${testimonialPreviewLayout.m.height}px!important}
- .aj-testimonial-preview{width:452px;padding:40px 0 22px}.aj-testimonial-preview header{margin-bottom:18px;padding:0 12px}
- .main-page .aj-testimonial-kicker{font-size:17px}.main-page #aj-testimonial-preview-title{font-size:34px}
- .main-page .aj-testimonial-preview header>p:last-child{font-size:20px}
- .aj-testimonial-stage{padding:19px 38px 21px;border-radius:24px}.aj-testimonial-rail{margin-top:17px}
- .aj-testimonial-track,.aj-testimonial-main .aj-testimonial-track{grid-auto-columns:100%}
- .aj-testimonial-main .aj-testimonial-frame{max-width:260px}.aj-testimonial-frame{max-width:312px}
- .aj-testimonial-controls:not([hidden]){inset:0 -33px}.aj-testimonial-controls button{width:66px;height:66px;font-size:36px!important}
- .main-page .aj-testimonial-reserve span:not(.aj-testimonial-photo-icon){font-size:20px!important}.main-page .aj-testimonial-reserve small{font-size:17px}
-}
-</style>`;
-  const script=`<script>(function(){
-    document.querySelectorAll('.aj-testimonial-rail').forEach(function(rail){
-      var track=rail.querySelector('.aj-testimonial-track'),box=rail.querySelector('.aj-testimonial-controls'),b=box.querySelectorAll('button');
-      function refresh(){box.hidden=track.scrollWidth-track.clientWidth<2;b[0].disabled=track.scrollLeft<2;b[1].disabled=track.scrollLeft+track.clientWidth>=track.scrollWidth-2;}
-      b.forEach(function(el){el.addEventListener('click',function(){
-        var stride=track.children[1].offsetLeft-track.children[0].offsetLeft;
-        track.scrollBy({left:Number(el.dataset.ajTestimonialDir)*stride,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
-      });});
-      track.addEventListener('scroll',refresh,{passive:true});window.addEventListener('resize',refresh);refresh();
-    });
-  })();</script>`;
-  return html.replace('</head>',style+'</head>').replace(/<\/body><\/html>\s*$/i,script+'</body></html>');
-};
+const oldTestimonialIds = new Set([
+  'box005b6f7a-450c-f83f-f2c8-636fe247a4ab',
+  'box10829a24-8c4d-9290-ecc7-72e0bf7eddbf',
+  'boxa8bf15ca-24cb-71ff-951f-e832e8b14eb2',
+]);
 const removeMarkedClosingSection = (html) => {
   // Remove the closing profile and crossed-out legacy copyright strip, not the FAQ.
   const slots = [
@@ -1211,7 +1115,7 @@ const removeEmptyLegacyMediaSection = (html) => {
   if (scopeStart < 0) throw Error('Missing landing page canvas');
   const boxes = [...html.slice(scopeStart).matchAll(/<div class=" cvt-1568371626-box ([^"]*)" id="(box[a-f0-9-]+)"[^>]*>/g)];
   const business = removeOldBusinessBonus(html, boxes, rules);
-  html = removeCanvasBoxes(business.html, oldLicenseIds);
+  html = removeCanvasBoxes(business.html, new Set([...oldLicenseIds, ...oldTestimonialIds]));
   // Strip the original FAQ only; the replacement is a normal-flow section.
   for (const [, , id] of boxes) if (legacyFaqIds.has(id)) {
     const at = html.indexOf('id="' + id + '"', scopeStart);
@@ -1231,8 +1135,8 @@ const removeEmptyLegacyMediaSection = (html) => {
     const demoCut = demo.end - demo.start;
     const gallery = memberGalleryLayout[type];
     const galleryCut = gallery.after - gallery.before - gallery.height;
-    const preview = testimonialPreviewLayout[type];
-    const previewGrowth = preview.height - (preview.after - preview.before);
+    const testimonial = oldTestimonialBand[type];
+    const testimonialCut = testimonial.after - testimonial.before;
     const aiClass = aiClassBand[type];
     const retiredBonus = retiredBonusLayout[type];
     const band = oldBusinessBand[type];
@@ -1242,7 +1146,7 @@ const removeEmptyLegacyMediaSection = (html) => {
       const values = authoredBoxValues(rules, classes, type);
       const top = authoredTop(values);
       const boxHeight = [...values.matchAll(/(?:^|;)\s*height:\s*(\d+(?:\.\d+)?)px/g)].at(-1)?.[1];
-      if (top == null || legacyFaqIds.has(id) || business.ids.has(id) || oldLicenseIds.has(id)) return [];
+      if (top == null || legacyFaqIds.has(id) || business.ids.has(id) || oldLicenseIds.has(id) || oldTestimonialIds.has(id)) return [];
       const selector = '.main-page.page-section>#' + id;
       const faqTrim = id === 'boxd8930a1a-d87f-95bc-d64d-8dad26dba051'
         ? ';height:' + (faqStart - +top) + 'px!important' : '';
@@ -1256,7 +1160,7 @@ const removeEmptyLegacyMediaSection = (html) => {
       if (+top < end) return [];
       shifted++;
       const nextTop = +top - height + (+top >= bonusLayout[type].before ? bonusLayout[type].height : 0)
-        - (+top >= gallery.after ? galleryCut : 0) + (+top >= preview.after ? previewGrowth : 0)
+        - (+top >= gallery.after ? galleryCut : 0) - (+top >= testimonial.after ? testimonialCut : 0)
         - (+top >= demo.end ? demoCut : 0) + (+top >= aiClass.from ? aiClass.height : 0)
         - (+top >= retiredBonus.nextSection ? retiredBonus.cut : 0)
         - (+top >= band.next ? businessCut : 0);
@@ -1269,7 +1173,7 @@ const removeEmptyLegacyMediaSection = (html) => {
       return [selector + '{top:' + nextTop + 'px!important' + origin + (id === 'boxd1c67a01-f111-785f-3b41-1037c515f21e' ? ';height:' + (+boxHeight + aiClass.height - retiredBonus.backdropCut) + 'px!important' : demoOverlap ? ';height:' + (+boxHeight - demoOverlap) + 'px!important' : faqTrim) + '}'];
     });
     if (shifted < 100) throw Error('Incomplete reflow after removing the empty media section');
-    return '.main-page.page-section{height:' + ((faqStart + bonusLayout[type].height - height - galleryCut + previewGrowth - demoCut + aiClass.height - retiredBonus.cut - businessCut) * scale) + unit + '!important}' + styles.join('');
+    return '.main-page.page-section{height:' + ((faqStart + bonusLayout[type].height - height - galleryCut - testimonialCut - demoCut + aiClass.height - retiredBonus.cut - businessCut) * scale) + unit + '!important}' + styles.join('');
   };
   return html.replace('</head>', '<style id="aj-collapse-empty-media">'
     + '@media(min-width:960px){' + geometry('d', 7562, 894) + '}'
@@ -1279,7 +1183,6 @@ const removeEmptyLegacyMediaSection = (html) => {
 const clarifyReferenceGallery = (html) => {
   // Keep the temporary reference artwork visible without presenting it as AUTOJUALAN customer evidence.
   const headings = [
-    ['box10829a24-8c4d-9290-ecc7-72e0bf7eddbf', /Para Expert/i, 'Galeri Referensi'],
     ['box2c61599b-5d80-dadc-dd3e-8f59bea3f67c', /6500\+ Member/, 'Gambar dari Jualagi. Bukan testimoni AUTOJUALAN.'],
   ];
   for (const [id, original, replacement] of headings) {
@@ -1464,9 +1367,9 @@ const renderAutojualanFaq = (html) => {
 };
 const landing = renderBrandTypography(renderContentsHeading(clarifyReferenceGallery(removeEmptyLegacyMediaSection(removeMarkedClosingSection(renderThreeAutojualanSteps(renderAboutOfferActions(renderAboutPreview(renderLegacyBrandPalette(renderHowItWorksCheckout(renderHowItWorksScreenshots(renderHowItWorksCopy(renderProductIntroduction(html)))))))))))));
 const editorialStyle = "\n<style id=\"aj-editorial-bento-style\">\n/* Presentation only: leave all text, checkout hooks, screenshots and scripts in place. */\n#hajji-brand-hero{background:#0b0b0b;gap:clamp(10px,2vw,20px);padding-inline:max(16px,calc((100% - 1140px)/2))}\n#hajji-brand-hero h1{font-size:clamp(28px,5.6vw,70px);font-weight:900;letter-spacing:-.048em;line-height:.99;color:#fff;text-wrap:balance}\n#hajji-brand-hero h1 span{margin-top:.2em;font-size:.61em;letter-spacing:-.025em;line-height:1.08}\n#hajji-brand-hero h1 .hero-title-main{color:#ffde59;font-size:.94em;line-height:1.02}\n#hajji-brand-hero .benefits li{background:transparent;border-color:#666;border-radius:6px;text-align:center;letter-spacing:.015em}\n#hajji-brand-hero .promise{background:transparent;border:0;border-top:1px solid #676767;border-radius:0;padding:13px 0 0}\n#hajji-brand-hero .aj-motion-demo{border-radius:14px;border-color:#646464;background:#151515}\n#hajji-brand-hero .aj-demo-stage{background:#0b0b0b}\n#hajji-brand-hero .aj-hero-steps{max-width:none}\n#hajji-brand-hero .aj-hero-steps li{border-color:#565656;background:transparent}\n#hajji-brand-hero button[data-hajji-checkout]{box-shadow:none}\n#hajji-brand-hero button[data-hajji-checkout]:hover{box-shadow:0 0 22px #ffde5938}\n@media(min-width:960px){\n #hajji-brand-hero{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-areas:\"title demo\" \"benefits demo\" \"promise steps\" \"promise checkout\";align-items:center;text-align:left;column-gap:clamp(26px,4vw,60px);padding-top:clamp(42px,7vw,110px);padding-bottom:clamp(38px,6vw,90px)}\n #hajji-brand-hero h1{grid-area:title;align-self:end;text-wrap:wrap}\n #hajji-brand-hero .benefits{grid-area:benefits;justify-content:flex-start;align-self:start}\n #hajji-brand-hero .promise{grid-area:promise;align-self:start}\n #hajji-brand-hero .aj-motion-demo{grid-area:demo;align-self:end}\n #hajji-brand-hero .aj-hero-steps{grid-area:steps}\n #hajji-brand-hero button[data-hajji-checkout]{grid-area:checkout;width:100%}\n}\n@media(max-width:959px){\n #hajji-brand-hero{max-width:100%;padding-block:clamp(24px,5vw,55px);padding-inline:max(16px,calc((100% - 720px)/2))}\n #hajji-brand-hero h1{font-size:clamp(28px,7.4vw,53px)}\n #hajji-brand-hero .promise{justify-self:center;width:min(100%,460px)}\n}\n/* Bento hierarchy inside the existing member-feature band. */\n.main-page .aj-phone-stage{padding:12px 12px 14px;border:1px solid #d9d9d9;border-radius:22px;box-shadow:none;background:#fff}\n.main-page .aj-phone-track{grid-template-columns:minmax(0,1.55fr) repeat(2,minmax(0,1fr));gap:12px}\n.main-page .aj-phone-frame{max-width:none;height:100%;padding:0;border:1px solid #d9d9d9;border-radius:16px;box-shadow:none;background:#fff}\n.main-page .aj-phone-track>li:first-child .aj-phone-frame{border-color:#0b0b0b;background:#0b0b0b}\n.main-page .aj-phone-screen{min-height:0;height:100%;background:transparent;border-radius:15px}\n.main-page .aj-phone-camera{display:none}\n.main-page .aj-phone-brand{margin:0;background:#0b0b0b;color:#fff}\n.main-page .aj-phone-track>li:first-child .aj-phone-brand{color:#ffde59}\n.main-page .aj-phone-screen img{height:clamp(155px,16vw,208px);object-fit:contain;background:#fff}\n.main-page .aj-phone-track>li:first-child .aj-phone-copy :is(h3,p){color:#fff}\n.main-page .aj-phone-track>li:first-child .aj-phone-copy .aj-phone-index{color:#ffde59}\n.main-page .aj-phone-copy{padding:10px 12px 14px;text-align:left}\n@media(max-width:959px){\n .main-page .aj-phone-track{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row;grid-auto-columns:auto;overflow:visible;scroll-snap-type:none;padding:0}\n .main-page .aj-phone-track>li:first-child{grid-column:1/-1}\n .main-page .aj-phone-track>li:first-child img{height:154px}\n .main-page .aj-phone-track>li:not(:first-child) img{height:100px}\n .main-page .aj-phone-brand{font-size:13px;padding:7px 9px}\n .main-page .aj-phone-copy h3{font-size:17px;line-height:1.18}\n .main-page .aj-phone-copy p{font-size:14px;line-height:1.25}\n .main-page .aj-phone-copy .aj-phone-index{font-size:11px!important}\n}\n</style>";
-const doodleStyle = "\n<style id=\"aj-section-doodle-style\">\n:root{\n --aj-doodle-dark:url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22420%22%20height%3D%22306%22%20viewBox%3D%220%200%20420%20306%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23ffde59%22%20stroke-opacity%3D%22.15%22%20stroke-width%3D%221.55%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M51%2042c-14%200-24%208-24%2018s10%2017%2024%2017h3l8%206-1-8c9-3%2014-8%2014-15%200-10-10-18-24-18Z%20M41%2060h1m8%200h1m8%200h1%22%2F%3E%3Cpath%20d%3D%22m155%2098%207-17%206%2017%2017%206-17%206-6%2017-7-17-17-6%2017-6Z%22%2F%3E%3Cpath%20d%3D%22M306%2034c20-7%2038-8%2046%203%205%207%202%2015-9%2019-13%206-29%206-37%2012m30-22c-11-2-32%204-39%2012-12%2012%205%2021%2024%2021%22%2F%3E%3Cpath%20d%3D%22m361%20144%2016-17%2013%208%2014-18m-14%200%2014%200%200%2013%22%2F%3E%3Cpath%20d%3D%22M82%20229c11-17%2020-17%2032%200m-24%2010c7-11%2012-11%2019%200m-11%2010h3%22%2F%3E%3Cpath%20d%3D%22M218%20252c0-10%209-18%2020-18%2012%200%2021%208%2021%2018s-9%2018-21%2018c-11%200-20-8-20-18Zm12%200%206%206%2011-12%22%2F%3E%3Cpath%20d%3D%22m295%20188%2031-9-14%2027-3-12-14-6Zm14%206%2017-15%22%2F%3E%3Cpath%20d%3D%22M24%20176v13m-6-6h12m203-128v12m-6-6h12m130%20191v13m-6-6h12%22%2F%3E%3Ccircle%20cx%3D%22116%22%20cy%3D%2251%22%20r%3D%222.4%22%2F%3E%3Ccircle%20cx%3D%22218%22%20cy%3D%22157%22%20r%3D%222.5%22%2F%3E%3Ccircle%20cx%3D%22350%22%20cy%3D%22101%22%20r%3D%222.2%22%2F%3E%3Ccircle%20cx%3D%22158%22%20cy%3D%22278%22%20r%3D%222.3%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\");\n --aj-doodle-light:url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22420%22%20height%3D%22306%22%20viewBox%3D%220%200%20420%20306%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23111111%22%20stroke-opacity%3D%22.10%22%20stroke-width%3D%221.55%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M51%2042c-14%200-24%208-24%2018s10%2017%2024%2017h3l8%206-1-8c9-3%2014-8%2014-15%200-10-10-18-24-18Z%20M41%2060h1m8%200h1m8%200h1%22%2F%3E%3Cpath%20d%3D%22m155%2098%207-17%206%2017%2017%206-17%206-6%2017-7-17-17-6%2017-6Z%22%2F%3E%3Cpath%20d%3D%22M306%2034c20-7%2038-8%2046%203%205%207%202%2015-9%2019-13%206-29%206-37%2012m30-22c-11-2-32%204-39%2012-12%2012%205%2021%2024%2021%22%2F%3E%3Cpath%20d%3D%22m361%20144%2016-17%2013%208%2014-18m-14%200%2014%200%200%2013%22%2F%3E%3Cpath%20d%3D%22M82%20229c11-17%2020-17%2032%200m-24%2010c7-11%2012-11%2019%200m-11%2010h3%22%2F%3E%3Cpath%20d%3D%22M218%20252c0-10%209-18%2020-18%2012%200%2021%208%2021%2018s-9%2018-21%2018c-11%200-20-8-20-18Zm12%200%206%206%2011-12%22%2F%3E%3Cpath%20d%3D%22m295%20188%2031-9-14%2027-3-12-14-6Zm14%206%2017-15%22%2F%3E%3Cpath%20d%3D%22M24%20176v13m-6-6h12m203-128v12m-6-6h12m130%20191v13m-6-6h12%22%2F%3E%3Ccircle%20cx%3D%22116%22%20cy%3D%2251%22%20r%3D%222.4%22%2F%3E%3Ccircle%20cx%3D%22218%22%20cy%3D%22157%22%20r%3D%222.5%22%2F%3E%3Ccircle%20cx%3D%22350%22%20cy%3D%22101%22%20r%3D%222.2%22%2F%3E%3Ccircle%20cx%3D%22158%22%20cy%3D%22278%22%20r%3D%222.3%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\");\n}\n#hajji-brand-hero,.main-page.page-section,#aj-game-bonus,.aj-faq,.hajji-offer-card,.hajji-flaticon-credit,\n.main-page.page-section>:is(#box469b85d0-a229-3c04-0701-91c7e682c887,#box17ed92ab-25ee-cdc4-c819-67f462144b1f)>.cvt-1568371626-element-body{\n background-image:var(--aj-doodle-dark)!important;\n background-size:360px auto!important;background-repeat:repeat!important;background-position:center 8px!important;\n}\n.main-page.page-section>:is(#box9e574385-d15f-664c-b1cb-ddfdf1670b23,#box005b6f7a-450c-f83f-f2c8-636fe247a4ab),\n#box9b920d7c-6ff9-229d-1166-7dca62338c39::after,\n#box9b920d7c-6ff9-229d-1166-7dca62338c39>.cvt-1568371626-element-body,\n.main-page.page-section>[data-aj-legacy-palette]>:is(.c25,.c37,.c46,.c48,.c52).cvt-1568371626-element-body:empty{\n background-image:var(--aj-doodle-light)!important;\n background-size:345px auto!important;background-repeat:repeat!important;background-position:center -26px!important;\n}\n.main-page.page-section>:is(#box469b85d0-a229-3c04-0701-91c7e682c887,#box17ed92ab-25ee-cdc4-c819-67f462144b1f)>.cvt-1568371626-element-body{\n background-image:var(--aj-doodle-dark)!important;\n}\n#aj-game-bonus,.aj-faq{background-position:left 12px!important}\n@media(max-width:600px){\n #hajji-brand-hero,.main-page.page-section,#aj-game-bonus,.aj-faq{background-size:285px auto!important}\n}\n</style>";
+const doodleStyle = "\n<style id=\"aj-section-doodle-style\">\n:root{\n --aj-doodle-dark:url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22420%22%20height%3D%22306%22%20viewBox%3D%220%200%20420%20306%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23ffde59%22%20stroke-opacity%3D%22.15%22%20stroke-width%3D%221.55%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M51%2042c-14%200-24%208-24%2018s10%2017%2024%2017h3l8%206-1-8c9-3%2014-8%2014-15%200-10-10-18-24-18Z%20M41%2060h1m8%200h1m8%200h1%22%2F%3E%3Cpath%20d%3D%22m155%2098%207-17%206%2017%2017%206-17%206-6%2017-7-17-17-6%2017-6Z%22%2F%3E%3Cpath%20d%3D%22M306%2034c20-7%2038-8%2046%203%205%207%202%2015-9%2019-13%206-29%206-37%2012m30-22c-11-2-32%204-39%2012-12%2012%205%2021%2024%2021%22%2F%3E%3Cpath%20d%3D%22m361%20144%2016-17%2013%208%2014-18m-14%200%2014%200%200%2013%22%2F%3E%3Cpath%20d%3D%22M82%20229c11-17%2020-17%2032%200m-24%2010c7-11%2012-11%2019%200m-11%2010h3%22%2F%3E%3Cpath%20d%3D%22M218%20252c0-10%209-18%2020-18%2012%200%2021%208%2021%2018s-9%2018-21%2018c-11%200-20-8-20-18Zm12%200%206%206%2011-12%22%2F%3E%3Cpath%20d%3D%22m295%20188%2031-9-14%2027-3-12-14-6Zm14%206%2017-15%22%2F%3E%3Cpath%20d%3D%22M24%20176v13m-6-6h12m203-128v12m-6-6h12m130%20191v13m-6-6h12%22%2F%3E%3Ccircle%20cx%3D%22116%22%20cy%3D%2251%22%20r%3D%222.4%22%2F%3E%3Ccircle%20cx%3D%22218%22%20cy%3D%22157%22%20r%3D%222.5%22%2F%3E%3Ccircle%20cx%3D%22350%22%20cy%3D%22101%22%20r%3D%222.2%22%2F%3E%3Ccircle%20cx%3D%22158%22%20cy%3D%22278%22%20r%3D%222.3%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\");\n --aj-doodle-light:url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22420%22%20height%3D%22306%22%20viewBox%3D%220%200%20420%20306%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23111111%22%20stroke-opacity%3D%22.10%22%20stroke-width%3D%221.55%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M51%2042c-14%200-24%208-24%2018s10%2017%2024%2017h3l8%206-1-8c9-3%2014-8%2014-15%200-10-10-18-24-18Z%20M41%2060h1m8%200h1m8%200h1%22%2F%3E%3Cpath%20d%3D%22m155%2098%207-17%206%2017%2017%206-17%206-6%2017-7-17-17-6%2017-6Z%22%2F%3E%3Cpath%20d%3D%22M306%2034c20-7%2038-8%2046%203%205%207%202%2015-9%2019-13%206-29%206-37%2012m30-22c-11-2-32%204-39%2012-12%2012%205%2021%2024%2021%22%2F%3E%3Cpath%20d%3D%22m361%20144%2016-17%2013%208%2014-18m-14%200%2014%200%200%2013%22%2F%3E%3Cpath%20d%3D%22M82%20229c11-17%2020-17%2032%200m-24%2010c7-11%2012-11%2019%200m-11%2010h3%22%2F%3E%3Cpath%20d%3D%22M218%20252c0-10%209-18%2020-18%2012%200%2021%208%2021%2018s-9%2018-21%2018c-11%200-20-8-20-18Zm12%200%206%206%2011-12%22%2F%3E%3Cpath%20d%3D%22m295%20188%2031-9-14%2027-3-12-14-6Zm14%206%2017-15%22%2F%3E%3Cpath%20d%3D%22M24%20176v13m-6-6h12m203-128v12m-6-6h12m130%20191v13m-6-6h12%22%2F%3E%3Ccircle%20cx%3D%22116%22%20cy%3D%2251%22%20r%3D%222.4%22%2F%3E%3Ccircle%20cx%3D%22218%22%20cy%3D%22157%22%20r%3D%222.5%22%2F%3E%3Ccircle%20cx%3D%22350%22%20cy%3D%22101%22%20r%3D%222.2%22%2F%3E%3Ccircle%20cx%3D%22158%22%20cy%3D%22278%22%20r%3D%222.3%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\");\n}\n#hajji-brand-hero,.main-page.page-section,#aj-game-bonus,.aj-faq,.hajji-offer-card,.hajji-flaticon-credit,\n.main-page.page-section>:is(#box469b85d0-a229-3c04-0701-91c7e682c887,#box17ed92ab-25ee-cdc4-c819-67f462144b1f)>.cvt-1568371626-element-body{\n background-image:var(--aj-doodle-dark)!important;\n background-size:360px auto!important;background-repeat:repeat!important;background-position:center 8px!important;\n}\n.main-page.page-section>:is(#box9e574385-d15f-664c-b1cb-ddfdf1670b23),\n#box9b920d7c-6ff9-229d-1166-7dca62338c39::after,\n#box9b920d7c-6ff9-229d-1166-7dca62338c39>.cvt-1568371626-element-body,\n.main-page.page-section>[data-aj-legacy-palette]>:is(.c25,.c37,.c46,.c48,.c52).cvt-1568371626-element-body:empty{\n background-image:var(--aj-doodle-light)!important;\n background-size:345px auto!important;background-repeat:repeat!important;background-position:center -26px!important;\n}\n.main-page.page-section>:is(#box469b85d0-a229-3c04-0701-91c7e682c887,#box17ed92ab-25ee-cdc4-c819-67f462144b1f)>.cvt-1568371626-element-body{\n background-image:var(--aj-doodle-dark)!important;\n}\n#aj-game-bonus,.aj-faq{background-position:left 12px!important}\n@media(max-width:600px){\n #hajji-brand-hero,.main-page.page-section,#aj-game-bonus,.aj-faq{background-size:285px auto!important}\n}\n</style>";
 const mobileHeroStyle = "\n<style id=\"aj-mobile-hero-fix\">\n/* Keep the mobile hero independent of the old fixed-size canvas and desktop grid. */\n@media(max-width:959px){\n #hajji-brand-hero{\n   display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;\n   width:100%;min-width:0;max-width:none;height:auto;min-height:0;max-height:none;\n   gap:clamp(10px,3vw,18px);overflow:visible;text-align:center;\n   padding-block:clamp(20px,5vw,46px);\n   padding-inline:max(16px,calc((100% - 660px)/2));\n }\n #hajji-brand-hero > :is(h1,.benefits,.promise,.aj-motion-demo,.aj-hero-steps,button[data-hajji-checkout]){\n   width:100%;min-width:0;max-width:100%;height:auto;max-height:none;flex:none;align-self:auto;\n }\n #hajji-brand-hero h1{font-size:clamp(27px,8.2vw,53px);line-height:1.04;white-space:normal;text-wrap:balance}\n #hajji-brand-hero h1 .hero-title-main{font-size:.92em;line-height:1.07}\n #hajji-brand-hero .benefits{gap:6px}\n #hajji-brand-hero .benefits li{padding:5px 8px;font-size:clamp(10px,2.7vw,14px)}\n #hajji-brand-hero .promise{padding-top:9px;line-height:1.2;white-space:normal;overflow:visible}\n #hajji-brand-hero .promise small{margin-top:4px;line-height:1.3}\n #hajji-brand-hero .aj-demo-screen{min-width:0}\n #hajji-brand-hero .aj-demo-controls label{min-width:0}\n #hajji-brand-hero .aj-hero-steps{grid-template-columns:repeat(2,minmax(0,1fr))}\n #hajji-brand-hero button[data-hajji-checkout]{min-height:54px;padding:11px 14px}\n}\n</style>";
-const styledLanding = renderAutojualanFaq(await renderGameBonus(renderTestimonialPreview(renderMemberGallery(renderProblemSolutionStyle(landing))),root));
+const styledLanding = renderAutojualanFaq(await renderGameBonus(renderMemberGallery(renderProblemSolutionStyle(landing)),root));
 const generatedReference = styledLanding.replace('<meta id="viewport-meta" name="viewport" content="width=device-width">', '<meta id="viewport-meta" name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">').replace('</head>',editorialStyle+doodleStyle+mobileHeroStyle+'</head>');
 await fs.writeFile(new URL('public/jualagi-reference.html',root),generatedReference);
 const directPath = new URL('public/home-jualagi.html',root);
