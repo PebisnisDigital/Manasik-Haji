@@ -736,9 +736,16 @@ const renderAboutPreview = (html) => {
   return html.replace('</head>', css + '</head>')
     .replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/i, policy => policy.replace('img-src data: ', 'img-src data: ' + sources.join(' ') + ' '));
 };
+const ebookBonusHeight = {d: 570, m: 530};
+const ebookBanner = 'bonus-ebook-whatsapp.webp';
+const renderEbookBonus = () =>
+  '<section id="bonus-ebook" class="aj-ebook-bonus" aria-labelledby="aj-ebook-heading">'
+  + '<h2 id="aj-ebook-heading">Bonus Tambahan E-book</h2>'
+  + '<img width="900" height="1125" loading="lazy" decoding="async" src="./lp3-media/'+ebookBanner+'" alt="Bonus e-book AUTOJUALAN: Trik Jualan Efektif di WhatsApp">'
+  + '</section>';
 const memberGalleryLayout = {
-  d: { before: 20261, after: 23251, height: 680 },
-  m: { before: 22590, after: 24112, height: 890 },
+  d: { before: 20261, after: 23251, height: 680 + ebookBonusHeight.d },
+  m: { before: 22590, after: 24112, height: 890 + ebookBonusHeight.m },
 };
 const renderMemberGallery = (html) => {
   const backdrop = 'box9e574385-d15f-664c-b1cb-ddfdf1670b23';
@@ -784,9 +791,12 @@ const renderMemberGallery = (html) => {
   const {at,end} = locate(backdrop);
   const open = html.indexOf('>',at)+1;
   if (open <= at || !html.slice(open,end).includes('element-body')) throw Error('Missing gallery backdrop body');
-  html = html.slice(0,open)+section+'</div>'+html.slice(end);
+  html = html.slice(0,open)+renderEbookBonus()+section+'</div>'+html.slice(end);
   const style = `<style id="aj-phone-gallery-style">
 .main-page.page-section>#${backdrop}{height:${memberGalleryLayout.d.height}px!important;background:#ffffff;filter:none!important}
+.main-page .aj-ebook-bonus{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;height:${ebookBonusHeight.d}px;padding:20px 16px;text-align:center;color:#0b0b0b}
+.main-page #aj-ebook-heading{margin:0;font:800 36px/1.15 var(--aj-heading-font)}
+.aj-ebook-bonus img{display:block;width:366px;max-width:100%;height:auto;aspect-ratio:4/5;border-radius:14px;box-shadow:0 12px 24px #0003}
 .main-page .aj-phone-gallery{box-sizing:border-box;max-width:1140px;margin:0 auto;padding:48px 24px 30px;color:#111111}
 .aj-phone-gallery header{text-align:center;margin:0 auto 25px}
 .main-page .aj-phone-gallery-kicker{display:inline-block;margin:0 0 8px;padding:5px 12px;border:1px solid #d9d9d9;border-radius:99px;color:#6b5700;font:850 13px/1.2 var(--aj-heading-font)!important;letter-spacing:.14em}
@@ -810,6 +820,9 @@ const renderMemberGallery = (html) => {
 .aj-phone-track:focus-visible,.aj-phone-nav button:focus-visible{outline:2px solid #6b5700;outline-offset:2px}
 @media(max-width:959px){
 .main-page.page-section>#${backdrop}{height:${memberGalleryLayout.m.height}px!important}
+.main-page .aj-ebook-bonus{height:${ebookBonusHeight.m}px;gap:14px}
+.main-page #aj-ebook-heading{font-size:31px}
+.aj-ebook-bonus img{width:340px}
 .main-page .aj-phone-gallery{width:480px;padding:52px 18px 17px}
 .aj-phone-gallery header{margin-bottom:18px}.main-page .aj-phone-gallery-kicker{font-size:16px}
 .main-page #aj-phone-gallery-title{font-size:33px}.main-page .aj-phone-gallery header>p:last-child{font-size:21px}
@@ -1276,7 +1289,7 @@ const renderContentsHeading = (html) => {
     + '@media(max-width:959px){.main-page .aj-ai-class{grid-template-columns:minmax(0,1fr);gap:10px;margin:14px 0 0;padding:11px}.main-page .aj-ai-class-copy h3{font-size:27px}.main-page .aj-ai-class-copy p{font-size:17px;line-height:1.3}}'
     + '</style>';
   const assets = ['https://autojualan.biz.id','https://hajji.digital','http://127.0.0.1:5207']
-    .flatMap(origin=>aiCourses.map(({banner})=>origin+'/lp3-media/'+banner)).join(' ');
+    .flatMap(origin=>[...aiCourses.map(({banner})=>banner),ebookBanner].map(banner=>origin+'/lp3-media/'+banner)).join(' ');
   return html.replace('</head>', style + '</head>')
     .replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/i,policy=>policy.replace('img-src data: ','img-src data: '+assets+' '));
 };
