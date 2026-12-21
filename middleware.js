@@ -59,13 +59,45 @@ async function recordTraffic(request,target){
   if(!response.ok)console.warn('[affiliate-traffic] RPC rejected:',response.status);
  }catch{console.warn('[affiliate-traffic] recording unavailable');/* Analytics must never block member access or checkout. */}
 }
+function autojualanHost(host) {
+ return ['autojualan.biz.id','www.autojualan.biz.id'].includes(host)
+   || (process.env.VERCEL_ENV==='preview' && /^manasik-haji-[a-z0-9-]+-jualdigital\.vercel\.app$/.test(host));
+}
+function marketingKey(key) {
+ return key==='ref'||/^utm_[a-z_]+$/i.test(key)||['fbclid','gclid','ttclid','msclkid'].includes(key);
+}
+// Preserve short links on the public domain. Redirect old sales links before counting visits.
+function affiliateDestination(url, target) {
+ if(target?.channel!=='game' || ['access','mitra','open-checkout','token'].some(key=>url.searchParams.has(key)))return null;
+ const legacy=['hajji.digital','www.hajji.digital'].includes(url.hostname);
+ if(!legacy&&!autojualanHost(url.hostname))return null;
+ const slug=referralSlug(url);
+ if(legacy || (!slug && url.pathname!=='/')){
+  const dest=new URL(legacy?'https://autojualan.biz.id':url.origin);
+  dest.pathname=slug?'/'+slug:'/';
+  for(const [key,value] of url.searchParams)if(marketingKey(key)&&key!=='ref')dest.searchParams.append(key,value);
+  if(!slug)dest.searchParams.set('ref',target.code);
+  return new Response(null,{status:307,headers:{...cacheHeaders,Location:dest.href}});
+ }
+ const dest=new URL(url.href);
+ dest.pathname='/autojualan-lp.html';
+ dest.searchParams.set('ref',target.code);
+ return new Response(null,{headers:{...cacheHeaders,'x-middleware-rewrite':dest.href}});
+}
 export default async function middleware(request,event){
  const url=new URL(request.url),route=classify(url);
- if(request.method==='GET'&&!route.protected){
-  const target=trafficTarget(url);if(target){const task=recordTraffic(request,target);if(typeof event?.waitUntil==='function')event.waitUntil(task);else await task;}
+ const navigation=request.method==='GET'||request.method==='HEAD';
+ if(navigation&&!route.protected){
+  const target=trafficTarget(url);
+  const affiliate=affiliateDestination(url,target);
+  if(affiliate?.status===307)return affiliate;
+  if(target&&request.method==='GET'){
+   const task=recordTraffic(request,target);
+   if(typeof event?.waitUntil==='function')event.waitUntil(task);else await task;
+  }
+  if(affiliate)return affiliate;
  }
  // Keep original game entry, ticket handoffs, tenant URLs and private routes intact.
- const navigation=request.method==='GET'||request.method==='HEAD';
  if(navigation&&/^\/materikulwa(?:\.html)?\/?$/i.test(url.pathname))return redirect(url,'/admin.html#materikulwa');
  const send=(path,ref)=>{const target=new URL(url.href);target.pathname=path;target.hash='';if(ref)target.searchParams.set('ref',ref.toUpperCase());return new Response(null,{status:307,headers:{...cacheHeaders,Location:target.href}});};
  // Retire the old public entrance; preserve its private gameplay routes (e.g. Level 1 Miqat).
@@ -89,17 +121,14 @@ export default async function middleware(request,event){
   const target=new URL(url.href);target.pathname='/landing-autojualan.html';target.hash='';target.searchParams.set('ref',slug.toUpperCase());
   return new Response(null,{headers:{...cacheHeaders,'x-middleware-rewrite':target.href}});
  }
- const marketingOnly=[...url.searchParams.keys()].every(k=>k==='ref'||/^utm_[a-z_]+$/i.test(k)||['fbclid','gclid','ttclid','msclkid'].includes(k));
+ const marketingOnly=[...url.searchParams.keys()].every(marketingKey);
  const ref=url.searchParams.get('ref')||'';
  if(navigation&&!route.protected&&marketingOnly){
   if(url.pathname==='/'&&/^lp2$/i.test(ref))return send('/lp2');
   if(url.pathname==='/'&&/^lp1$/i.test(ref)){url.searchParams.delete('ref');return send('/lp3');}
   if(url.pathname==='/'){
-   // Only the direct AUTOJUALAN homepage changes. Preserve affiliate, member and tenant flows.
-   const autojualanHost = ['autojualan.biz.id','www.autojualan.biz.id'].includes(url.hostname)
-     || (process.env.VERCEL_ENV==='preview' && /^manasik-haji-[a-z0-9-]+-jualdigital\.vercel\.app$/.test(url.hostname));
    const target=new URL(url.href);
-   target.pathname=autojualanHost && !ref ? '/autojualan-lp.html' : '/home-jualagi.html';
+   target.pathname=autojualanHost(url.hostname) && !ref ? '/autojualan-lp.html' : '/home-jualagi.html';
    target.hash='';
    return new Response(null,{headers:{...cacheHeaders,'x-middleware-rewrite':target.href}});
   }

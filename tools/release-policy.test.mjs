@@ -994,16 +994,62 @@ test('the AUTOJUALAN Manasik bonus inserts game features, Affiliate menus and 12
  assert.match(html,/connect-src 'none'/);assert.doesNotMatch(html,/data-hajji-checkout|<iframe/);
 });
 
-test('AUTOJUALAN standalone LP changes only direct visits, leaving existing integrations alone', async () => {
+test('AUTOJUALAN homepage serves direct and affiliate visits, preserving other routes', async () => {
   for (const [route, expected] of [
     ['https://autojualan.biz.id/', '/autojualan-lp.html'],
     ['https://autojualan.biz.id/?utm_source=wa', '/autojualan-lp.html'],
-    ['https://autojualan.biz.id/?ref=MITRA-DEMO', '/home-jualagi.html'],
-    ['https://autojualan.biz.id/MITRA-DEMO', '/landing-autojualan.html'],
+    ['https://autojualan.biz.id/?ref=MITRA-DEMO', '/autojualan-lp.html'],
+    ['https://autojualan.biz.id/MITRA-DEMO', '/autojualan-lp.html'],
     ['https://autojualan.biz.id/?open-checkout=1', '/home-jualagi.html'],
     ['https://hajji.digital/', '/home-jualagi.html'],
   ]) {
     const response = await middleware(new Request(route, { method: 'HEAD' }));
     assert.equal(new URL(response.headers.get('x-middleware-rewrite')).pathname, expected, route);
   }
+});
+
+test('AUTOJUALAN shares one homepage for both link formats and counts only the final visit',async()=>{
+ const origin='https://autojualan.biz.id';
+ for(const [link,code] of [
+   [origin+'/ViNiJu?ref=OTHER&utm_source=wa','VINIJU'],
+   [origin+'/mitra-demo/?utm_source=wa','MITRA-DEMO'],
+   [origin+'/?ref=viniju&utm_source=wa','VINIJU'],
+   [origin+'/?ref=HJ-123456789ABC&utm_source=wa','HJ-123456789ABC'],
+   ['https://hajji.digital/mitra-demo?utm_source=wa&ref=OTHER','MITRA-DEMO'],
+   ['https://hajji.digital/?ref=viniju&utm_source=wa','VINIJU'],
+   ['https://hajji.digital/index.html?ref=HJ-123456789ABC&utm_source=wa','HJ-123456789ABC'],
+   ['https://hajji.digital/lp3?ref=HJ-123456789ABC&utm_source=wa','HJ-123456789ABC'],
+   [origin+'/lp3?ref=mitra-demo&utm_source=wa','MITRA-DEMO']
+ ]){
+  for(const method of ['GET','HEAD']){
+   let url=new URL(link),visits=0;
+   for(let i=0;i<4;i++){
+    const response=await middleware(new Request(url,{method,headers:{'user-agent':'TestBot'}}),{waitUntil(){visits++}});
+    if(response.status===307){
+     assert.equal(visits,0,link);url=new URL(response.headers.get('location'));continue;
+    }
+    assert.equal(response.status,200,link);
+    assert.equal(url.origin,origin,link);
+    assert.equal(landingReferral(url),code,link);
+    assert.equal(url.searchParams.get('utm_source'),'wa',link);
+    const target=new URL(response.headers.get('x-middleware-rewrite'));
+    assert.equal(target.pathname,'/autojualan-lp.html',link);
+    assert.equal(target.searchParams.get('ref'),code,link);
+    assert.equal(visits,method==='GET'?1:0,link);
+    break;
+   }
+   assert.ok(!url.pathname.endsWith('/') || url.pathname==='/',link);
+   assert.equal(url.origin,origin);
+   assert.equal(new URL((await middleware(new Request(url,{method:'HEAD'}))).headers.get('x-middleware-rewrite')).pathname,'/autojualan-lp.html');
+  }
+ }
+});
+test('Affiliate routing leaves KULWA, checkout and member access on their own routes', async()=>{
+ for(const origin of ['https://autojualan.biz.id','https://hajji.digital']){
+  const request=path=>middleware(new Request(origin+path,{method:'HEAD'}));
+  assert.equal(new URL((await request('/kulwa/viniju')).headers.get('x-middleware-rewrite')).pathname,'/kulwa.html');
+  assert.equal(new URL((await request('/?access=1&ref=viniju')).headers.get('location')).pathname,'/akses-member.html');
+  assert.equal((await request('/landing-autojualan.html?open-checkout=1&ref=viniju')).headers.get('x-middleware-next'),'1');
+  assert.equal((await request('/autojualan?ref=viniju')).status,303);
+ }
 });
