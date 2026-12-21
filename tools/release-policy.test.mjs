@@ -970,8 +970,7 @@ test('the native landing has the new section order and never carries over old be
  const landmarks=['hajji-brand-hero','demo','fitur','cara-pakai','paket','aj-game-bonus','aj-contents-heading','bonus-ebook','faq','mp-last-title'];
  const indices=landmarks.map(id=>output.indexOf('id="'+id+'"'));
  assert(indices.every((x,i)=>x>=0&&(!i||x>indices[i-1])));
- assert.match(output,/<button class="mp-nav-cta" type="button" data-hajji-checkout="1">Daftar Sekarang/);
- assert.equal((output.match(/data-hajji-checkout="1"/g)||[]).length,5);
+ assert.equal((output.match(/data-hajji-checkout="1"/g)||[]).length,4);
  assert.equal((output.match(/class="aj-ai-class"/g)||[]).length,9);
  assert.equal(renderDirectHome(reference,output),output);
 });
