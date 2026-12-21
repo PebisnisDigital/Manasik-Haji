@@ -104,6 +104,27 @@ galleryStyle.textContent=`
  #bukti [data-aj-gallery-toggle]:focus-visible{outline:2px solid #ffea00;outline-offset:3px}
 `
 document.head.append(galleryStyle)
+const dailyGalleryPart='./bagian/07-gaya-terbaru.html'
+files[dailyGalleryPart]=files[dailyGalleryPart]
+ .replace("gaya baru tiap minggu:","Update Konten Setiap Hari")
+ .replace("Gaya terbaru, <span class=\"sorot\">update setiap minggu</span>","Konten terbaru, <span class=\"sorot\">update setiap Pagi, Siang, Sore, Malam</span>")
+ .replace("Cocok buat mengejar monetisasi: tiap video tampil beda, channel-mu nggak monoton. Ketuk untuk tonton contohnya.","Jadwal promosi berjalan di empat waktu: pagi, siang, sore, dan malam. Ketuk kartu untuk melihat contoh videonya.")
+ .replace("Mulai bikin video →","AKTIFKAN AUTOJUALANMU")
+ .replace(/<button aria-label="Geser ke (?:kiri|kanan)" class="gt-panah gt-(?:kiri|kanan)" type="button">[^<]*<\/button>\s*/g,'')
+const dailyGalleryStyle=document.createElement('style')
+dailyGalleryStyle.textContent=`
+ #gaya-terbaru .gt-daftar{scrollbar-width:none}
+ #gaya-terbaru .gt-daftar::-webkit-scrollbar{display:none}
+ #gaya-terbaru .gt-carousel[data-aj-stepped]{overflow:hidden}
+ #gaya-terbaru .gt-carousel[data-aj-stepped] .gt-daftar{
+  display:flex!important;gap:13px;overflow:visible!important;width:max-content;
+  max-width:none;scroll-snap-type:none!important;will-change:transform;padding-inline:0
+ }
+ #gaya-terbaru .gt-carousel[data-aj-stepped] .gt-daftar>li{
+  width:clamp(148px,19vw,200px);flex:0 0 clamp(148px,19vw,200px)
+ }
+`
+document.head.append(dailyGalleryStyle)
 const sections=Object.keys(files).sort().map(k=>files[k])
 const one=(s,p=document)=>p.querySelector(s)
 const all=(s,p=document)=>[...p.querySelectorAll(s)]
@@ -295,8 +316,58 @@ function showMovie(data,trigger){
  modal.onkeydown=e=>{if(e.key==='Escape')close()}
  one('button',modal).onclick=close;one('button',modal).focus();focusSound(v)
 }
+function initDailyGallery(wrap,items){
+ const list=one('.gt-daftar',wrap),viewport=one('.gt-carousel',wrap)
+ const cards=Array.from(list.children)
+ const activate=(el,i)=>{
+  const button=one('.gt-kartu',el)
+  if(button&&items[i])button.onclick=()=>showMovie(items[i],button)
+ }
+ cards.forEach(activate)
+ if(reduced||cards.length<2||typeof list.animate!=='function')return
+ viewport.setAttribute('data-aj-stepped','')
+ let seam,animation,visible=false
+ cards.slice(0,8).forEach((card,i)=>{
+  const clone=card.cloneNode(true)
+  clone.setAttribute('aria-hidden','true')
+  one('.gt-kartu',clone).tabIndex=-1
+  const v=one('video',clone)
+  if(v)v.removeAttribute('src')
+  activate(clone,i)
+  if(!seam)seam=clone
+  list.append(clone)
+ })
+ const dwell=1500
+ function sync(){
+  if(!animation)return
+  if(!visible||document.hidden||one('.gt-lapis')||list.matches(':has(:focus-visible)'))animation.pause()
+  else animation.play()
+ }
+ function rebuild(){
+  const width=seam.offsetLeft-cards[0].offsetLeft
+  if(width<=0)return
+  const time=animation?.currentTime??0
+  animation?.cancel()
+  animation=list.animate([{transform:'translate3d(0,0,0)'},{transform:'translate3d(-'+width+'px,0,0)'}],{
+   duration:cards.length*dwell,iterations:Infinity,easing:'steps('+cards.length+', end)'
+  })
+  animation.currentTime=time
+  sync()
+ }
+ list.addEventListener('focusin',event=>{
+  const item=event.target.closest('li'),i=cards.indexOf(item)
+  if(animation&&i>=0&&event.target.matches(':focus-visible')){animation.currentTime=i*dwell;sync()}
+ })
+ list.addEventListener('focusout',()=>requestAnimationFrame(sync))
+ document.addEventListener('visibilitychange',sync)
+ new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()},{threshold:.06}).observe(viewport)
+ new MutationObserver(sync).observe(root,{childList:true})
+ rebuild()
+ if(typeof ResizeObserver==='function')new ResizeObserver(rebuild).observe(viewport)
+}
 for(const [selector,items] of [['#monet',media.gaya],['#gaya-terbaru',media.baru]]){
  const wrap=one(selector)
+ if(selector==='#gaya-terbaru'){initDailyGallery(wrap,items);continue}
  all('.gt-kartu',wrap).forEach((card,i)=>{
   observe.observe(one('video',card));card.onclick=()=>showMovie(items[i],card)
  })
