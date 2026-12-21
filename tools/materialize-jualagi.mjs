@@ -1042,6 +1042,14 @@ const aiCourses = [
       'Belajar menghubungkan pembayaran dan membuka akses member setelah transaksi terverifikasi. Coba dulu alur pembayaran berhasil, tertunda, dan gagal sebelum menerima pembayaran sungguhan.',
     ],
   },
+  {
+    id: 'kelas-ai-baca-bales-email', titleId: 'aj-ai-class-three-title', number: '03',
+    banner: 'kelas-ai-03-baca-bales-email.webp', title: 'Baca & Bales Email Dikerjain AI',
+    descriptions: [
+      'Belajar pakai AI untuk merangkum email yang masuk dan memilah mana yang perlu dibalas dulu, seperti pertanyaan pembeli atau revisi dari klien.',
+      'Praktik bikin draf balasan dengan gaya bahasa sendiri dan atur ringkasan harian dari Gmail yang terhubung. Balasan baru dikirim setelah Anda cek dan setujui.',
+    ],
+  },
 ];
 const aiClassBand = { d: { from: 8712, height: 310 * aiCourses.length }, m: { from: 8839, height: 505 * aiCourses.length } };
 const removeEmptyLegacyMediaSection = (html) => {
