@@ -85,6 +85,22 @@ bonusAiStyle.textContent = `#landing .aj-bonus-ai-grid {
 
 `
 document.head.append(bonusAiStyle)
+// Keep the existing gallery media and accessible names, without its visible labels.
+const galleryPart='./bagian/03-bukti.html'
+files[galleryPart]=files[galleryPart]
+ .replace(/<div class="crs-head">[\s\S]*?<\/div><\/div>(?=<div class="crs-track">)/g,'')
+ .replace(/<div class="crs-cap"><div class="crs-no">[^<]*<\/div><div class="crs-title">[^<]*<\/div><\/div>/g,'')
+ .replace(/<div class="crs-foot">[\s\S]*?<\/div>/g,'<div class="aj-gallery-controls"><button type="button" data-aj-gallery-toggle hidden style="display:none">Jeda slide</button></div>')
+ .replace('Bikin video seperti ini →','Bikin konten seperti ini →')
+const galleryStyle=document.createElement('style')
+galleryStyle.textContent=`
+ #bukti .crs-track{scrollbar-width:none}
+ #bukti .crs-track::-webkit-scrollbar{display:none}
+ #bukti .aj-gallery-controls{text-align:right;margin:.4rem 0 0}
+ #bukti [data-aj-gallery-toggle]{appearance:none;background:transparent;color:inherit;font:inherit;font-size:.8rem;border:1px solid #6b672b;border-radius:999px;padding:.25rem .65rem;cursor:pointer}
+ #bukti [data-aj-gallery-toggle]:focus-visible{outline:2px solid #ffea00;outline-offset:3px}
+`
+document.head.append(galleryStyle)
 const sections=Object.keys(files).sort().map(k=>files[k])
 const one=(s,p=document)=>p.querySelector(s)
 const all=(s,p=document)=>[...p.querySelectorAll(s)]
@@ -172,14 +188,24 @@ one('.hero-demo-penuh').onclick=()=>{
 document.addEventListener('fullscreenchange',()=>{hero.controls=document.fullscreenElement===hero})
 function stride(row){return row.children[1].offsetLeft-row.children[0].offsetLeft}
 const track=one('.crs-track')
-function updateTrack(){
- all('.crs-prev').forEach(b=>b.disabled=track.scrollLeft<3)
- all('.crs-next').forEach(b=>b.disabled=track.scrollLeft+track.clientWidth>=track.scrollWidth-3)
- all('.crs-pos').forEach(pos=>pos.textContent=String(Math.round(track.scrollLeft/stride(track))+1).padStart(2,'0')+' / '+media.demo.length)
+let activeCard, galleryVisible=false,galleryPaused=false
+const galleryToggle=one('[data-aj-gallery-toggle]')
+if(galleryToggle&&!reduced){
+ galleryToggle.hidden=false
+ galleryToggle.style.removeProperty('display')
+ galleryToggle.onclick=()=>{
+  galleryPaused=!galleryPaused
+  galleryToggle.textContent=galleryPaused?'Jalankan slide':'Jeda slide'
+ }
+ setInterval(()=>{
+  if(!galleryVisible||galleryPaused||activeCard||document.hidden||
+   track.matches(':hover,:focus-within')||track.children.length<2)return
+  const end=track.scrollWidth-track.clientWidth
+  if(end<4)return
+  if(track.scrollLeft>=end-4)track.scrollTo({left:0,behavior:'instant'})
+  else track.scrollBy({left:stride(track),behavior:'smooth'})
+ },3100)
 }
-track.onscroll=updateTrack
-for(const [key,n] of [['prev',-1],['next',1]])all('.crs-'+key).forEach(b=>b.onclick=()=>track.scrollBy({left:n*stride(track),behavior:'smooth'}))
-let activeCard
 function stopCard(){
  if(!activeCard)return
  const v=one('video',activeCard)
@@ -195,7 +221,7 @@ all('.crs-card').forEach((card,i)=>card.onclick=()=>{
  v.onended=stopCard;v.addEventListener('silence',stopCard)
  focusSound(v)
 })
-new IntersectionObserver(([e])=>{if(!e.isIntersecting)stopCard()}).observe(track)
+new IntersectionObserver(([e])=>{galleryVisible=e.isIntersecting;if(!galleryVisible)stopCard()},{threshold:.12}).observe(track)
 const counter=one('.dv-angka')
 const count=Number(counter.textContent.replaceAll('.',''))
 const countIO=new IntersectionObserver(([e])=>{
