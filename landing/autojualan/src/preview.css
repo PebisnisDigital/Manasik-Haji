@@ -1,7 +1,4 @@
 #landing .crs-play[hidden]{display:none}
-#landing .emg-panggung{touch-action:pan-y;cursor:ew-resize}
-#landing .emg-suara[aria-pressed=true]{background:#6035ed}
 #landing .tlp-layar video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#101126}
 #landing .tlp-slide{cursor:pointer}
 #landing .tlp-layar.is-playing .tlp-chip,#landing .tlp-layar.is-playing .tlp-dur{display:none}
-#landing .simulasi{margin:16px 0 0;border-radius:14px;padding:14px;background:#fff7df;font-weight:700;color:#17152a;text-align:center}

@@ -55,3 +55,14 @@
 #landing #checkout .beli-field{min-width:0}
 #landing #checkout #checkout-status:empty{display:none}
 #landing #checkout #retry-settings{margin-bottom:18px}
+
+#landing #member-login{position:fixed;inset:0;margin:auto;width:min(420px,92vw);max-height:90dvh;padding:28px 22px;background:#111;color:white;border:1px solid var(--bingkai);border-radius:20px;text-align:left;overflow:auto}
+#member-login::backdrop{background:#000b}
+#landing #member-login h2{font-size:23px;line-height:1.2;margin:0 28px 10px 0;color:var(--aksen);text-align:left}
+#landing #member-login p{font-size:15px;line-height:1.45;margin:10px 0}
+#landing #member-login label{display:block;font-weight:700;font-size:15px;margin:12px 0}
+#landing #member-login input{display:block;width:100%;margin-top:5px;color:#fff;background:#222;border:1px solid #666;padding:12px;border-radius:10px;font:inherit;font-size:16px}
+#landing #member-login .btn{width:100%;justify-content:center}
+#landing #member-login [hidden],#landing #member-login:not([open]){display:none!important}
+#landing #close-member-login{position:absolute;right:10px;top:12px;width:42px;height:42px;border:0;background:transparent;color:white;font-size:28px;cursor:pointer}
+#member-login-status[data-state=error]{color:#ffaeae}

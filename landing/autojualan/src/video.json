@@ -384,41 +384,6 @@
       "baru": false
     }
   ],
-  "bahasa": [
-    {
-      "id": "cvt",
-      "kode": "ID",
-      "nama": "Indonesia",
-      "judul": "Motor matic tanpa gigi, kok bisa ngebut?",
-      "tab": "Motor matic",
-      "ket": "Narasi Bahasa Indonesia · subtitle Indonesia",
-      "src": "/landing/newlp/demo/cvt.mp4",
-      "poster": "/landing/newlp/demo/cvt.webp",
-      "posterSm": "/landing/newlp/demo/cvt-sm.webp"
-    },
-    {
-      "id": "en-onion",
-      "kode": "EN",
-      "nama": "English",
-      "judul": "Why does cutting an onion make you cry?",
-      "tab": "Bawang",
-      "ket": "Narasi English (US) · subtitle English",
-      "src": "/landing/newlp/demo/en-onion.mp4",
-      "poster": "/landing/newlp/demo/en-onion.webp",
-      "posterSm": "/landing/newlp/demo/en-onion-sm.webp"
-    },
-    {
-      "id": "en-pyramid",
-      "kode": "EN",
-      "nama": "English",
-      "judul": "How did they move stones heavier than a car?",
-      "tab": "Piramida",
-      "ket": "Narasi English (US) · subtitle English",
-      "src": "/landing/newlp/demo/en-pyramid.mp4",
-      "poster": "/landing/newlp/demo/en-pyramid-sm.webp",
-      "posterSm": "/landing/newlp/demo/en-pyramid-sm.webp"
-    }
-  ],
   "cerita": [
     {
       "id": "remaja-1990",
@@ -825,28 +790,6 @@
       "dur": "3:42",
       "src": "/landing/newlp/thinking-panjang/diponegoro.mp4",
       "poster": "/landing/newlp/thinking-panjang/diponegoro.jpg"
-    }
-  ],
-  "edits": [
-    {
-      "nama": "Update teknologi",
-      "prefix": "/edit-motion/lp/chatgpt-"
-    },
-    {
-      "nama": "Edukasi psikologi",
-      "prefix": "/edit-motion/lp/psikologi-"
-    },
-    {
-      "nama": "Personal branding",
-      "prefix": "/edit-motion/lp/personal-brand-"
-    },
-    {
-      "nama": "Konten kreator",
-      "prefix": "/edit-motion/lp/studio-"
-    },
-    {
-      "nama": "Presenter produk",
-      "prefix": "/edit-motion/lp/"
     }
   ]
 }

@@ -1,148 +1,11 @@
 import media from './video.json'
 import './preview.css'
 import './branding.css'
-import '../../../public/lp2-media/manual-invoice.css'
+import './manual-invoice.css'
 import './registration.css'
 
 // Setiap bagian halaman dapat diedit terpisah di folder bagian.
-const files = import.meta.glob(['./bagian/*.html', '!./bagian/12-fitur.html', '!./bagian/17-edit-motion.html', '!./bagian/13-seri.html'],{query:'?raw',import:'default',eager:true})
-files['./bagian/01a-tentang-autojualan.html'] = `<section aria-labelledby="seri-judul" class="wadah seri aj-tentang" id="apa-itu-autojualan">
-  <div class="seri-kartu">
-    <figure class="seri-gambar"><img src="./lp3-media/autojualan-member-aktifkan.webp" alt="Ilustrasi menghubungkan WhatsApp atau Threads dari member area AUTOJUALAN" width="480" height="480" loading="lazy" decoding="async"><figcaption>Ilustrasi aktivasi kolam di member area</figcaption></figure>
-    <div class="seri-isi">
-      <h2 id="seri-judul">Apa Itu <span class="sorot">AUTOJUALAN?</span></h2>
-      <p>AUTOJUALAN adalah sistem afiliasi untuk mempromosikan program AUTOJUALAN tanpa harus jualan sendiri.</p>
-      <ul>
-        <li><b>Siapkan kolamnya.</b> Pakai Status WhatsApp atau Threads, lalu hubungkan dari member area.</li>
-        <li><b>Tim kami bantu jualannya.</b> Kami bantu urus konten promosi dan proses penjualan. Kamu nggak perlu bikin konten tiap hari atau mengejar calon pembeli.</li>
-        <li><b>Dapat komisi dari link afiliasi.</b> Kalau ada yang beli lewat link afiliasi kamu dan transaksinya terverifikasi, kamu dapat komisi.</li>
-      </ul>
-    </div>
-  </div>
-  <div class="cta-seksi"><a class="btn btn-kuning" href="#beli">Daftar Sekarang →</a></div>
-</section>`
-files['./bagian/01b-alasan-ikut.html'] = `<section class="wadah aj-alasan" id="alasan-ikut" aria-labelledby="aj-alasan-title">
-  <h2 id="aj-alasan-title">Alasan Kenapa <span class="sorot">Harus Ikutan</span></h2>
-  <ul class="aj-alasan-list">
-    <li><span class="aj-alasan-check" aria-hidden="true">✓</span><h3>Sekali Bayar</h3><p>Bayar sekali untuk ikut program.</p></li>
-    <li><span class="aj-alasan-check" aria-hidden="true">✓</span><h3>Tanpa Langganan</h3><p>Nggak ada tagihan bulanan.</p></li>
-    <li><span class="aj-alasan-check" aria-hidden="true">✓</span><h3>Tanpa Jualan Sendiri</h3><p>Fokus siapkan kolamnya. Tim kami bantu urus penjualan.</p></li>
-    <li><span class="aj-alasan-check" aria-hidden="true">✓</span><h3>Tanpa Ngonten Tiap Hari</h3><p>Tim kami bantu siapkan dan jadwalkan konten promosinya.</p></li>
-    <li><span class="aj-alasan-check" aria-hidden="true">✓</span><h3>Tanpa Ngejar Pembeli</h3><p>Kamu nggak perlu chat calon pembeli satu per satu.</p></li>
-    <li class="aj-alasan-komisi"><span class="aj-alasan-check" aria-hidden="true">✓</span><h3>Komisi 30–50%</h3><p>Berlaku untuk penjualan yang memenuhi ketentuan program.</p></li>
-    <li><span class="aj-alasan-check" aria-hidden="true">✓</span><h3>Bimbingan di Grup</h3><p>Ada tempat bertanya dan belajar bareng member lain.</p></li>
-    <li><span class="aj-alasan-check" aria-hidden="true">✓</span><h3>Dibantu Sat Set</h3><p>Tim bantu kamu mulai dan aktifkan kolamnya.</p></li>
-    <li><span class="aj-alasan-check" aria-hidden="true">✓</span><h3>Dibantu Closing</h3><p>Tim kami bantu proses penjualan sampai pembelian.</p></li>
-    <li><span class="aj-alasan-check" aria-hidden="true">✓</span><h3>Pencairan Diurus Secepatnya</h3><p>Ajukan dari Dompet Komisi setelah saldo memenuhi syarat.</p></li>
-  </ul>
-  <div class="cta-seksi"><a class="btn btn-kuning" href="#beli">Daftar Sekarang →</a></div>
-</section>
-<style>
-#landing .aj-alasan{text-align:center;padding-block:clamp(2.4rem,6vw,5rem)}
-#landing #aj-alasan-title{margin:0 auto;font-size:clamp(1.9rem,4.4vw,3.7rem);line-height:1.09}
-#landing .aj-alasan-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.75rem;list-style:none;padding:0;margin:1.65rem 0 0;text-align:left}
-#landing .aj-alasan-list li{display:block;min-width:0;padding:clamp(.8rem,1.6vw,1.2rem);border-radius:1rem;border:1px solid #3f3921;background:#191917}
-#landing .aj-alasan-list li.aj-alasan-komisi{background:#292414;border-color:#c6a916}
-#landing .aj-alasan-check{display:grid;place-items:center;width:1.55rem;height:1.55rem;border-radius:.4rem;background:#ffea00;color:#141400;font-size:.82rem;font-weight:900;margin-bottom:.6rem}
-#landing .aj-alasan-list h3{color:#fff;font-size:clamp(.94rem,1.6vw,1.17rem);line-height:1.2;margin:0 0 .38rem}
-#landing .aj-alasan-list li.aj-alasan-komisi h3{color:#ffea00}
-#landing .aj-alasan-list p{color:#dfdfd9;font-size:.83rem;line-height:1.43;margin:0}
-#landing .aj-alasan .cta-seksi{margin-top:1.25rem}
-@media(max-width:920px){#landing .aj-alasan-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}}
-@media(max-width:345px){#landing .aj-alasan-list li{padding:.62rem}}
-</style>`
-files['./bagian/12-fitur.html'] = `<div role="region" aria-labelledby="fitur-judul" class="wadah fitur-hidup aj-bonus-ai" id="fitur">
-  <div class="fh-kepala">
-    <span class="tangan">bonus buat member:</span>
-    <h2 id="fitur-judul">8 Bonus <span class="sorot">Kelas AI</span></h2>
-    <p>Belajar langkah demi langkah. Tiap kelas punya satu hasil yang bisa langsung kamu praktikkan.</p>
-  </div>
-  <div class="aj-bonus-ai-sections">
-    <section class="aj-bonus-ai-section" id="kelas-ai-chatgpt-plus" aria-labelledby="kelas-ai-chatgpt-plus-judul">
-      <div class="aj-bonus-ai-media"><img src="./lp3-media/kelas-ai-01-chatgpt-plus.webp" alt="" width="1280" height="720" sizes="(max-width: 680px) 92vw, 48vw" loading="lazy" decoding="async"></div>
-      <div class="aj-bonus-ai-copy">
-        <p class="aj-bonus-ai-label">Bonus 01</p>
-        <h3 id="kelas-ai-chatgpt-plus-judul">Cara Dapat ChatGPT Plus Gratis?</h3>
-        <p class="aj-bonus-ai-desc">Cek promo resmi dan syarat akun sebelum mengaktifkan ChatGPT Plus.</p>
-        <a class="btn btn-kuning aj-bonus-ai-cta" href="#beli">Daftar Sekarang →</a>
-      </div>
-    </section>
-    <section class="aj-bonus-ai-section is-reversed" id="kelas-ai-karyawan-chatgpt" aria-labelledby="kelas-ai-karyawan-chatgpt-judul">
-      <div class="aj-bonus-ai-media"><img src="./lp3-media/kelas-ai-02-karyawan-chatgpt.webp" alt="" width="1280" height="720" sizes="(max-width: 680px) 92vw, 48vw" loading="lazy" decoding="async"></div>
-      <div class="aj-bonus-ai-copy">
-        <p class="aj-bonus-ai-label">Bonus 02</p>
-        <h3 id="kelas-ai-karyawan-chatgpt-judul">Cara Bikin Karyawan AI Pake ChatGPT</h3>
-        <p class="aj-bonus-ai-desc">Bikin asisten ChatGPT untuk tugas berulang, seperti menulis caption atau menyiapkan balasan pelanggan.</p>
-        <a class="btn btn-kuning aj-bonus-ai-cta" href="#beli">Daftar Sekarang →</a>
-      </div>
-    </section>
-    <section class="aj-bonus-ai-section" id="kelas-ai-web-membership" aria-labelledby="kelas-ai-web-membership-judul">
-      <div class="aj-bonus-ai-media"><img src="./lp3-media/kelas-ai-03-web-membership.webp" alt="" width="1280" height="720" sizes="(max-width: 680px) 92vw, 48vw" loading="lazy" decoding="async"></div>
-      <div class="aj-bonus-ai-copy">
-        <p class="aj-bonus-ai-label">Bonus 03</p>
-        <h3 id="kelas-ai-web-membership-judul">Cara Bikin Web Membership dengan Pembayaran Otomatis</h3>
-        <p class="aj-bonus-ai-desc">Bikin halaman daftar, checkout, dan akses member yang terbuka setelah pembayaran terverifikasi.</p>
-        <a class="btn btn-kuning aj-bonus-ai-cta" href="#beli">Daftar Sekarang →</a>
-      </div>
-    </section>
-    <section class="aj-bonus-ai-section is-reversed" id="kelas-ai-baca-bales-email" aria-labelledby="kelas-ai-baca-bales-email-judul">
-      <div class="aj-bonus-ai-media"><img src="./lp3-media/kelas-ai-04-baca-bales-email.webp" alt="" width="1280" height="720" sizes="(max-width: 680px) 92vw, 48vw" loading="lazy" decoding="async"></div>
-      <div class="aj-bonus-ai-copy">
-        <p class="aj-bonus-ai-label">Bonus 04</p>
-        <h3 id="kelas-ai-baca-bales-email-judul">Baca &amp; Bales Email Dikerjain AI</h3>
-        <p class="aj-bonus-ai-desc">Ringkas email masuk, pilah yang penting, dan siapkan draf balasan untuk kamu cek.</p>
-        <a class="btn btn-kuning aj-bonus-ai-cta" href="#beli">Daftar Sekarang →</a>
-      </div>
-    </section>
-    <section class="aj-bonus-ai-section" id="kelas-ai-ngonten-tiap-hari" aria-labelledby="kelas-ai-ngonten-tiap-hari-judul">
-      <div class="aj-bonus-ai-media"><img src="./lp3-media/kelas-ai-05-ngonten-tiap-hari.webp" alt="" width="1280" height="720" sizes="(max-width: 680px) 92vw, 48vw" loading="lazy" decoding="async"></div>
-      <div class="aj-bonus-ai-copy">
-        <p class="aj-bonus-ai-label">Bonus 05</p>
-        <h3 id="kelas-ai-ngonten-tiap-hari-judul">Cara Nyuruh AI Ngonten Terus Tiap Hari</h3>
-        <p class="aj-bonus-ai-desc">Ubah satu ide jadi konten seminggu untuk WhatsApp, Threads, dan kanal lainnya.</p>
-        <a class="btn btn-kuning aj-bonus-ai-cta" href="#beli">Daftar Sekarang →</a>
-      </div>
-    </section>
-    <section class="aj-bonus-ai-section is-reversed" id="kelas-ai-berita-tiap-hari" aria-labelledby="kelas-ai-berita-tiap-hari-judul">
-      <div class="aj-bonus-ai-media"><img src="./lp3-media/kelas-ai-06-berita-tiap-hari.webp" alt="" width="1280" height="720" sizes="(max-width: 680px) 92vw, 48vw" loading="lazy" decoding="async"></div>
-      <div class="aj-bonus-ai-copy">
-        <p class="aj-bonus-ai-label">Bonus 06</p>
-        <h3 id="kelas-ai-berita-tiap-hari-judul">Nyuruh AI Kirimin Berita Tiap Hari</h3>
-        <p class="aj-bonus-ai-desc">Atur ringkasan berita harian sesuai topik dan jam yang kamu pilih, lengkap dengan sumber.</p>
-        <a class="btn btn-kuning aj-bonus-ai-cta" href="#beli">Daftar Sekarang →</a>
-      </div>
-    </section>
-    <section class="aj-bonus-ai-section" id="kelas-ai-gambar-promosi" aria-labelledby="kelas-ai-gambar-promosi-judul">
-      <div class="aj-bonus-ai-media"><img src="./lp3-media/kelas-ai-07-gambar-promosi.webp" alt="" width="1280" height="720" sizes="(max-width: 680px) 92vw, 48vw" loading="lazy" decoding="async"></div>
-      <div class="aj-bonus-ai-copy">
-        <p class="aj-bonus-ai-label">Bonus 07</p>
-        <h3 id="kelas-ai-gambar-promosi-judul">Cara Nyuruh AI Buatin Gambar Promosi</h3>
-        <p class="aj-bonus-ai-desc">Ubah foto produk dari HP jadi poster untuk Status WhatsApp dan feed Instagram.</p>
-        <a class="btn btn-kuning aj-bonus-ai-cta" href="#beli">Daftar Sekarang →</a>
-      </div>
-    </section>
-    <section class="aj-bonus-ai-section is-reversed" id="kelas-ai-artikel-carousel" aria-labelledby="kelas-ai-artikel-carousel-judul">
-      <div class="aj-bonus-ai-media"><img src="./lp3-media/kelas-ai-08-artikel-carousel.webp" alt="" width="1280" height="720" sizes="(max-width: 680px) 92vw, 48vw" loading="lazy" decoding="async"></div>
-      <div class="aj-bonus-ai-copy">
-        <p class="aj-bonus-ai-label">Bonus 08</p>
-        <h3 id="kelas-ai-artikel-carousel-judul">Suruh AI Ubah Artikel Jadi Carousel Instagram</h3>
-        <p class="aj-bonus-ai-desc">Ringkas satu artikel jadi satu cover dan lima slide carousel yang siap diunggah.</p>
-        <a class="btn btn-kuning aj-bonus-ai-cta" href="#beli">Daftar Sekarang →</a>
-      </div>
-    </section>
-  </div>
-</div>`
-files['./bagian/12a-bonus-ebook.html'] = `<section class="wadah fitur-hidup aj-bonus-ebook" id="bonus-ebook" aria-labelledby="aj-bonus-ebook-title">
-  <div class="fh-kepala">
-    <span class="tangan">bonus tambahan:</span>
-    <h2 id="aj-bonus-ebook-title">Bonus <span class="sorot">E-book</span></h2>
-    <p>Dua panduan untuk jualan lewat WhatsApp dan mulai membangun pemasukan dari produk digital.</p>
-  </div>
-  <ul class="aj-bonus-ebook-grid" aria-label="Daftar bonus e-book">
-    <li><img src="./lp3-media/bonus-ebook-whatsapp-sampul.png" alt="Sampul e-book Trik Jualan Efektif di WhatsApp" width="1122" height="1402" loading="lazy" decoding="async"></li>
-    <li><img src="./lp3-media/bonus-ebook-passive-income-sampul.png" alt="Sampul e-book Rahasia Passive Income dari Produk Digital" width="1122" height="1402" loading="lazy" decoding="async"></li>
-  </ul>
-</section>`
+const files = import.meta.glob('./bagian/*.html',{query:'?raw',import:'default',eager:true})
 const bonusAiStyle = document.createElement('style')
 bonusAiStyle.id = 'autojualan-bonus-ai-style'
 bonusAiStyle.textContent = `#landing #fitur #fitur-judul .sorot{color:#000!important;-webkit-text-fill-color:#000!important}
@@ -219,8 +82,11 @@ const one=(s,p=document)=>p.querySelector(s)
 const all=(s,p=document)=>[...p.querySelectorAll(s)]
 const root=one('#landing')
 root.innerHTML=sections.shift()+'<main id="atas">'+sections.slice(0,-1).join('')+'</main>'+sections.at(-1)
+import('./memberLogin.js').catch(() => {
+  for (const link of all('[data-member-login]')) link.href = '/akses-member.html?tujuan=autojualan'
+})
 // Checkout loads independently of the video controls.
-import('../../../src/lp2Checkout.js').catch(() => {
+import('../../../src/checkout.js').catch(() => {
  one('#checkout-status').textContent='Formulir belum siap. Muat ulang halaman untuk mencoba lagi.'
 })
 const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches
@@ -574,8 +440,6 @@ function renderLong(index){
  select(1,true,'instant')
 }
 renderLong(0);tabs('#cerita-panjang',renderLong)
-addEventListener('resize',()=>{updateTrack();moveFeature(feature,'instant');centerLong()})
-updateTrack()
-
+addEventListener('resize',()=>centerLong())
 
 if(location.hash)requestAnimationFrame(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView())

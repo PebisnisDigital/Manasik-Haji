@@ -1,6 +1,12 @@
 /** Server-side paid member gate. Never trust browser progress, query flags or a cookie's mere presence. */
 const publicPages=new Set(['lp1','lp2','landing-v2','lp3','landing-v3','landing-autojualan','home-jualagi','autojualan-lp','jualagi-reference','kulwa','materikulwa','kulwa-privasi','tukangbubur','akses-member','index','checkout','affiliate','account','admin','studio','peserta','certificate-admin','voice-admin','verify','offline']);
 const arenaPages=new Set(['autojualan','member-lite','bankkonten','district','manasik','player','sai','umrah','hajj','explore','legacy','adventure','adventure-map','avatar-preview','oleh-oleh','hajj-adventure','tawaf-adventure','sai-adventure','tahallul-adventure','mina-adventure','arafah-adventure','muzdalifah-adventure','aqabah-adventure','ifadah-adventure','tasyrik-adventure','wada-adventure']);
+// Keep old names reserved. They must never become new affiliate codes.
+const retiredSales = new Set(['lp1','lp2','lp3','landing-v2','landing-v3','landing-autojualan','home-jualagi','jualagi-reference','index']);
+const oldChapters = new Map([
+ ['mina-adventure','ihram'],['arafah-adventure','arafah'],['muzdalifah-adventure','muzdalifah'],
+ ['aqabah-adventure','aqabah'],['ifadah-adventure','ifadah'],['tasyrik-adventure','mina'],['wada-adventure','wada']
+]);
 const cacheHeaders={'Cache-Control':'private, no-store, max-age=0','CDN-Cache-Control':'no-store','Vercel-CDN-Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff'};
 function next(privatePage=false){return new Response(null,{headers:{'x-middleware-next':'1',...(privatePage?cacheHeaders:{})}});}
 function redirect(url,path){const target=new URL(path,url.origin);const tenant=url.searchParams.get('mitra');if(tenant&&/^[a-z0-9-]{1,64}$/i.test(tenant))target.searchParams.set('mitra',tenant);return new Response(null,{status:303,headers:{...cacheHeaders,Location:target.href}});}
@@ -68,7 +74,7 @@ function marketingKey(key) {
 }
 // Preserve short links on the public domain. Redirect old sales links before counting visits.
 function affiliateDestination(url, target) {
- if(target?.channel!=='game' || ['access','mitra','open-checkout','token'].some(key=>url.searchParams.has(key)))return null;
+ if(target?.channel!=='game' || ['access','mitra','open-checkout','token','resume-payment','member'].some(key=>url.searchParams.has(key)))return null;
  const legacy=['hajji.digital','www.hajji.digital'].includes(url.hostname);
  if(!legacy&&!autojualanHost(url.hostname))return null;
  const slug=referralSlug(url);
@@ -87,7 +93,18 @@ function affiliateDestination(url, target) {
 export default async function middleware(request,event){
  const url=new URL(request.url),route=classify(url);
  const navigation=request.method==='GET'||request.method==='HEAD';
+ const send=(path,ref)=>{const target=new URL(url.href);target.pathname=path;target.hash='';if(ref)target.searchParams.set('ref',ref.toUpperCase());return new Response(null,{status:307,headers:{...cacheHeaders,Location:target.href}});};
  if(navigation&&!route.protected){
+  // Canonicalize before recording traffic. Session and invoice links stay on the issuing origin.
+  if(retiredSales.has(route.name)){
+   if(url.searchParams.has('access'))return send('/akses-member.html');
+   const alias=/^lp[123]$/i.test(url.searchParams.get('ref')||'');
+   if(alias)url.searchParams.delete('ref');
+   if(url.pathname!=='/'||alias){
+    if(url.pathname!=='/'&&url.searchParams.get('member')==='required'&&!url.searchParams.has('tujuan'))url.searchParams.set('tujuan','district');
+    return send('/');
+   }
+  }
   const target=trafficTarget(url);
   const affiliate=affiliateDestination(url,target);
   if(affiliate?.status===307)return affiliate;
@@ -99,15 +116,13 @@ export default async function middleware(request,event){
  }
  // Keep original game entry, ticket handoffs, tenant URLs and private routes intact.
  if(navigation&&/^\/materikulwa(?:\.html)?\/?$/i.test(url.pathname))return redirect(url,'/admin.html#materikulwa');
- const send=(path,ref)=>{const target=new URL(url.href);target.pathname=path;target.hash='';if(ref)target.searchParams.set('ref',ref.toUpperCase());return new Response(null,{status:307,headers:{...cacheHeaders,Location:target.href}});};
- // Retire the old public entrance; preserve its private gameplay routes (e.g. Level 1 Miqat).
- if(navigation&&(/^\/(?:index(?:\.html)?|lp1)\/?$/i.test(url.pathname)||url.pathname==='/')&&!route.protected&&url.searchParams.has('access'))return send('/akses-member.html');
- if(navigation&&/^\/(?:index(?:\.html)?|lp1)\/?$/i.test(url.pathname)&&!route.protected){
-  if(/^lp2$/i.test(url.searchParams.get('ref')||''))return send('/lp2');
-  if(/^lp1$/i.test(url.searchParams.get('ref')||''))url.searchParams.delete('ref');
-  return send('/lp3');
+ // Browsers can preload these before the nested campaign page sets its base URL.
+ const preload=url.pathname.match(/^\/kulwa\/(?:[a-z0-9-]+\/)?lp3-media\/(kulwa\.(?:js|css))$/i);
+ if(navigation&&preload){
+  const target=new URL(url.href);
+  target.pathname='/lp3-media/'+preload[1].toLowerCase();
+  return new Response(null,{headers:{'x-middleware-rewrite':target.href}});
  }
- if(navigation&&/^\/lp3\/$/i.test(url.pathname))return send('/lp3');
  if(navigation&&/^\/kulwa(?:\/[a-z0-9][a-z0-9-]{2,29})?\/?$/i.test(url.pathname)){
   const target=new URL(url.href);target.pathname='/kulwa.html';target.hash='';
   return new Response(null,{headers:{...cacheHeaders,'x-middleware-rewrite':target.href}});
@@ -118,29 +133,25 @@ export default async function middleware(request,event){
  if(navigation&&!route.protected&&slug){
   // Canonicalize only a trailing slash, so relative sales-page assets resolve at the site root.
   if(url.pathname.endsWith('/'))return send(url.pathname.slice(0,-1));
-  const target=new URL(url.href);target.pathname='/landing-autojualan.html';target.hash='';target.searchParams.set('ref',slug.toUpperCase());
+  const target=new URL(url.href);target.pathname='/autojualan-lp.html';target.hash='';target.searchParams.set('ref',slug.toUpperCase());
   return new Response(null,{headers:{...cacheHeaders,'x-middleware-rewrite':target.href}});
  }
- const marketingOnly=[...url.searchParams.keys()].every(marketingKey);
- const ref=url.searchParams.get('ref')||'';
- if(navigation&&!route.protected&&marketingOnly){
-  if(url.pathname==='/'&&/^lp2$/i.test(ref))return send('/lp2');
-  if(url.pathname==='/'&&/^lp1$/i.test(ref)){url.searchParams.delete('ref');return send('/lp3');}
-  if(url.pathname==='/'){
-   const target=new URL(url.href);
-   target.pathname=autojualanHost(url.hostname) && !ref ? '/autojualan-lp.html' : '/home-jualagi.html';
-   target.hash='';
-   return new Response(null,{headers:{...cacheHeaders,'x-middleware-rewrite':target.href}});
-  }
-
+ if(navigation&&!route.protected&&url.pathname==='/'){
+  const target=new URL(url.href);
+  target.pathname='/autojualan-lp.html';
+  return new Response(null,{headers:{...cacheHeaders,'x-middleware-rewrite':target.href}});
  }
- if(navigation&&url.pathname==='/'&&!route.protected){const target=new URL(url.href);target.pathname='/home-jualagi.html';return new Response(null,{headers:{...cacheHeaders,'x-middleware-rewrite':target.href}});}
  if(!route.protected)return next(route.name==='akses-member');
  // Admin preview serves only the empty HTML shell; its RPC independently verifies superadmin.
  if(route.name==='bankkonten'&&url.searchParams.get('admin')==='1'&&!route.demo)return next(true);
  const verdict=await verifyMember(readMemberCookie(request));
  if(verdict==='unavailable')return new Response('Layanan verifikasi member belum tersedia. Muat ulang beberapa saat lagi.',{status:503,headers:{...cacheHeaders,'Content-Type':'text/plain; charset=utf-8','Retry-After':'15'}});
- if(verdict!=='approved')return redirect(url,route.name==='autojualan'?'/akses-member.html?tujuan=autojualan':'/lp3?member=required');
+ if(verdict!=='approved')return redirect(url,route.name==='autojualan'?'/akses-member.html?tujuan=autojualan':'/?member=required&tujuan=district');
+ if(navigation&&oldChapters.has(route.name)){
+  url.searchParams.set('campaign','hajj');
+  url.searchParams.set('chapter',oldChapters.get(route.name));
+  return send('/hajj-adventure.html');
+ }
  if(route.name==='autojualan'){
   if(navigation&&url.pathname!=='/autojualan')return send('/autojualan');
   const target=new URL(url.href);target.pathname='/autojualan.html';target.hash='';
