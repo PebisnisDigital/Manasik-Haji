@@ -224,7 +224,7 @@ if(!reduced&&galleryCards.length>1){
   const end=galleryLoopStart.offsetLeft-galleryCards[0].offsetLeft
   if(galleryVisible&&!galleryPaused&&!activeCard&&!document.hidden&&now>=touchedUntil&&
      !track.matches(':has(:focus-visible)')&&end>0){
-   position=(position+dt*.042)%end
+   position=(position+dt*(track.clientWidth<560?.066:.082))%end
    track.scrollLeft=position
    lastScroll=track.scrollLeft
   }
