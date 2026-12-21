@@ -407,15 +407,6 @@ function setupClip(box,clip){
  observe.observe(v)
 }
 function clearClips(parent){all('video',parent).forEach(v=>{v.pause();observe.unobserve(v)})}
-const language=one('.mb-video'), template=one('.vbox',language).cloneNode(true)
-function renderLanguage(i){
- const item=media.bahasa[i],el=template.cloneNode(true)
- clearClips(language);language.replaceChildren(el);language.setAttribute('aria-label',item.judul)
- const ket=document.createElement('small');ket.textContent=item.ket
- one('.mb-ket').replaceChildren(item.judul,ket)
- setupClip(el,item)
-}
-tabs('#bahasa',renderLanguage);renderLanguage(0)
 const topics=one('#tp-panel'),sample=one('.tp-kartu').cloneNode(true)
 function renderTopics(i){
  clearClips(topics);topics.replaceChildren()

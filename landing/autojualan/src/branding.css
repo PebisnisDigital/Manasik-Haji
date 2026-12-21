@@ -93,3 +93,30 @@ html,body{background:#090909;color-scheme:dark}
 #landing .beli-channel:not(:has(input:checked)) .beli-radio{background:#181716}
 #landing .beli-kupon .beli-kupon-ok{background:none;color:var(--aksen)}
 #landing .slot-titik{box-shadow:0 0 0 4px #ffea0019}
+
+
+/* Daftar platform pada landing page AUTOJUALAN. */
+#landing .aj-platforms{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(1.4rem,5vw,5rem);align-items:center;text-align:left;padding:clamp(1rem,3.8vw,3.5rem);background:#191918;border:1px solid #2e2d25;border-radius:clamp(1rem,2.6vw,2rem)}
+#landing .aj-platforms-copy{min-width:0}
+#landing .aj-platforms-copy h2{margin:0;font-size:clamp(1.95rem,4.5vw,4.2rem);line-height:1.02}
+#landing .aj-platforms-intro{margin:.85rem 0 1.25rem;max-width:46ch;color:#e2e2df;line-height:1.55}
+#landing .aj-platforms-active,#landing .aj-platforms-soon{list-style:none;padding:0;margin:0;display:grid;gap:.55rem}
+#landing .aj-platforms-active li,#landing .aj-platforms-soon li{min-width:0;display:flex;gap:.65rem;align-items:center;padding:.6rem .7rem;background:#171716;border:1px solid #33322b;border-radius:.8rem}
+#landing .aj-platforms-active li{background:#222014;border-color:#625319}
+#landing .aj-platforms-icon{flex:0 0 2rem;height:2rem;display:grid;place-items:center;border-radius:.5rem;background:#292925;color:#fff;font-size:.8rem;font-weight:900}
+#landing .aj-platforms-active .aj-platforms-icon{background:#ffea00;color:#141400}
+#landing .aj-platforms-active h3,#landing .aj-platforms-active p{margin:0;text-align:left}
+#landing .aj-platforms-active h3{font-size:1rem;color:#fff;line-height:1.2}
+#landing .aj-platforms-active p{font-size:.82rem;line-height:1.35;color:#eee;margin-top:.24rem}
+#landing .aj-platforms-ready{margin-left:auto;align-self:flex-start;white-space:nowrap;border-radius:99rem;padding:.24rem .48rem;background:#ffea00;color:#141400;font-size:.65rem;font-weight:900}
+#landing .aj-platforms-soon{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:.65rem}
+#landing .aj-platforms-soon strong,#landing .aj-platforms-soon small{display:block;line-height:1.16}
+#landing .aj-platforms-soon strong{color:#fff;font-size:.84rem;overflow-wrap:anywhere}
+#landing .aj-platforms-soon small{color:#c5c5bf;font-size:.7rem;margin-top:.22rem}
+@media(max-width:360px){#landing .aj-platforms-active li,#landing .aj-platforms-soon li{padding:.48rem;gap:.45rem}#landing .aj-platforms-active li{flex-wrap:wrap}#landing .aj-platforms-active li>div{flex:1;min-width:0}#landing .aj-platforms-ready{margin-left:2.45rem}}
+#landing .aj-platforms-visual{min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.6rem,1.4vw,1rem)}
+#landing .aj-platforms-visual figure{margin:0;min-width:0}
+#landing .aj-platforms-visual img{display:block;width:100%;height:auto;border:1px solid #665720;border-radius:.9rem;background:#111}
+#landing .aj-platforms-visual figcaption{color:#fff;text-align:center;margin:.48rem 0 0;font-size:.8rem;font-weight:800}
+#landing .aj-platforms-cta{margin-top:1.2rem}
+@media(max-width:760px){#landing .aj-platforms{grid-template-columns:minmax(0,1fr)}#landing .aj-platforms-visual{width:min(100%,390px);margin-inline:auto}#landing .aj-platforms-copy{width:min(100%,560px);margin-inline:auto}}
