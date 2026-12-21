@@ -741,7 +741,8 @@ const ebooks = [
   {number: '02', title: 'Rahasia Passive Income dari Produk Digital', banner: 'bonus-ebook-passive-income.webp'},
 ];
 const ebookRows = Math.ceil(ebooks.length / 2);
-const ebookBonusHeight = {d: 100 + ebookRows * 535, m: 90 + ebookRows * 355};
+const ebookBeforeId = 'box221492a4-56fd-ccc6-254b-7aa37fc68218';
+const ebookBonusHeight = {d: 100 + ebookRows * 535, m: 138 + ebookRows * 355};
 const renderEbookBonus = () =>
   '<section id="bonus-ebook" class="aj-ebook-bonus" aria-labelledby="aj-ebook-heading">'
   + '<h2 id="aj-ebook-heading">Bonus E-book</h2><ul class="aj-ebook-grid">'
@@ -749,8 +750,8 @@ const renderEbookBonus = () =>
     + '<div class="aj-ebook-caption"><span>E-book '+number+'</span><h3>'+title+'</h3></div></li>').join('')
   + '</ul></section>';
 const memberGalleryLayout = {
-  d: { before: 20261, after: 23251, height: 680 + ebookBonusHeight.d },
-  m: { before: 22590, after: 24112, height: 890 + ebookBonusHeight.m },
+  d: { before: 20261, after: 23251, height: 680 },
+  m: { before: 22590, after: 24112, height: 890 },
 };
 const renderMemberGallery = (html) => {
   const backdrop = 'box9e574385-d15f-664c-b1cb-ddfdf1670b23';
@@ -797,7 +798,7 @@ const renderMemberGallery = (html) => {
   const open = html.indexOf('>',at)+1;
   if (open <= at || !html.slice(open,end).includes('element-body')) throw Error('Missing gallery backdrop body');
   // The ebook bonus belongs in the last white band, directly before the offer strip.
-  html = html.slice(0,open)+section+renderEbookBonus()+'</div>'+html.slice(end);
+  html = html.slice(0,open)+section+'</div>'+html.slice(end);
   const style = `<style id="aj-phone-gallery-style">
 .main-page.page-section>#${backdrop}{height:${memberGalleryLayout.d.height}px!important;background:#ffffff;filter:none!important}
 .main-page .aj-ebook-bonus{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;height:${ebookBonusHeight.d}px;padding:20px 16px;text-align:center;color:#0b0b0b}
@@ -1143,6 +1144,11 @@ const removeEmptyLegacyMediaSection = (html) => {
   const boxes = [...html.slice(scopeStart).matchAll(/<div class=" cvt-1568371626-box ([^"]*)" id="(box[a-f0-9-]+)"[^>]*>/g)];
   const business = removeOldBusinessBonus(html, boxes, rules);
   html = removeCanvasBoxes(business.html, new Set([...oldLicenseIds, ...oldTestimonialIds]));
+  const ebookNext = boxes.find(([, , id]) => id === ebookBeforeId);
+  const ebookAt = html.lastIndexOf('<div class=" cvt-1568371626-box', html.indexOf('id="' + ebookBeforeId + '"', scopeStart));
+  if (!ebookNext || ebookAt < scopeStart) throw Error('Missing heading after Masalah–Solusi');
+  const ebookSlot = '<div class="cvt-1568371626-box" id="aj-ebook-slot">' + renderEbookBonus() + '</div>';
+  html = html.slice(0, ebookAt) + ebookSlot + html.slice(ebookAt);
   // Strip the original FAQ only; the replacement is a normal-flow section.
   for (const [, , id] of boxes) if (legacyFaqIds.has(id)) {
     const at = html.indexOf('id="' + id + '"', scopeStart);
@@ -1169,6 +1175,10 @@ const removeEmptyLegacyMediaSection = (html) => {
     const retiredBonus = retiredBonusLayout[type];
     const band = oldBusinessBand[type];
     const businessCut = band.next - band.start - band.gutter;
+    const ebookBefore = Number(authoredTop(authoredBoxValues(rules, ebookNext[1], type)));
+    const ebookHeight = ebookBonusHeight[type];
+    if (!Number.isFinite(ebookBefore)) throw Error('Missing e-book placement coordinate');
+    let ebookTop;
     let shifted = 0;
     const styles = boxes.flatMap(([, classes, id]) => {
       const values = authoredBoxValues(rules, classes, type);
@@ -1191,7 +1201,8 @@ const removeEmptyLegacyMediaSection = (html) => {
         - (+top >= gallery.after ? galleryCut : 0) - (+top >= testimonial.after ? testimonialCut : 0)
         - (+top >= demo.end ? demoCut : 0) + (+top >= aiClass.from ? aiClass.height : 0)
         - (+top >= retiredBonus.nextSection ? retiredBonus.cut : 0)
-        - (+top >= band.next ? businessCut : 0);
+        - (+top >= band.next ? businessCut : 0) + (+top >= ebookBefore ? ebookHeight : 0);
+      if (id === ebookBeforeId) ebookTop = nextTop - ebookHeight;
       let origin = '';
       if (type === 'm') {
         const parts = [...values.matchAll(/transform-origin:\s*(-?\d+(?:\.\d+)?px|0)\s+-?\d+(?:\.\d+)?px/g)].at(-1);
@@ -1201,7 +1212,9 @@ const removeEmptyLegacyMediaSection = (html) => {
       return [selector + '{top:' + nextTop + 'px!important' + origin + (id === 'boxd1c67a01-f111-785f-3b41-1037c515f21e' ? ';height:' + (+boxHeight + aiClass.height - retiredBonus.backdropCut) + 'px!important' : demoOverlap ? ';height:' + (+boxHeight - demoOverlap) + 'px!important' : faqTrim) + '}'];
     });
     if (shifted < 100) throw Error('Incomplete reflow after removing the empty media section');
-    return '.main-page.page-section{height:' + ((faqStart + bonusLayout[type].height - height - galleryCut - testimonialCut - demoCut + aiClass.height - retiredBonus.cut - businessCut) * scale) + unit + '!important}' + styles.join('');
+    if (!Number.isFinite(ebookTop)) throw Error('Missing computed e-book location');
+    const ebookStyle = '.main-page.page-section>#aj-ebook-slot{position:absolute!important;z-index:590;top:' + ebookTop + 'px!important;left:0!important;width:' + (type === 'm' ? '480px' : '100%') + '!important;height:' + ebookHeight + 'px!important;transform-origin:0 ' + (-ebookTop) + 'px!important;background:#fff var(--aj-doodle-light) repeat center top / 345px auto}';
+    return '.main-page.page-section{height:' + ((faqStart + bonusLayout[type].height - height - galleryCut - testimonialCut - demoCut + aiClass.height - retiredBonus.cut - businessCut + ebookHeight) * scale) + unit + '!important}' + styles.join('') + ebookStyle;
   };
   return html.replace('</head>', '<style id="aj-collapse-empty-media">'
     + '@media(min-width:960px){' + geometry('d', 7562, 894) + '}'
