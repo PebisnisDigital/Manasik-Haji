@@ -1,4 +1,8 @@
-<section class="wadah aj-platforms" id="bahasa" aria-labelledby="aj-platforms-title">
+<section class="wadah aj-platforms aj-platforms-centered" id="bahasa" aria-labelledby="aj-platforms-title">
+  <div class="aj-platforms-heading">
+    <h2 id="aj-platforms-title">Apa Aja yang <span class="sorot">Bisa Di-handle?</span></h2>
+    <p class="aj-platforms-intro">Aktifkan WhatsApp atau Threads. AUTOJUALAN bantu jadwalkan dan posting konten promosi di akun kamu.</p>
+  </div>
   <div class="aj-platforms-visual aj-orbit">
     <input class="aj-orbit-toggle" id="aj-orbit-pause" type="checkbox" aria-label="Jeda animasi orbit ikon media sosial">
     <div class="aj-orbit-stage" aria-hidden="true">
@@ -19,8 +23,6 @@
     <label class="aj-orbit-control" for="aj-orbit-pause"><span class="aj-orbit-pause-text">⏸ Jeda animasi</span><span class="aj-orbit-play-text">▶ Lanjutkan animasi</span></label>
   </div>
   <div class="aj-platforms-copy">
-    <h2 id="aj-platforms-title">Apa Aja yang <span class="sorot">Bisa Di-handle?</span></h2>
-    <p class="aj-platforms-intro">Aktifkan WhatsApp atau Threads. AUTOJUALAN bantu jadwalkan dan posting konten promosi di akun kamu.</p>
     <ul class="aj-platforms-active" aria-label="Platform yang sudah tersedia">
       <li><span class="aj-platforms-icon" aria-hidden="true">WA</span><div><h3>WhatsApp</h3><p>Hubungkan WhatsApp untuk menjadwalkan konten promosi ke Status.</p></div><span class="aj-platforms-ready">Tersedia</span></li>
       <li><span class="aj-platforms-icon" aria-hidden="true">@</span><div><h3>Threads</h3><p>Hubungkan akun Threads untuk menjadwalkan dan memposting konten promosi.</p></div><span class="aj-platforms-ready">Tersedia</span></li>
@@ -72,4 +74,21 @@
 #landing .aj-orbit-face svg{width:clamp(18px,6cqw,30px)}
 #landing .aj-orbit-face span{font-size:clamp(.45rem,1.95cqw,.65rem)}
 }
+
+#landing .aj-platforms.aj-platforms-centered{grid-template-columns:minmax(0,1fr);gap:clamp(1rem,2vw,1.65rem);justify-items:center;text-align:center}
+#landing .aj-platforms-centered .aj-platforms-heading{max-width:800px;margin:0 auto;text-align:center}
+#landing .aj-platforms-centered .aj-platforms-heading h2{margin:0;font-size:clamp(1.95rem,4.5vw,4.2rem);line-height:1.04}
+#landing .aj-platforms-centered .aj-platforms-intro{max-width:48ch;margin:.8rem auto 0}
+#landing .aj-platforms-centered .aj-orbit{max-width:500px}
+#landing .aj-platforms-centered .aj-platforms-copy{width:100%;max-width:740px;margin-inline:auto;text-align:center}
+#landing .aj-platforms-centered .aj-platforms-active{grid-template-columns:repeat(2,minmax(0,1fr))}
+#landing .aj-platforms-centered .aj-platforms-active li{flex-direction:column;align-items:center;justify-content:center;gap:.4rem;padding:.8rem .65rem}
+#landing .aj-platforms-centered .aj-platforms-icon{flex:0 0 2rem;width:2rem;max-width:100%}
+#landing .aj-platforms-centered .aj-platforms-active :is(h3,p){text-align:center}
+#landing .aj-platforms-centered .aj-platforms-active .aj-platforms-ready{margin:0;align-self:center}
+#landing .aj-platforms-centered .aj-platforms-soon{grid-template-columns:repeat(4,minmax(0,1fr))}
+#landing .aj-platforms-centered .aj-platforms-soon li{justify-content:center;text-align:center}
+#landing .aj-platforms-centered .aj-platforms-cta{margin-inline:auto}
+@media(max-width:560px){#landing .aj-platforms-centered .aj-platforms-soon{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:370px){#landing .aj-platforms-centered .aj-platforms-active{grid-template-columns:1fr}}
 </style>
