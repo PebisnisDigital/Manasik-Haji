@@ -1053,3 +1053,34 @@ test('Affiliate routing leaves KULWA, checkout and member access on their own ro
   assert.equal((await request('/autojualan?ref=viniju')).status,303);
  }
 });
+
+import { paymentOptions, checkoutSnapshot } from '../src/inlinePayments.js';
+test('AUTOJUALAN inline checkout shows only real methods enabled by the admin', () => {
+  const first = {id:'primary', bank:'BCA', account:'00123', holder:'Test'};
+  const second = {...first, id:'other', bank:'Mandiri', account:'00456'};
+  const ticket = {manual_enabled:true,bank_options:[first,second,{id:'bad'}],qris_enabled:false};
+  assert.deepEqual(paymentOptions(ticket).map(o=>o.value),['bank:primary','bank:other']);
+  assert.equal(paymentOptions(ticket)[0].account,'00123');
+  assert.deepEqual(paymentOptions({...ticket,manual_enabled:false}),[]);
+  assert.equal(paymentOptions({...ticket,qris_enabled:true,qris_test:true}).length,2);
+  assert.equal(paymentOptions({...ticket,qris_enabled:true,qris_test:false}).at(-1).value,'qris');
+  assert.equal(paymentOptions({...first,manual_enabled:true})[0].value,'bank:primary');
+});
+test('AUTOJUALAN rechecks price, referral coupon and the selected destination before registration', () => {
+  const bank = {id:'x',bank:'BCA',account:'00123',holder:'Test'};
+  const ticket = {amount:250000,manual_enabled:true,bank_options:[bank]};
+  const quote = {code:'MITRA',amount:200000};
+  const key = checkoutSnapshot(ticket,quote,'bank:x');
+  assert.notEqual(key,checkoutSnapshot(ticket,{...quote,code:'PUSAT'},'bank:x'));
+  assert.notEqual(key,checkoutSnapshot(ticket,{...quote,amount:150000},'bank:x'));
+  assert.notEqual(key,checkoutSnapshot({...ticket,amount:260000},quote,'bank:x'));
+  assert.notEqual(key,checkoutSnapshot({...ticket,manual_enabled:false},quote,'bank:x'));
+  assert.notEqual(key,checkoutSnapshot({...ticket,bank_options:[{...bank,account:'999'}]},quote,'bank:x'));
+});
+test('AUTOJUALAN native registration form has no simulated order, embedded price or static QRIS', () => {
+  const html = fs.readFileSync(new URL('../landing/autojualan/src/bagian/18-harga.html',import.meta.url),'utf8');
+  assert.match(html,/id="checkout" data-inline/);
+  for(const id of ['order-form','coupon','full-name','email','whatsapp','payment-options','base','total','invoice'])assert.ok(html.includes('id="'+id+'"'));
+  assert.doesNotMatch(html, /<dialog|simulasi|Rp\s*\d|QRIS/i);
+  assert.match(html, /id="accept" type="checkbox" required/);
+});

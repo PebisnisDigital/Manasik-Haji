@@ -1,6 +1,8 @@
 import media from './video.json'
 import './preview.css'
 import './branding.css'
+import '../../../public/lp2-media/manual-invoice.css'
+import './registration.css'
 
 // Setiap bagian halaman dapat diedit terpisah di folder bagian.
 const files = import.meta.glob('./bagian/*.html',{query:'?raw',import:'default',eager:true})
@@ -9,6 +11,10 @@ const one=(s,p=document)=>p.querySelector(s)
 const all=(s,p=document)=>[...p.querySelectorAll(s)]
 const root=one('#landing')
 root.innerHTML=sections.shift()+'<main id="atas">'+sections.slice(0,-1).join('')+'</main>'+sections.at(-1)
+// Checkout loads independently of the video controls.
+import('../../../src/lp2Checkout.js').catch(() => {
+ one('#checkout-status').textContent='Formulir belum siap. Muat ulang halaman untuk mencoba lagi.'
+})
 const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches
 const play=v=>v.play().catch(()=>{})
 const observe=new IntersectionObserver(entries=>{
@@ -297,16 +303,5 @@ renderEdit(0)
 addEventListener('resize',()=>{updateTrack();moveFeature(feature,'instant');centerLong()})
 updateTrack()
 
-// Tidak ada pengiriman data dan tidak ada akun atau pembayaran yang dibuat.
-const form=one('#beli form')
-const status=document.createElement('div')
-status.className='simulasi';status.setAttribute('role','status')
-function notice(message){status.textContent=message;form.append(status);status.scrollIntoView({block:'nearest'})}
-form.onchange=()=>all('.beli-channel').forEach(el=>el.toggleAttribute('data-on',one('input',el).checked))
-form.onsubmit=e=>{
- e.preventDefault()
- const method=one('input[type=radio]:checked',form).value==='va'?'transfer bank':'QRIS'
- notice('Simulasi '+method+' selesai. Tidak ada transaksi atau data yang dikirim.')
-}
-one('[data-preview]').onclick=e=>{e.preventDefault();notice('Kontak WhatsApp belum dihubungkan pada versi pratinjau ini.')}
+
 if(location.hash)requestAnimationFrame(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView())

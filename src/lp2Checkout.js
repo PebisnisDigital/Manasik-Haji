@@ -1,10 +1,13 @@
 import { timeoutSignal } from './requestTimeout.ts';
-import { manualConfirmationUrl } from './registrationHandoff.ts';
+import { renderPayments, checkoutSnapshot } from './inlinePayments.js';
+import { ADMIN_WHATSAPP, manualConfirmationUrl } from './registrationHandoff.ts';
 import { manualInvoicePrices } from './manualInvoicePrices.js';
 import { landingReferral } from './landingReferral.js';
 
 const el = (id) => document.getElementById(id);
 const dialog = el('checkout');
+const embedded = dialog.hasAttribute('data-inline');
+const isOpen = () => embedded || dialog.open;
 const form = el('order-form');
 const invoice = el('invoice');
 const coupon = el('coupon');
@@ -62,6 +65,7 @@ function displayOffer() {
   };
   for (const node of document.querySelectorAll('[data-amount]'))
     node.textContent = amounts[node.dataset.amount];
+  if (embedded) return;
   document.querySelector('.savings').hidden = !offer.discount;
   for (const n of document.querySelectorAll('[data-promo-nudge]')) n.hidden = !offer.discount;
   document.querySelector('.discount').hidden = !offer.discount;
@@ -84,7 +88,7 @@ async function loadSettings() {
     if ('error' in quoted) throw quoted.error;
     offer = checkedQuote(quoted.value);
   } catch (error) {
-    if (ref) throw error;
+    if (ref || embedded) throw error;
     offer = {
       code: '',
       amount: ticket.amount,
@@ -105,6 +109,10 @@ function settings() {
   return loading;
 }
 function total() {
+  if (embedded) {
+    el('coupon-name').textContent = quote?.code || '—';
+    el('coupon-label').textContent = quote ? 'Kupon terpasang' : 'Kupon otomatis';
+  }
   el('base').textContent = money(ticket.amount);
   el('discount').textContent = quote ? money(quote.discount) : '—';
   el('total').textContent = quote
@@ -126,6 +134,12 @@ function prepare() {
   quote = offer;
   coupon.value = offer.code;
   total();
+  if (embedded) {
+    renderPayments(ticket, method.value, value => {method.value = value;});
+    form.hidden = false;
+    if (!method.value || !ticket.enabled) status.textContent = 'Pendaftaran belum tersedia. Silakan hubungi admin.';
+    return;
+  }
   method.replaceChildren();
   const banks =
     ticket.bank_options ??
@@ -143,7 +157,7 @@ function prepare() {
   } else method.required = true;
 }
 async function run(action) {
-  if (busy || !dialog.open) return;
+  if (busy || !isOpen()) return;
   const version = revision;
   busy = true;
   dialog.setAttribute('aria-busy', 'true');
@@ -156,20 +170,30 @@ async function run(action) {
   for (const control of controls) control.disabled = true;
   status.textContent = autojualan ? '' : 'Mohon tunggu…';
   if (loadingOffer) form.hidden = false;
+  if (embedded) {
+    status.textContent = loadingOffer ? 'Memuat harga dan rekening…' : 'Sedang diproses…';
+    if (loadingOffer) el('payment-methods').hidden = true;
+    el('submit-order').textContent = loadingOffer ? 'Memuat…' : 'Memproses…';
+  }
   let succeeded = false;
   try {
     await action();
-    succeeded = version === revision && dialog.open;
+    succeeded = version === revision && isOpen();
   } catch (e) {
-    if (dialog.open && version === revision) {
+    if (isOpen() && version === revision) {
       status.textContent =
         e instanceof TypeError || e.name === 'TimeoutError'
           ? 'Koneksi terputus. Periksa kembali tagihan sebelum membayar.'
           : e.message;
       if (!activeId) el('retry-settings').hidden = false;
+      if (embedded && !loadingOffer) status.scrollIntoView({block:'center'});
     }
   } finally {
     for (const control of controls) control.disabled = loadingOffer && !succeeded;
+    if (embedded) {
+      el('submit-order').textContent = 'Daftar Sekarang →';
+      el('submit-order').disabled = !ticket?.enabled || !method.value || !quote || (loadingOffer && !succeeded);
+    }
     busy = false;
     dialog.removeAttribute('aria-busy');
   }
@@ -178,7 +202,7 @@ async function setup() {
   el('retry-settings').hidden = true;
   const version = revision;
   await settings();
-  if (version !== revision || !dialog.open) return;
+  if (version !== revision || !isOpen()) return;
   status.textContent = offer.notice || '';
   prepare();
 }
@@ -191,12 +215,12 @@ for (const button of document.querySelectorAll('[data-checkout]'))
     void run(setup);
   });
 el('retry-settings').onclick = () => run(setup);
-el('close-checkout').onclick = () => dialog.close();
-dialog.addEventListener('close', () => {
+function resetCheckout() {
   revision++;
   clearInterval(timer);
   activeId = null;
   form.reset();
+  delete invoice.dataset.shown;
   if (autojualan) {
     method.replaceChildren();
     for (const id of ['base', 'discount', 'total']) el(id).textContent = '—';
@@ -205,12 +229,26 @@ dialog.addEventListener('close', () => {
   invoice.replaceChildren();
   status.textContent = '';
   el('dialog-title').textContent = document.documentElement?.dataset?.checkoutTitle || 'PENDAFTARAN HAJJI.DIGITAL';
-});
+}
+if (embedded) {
+  el('ask-admin').href = 'https://wa.me/' + ADMIN_WHATSAPP + '?text=' + encodeURIComponent('Halo, saya ingin bertanya tentang pendaftaran AUTOJUALAN.');
+  el('ask-admin').hidden = false;
+  el('reset-order').onclick = () => {
+    if (busy) return;
+    resetCheckout();
+    el('dialog-title').textContent = 'Data pendaftaran';
+    el('reset-order').hidden = true;
+    void run(setup);
+  };
+} else {
+  el('close-checkout').onclick = () => dialog.close();
+  dialog.addEventListener('close', resetCheckout);
+}
 coupon.oninput = () => {
   quote = null;
   total();
 };
-el('apply-coupon').onclick = () =>
+if (!embedded) el('apply-coupon').onclick = () =>
   run(async () => {
     await apply();
     status.textContent = 'Ringkasan pembayaran diperbarui.';
@@ -326,7 +364,15 @@ function paint(data) {
   el('retry-settings').hidden = true;
   clearInterval(timer);
   status.textContent = '';
-  el('dialog-title').textContent = 'Tagihan peserta';
+  el('dialog-title').textContent = embedded ? 'Tagihan AUTOJUALAN' : 'Tagihan peserta';
+  if (embedded) {
+    el('reset-order').hidden = false;
+    if (!invoice.dataset.shown) {
+      el('dialog-title').focus({preventScroll:true});
+      dialog.scrollIntoView({block:'start'});
+      invoice.dataset.shown = 'true';
+    }
+  }
   if (r.payment_method === 'qris' || r.status === 'approved') {
     invoice.append(node('h3', r.name), node('p', 'ID ' + r.id + ' · ' + money(r.amount ?? bank.amount)));
   }
@@ -336,7 +382,7 @@ function paint(data) {
   }
   if (r.status === 'approved') {
     const id = r.id, version = revision;
-    const current = () => dialog.open && revision === version && activeId === id;
+    const current = () => isOpen() && revision === version && activeId === id;
     let issuing = false;
     async function showAutojualanLink() {
       if (issuing || !current()) return;
@@ -390,6 +436,10 @@ function paint(data) {
     status.textContent = q?.is_test
       ? 'QRIS ini berstatus uji coba. Hubungi admin sebelum membayar.'
       : 'Menunggu pembayaran QRIS.';
+    if (embedded && (!bank.qris_enabled || bank.qris_test)) {
+      status.textContent = 'Pembayaran QRIS sedang tidak tersedia. Hubungi admin untuk memeriksa tagihan ini.';
+      return;
+    }
     if (q?.status === 'pending' && !q.is_test) {
       invoice.append(
         node('strong', 'Total QRIS ' + money(q.total_amount ?? q.amount)),
@@ -421,10 +471,10 @@ function paint(data) {
     if (r.status === 'reported') {
       message.append(node('p', 'Bukti pembayaran sedang menunggu verifikasi admin. Tidak perlu transfer ulang.'));
     } else {
-      const price = node('p', 'Untuk pendaftaran hajji.digital');
+      const price = node('p', embedded ? 'Pendaftaran AUTOJUALAN' : 'Untuk pendaftaran hajji.digital');
       if (prices.normal !== null && prices.normal > prices.total) {
         price.append(document.createElement('br'), document.createTextNode('Harga Normal : '), node('del', money(prices.normal)));
-        price.append(document.createElement('br'), document.createTextNode('Harga Promo Rilis : '), node('strong', money(prices.total)));
+        price.append(document.createElement('br'), document.createTextNode(embedded ? 'Total setelah kupon ' : 'Harga Promo Rilis : '), node('strong', money(prices.total)));
       } else {
         price.append(document.createElement('br'), document.createTextNode('Harga tiket : '), node('strong', money(prices.total)));
       }
@@ -435,7 +485,7 @@ function paint(data) {
       message.append(node('p', 'Jika sudah tf, harap segera kirim buktinya ke saya ya kak, biar saya bisa proses pendaftarannya dengan cepat dan sat set.'), node('p', 'Ditunggu 😉'));
     }
     invoice.append(message);
-    link('Kirim bukti transfer ke admin', manualConfirmationUrl(r, bank), true);
+    link('Kirim bukti transfer ke admin', manualConfirmationUrl(r, bank, embedded), true);
     const cta = invoice.lastElementChild;
     cta.classList.add('full');
     const arrow = document.createElement('span');
@@ -444,7 +494,7 @@ function paint(data) {
     cta.append(arrow);
   }
   timer = setInterval(async () => {
-    if (busy || document.hidden || !dialog.open) return;
+    if (busy || document.hidden || !isOpen()) return;
     const id = activeId,
       version = revision;
     try {
@@ -476,8 +526,14 @@ form.onsubmit = (e) => {
     email: el('email').value.trim().toLowerCase(),
     phone: el('whatsapp').value.replace(/[\s()-]/g, ''),
   };
+  if (embedded && !/^(?:\+?62|0)8\d{7,12}$/.test(identity.phone)) {
+    status.textContent = 'Gunakan nomor WhatsApp Indonesia, diawali 08 atau +628.';
+    el('whatsapp').focus();
+    return;
+  }
   if (identity.name.length < 2 || !/^\+?\d{10,16}$/.test(identity.phone)) {
     status.textContent = 'Periksa nama dan nomor WhatsApp Anda.';
+    if (embedded) status.scrollIntoView({block:'center'});
     return;
   }
   void run(async () => {
@@ -492,11 +548,24 @@ form.onsubmit = (e) => {
       );
     if (!method.value || !ticket.enabled)
       throw Error('Pendaftaran baru sedang ditutup.');
-    if (!quote || coupon.value.trim().toUpperCase() !== quote.code) {
+    if (!embedded && (!quote || coupon.value.trim().toUpperCase() !== quote.code)) {
       await apply();
       status.textContent =
         'Periksa total terbaru, lalu lanjutkan ke pembayaran.';
       return;
+    }
+    if (embedded) {
+      // Re-resolve the code and price immediately before creating an order.
+      if (!quote?.code) throw Error('Muat ulang kupon terlebih dahulu.');
+      const before = checkoutSnapshot(ticket, quote, method.value);
+      await settings();
+      prepare();
+      const after = checkoutSnapshot(ticket, quote, method.value);
+      if (!ticket.enabled || !method.value || before !== after) {
+        status.textContent = 'Pengaturan berubah. Periksa kembali kupon, total, dan rekening sebelum mendaftar.';
+        status.scrollIntoView({block:'center'});
+        return;
+      }
     }
     const qr = method.value === 'qris';
     const created = await request('', {
@@ -519,7 +588,7 @@ form.onsubmit = (e) => {
   });
 };
 // Resume links establish a server session first. Open the existing invoice, never create a new order.
-if(new URLSearchParams(location.search).get('resume-payment')==='1'){
+if(!embedded && new URLSearchParams(location.search).get('resume-payment')==='1'){
   const clean=new URL(location.href);clean.searchParams.delete('resume-payment');history.replaceState(null,'',clean.href);
   if(!dialog.open){dialog.showModal();void run(async()=>{const data=await request('');if(!data.registration||data.registration.access_suspended)throw Error('Tagihan tidak tersedia. Hubungi admin.');paint(data);});}
 }
@@ -531,7 +600,8 @@ if (document.documentElement?.dataset?.checkoutTitle === 'DAFTAR AUTOJUALAN' &&
   history.replaceState(null, '', clean.href);
   document.querySelector('[data-checkout]')?.click();
 }
-void settings().catch(() => {
+if (embedded) void run(setup);
+else void settings().catch(() => {
   for (const el of document.querySelectorAll('[data-amount]'))
     el.textContent = '—';
 });
