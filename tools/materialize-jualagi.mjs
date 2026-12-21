@@ -1091,6 +1091,14 @@ const aiCourses = [
       'Praktik pilih ide utama, ringkas tiap slide tanpa mengubah fakta, cantumkan sumber, lalu tambahkan watermark brand. Hasilnya enam gambar 4:5 siap diunggah.',
     ],
   },
+  {
+    id: 'kelas-ai-kloning-website', titleId: 'aj-ai-class-nine-title', number: '09',
+    banner: 'kelas-ai-09-kloning-website.webp', title: 'Nyuruh Karyawan AI Mengkloning Website Orang',
+    descriptions: [
+      'Punya contoh website yang disukai? Belajar kasih arahan ke karyawan AI untuk memetakan susunan halaman, dari bagian pembuka sampai tombol daftar.',
+      'Praktik bikin landing page versi bisnis Anda dengan teks, foto, dan logo sendiri. Pakai referensi yang diizinkan, lalu cek hasilnya di HP sebelum tayang.',
+    ],
+  },
 ];
 const aiClassBand = { d: { from: 8712, height: 310 * aiCourses.length }, m: { from: 8839, height: 505 * aiCourses.length } };
 // The original course catalogue has been replaced with AUTOJUALAN's own AI classes.
