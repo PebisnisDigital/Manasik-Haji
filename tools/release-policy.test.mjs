@@ -993,3 +993,17 @@ test('the AUTOJUALAN Manasik bonus inserts game features, Affiliate menus and 12
  assert.match(html,/Komisi Saya/);
  assert.match(html,/connect-src 'none'/);assert.doesNotMatch(html,/data-hajji-checkout|<iframe/);
 });
+
+test('AUTOJUALAN standalone LP changes only direct visits, leaving existing integrations alone', async () => {
+  for (const [route, expected] of [
+    ['https://autojualan.biz.id/', '/autojualan-lp.html'],
+    ['https://autojualan.biz.id/?utm_source=wa', '/autojualan-lp.html'],
+    ['https://autojualan.biz.id/?ref=MITRA-DEMO', '/home-jualagi.html'],
+    ['https://autojualan.biz.id/MITRA-DEMO', '/landing-autojualan.html'],
+    ['https://autojualan.biz.id/?open-checkout=1', '/home-jualagi.html'],
+    ['https://hajji.digital/', '/home-jualagi.html'],
+  ]) {
+    const response = await middleware(new Request(route, { method: 'HEAD' }));
+    assert.equal(new URL(response.headers.get('x-middleware-rewrite')).pathname, expected, route);
+  }
+});
