@@ -796,7 +796,8 @@ const renderMemberGallery = (html) => {
   const {at,end} = locate(backdrop);
   const open = html.indexOf('>',at)+1;
   if (open <= at || !html.slice(open,end).includes('element-body')) throw Error('Missing gallery backdrop body');
-  html = html.slice(0,open)+renderEbookBonus()+section+'</div>'+html.slice(end);
+  // The ebook bonus belongs in the last white band, directly before the offer strip.
+  html = html.slice(0,open)+section+renderEbookBonus()+'</div>'+html.slice(end);
   const style = `<style id="aj-phone-gallery-style">
 .main-page.page-section>#${backdrop}{height:${memberGalleryLayout.d.height}px!important;background:#ffffff;filter:none!important}
 .main-page .aj-ebook-bonus{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;height:${ebookBonusHeight.d}px;padding:20px 16px;text-align:center;color:#0b0b0b}
