@@ -1050,6 +1050,14 @@ const aiCourses = [
       'Praktik bikin draf balasan dengan gaya bahasa sendiri dan atur ringkasan harian dari Gmail yang terhubung. Balasan baru dikirim setelah Anda cek dan setujui.',
     ],
   },
+  {
+    id: 'kelas-ai-ngonten-tiap-hari', titleId: 'aj-ai-class-four-title', number: '04',
+    banner: 'kelas-ai-04-ngonten-tiap-hari.webp', title: 'Cara Nyuruh AI Ngonten Terus Tiap Hari',
+    descriptions: [
+      'Pakai AI untuk bikin kalender 7 hari. Ubah satu ide jadi pesan untuk Channel dan Grup WA, tulisan untuk Threads dan Facebook, atau naskah video untuk Instagram, TikTok, dan YouTube.',
+      'Cek hasilnya, jadwalkan di kanal yang mendukung, dan posting manual di kanal lainnya.',
+    ],
+  },
 ];
 const aiClassBand = { d: { from: 8712, height: 310 * aiCourses.length }, m: { from: 8839, height: 505 * aiCourses.length } };
 const removeEmptyLegacyMediaSection = (html) => {
