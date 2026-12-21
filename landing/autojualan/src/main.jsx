@@ -95,7 +95,9 @@ files[galleryPart]=files[galleryPart]
 const galleryStyle=document.createElement('style')
 galleryStyle.textContent=`
  #bukti .crs-track{scrollbar-width:none}
- #bukti .crs-track[data-aj-rolling]{scroll-snap-type:none!important;scroll-behavior:auto!important}
+ #bukti .crs-track[data-aj-rolling]{display:block!important;overflow:hidden!important;scroll-snap-type:none!important;scroll-behavior:auto!important;padding:0}
+ #bukti .aj-slide-rail{display:flex;align-items:stretch;gap:16px;width:max-content;will-change:transform}
+ #bukti .aj-slide-rail>.crs-card{flex:0 0 auto;width:clamp(158px,22vw,240px);scroll-snap-align:none}
  #bukti .crs-track::-webkit-scrollbar{display:none}
  #bukti .aj-gallery-controls{text-align:right;margin:.4rem 0 0}
  #bukti [data-aj-gallery-toggle]{appearance:none;background:transparent;color:inherit;font:inherit;font-size:.8rem;border:1px solid #6b672b;border-radius:999px;padding:.25rem .65rem;cursor:pointer}
@@ -191,63 +193,82 @@ one('.hero-demo-penuh').onclick=()=>{
 document.addEventListener('fullscreenchange',()=>{hero.controls=document.fullscreenElement===hero})
 function stride(row){return row.children[1].offsetLeft-row.children[0].offsetLeft}
 const track=one('.crs-track')
-let activeCard, galleryVisible=false,galleryPaused=false
+let activeCard,galleryPaused=false,galleryAnimation=null,galleryRail=null
 const galleryToggle=one('[data-aj-gallery-toggle]')
 const galleryCards=all('.crs-card',track)
-let galleryLoopStart=null
-if(!reduced&&galleryCards.length>1){
+function syncGalleryMotion(){
+ if(!galleryAnimation)return
+ if(galleryPaused||activeCard||document.hidden||track.matches(':has(:focus-visible)'))galleryAnimation.pause()
+ else galleryAnimation.play()
+}
+function startGalleryMotion(){
+ if(galleryRail||galleryCards.length<2||typeof track.animate!=='function')return
+ galleryRail=document.createElement('div')
+ galleryRail.className='aj-slide-rail'
  track.setAttribute('data-aj-rolling','')
+ track.scrollLeft=0
+ galleryCards.forEach(card=>galleryRail.append(card))
+ let seam
  galleryCards.slice(0,8).forEach((card,index)=>{
   const copy=card.cloneNode(true)
   copy.setAttribute('aria-hidden','true')
   copy.tabIndex=-1
-  if(index===0)galleryLoopStart=copy
-  track.append(copy)
+  copy.onclick=()=>playGalleryCard(copy,index)
+  if(!seam)seam=copy
+  galleryRail.append(copy)
  })
- if(galleryToggle){
-  galleryToggle.hidden=false
-  galleryToggle.style.removeProperty('display')
-  galleryToggle.onclick=()=>{
-   galleryPaused=!galleryPaused
-   galleryToggle.textContent=galleryPaused?'Jalankan slide':'Jeda slide'
-  }
+ track.append(galleryRail)
+ function rebuild(){
+  const distance=seam.offsetLeft-galleryCards[0].offsetLeft
+  if(distance<=0)return
+  const previous=galleryAnimation?.currentTime??0
+  galleryAnimation?.cancel()
+  galleryAnimation=galleryRail.animate([{transform:'translate3d(0,0,0)'},{transform:'translate3d(-'+distance+'px,0,0)'}],
+   {duration:distance/(track.clientWidth<560?.135:.175),iterations:Infinity,easing:'linear'})
+  galleryAnimation.currentTime=previous
+  syncGalleryMotion()
  }
- let lastTime=0,lastScroll=0,position=0,touchedUntil=0
- track.addEventListener('pointerdown',()=>{touchedUntil=performance.now()+2600},{passive:true})
- track.addEventListener('pointerup',()=>{touchedUntil=performance.now()+1400},{passive:true})
- track.addEventListener('pointercancel',()=>{touchedUntil=performance.now()+1400},{passive:true})
- function rollGallery(now){
-  const dt=lastTime?Math.min(45,now-lastTime):0
-  lastTime=now
-  const actual=track.scrollLeft
-  if(Math.abs(actual-lastScroll)>1){position=actual;lastScroll=actual}
-  const end=galleryLoopStart.offsetLeft-galleryCards[0].offsetLeft
-  if(galleryVisible&&!galleryPaused&&!activeCard&&!document.hidden&&now>=touchedUntil&&
-     !track.matches(':has(:focus-visible)')&&end>0){
-   position=(position+dt*(track.clientWidth<560?.066:.082))%end
-   track.scrollLeft=position
-   lastScroll=track.scrollLeft
+ rebuild()
+ if(typeof ResizeObserver==='function')new ResizeObserver(rebuild).observe(track)
+ track.addEventListener('focusin',event=>{
+  const card=event.target.closest('.crs-card')
+  if(galleryAnimation&&card?.matches(':focus-visible')){
+   const elapsed=(card.offsetLeft-galleryCards[0].offsetLeft)/(track.clientWidth<560?.135:.175)
+   galleryAnimation.currentTime=Math.max(0,elapsed);syncGalleryMotion()
   }
-  requestAnimationFrame(rollGallery)
- }
- requestAnimationFrame(rollGallery)
+ })
+ track.addEventListener('focusout',()=>requestAnimationFrame(syncGalleryMotion))
+ document.addEventListener('visibilitychange',syncGalleryMotion)
 }
+if(galleryToggle&&typeof track.animate==='function'){
+ galleryToggle.hidden=false
+ galleryToggle.style.removeProperty('display')
+ galleryToggle.textContent=reduced?'Jalankan slide':'Jeda slide'
+ galleryToggle.onclick=()=>{
+  if(!galleryRail){startGalleryMotion();galleryPaused=false}
+  else galleryPaused=!galleryPaused
+  galleryToggle.textContent=galleryPaused?'Jalankan slide':'Jeda slide'
+  syncGalleryMotion()
+ }
+}
+if(!reduced)startGalleryMotion()
 function stopCard(){
  if(!activeCard)return
  const v=one('video',activeCard)
  v.pause();v.remove();one('.crs-play',activeCard).hidden=false
- activeCard.setAttribute('aria-pressed','false');activeCard=null
+ activeCard.setAttribute('aria-pressed','false');activeCard=null;syncGalleryMotion()
 }
-all('.crs-card',track).forEach((card,i)=>card.onclick=()=>{
+function playGalleryCard(card,i){
  const was=activeCard===card;stopCard();if(was)return
  const v=document.createElement('video')
  v.src=media.demo[i%galleryCards.length].src;v.playsInline=true
  one('.crs-media',card).append(v);one('.crs-play',card).hidden=true
  card.setAttribute('aria-pressed','true');activeCard=card
  v.onended=stopCard;v.addEventListener('silence',stopCard)
- focusSound(v)
-})
-new IntersectionObserver(([e])=>{galleryVisible=e.isIntersecting;if(!galleryVisible)stopCard()},{threshold:0}).observe(track)
+ focusSound(v);syncGalleryMotion()
+}
+galleryCards.forEach((card,i)=>card.onclick=()=>playGalleryCard(card,i))
+new IntersectionObserver(([e])=>{if(!e.isIntersecting)stopCard()},{threshold:0}).observe(track)
 const counter=one('.dv-angka')
 const count=Number(counter.textContent.replaceAll('.',''))
 const countIO=new IntersectionObserver(([e])=>{
