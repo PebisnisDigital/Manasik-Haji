@@ -1158,6 +1158,9 @@ const removeOldBusinessBonus = (html, boxes, rules) => {
   if (ids.size !== 64 || !ids.has('box32d467bd-e55c-30db-e830-6a7f92b2093f')) {
     throw Error('Unexpected old business bonus catalogue');
   }
+  return {html: removeCanvasBoxes(html, ids), ids};
+};
+const removeCanvasBoxes = (html, ids) => {
   const ranges = [];
   const walk = node => {
     const id = node.attrs?.find(a => a.name === 'id')?.value;
@@ -1165,7 +1168,7 @@ const removeOldBusinessBonus = (html, boxes, rules) => {
       const parent = node.parentNode?.attrs?.find(a => a.name === 'class')?.value;
       const loc = node.sourceCodeLocation;
       if (parent !== 'main-page page-section funnel-entry-page' || !loc?.endTag) {
-        throw Error('Unexpected business bonus node: ' + id);
+        throw Error('Unexpected landing panel node: ' + id);
       }
       ranges.push([loc.startOffset, loc.endOffset]);
       return;
@@ -1173,10 +1176,15 @@ const removeOldBusinessBonus = (html, boxes, rules) => {
     for (const child of node.childNodes ?? []) walk(child);
   };
   walk(parse(html, {sourceCodeLocationInfo: true}));
-  if (ranges.length !== ids.size) throw Error('Incomplete old business bonus removal');
+  if (ranges.length !== ids.size) throw Error('Incomplete landing panel removal');
   for (const [a,b] of ranges.sort((x,y) => y[0]-x[0])) html = html.slice(0,a) + html.slice(b);
-  return {html, ids};
+  return html;
 };
+const oldLicenseIds = new Set([
+  'boxbc31ef06-6d02-6381-a8d9-2af35b06c73d',
+  'box8c8bdb5c-c451-c916-fce3-2d681b2f3447',
+  'box5938951e-007b-ced0-f851-e54218d293c1',
+]);
 const removeEmptyLegacyMediaSection = (html) => {
   html = stripRetiredBonusSlider(removeEmptyLegacyDemoBand(html));
   // This isolated light panel had no copy or functioning media; keep the hero video slot.
@@ -1203,7 +1211,7 @@ const removeEmptyLegacyMediaSection = (html) => {
   if (scopeStart < 0) throw Error('Missing landing page canvas');
   const boxes = [...html.slice(scopeStart).matchAll(/<div class=" cvt-1568371626-box ([^"]*)" id="(box[a-f0-9-]+)"[^>]*>/g)];
   const business = removeOldBusinessBonus(html, boxes, rules);
-  html = business.html;
+  html = removeCanvasBoxes(business.html, oldLicenseIds);
   // Strip the original FAQ only; the replacement is a normal-flow section.
   for (const [, , id] of boxes) if (legacyFaqIds.has(id)) {
     const at = html.indexOf('id="' + id + '"', scopeStart);
@@ -1217,7 +1225,8 @@ const removeEmptyLegacyMediaSection = (html) => {
     const unit = type === 'm' ? 'vw' : 'px';
     const scale = type === 'm' ? 100 / 480 : 1;
     const end = start + height;
-    const faqStart = type === 'm' ? 28200 : 27945;
+    // Keep both purchase actions above the removed license panel.
+    const faqStart = type === 'm' ? 27928 : 27673;
     const demo = emptyDemoBand[type];
     const demoCut = demo.end - demo.start;
     const gallery = memberGalleryLayout[type];
@@ -1233,7 +1242,7 @@ const removeEmptyLegacyMediaSection = (html) => {
       const values = authoredBoxValues(rules, classes, type);
       const top = authoredTop(values);
       const boxHeight = [...values.matchAll(/(?:^|;)\s*height:\s*(\d+(?:\.\d+)?)px/g)].at(-1)?.[1];
-      if (top == null || legacyFaqIds.has(id) || business.ids.has(id)) return [];
+      if (top == null || legacyFaqIds.has(id) || business.ids.has(id) || oldLicenseIds.has(id)) return [];
       const selector = '.main-page.page-section>#' + id;
       const faqTrim = id === 'boxd8930a1a-d87f-95bc-d64d-8dad26dba051'
         ? ';height:' + (faqStart - +top) + 'px!important' : '';
