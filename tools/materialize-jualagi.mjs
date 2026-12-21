@@ -1074,6 +1074,14 @@ const aiCourses = [
       'Praktik bikin briefing pagi berisi tiga kabar penting, alasan kenapa perlu tahu, dan tautan sumber untuk dicek.',
     ],
   },
+  {
+    id: 'kelas-ai-gambar-promosi', titleId: 'aj-ai-class-seven-title', number: '07',
+    banner: 'kelas-ai-07-gambar-promosi.webp', title: 'Cara Nyuruh AI Buatin Gambar Promosi',
+    descriptions: [
+      'Ubah satu foto produk dari HP jadi poster promosi yang siap dipakai. Beri AI arahan soal warna, teks, dan bagian foto yang harus tetap sama.',
+      'Praktik bikin dua versi: vertikal untuk Status WhatsApp dan kotak untuk feed Instagram. Cek nama produk, harga, dan tulisannya sebelum diposting.',
+    ],
+  },
 ];
 const aiClassBand = { d: { from: 8712, height: 310 * aiCourses.length }, m: { from: 8839, height: 505 * aiCourses.length } };
 const removeEmptyLegacyMediaSection = (html) => {
