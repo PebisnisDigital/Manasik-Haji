@@ -95,6 +95,7 @@ files[galleryPart]=files[galleryPart]
 const galleryStyle=document.createElement('style')
 galleryStyle.textContent=`
  #bukti .crs-track{scrollbar-width:none}
+ #bukti .crs-track[data-aj-rolling]{scroll-snap-type:none!important;scroll-behavior:auto!important}
  #bukti .crs-track::-webkit-scrollbar{display:none}
  #bukti .aj-gallery-controls{text-align:right;margin:.4rem 0 0}
  #bukti [data-aj-gallery-toggle]{appearance:none;background:transparent;color:inherit;font:inherit;font-size:.8rem;border:1px solid #6b672b;border-radius:999px;padding:.25rem .65rem;cursor:pointer}
@@ -119,12 +120,14 @@ async function renderAutofillViews(){
  try{
   const response=await fetch('/api/autojualan-views',{signal:AbortSignal.timeout(6500)})
   if(!response.ok)return
-  const {views,measuredAt,measuredPosts}=await response.json()
+  const {views,measuredAt,measuredPosts,initialScanComplete,initialCheckedPosts,initialTrackedPosts}=await response.json()
   const time=new Date(measuredAt)
   if(!Number.isSafeInteger(views)||views<0||!Number.isSafeInteger(measuredPosts)||measuredPosts<1||!measuredAt||!Number.isFinite(+time))return
   const format=new Intl.NumberFormat('id-ID')
   const day=new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',day:'numeric',month:'long',year:'numeric'}).format(time)
-  label.textContent='views terverifikasi dari konten AUTOJUALAN · diperbarui '+day
+  label.textContent=initialScanComplete===false&&Number.isSafeInteger(initialCheckedPosts)&&Number.isSafeInteger(initialTrackedPosts)
+   ?'views terverifikasi sejauh ini · '+format.format(initialCheckedPosts)+'/'+format.format(initialTrackedPosts)+' posting diperiksa'
+   :'views terverifikasi dari konten AUTOJUALAN · diperbarui '+day
   badge.setAttribute('aria-label',format.format(views)+' '+label.textContent)
   badge.hidden=false
   badge.style.removeProperty('display')
@@ -190,21 +193,44 @@ function stride(row){return row.children[1].offsetLeft-row.children[0].offsetLef
 const track=one('.crs-track')
 let activeCard, galleryVisible=false,galleryPaused=false
 const galleryToggle=one('[data-aj-gallery-toggle]')
-if(galleryToggle&&!reduced){
- galleryToggle.hidden=false
- galleryToggle.style.removeProperty('display')
- galleryToggle.onclick=()=>{
-  galleryPaused=!galleryPaused
-  galleryToggle.textContent=galleryPaused?'Jalankan slide':'Jeda slide'
+const galleryCards=all('.crs-card',track)
+let galleryLoopStart=null
+if(!reduced&&galleryCards.length>1){
+ track.setAttribute('data-aj-rolling','')
+ galleryCards.slice(0,8).forEach((card,index)=>{
+  const copy=card.cloneNode(true)
+  copy.setAttribute('aria-hidden','true')
+  copy.tabIndex=-1
+  if(index===0)galleryLoopStart=copy
+  track.append(copy)
+ })
+ if(galleryToggle){
+  galleryToggle.hidden=false
+  galleryToggle.style.removeProperty('display')
+  galleryToggle.onclick=()=>{
+   galleryPaused=!galleryPaused
+   galleryToggle.textContent=galleryPaused?'Jalankan slide':'Jeda slide'
+  }
  }
- setInterval(()=>{
-  if(!galleryVisible||galleryPaused||activeCard||document.hidden||
-   track.matches(':hover,:focus-within')||track.children.length<2)return
-  const end=track.scrollWidth-track.clientWidth
-  if(end<4)return
-  if(track.scrollLeft>=end-4)track.scrollTo({left:0,behavior:'instant'})
-  else track.scrollBy({left:stride(track),behavior:'smooth'})
- },3100)
+ let lastTime=0,lastScroll=0,position=0,touchedUntil=0
+ track.addEventListener('pointerdown',()=>{touchedUntil=performance.now()+2600},{passive:true})
+ track.addEventListener('pointerup',()=>{touchedUntil=performance.now()+1400},{passive:true})
+ track.addEventListener('pointercancel',()=>{touchedUntil=performance.now()+1400},{passive:true})
+ function rollGallery(now){
+  const dt=lastTime?Math.min(45,now-lastTime):0
+  lastTime=now
+  const actual=track.scrollLeft
+  if(Math.abs(actual-lastScroll)>1){position=actual;lastScroll=actual}
+  const end=galleryLoopStart.offsetLeft-galleryCards[0].offsetLeft
+  if(galleryVisible&&!galleryPaused&&!activeCard&&!document.hidden&&now>=touchedUntil&&
+     !track.matches(':has(:focus-visible)')&&end>0){
+   position=(position+dt*.042)%end
+   track.scrollLeft=position
+   lastScroll=track.scrollLeft
+  }
+  requestAnimationFrame(rollGallery)
+ }
+ requestAnimationFrame(rollGallery)
 }
 function stopCard(){
  if(!activeCard)return
@@ -212,16 +238,16 @@ function stopCard(){
  v.pause();v.remove();one('.crs-play',activeCard).hidden=false
  activeCard.setAttribute('aria-pressed','false');activeCard=null
 }
-all('.crs-card').forEach((card,i)=>card.onclick=()=>{
+all('.crs-card',track).forEach((card,i)=>card.onclick=()=>{
  const was=activeCard===card;stopCard();if(was)return
  const v=document.createElement('video')
- v.src=media.demo[i].src;v.playsInline=true
+ v.src=media.demo[i%galleryCards.length].src;v.playsInline=true
  one('.crs-media',card).append(v);one('.crs-play',card).hidden=true
  card.setAttribute('aria-pressed','true');activeCard=card
  v.onended=stopCard;v.addEventListener('silence',stopCard)
  focusSound(v)
 })
-new IntersectionObserver(([e])=>{galleryVisible=e.isIntersecting;if(!galleryVisible)stopCard()},{threshold:.12}).observe(track)
+new IntersectionObserver(([e])=>{galleryVisible=e.isIntersecting;if(!galleryVisible)stopCard()},{threshold:0}).observe(track)
 const counter=one('.dv-angka')
 const count=Number(counter.textContent.replaceAll('.',''))
 const countIO=new IntersectionObserver(([e])=>{
