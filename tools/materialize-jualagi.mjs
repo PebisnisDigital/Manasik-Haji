@@ -1082,6 +1082,14 @@ const aiCourses = [
       'Praktik bikin dua versi: vertikal untuk Status WhatsApp dan kotak untuk feed Instagram. Cek nama produk, harga, dan tulisannya sebelum diposting.',
     ],
   },
+  {
+    id: 'kelas-ai-artikel-carousel', titleId: 'aj-ai-class-eight-title', number: '08',
+    banner: 'kelas-ai-08-artikel-carousel.webp', title: 'Suruh AI Ubah Artikel Jadi Carousel Instagram',
+    descriptions: [
+      'Ubah satu artikel jadi carousel Instagram: satu cover yang menarik dan lima slide yang merangkum poin penting dengan bahasa yang gampang dipahami.',
+      'Praktik pilih ide utama, ringkas tiap slide tanpa mengubah fakta, cantumkan sumber, lalu tambahkan watermark brand. Hasilnya enam gambar 4:5 siap diunggah.',
+    ],
+  },
 ];
 const aiClassBand = { d: { from: 8712, height: 310 * aiCourses.length }, m: { from: 8839, height: 505 * aiCourses.length } };
 const removeEmptyLegacyMediaSection = (html) => {
