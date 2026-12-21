@@ -11,7 +11,7 @@ const temp = mkdtempSync(join(tmpdir(), 'autojualan-'));
 const read = file => readFileSync(file, 'utf8');
 try {
   await build({
-    root, configFile: false, envFile: false, base: './',
+    root, configFile: false, envDir: false, base: './',
     build: {outDir:temp, emptyOutDir:true, assetsDir:'autojualan-lp'}
   });
   // Assemble the two large videos from lossless chunks kept in Git.

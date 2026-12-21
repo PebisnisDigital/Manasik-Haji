@@ -97,7 +97,7 @@ export default async function middleware(request,event){
   if(url.pathname==='/'){
    // Only the direct AUTOJUALAN homepage changes. Preserve affiliate, member and tenant flows.
    const autojualanHost = ['autojualan.biz.id','www.autojualan.biz.id'].includes(url.hostname)
-     || (process.env.VERCEL_ENV==='preview' && url.hostname.endsWith('.vercel.app'));
+     || (process.env.VERCEL_ENV==='preview' && /^manasik-haji-[a-z0-9-]+-jualdigital\.vercel\.app$/.test(url.hostname));
    const target=new URL(url.href);
    target.pathname=autojualanHost && !ref ? '/autojualan-lp.html' : '/home-jualagi.html';
    target.hash='';
