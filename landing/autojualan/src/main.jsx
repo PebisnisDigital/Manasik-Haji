@@ -85,6 +85,15 @@ bonusAiStyle.textContent = `#landing .aj-bonus-ai-grid {
 
 `
 document.head.append(bonusAiStyle)
+// Repliz account-level snapshot, not attribution to AUTOJUALAN posts.
+const threadsViews = 38259
+const threadsViewFormat = new Intl.NumberFormat('id-ID')
+const threadsViewsLabel = 'views dari 22 akun Threads · 30 hari hingga 21 Des 2026'
+const originalViewBadge = /<div class="viral">[^<]*<small>[^<]*<\/small><\/div>/
+const proofPart = './bagian/03-bukti.html'
+files[proofPart] = files[proofPart].replace(originalViewBadge, () =>
+ `<div class="viral" role="group" aria-label="${threadsViewFormat.format(threadsViews)} ${threadsViewsLabel}"><span data-threads-view-count aria-hidden="true" style="min-width:6ch;text-align:right;font-variant-numeric:tabular-nums">${threadsViewFormat.format(threadsViews)}</span> <small aria-hidden="true">${threadsViewsLabel}</small></div>`
+)
 const sections=Object.keys(files).sort().map(k=>files[k])
 const one=(s,p=document)=>p.querySelector(s)
 const all=(s,p=document)=>[...p.querySelectorAll(s)]
@@ -95,6 +104,26 @@ import('../../../src/lp2Checkout.js').catch(() => {
  one('#checkout-status').textContent='Formulir belum siap. Muat ulang halaman untuk mencoba lagi.'
 })
 const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches
+// Only animate when the badge enters the viewport. Keep the real total in the accessible label.
+const threadsCounter=one('[data-threads-view-count]')
+if(threadsCounter && !reduced && typeof IntersectionObserver==='function'){
+ threadsCounter.textContent='1'
+ const threadsCounterIO=new IntersectionObserver(([entry])=>{
+  if(!entry.isIntersecting)return
+  threadsCounterIO.disconnect()
+  let start
+  function step(now){
+   start??=now
+   const progress=Math.min(1,(now-start)/1600)
+   const value=1+Math.floor((threadsViews-1)*(1-(1-progress)**3))
+   threadsCounter.textContent=threadsViewFormat.format(value)
+   if(progress<1)requestAnimationFrame(step)
+  }
+  requestAnimationFrame(step)
+ },{threshold:.2})
+ threadsCounterIO.observe(threadsCounter)
+}
+
 const play=v=>v.play().catch(()=>{})
 const observe=new IntersectionObserver(entries=>{
  for(const entry of entries){
