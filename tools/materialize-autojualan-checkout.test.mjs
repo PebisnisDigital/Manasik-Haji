@@ -11,7 +11,8 @@ test('homepage uses a single up-to-date copy of the sales checkout', () => {
   assert.equal(materializeCheckout(home, checkout), home);
   assert.equal((home.match(/<dialog id="checkout"/g) || []).length, 1);
   assert.match(home, /data-member-destination="autojualan"/);
-  assert.match(home, /sandbox="allow-scripts allow-popups"/);
+  assert.doesNotMatch(home, /<iframe\b/i);
+  assert.match(home, /AJ_NATIVE_CONTENT_START/);
   assert.match(home, /data-checkout-url="\.\/landing-autojualan.html\?open-checkout=1"/);
   assert.doesNotMatch(home, /<dialog id="member-login"/);
 });

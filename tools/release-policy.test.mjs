@@ -921,10 +921,12 @@ test('AUTOJUALAN homepage leads with the program, keeps game a bonus and retains
  assert.match(access.headers.get('location'),/akses-member\.html\?tujuan=autojualan$/);
 });
 
-test('the Jualagi visual frame cannot access parent credentials and routes only its own CTA to the real checkout',()=>{
+test('the AUTOJUALAN homepage uses the direct landing and keeps one real checkout',()=>{
  const shell=fs.readFileSync(new URL('../public/home-jualagi.html',import.meta.url),'utf8');
  const bridge=fs.readFileSync(new URL('../public/lp3-media/jualagi-entry.js',import.meta.url),'utf8');
- assert.ok(shell.includes('sandbox="allow-scripts allow-popups"'));
+ assert.match(shell,/AJ_NATIVE_CONTENT_START/);
+ assert.doesNotMatch(shell,/<iframe\b/i);
+ assert.match(shell,/script-src 'self';/);
  assert.ok(!shell.includes('allow-same-origin'));
  assert.equal((shell.match(/<dialog id="checkout"/g)||[]).length,1);
  assert.match(shell,/<button id="autojualan-checkout-trigger"[^>]*data-checkout[^>]*hidden/);
@@ -941,10 +943,30 @@ test('the Jualagi visual frame cannot access parent credentials and routes only 
  assert.match(builder,/buildOfferTimer\('aj-about-offer-time-label', deadline\)/);
  assert.equal((builder.match(/data-hajji-checkout="1"/g)||[]).length,4);
  assert.ok(shell.includes('./landing-autojualan.html?open-checkout=1'));
- assert.match(bridge,/event\.source !== iframe\.contentWindow \|\| event\.origin !== 'null' \|\| event\.data !== 'hajji-review-start-checkout'/);
+ assert.match(bridge,/button\[data-hajji-checkout="1"\]/);
+ assert.doesNotMatch(bridge,/postMessage|contentWindow/);
  assert.match(bridge,/if \(checkout\.origin !== location\.origin\) return/);
  assert.match(bridge,/trigger\.click\(\)/);
  assert.ok(bridge.includes('location.assign(checkout.href)'));
+});
+
+test('the native landing keeps static content but drops the old embedded page behavior',async()=>{
+ const {renderDirectHome}=await import('./autojualan-direct.mjs');
+ const btn='<button data-hajji-checkout="1" onclick="preview()">Daftar</button>';
+ const cards=Array.from({length:8},(_,i)=>'<article class="aj-ai-class">Kelas '+(i+1)+'</article>').join('');
+ const reference='<!doctype html><html><head><style>section{color:white}</style></head><body>'
+  +'<section id="hajji-brand-hero"><h1 id="hajji-brand-heading">AUTOJUALAN</h1>'+btn+'</section>'
+  +'<div class="main-page page-section"><section id="aj-game-bonus">Game</section><h2 id="aj-contents-heading">Kelas AI</h2>'
+  +cards+btn+btn+btn+'<iframe src="/old"></iframe><script>console.log("OLD")</script><form><p>Old form</p></form>'
+  +'<img src="./lp3-media/demo.webp" onload="preview()"><a href="https://example.test">Outside</a></div>'
+  +'<section id="faq">FAQ</section></body></html>';
+ const shell='<!-- AJ_NATIVE_STYLES_START --><!-- AJ_NATIVE_STYLES_END --><!-- AJ_NATIVE_CONTENT_START --><!-- AJ_NATIVE_CONTENT_END -->';
+ const output=renderDirectHome(reference,shell);
+ assert.match(output,/section\{color:white\}/);
+ assert.match(output,/src=".\/lp3-media\/demo.webp"/);
+ assert.doesNotMatch(output,/<script|<iframe|<form|onclick=|onload=|https:\/\/example\.test/);
+ assert.equal((output.match(/data-hajji-checkout="1"/g)||[]).length,4);
+ assert.equal(renderDirectHome(reference,output),output);
 });
 
 test('the AUTOJUALAN Manasik bonus inserts game features, Affiliate menus and 12 distinct level screenshots before the course catalog',async()=>{
