@@ -1092,8 +1092,42 @@ const aiCourses = [
   },
 ];
 const aiClassBand = { d: { from: 8712, height: 310 * aiCourses.length }, m: { from: 8839, height: 505 * aiCourses.length } };
+// The original course catalogue has been replaced with AUTOJUALAN's own AI classes.
+const retiredBonusLayout = {
+  d: { nextSection: 12843, cut: 3990, backdropCut: 3389 },
+  m: { nextSection: 12050, cut: 3155, backdropCut: 2883 },
+};
+const stripRetiredBonusSlider = (html) => {
+  const oldBoxes = [
+    ['box736fa56d-3ee5-a3df-4574-04116465003f', /EMAIL MASTERCLASS[\s\S]*TELEGRAM FORMULA/],
+    ['boxdc3f026c-1e96-06a4-39fb-b9f69b55df78', /data-hajji-square-photo="slot"/],
+    ['box04b4e9c2-bb3c-9db6-4dbc-75e47725b703', /data-hajji-square-photo="slot"/],
+  ];
+  const opening = '<div class=" cvt-1568371626-box';
+  for (const [id, expected] of oldBoxes) {
+    const at = html.indexOf('id="' + id + '"');
+    const begin = html.lastIndexOf(opening, at);
+    const end = html.indexOf(opening, at);
+    if (at < 0 || begin < 0 || end <= at || !expected.test(html.slice(begin, end))) {
+      throw Error('Unexpected retired bonus content: ' + id);
+    }
+    html = html.slice(0, begin) + html.slice(end);
+  }
+  const controls = '<!-- Tombol Arrow Kanan -->';
+  const from = html.indexOf(controls);
+  const modal = '<!-- MODAL POPUP: LIST MATERI -->';
+  const data = html.indexOf('const courseData = {', from);
+  const finish = data < 0 ? -1 : html.indexOf('</script>', data);
+  if (from < 0 || data <= from || finish <= data
+    || html.indexOf(controls, from + controls.length) !== -1
+    || !html.slice(from, data).includes(modal)
+    || !html.slice(data, finish).includes('function openListModal(')) {
+    throw Error('Unexpected retired bonus modal block');
+  }
+  return html.slice(0, from) + html.slice(finish + '</script>'.length);
+};
 const removeEmptyLegacyMediaSection = (html) => {
-  html = removeEmptyLegacyDemoBand(html);
+  html = stripRetiredBonusSlider(removeEmptyLegacyDemoBand(html));
   // This isolated light panel had no copy or functioning media; keep the hero video slot.
   const ids = [
     ['boxceb90730-ffaa-ab59-a8a1-533392e6978b', /class="[^"]*element-body[^"]*"/],
@@ -1138,6 +1172,7 @@ const removeEmptyLegacyMediaSection = (html) => {
     const preview = testimonialPreviewLayout[type];
     const previewGrowth = preview.height - (preview.after - preview.before);
     const aiClass = aiClassBand[type];
+    const retiredBonus = retiredBonusLayout[type];
     let shifted = 0;
     const styles = boxes.flatMap(([, classes, id]) => {
       const names = new Set(classes.trim().split(/\s+/));
@@ -1159,17 +1194,18 @@ const removeEmptyLegacyMediaSection = (html) => {
       shifted++;
       const nextTop = +top - height + (+top >= bonusLayout[type].before ? bonusLayout[type].height : 0)
         - (+top >= gallery.after ? galleryCut : 0) + (+top >= preview.after ? previewGrowth : 0)
-        - (+top >= demo.end ? demoCut : 0) + (+top >= aiClass.from ? aiClass.height : 0);
+        - (+top >= demo.end ? demoCut : 0) + (+top >= aiClass.from ? aiClass.height : 0)
+        - (+top >= retiredBonus.nextSection ? retiredBonus.cut : 0);
       let origin = '';
       if (type === 'm') {
         const parts = [...values.matchAll(/transform-origin:\s*(-?\d+(?:\.\d+)?px|0)\s+-?\d+(?:\.\d+)?px/g)].at(-1);
         if (!parts) throw Error('Missing mobile transform origin: ' + id);
         origin = ';transform-origin:' + parts[1] + ' ' + (-nextTop) + 'px!important';
       }
-      return [selector + '{top:' + nextTop + 'px!important' + origin + (id === 'boxd1c67a01-f111-785f-3b41-1037c515f21e' ? ';height:' + (+boxHeight + aiClass.height) + 'px!important' : demoOverlap ? ';height:' + (+boxHeight - demoOverlap) + 'px!important' : faqTrim) + '}'];
+      return [selector + '{top:' + nextTop + 'px!important' + origin + (id === 'boxd1c67a01-f111-785f-3b41-1037c515f21e' ? ';height:' + (+boxHeight + aiClass.height - retiredBonus.backdropCut) + 'px!important' : demoOverlap ? ';height:' + (+boxHeight - demoOverlap) + 'px!important' : faqTrim) + '}'];
     });
     if (shifted < 100) throw Error('Incomplete reflow after removing the empty media section');
-    return '.main-page.page-section{height:' + ((faqStart + bonusLayout[type].height - height - galleryCut + previewGrowth - demoCut + aiClass.height) * scale) + unit + '!important}' + styles.join('');
+    return '.main-page.page-section{height:' + ((faqStart + bonusLayout[type].height - height - galleryCut + previewGrowth - demoCut + aiClass.height - retiredBonus.cut) * scale) + unit + '!important}' + styles.join('');
   };
   return html.replace('</head>', '<style id="aj-collapse-empty-media">'
     + '@media(min-width:960px){' + geometry('d', 7562, 894) + '}'
@@ -1256,7 +1292,7 @@ const renderContentsHeading = (html) => {
     + '<p>Kelas-kelas pembelajaran AI</p></div>'
     + courseCards + '</div>' + html.slice(end);
   const slot = '.main-page.page-section>#' + heading;
-  // Align the intro with the existing carousel without shifting other reference sections.
+  // Keep the introduction and class cards in one uninterrupted section.
   const style = '<style id="aj-contents-heading-style">'
     + slot + `{left:calc(50% - 420px)!important;width:840px!important;top:calc(7658px + ${bonusLayout.d.height}px)!important;height:${140+aiClassBand.d.height}px!important;--aj-ai-intro-height:140px}`
     + '.main-page .aj-contents-intro{box-sizing:border-box;height:var(--aj-ai-intro-height);display:grid;align-content:end;justify-items:center;gap:12px;padding:0 12px;text-align:center;color:#0b0b0b}'
