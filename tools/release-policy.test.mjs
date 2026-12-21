@@ -936,7 +936,8 @@ test('the AUTOJUALAN homepage uses the direct landing and keeps one real checkou
  assert.match(builder,/id="autojualan-hero-video"/);
  assert.match(builder,/Komisi dari penjualan yang memenuhi syarat\./);
  assert.doesNotMatch(builder,/hajji-square-preview-label/);
- assert.match(builder,/Bukan testimoni AUTOJUALAN/);
+ assert.match(builder,/oldMemberGalleryIds/);
+ assert.doesNotMatch(builder,/aj-phone-gallery-title/);
  assert.match(builder,/MEMBANGUN KOLAM UANG/);
  assert.match(builder,/<button id="autojualan-how-register" type="button" data-hajji-checkout="1">Daftar Sekarang Juga<\/button>/);
  assert.match(builder,/<button id="aj-about-register" type="button" data-hajji-checkout="1">Daftar<\/button>/);
