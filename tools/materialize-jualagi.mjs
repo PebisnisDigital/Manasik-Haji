@@ -1035,43 +1035,43 @@ const aiCourses = [
     ],
   },
   {
-    id: 'kelas-ai-web-membership', titleId: 'aj-ai-class-two-title', number: '02',
-    banner: 'kelas-ai-02-web-membership.webp', title: 'Cara Bikin Web Membership dengan Pembayaran Otomatis',
+    id: 'kelas-ai-karyawan-chatgpt', titleId: 'aj-ai-class-six-title', number: '02',
+    banner: 'kelas-ai-02-karyawan-chatgpt.webp', title: 'Cara Bikin Karyawan AI Pake ChatGPT',
+    descriptions: [
+      'Bikin asisten di ChatGPT untuk satu tugas yang sering berulang, misalnya menulis caption produk atau menyiapkan balasan untuk calon pembeli.',
+      'Tentukan tugas dan batasannya, beri contoh gaya bahasa Anda, lalu uji dengan tiga contoh sebelum dipakai sehari-hari.',
+    ],
+  },
+  {
+    id: 'kelas-ai-web-membership', titleId: 'aj-ai-class-two-title', number: '03',
+    banner: 'kelas-ai-03-web-membership.webp', title: 'Cara Bikin Web Membership dengan Pembayaran Otomatis',
     descriptions: [
       'Pakai bantuan AI untuk bikin halaman daftar, checkout, dan area member dalam satu website.',
       'Belajar menghubungkan pembayaran dan membuka akses member setelah transaksi terverifikasi. Coba dulu alur pembayaran berhasil, tertunda, dan gagal sebelum menerima pembayaran sungguhan.',
     ],
   },
   {
-    id: 'kelas-ai-baca-bales-email', titleId: 'aj-ai-class-three-title', number: '03',
-    banner: 'kelas-ai-03-baca-bales-email.webp', title: 'Baca & Bales Email Dikerjain AI',
+    id: 'kelas-ai-baca-bales-email', titleId: 'aj-ai-class-three-title', number: '04',
+    banner: 'kelas-ai-04-baca-bales-email.webp', title: 'Baca & Bales Email Dikerjain AI',
     descriptions: [
       'Belajar pakai AI untuk merangkum email yang masuk dan memilah mana yang perlu dibalas dulu, seperti pertanyaan pembeli atau revisi dari klien.',
       'Praktik bikin draf balasan dengan gaya bahasa sendiri dan atur ringkasan harian dari Gmail yang terhubung. Balasan baru dikirim setelah Anda cek dan setujui.',
     ],
   },
   {
-    id: 'kelas-ai-ngonten-tiap-hari', titleId: 'aj-ai-class-four-title', number: '04',
-    banner: 'kelas-ai-04-ngonten-tiap-hari.webp', title: 'Cara Nyuruh AI Ngonten Terus Tiap Hari',
+    id: 'kelas-ai-ngonten-tiap-hari', titleId: 'aj-ai-class-four-title', number: '05',
+    banner: 'kelas-ai-05-ngonten-tiap-hari.webp', title: 'Cara Nyuruh AI Ngonten Terus Tiap Hari',
     descriptions: [
       'Pakai AI untuk bikin kalender 7 hari. Ubah satu ide jadi pesan untuk Channel dan Grup WA, tulisan untuk Threads dan Facebook, atau naskah video untuk Instagram, TikTok, dan YouTube.',
       'Cek hasilnya, jadwalkan di kanal yang mendukung, dan posting manual di kanal lainnya.',
     ],
   },
   {
-    id: 'kelas-ai-berita-tiap-hari', titleId: 'aj-ai-class-five-title', number: '05',
-    banner: 'kelas-ai-05-berita-tiap-hari.webp', title: 'Nyuruh AI Kirimin Berita Tiap Hari',
+    id: 'kelas-ai-berita-tiap-hari', titleId: 'aj-ai-class-five-title', number: '06',
+    banner: 'kelas-ai-06-berita-tiap-hari.webp', title: 'Nyuruh AI Kirimin Berita Tiap Hari',
     descriptions: [
       'Pilih topik yang ingin Anda ikuti, seperti AI, bisnis online, atau kabar lokal. Atur jam kirim agar ringkasan berita masuk ke chat tanpa perlu minta ulang.',
       'Praktik bikin briefing pagi berisi tiga kabar penting, alasan kenapa perlu tahu, dan tautan sumber untuk dicek.',
-    ],
-  },
-  {
-    id: 'kelas-ai-karyawan-chatgpt', titleId: 'aj-ai-class-six-title', number: '06',
-    banner: 'kelas-ai-06-karyawan-chatgpt.webp', title: 'Cara Bikin Karyawan AI Pake ChatGPT',
-    descriptions: [
-      'Bikin asisten di ChatGPT untuk satu tugas yang sering berulang, misalnya menulis caption produk atau menyiapkan balasan untuk calon pembeli.',
-      'Tentukan tugas dan batasannya, beri contoh gaya bahasa Anda, lalu uji dengan tiga contoh sebelum dipakai sehari-hari.',
     ],
   },
 ];
