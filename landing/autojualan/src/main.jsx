@@ -48,6 +48,17 @@ files['./bagian/12-fitur.html'] = `<section aria-labelledby="fitur-judul" class=
   </ul>
   <div class="cta-seksi"><a class="btn btn-kuning" href="#beli">Daftar dan Dapatkan Bonus →</a></div>
 </section>`
+files['./bagian/12a-bonus-ebook.html'] = `<section class="wadah fitur-hidup aj-bonus-ebook" id="bonus-ebook" aria-labelledby="aj-bonus-ebook-title">
+  <div class="fh-kepala">
+    <span class="tangan">bonus tambahan:</span>
+    <h2 id="aj-bonus-ebook-title">Bonus <span class="sorot">E-book</span></h2>
+    <p>Dua panduan untuk jualan lewat WhatsApp dan mulai membangun pemasukan dari produk digital.</p>
+  </div>
+  <ul class="aj-bonus-ebook-grid" aria-label="Daftar bonus e-book">
+    <li><img src="./lp3-media/bonus-ebook-whatsapp-sampul.png" alt="Sampul e-book Trik Jualan Efektif di WhatsApp" width="1122" height="1402" loading="lazy" decoding="async"></li>
+    <li><img src="./lp3-media/bonus-ebook-passive-income-sampul.png" alt="Sampul e-book Rahasia Passive Income dari Produk Digital" width="1122" height="1402" loading="lazy" decoding="async"></li>
+  </ul>
+</section>`
 const bonusAiStyle = document.createElement('style')
 bonusAiStyle.id = 'autojualan-bonus-ai-style'
 bonusAiStyle.textContent = `#landing .aj-bonus-ai-grid {
@@ -64,6 +75,14 @@ bonusAiStyle.textContent = `#landing .aj-bonus-ai-grid {
 #landing .aj-bonus-ai-copy .aj-bonus-ai-label {color:#ffea00;font-size:.74rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
 @media(max-width:980px){#landing .aj-bonus-ai-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:550px){#landing .aj-bonus-ai-grid{grid-template-columns:minmax(0,1fr);gap:.85rem}#landing .aj-bonus-ai-copy{padding:.85rem 1rem 1rem}}
+#landing .aj-bonus-ebook-grid {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.85rem,2.5vw,1.5rem);
+  max-width:720px;margin:2rem auto 0;padding:0;list-style:none;
+}
+#landing .aj-bonus-ebook-grid li {min-width:0;margin:0;border:1px solid #3a381f;border-radius:1rem;overflow:hidden;background:#191917}
+#landing .aj-bonus-ebook-grid img {display:block;width:100%;height:auto;aspect-ratio:1122/1402;object-fit:contain}
+@media(max-width:470px){#landing .aj-bonus-ebook-grid{grid-template-columns:minmax(0,1fr);max-width:310px}}
+
 `
 document.head.append(bonusAiStyle)
 const sections=Object.keys(files).sort().map(k=>files[k])
