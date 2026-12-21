@@ -1025,7 +1025,25 @@ const legacyFaqIds = new Set([
   'box96f6e252-a3c5-1b3b-dddb-9dd1e1c1ed3f','box21430479-6cc9-d7db-6555-f0513449447b',
   'box918496b9-9341-7ed7-7028-1ce555e53f6d'
 ]);
-const aiClassBand = { d: { from: 8712, height: 310 }, m: { from: 8839, height: 505 } };
+const aiCourses = [
+  {
+    id: 'kelas-ai-chatgpt-plus', titleId: 'aj-ai-class-one-title', number: '01',
+    banner: 'kelas-ai-01-chatgpt-plus.webp', title: 'Cara Dapat ChatGPT Plus Gratis?',
+    descriptions: [
+      'Belajar cek promo atau undangan uji coba resmi ChatGPT Plus, lihat apakah akun Anda memenuhi syarat, dan pastikan totalnya Rp0 sebelum konfirmasi.',
+      'Cek juga kapan harga normal mulai berlaku dan cara membatalkan. Kalau tidak ada promo, mulai belajar pakai ChatGPT Free.',
+    ],
+  },
+  {
+    id: 'kelas-ai-web-membership', titleId: 'aj-ai-class-two-title', number: '02',
+    banner: 'kelas-ai-02-web-membership.webp', title: 'Cara Bikin Web Membership dengan Pembayaran Otomatis',
+    descriptions: [
+      'Pakai bantuan AI untuk bikin halaman daftar, checkout, dan area member dalam satu website.',
+      'Belajar menghubungkan pembayaran dan membuka akses member setelah transaksi terverifikasi. Coba dulu alur pembayaran berhasil, tertunda, dan gagal sebelum menerima pembayaran sungguhan.',
+    ],
+  },
+];
+const aiClassBand = { d: { from: 8712, height: 310 * aiCourses.length }, m: { from: 8839, height: 505 * aiCourses.length } };
 const removeEmptyLegacyMediaSection = (html) => {
   html = removeEmptyLegacyDemoBand(html);
   // This isolated light panel had no copy or functioning media; keep the hero video slot.
@@ -1178,16 +1196,17 @@ const renderContentsHeading = (html) => {
       || !html.slice(b, c).includes('src="data:image/svg+xml,')
       || !html.slice(c, end).includes('>' + copy + '</span>')) throw Error('Unexpected AUTOJUALAN contents heading');
   const open = html.indexOf('>', a) + 1;
+  const courseCards = aiCourses.map(({id,titleId,number,banner,title,descriptions}) =>
+    '<article id="'+id+'" class="aj-ai-class" aria-labelledby="'+titleId+'">'
+    + '<img src="./lp3-media/'+banner+'" width="1280" height="720" loading="lazy" decoding="async" alt="">'
+    + '<div class="aj-ai-class-copy"><p class="aj-ai-class-kicker">Kelas AI '+number+'</p>'
+    + '<h3 id="'+titleId+'">'+title+'</h3>'
+    + descriptions.map(description=>'<p>'+description+'</p>').join('')
+    + '</div></article>').join('');
   html = html.slice(0, open) + '<div class="aj-contents-intro">'
     + '<h2 id="aj-contents-heading">Bonus Tambahan Lagi</h2>'
     + '<p>Kelas-kelas pembelajaran AI</p></div>'
-    + '<article id="kelas-ai-chatgpt-plus" class="aj-ai-class" aria-labelledby="aj-ai-class-one-title">'
-    + '<img src="./lp3-media/kelas-ai-01-chatgpt-plus.webp" width="1280" height="720" loading="lazy" decoding="async" alt="">'
-    + '<div class="aj-ai-class-copy"><p class="aj-ai-class-kicker">Kelas AI 01</p>'
-    + '<h3 id="aj-ai-class-one-title">Cara Dapat ChatGPT Plus Gratis?</h3>'
-    + '<p>Belajar cek promo atau undangan uji coba resmi ChatGPT Plus, lihat apakah akun Anda memenuhi syarat, dan pastikan totalnya Rp0 sebelum konfirmasi.</p>'
-    + '<p>Cek juga kapan harga normal mulai berlaku dan cara membatalkan. Kalau tidak ada promo, mulai belajar pakai ChatGPT Free.</p>'
-    + '</div></article></div>' + html.slice(end);
+    + courseCards + '</div>' + html.slice(end);
   const slot = '.main-page.page-section>#' + heading;
   // Align the intro with the existing carousel without shifting other reference sections.
   const style = '<style id="aj-contents-heading-style">'
@@ -1205,7 +1224,7 @@ const renderContentsHeading = (html) => {
     + '@media(max-width:959px){.main-page .aj-ai-class{grid-template-columns:minmax(0,1fr);gap:10px;margin:14px 0 0;padding:11px}.main-page .aj-ai-class-copy h3{font-size:27px}.main-page .aj-ai-class-copy p{font-size:17px;line-height:1.3}}'
     + '</style>';
   const assets = ['https://autojualan.biz.id','https://hajji.digital','http://127.0.0.1:5207']
-    .map(origin=>origin+'/lp3-media/kelas-ai-01-chatgpt-plus.webp').join(' ');
+    .flatMap(origin=>aiCourses.map(({banner})=>origin+'/lp3-media/'+banner)).join(' ');
   return html.replace('</head>', style + '</head>')
     .replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/i,policy=>policy.replace('img-src data: ','img-src data: '+assets+' '));
 };
