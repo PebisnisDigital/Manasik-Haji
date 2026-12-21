@@ -1025,6 +1025,7 @@ const legacyFaqIds = new Set([
   'box96f6e252-a3c5-1b3b-dddb-9dd1e1c1ed3f','box21430479-6cc9-d7db-6555-f0513449447b',
   'box918496b9-9341-7ed7-7028-1ce555e53f6d'
 ]);
+const aiClassBand = { d: { from: 8712, height: 310 }, m: { from: 8839, height: 505 } };
 const removeEmptyLegacyMediaSection = (html) => {
   html = removeEmptyLegacyDemoBand(html);
   // This isolated light panel had no copy or functioning media; keep the hero video slot.
@@ -1070,6 +1071,7 @@ const removeEmptyLegacyMediaSection = (html) => {
     const galleryCut = gallery.after - gallery.before - gallery.height;
     const preview = testimonialPreviewLayout[type];
     const previewGrowth = preview.height - (preview.after - preview.before);
+    const aiClass = aiClassBand[type];
     let shifted = 0;
     const styles = boxes.flatMap(([, classes, id]) => {
       const names = new Set(classes.trim().split(/\s+/));
@@ -1091,17 +1093,17 @@ const removeEmptyLegacyMediaSection = (html) => {
       shifted++;
       const nextTop = +top - height + (+top >= bonusLayout[type].before ? bonusLayout[type].height : 0)
         - (+top >= gallery.after ? galleryCut : 0) + (+top >= preview.after ? previewGrowth : 0)
-        - (+top >= demo.end ? demoCut : 0);
+        - (+top >= demo.end ? demoCut : 0) + (+top >= aiClass.from ? aiClass.height : 0);
       let origin = '';
       if (type === 'm') {
         const parts = [...values.matchAll(/transform-origin:\s*(-?\d+(?:\.\d+)?px|0)\s+-?\d+(?:\.\d+)?px/g)].at(-1);
         if (!parts) throw Error('Missing mobile transform origin: ' + id);
         origin = ';transform-origin:' + parts[1] + ' ' + (-nextTop) + 'px!important';
       }
-      return [selector + '{top:' + nextTop + 'px!important' + origin + (demoOverlap ? ';height:' + (+boxHeight - demoOverlap) + 'px!important' : faqTrim) + '}'];
+      return [selector + '{top:' + nextTop + 'px!important' + origin + (id === 'boxd1c67a01-f111-785f-3b41-1037c515f21e' ? ';height:' + (+boxHeight + aiClass.height) + 'px!important' : demoOverlap ? ';height:' + (+boxHeight - demoOverlap) + 'px!important' : faqTrim) + '}'];
     });
     if (shifted < 100) throw Error('Incomplete reflow after removing the empty media section');
-    return '.main-page.page-section{height:' + ((faqStart + bonusLayout[type].height - height - galleryCut + previewGrowth - demoCut) * scale) + unit + '!important}' + styles.join('');
+    return '.main-page.page-section{height:' + ((faqStart + bonusLayout[type].height - height - galleryCut + previewGrowth - demoCut + aiClass.height) * scale) + unit + '!important}' + styles.join('');
   };
   return html.replace('</head>', '<style id="aj-collapse-empty-media">'
     + '@media(min-width:960px){' + geometry('d', 7562, 894) + '}'
@@ -1178,18 +1180,34 @@ const renderContentsHeading = (html) => {
   const open = html.indexOf('>', a) + 1;
   html = html.slice(0, open) + '<div class="aj-contents-intro">'
     + '<h2 id="aj-contents-heading">Bonus Tambahan Lagi</h2>'
-    + '<p>Kelas-kelas pembelajaran AI</p></div></div>' + html.slice(end);
+    + '<p>Kelas-kelas pembelajaran AI</p></div>'
+    + '<article id="kelas-ai-chatgpt-plus" class="aj-ai-class" aria-labelledby="aj-ai-class-one-title">'
+    + '<img src="./lp3-media/kelas-ai-01-chatgpt-plus.webp" width="1280" height="720" loading="lazy" decoding="async" alt="">'
+    + '<div class="aj-ai-class-copy"><p class="aj-ai-class-kicker">Kelas AI 01</p>'
+    + '<h3 id="aj-ai-class-one-title">Cara Dapat ChatGPT Plus Gratis?</h3>'
+    + '<p>Belajar cek promo atau undangan uji coba resmi ChatGPT Plus, lihat apakah akun Anda memenuhi syarat, dan pastikan totalnya Rp0 sebelum konfirmasi.</p>'
+    + '<p>Cek juga kapan harga normal mulai berlaku dan cara membatalkan. Kalau tidak ada promo, mulai belajar pakai ChatGPT Free.</p>'
+    + '</div></article></div>' + html.slice(end);
   const slot = '.main-page.page-section>#' + heading;
   // Align the intro with the existing carousel without shifting other reference sections.
   const style = '<style id="aj-contents-heading-style">'
-    + slot + `{left:calc(50% - 420px)!important;width:840px!important;top:calc(7658px + ${bonusLayout.d.height}px)!important;height:140px!important}`
-    + '.main-page .aj-contents-intro{box-sizing:border-box;height:100%;display:grid;align-content:end;justify-items:center;gap:12px;padding:0 12px;text-align:center;color:#0b0b0b}'
+    + slot + `{left:calc(50% - 420px)!important;width:840px!important;top:calc(7658px + ${bonusLayout.d.height}px)!important;height:${140+aiClassBand.d.height}px!important;--aj-ai-intro-height:140px}`
+    + '.main-page .aj-contents-intro{box-sizing:border-box;height:var(--aj-ai-intro-height);display:grid;align-content:end;justify-items:center;gap:12px;padding:0 12px;text-align:center;color:#0b0b0b}'
     + '.main-page #aj-contents-heading{margin:0;font:800 36px/1.36 var(--aj-heading-font)}'
     + '.main-page .aj-contents-intro p{margin:0;max-width:660px;font:400 20px/1.42 var(--aj-body-font)}'
-    + '@media(max-width:959px){' + slot + `{left:24px!important;width:432px!important;top:calc(8276px + ${bonusLayout.m.height}px)!important;height:210px!important;transform-origin:-24px calc(-8276px - ${bonusLayout.m.height}px)!important}`
+    + '@media(max-width:959px){' + slot + `{left:24px!important;width:432px!important;top:calc(8276px + ${bonusLayout.m.height}px)!important;height:${210+aiClassBand.m.height}px!important;--aj-ai-intro-height:210px;transform-origin:-24px calc(-8276px - ${bonusLayout.m.height}px)!important}`
     + '.main-page .aj-contents-intro{gap:10px;padding:0}.main-page #aj-contents-heading{font-size:30px;line-height:1.22}.main-page .aj-contents-intro p{font-size:21px;line-height:1.35}}'
+    + '.main-page .aj-ai-class{box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:20px;margin:18px 0 0;padding:14px;border:1px solid #ccc;border-radius:17px;background:#fff;color:#0b0b0b}'
+    + '.main-page .aj-ai-class img{width:100%;height:auto;aspect-ratio:16/9;display:block;object-fit:cover;border-radius:10px;background:#0b0b0b}'
+    + '.main-page .aj-ai-class-copy{padding:0 2px}.main-page .aj-ai-class-copy h3{margin:5px 0 9px;font:850 28px/1.08 var(--aj-heading-font);color:#0b0b0b}'
+    + '.main-page .aj-ai-class-copy p{margin:0 0 6px;font:500 16px/1.36 var(--aj-body-font);color:#202020}'
+    + '.main-page .aj-ai-class-copy .aj-ai-class-kicker{display:inline-block;padding:4px 8px;border-radius:5px;background:#ffde59;color:#111;font-weight:900}'
+    + '@media(max-width:959px){.main-page .aj-ai-class{grid-template-columns:minmax(0,1fr);gap:10px;margin:14px 0 0;padding:11px}.main-page .aj-ai-class-copy h3{font-size:27px}.main-page .aj-ai-class-copy p{font-size:17px;line-height:1.3}}'
     + '</style>';
-  return html.replace('</head>', style + '</head>');
+  const assets = ['https://autojualan.biz.id','https://hajji.digital','http://127.0.0.1:5207']
+    .map(origin=>origin+'/lp3-media/kelas-ai-01-chatgpt-plus.webp').join(' ');
+  return html.replace('</head>', style + '</head>')
+    .replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/i,policy=>policy.replace('img-src data: ','img-src data: '+assets+' '));
 };
 const renderBusinessBonusHeading = (html) => {
   // Only the marked title above the existing marketing cards.
