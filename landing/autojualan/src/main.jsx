@@ -5,7 +5,22 @@ import '../../../public/lp2-media/manual-invoice.css'
 import './registration.css'
 
 // Setiap bagian halaman dapat diedit terpisah di folder bagian.
-const files = import.meta.glob(['./bagian/*.html', '!./bagian/12-fitur.html', '!./bagian/17-edit-motion.html'],{query:'?raw',import:'default',eager:true})
+const files = import.meta.glob(['./bagian/*.html', '!./bagian/12-fitur.html', '!./bagian/17-edit-motion.html', '!./bagian/13-seri.html'],{query:'?raw',import:'default',eager:true})
+files['./bagian/01a-tentang-autojualan.html'] = `<section aria-labelledby="seri-judul" class="wadah seri aj-tentang" id="apa-itu-autojualan">
+  <div class="seri-kartu">
+    <figure class="seri-gambar"><img src="./lp3-media/autojualan-member-aktifkan.webp" alt="Ilustrasi menghubungkan WhatsApp atau Threads dari member area AUTOJUALAN" width="480" height="480" loading="lazy" decoding="async"><figcaption>Ilustrasi aktivasi kolam di member area</figcaption></figure>
+    <div class="seri-isi">
+      <h2 id="seri-judul">Apa Itu <span class="sorot">AUTOJUALAN?</span></h2>
+      <p>AUTOJUALAN adalah sistem afiliasi untuk mempromosikan program AUTOJUALAN tanpa harus jualan sendiri.</p>
+      <ul>
+        <li><b>Siapkan kolamnya.</b> Pakai Status WhatsApp atau Threads, lalu hubungkan dari member area.</li>
+        <li><b>Tim kami bantu jualannya.</b> Kami bantu urus konten promosi dan proses penjualan. Kamu nggak perlu bikin konten tiap hari atau mengejar calon pembeli.</li>
+        <li><b>Dapat komisi dari link afiliasi.</b> Kalau ada yang beli lewat link afiliasi kamu dan transaksinya terverifikasi, kamu dapat komisi.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="cta-seksi"><a class="btn btn-kuning" href="#beli">Daftar Sekarang →</a></div>
+</section>`
 files['./bagian/12-fitur.html'] = `<div role="region" aria-labelledby="fitur-judul" class="wadah fitur-hidup aj-bonus-ai" id="fitur">
   <div class="fh-kepala">
     <span class="tangan">bonus buat member:</span>
