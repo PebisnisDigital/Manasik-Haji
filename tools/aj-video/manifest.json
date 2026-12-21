@@ -1,0 +1,10 @@
+{
+  "landing/newlp/hero/hero-1080.mp4": {
+    "sha256": "50b8cc8a843651acf414747d16004cb03d3823f4b37b1b443fd392a3420cfe71",
+    "parts": 12
+  },
+  "landing/newlp/cerita/black-death.mp4": {
+    "sha256": "98028d1e4937f1e101344a3ca2413394ed0dcd59ac958d91d57d68a392c3b106",
+    "parts": 6
+  }
+}

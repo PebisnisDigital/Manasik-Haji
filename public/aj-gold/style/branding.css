@@ -1,0 +1,109 @@
+#landing .crs-play[hidden]{display:none}
+#landing .emg-panggung{touch-action:pan-y;cursor:ew-resize}
+#landing .emg-suara[aria-pressed=true]{background:#6035ed}
+#landing .tlp-layar video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#101126}
+#landing .tlp-slide{cursor:pointer}
+#landing .tlp-layar.is-playing .tlp-chip,#landing .tlp-layar.is-playing .tlp-dur{display:none}
+#landing .simulasi{margin:16px 0 0;border-radius:14px;padding:14px;background:#fff7df;font-weight:700;color:#17152a;text-align:center}
+
+/* Pertahankan simbol dan ukuran logo. Nama produk menjadi teks yang bisa diedit. */
+#landing a.logo:has(.nama-ikon){position:relative}
+#landing .nama-ikon{clip-path:inset(0 73.8% 0 0)}
+#landing .nama-produk{position:absolute;inset:0;display:flex;align-items:center;padding-left:27%;pointer-events:none;font-style:italic;font-weight:900;font-family:Arial,sans-serif;font-size:19px;letter-spacing:-.055em;line-height:1;color:#17152c;white-space:nowrap}
+#landing .nama-produk span{color:#6034ee}
+#landing .logo-kaki .nama-produk{inset:6px 10px;padding-left:24%}
+@media(max-width:640px){#landing .nav .nama-produk{font-size:14px}}
+/* Palet AUTOJUALAN. Pertahankan ukuran, jarak, dan gerakan bawaan. */
+html,body{background:#090909;color-scheme:dark}
+#landing {
+ --dasar:#090909; --selang:#111110; --kartu:#191918; --lapis:#232320;
+ --emas:#f4c558; --kilau:linear-gradient(115deg,#e6ad39,#ffe298 48%,#efb945);
+ --hangat:#302613; --garis:#413a2c; --bingkai:#79602c;
+ --tinta:#faf9f6; --putih:#fff; --abu:#c9c7c0; --kuning:var(--emas);
+ --biru:var(--dasar); --biru-tua:var(--selang); --krem:var(--kartu);
+ --pink-50:var(--selang); --pink-200:var(--hangat); --pink-500:var(--emas);
+ --hijau:var(--emas); --ungu:var(--emas); --sian:#ffe3a8; --merah:var(--emas);
+ --tepi:2.5px solid var(--garis); --bayang:0 6px 18px #0004;
+ --daftar:#29d479; --teks-daftar:#042212;
+ background:var(--dasar)!important;
+}
+#landing main>section:nth-of-type(odd){background:var(--dasar)!important;box-shadow:0 0 0 100vmax var(--dasar)!important}
+#landing main>section:nth-of-type(even){background:var(--selang)!important;box-shadow:0 0 0 100vmax var(--selang)!important}
+#landing main>section.hero{background:radial-gradient(ellipse 49% 35% at 50% 17%,#d0961514,transparent 100%),var(--dasar)!important}
+#landing .promo-strip{background:#18140b;color:white;box-shadow:inset 0 -1px #5c471e}
+#landing .nav .bar,#landing .logo-kaki{background:#0b0b0b;color:white;border-color:var(--bingkai)!important;box-shadow:0 5px 25px #0004!important}
+#landing .nama-ikon{filter:brightness(0) saturate(100%) invert(81%) sepia(87%) saturate(496%) hue-rotate(329deg) brightness(103%) contrast(92%)}
+#landing .nama-produk{color:white}
+#landing .nama-produk span,#landing .nav a:not(.btn):hover,#landing footer a:hover{color:var(--emas)}
+#landing :focus-visible{outline-color:var(--emas)}
+#landing .btn,#landing .am-tautan,#landing .hero-demo-suara,#landing .nol,#landing .tlp-putar{
+ background:var(--kilau)!important;color:#171107!important;border-color:var(--emas)!important
+}
+#landing .btn:hover,#landing .am-tautan:hover,#landing .hero-demo-suara:hover,#landing .tlp-putar:hover{background:#ffdc87!important}
+#landing .btn[href="#beli"],#landing form.beli button[type=submit]{
+ background:var(--daftar)!important;color:var(--teks-daftar)!important;border-color:var(--daftar)!important;
+ box-shadow:0 4px 17px #20c7741a!important
+}
+#landing .btn[href="#beli"]:hover,#landing form.beli button[type=submit]:hover{background:#52e596!important}
+#landing main>section.hero .btn-garis{background:#14120e!important;border-color:var(--bingkai)!important;color:#ffda84!important}
+#landing main>section.hero .btn-garis:hover{background:var(--hangat)!important}
+#landing main>section.hero .bebas{background:#1d1911!important;border-color:#514223!important}
+#landing .hero .sorot{color:var(--emas)!important}
+#landing .hero .lead,#landing .emg-teks p{color:#deddd8}
+#landing .hero .lead b{color:white}
+#landing .semua-isi li:before{background-color:var(--emas);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.3 6.8 11 12 5.5' fill='none' stroke='%23171107' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+#landing .hero-demo-bingkai,#landing .hero-demo-bingkai video{background:#111;border-color:var(--bingkai);box-shadow:0 18px 48px #0008}
+#landing .hero-demo-penuh,#landing .hero-demo-suara[aria-pressed=true]{background:var(--kartu)!important;color:white!important;border-color:var(--garis)}
+#landing :is(.viral,.dv-pil,.angka-ajak,.mb-angka,.tumbuh-angka li,.monet-tambah .bisa-monet,.emg-label,.bukan-bulanan,.simulasi){background:var(--hangat)!important;border-color:var(--bingkai)!important;color:var(--tinta)}
+#landing :is(.viral,.dv-angka,.dv-sub,.dv-tangan,.angka-besar b,.angka-kutip b,.tumbuh-angka b,.slot-judul b,.puncak .angka,.buy-wa,.beli-kupon-pay b){color:var(--emas)!important}
+#landing .viral small{color:white}
+#landing :is(.crs-card,.dv-kartu,.monet-tambah .satu-topik,.tumbuh blockquote,.kartu-gaya span,.angka-shot,.angka-chip,.kartu-harga,.faq div:has(>details),.vp-tab,.mb-tab button,.tp-tab button,.mb-daftar li.lain,.fh-isi li,.emg,.am){
+ background:var(--kartu)!important;color:var(--tinta);border-color:var(--garis)!important
+}
+#landing :is(.dv-kartu,.hero-demo-bingkai,.kartu-harga){border-color:var(--bingkai)!important}
+#landing :is(.crs-media,.kartu-gaya,.dv-trek img,.fh-label-pojok,.mb-tab button b){background:var(--dasar)}
+#landing :is(.gt-putar,.gt-baru,.crs-play,.am-baru,.tlp-chip,.kartu-gaya i,.emg-chip-kanan,.vbox.loud .vchip,.emg-suara[aria-pressed=true],.vp-tab-on .vp-tab-durasi){
+ background:var(--emas)!important;color:var(--dasar)!important
+}
+#landing .tlp-putar i,#landing .emg-knop,#landing .emg-pasif-play{background:#141414;color:var(--emas)}
+#landing .emg-garis,#landing .slot-titik{background:var(--emas)}
+#landing .emg-chip-kiri,#landing .emg-suara{background:#000c}
+#landing :is(.crs-nav button,.crs-foot button,.tp-foot button,.gt-panah,.navc-panah){background:var(--lapis);color:var(--emas);border-color:var(--bingkai)}
+#landing :is(.crs-nav button,.crs-foot button,.tp-foot button,.gt-panah,.navc-panah):not(:disabled):hover{background:var(--emas);color:var(--dasar)}
+#landing .navc-titik button:not(.navc-on):before{background:#716344}
+#landing :is(.vp-tab-isi,.vp-detail,.tlp-gaya,.tlp-catatan,.emg-catatan,.fh-isi p,.seri-isi li,.faq details p,.am-catatan,.garansi span){color:var(--abu)}
+#landing .fh-gambar{background:#ebdfc3}
+#landing .fh-instan .fh-gambar{background:#7c5914}
+#landing .angka-besar b,#landing .angka-kutip b{background:none}
+#landing :is(.tp-tab button small,.vp-tab-durasi,.termasuk li:before,.faq summary:after,.seri-isi li:before,.puncak .tangan){
+ background:var(--hangat)!important;color:var(--emas)!important;border-color:var(--bingkai)
+}
+#landing :is(.mb-tab,.tp-tab) button[aria-selected=true],#landing .faq details[open] summary:after{background:var(--emas)!important;color:var(--dasar)!important;border-color:var(--emas)!important}
+#landing .mb-tab button[aria-selected=true] b,#landing .tp-tab button[aria-selected=true] small{background:#1a160d!important;color:var(--emas)!important}
+#landing .vp-tab-on,#landing .vp-tab:hover{background:var(--hangat)!important;border-color:var(--emas)!important}
+#landing .mb-daftar li,#landing .mb-daftar li.lain{border-color:var(--garis)}
+#landing .kartu-harga .puncak{background:linear-gradient(#261e10,#161511)!important}
+#landing .kartu-harga .bukan-bulanan{background:var(--hangat)!important}
+#landing .slot-bar{background:#393630}
+#landing .slot-bar span{background:var(--kilau)}
+#landing .beli{
+ --b-ink:var(--tinta);--b-ink-2:#e1dfd7;--b-ink-3:var(--abu);
+ --b-rule:var(--garis);--b-fill:var(--lapis);--b-cobalt:var(--emas);
+ --color-kl-cobalt:var(--emas);--color-kl-ink:var(--tinta);color:var(--tinta)
+}
+#landing main>section.harga form.beli input{background:#0f0f0e!important;color:white;box-shadow:inset 0 0 0 1px #665e50!important}
+#landing main>section.harga form.beli input::placeholder{color:#aca9a0}
+#landing main>section.harga form.beli input:focus{box-shadow:inset 0 0 0 2px var(--emas)!important}
+#landing .beli-channel{background:#111;color:var(--tinta)}
+#landing .beli-channel:has(input:checked){background:var(--hangat)!important}
+#landing .beli-channel:has(input:checked) .beli-radio{box-shadow:inset 0 0 0 4px var(--hangat),0 0 0 1px var(--emas)!important}
+#landing .beli-channel-b i,#landing footer .bayar span{background:#fff}
+#landing .beli-kupon,#landing .garansi{background:#211e17!important;color:var(--tinta)!important;border-color:var(--bingkai)!important}
+#landing .beli-kupon :is(.beli-kupon-tag,.beli-kupon-ok){background:var(--emas);color:#151107}
+#landing .beli-kupon :is(.beli-kupon-head,.beli-kupon-row){color:var(--tinta)}
+#landing .hak,#landing footer{border-color:var(--garis)}
+#landing .mb-tab button[aria-selected=true] .mb-tab-topik{color:#352500!important}
+#landing .beli-kupon-row s{color:#dbd2bd;text-decoration-color:#e2be72}
+#landing .beli-channel:not(:has(input:checked)) .beli-radio{background:#181716}
+#landing .beli-kupon .beli-kupon-ok{background:none;color:var(--emas)}
+#landing .slot-titik{box-shadow:0 0 0 4px #f4c55819}
