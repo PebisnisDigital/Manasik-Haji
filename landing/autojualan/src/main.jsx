@@ -6,48 +6,87 @@ import './registration.css'
 
 // Setiap bagian halaman dapat diedit terpisah di folder bagian.
 const files = import.meta.glob(['./bagian/*.html', '!./bagian/12-fitur.html'],{query:'?raw',import:'default',eager:true})
-files['./bagian/12-fitur.html'] = `<section aria-labelledby="fitur-judul" class="wadah fitur-hidup aj-bonus-ai" id="fitur">
+files['./bagian/12-fitur.html'] = `<div role="region" aria-labelledby="fitur-judul" class="wadah fitur-hidup aj-bonus-ai" id="fitur">
   <div class="fh-kepala">
     <span class="tangan">bonus buat member:</span>
     <h2 id="fitur-judul">8 Bonus <span class="sorot">Kelas AI</span></h2>
     <p>Belajar langkah demi langkah. Tiap kelas punya satu hasil yang bisa langsung kamu praktikkan.</p>
   </div>
-  <ul class="aj-bonus-ai-grid" aria-label="Daftar bonus kelas AI">
-    <li class="aj-bonus-ai-card" id="kelas-ai-chatgpt-plus">
-      <img src="./lp3-media/kelas-ai-01-chatgpt-plus.webp" alt="" width="1280" height="720" loading="lazy" decoding="async">
-      <div class="aj-bonus-ai-copy"><p class="aj-bonus-ai-label">Bonus 01</p><h3>Cara Dapat ChatGPT Plus Gratis?</h3><p>Cek promo resmi dan syarat akun sebelum mengaktifkan ChatGPT Plus.</p></div>
-    </li>
-    <li class="aj-bonus-ai-card" id="kelas-ai-karyawan-chatgpt">
-      <img src="./lp3-media/kelas-ai-02-karyawan-chatgpt.webp" alt="" width="1280" height="720" loading="lazy" decoding="async">
-      <div class="aj-bonus-ai-copy"><p class="aj-bonus-ai-label">Bonus 02</p><h3>Cara Bikin Karyawan AI Pake ChatGPT</h3><p>Bikin asisten ChatGPT untuk tugas berulang, seperti menulis caption atau menyiapkan balasan pelanggan.</p></div>
-    </li>
-    <li class="aj-bonus-ai-card" id="kelas-ai-web-membership">
-      <img src="./lp3-media/kelas-ai-03-web-membership.webp" alt="" width="1280" height="720" loading="lazy" decoding="async">
-      <div class="aj-bonus-ai-copy"><p class="aj-bonus-ai-label">Bonus 03</p><h3>Cara Bikin Web Membership dengan Pembayaran Otomatis</h3><p>Bikin halaman daftar, checkout, dan akses member yang terbuka setelah pembayaran terverifikasi.</p></div>
-    </li>
-    <li class="aj-bonus-ai-card" id="kelas-ai-baca-bales-email">
-      <img src="./lp3-media/kelas-ai-04-baca-bales-email.webp" alt="" width="1280" height="720" loading="lazy" decoding="async">
-      <div class="aj-bonus-ai-copy"><p class="aj-bonus-ai-label">Bonus 04</p><h3>Baca &amp; Bales Email Dikerjain AI</h3><p>Ringkas email masuk, pilah yang penting, dan siapkan draf balasan untuk kamu cek.</p></div>
-    </li>
-    <li class="aj-bonus-ai-card" id="kelas-ai-ngonten-tiap-hari">
-      <img src="./lp3-media/kelas-ai-05-ngonten-tiap-hari.webp" alt="" width="1280" height="720" loading="lazy" decoding="async">
-      <div class="aj-bonus-ai-copy"><p class="aj-bonus-ai-label">Bonus 05</p><h3>Cara Nyuruh AI Ngonten Terus Tiap Hari</h3><p>Ubah satu ide jadi konten seminggu untuk WhatsApp, Threads, dan kanal lainnya.</p></div>
-    </li>
-    <li class="aj-bonus-ai-card" id="kelas-ai-berita-tiap-hari">
-      <img src="./lp3-media/kelas-ai-06-berita-tiap-hari.webp" alt="" width="1280" height="720" loading="lazy" decoding="async">
-      <div class="aj-bonus-ai-copy"><p class="aj-bonus-ai-label">Bonus 06</p><h3>Nyuruh AI Kirimin Berita Tiap Hari</h3><p>Atur ringkasan berita harian sesuai topik dan jam yang kamu pilih, lengkap dengan sumber.</p></div>
-    </li>
-    <li class="aj-bonus-ai-card" id="kelas-ai-gambar-promosi">
-      <img src="./lp3-media/kelas-ai-07-gambar-promosi.webp" alt="" width="1280" height="720" loading="lazy" decoding="async">
-      <div class="aj-bonus-ai-copy"><p class="aj-bonus-ai-label">Bonus 07</p><h3>Cara Nyuruh AI Buatin Gambar Promosi</h3><p>Ubah foto produk dari HP jadi poster untuk Status WhatsApp dan feed Instagram.</p></div>
-    </li>
-    <li class="aj-bonus-ai-card" id="kelas-ai-artikel-carousel">
-      <img src="./lp3-media/kelas-ai-08-artikel-carousel.webp" alt="" width="1280" height="720" loading="lazy" decoding="async">
-      <div class="aj-bonus-ai-copy"><p class="aj-bonus-ai-label">Bonus 08</p><h3>Suruh AI Ubah Artikel Jadi Carousel Instagram</h3><p>Ringkas satu artikel jadi satu cover dan lima slide carousel yang siap diunggah.</p></div>
-    </li>
-  </ul>
-  <div class="cta-seksi"><a class="btn btn-kuning" href="#beli">Daftar dan Dapatkan Bonus →</a></div>
-</section>`
+  <div class="aj-bonus-ai-sections">
+    <section class="aj-bonus-ai-section" id="kelas-ai-chatgpt-plus" aria-labelledby="kelas-ai-chatgpt-plus-judul">
+      <div class="aj-bonus-ai-media"><img src="./lp3-media/kelas-ai-01-chatgpt-plus.webp" alt="" width="1280" height="720" sizes="(max-width: 680px) 92vw, 48vw" loading="lazy" decoding="async"></div>
+      <div class="aj-bonus-ai-copy">
+        <p class="aj-bonus-ai-label">Bonus 01</p>
+        <h3 id="kelas-ai-chatgpt-plus-judul">Cara Dapat ChatGPT Plus Gratis?</h3>
+        <p class="aj-bonus-ai-desc">Cek promo resmi dan syarat akun sebelum mengaktifkan ChatGPT Plus.</p>
+        <a class="btn btn-kuning aj-bonus-ai-cta" href="#beli">Daftar Sekarang →</a>
+      </div>
+    </section>
+    <section class="aj-bonus-ai-section is-reversed" id="kelas-ai-karyawan-chatgpt" aria-labelledby="kelas-ai-karyawan-chatgpt-judul">
+      <div class="aj-bonus-ai-media"><img src="./lp3-media/kelas-ai-02-karyawan-chatgpt.webp" alt="" width="1280" height="720" sizes="(max-width: 680px) 92vw, 48vw" loading="lazy" decoding="async"></div>
+      <div class="aj-bonus-ai-copy">
+        <p class="aj-bonus-ai-label">Bonus 02</p>
+        <h3 id="kelas-ai-karyawan-chatgpt-judul">Cara Bikin Karyawan AI Pake ChatGPT</h3>
+        <p class="aj-bonus-ai-desc">Bikin asisten ChatGPT untuk tugas berulang, seperti menulis caption atau menyiapkan balasan pelanggan.</p>
+        <a class="btn btn-kuning aj-bonus-ai-cta" href="#beli">Daftar Sekarang →</a>
+      </div>
+    </section>
+    <section class="aj-bonus-ai-section" id="kelas-ai-web-membership" aria-labelledby="kelas-ai-web-membership-judul">
+      <div class="aj-bonus-ai-media"><img src="./lp3-media/kelas-ai-03-web-membership.webp" alt="" width="1280" height="720" sizes="(max-width: 680px) 92vw, 48vw" loading="lazy" decoding="async"></div>
+      <div class="aj-bonus-ai-copy">
+        <p class="aj-bonus-ai-label">Bonus 03</p>
+        <h3 id="kelas-ai-web-membership-judul">Cara Bikin Web Membership dengan Pembayaran Otomatis</h3>
+        <p class="aj-bonus-ai-desc">Bikin halaman daftar, checkout, dan akses member yang terbuka setelah pembayaran terverifikasi.</p>
+        <a class="btn btn-kuning aj-bonus-ai-cta" href="#beli">Daftar Sekarang →</a>
+      </div>
+    </section>
+    <section class="aj-bonus-ai-section is-reversed" id="kelas-ai-baca-bales-email" aria-labelledby="kelas-ai-baca-bales-email-judul">
+      <div class="aj-bonus-ai-media"><img src="./lp3-media/kelas-ai-04-baca-bales-email.webp" alt="" width="1280" height="720" sizes="(max-width: 680px) 92vw, 48vw" loading="lazy" decoding="async"></div>
+      <div class="aj-bonus-ai-copy">
+        <p class="aj-bonus-ai-label">Bonus 04</p>
+        <h3 id="kelas-ai-baca-bales-email-judul">Baca &amp; Bales Email Dikerjain AI</h3>
+        <p class="aj-bonus-ai-desc">Ringkas email masuk, pilah yang penting, dan siapkan draf balasan untuk kamu cek.</p>
+        <a class="btn btn-kuning aj-bonus-ai-cta" href="#beli">Daftar Sekarang →</a>
+      </div>
+    </section>
+    <section class="aj-bonus-ai-section" id="kelas-ai-ngonten-tiap-hari" aria-labelledby="kelas-ai-ngonten-tiap-hari-judul">
+      <div class="aj-bonus-ai-media"><img src="./lp3-media/kelas-ai-05-ngonten-tiap-hari.webp" alt="" width="1280" height="720" sizes="(max-width: 680px) 92vw, 48vw" loading="lazy" decoding="async"></div>
+      <div class="aj-bonus-ai-copy">
+        <p class="aj-bonus-ai-label">Bonus 05</p>
+        <h3 id="kelas-ai-ngonten-tiap-hari-judul">Cara Nyuruh AI Ngonten Terus Tiap Hari</h3>
+        <p class="aj-bonus-ai-desc">Ubah satu ide jadi konten seminggu untuk WhatsApp, Threads, dan kanal lainnya.</p>
+        <a class="btn btn-kuning aj-bonus-ai-cta" href="#beli">Daftar Sekarang →</a>
+      </div>
+    </section>
+    <section class="aj-bonus-ai-section is-reversed" id="kelas-ai-berita-tiap-hari" aria-labelledby="kelas-ai-berita-tiap-hari-judul">
+      <div class="aj-bonus-ai-media"><img src="./lp3-media/kelas-ai-06-berita-tiap-hari.webp" alt="" width="1280" height="720" sizes="(max-width: 680px) 92vw, 48vw" loading="lazy" decoding="async"></div>
+      <div class="aj-bonus-ai-copy">
+        <p class="aj-bonus-ai-label">Bonus 06</p>
+        <h3 id="kelas-ai-berita-tiap-hari-judul">Nyuruh AI Kirimin Berita Tiap Hari</h3>
+        <p class="aj-bonus-ai-desc">Atur ringkasan berita harian sesuai topik dan jam yang kamu pilih, lengkap dengan sumber.</p>
+        <a class="btn btn-kuning aj-bonus-ai-cta" href="#beli">Daftar Sekarang →</a>
+      </div>
+    </section>
+    <section class="aj-bonus-ai-section" id="kelas-ai-gambar-promosi" aria-labelledby="kelas-ai-gambar-promosi-judul">
+      <div class="aj-bonus-ai-media"><img src="./lp3-media/kelas-ai-07-gambar-promosi.webp" alt="" width="1280" height="720" sizes="(max-width: 680px) 92vw, 48vw" loading="lazy" decoding="async"></div>
+      <div class="aj-bonus-ai-copy">
+        <p class="aj-bonus-ai-label">Bonus 07</p>
+        <h3 id="kelas-ai-gambar-promosi-judul">Cara Nyuruh AI Buatin Gambar Promosi</h3>
+        <p class="aj-bonus-ai-desc">Ubah foto produk dari HP jadi poster untuk Status WhatsApp dan feed Instagram.</p>
+        <a class="btn btn-kuning aj-bonus-ai-cta" href="#beli">Daftar Sekarang →</a>
+      </div>
+    </section>
+    <section class="aj-bonus-ai-section is-reversed" id="kelas-ai-artikel-carousel" aria-labelledby="kelas-ai-artikel-carousel-judul">
+      <div class="aj-bonus-ai-media"><img src="./lp3-media/kelas-ai-08-artikel-carousel.webp" alt="" width="1280" height="720" sizes="(max-width: 680px) 92vw, 48vw" loading="lazy" decoding="async"></div>
+      <div class="aj-bonus-ai-copy">
+        <p class="aj-bonus-ai-label">Bonus 08</p>
+        <h3 id="kelas-ai-artikel-carousel-judul">Suruh AI Ubah Artikel Jadi Carousel Instagram</h3>
+        <p class="aj-bonus-ai-desc">Ringkas satu artikel jadi satu cover dan lima slide carousel yang siap diunggah.</p>
+        <a class="btn btn-kuning aj-bonus-ai-cta" href="#beli">Daftar Sekarang →</a>
+      </div>
+    </section>
+  </div>
+</div>`
 files['./bagian/12a-bonus-ebook.html'] = `<section class="wadah fitur-hidup aj-bonus-ebook" id="bonus-ebook" aria-labelledby="aj-bonus-ebook-title">
   <div class="fh-kepala">
     <span class="tangan">bonus tambahan:</span>
@@ -61,20 +100,24 @@ files['./bagian/12a-bonus-ebook.html'] = `<section class="wadah fitur-hidup aj-b
 </section>`
 const bonusAiStyle = document.createElement('style')
 bonusAiStyle.id = 'autojualan-bonus-ai-style'
-bonusAiStyle.textContent = `#landing .aj-bonus-ai-grid {
-  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;
-  padding:0;margin:2rem 0 0;list-style:none;overflow:visible;
+bonusAiStyle.textContent = `#landing .aj-bonus-ai-sections{display:grid;gap:clamp(1rem,2.6vw,2rem);margin:2rem auto 0}
+#landing .aj-bonus-ai-section {
+  display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);grid-template-areas:"media copy";align-items:center;
+  gap:clamp(1rem,4.5vw,3.5rem);min-width:0;padding:clamp(.85rem,2.7vw,2.15rem);
+  border:1px solid #3a381f;border-radius:clamp(1rem,2vw,1.5rem);background:#191917;color:#fff;text-align:left;
 }
-#landing .aj-bonus-ai-card {
-  min-width:0;overflow:hidden;border:1px solid #3a381f;border-radius:1rem;background:#191917;color:#fff;
+#landing .aj-bonus-ai-section.is-reversed{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);grid-template-areas:"copy media"}
+#landing .aj-bonus-ai-media{grid-area:media;min-width:0;overflow:hidden;border:1px solid #65591d;border-radius:.85rem;background:#0b0b0b}
+#landing .aj-bonus-ai-media img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain}
+#landing .aj-bonus-ai-copy{grid-area:copy;min-width:0}
+#landing .aj-bonus-ai-copy h3{font-size:clamp(1.35rem,3.1vw,2.5rem);color:#fff;line-height:1.12;margin:.45rem 0 .65rem;overflow-wrap:anywhere;text-align:left}
+#landing .aj-bonus-ai-copy p{font-size:clamp(.88rem,1.5vw,1.05rem);color:#ddd;line-height:1.5;margin:0;text-align:left}
+#landing .aj-bonus-ai-copy .aj-bonus-ai-label{color:#ffea00;font-size:.78rem;font-weight:850;text-transform:uppercase;letter-spacing:.06em}
+#landing .aj-bonus-ai-cta{margin-top:1rem}
+@media(max-width:680px){
+  #landing .aj-bonus-ai-section,#landing .aj-bonus-ai-section.is-reversed{grid-template-columns:minmax(0,1fr);grid-template-areas:"media" "copy"}
+  #landing .aj-bonus-ai-copy{padding:0 .15rem .2rem}
 }
-#landing .aj-bonus-ai-card img {display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#0b0b0b}
-#landing .aj-bonus-ai-copy {padding:1rem}
-#landing .aj-bonus-ai-copy h3 {font-size:1.05rem;color:#fff;line-height:1.25;margin:.45rem 0 .5rem;overflow-wrap:anywhere}
-#landing .aj-bonus-ai-copy p {font-size:.9rem;color:#ddd;line-height:1.5;margin:0}
-#landing .aj-bonus-ai-copy .aj-bonus-ai-label {color:#ffea00;font-size:.74rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
-@media(max-width:980px){#landing .aj-bonus-ai-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:550px){#landing .aj-bonus-ai-grid{grid-template-columns:minmax(0,1fr);gap:.85rem}#landing .aj-bonus-ai-copy{padding:.85rem 1rem 1rem}}
 #landing .aj-bonus-ebook-grid {
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.85rem,2.5vw,1.5rem);
   max-width:720px;margin:2rem auto 0;padding:0;list-style:none;
