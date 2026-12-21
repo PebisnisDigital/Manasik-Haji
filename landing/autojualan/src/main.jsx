@@ -91,7 +91,7 @@ files[galleryPart]=files[galleryPart]
  .replace(/<div class="crs-head">[\s\S]*?<\/div><\/div>(?=<div class="crs-track">)/g,'')
  .replace(/<div class="crs-cap"><div class="crs-no">[^<]*<\/div><div class="crs-title">[^<]*<\/div><\/div>/g,'')
  .replace(/<div class="crs-foot">[\s\S]*?<\/div>/g,'<div class="aj-gallery-controls"><button type="button" data-aj-gallery-toggle hidden style="display:none">Jeda slide</button></div>')
- .replace('Bikin video seperti ini →','Serahkan sama AUTOJUALAN →')
+ .replace('Bikin video seperti ini →','SERAHKAN SAMA AUTOJUALAN →')
 const galleryStyle=document.createElement('style')
 galleryStyle.textContent=`
  #bukti .crs-track{scrollbar-width:none}
