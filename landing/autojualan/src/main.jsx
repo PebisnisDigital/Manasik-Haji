@@ -5,7 +5,7 @@ import '../../../public/lp2-media/manual-invoice.css'
 import './registration.css'
 
 // Setiap bagian halaman dapat diedit terpisah di folder bagian.
-const files = import.meta.glob(['./bagian/*.html', '!./bagian/12-fitur.html'],{query:'?raw',import:'default',eager:true})
+const files = import.meta.glob(['./bagian/*.html', '!./bagian/12-fitur.html', '!./bagian/17-edit-motion.html'],{query:'?raw',import:'default',eager:true})
 files['./bagian/12-fitur.html'] = `<div role="region" aria-labelledby="fitur-judul" class="wadah fitur-hidup aj-bonus-ai" id="fitur">
   <div class="fh-kepala">
     <span class="tangan">bonus buat member:</span>
@@ -529,49 +529,6 @@ function renderLong(index){
  select(1,true,'instant')
 }
 renderLong(0);tabs('#cerita-panjang',renderLong)
-const editRow=one('.emg-jalur'),editCards=all('.emg-kartu')
-const stage=one('.emg-panggung').cloneNode(true),passive=one('.emg-pasif').cloneNode(true)
-const editNav=navbar(one('#edit-motion'),5,0,renderEdit)
-function renderEdit(n){
- clearClips(editRow)
- editRow.style.setProperty('--emg-i',n)
- one('.emg-judul-contoh').textContent=media.edits[n].nama
- editCards.forEach((card,i)=>{
-  const item=media.edits[i],active=n===i
-  const box=(active?stage:passive).cloneNode(true)
-  card.classList.toggle('emg-kartu-aktif',active);card.replaceChildren(box)
-  all('.emg-video',box).forEach((video,j)=>{
-   const path=item.prefix+(j?'sebelum':'sesudah')
-   if(!active){video.src=path+'.jpg';return}
-   video.poster=path+'.jpg';video.src=path+'.mp4';video.muted=true;observe.observe(video)
-  })
-  if(!active){
-   box.setAttribute('aria-label','Lihat contoh: '+item.nama)
-   box.onclick=()=>editNav.move(i);return
-  }
-  const slider=one('input',box),button=one('button',box),[after,before]=all('video',box)
-  slider.setAttribute('aria-label','Geser untuk membandingkan sebelum dan sesudah Edit Motion: '+item.nama)
-  function change(pct){
-   slider.value=Math.round(Math.min(100,Math.max(0,pct)))
-   box.style.setProperty('--emg-pos',slider.value+'%')
-   one('.emg-chip-kiri',box).style.opacity=slider.value<24?0:1
-   one('.emg-chip-kanan',box).style.opacity=slider.value>76?0:1
-  }
-  function drag(ev){const rect=box.getBoundingClientRect();change(100*(ev.clientX-rect.left)/rect.width)}
-  slider.oninput=()=>change(slider.value)
-  box.onpointerdown=e=>{if(!button.contains(e.target)){box.setPointerCapture(e.pointerId);drag(e)}}
-  box.onpointermove=e=>{if(box.hasPointerCapture(e.pointerId))drag(e)}
-  after.ontimeupdate=()=>{if(before.readyState>=2&&Math.abs(before.currentTime-after.currentTime)>.16)before.currentTime=after.currentTime}
-  function editSound(on){
-   if(on){focusSound(after);play(before)}else after.muted=true
-   button.setAttribute('aria-pressed',String(on))
-   button.setAttribute('aria-label',on?'Matikan suara':'Nyalakan suara')
-  }
-  after.addEventListener('silence',()=>editSound(false))
-  button.onclick=()=>editSound(after.muted)
- })
-}
-renderEdit(0)
 addEventListener('resize',()=>{updateTrack();moveFeature(feature,'instant');centerLong()})
 updateTrack()
 
