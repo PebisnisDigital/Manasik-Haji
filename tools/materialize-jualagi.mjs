@@ -737,8 +737,8 @@ const renderAboutPreview = (html) => {
     .replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/i, policy => policy.replace('img-src data: ', 'img-src data: ' + sources.join(' ') + ' '));
 };
 const memberGalleryLayout = {
-  d: { before: 20261, after: 23251, height: 870 },
-  m: { before: 22590, after: 24112, height: 915 },
+  d: { before: 20261, after: 23251, height: 680 },
+  m: { before: 22590, after: 24112, height: 890 },
 };
 const renderMemberGallery = (html) => {
   const backdrop = 'box9e574385-d15f-664c-b1cb-ddfdf1670b23';
@@ -787,7 +787,7 @@ const renderMemberGallery = (html) => {
   html = html.slice(0,open)+section+'</div>'+html.slice(end);
   const style = `<style id="aj-phone-gallery-style">
 .main-page.page-section>#${backdrop}{height:${memberGalleryLayout.d.height}px!important;background:#ffffff;filter:none!important}
-.main-page .aj-phone-gallery{box-sizing:border-box;max-width:1140px;margin:0 auto;padding:181px 24px 30px;color:#111111}
+.main-page .aj-phone-gallery{box-sizing:border-box;max-width:1140px;margin:0 auto;padding:48px 24px 30px;color:#111111}
 .aj-phone-gallery header{text-align:center;margin:0 auto 25px}
 .main-page .aj-phone-gallery-kicker{display:inline-block;margin:0 0 8px;padding:5px 12px;border:1px solid #d9d9d9;border-radius:99px;color:#6b5700;font:850 13px/1.2 var(--aj-heading-font)!important;letter-spacing:.14em}
 .main-page #aj-phone-gallery-title{margin:0;font:800 38px/1.16 var(--aj-heading-font)}
@@ -810,7 +810,7 @@ const renderMemberGallery = (html) => {
 .aj-phone-track:focus-visible,.aj-phone-nav button:focus-visible{outline:2px solid #6b5700;outline-offset:2px}
 @media(max-width:959px){
 .main-page.page-section>#${backdrop}{height:${memberGalleryLayout.m.height}px!important}
-.main-page .aj-phone-gallery{width:480px;padding:114px 18px 17px}
+.main-page .aj-phone-gallery{width:480px;padding:52px 18px 17px}
 .aj-phone-gallery header{margin-bottom:18px}.main-page .aj-phone-gallery-kicker{font-size:16px}
 .main-page #aj-phone-gallery-title{font-size:33px}.main-page .aj-phone-gallery header>p:last-child{font-size:21px}
 .aj-phone-stage{padding:10px 13px 12px;border-radius:24px}
@@ -838,8 +838,8 @@ const renderMemberGallery = (html) => {
 };
 // Retire the empty testimonial preview; preserve the actual member feature gallery.
 const oldTestimonialBand = {
-  d: {before: 19736, after: 20261},
-  m: {before: 22306, after: 22590},
+  d: {before: 19736, after: 20261, extraGap: 36},
+  m: {before: 22306, after: 22590, extraGap: 24},
 };
 const oldTestimonialIds = new Set([
   'box005b6f7a-450c-f83f-f2c8-636fe247a4ab',
@@ -1136,7 +1136,8 @@ const removeEmptyLegacyMediaSection = (html) => {
     const gallery = memberGalleryLayout[type];
     const galleryCut = gallery.after - gallery.before - gallery.height;
     const testimonial = oldTestimonialBand[type];
-    const testimonialCut = testimonial.after - testimonial.before;
+    // Close the leftover space before the gallery after the old preview is gone.
+    const testimonialCut = testimonial.after - testimonial.before + testimonial.extraGap;
     const aiClass = aiClassBand[type];
     const retiredBonus = retiredBonusLayout[type];
     const band = oldBusinessBand[type];
