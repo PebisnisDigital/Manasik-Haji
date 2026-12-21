@@ -1066,6 +1066,14 @@ const aiCourses = [
       'Praktik bikin briefing pagi berisi tiga kabar penting, alasan kenapa perlu tahu, dan tautan sumber untuk dicek.',
     ],
   },
+  {
+    id: 'kelas-ai-karyawan-chatgpt', titleId: 'aj-ai-class-six-title', number: '06',
+    banner: 'kelas-ai-06-karyawan-chatgpt.webp', title: 'Cara Bikin Karyawan AI Pake ChatGPT',
+    descriptions: [
+      'Bikin asisten di ChatGPT untuk satu tugas yang sering berulang, misalnya menulis caption produk atau menyiapkan balasan untuk calon pembeli.',
+      'Tentukan tugas dan batasannya, beri contoh gaya bahasa Anda, lalu uji dengan tiga contoh sebelum dipakai sehari-hari.',
+    ],
+  },
 ];
 const aiClassBand = { d: { from: 8712, height: 310 * aiCourses.length }, m: { from: 8839, height: 505 * aiCourses.length } };
 const removeEmptyLegacyMediaSection = (html) => {
