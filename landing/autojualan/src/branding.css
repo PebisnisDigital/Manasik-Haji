@@ -16,10 +16,11 @@ html,body{background:#090909;color-scheme:dark}
 #landing main>section:nth-of-type(even){background:var(--selang)!important;box-shadow:0 0 0 100vmax var(--selang)!important}
 #landing main>section.hero{background:radial-gradient(ellipse 49% 35% at 50% 17%,#ffea0014,transparent 100%),var(--dasar)!important}
 #landing .promo-strip{background:#161508;color:white;box-shadow:inset 0 -1px #57520d}
-#landing .nav .bar,#landing .logo-kaki{background:#0b0b0b;color:white;border-color:var(--bingkai)!important;box-shadow:0 5px 25px #0004!important}
-#landing .nama-ikon{filter:brightness(0) invert(1) sepia(1) saturate(100) hue-rotate(-15deg)}
-#landing .nama-produk{color:white}
-#landing .nama-produk span,#landing .nav a:not(.btn):hover,#landing footer a:hover{color:var(--aksen)}
+#landing .nav .bar,#landing .logo-kaki{background:#0a0a0a;color:white;border-color:var(--bingkai)!important;box-shadow:0 5px 25px #0004!important}
+#landing .nav .logo img,#landing .logo-kaki img{width:140px;max-width:100%;height:auto!important;display:block}
+#landing .logo-kaki img{width:168px}
+@media(max-width:640px){#landing .nav .logo img{width:120px}}
+#landing .nav a:not(.btn):hover,#landing footer a:hover{color:var(--aksen)}
 #landing :focus-visible{outline-color:var(--aksen)}
 #landing .btn,#landing .am-tautan,#landing .hero-demo-suara,#landing .nol,#landing .tlp-putar{
  background:var(--aksen)!important;color:#121200!important;border-color:var(--aksen)!important

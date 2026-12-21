@@ -5,11 +5,3 @@
 #landing .tlp-slide{cursor:pointer}
 #landing .tlp-layar.is-playing .tlp-chip,#landing .tlp-layar.is-playing .tlp-dur{display:none}
 #landing .simulasi{margin:16px 0 0;border-radius:14px;padding:14px;background:#fff7df;font-weight:700;color:#17152a;text-align:center}
-
-/* Pertahankan simbol dan ukuran logo. Nama produk menjadi teks yang bisa diedit. */
-#landing a.logo:has(.nama-ikon){position:relative}
-#landing .nama-ikon{clip-path:inset(0 73.8% 0 0)}
-#landing .nama-produk{position:absolute;inset:0;display:flex;align-items:center;padding-left:27%;pointer-events:none;font-style:italic;font-weight:900;font-family:Arial,sans-serif;font-size:19px;letter-spacing:-.055em;line-height:1;color:#17152c;white-space:nowrap}
-#landing .nama-produk span{color:#6034ee}
-#landing .logo-kaki .nama-produk{inset:6px 10px;padding-left:24%}
-@media(max-width:640px){#landing .nav .nama-produk{font-size:14px}}
