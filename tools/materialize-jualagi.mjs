@@ -1213,7 +1213,7 @@ const removeEmptyLegacyMediaSection = (html) => {
     });
     if (shifted < 100) throw Error('Incomplete reflow after removing the empty media section');
     if (!Number.isFinite(ebookTop)) throw Error('Missing computed e-book location');
-    const ebookStyle = '.main-page.page-section>#aj-ebook-slot{position:absolute!important;z-index:590;top:' + ebookTop + 'px!important;left:0!important;width:' + (type === 'm' ? '480px' : '100%') + '!important;height:' + ebookHeight + 'px!important;transform-origin:0 ' + (-ebookTop) + 'px!important;background:#fff var(--aj-doodle-light) repeat center top / 345px auto}';
+    const ebookStyle = '.main-page.page-section>#aj-ebook-slot{position:absolute!important;z-index:590;filter:none!important;top:' + ebookTop + 'px!important;left:0!important;width:' + (type === 'm' ? '480px' : '100%') + '!important;height:' + ebookHeight + 'px!important;transform-origin:0 ' + (-ebookTop) + 'px!important;background:#fff var(--aj-doodle-light) repeat center top / 345px auto}';
     return '.main-page.page-section{height:' + ((faqStart + bonusLayout[type].height - height - galleryCut - testimonialCut - demoCut + aiClass.height - retiredBonus.cut - businessCut + ebookHeight) * scale) + unit + '!important}' + styles.join('') + ebookStyle;
   };
   return html.replace('</head>', '<style id="aj-collapse-empty-media">'
