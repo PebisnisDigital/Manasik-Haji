@@ -5,7 +5,67 @@ import '../../../public/lp2-media/manual-invoice.css'
 import './registration.css'
 
 // Setiap bagian halaman dapat diedit terpisah di folder bagian.
-const files = import.meta.glob('./bagian/*.html',{query:'?raw',import:'default',eager:true})
+const files = import.meta.glob(['./bagian/*.html', '!./bagian/12-fitur.html'],{query:'?raw',import:'default',eager:true})
+files['./bagian/12-fitur.html'] = `<section aria-labelledby="fitur-judul" class="wadah fitur-hidup aj-bonus-ai" id="fitur">
+  <div class="fh-kepala">
+    <span class="tangan">bonus buat member:</span>
+    <h2 id="fitur-judul">8 Bonus <span class="sorot">Kelas AI</span></h2>
+    <p>Belajar langkah demi langkah. Tiap kelas punya satu hasil yang bisa langsung kamu praktikkan.</p>
+  </div>
+  <ul class="aj-bonus-ai-grid" aria-label="Daftar bonus kelas AI">
+    <li class="aj-bonus-ai-card" id="kelas-ai-chatgpt-plus">
+      <img src="./lp3-media/kelas-ai-01-chatgpt-plus.webp" alt="" width="1280" height="720" loading="lazy" decoding="async">
+      <div class="aj-bonus-ai-copy"><p class="aj-bonus-ai-label">Bonus 01</p><h3>Cara Dapat ChatGPT Plus Gratis?</h3><p>Cek promo resmi dan syarat akun sebelum mengaktifkan ChatGPT Plus.</p></div>
+    </li>
+    <li class="aj-bonus-ai-card" id="kelas-ai-karyawan-chatgpt">
+      <img src="./lp3-media/kelas-ai-02-karyawan-chatgpt.webp" alt="" width="1280" height="720" loading="lazy" decoding="async">
+      <div class="aj-bonus-ai-copy"><p class="aj-bonus-ai-label">Bonus 02</p><h3>Cara Bikin Karyawan AI Pake ChatGPT</h3><p>Bikin asisten ChatGPT untuk tugas berulang, seperti menulis caption atau menyiapkan balasan pelanggan.</p></div>
+    </li>
+    <li class="aj-bonus-ai-card" id="kelas-ai-web-membership">
+      <img src="./lp3-media/kelas-ai-03-web-membership.webp" alt="" width="1280" height="720" loading="lazy" decoding="async">
+      <div class="aj-bonus-ai-copy"><p class="aj-bonus-ai-label">Bonus 03</p><h3>Cara Bikin Web Membership dengan Pembayaran Otomatis</h3><p>Bikin halaman daftar, checkout, dan akses member yang terbuka setelah pembayaran terverifikasi.</p></div>
+    </li>
+    <li class="aj-bonus-ai-card" id="kelas-ai-baca-bales-email">
+      <img src="./lp3-media/kelas-ai-04-baca-bales-email.webp" alt="" width="1280" height="720" loading="lazy" decoding="async">
+      <div class="aj-bonus-ai-copy"><p class="aj-bonus-ai-label">Bonus 04</p><h3>Baca &amp; Bales Email Dikerjain AI</h3><p>Ringkas email masuk, pilah yang penting, dan siapkan draf balasan untuk kamu cek.</p></div>
+    </li>
+    <li class="aj-bonus-ai-card" id="kelas-ai-ngonten-tiap-hari">
+      <img src="./lp3-media/kelas-ai-05-ngonten-tiap-hari.webp" alt="" width="1280" height="720" loading="lazy" decoding="async">
+      <div class="aj-bonus-ai-copy"><p class="aj-bonus-ai-label">Bonus 05</p><h3>Cara Nyuruh AI Ngonten Terus Tiap Hari</h3><p>Ubah satu ide jadi konten seminggu untuk WhatsApp, Threads, dan kanal lainnya.</p></div>
+    </li>
+    <li class="aj-bonus-ai-card" id="kelas-ai-berita-tiap-hari">
+      <img src="./lp3-media/kelas-ai-06-berita-tiap-hari.webp" alt="" width="1280" height="720" loading="lazy" decoding="async">
+      <div class="aj-bonus-ai-copy"><p class="aj-bonus-ai-label">Bonus 06</p><h3>Nyuruh AI Kirimin Berita Tiap Hari</h3><p>Atur ringkasan berita harian sesuai topik dan jam yang kamu pilih, lengkap dengan sumber.</p></div>
+    </li>
+    <li class="aj-bonus-ai-card" id="kelas-ai-gambar-promosi">
+      <img src="./lp3-media/kelas-ai-07-gambar-promosi.webp" alt="" width="1280" height="720" loading="lazy" decoding="async">
+      <div class="aj-bonus-ai-copy"><p class="aj-bonus-ai-label">Bonus 07</p><h3>Cara Nyuruh AI Buatin Gambar Promosi</h3><p>Ubah foto produk dari HP jadi poster untuk Status WhatsApp dan feed Instagram.</p></div>
+    </li>
+    <li class="aj-bonus-ai-card" id="kelas-ai-artikel-carousel">
+      <img src="./lp3-media/kelas-ai-08-artikel-carousel.webp" alt="" width="1280" height="720" loading="lazy" decoding="async">
+      <div class="aj-bonus-ai-copy"><p class="aj-bonus-ai-label">Bonus 08</p><h3>Suruh AI Ubah Artikel Jadi Carousel Instagram</h3><p>Ringkas satu artikel jadi satu cover dan lima slide carousel yang siap diunggah.</p></div>
+    </li>
+  </ul>
+  <div class="cta-seksi"><a class="btn btn-kuning" href="#beli">Daftar dan Dapatkan Bonus →</a></div>
+</section>`
+const bonusAiStyle = document.createElement('style')
+bonusAiStyle.id = 'autojualan-bonus-ai-style'
+bonusAiStyle.textContent = `#landing .aj-bonus-ai-grid {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;
+  padding:0;margin:2rem 0 0;list-style:none;overflow:visible;
+}
+#landing .aj-bonus-ai-card {
+  min-width:0;overflow:hidden;border:1px solid #3a381f;border-radius:1rem;background:#191917;color:#fff;
+}
+#landing .aj-bonus-ai-card img {display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#0b0b0b}
+#landing .aj-bonus-ai-copy {padding:1rem}
+#landing .aj-bonus-ai-copy h3 {font-size:1.05rem;color:#fff;line-height:1.25;margin:.45rem 0 .5rem;overflow-wrap:anywhere}
+#landing .aj-bonus-ai-copy p {font-size:.9rem;color:#ddd;line-height:1.5;margin:0}
+#landing .aj-bonus-ai-copy .aj-bonus-ai-label {color:#ffea00;font-size:.74rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
+@media(max-width:980px){#landing .aj-bonus-ai-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:550px){#landing .aj-bonus-ai-grid{grid-template-columns:minmax(0,1fr);gap:.85rem}#landing .aj-bonus-ai-copy{padding:.85rem 1rem 1rem}}
+`
+document.head.append(bonusAiStyle)
 const sections=Object.keys(files).sort().map(k=>files[k])
 const one=(s,p=document)=>p.querySelector(s)
 const all=(s,p=document)=>[...p.querySelectorAll(s)]
@@ -187,29 +247,6 @@ function navbar(wrap,total,initial,go){
  mark(initial)
  return {mark,move}
 }
-const featureRow=one('.fh-jalur')
-let feature=12
-function moveFeature(n,behavior='smooth'){
- feature=n
- featureRow.scrollTo({left:stride(featureRow)*feature,behavior})
-}
-const featureNav=navbar(one('#fitur'),12,0,i=>moveFeature(feature+((i-feature%12+18)%12-6)))
-let featureTimer
-featureRow.onscroll=()=>{
- clearTimeout(featureTimer)
- featureTimer=setTimeout(()=>{
-  const i=Math.round(featureRow.scrollLeft/stride(featureRow))
-  feature=i%12+12
-  featureNav.mark(feature)
-  if(i!==feature)moveFeature(feature,'instant')
- },120)
-}
-moveFeature(12,'instant')
-if(!reduced)setInterval(()=>{
- const box=featureRow.getBoundingClientRect()
- if(box.top>0&&box.bottom<innerHeight&&!featureRow.matches(':hover,:focus-within')&&!document.hidden)featureNav.move(feature+1)
-},4800)
-
 const longWrap=one('#vp-panel'),longRow=one('.tlp-rel'),slide=one('.tlp-slide').cloneNode(true)
 const watch=one('.tlp-putar').cloneNode(true)
 let centerLong
