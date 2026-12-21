@@ -737,8 +737,8 @@ const renderAboutPreview = (html) => {
     .replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/i, policy => policy.replace('img-src data: ', 'img-src data: ' + sources.join(' ') + ' '));
 };
 const ebooks = [
-  {number: '01', title: 'Trik Jualan Efektif di WhatsApp', banner: 'bonus-ebook-whatsapp.webp'},
-  {number: '02', title: 'Rahasia Passive Income dari Produk Digital', banner: 'bonus-ebook-passive-income.webp'},
+  {title: 'Trik Jualan Efektif di WhatsApp', banner: 'bonus-ebook-whatsapp-sampul.png'},
+  {title: 'Rahasia Passive Income dari Produk Digital', banner: 'bonus-ebook-passive-income-sampul.png'},
 ];
 const ebookRows = Math.ceil(ebooks.length / 2);
 // Retired "70 Produk" block: heading, backdrop, five legacy cards, and trailing divider.
@@ -752,12 +752,11 @@ const oldProductsIds = new Set([
   'box8768aef3-8cb7-0084-67d6-18d8b22682b2','boxdd9de658-d7eb-1e75-4abc-a1419e8ba178','box04aacbe9-679a-8806-0e73-8cda933007f5',
   'box93982204-8b0e-a983-539f-7e96f5f6145a',
 ]);
-const ebookBonusHeight = {d: 100 + ebookRows * 535, m: 138 + ebookRows * 355};
+const ebookBonusHeight = {d: 100 + ebookRows * 462, m: 117 + ebookRows * 269};
 const renderEbookBonus = () =>
   '<section id="bonus-ebook" class="aj-ebook-bonus" aria-labelledby="aj-ebook-heading">'
   + '<h2 id="aj-ebook-heading">Bonus E-book</h2><ul class="aj-ebook-grid">'
-  + ebooks.map(({number,title,banner})=>'<li><img width="900" height="1125" loading="lazy" decoding="async" src="./lp3-media/'+banner+'" alt="">'
-    + '<div class="aj-ebook-caption"><span>E-book '+number+'</span><h3>'+title+'</h3></div></li>').join('')
+  + ebooks.map(({title,banner})=>'<li><img width="1122" height="1402" loading="lazy" decoding="async" src="./lp3-media/'+banner+'" alt="Sampul e-book: '+title+'"></li>').join('')
   + '</ul></section>';
 const oldMemberGalleryBand = {
   d: {before: 20261, after: 23251, gutter: 34},
@@ -775,16 +774,10 @@ const ebookBonusStyles = `<style id="aj-ebook-bonus-style">
 .aj-ebook-grid{box-sizing:border-box;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;width:min(748px,100%);list-style:none;margin:0;padding:0}
 .aj-ebook-grid li{min-width:0;overflow:hidden;border:1px solid #dedede;border-radius:14px;background:#ffffff;box-shadow:0 8px 20px #0002}
 .aj-ebook-grid img{display:block;width:100%;height:auto;aspect-ratio:4/5}
-.aj-ebook-caption{padding:9px 10px 13px}
-.aj-ebook-caption span{font:850 13px/1.1 var(--aj-heading-font);color:#4d4300}
-.main-page .aj-ebook-caption h3{margin:5px 0 0;font:850 19px/1.15 var(--aj-heading-font);color:#0b0b0b}
 @media(max-width:959px){
 .main-page .aj-ebook-bonus{height:${ebookBonusHeight.m}px;gap:14px}
 .main-page #aj-ebook-heading{font-size:31px}
 .aj-ebook-grid{width:432px;max-width:100%;gap:12px}
-.aj-ebook-caption{padding:9px 8px 10px}
-.aj-ebook-caption span{font-size:17px}
-.main-page .aj-ebook-caption h3{font-size:19px}
 }
 </style>`;
 const oldTestimonialBand = {
