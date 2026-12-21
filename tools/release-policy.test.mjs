@@ -951,22 +951,27 @@ test('the AUTOJUALAN homepage uses the direct landing and keeps one real checkou
  assert.ok(bridge.includes('location.assign(checkout.href)'));
 });
 
-test('the native landing keeps static content but drops the old embedded page behavior',async()=>{
+test('the native landing has the new section order and never carries over old behavior',async()=>{
  const {renderDirectHome}=await import('./autojualan-direct.mjs');
  const btn='<button data-hajji-checkout="1" onclick="preview()">Daftar</button>';
- const cards=Array.from({length:8},(_,i)=>'<article class="aj-ai-class">Kelas '+(i+1)+'</article>').join('');
+ const cards=Array.from({length:9},(_,i)=>'<article class="aj-ai-class">Kelas '+(i+1)+'</article>').join('');
  const reference='<!doctype html><html><head><style>section{color:white}</style></head><body>'
-  +'<section id="hajji-brand-hero"><h1 id="hajji-brand-heading">AUTOJUALAN</h1>'+btn+'</section>'
+  +'<section id="hajji-brand-hero"><h1 id="hajji-brand-heading">AUTOJUALAN</h1><section id="autojualan-hero-video">'
+  +'<img src="./lp3-media/demo.webp" onload="preview()"><a href="https://example.test">Outside</a>'
+  +'<iframe src="/old"></iframe><script>console.log("OLD")</script><form><p>Old form</p></form></section>'+btn+'</section>'
   +'<div class="main-page page-section"><section id="aj-game-bonus">Game</section><h2 id="aj-contents-heading">Kelas AI</h2>'
-  +cards+btn+btn+btn+'<iframe src="/old"></iframe><script>console.log("OLD")</script><form><p>Old form</p></form>'
-  +'<img src="./lp3-media/demo.webp" onload="preview()"><a href="https://example.test">Outside</a></div>'
+  +cards+btn+btn+btn+'<section id="bonus-ebook">E-books</section></div>'
   +'<section id="faq">FAQ</section></body></html>';
  const shell='<!-- AJ_NATIVE_STYLES_START --><!-- AJ_NATIVE_STYLES_END --><!-- AJ_NATIVE_CONTENT_START --><!-- AJ_NATIVE_CONTENT_END -->';
  const output=renderDirectHome(reference,shell);
- assert.match(output,/section\{color:white\}/);
- assert.match(output,/src=".\/lp3-media\/demo.webp"/);
- assert.doesNotMatch(output,/<script|<iframe|<form|onclick=|onload=|https:\/\/example\.test/);
+ assert.match(output,/aj-motion-landing-style/);
+ assert.match(output,/src="\.\/lp3-media\/demo.webp"/);
+ assert.doesNotMatch(output,/<script|<iframe|<form|onclick=|onload=|https:\/\/example\.test|section\{color:white\}/);
+ const landmarks=['hajji-brand-hero','demo','fitur','cara-pakai','paket','aj-game-bonus','aj-contents-heading','bonus-ebook','faq','mp-last-title'];
+ const indices=landmarks.map(id=>output.indexOf('id="'+id+'"'));
+ assert(indices.every((x,i)=>x>=0&&(!i||x>indices[i-1])));
  assert.equal((output.match(/data-hajji-checkout="1"/g)||[]).length,4);
+ assert.equal((output.match(/class="aj-ai-class"/g)||[]).length,9);
  assert.equal(renderDirectHome(reference,output),output);
 });
 
