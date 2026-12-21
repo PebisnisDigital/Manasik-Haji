@@ -100,7 +100,8 @@ files['./bagian/12a-bonus-ebook.html'] = `<section class="wadah fitur-hidup aj-b
 </section>`
 const bonusAiStyle = document.createElement('style')
 bonusAiStyle.id = 'autojualan-bonus-ai-style'
-bonusAiStyle.textContent = `#landing .aj-bonus-ai-sections{display:grid;gap:clamp(1rem,2.6vw,2rem);margin:2rem auto 0}
+bonusAiStyle.textContent = `#landing #fitur #fitur-judul .sorot{color:#000!important;-webkit-text-fill-color:#000!important}
+#landing .aj-bonus-ai-sections{display:grid;gap:clamp(1rem,2.6vw,2rem);margin:2rem auto 0}
 #landing .aj-bonus-ai-section {
   display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);grid-template-areas:"media copy";align-items:center;
   gap:clamp(1rem,4.5vw,3.5rem);min-width:0;padding:clamp(.85rem,2.7vw,2.15rem);
