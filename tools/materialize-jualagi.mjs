@@ -1058,6 +1058,14 @@ const aiCourses = [
       'Cek hasilnya, jadwalkan di kanal yang mendukung, dan posting manual di kanal lainnya.',
     ],
   },
+  {
+    id: 'kelas-ai-berita-tiap-hari', titleId: 'aj-ai-class-five-title', number: '05',
+    banner: 'kelas-ai-05-berita-tiap-hari.webp', title: 'Nyuruh AI Kirimin Berita Tiap Hari',
+    descriptions: [
+      'Pilih topik yang ingin Anda ikuti, seperti AI, bisnis online, atau kabar lokal. Atur jam kirim agar ringkasan berita masuk ke chat tanpa perlu minta ulang.',
+      'Praktik bikin briefing pagi berisi tiga kabar penting, alasan kenapa perlu tahu, dan tautan sumber untuk dicek.',
+    ],
+  },
 ];
 const aiClassBand = { d: { from: 8712, height: 310 * aiCourses.length }, m: { from: 8839, height: 505 * aiCourses.length } };
 const removeEmptyLegacyMediaSection = (html) => {
