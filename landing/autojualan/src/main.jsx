@@ -88,7 +88,7 @@ document.head.append(bonusAiStyle)
 // Repliz account-level snapshot, not attribution to AUTOJUALAN posts.
 const threadsViews = 38259
 const threadsViewFormat = new Intl.NumberFormat('id-ID')
-const threadsViewsLabel = 'views tercatat di 22 akun terhubung · 30 hari hingga 21 Des 2026'
+const threadsViewsLabel = 'views tercatat · 30 hari hingga 21 Des 2026'
 const originalViewBadge = /<div class="viral">[^<]*<small>[^<]*<\/small><\/div>/
 const proofPart = './bagian/03-bukti.html'
 files[proofPart] = files[proofPart].replace(originalViewBadge, () =>
