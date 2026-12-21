@@ -7,6 +7,9 @@
   "functions": {
     "api/threads.js": {
       "maxDuration": 60
+    },
+    "api/autojualan-views.js": {
+      "maxDuration": 60
     }
   },
   "headers": [
