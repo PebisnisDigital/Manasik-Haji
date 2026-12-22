@@ -132,7 +132,7 @@ async function run(action) {
     }
   } finally {
     for (const control of controls) control.disabled = loadingOffer && !succeeded;
-    el('submit-order').textContent = 'Daftar Sekarang →';
+    el('submit-order').textContent = dialog.matches('#landing #beli #checkout[data-inline]') ? 'Lanjut ke Pembayaran →' : 'Daftar Sekarang →';
     el('submit-order').disabled = !ticket?.enabled || !method.value || !quote || (loadingOffer && !succeeded);
     busy = false;
     dialog.removeAttribute('aria-busy');

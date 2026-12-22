@@ -26,11 +26,33 @@ html,body{background:#090909;color-scheme:dark}
  background:var(--aksen)!important;color:#121200!important;border-color:var(--aksen)!important
 }
 #landing .btn:hover,#landing .am-tautan:hover,#landing .hero-demo-suara:hover,#landing .tlp-putar:hover{background:var(--aksen-muda)!important}
-#landing .btn[href="#beli"],#landing form.beli button[type=submit]{
- background:var(--daftar)!important;color:var(--teks-daftar)!important;border-color:var(--daftar)!important;
- box-shadow:0 4px 17px #20c7741a!important
+#landing #harga{scroll-margin-top:var(--aj-enroll-offset,132px)}
+#landing a.aj-enroll-cta,#landing #order-form #submit-order{
+  position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.6em;
+  min-height:54px;max-width:100%;padding:.65rem 1.35rem;
+  background:#ffea00!important;color:#101010!important;-webkit-text-fill-color:#101010!important;
+  border:2px solid #111!important;border-radius:7px!important;box-shadow:4px 4px 0 #918000!important;
+  text-align:center;font-weight:900;font-size:1rem;line-height:1.18;text-transform:uppercase;
+  transition:transform .12s ease-out,box-shadow .12s ease-out,background-color .12s ease-out!important;
 }
-#landing .btn[href="#beli"]:hover,#landing form.beli button[type=submit]:hover{background:#52e596!important}
+#landing a.aj-enroll-cta:hover,#landing #order-form #submit-order:not(:disabled):hover{background:#fff453!important}
+#landing a.aj-enroll-cta:active,#landing #order-form #submit-order:not(:disabled):active{transform:translate(3px,3px)!important;box-shadow:1px 1px 0 #918000!important}
+#landing .aj-enroll-arrow{transition:transform .12s ease-out}
+#landing a.aj-enroll-cta:active .aj-enroll-arrow{transform:translateX(4px)}
+#landing a.aj-enroll-cta:focus-visible,#landing #order-form #submit-order:focus-visible{outline:2px solid #fff;outline-offset:5px}
+#landing .hero a.aj-enroll-cta{min-height:60px;font-size:1.1rem;padding-inline:1.5rem}
+#landing .nav a.aj-enroll-cta{min-height:44px;font-size:.8rem;padding-inline:.85rem;white-space:nowrap}
+#landing #order-form #submit-order{width:100%}
+#landing #order-form #submit-order:disabled{opacity:.55;cursor:not-allowed;box-shadow:none!important}
+#landing #harga h2:focus{outline:none}
+@media(max-width:600px){
+  #landing main a.aj-enroll-cta{width:min(100%,28rem);box-sizing:border-box;min-height:52px}
+  #landing .hero .cta-baris{width:min(100%,28rem);max-width:100%;margin-inline:auto}
+  #landing .nav a.aj-enroll-cta{min-height:44px;font-size:.72rem;padding-inline:.58rem}
+}
+@media(prefers-reduced-motion:reduce){
+  #landing a.aj-enroll-cta,#landing #order-form #submit-order,#landing .aj-enroll-arrow{transition:none!important}
+}
 #landing main>section.hero .btn-garis{background:#12120c!important;border-color:var(--bingkai)!important;color:var(--aksen)!important}
 #landing main>section.hero .btn-garis:hover{background:var(--hangat)!important}
 #landing main>section.hero .bebas{background:#1c1b0d!important;border-color:#514e19!important}

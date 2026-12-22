@@ -89,6 +89,48 @@ import('./memberLogin.js').catch(() => {
 import('../../../src/checkout.js').catch(() => {
  one('#checkout-status').textContent='Formulir belum siap. Muat ulang halaman untuk mencoba lagi.'
 })
+
+// All prominent enrollment buttons share the same destination, including the sticky header.
+const enrollment=one('#harga',root)
+const enrollmentTitle=one('#harga h2',root)
+const enrollmentForm=one('#beli',root)
+enrollmentTitle?.setAttribute('tabindex','-1')
+const headerCta=one('.nav .kanan a.btn',root)
+if(headerCta)headerCta.setAttribute('href','#harga')
+for(const link of all('a.btn[href="#beli"], a.btn[href="#harga"]',root)){
+  link.classList.add('aj-enroll-cta')
+  link.setAttribute('href','#harga')
+  const arrow=document.createElement('span')
+  arrow.className='aj-enroll-arrow'
+  arrow.setAttribute('aria-hidden','true')
+  arrow.textContent='→'
+  link.replaceChildren('Daftar Sekarang ',arrow)
+}
+function syncEnrollmentOffset(){
+  const nav=one('.nav .bar',root), strip=one('.promo-strip',root)
+  const offset=(nav?.getBoundingClientRect().height||0)+(strip?.getBoundingClientRect().height||0)+32
+  enrollment?.style.setProperty('--aj-enroll-offset',Math.ceil(offset)+'px')
+}
+syncEnrollmentOffset()
+addEventListener('resize',syncEnrollmentOffset,{passive:true})
+let enrollmentFlash
+root.addEventListener('click',event=>{
+  if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return
+  const button=event.target.closest?.('a.aj-enroll-cta')
+  if(!button||!enrollment||!enrollmentTitle)return
+  event.preventDefault()
+  if(location.hash!=='#harga')history.pushState(null,'','#harga')
+  syncEnrollmentOffset()
+  enrollment.scrollIntoView({block:'start',behavior:'instant'})
+  enrollmentTitle.focus({preventScroll:true})
+  if(!enrollmentForm||matchMedia('(prefers-reduced-motion:reduce)').matches||typeof enrollmentForm.animate!=='function')return
+  enrollmentFlash?.cancel()
+  enrollmentFlash=enrollmentForm.animate(
+    [{boxShadow:'inset 0 0 0 2px #ffea00'},{boxShadow:'inset 0 0 0 2px transparent'}],
+    {duration:650,easing:'ease-out'}
+  )
+})
+
 const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches
 // Date reflects the latest successful refresh, never the visitor's calendar alone.
 async function renderAutofillViews(){
