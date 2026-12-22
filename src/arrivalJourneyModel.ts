@@ -11,7 +11,7 @@ export const ARRIVAL_SOLIDS:Obstacle[]=[{x:0,z:64,w:24,d:24}];
 export const ARRIVAL_STOPS=[
  {x:13,z:25,title:'Berjalan ke pelataran',body:'Ikuti pembimbing dari ruang Miqat. Ia akan menunggu jika kamu tertinggal.',action:'Tiba di pelataran',route:[[0,10],[6,17],[13,25]]},
  {x:21,z:31,title:'Masuki kawasan Ka’bah',body:'Masuk bersama pembimbing melalui jalur yang lapang. Jaga ruang bagi jemaah lain.',action:'Masuk bersama pembimbing',route:[[21,31]]},
- {x:26,z:38,title:'Temukan rombonganmu',body:'Cari bendera hijau bertuliskan HAJJI.DIGITAL. Cocokkan nama rombongan sebelum bergabung.',action:'Periksa rombongan',route:[[26,38]]},
+ {x:26,z:38,title:'Temukan rombonganmu',body:'Cari bendera hijau bertuliskan AUTOJUALAN. Cocokkan nama rombongan sebelum bergabung.',action:'Periksa rombongan',route:[[26,38]]},
  {x:24,z:50,title:'Lihat dan kenali Ka’bah',body:'Dekati titik pandang. Gunakan tombol Arahkan kamera, lalu lihat Ka’bah bersama pembimbing.',action:'Saya sudah melihat Ka’bah',route:[[24,50]]},
  {x:19,z:64,title:'Temukan titik awal tawaf',body:'Cari garis yang sejajar Hajar Aswad. Di titik ini Ka’bah berada di sebelah kiri saat mulai bergerak.',action:'Tandai titik awal tawaf',route:[[22,56],[19,64]]},
 ] as const;

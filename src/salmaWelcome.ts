@@ -92,7 +92,7 @@ export function openSalmaWelcome(onClose:()=>void,project:(side:Side|'desk')=>Ga
  function welcome(){
   clearTimeout(timer);disposeRegistration?.();disposeRegistration=undefined;progress={stage:'welcome',choice:'check'};save();
   introIndex=0;root.dataset.line='welcome';
-  if(onNewAtGuide)showIntroduction();else{check.textContent='LANJUT';say('guide','Assalamualaikum, '+sapaan+'! Selamat datang di HAJJI.DIGITAL. Saya bantu cek data dulu, ya.');}
+  if(onNewAtGuide)showIntroduction();else{check.textContent='LANJUT';say('guide','Assalamualaikum, '+sapaan+'! Selamat datang di AUTOJUALAN. Saya bantu cek data dulu, ya.');}
   content.replaceChildren();content.hidden=true;notice.textContent='';actions.hidden=false;check.disabled=false;check.focus({preventScroll:true});
  }
  function showIntroduction(){
@@ -118,9 +118,9 @@ export function openGateGuide(onClose:(name:string,join:boolean)=>void,project:(
  const avatar=readSetup()?.avatar??'male',guide=gateGuide(avatar).name,sapaan=gateGreeting(avatar),address=avatar==='female'?'Bu':'Pak';
  const key='hajji-guide-intro-v1:'+String(slug??'')+':'+avatar;
  const steps=[
-  'HAJJI.DIGITAL adalah latihan manasik haji dan umroh secara digital. Kamu bisa belajar melalui petualangan 3D.',
+  'AUTOJUALAN menyediakan bonus Game Manasik 3D. Kamu bisa berlatih manasik haji dan umroh lewat petualangan ini.',
   'Khusus perjalanan Haji, setelah menyelesaikan 12 level dan mengumpulkan 12 bintang, kamu bisa membuka Gedung Oleh-Oleh.',
-  'Pertama, sertifikat Haji Digital sebagai bukti menuntaskan latihan.',
+  'Pertama, sertifikat Manasik Haji 3D sebagai bukti menuntaskan latihan.',
   'Kedua, kupon referral dengan komisi 30% sesuai ketentuan program.',
   'Ketiga, dompet komisi untuk melihat komisi referral yang kamu peroleh.',
   'Keempat, akses kelas Animasi Motion.',
@@ -153,7 +153,7 @@ export function openGateGuide(onClose:(name:string,join:boolean)=>void,project:(
  function button(text:string,run:()=>void,primary=false){const b=document.createElement('button');b.type='button';b.textContent=text;if(primary)b.className='travelPrimary';b.onclick=run;return b;}
  function reply(text:string,next:()=>void){actions.replaceChildren();panel.hidden=true;say('player',text);clearTimeout(timer);timer=setTimeout(()=>{if(closed)return;panel.hidden=false;next();},1250);}
  function askName(){stage='name';save();say('guide','Assalamualaikum, '+sapaan+'! Boleh tahu namanya siapa?');const form=document.createElement('form');form.className='gateGuideName';const input=document.createElement('input');input.name='guidePlayerName';input.placeholder='Ketik nama kamu';input.setAttribute('aria-label','Nama kamu');input.required=true;input.minLength=2;input.maxLength=60;input.autocomplete='given-name';input.value=name;const send=button('Kirim',()=>{},true);send.type='submit';form.append(input,send);actions.replaceChildren(form);form.onsubmit=e=>{e.preventDefault();const value=input.value.trim();if(value.length<2){input.setCustomValidity('Masukkan nama minimal 2 huruf.');input.reportValidity();return;}name=value;stage='invite';save();reply('Nama saya '+name+', '+address+'.',invite);};input.oninput=()=>input.setCustomValidity('');input.focus({preventScroll:true});}
- function invite(){stage='invite';save();say('guide','Senang berkenalan, '+name+'! Mau ikut daftar HAJJI.DIGITAL?');actions.replaceChildren(button('Iya mau ikutan',()=>{stage='info';index=0;save();reply('Iya, saya mau ikutan!',info);},true),button('Nanti saja',()=>reply('Nanti saja, '+address+'.',()=>{say('guide','Baik, '+name+'. Silakan lihat-lihat dulu, ya.');actions.replaceChildren(button('Terima kasih',()=>close(false,true),true));})));}
+ function invite(){stage='invite';save();say('guide','Senang berkenalan, '+name+'! Mau ikut daftar AUTOJUALAN?');actions.replaceChildren(button('Iya mau ikutan',()=>{stage='info';index=0;save();reply('Iya, saya mau ikutan!',info);},true),button('Nanti saja',()=>reply('Nanti saja, '+address+'.',()=>{say('guide','Baik, '+name+'. Silakan lihat-lihat dulu, ya.');actions.replaceChildren(button('Terima kasih',()=>close(false,true),true));})));}
  function info(){stage='info';save();say('guide',steps[index]!);actions.replaceChildren(index===steps.length-1?button('OK siap '+address+', makasih!',()=>reply('OK siap '+address+'. Makasih, saya antre dulu ya!',()=>close(true,true)),true):button('Lanjut',()=>{index++;info();},true));}
  x.onclick=()=>close();document.addEventListener('keydown',escape);if(!name||stage==='name')askName();else if(stage==='info')info();else invite();layout();return ()=>close();
 }

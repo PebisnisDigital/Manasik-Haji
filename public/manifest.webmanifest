@@ -1,16 +1,17 @@
 {
   "id": "./",
-  "name": "HAJJI.DIGITAL — Manasik Haji & Umroh 3D",
-  "short_name": "HAJJI.DIGITAL",
-  "description": "Simulasi edukasi manasik haji dan umroh 3D.",
+  "name": "AUTOJUALAN",
+  "short_name": "AUTOJUALAN",
+  "description": "Jadwalkan promosi di Status WhatsApp dan Threads. Buka bonus Game Manasik 3D.",
   "lang": "id",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "landscape",
-  "background_color": "#fffdf8",
-  "theme_color": "#fffdf8",
+  "orientation": "any",
+  "background_color": "#0a0a0a",
+  "theme_color": "#0a0a0a",
   "categories": [
+    "business",
     "education",
     "games"
   ],

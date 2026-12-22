@@ -3,7 +3,7 @@ type Member={id:string;name:string;code:string|null;active:boolean;ready:boolean
 type Report={day:string;members:Member[]};
 type Activation={id:string;progress:{day:number;completed_days:number[];baseline_xp:number;activity_xp:number}|null;last_contact_at:string|null;opted_out:boolean};
 function supportMessage(m:Member){
- const intro='Assalamualaikum Kak '+m.name+', saya dari tim Haji Digital. ';
+ const intro='Assalamualaikum Kak '+m.name+', saya dari tim AUTOJUALAN. ';
  const end=' Kalau berkenan, balas chat ini. Jika tidak ingin mendapat pengingat pembinaan, beri tahu kami ya.';
  if(m.failed||m.uncertain)return intro+'Ada status publikasi Autojualan yang perlu diperiksa. Boleh kita cek kendalanya bersama?'+end;
  if(!m.ready)return intro+'Kode atau kupon affiliate Kakak belum lengkap. Mau dibantu menyiapkannya?'+end;

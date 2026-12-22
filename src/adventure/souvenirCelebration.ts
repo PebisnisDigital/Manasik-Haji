@@ -22,7 +22,7 @@ export function createSouvenirCelebration(scene:THREE.Scene){
  for(const side of [-1,1]){
   const x=side*7.4;
   box(root,5.8,4.5,.22,gold,x,4.4,12.3);
-  sign(root,5.5,4.2,side===-1?['SELAMAT!','PERJALANAN HAJJI.DIGITAL','12 LEVEL · 12 BINTANG']:['GEDUNG OLEH-OLEH','PERAYAAN KELULUSAN','HADIAH PERJALANAN'],x,4.4,12.44);
+  sign(root,5.5,4.2,side===-1?['SELAMAT!','PERJALANAN AUTOJUALAN','12 LEVEL · 12 BINTANG']:['GEDUNG OLEH-OLEH','PERAYAAN KELULUSAN','HADIAH PERJALANAN'],x,4.4,12.44);
   for(const dx of [-2.5,2.5]){pole(root,x+dx,12.3,6.9);solids.push({x:b.x+x+dx,z:b.z+12.3,w:.35,d:.35});}
   solids.push({x:b.x+x,z:b.z+12.3,w:5.8,d:.26});
  }

@@ -220,13 +220,13 @@ export function hajjiBrand():Plugin{
     const boundary=path.endsWith('/src/admin.css')?code.indexOf('/* HAJJI black and gold admin theme'):-1;
     return {code:boundary>=0?brandCSS(code.slice(0,boundary))+code.slice(boundary):brandCSS(code),map:null};
    }
-   if(sceneFiles.test(path)||path.endsWith('/src/pwa.ts'))return {code:sceneColors(architectureColors(locationSigns(code,path),path)).replace(/pwa-icon-(?:192|512)\.png/g,'pwa-icon.svg').replace(/UMROH\.DIGITAL/g,'HAJJI.DIGITAL').replace(/tujuan hijau/g,'tujuan emas'),map:null};
+   if(sceneFiles.test(path)||path.endsWith('/src/pwa.ts'))return {code:sceneColors(architectureColors(locationSigns(code,path),path)).replace(/tujuan hijau/g,'tujuan emas'),map:null};
   },
   transformIndexHtml:{order:'pre',handler(html,ctx){
    const page=(ctx.filename||ctx.path).replace(/\\/g,'/').split('/').pop()||'index.html';
    // Preserve authored superadmin inline CSS: the ivory mapper is for other pages only.
    let next=page==='admin.html'?html:html.replace(/<style([^>]*)>([\s\S]*?)<\/style>/gi,(_,attrs:string,css:string)=>'<style'+attrs+'>'+brandCSS(css)+'</style>');
-   next=next.replace(/UMROH\.DIGITAL/g,'HAJJI.DIGITAL').replace(/(<meta\s+name="theme-color"\s+content=")[^"]+"/gi,'$1#0a0a0a"').replace(/pwa-(?:apple-180|icon-192|icon-512|maskable-512)\.png/g,'pwa-icon.svg');
+   next=next.replace(/(<meta\s+name="theme-color"\s+content=")[^"]+"/gi,'$1#0a0a0a"');
    // Superadmin has its own dark theme. Do not inject the global ivory stylesheet.
    if(page==='admin.html'){
     next=next.replace(/<html\b/i,'<html data-hajji-admin="dark"').replace(/<link\b[^>]*\brel=["'](?:shortcut )?icon["'][^>]*>/gi,'');
@@ -235,7 +235,7 @@ export function hajjiBrand():Plugin{
    }
    const gameplay=/^(?:index|tukangbubur|legacy|manasik|district|player|sai|umrah|hajj|explore|avatar-preview|oleh-oleh|adventure|adventure-map|[a-z]+-adventure)\.html$/.test(page);
    next=next.replace(/<html\b/i,gameplay?'<html data-hajji-game="ivory"':'<html data-hajji-office="ivory"').replace(/(<meta\s+name="theme-color"\s+content=")[^"]+"/gi,'$1#fffdf8"');
-   if(!gameplay&&!/<(?:a|div)[^>]*class="[^"]*\bbrand\b/i.test(next)) next=next.replace(/(<body\b[^>]*>\s*<header\b[^>]*>)/i,'$1<img class="hajji-page-logo" src="./hajji-logo-v2.svg" width="850" height="230" alt="hajji.digital">');
+   if(!gameplay&&!/<(?:a|div)[^>]*class="[^"]*\bbrand\b/i.test(next)) next=next.replace(/(<body\b[^>]*>\s*<header\b[^>]*>)/i,'$1<img class="hajji-page-logo" src="./brand/autojualan.webp" width="700" height="250" alt="AUTOJUALAN">');
    next=next.replace(/<link\b[^>]*\brel=["'](?:shortcut )?icon["'][^>]*>/gi,'');
    next=next.replace('</head>','<link rel="icon" type="image/png" sizes="64x64" href="./favicon.png"></head>');
    return {html:next,tags:[{tag:'link',attrs:{rel:'stylesheet',href:'./hajji-brand.css'},injectTo:'head'}]};

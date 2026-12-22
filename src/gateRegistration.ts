@@ -50,7 +50,7 @@ export function mountGateRegistration(host:HTMLElement,notice:HTMLElement,onBack
    checkout.onsubmit=event=>{
     event.preventDefault();if(disposed)return;
     const ticket=document.createElement('div');ticket.className='gateBank';
-    const kicker=document.createElement('span');kicker.textContent='HAJJI.DIGITAL · BOARDING PASS DEMO';
+    const kicker=document.createElement('span');kicker.textContent='AUTOJUALAN · BOARDING PASS DEMO';
     const passenger=document.createElement('strong');passenger.textContent=String(data.get('name'));
     const route=document.createElement('p');route.textContent=selected+' · '+(method.value==='qris'?'QRIS':'Transfer manual');
     const locked=document.createElement('p');locked.className='gateStatus';locked.textContent='Menunggu verifikasi · Magic link belum aktif.';
@@ -135,7 +135,7 @@ export function mountGateRegistration(host:HTMLElement,notice:HTMLElement,onBack
    if(disposed||busy)return;busy=true;ask('Saya periksa kupon dari landing page ini.');choices([]);
    void resolveLandingCoupon().then(code=>{busy=false;if(!disposed)void verifyCoupon(code);}).catch(err=>{busy=false;if(disposed)return;ask('Kupon landing page belum dapat digunakan.');message(err);choices([{label:'Coba lagi',run:askCoupon},{label:'Masukkan kode lain',run:coupon},{label:'Tanpa kupon',run:()=>{quote=null;payment();}}]);});
   }
-  ask('Data '+sapaan+' belum terdaftar. Di HAJJI.DIGITAL, '+sapaan+' bisa belajar manasik lewat petualangan 3D, panduan ibadah dan latihan interaktif. Biaya aksesnya '+fmt(basePrice)+'.');choices([{label:'LANJUT DAFTAR',run:askCoupon},{label:'Kembali',run:onBack}]);
+  ask('Data '+sapaan+' belum terdaftar. Di AUTOJUALAN, '+sapaan+' bisa belajar manasik lewat petualangan 3D, panduan ibadah dan latihan interaktif. Biaya aksesnya '+fmt(basePrice)+'.');choices([{label:'LANJUT DAFTAR',run:askCoupon},{label:'Kembali',run:onBack}]);
  }
  function paint(data:ResponseData){
   if(!checked){checkIdentity(data);return;}

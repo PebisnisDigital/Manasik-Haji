@@ -14,7 +14,7 @@ export function mountGateVideotron(host:HTMLElement,canvas:HTMLCanvasElement,pla
  const panel=document.createElement('div');panel.style.cssText='width:640px;height:360px;background:#111b1b;pointer-events:none;';
  const object=new CSS3DObject(panel);panel.style.pointerEvents='none';object.position.set(V.x,V.y,V.z);object.scale.setScalar(V.width/V.iframeWidth);scene.add(object);
  const video=document.createElement('video');
- video.id='gateVideotronVideo';video.title='Videotron HAJJI.DIGITAL — Bacaan talbiyah';
+ video.id='gateVideotronVideo';video.title='Videotron AUTOJUALAN — Bacaan talbiyah';
  video.loop=true;video.autoplay=true;video.playsInline=true;video.controls=false;video.disablePictureInPicture=true;
  video.preload='auto';video.volume=.75*journeyVolume();
  video.style.cssText='display:block;width:100%;height:100%;object-fit:contain;background:#111b1b;pointer-events:none;';

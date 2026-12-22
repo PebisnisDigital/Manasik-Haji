@@ -9,7 +9,7 @@ import {auditRelease,RELEASE_PAGES} from './release-check.mjs';
 function fixture(run){const root=fs.mkdtempSync(path.join(os.tmpdir(),'manasik-release-test-'));try{return run(root);}finally{assert.equal(path.dirname(path.resolve(root)),path.resolve(os.tmpdir()));assert(path.basename(root).startsWith('manasik-release-test-'));fs.rmSync(root,{recursive:true,force:true});}}
 function validTree(root){
  for(const page of [...RELEASE_PAGES,'offline.html'])fs.writeFileSync(path.join(root,page),'<!doctype html><a href="./adventure-map.html">Peta</a>');
- for(const file of ['sw.js','manifest.webmanifest','pwa-icon-192.png','pwa-icon-512.png','pwa-maskable-512.png','pwa-apple-180.png','pwa-icon.svg'])fs.writeFileSync(path.join(root,file),'fixture');
+ for(const file of ['sw.js','manifest.webmanifest','pwa-icon-192.png','pwa-icon-512.png','pwa-maskable-512.png','pwa-apple-180.png','favicon.png'])fs.writeFileSync(path.join(root,file),'fixture');
  fs.mkdirSync(path.join(root,'assets'));fs.writeFileSync(path.join(root,'assets','game.js'),'import "./shared.js";');fs.writeFileSync(path.join(root,'assets','shared.js'),'export const value=1;');
 }
 test('an HTML-only chapter update changes the static worker version deterministically',()=>fixture(root=>{
@@ -151,6 +151,15 @@ test('KULWA referral landing is public, separate from the paid game and linked i
  assert.ok(html.includes('id="kulwaForm"'));assert.ok(html.includes('name="consent"'));
  assert.ok(aff.includes('id="copyKulwa"'));assert.ok(js.includes("APP_ORIGIN+'/kulwa/'"));
  assert.ok(admin.includes('id="kulwaAdminForm"'));
+});
+
+test('KULWA affiliate URLs resolve preloaded AUTOJUALAN images before the document base is ready',async()=>{
+ for(const prefix of ['/kulwa/', '/kulwa/mitra-01/']){
+  for(const asset of ['brand/autojualan.webp','favicon.png?v=aj4','lp3-media/kulwa.css?v=1','lp3-media/kulwa.js?v=5']){
+   const response=await middleware(new Request(base+prefix+asset));
+   assert.equal(response.headers.get('x-middleware-rewrite'),base+'/'+asset);
+  }
+ }
 });
 
 test('KULWA nested public route resolves static assets from the site root while release paths stay relative',()=>{

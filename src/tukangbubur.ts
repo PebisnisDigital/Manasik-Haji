@@ -13,6 +13,6 @@ void import('./lobby.ts').catch(()=>{
  const title=document.createElement('h1');title.textContent='Game belum dapat dimuat';
  const p=document.createElement('p');p.textContent='Coba muat ulang atau gunakan browser dengan WebGL. Progres jualan tersimpan di perangkat ini.';
  const retry=document.createElement('button');retry.textContent='Coba lagi';retry.onclick=()=>location.reload();
- const back=document.createElement('a');back.href='/';back.textContent='Kembali ke HAJJI.DIGITAL';
+ const back=document.createElement('a');back.href='/';back.textContent='Kembali ke AUTOJUALAN';
  panel.append(title,p,retry,back);document.body.append(panel);
 });

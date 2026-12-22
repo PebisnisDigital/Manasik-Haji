@@ -13,3 +13,6 @@ public/assets/characters/pilgrim-female.glb
 .env
 .env.*
 !.env.example
+# Build copies of the landing page brand
+/public/favicon.png
+/public/brand/autojualan.webp

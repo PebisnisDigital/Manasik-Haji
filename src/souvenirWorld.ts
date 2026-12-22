@@ -17,7 +17,7 @@ export function buildSouvenirWorld(scene:THREE.Scene){
  box(3.1,.02,20,0,.006,1,green);for(const x of [-1.45,1.45])box(.06,.025,20,x,.02,1,gold);
  for(let x=-14;x<=14;x+=2)box(.015,.015,30,x,.002,-3,dark);
  for(let z=-17;z<=11;z+=2)box(31,.015,.015,0,.003,z,dark);
- label('PUSAT OLEH-OLEH HAJJI.DIGITAL',0,4.7,-9.4,10);
+ label('PUSAT OLEH-OLEH AUTOJUALAN',0,4.7,-9.4,10);
  label('PRESTASI & KENANGAN',-8,4,-8.9,7);label('BEKAL BAITULLAH',8,4,-8.9,7);
  label('PUSAT CUAN',0,3.7,10.7,5);
  box(2.3,.16,1.7,0,.07,1,wood).name='guide-platform';
@@ -30,7 +30,7 @@ export function buildSouvenirWorld(scene:THREE.Scene){
   else{box(2.65,.18,1.1,x,.92,z,wood);box(2.35,.82,.9,x,.43,z,green);box(2.65,.06,1.1,x,.99,z,gold);}
   label(p.title,x,2.72,z+.57,2.9,id);
   switch(p.kind){
-   case 'certificate':case 'wall':case 'photo':case 'screen':frame(x,1.82,z,2.25,1.45,id,p.kind==='certificate'?'HAJI DIGITAL':p.kind==='wall'?'12 / 12':p.kind==='photo'?'KENANGAN':'UCAPAN');break;
+   case 'certificate':case 'wall':case 'photo':case 'screen':frame(x,1.82,z,2.25,1.45,id,p.kind==='certificate'?'MANASIK 3D':p.kind==='wall'?'12 / 12':p.kind==='photo'?'KENANGAN':'UCAPAN');break;
    case 'medal':case 'badge':{
     const group=new THREE.Group();group.position.set(x,1.65,z);root.add(group);spinners.push(group);
     const disc=cylinder(.44,.44,.12,0,0,0,gold,group);disc.rotation.x=Math.PI/2;mark(disc,id);

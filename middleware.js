@@ -134,10 +134,10 @@ export default async function middleware(request,event){
  // Keep original game entry, ticket handoffs, tenant URLs and private routes intact.
  if(navigation&&/^\/materikulwa(?:\.html)?\/?$/i.test(url.pathname))return redirect(url,'/admin.html#materikulwa');
  // Browsers can preload these before the nested campaign page sets its base URL.
- const preload=url.pathname.match(/^\/kulwa\/(?:[a-z0-9-]+\/)?lp3-media\/(kulwa\.(?:js|css))$/i);
+ const preload=url.pathname.match(/^\/kulwa\/(?:[a-z0-9-]+\/)?(lp3-media\/kulwa\.(?:js|css)|brand\/autojualan\.webp|favicon\.png)$/i);
  if(navigation&&preload){
   const target=new URL(url.href);
-  target.pathname='/lp3-media/'+preload[1].toLowerCase();
+  target.pathname='/'+preload[1].toLowerCase();
   return new Response(null,{headers:{'x-middleware-rewrite':target.href}});
  }
  if(navigation&&/^\/kulwa(?:\/[a-z0-9][a-z0-9-]{2,29})?\/?$/i.test(url.pathname)){

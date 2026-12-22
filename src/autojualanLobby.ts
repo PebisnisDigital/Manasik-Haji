@@ -18,7 +18,7 @@ const status=get('worldStatus'), dialog=get<HTMLDialogElement>('npcDialog');
 const guides={
  wa:{name:'Bu Salma',channel:'STATUS WHATSAPP',x:-4.92,color:0x326750},
  threads:{name:'Pak Husen',channel:'THREADS',x:-.84,color:0x644c83},
- haji:{name:'Pak Haji',channel:'HAJJI.DIGITAL',x:4.55,color:0x896225},
+ haji:{name:'Pak Haji',channel:'Manasik 3D',x:4.55,color:0x896225},
 } as const;
 type Guide=keyof typeof guides;
 const guideKeys:Guide[]=['wa','threads','haji'];
@@ -33,7 +33,7 @@ let access:LobbyAccess='checking', checking:Promise<void>|undefined, lastChecked
 const menus=mountLobbyMenus({gameReady:()=>access==='active',recheck:()=>void refreshAccess(true),clear:()=>clearInputs(),resetCamera:()=>resetCameraMenu(),toggleSprint:()=>toggleSprintMenu(),avatar:()=>avatar,choose:a=>chooseAvatar(a),visited,playing:()=>playing,
  guide:id=>{marked=id;status.textContent='Ikuti penanda menuju '+guides[id].name+'.';}});
 function invitation(id:Guide){
- if(access==='active')return id==='haji'?'Sini Kak, masuk ke HAJJI.DIGITAL.':'Autojualan sudah aktif, Kak. Silakan ke Pak Haji.';
+ if(access==='active')return id==='haji'?'Yuk, Kak, masuk ke Game Manasik 3D.':'Autojualan sudah aktif, Kak. Silakan ke Pak Haji.';
  if(id==='haji')return access==='checking'?'Cek status Autojualan dulu, Kak.':access==='unavailable'?'Status belum bisa dicek, Kak.':'Aktifkan Autojualan dulu, Kak.';
  return id==='wa'?'Sini Kak, aktifkan Autojualannya di WA.':'Sini Kak, aktifkan Autojualannya di Threads.';
 }
@@ -42,7 +42,7 @@ const chatActions:ChatAction[]=['npcNext','npcActivate','npcRecheck','npcGoWA','
 let chatPage=0,lastChatKind='';
 function chatFor(id:Guide):{key:string;lines:string[];actions:ChatAction[]}{
  if(id==='haji'){
-  if(access==='active')return {key:'haji-active',lines:['Sini, Kak. Autojualan sudah aktif. Yuk, masuk ke HAJJI.DIGITAL dan mulai latihan manasik!'],actions:['npcGameEntry']};
+  if(access==='active')return {key:'haji-active',lines:['Sini, Kak. Autojualan sudah aktif. Yuk, mulai latihan di Game Manasik 3D!'],actions:['npcGameEntry']};
   if(access==='checking')return {key:'haji-checking',lines:['Sebentar, Kak. Saya cek dulu apakah Autojualan sudah aktif.'],actions:[]};
   if(access==='unavailable')return {key:'haji-unavailable',lines:['Maaf, Kak. Statusnya belum bisa saya cek. Coba lagi, ya.'],actions:['npcRecheck']};
   return {key:'haji-locked',lines:['Aktifkan Autojualan dulu, Kak. Temui Bu Salma di loket WA atau Pak Husen di loket Threads.'],actions:['npcGoWA','npcGoThreads','npcRecheck']};

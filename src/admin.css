@@ -385,9 +385,9 @@ body.hajjiAdmin{
 html[data-hajji-admin="dark"]{background:#090909;color-scheme:dark}
 body.hajjiAdmin{background:#090909;color:#f6f4ef;font:14px/1.55 system-ui,-apple-system,BlinkMacSystemFont,sans-serif}
 .hajjiAdmin .adminTop{background:#090909;border-bottom:1px solid #302a20;padding-block:16px}
-.hajjiAdmin .adminTop .brand{display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;min-height:52px;width:166px;max-width:100%;padding:0;background:#090909 url('/hajji-logo-v2.svg') left top/166px auto no-repeat;color:transparent;font-size:0;letter-spacing:0}
+.hajjiAdmin .adminTop .brand{display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;min-height:52px;width:166px;max-width:100%;padding:0;background:#090909 url('/brand/autojualan.webp') left top/166px auto no-repeat;color:transparent;font-size:0;letter-spacing:0}
 .hajjiAdmin .adminTop .brand>span{font-size:0;color:transparent}
-.hajjiAdmin .adminTop .brand>small{margin:46px 0 0;padding-left:4px;color:#bcb6aa;font-size:10px;font-weight:500;letter-spacing:.04em;line-height:1.2}
+.hajjiAdmin .adminTop .brand>small{margin:60px 0 0;padding-left:4px;color:#bcb6aa;font-size:10px;font-weight:500;letter-spacing:.04em;line-height:1.2}
 .hajjiAdmin .adminBottomNav{padding:6px;gap:6px}
 .hajjiAdmin .adminBottomNav a{font-size:13px;font-weight:650}
 .hajjiAdmin .adminBottomNav a span{font-size:inherit}
@@ -432,7 +432,7 @@ body.hajjiAdmin{background:#090909;color:#f6f4ef;font:14px/1.55 system-ui,-apple
 }
 @media(max-width:767px){
  .hajjiAdmin .adminTop .brand{width:140px;background-size:140px auto;min-height:45px}
- .hajjiAdmin .adminTop .brand>small{margin-top:39px}
+ .hajjiAdmin .adminTop .brand>small{margin-top:51px}
  .hajjiAdmin .adminBottomNav{gap:0;padding-inline:4px}
  .hajjiAdmin .adminBottomNav a{font-size:clamp(9px,2.2vw,11px)}
  .hajjiAdmin .adminSectionTitle{font-size:21px;margin:10px 0 12px}

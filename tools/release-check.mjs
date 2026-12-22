@@ -28,7 +28,7 @@ export function auditRelease(directory){
   }
   walk();files.sort((a,b)=>a.path.localeCompare(b.path,'en'));
   const names=new Set(files.map(f=>f.path));
-  for(const page of [...RELEASE_PAGES,'offline.html','sw.js','manifest.webmanifest','pwa-icon-192.png','pwa-icon-512.png','pwa-maskable-512.png','pwa-apple-180.png','pwa-icon.svg'])if(!names.has(page))issues.push('Missing required file: '+page);
+  for(const page of [...RELEASE_PAGES,'offline.html','sw.js','manifest.webmanifest','pwa-icon-192.png','pwa-icon-512.png','pwa-maskable-512.png','pwa-apple-180.png','favicon.png'])if(!names.has(page))issues.push('Missing required file: '+page);
   for(const item of files){
     if(/(?:^|\/)(?:\.env(?:\..*)?|\.git|node_modules)(?:\/|$)/.test(item.path)||item.path.endsWith('.map'))issues.push('Development/private file in release: '+item.path);
     if(!/\.(?:html|css|js)$/.test(item.path))continue;

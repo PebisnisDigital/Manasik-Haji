@@ -17,9 +17,9 @@ export function planProspects<T extends IntelligenceProspect>(rows:T[],now=new D
  return {items:items.filter(x=>x.eligible),due:items.filter(x=>x.due).length,warm:items.filter(x=>x.warm).length,cold:items.filter(x=>x.cold).length,scheduled:items.filter(x=>x.later).length,open:items.length,paid:rows.filter(p=>p.payment==='approved').length,review:rows.filter(p=>p.payment==='reported').length,contacted:rows.filter(p=>p.stage==='contacted'||p.stage==='interested').length};
 }
 export function followupMessage(p:{name:string;source:string;payment:string;stage:string}){
- const intro='Assalamualaikum Kak '+p.name+', saya dari Haji Digital. ';
+ const intro='Assalamualaikum Kak '+p.name+', saya dari AUTOJUALAN. ';
  if(p.payment==='pending')return intro+'Pendaftaran Kakak masih tercatat belum lunas. Apakah ada kendala yang bisa saya bantu?';
  if(p.stage==='interested')return intro+'Mau saya bantu menjawab pertanyaan atau melanjutkan pendaftaran?';
  if(p.stage==='contacted')return intro+'Izin menindaklanjuti percakapan sebelumnya. Apakah masih ada yang ingin ditanyakan?';
- return intro+(p.source==='kulwa'?'Terima kasih sudah mendaftar KULWA. Ada materi yang ingin Kakak tanyakan?':'Ada yang ingin Kakak tanyakan tentang Haji Digital?');
+ return intro+(p.source==='kulwa'?'Terima kasih sudah mendaftar KULWA. Ada materi yang ingin Kakak tanyakan?':'Ada yang ingin Kakak tanyakan tentang AUTOJUALAN?');
 }

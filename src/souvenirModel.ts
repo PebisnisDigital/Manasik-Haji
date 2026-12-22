@@ -11,7 +11,7 @@ export const GIFTS = [
  },
  {
   "id": "certificate",
-  "title": "Sertifikat Haji Digital",
+  "title": "Sertifikat Manasik Haji 3D",
   "x": -12,
   "z": -6,
   "zone": "prestasi",

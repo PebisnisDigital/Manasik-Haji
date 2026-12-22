@@ -20,7 +20,7 @@ export function mountCityMinimap(places:readonly Building[],solids:readonly Rect
  for(const b of places){const t=node('text',{x:mx(b.x),y:mz(b.z)+1.45,fill:'#ffffff','font-size':5.1,'font-weight':800,'text-anchor':'middle','paint-order':'stroke',stroke:'#141414','stroke-width':.25});t.textContent=b.number===SOUVENIR_NUMBER?'★':String(b.number);svg.append(t);}
  goal.setAttribute('fill','#f5ca70');goal.setAttribute('stroke','#25211b');goal.setAttribute('stroke-width','.65');goal.setAttribute('r','2.3');svg.append(goal);
  player.setAttribute('fill','#ffffff');player.setAttribute('stroke','#141414');player.setAttribute('stroke-width','.7');player.setAttribute('d','M0 -4L2.8 3 0 1.7-2.8 3Z');svg.append(player);
- map.classList.add('compactCityMap');hud.prepend(map);svg.setAttribute('aria-label','Peta jalan dan gedung HAJJI CITY, posisi pemain dan tujuan emas');
+ map.classList.add('compactCityMap');hud.prepend(map);svg.setAttribute('aria-label','Peta jalan dan gedung di distrik AUTOJUALAN, posisi pemain dan tujuan emas');
  let last:Point|null=null,lastTarget=-1,lastTime=-Infinity,points:Point[]=[],requestId=0,pending=false,lastPaint=-Infinity,latest:Point={x:0,z:0};
  const locationName=document.getElementById('locationName')!,targetDistance=document.getElementById('targetDistance')!;
  let worker:Worker|null=null;

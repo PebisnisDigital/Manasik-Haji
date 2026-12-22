@@ -18,7 +18,7 @@ export function guideLookupAction(lookup:string|undefined,registration:{status:s
 export function gateIntroduction(avatar:Avatar):readonly string[]{
  const sapaan=gateGreeting(avatar);
  return [
-  'Assalamualaikum, '+sapaan+'! Selamat datang di HAJJI.DIGITAL. Di sini kita belajar manasik melalui petualangan 3D, sebagai latihan sebelum berangkat ke Tanah Suci.',
+  'Assalamualaikum, '+sapaan+'! Selamat datang di AUTOJUALAN. Di sini kita belajar manasik melalui petualangan 3D, sebagai latihan sebelum berangkat ke Tanah Suci.',
   'Ada dua program. Manasik Haji dengan 12 level dan Manasik Umroh dengan 5 level. Pilih perjalanan yang ingin '+sapaan+' pelajari.',
   'Di setiap perjalanan, ada pemandu, latihan urutan ibadah, doa dan misi interaktif. Jadi bukan sekadar membaca materi, tetapi ikut mempraktikkannya dalam simulasi.',
   'Khusus Haji, kumpulkan 12 bintang untuk membuka Gedung Oleh-Oleh. Ada 23 pajangan hadiah dan benefit, termasuk sertifikat simulasi, piala, medali dan kartu alumni.',
