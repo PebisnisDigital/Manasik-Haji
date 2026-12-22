@@ -405,14 +405,11 @@ all('.dv').forEach(el=>motionIO.observe(el))
 // keep the viewport covered when the animation wraps back to its start.
 const formats=one('#gaya',root)
 if(formats){
-  const toggle=one('[data-format-toggle]',formats)
   const speed=Number(formats.dataset.pixelsPerSecond)||500
   const fullMotion=headerCta?.classList.contains('aj-full-motion')
-  let paused=reduced&&!fullMotion
   let inView=true
   function syncFormats(){
-    formats.toggleAttribute('data-running',inView&&!document.hidden&&!paused)
-    toggle.textContent=paused?'Putar slide':'Jeda slide'
+    formats.toggleAttribute('data-running',inView&&!document.hidden&&(!motionPreference.matches||fullMotion))
   }
   for(const rail of all('.pawai .jalur',formats)){
     const originals=[...rail.children]
@@ -437,7 +434,7 @@ if(formats){
     if(typeof ResizeObserver==='function')new ResizeObserver(fillRail).observe(viewport)
     else addEventListener('resize',fillRail,{passive:true})
   }
-  toggle.onclick=()=>{paused=!paused;syncFormats()}
+  motionPreference.addEventListener?.('change',syncFormats)
   document.addEventListener('visibilitychange',syncFormats)
   new IntersectionObserver(([entry])=>{
     inView=entry.isIntersecting
