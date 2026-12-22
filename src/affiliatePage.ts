@@ -1,3 +1,4 @@
+import {APP_ORIGIN} from '../server/autojualanDomain.js';
 import { timeoutSignal } from './requestTimeout.ts';
 import {createPayoutInbox,type PayoutInbox} from './payoutInbox.ts';
 import {showPayoutProof} from './payoutProof.ts';
@@ -114,7 +115,7 @@ function renderBuyers(a:Referral,participants:KulwaParticipant[]=[],unconverted:
 let kulwaGeneration=0;
 async function renderKulwa(a:Referral){
  const g=++kulwaGeneration,button=$('copyKulwa') as HTMLButtonElement;
- const url='https://hajji.digital/kulwa/'+encodeURIComponent(a.code.toLowerCase());
+ const url=APP_ORIGIN+'/kulwa/'+encodeURIComponent(a.code.toLowerCase());
  $('kulwaLink').textContent=a.eligible?url:'Belum aktif';button.disabled=true;
  button.onclick=()=>void copy(url);
  if(!a.eligible||!a.enabled){$('kulwaStats').textContent='Program affiliate belum aktif.';return;}
@@ -137,7 +138,7 @@ function render(a:Referral){if(!commissionOnly)void renderKulwa(a);if(fullView){
  $('affiliateEligibility').textContent=a.eligible?'Tiket lunas. Affiliate aktif tanpa syarat level.':'Akses affiliate belum aktif.';
  const lockNotice=(target:HTMLFormElement)=>{if(target.querySelector('.affiliateCodeLock'))return;const note=document.createElement('p');note.className='muted affiliateCodeLock';note.textContent='Kode hanya bisa diubah sekali setiap 30 hari. Kode affiliate, link, kupon dan kupon induk dikunci sampai seluruh konten AUTOJUALAN benar-benar terbit. Pastikan kode sudah benar sebelum menyimpan.';target.append(note);};lockNotice(form);lockNotice(couponForm);
  requestButton.hidden=true;form.hidden=couponForm.hidden=!active;field.value=custom?a.code:'';const coupon=a.coupon_code??a.code;couponField.value=coupon.startsWith('HJ-')?'':coupon;$('couponCode').textContent=a.eligible?coupon:'Belum aktif';
- const url=new URL(custom?'/'+a.code.toLowerCase():'/?ref='+encodeURIComponent(a.code),'https://autojualan.biz.id');
+ const url=new URL(custom?'/'+a.code.toLowerCase():'/?ref='+encodeURIComponent(a.code),APP_ORIGIN);
  $('affiliateCode').textContent=a.eligible?a.code:'Belum aktif';$('affiliateLink').textContent=a.eligible?url.href:'';
  copyCode.disabled=copyLink.disabled=!active;copyCode.onclick=()=>void copy(coupon);copyLink.onclick=()=>void copy(url.href);
  parentCoupons=a.parent_coupons??[];commissionPercent=a.commission_percent;parentField.replaceChildren(new Option('Pilih kupon induk',''));for(const p of parentCoupons)parentField.add(new Option(p.code+' · '+(p.kind==='percent'?p.value+'%':money(p.discount)),p.code));parentField.value=a.parent_coupon_code??'';previewParent();$('affiliateTerms').textContent=parentField.value?'Induk aktif: '+parentField.value+' · Potongan '+money(a.discount):'Kupon induk belum aktif. Pilih kupon induk sebelum membagikan kode.';copyCode.disabled=copyLink.disabled=!active||!parentField.value;
@@ -151,7 +152,7 @@ function render(a:Referral){if(!commissionOnly)void renderKulwa(a);if(fullView){
  $('walletReserved').textContent='Dalam proses: '+(a.wallet?money(w.reserved):'—');
  $('walletPaid').textContent=a.wallet?money(w.paid):'—';
  $('walletPolicy').textContent=!a.wallet?'Saldo belum dapat diverifikasi. Muat ulang sebelum mengajukan.':w.shortfall>0?'Saldo perlu diperiksa admin.':!a.payout_enabled?'Pengajuan pencairan sedang ditutup.':!a.can_withdraw?'Akses pencairan belum tersedia.':w.available<min?'Minimum pencairan '+money(min)+' · Kurang '+money(min-w.available):'Minimum pencairan '+money(min)+' · Transfer manual oleh admin.';
- const canContact=Boolean(a.eligible&&w.available>=min);wa.setAttribute('aria-disabled',String(!canContact));if(canContact){wa.href='https://wa.me/'+ADMIN_WHATSAPP+'?text='+encodeURIComponent('Assalamualaikum Admin HAJJI.DIGITAL, saya ingin mengajukan pencairan komisi.\nNama: '+(a.member_name??'—')+'\nID: '+(a.member_id??'—')+'\nKode affiliate: '+a.code+'\nSaldo tersedia: '+money(w.available)+'\nMohon verifikasi saldo dan panduan pencairan.');}else wa.removeAttribute('href');
+ const canContact=Boolean(a.eligible&&w.available>=min);wa.setAttribute('aria-disabled',String(!canContact));if(canContact){wa.href='https://wa.me/'+ADMIN_WHATSAPP+'?text='+encodeURIComponent('Assalamualaikum Admin AUTOJUALAN, saya ingin mengajukan pencairan komisi.\nNama: '+(a.member_name??'—')+'\nID: '+(a.member_id??'—')+'\nKode affiliate: '+a.code+'\nSaldo tersedia: '+money(w.available)+'\nMohon verifikasi saldo dan panduan pencairan.');}else wa.removeAttribute('href');
  if(fullView)renderBuyers(a);
  if(!walletState.allowed)withdrawForm.hidden=true;
  openWithdraw.hidden=!walletState.allowed||!withdrawForm.hidden;
@@ -193,12 +194,18 @@ async function bootAffiliate(){
   $('affiliateCommission').hidden=view==='affiliate';
   $('affiliateHeading').textContent=view==='commission'?'Komisi Saya':'Affiliate Saya';
   $('affiliateOverline').textContent=view==='commission'?'PENGHASILAN AFFILIATE':'PROGRAM AFFILIATE';
-  document.title=$('affiliateHeading').textContent+' — HAJJI.DIGITAL';
+  document.title=$('affiliateHeading').textContent+' — AUTOJUALAN';
  }
  const hash=new URLSearchParams(location.hash.slice(1)),token=hash.get('token');
  if(location.hash){window.history.replaceState(null,'',location.pathname+location.search);}
  if(token!==null||new URLSearchParams(location.search).get('access')==='1'){
   if(!token||!/^[a-f0-9]{64}$/.test(token)){notice.textContent='Magic Link affiliate tidak valid. Gunakan tautan lengkap dari admin.';return;}
+  if(location.origin==='https://hajji.digital'){
+   const dest=new URL('/affiliate.html?access=1',APP_ORIGIN);
+   if(view==='affiliate'||view==='commission')dest.searchParams.set('view',view);
+   dest.hash='token='+token;
+   location.replace(dest.href);return;
+  }
   try{const res=await fetch('/api/registration/redeem',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({token}),signal:timeoutSignal(8000)});const data=await res.json();if(!res.ok||data.registration?.status!=='approved'||data.registration.access_suspended)throw Error(data.error||'Magic Link affiliate belum aktif.');window.history.replaceState(null,'',location.pathname);}
   catch(e){notice.textContent=e instanceof Error?e.message:'Akses affiliate gagal. Buka kembali Magic Link dari admin.';return;}
  }

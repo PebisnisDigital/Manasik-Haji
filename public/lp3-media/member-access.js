@@ -6,6 +6,12 @@
  var lobby=!resume&&params.get('tujuan')==='autojualan';var destination=lobby?'/autojualan':'/district.html?board=magic';
  if(lobby)back.href='/?member=required&tujuan=autojualan';
  if(hash)history.replaceState(null,'',location.pathname+location.search);
+ // Move only complete private links, never a cookie-only session or an open invoice.
+ if(location.origin==='https://hajji.digital'&&token&&/^[a-f0-9]{64}$/.test(token)&&(resume||params.get('access')==='1')){
+  var path=resume?'?access=resume':'?access=1'+(lobby?'&tujuan=autojualan':'');
+  location.replace('https://autojualan.biz.id/akses-member.html'+path+'#token='+token);
+  return;
+ }
  function fail(message){title.textContent='Akses belum bisa dibuka';status.textContent=message;retry.hidden=false;back.hidden=false;busy=false;}
  function enter(){
   if(busy)return;busy=true;retry.hidden=true;back.hidden=true;title.textContent=lobby?'Membuka Autojualan…':'Membuka Distrik…';status.textContent='Memeriksa akses pribadi.';

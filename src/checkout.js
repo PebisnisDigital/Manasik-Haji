@@ -1,3 +1,4 @@
+import {memberAccessUrl} from '../server/autojualanDomain.js';
 import { timeoutSignal } from './requestTimeout.ts';
 import { renderPayments, checkoutSnapshot } from './inlinePayments.js';
 import { ADMIN_WHATSAPP, manualConfirmationUrl } from './registrationHandoff.ts';
@@ -307,15 +308,7 @@ function paint(data) {
         if (!current()) return;
         if (issued.registration.status !== 'approved' || issued.registration.access_suspended !== false)
           throw Error('Akses member belum aktif.');
-        const url = new URL(issued.href, location.origin);
-        if (
-          url.origin !== location.origin ||
-          !['/index.html', '/akses-member.html'].includes(url.pathname) ||
-          url.searchParams.get('access') !== '1' ||
-          !/^#token=[a-f0-9]{64}$/.test(url.hash)
-        ) throw Error('Tautan akses belum tersedia.');
-        url.pathname = '/akses-member.html';
-        url.searchParams.set('tujuan', 'autojualan');
+        const url = memberAccessUrl(issued.href, false, location.origin);
         const access = link('Masuk Autojualan', url.href);
         const copy = node('button', 'Salin Magic Link');
         copy.type = 'button';

@@ -95,6 +95,23 @@ export default async function middleware(request,event){
  const navigation=request.method==='GET'||request.method==='HEAD';
  const send=(path,ref)=>{const target=new URL(url.href);target.pathname=path;target.hash='';if(ref)target.searchParams.set('ref',ref.toUpperCase());return new Response(null,{status:307,headers:{...cacheHeaders,Location:target.href}});};
  if(navigation&&!route.protected){
+  // Send public KULWA invitations to the new host before recording the visit.
+  // Never forward unknown parameters, private tokens or requests with a body.
+  const legacy=['hajji.digital','www.hajji.digital'].includes(url.hostname);
+  const kulwa=/^\/kulwa(?:\.html|\/[a-z0-9][a-z0-9-]{2,29})?\/?$/i.test(url.pathname);
+  if(legacy&&(kulwa||url.pathname==='/kulwa-privasi.html')){
+   const dest=new URL('https://autojualan.biz.id');
+   dest.pathname=url.pathname;
+   for(const [key,value] of url.searchParams)if(marketingKey(key))dest.searchParams.append(key,value);
+   return new Response(null,{status:307,headers:{...cacheHeaders,Location:dest.href}});
+  }
+  if(route.name==='checkout'){
+   if(url.searchParams.has('access'))return send('/akses-member.html');
+   if(['resume-payment','mitra','member'].some(k=>url.searchParams.has(k)))return send('/');
+   const dest=new URL('/',legacy?'https://autojualan.biz.id':url.origin);
+   for(const [key,value] of url.searchParams)if(marketingKey(key)||key==='open-checkout')dest.searchParams.append(key,value);
+   return new Response(null,{status:307,headers:{...cacheHeaders,Location:dest.href}});
+  }
   // Canonicalize before recording traffic. Session and invoice links stay on the issuing origin.
   if(retiredSales.has(route.name)){
    if(url.searchParams.has('access'))return send('/akses-member.html');

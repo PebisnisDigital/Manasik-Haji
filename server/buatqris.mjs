@@ -1,5 +1,6 @@
 import {createHmac,timingSafeEqual} from 'node:crypto';
-export const PUBLIC_APP_URL='https://hajji.digital';
+import {APP_ORIGIN as PUBLIC_APP_URL} from './autojualanDomain.js';
+export {PUBLIC_APP_URL};
 export const endpoint='https://app.buatqris.site/api';
 export class QrisError extends Error{constructor(code,message){super(message);this.name='QrisError';this.code=code;}}
 export async function qrRpc(op,secret='',data={}){
@@ -11,7 +12,7 @@ export async function qrRpc(op,secret='',data={}){
 export async function provider(config,fields,fetcher=fetch){
  if(typeof config.account_id!=='string'||typeof config.secret_token!=='string'||config.account_id.length<5||config.secret_token.length<8||/\s/.test(config.account_id)||/\s/.test(config.secret_token))throw new QrisError('provider_rejected','Format kredensial BuatQRIS tidak valid. Admin perlu menyalin Account ID dan Secret Token secara terpisah, tanpa label atau spasi.');
  const form=new URLSearchParams({account_id:config.account_id,secret_token:config.secret_token,...fields});
- let r;try{r=await fetcher(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded','User-Agent':'HAJJI-DIGITAL/1.0'},body:form.toString(),signal:AbortSignal.timeout(10000),redirect:'error'});}catch{throw new QrisError('provider_unknown','Koneksi BuatQRIS terputus. Status transaksi belum diketahui; jangan bayar ulang.');}
+ let r;try{r=await fetcher(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded','User-Agent':'AUTOJUALAN/1.0'},body:form.toString(),signal:AbortSignal.timeout(10000),redirect:'error'});}catch{throw new QrisError('provider_unknown','Koneksi BuatQRIS terputus. Status transaksi belum diketahui; jangan bayar ulang.');}
  let payload;try{payload=await r.json();}catch{throw new QrisError('provider_unknown','BuatQRIS mengembalikan respons yang belum bisa dibaca. Jangan bayar ulang.');}
  if(r.status===429||payload?.error==='rate_limited')throw new QrisError('rate_limited','BuatQRIS membatasi permintaan. Coba lagi setelah beberapa saat.');
  const data=payload?.data??payload;
@@ -36,7 +37,7 @@ export async function handleQr(op,secret){
  if(op==='qris-create'){
   const reserved=await qrRpc('reserve',secret);
   if(!reserved.config)return reserved.qris??null;
-  const c=reserved.config,fields={action:'api_create_qris',amount:String(reserved.amount),description:'HAJJI.DIGITAL '+reserved.registration_id,fee_by:c.fee_by,callback_url:PUBLIC_APP_URL+'/api/buatqris-webhook',app_name:'HAJJI.DIGITAL',app_version:'1.0',app_url:PUBLIC_APP_URL};
+  const c=reserved.config,fields={action:'api_create_qris',amount:String(reserved.amount),description:'AUTOJUALAN '+reserved.registration_id,fee_by:c.fee_by,callback_url:PUBLIC_APP_URL+'/api/buatqris-webhook',app_name:'AUTOJUALAN',app_version:'1.0',app_url:PUBLIC_APP_URL};
   if(c.qris_method!=='default')fields.qris_method=c.qris_method;if(c.qris_name)fields.qris_name=c.qris_name;if(c.test_mode)fields.test='1';
   let d;try{d=await provider(c,fields);}catch(e){if(e instanceof QrisError&&['provider_rejected','rate_limited'].includes(e.code))await qrRpc('reject-create',secret,{id:reserved.id,code:e.code});throw e;}
   const result=paymentResult(d),{qr_url,qr_image,payment_url}=qrDisplay(d);

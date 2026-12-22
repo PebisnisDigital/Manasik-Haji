@@ -149,7 +149,7 @@ test('KULWA referral landing is public, separate from the paid game and linked i
  const js=fs.readFileSync(new URL('../src/affiliatePage.ts',import.meta.url),'utf8');
  const admin=fs.readFileSync(new URL('../admin.html',import.meta.url),'utf8');
  assert.ok(html.includes('id="kulwaForm"'));assert.ok(html.includes('name="consent"'));
- assert.ok(aff.includes('id="copyKulwa"'));assert.ok(js.includes('https://hajji.digital/kulwa/'));
+ assert.ok(aff.includes('id="copyKulwa"'));assert.ok(js.includes("APP_ORIGIN+'/kulwa/'"));
  assert.ok(admin.includes('id="kulwaAdminForm"'));
 });
 
@@ -180,7 +180,7 @@ test('Magic links use verified sessions for Autojualan or legacy District; pendi
  assert.ok(js.includes("r.status==='approved'&&r.access_suspended===false"));
  assert.ok(js.includes("location.replace(destination)")&&js.includes("lobby?'/autojualan':'/district.html?board=magic'"));
  assert.ok(js.includes("location.replace('/?resume-payment=1')"));
- const admin=fs.readFileSync(new URL('../src/ticketAdmin.ts',import.meta.url),'utf8');assert.ok(admin.includes("url.pathname='/akses-member.html'"));
+ const admin=fs.readFileSync(new URL('../src/ticketAdmin.ts',import.meta.url),'utf8');assert.ok(admin.includes("memberAccessUrl(result.href,resume)"));
  const login=fs.readFileSync(new URL('../landing/autojualan/src/memberLogin.js',import.meta.url),'utf8');assert.ok(login.includes("get('member')==='required'"));
 });
 
@@ -432,7 +432,9 @@ test('AUTOJUALAN shares one homepage for both link formats and counts only the f
 test('Affiliate routing leaves KULWA, checkout and member access on their own routes', async()=>{
  for(const origin of ['https://autojualan.biz.id','https://hajji.digital']){
   const request=path=>middleware(new Request(origin+path,{method:'HEAD'}));
-  assert.equal(new URL((await request('/kulwa/viniju')).headers.get('x-middleware-rewrite')).pathname,'/kulwa.html');
+  const invitation=await request('/kulwa/viniju');
+  if(origin==='https://hajji.digital')assert.equal(invitation.headers.get('location'),'https://autojualan.biz.id/kulwa/viniju');
+  else assert.equal(new URL(invitation.headers.get('x-middleware-rewrite')).pathname,'/kulwa.html');
   assert.equal(new URL((await request('/?access=1&ref=viniju')).headers.get('location')).pathname,'/akses-member.html');
   const legacy=new URL((await request('/landing-autojualan.html?open-checkout=1&ref=viniju')).headers.get('location'));
   assert.equal(legacy.pathname,'/');
@@ -528,5 +530,31 @@ test('KULWA nested speculative loads resolve the same local stylesheet and scrip
    const r=await middleware(new Request(base+prefix+'lp3-media/'+asset+'?v=1'));
    assert.equal(r.headers.get('x-middleware-rewrite'),base+'/lp3-media/'+asset+'?v=1');
   }
+ }
+});
+
+test('old KULWA and checkout links move before attribution and keep the exact campaign',async()=>{
+ for(const path of ['/kulwa/Teh-01/','/kulwa?ref=TEH-01','/kulwa.html?ref=TEH-01','/checkout.html?ref=TEH-01','/checkout?ref=TEH-01']){
+  const url=new URL(path,'https://hajji.digital');
+  url.searchParams.set('utm_source','wa');
+  url.searchParams.set('token','private');
+  let visits=0;
+  const visit=u=>middleware(new Request(u,{headers:{'user-agent':'TestBot'}}),{waitUntil(){visits++}});
+  const first=await visit(url);
+  assert.equal(first.status,307);assert.equal(visits,0);
+  const dest=new URL(first.headers.get('location'));
+  assert.equal(dest.origin,'https://autojualan.biz.id');
+  assert.equal(dest.searchParams.get('utm_source'),'wa');
+  assert.equal(dest.searchParams.has('token'),false);
+  const isKulwa=path.startsWith('/kulwa');
+  assert.deepEqual(trafficTarget(dest),{code:'TEH-01',channel:isKulwa?'kulwa':'game'});
+  const final=await visit(dest);
+  assert.equal(visits,1);
+  if(dest.pathname==='/kulwa.html')assert.equal(final.headers.get('x-middleware-next'),'1');
+  else assert.equal(new URL(final.headers.get('x-middleware-rewrite')).pathname,isKulwa?'/kulwa.html':'/autojualan-lp.html');
+ }
+ for(const path of ['/kulwa','/kulwa/','/kulwa-privasi.html']){
+  const response=await middleware(new Request('https://hajji.digital'+path));
+  assert.equal(response.headers.get('location'),'https://autojualan.biz.id'+path);
  }
 });

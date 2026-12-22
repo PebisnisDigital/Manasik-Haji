@@ -1,3 +1,4 @@
+import {appOrigin,memberAccessUrl} from '../../server/autojualanDomain.js';
 import {handleQr,QrisError} from '../../server/buatqris.mjs';
 import {createHash} from 'node:crypto';
 export default async function handler(req,res){
@@ -18,7 +19,9 @@ export default async function handler(req,res){
  const result=await response.json();
  if(!response.ok)return reply(response.status===403?503:400,{error:response.status>=500||response.status===403?'Layanan belum tersedia.':String(result.message??'Permintaan gagal.').slice(0,180)});
  if(result.error)return reply(429,{error:result.error});
- if(op==='magic-link'&&typeof result.href==='string'){const link=new URL(result.href,'https://'+req.headers.host);if(link.origin==='https://hajji.digital'&&['/index.html','/akses-member.html'].includes(link.pathname)&&link.searchParams.get('access')==='1'&&/^#token=[a-f0-9]{64}$/.test(link.hash)){link.pathname='/akses-member.html';link.searchParams.set('tujuan','autojualan');result.href=link.href;}}
+ if((op==='magic-link'||op==='lookup')&&typeof result.href==='string'&&appOrigin(req.headers.host)){
+  result.href=memberAccessUrl(result.href).href;
+ }
  const activeSecret=result.secret??secret;
  if(result.secret){res.setHeader('Set-Cookie','manasik_registration='+result.secret+'; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=31536000');delete result.secret;}
  else if(op==='lookup'&&result.lookup==='new'){res.setHeader('Set-Cookie','manasik_registration=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0');}

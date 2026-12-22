@@ -1,3 +1,4 @@
+import {memberAccessUrl} from '../server/autojualanDomain.js';
 import { timeoutSignal } from './requestTimeout.ts';
 import {bindTicket,clearTicketOwner} from './ticketProgress.ts';
 import {endReplay} from './adventure/levelReplay.ts';
@@ -9,7 +10,8 @@ import './travelEntrance.css';
 export const localPreview=()=>['127.0.0.1','localhost'].includes(location.hostname);
 export function demoMagicUrl(){const setup=readSetup()??defaultSetup();return tenantUrl('./index.html?demo=magic&avatar='+setup.avatar+'&program='+setup.program);}
 export function showMagicLinkPopup(href:string,guide:string,demo=false){
- const url=new URL(href,location.href);if(['hajidigital.vercel.app','manasik-haji-rho.vercel.app','www.hajji.digital','hajji.digital'].includes(location.hostname)&&['https://hajidigital.vercel.app','https://manasik-haji-rho.vercel.app','https://www.hajji.digital','https://hajji.digital'].includes(url.origin)){url.protocol=location.protocol;url.host=location.host;}if(url.origin!==location.origin)throw Error('Tautan akses harus berasal dari situs game ini.');
+ const url=demo?new URL(href,location.href):memberAccessUrl(href,false,location.origin);
+ if(demo&&url.origin!==location.origin)throw Error('Tautan demo tidak valid.');
  const dialog=document.createElement('dialog');dialog.className='salmaWelcome magicLinkPopup';dialog.setAttribute('aria-labelledby','magicPopupTitle');
  const kicker=document.createElement('div');kicker.className='travelKicker';kicker.textContent=demo?'DEMO · TANPA TRANSAKSI':'TIKET AKTIF · AKSES PRIBADI';
  const title=document.createElement('h2');title.id='magicPopupTitle';title.textContent=demo?'Anggap pembayaran sudah selesai.':'Magic link kamu sudah siap.';
@@ -22,7 +24,7 @@ export function showMagicLinkPopup(href:string,guide:string,demo=false){
 /** Tokens are sent only in the request body and removed from navigation history. */
 export function mountMagicAccess(){
  document.documentElement.classList.remove('frontMode');document.documentElement.classList.add('magicAccessMode');for(const id of ['gameFront','lobby','cinematicIntro'])document.getElementById(id)?.remove();
- const section=document.createElement('main');section.className='magicAccessCard';const kicker=document.createElement('div'),title=document.createElement('h1'),notice=document.createElement('p'),retry=document.createElement('button'),back=document.createElement('a');kicker.className='travelKicker';kicker.textContent='HAJJI.DIGITAL · MAGIC LINK';title.textContent='Menyiapkan petualanganmu…';notice.setAttribute('role','status');retry.className='travelPrimary';retry.textContent='Coba lagi';retry.hidden=true;back.href=tenantUrl('./index.html');back.textContent='Kembali ke gerbang';section.append(kicker,title,notice,retry,back);document.body.append(section);
+ const section=document.createElement('main');section.className='magicAccessCard';const kicker=document.createElement('div'),title=document.createElement('h1'),notice=document.createElement('p'),retry=document.createElement('button'),back=document.createElement('a');kicker.className='travelKicker';kicker.textContent='AUTOJUALAN · MAGIC LINK';title.textContent='Menyiapkan petualanganmu…';notice.setAttribute('role','status');retry.className='travelPrimary';retry.textContent='Coba lagi';retry.hidden=true;back.href=tenantUrl('./index.html');back.textContent='Kembali ke gerbang';section.append(kicker,title,notice,retry,back);document.body.append(section);
  const params=new URLSearchParams(location.search),demo=params.get('demo')==='magic',token=new URLSearchParams(location.hash.slice(1)).get('token'),resume=params.get('access')==='resume';
  if(!demo)history.replaceState(null,'',location.pathname+location.search);
  let busy=false;async function enter(){if(busy)return;busy=true;retry.hidden=true;notice.textContent=demo?'Mode demo. Tidak ada pembayaran atau perubahan status tiket.':'Memeriksa magic link pribadi…';

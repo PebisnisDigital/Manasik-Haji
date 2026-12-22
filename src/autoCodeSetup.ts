@@ -32,7 +32,7 @@ export function createAutoCodeSetup(getStatus:()=>Promise<CodeStatus>,onReady:()
     const l=document.createElement('label');l.textContent=label;const i=document.createElement('input');i.type='text';i.value=value;i.disabled=disabled;i.required=!disabled;i.maxLength=30;i.placeholder=placeholder;i.autocomplete='off';i.autocapitalize='characters';i.spellcheck=false;l.append(i);form.append(l);return i;
    };
    const code=field('Kode affiliate pribadi',s.code_ready?a.code:'',!m.affiliate,'Contoh: BUNDA25');
-   const link=document.createElement('p');link.className='autoCodePreview';const preview=()=>{const v=code.value.trim().toUpperCase();link.textContent=personalCode(v)?'Link jualan: hajji.digital/'+v.toLowerCase():'Link jualan dibuat otomatis setelah kode diisi.';};code.addEventListener('input',preview);preview();form.append(link);
+   const link=document.createElement('p');link.className='autoCodePreview';const preview=()=>{const v=code.value.trim().toUpperCase();link.textContent=personalCode(v)?'Link jualan: autojualan.biz.id/'+v.toLowerCase():'Link jualan dibuat otomatis setelah kode diisi.';};code.addEventListener('input',preview);preview();form.append(link);
    const coupon=field('Kode kupon pribadi',s.coupon_ready?a.coupon_code??'':'',!m.coupon,'Contoh: HEMAT25');
    const parentLabel=document.createElement('label');parentLabel.textContent='Kupon induk (pilih yang aktif)';const parent=document.createElement('select');parent.required=m.coupon;parent.disabled=!m.coupon;
    const parents=a.parent_coupons??[];parent.add(new Option('Pilih kupon induk',''));for(const p of parents)parent.add(new Option(p.code+' · potongan Rp'+p.discount.toLocaleString('id-ID'),p.code));

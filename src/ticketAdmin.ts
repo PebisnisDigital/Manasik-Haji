@@ -1,3 +1,4 @@
+import {memberAccessUrl} from '../server/autojualanDomain.js';
 import {adminFollowUpMessage,adminFollowUpUrl,canAdminFollowUp,followUpPhone} from './adminFollowUp.ts';
 import {rest} from './commercialApi.ts';
 type Status='pending'|'reported'|'approved';
@@ -113,14 +114,11 @@ export function mountTicketAdmin(){
  async function mutate(op:string,data:object){if(!active||busy)return false;busy=true;const e=epoch;try{await rpc(op,data);if(active&&e===epoch){await refresh();return true;}return false;}catch(err){if(active&&e===epoch)notice.textContent=error(err);return false;}finally{busy=false;}}
  type IssuedLinks={href:string};
  function showIssuedLinks(r:Pick<Row,'name'|'phone'>,result:IssuedLinks,resume=false,reset=false){
-  const url=new URL(result.href,'https://hajji.digital/');
-  if(url.origin!=='https://hajji.digital'||!['/index.html','/akses-member.html'].includes(url.pathname)||url.searchParams.get('access')!==(resume?'resume':'1')||!/^#token=[a-f0-9]{64}$/.test(url.hash))throw Error('Tautan tidak valid.');
-  url.pathname='/akses-member.html';
-  if(!resume)url.searchParams.set('tujuan','autojualan');else url.searchParams.delete('tujuan');
+  const url=memberAccessUrl(result.href,resume);
   popup(resume?'Tautan pemulihan tagihan':reset?'Magic Link baru':'Member aktif · Magic Link Autojualan');
   dialog.append(paragraph((reset?'Tautan lama telah dicabut. ':'')+'Kirim hanya kepada '+r.name+'.'));
-  const resumeMessage='Assalamualaikum '+r.name+',\n\nIni tautan pribadi untuk melanjutkan pembayaran tiket HAJJI.DIGITAL (berlaku 24 jam):\n'+url.href+'\n\nJangan bagikan tautan ini.';
-  const paidMessage=(group='')=>['Assalamualaikum, '+r.name+'.','Alhamdulillah, *pembayaran Anda berhasil!* 🎉','Selamat bergabung di *AUTOJUALAN.*',group?'Berikut 2 akses khusus Anda:':'Ini akses pribadi Anda:',group?'*1. MAGIC LINK AREA MEMBER AUTOJUALAN*':'*MAGIC LINK AREA MEMBER AUTOJUALAN*',url.href,'Simpan link ini untuk masuk ke Autojualan. Game Manasik tersedia di loket Produk.',...(group?['*2. GRUP WHATSAPP MEMBER*',group,'Wajib bergabung untuk mendapatkan:\n• Bantuan & support\n• Informasi terbaru\n• Bonus member\n• Layanan ekstra']:[]),'Selamat bergabung!','Salam hangat,\n*Tim HAJJI.DIGITAL*'].join('\n\n');
+  const resumeMessage='Assalamualaikum '+r.name+',\n\nIni tautan pribadi untuk melanjutkan pembayaran tiket AUTOJUALAN (berlaku 24 jam):\n'+url.href+'\n\nJangan bagikan tautan ini.';
+  const paidMessage=(group='')=>['Assalamualaikum, '+r.name+'.','Alhamdulillah, *pembayaran Anda berhasil!* 🎉','Selamat bergabung di *AUTOJUALAN.*',group?'Berikut 2 akses khusus Anda:':'Ini akses pribadi Anda:',group?'*1. MAGIC LINK AREA MEMBER AUTOJUALAN*':'*MAGIC LINK AREA MEMBER AUTOJUALAN*',url.href,'Simpan link ini untuk masuk ke Autojualan. Game Manasik tersedia di loket Produk.',...(group?['*2. GRUP WHATSAPP MEMBER*',group,'Wajib bergabung untuk mendapatkan:\n• Bantuan & support\n• Informasi terbaru\n• Bonus member\n• Layanan ekstra']:[]),'Selamat bergabung!','Salam hangat,\n*Tim AUTOJUALAN*'].join('\n\n');
   const direct=document.createElement('input');direct.type='text';direct.readOnly=true;direct.value=url.href;direct.setAttribute('aria-label',resume?'Tautan pemulihan':'Magic Link Autojualan');direct.style.cssText='width:100%;box-sizing:border-box';direct.onclick=()=>direct.select();dialog.append(direct);
   let message='';
   const value=document.createElement('textarea');value.readOnly=true;value.rows=18;value.style.cssText='width:100%;box-sizing:border-box;line-height:1.65;font:400 14px/1.65 system-ui,sans-serif;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;resize:vertical;min-height:180px;max-height:48dvh';value.setAttribute('aria-label','Isi chat WhatsApp');dialog.append(paragraph(resume?'Chat pemulihan tagihan (24 jam)':'Chat konfirmasi pembayaran'),value);

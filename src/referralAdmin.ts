@@ -82,9 +82,9 @@ export function mountReferralAdmin(){
   const raw=(m.phone??'').trim();let phone=raw.replace(/[\s()+.-]/g,'');
   if(phone.startsWith('0'))phone='62'+phone.slice(1);else if(phone.startsWith('8'))phone='62'+phone;
   if(!/^[1-9][0-9]{7,14}$/.test(phone)){const unavailable=node('small','Nomor WhatsApp belum valid.');return unavailable;}
-  const lines=['Assalamu’alaikum, '+m.name+'.','','Alhamdulillah, komisi affiliate HAJJI.DIGITAL sebesar *'+money(w.amount)+'* sudah kami transfer.','Silakan cek rekening tujuan.'];
+  const lines=['Assalamu’alaikum, '+m.name+'.','','Alhamdulillah, komisi affiliate AUTOJUALAN sebesar *'+money(w.amount)+'* sudah kami transfer.','Silakan cek rekening tujuan.'];
   if(includeBalance&&m.wallet)lines.push('','Sisa saldo tersedia: '+money(m.wallet.available)+'.');
-  lines.push('','Terima kasih sudah menjadi bagian dari HAJJI.DIGITAL.');
+  lines.push('','Terima kasih sudah menjadi bagian dari AUTOJUALAN.');
   link.href='https://wa.me/'+phone+'?text='+encodeURIComponent(lines.join('\n'));link.target='_blank';link.rel='noopener noreferrer';
   link.style.cssText='display:inline-block;margin:6px 0;padding:8px 12px;border:1px solid #5c9c70;border-radius:8px;color:#a3e6b8;text-decoration:none;text-align:center;';
   return link;
