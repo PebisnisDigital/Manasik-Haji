@@ -1,3 +1,4 @@
+import {APP_ORIGIN} from '../server/autojualanDomain.js';
 // Public list and time-limited links, restricted by Supabase RLS.
 const fields='id,title,display_name,caption,category,placement,media_type,poster_path,sort_order';
 const validId=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -8,7 +9,7 @@ export default async function handler(req,res){
  const base=String(process.env.VITE_SUPABASE_URL||'').replace(/\/$/,'');const key=process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
  if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(base)||!key)return res.status(503).json({error:'Social proof unavailable'});
  const headers={apikey:key,...(key.startsWith('eyJ')?{Authorization:'Bearer '+key}:{})};
- const q=new URL(req.url,'https://hajji.digital').searchParams,id=q.get('id'),kind=q.get('media');
+ const q=new URL(req.url,APP_ORIGIN).searchParams,id=q.get('id'),kind=q.get('media');
  try{
   if(id||kind){
    if(!id||!validId.test(id)||!['main','poster'].includes(kind))return res.status(400).json({error:'Invalid media'});

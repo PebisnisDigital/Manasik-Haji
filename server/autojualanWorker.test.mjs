@@ -14,7 +14,7 @@ async function scenario(p,verify=true,providerFailure=false,wrongAccount=false,s
  if(path.endsWith('/schedule/'+schedule)){if(o.method==='DELETE'){deleted++;return new Response(null,{status:204});}return Response.json({id:schedule,status:'pending',accountId:wrongAccount?'wrong':account,scheduleAt:p.schedule_at,description:p.body,topic:savedTopic});}
  throw Error('Unexpected provider call');};
  const res={code:0,data:null,status(n){this.code=n;return this;},json(d){this.data=d;return this;}};
- try{await autoWorker({method:'POST',headers:{host:'hajji.digital'},body:{ticket}},res);return {code:res.code,finish,posted,deleted};}finally{globalThis.fetch=original;keys.forEach((k,i)=>old[i]===undefined?delete process.env[k]:process.env[k]=old[i]);}
+ try{await autoWorker({method:'POST',headers:{host:'autojualan.biz.id'},body:{ticket}},res);return {code:res.code,finish,posted,deleted};}finally{globalThis.fetch=original;keys.forEach((k,i)=>old[i]===undefined?delete process.env[k]:process.env[k]=old[i]);}
 }
 test('automatic dispatcher schedules only after verify, records provider ID',async()=>{const r=await scenario(plan);assert.equal(r.code,200);assert.equal(r.posted,1);assert.equal(r.finish.state,'scheduled');assert.equal(r.finish.schedule_id,schedule);});
 test('withdrawn consent prevents provider request',async()=>{const r=await scenario(plan,false);assert.equal(r.posted,0);assert.equal(r.finish.state,'cancelled');});

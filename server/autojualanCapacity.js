@@ -1,5 +1,5 @@
 // Read-only workspace quota; credentials stay on the server.
-const ORIGIN='https://hajji.digital';
+import {isAppPost} from './autojualanDomain.js';
 const platforms=['threads','whatsapp','instagram','facebook','youtube','tiktok','linkedin','shopee','twitter','telegram','pinterest'];
 const valid=n=>Number.isSafeInteger(n)&&n>=0;
 export function normalizeCapacity(raw){
@@ -18,7 +18,7 @@ export async function getCapacity(){
 }
 export async function capacityAdmin(req,res){
  const reply=(status,data)=>res.status(status).json(data);
- if(req.method!=='POST'||req.headers.origin!==ORIGIN||req.headers.host!=='hajji.digital'||!String(req.headers['content-type']).startsWith('application/json'))return reply(403,{error:'Permintaan tidak diizinkan.'});
+ if(!isAppPost(req))return reply(403,{error:'Permintaan tidak diizinkan.'});
  const auth=req.headers.authorization;
  if(typeof auth!=='string'||!/^Bearer [A-Za-z0-9_.-]+$/.test(auth)||auth.length>10000)return reply(401,{error:'Login superadmin diperlukan.'});
  const url=process.env.VITE_SUPABASE_URL,key=process.env.VITE_SUPABASE_PUBLISHABLE_KEY;

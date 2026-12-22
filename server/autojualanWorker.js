@@ -1,10 +1,10 @@
 import {randomBytes} from 'node:crypto';
 import {migrateLead} from './leadFactoryMigration.js';
-const origin='https://hajji.digital';
+import {appOrigin} from './autojualanDomain.js';
 const states={pending:'scheduled',process:'publishing',success:'published',error:'failed'};
 export async function autoWorker(req,res){
  const reply=(s,d)=>res.status(s).json(d);let ticket;
- if(req.method!=='POST'||req.headers.host!=='hajji.digital')return reply(403,{error:'Forbidden'});
+ if(req.method!=='POST'||!appOrigin(req.headers.host))return reply(403,{error:'Forbidden'});
  try{ticket=(typeof req.body==='string'?JSON.parse(req.body):req.body)?.ticket;if(!/^[a-f0-9]{64}$/.test(ticket??''))throw Error();}catch{return reply(403,{error:'Forbidden'});}
  const url=process.env.VITE_SUPABASE_URL,key=process.env.VITE_SUPABASE_PUBLISHABLE_KEY,k=process.env.HAJJI_TICKET_GATEWAY,access=process.env.REPLIZ_ACCESS_KEY,secret=process.env.REPLIZ_SECRET_KEY;
  if(!url||!key||!k||!access||!secret)return reply(503,{error:'Not configured'});

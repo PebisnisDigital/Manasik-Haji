@@ -3,7 +3,7 @@ import {adminBridge} from '../server/autojualanBridge.js';
 import {capacityAdmin,getCapacity} from '../server/autojualanCapacity.js';
 import {clearWaReconnect,readWaReconnect,saveWaReconnect} from '../server/waReconnectSession.js';
 import {randomBytes} from 'node:crypto';
-const ORIGIN='https://hajji.digital';
+import {APP_ORIGIN,appOrigin,isAppPost} from '../server/autojualanDomain.js';
 const enabled=()=>Boolean(process.env.REPLIZ_ACCESS_KEY&&process.env.REPLIZ_SECRET_KEY);
 class Err extends Error{constructor(status,message,stage){super(message);this.status=status;this.stage=stage;}}
 async function rpc(secret,op,data={}){
@@ -55,12 +55,12 @@ function callback(res){
 }
 export default async function handler(req,res){
  res.setHeader('Cache-Control','no-store');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Content-Type-Options','nosniff');
- const op=new URL(req.url,ORIGIN).searchParams.get('action'),reply=(s,d)=>res.status(s).json(d);
+ const op=new URL(req.url,APP_ORIGIN).searchParams.get('action'),reply=(s,d)=>res.status(s).json(d);
  if(op==='admin-bridge')return adminBridge(req,res);
  if(op==='admin-capacity')return capacityAdmin(req,res);
  if(op==='auto-worker')return autoWorker(req,res);
  if(req.method==='GET'&&op==='callback')return callback(res);
- if(req.method!=='POST'||req.headers.origin!==ORIGIN||req.headers.host!=='hajji.digital'||!String(req.headers['content-type']).startsWith('application/json')){if(op?.startsWith('wa-'))console.warn('AUTOJUALAN rejected request',op,'origin/method/content-type');return reply(403,{error:'Buka game langsung melalui hajji.digital, lalu coba lagi.'});}
+ if(!isAppPost(req)){if(op?.startsWith('wa-'))console.warn('AUTOJUALAN rejected request',op,'origin/method/content-type');return reply(403,{error:'Buka langsung melalui autojualan.biz.id, lalu coba lagi.'});}
  const secret=String(req.headers.cookie??'').split(';').map(s=>s.trim()).find(s=>s.startsWith('manasik_registration='))?.slice(21)??'';
  let data;try{data=typeof req.body==='string'?JSON.parse(req.body):req.body??{};if(!data||typeof data!=='object'||Array.isArray(data)||JSON.stringify(data).length>10000)throw Error();}catch{return reply(400,{error:'Data tidak valid.'});}
  try{
@@ -174,7 +174,7 @@ export default async function handler(req,res){
    if(existingIds.has(aid))throw new Err(409,'Repliz mengembalikan akun yang sudah ada. Hubungi support; akun tidak diambil alih.','wa-existing-account');
    const a=await repliz('/'+aid);if(a.type!=='whatsapp'||a.isConnected!==true||(a.id??a._id)!==aid||normalizeWaIdentity(a.generatedId)!==identity){console.warn('AUTOJUALAN WA account identity mismatch',identityShape(a.generatedId));throw new Err(502,'Koneksi perlu diperiksa tim support.','wa-account-identity');}
    await rpc(secret,'finish',{platform:'whatsapp',account_id:aid,username:a.username??a.name??''});console.info('AUTOJUALAN WA connection verified');
-   try{const tags=Array.isArray(a.tags)?a.tags.filter(t=>typeof t==='string'):[];if(!tags.some(t=>t.toLowerCase()==='hajji.digital')&&tags.length<10)await repliz('/'+aid+'/tag','PUT',{tags:[...tags,'HAJJI.DIGITAL']});}catch{console.warn('Autojualan tag needs review');}
+   try{const tags=Array.isArray(a.tags)?a.tags.filter(t=>typeof t==='string'):[];if(!tags.some(t=>t.toLowerCase()==='autojualan.biz.id')&&tags.length<10)await repliz('/'+aid+'/tag','PUT',{tags:[...tags,'AUTOJUALAN.BIZ.ID']});}catch{console.warn('Autojualan tag needs review');}
    return reply(200,{status:'connected',platform:'whatsapp'});
   }
   if(op==='wa-targets'||op==='wa-save-targets'){
@@ -191,7 +191,8 @@ export default async function handler(req,res){
    await requireCapacity(secret,'threads');
    if(data.retry===true){const previous=await rpc(secret,'status');if(previous.status==='pending'&&previous.platform==='threads'&&previous.cancellable===true){await rpc(secret,'cancel-pending',{confirm:true,platform:'threads'});}else if(previous.status!=='none')throw new Err(409,'Koneksi sedang diproses atau sudah terhubung. Periksa status terlebih dahulu.','threads-retry');}
    const state=randomBytes(32).toString('hex');await rpc(secret,'start',{state,consent:true,platform:'threads'});
-   const redirect=ORIGIN+'/api/threads?action=callback&flow='+state;
+   // OAuth must return to the same host as the pending browser session.
+   const redirect=appOrigin(req.headers.host)+'/api/threads?action=callback&flow='+state;
    try{const auth=await repliz('/threads/authorize?'+new URLSearchParams({redirect}));const url=new URL(auth.url);if(url.protocol!=='https:'||!['threads.net','www.threads.net','threads.com','www.threads.com'].includes(url.hostname))throw new Err(502,'URL Threads tidak valid.','threads-authorize-url');console.info('AUTOJUALAN THREADS authorization issued');return reply(200,{url:url.href,status:'pending',platform:'threads',...(data.return_to==='autojualan'?{lobby_flow:state}:{})});}
    catch(e){await rpc(secret,'cancel_unstarted',{state,platform:'threads'}).catch(()=>{});throw e;}
   }
@@ -210,7 +211,7 @@ export default async function handler(req,res){
    if(existingIds.has(aid)){await rpc(secret,'abort',{platform:'threads'}).catch(()=>{});throw new Err(409,'Akun Threads ini sudah ada di workspace. Pilih akun lain atau hubungi admin.','threads-existing-account');}
    const account=await repliz('/'+aid);if(account.type!=='threads'||account.isConnected!==true||(account.id??account._id)!==aid)throw new Err(502,'Akun perlu diperiksa admin.','threads-account-verify');
    await rpc(secret,'finish',{platform:'threads',account_id:aid,username:account.username??''});console.info('AUTOJUALAN THREADS connected verified');
-   try{const tags=Array.isArray(account.tags)?account.tags.filter(t=>typeof t==='string'):[];if(!tags.some(t=>t.toLowerCase()==='hajji.digital')&&tags.length<10)await repliz('/'+aid+'/tag','PUT',{tags:[...tags,'HAJJI.DIGITAL']});}catch{console.warn('Threads tag needs admin review');}
+   try{const tags=Array.isArray(account.tags)?account.tags.filter(t=>typeof t==='string'):[];if(!tags.some(t=>t.toLowerCase()==='autojualan.biz.id')&&tags.length<10)await repliz('/'+aid+'/tag','PUT',{tags:[...tags,'AUTOJUALAN.BIZ.ID']});}catch{console.warn('Threads tag needs admin review');}
    return reply(200,{status:'connected',platform:'threads',username:account.username??''});
   }
   if(op==='disconnect'){if(data.confirm!==true||data.confirm_remove!==true||!['threads','whatsapp'].includes(data.platform))return reply(400,{error:'Konfirmasi penghapusan akun Repliz diperlukan.'});return reply(200,await rpc(secret,'disconnect_begin',{platform:data.platform,confirm_remove:true}));}

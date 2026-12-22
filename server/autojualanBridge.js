@@ -1,5 +1,5 @@
 import {randomBytes} from 'node:crypto';
-const ORIGIN='https://hajji.digital';
+import {isAppPost} from './autojualanDomain.js';
 class BridgeError extends Error{constructor(status,message){super(message);this.status=status;}}
 async function provider(path,method='GET',body){
  const access=process.env.REPLIZ_ACCESS_KEY,secret=process.env.REPLIZ_SECRET_KEY;
@@ -12,7 +12,7 @@ async function provider(path,method='GET',body){
 const states={pending:'scheduled',process:'publishing',success:'published',error:'failed'};
 export async function adminBridge(req,res){
  const reply=(s,d)=>res.status(s).json(d);
- if(req.method!=='POST'||req.headers.origin!==ORIGIN||req.headers.host!=='hajji.digital'||!String(req.headers['content-type']).startsWith('application/json'))return reply(403,{error:'Permintaan tidak diizinkan.'});
+ if(!isAppPost(req))return reply(403,{error:'Permintaan tidak diizinkan.'});
  const auth=req.headers.authorization;
  if(typeof auth!=='string'||!/^Bearer [A-Za-z0-9_.-]+$/.test(auth)||auth.length>10000)return reply(401,{error:'Login superadmin diperlukan.'});
  let data;try{data=typeof req.body==='string'?JSON.parse(req.body):req.body;if(!data||typeof data!=='object'||JSON.stringify(data).length>2000||!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(data.id)||!['submit','sync','cancel'].includes(data.action))throw Error();}catch{return reply(400,{error:'Data tidak valid.'});}
