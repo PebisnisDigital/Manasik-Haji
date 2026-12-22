@@ -97,38 +97,72 @@ const enrollmentForm=one('#beli',root)
 enrollmentTitle?.setAttribute('tabindex','-1')
 const headerCta=one('.nav .kanan a.btn',root)
 if(headerCta)headerCta.setAttribute('href','#harga')
+const motionPreference=matchMedia('(prefers-reduced-motion:reduce)')
+const visibility=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
+  for(const {target,intersectionRatio} of entries){
+    const visible=intersectionRatio>=.5
+    target.classList.toggle('aj-in-view',visible)
+    if(visible)target.classList.add('aj-arrived')
+  }
+},{threshold:.5}):null
 for(const link of all('a.btn[href="#beli"], a.btn[href="#harga"]',root)){
   link.classList.add('aj-enroll-cta')
   link.setAttribute('href','#harga')
   const arrow=document.createElement('span')
   arrow.className='aj-enroll-arrow'
   arrow.setAttribute('aria-hidden','true')
-  arrow.textContent='→'
   link.replaceChildren('Daftar Sekarang ',arrow)
+  if(link!==headerCta)visibility?.observe(link)
 }
 function syncEnrollmentOffset(){
   const nav=one('.nav .bar',root), strip=one('.promo-strip',root)
-  const offset=(nav?.getBoundingClientRect().height||0)+(strip?.getBoundingClientRect().height||0)+32
-  enrollment?.style.setProperty('--aj-enroll-offset',Math.ceil(offset)+'px')
+  const offset=Math.ceil((nav?.getBoundingClientRect().height||0)+(strip?.getBoundingClientRect().height||0))+20
+  enrollment?.style.setProperty('--aj-enroll-offset',offset+'px')
+  return offset
 }
 syncEnrollmentOffset()
 addEventListener('resize',syncEnrollmentOffset,{passive:true})
 let enrollmentFlash
+function showEnrollment(){
+  if(location.hash!=='#harga')history.pushState(null,'','#harga')
+  const offset=syncEnrollmentOffset()
+  const field=one('#full-name',enrollmentForm)
+  const showName=field?.getClientRects().length && !one('#checkout-status',enrollmentForm)?.textContent.trim()
+  // Keep the price in view when it fits, but leave room for the first input on short screens.
+  const headingTop=enrollmentTitle.getBoundingClientRect().top-offset
+  const minScroll=showName?field.getBoundingClientRect().bottom+28-innerHeight:headingTop
+  const compact=minScroll>headingTop
+  const delta=compact?Math.max(minScroll,one('.kartu-harga',enrollment).getBoundingClientRect().top-offset):headingTop
+  const focusTarget=compact?one('#dialog-title',enrollmentForm):enrollmentTitle
+  const animate=!motionPreference.matches && typeof enrollment.animate==='function'
+  // Only glide the last part of the journey on this very long page.
+  const glide=animate?Math.sign(delta)*Math.min(64,Math.abs(delta)):0
+  window.scrollTo({top:scrollY+delta,behavior:'instant'})
+  focusTarget?.focus({preventScroll:true})
+  if(!animate)return
+  enrollment.animate([{transform:'translateY('+glide+'px)'},{transform:'translateY(0)'}],{duration:240,easing:'ease-out'})
+  enrollmentFlash?.cancel()
+  if(showName)enrollmentFlash=field.animate([
+    {outline:'0px solid #ffea00'},{outline:'5px solid #ffea00',offset:.22},
+    {outline:'5px solid #ffea00',offset:.66},{outline:'0px solid transparent'}
+  ],{duration:1000,delay:140})
+}
+let pressing=false
 root.addEventListener('click',event=>{
   if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return
-  const button=event.target.closest?.('a.aj-enroll-cta')
-  if(!button||!enrollment||!enrollmentTitle)return
+  const button=event.target.closest?.('a.aj-enroll-cta, a.promo-strip[href="#harga"]')
+  if(!button||!enrollment||!enrollmentTitle||!enrollmentForm)return
   event.preventDefault()
-  if(location.hash!=='#harga')history.pushState(null,'','#harga')
-  syncEnrollmentOffset()
-  enrollment.scrollIntoView({block:'start',behavior:'instant'})
-  enrollmentTitle.focus({preventScroll:true})
-  if(!enrollmentForm||matchMedia('(prefers-reduced-motion:reduce)').matches||typeof enrollmentForm.animate!=='function')return
-  enrollmentFlash?.cancel()
-  enrollmentFlash=enrollmentForm.animate(
-    [{boxShadow:'inset 0 0 0 2px #ffea00'},{boxShadow:'inset 0 0 0 2px transparent'}],
-    {duration:650,easing:'ease-out'}
-  )
+  if(pressing)return
+  if(motionPreference.matches||!button.classList.contains('aj-enroll-cta'))return showEnrollment()
+  // A quick tap can start and end between frames. Hold the press through the next paint.
+  pressing=true
+  button.classList.add('aj-pressed')
+  setTimeout(()=>button.classList.remove('aj-pressed'),90)
+  setTimeout(()=>{
+    pressing=false
+    showEnrollment()
+  },175)
 })
 
 const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches

@@ -50,7 +50,11 @@
 #landing #payment-logos .aj-mark{width:60px;height:28px;padding:5px}
 #landing #checkout .aj-consent{display:flex;align-items:flex-start;gap:10px;cursor:pointer}
 #landing #checkout .aj-consent input{width:18px;height:18px;flex:0 0 18px;margin:2px 0;appearance:auto;accent-color:var(--tinta);box-shadow:none!important}
-#landing #checkout #submit-order{border-radius:999px;padding:15px 10px;font-size:1rem;display:block;width:100%;font-weight:850;text-align:center;cursor:pointer}
+#landing #checkout #submit-order{cursor:pointer}
+@media(max-height:620px){
+ #landing #harga .puncak{padding-block:12px}
+ #landing #checkout #dialog-title{margin-bottom:6px}
+}
 #landing #checkout button:disabled{opacity:.58;cursor:wait}
 #landing #checkout #ask-admin{margin-top:20px;color:var(--tinta);text-decoration:underline;text-underline-offset:3px}
 #landing #checkout #invoice{display:grid;gap:14px;text-align:center;overflow-wrap:anywhere;line-height:1.55}
