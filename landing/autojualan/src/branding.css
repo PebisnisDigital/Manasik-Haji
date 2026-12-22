@@ -134,7 +134,7 @@ html,body{background:#090909;color-scheme:dark}
 #landing :is(.viral,.dv-pil,.angka-ajak,.mb-angka,.tumbuh-angka li,.monet-tambah .bisa-monet,.emg-label,.bukan-bulanan,.simulasi){background:var(--hangat)!important;border-color:var(--bingkai)!important;color:var(--tinta)}
 #landing :is(.viral,.dv-angka,.dv-sub,.dv-tangan,.angka-besar b,.angka-kutip b,.tumbuh-angka b,.slot-judul b){color:var(--aksen)!important}
 #landing .viral small{color:white}
-#landing :is(.crs-card,.dv-kartu,.monet-tambah .satu-topik,.tumbuh blockquote,.kartu-gaya span,.angka-shot,.angka-chip,.faq div:has(>details),.vp-tab,.mb-tab button,.tp-tab button,.mb-daftar li.lain,.fh-isi li,.emg,.am){
+#landing :is(.crs-card,.dv-kartu,.monet-tambah .satu-topik,.tumbuh blockquote,.kartu-gaya span,.angka-shot,.angka-chip,.faq div:has(>details),.vp-tab,.mb-tab button,.mb-daftar li.lain,.fh-isi li,.emg,.am){
  background:var(--kartu)!important;color:var(--tinta);border-color:var(--garis)!important
 }
 #landing :is(.dv-kartu,.hero-demo-bingkai){border-color:var(--bingkai)!important}
@@ -145,18 +145,18 @@ html,body{background:#090909;color-scheme:dark}
 #landing .tlp-putar i,#landing .emg-knop,#landing .emg-pasif-play{background:#141414;color:var(--aksen)}
 #landing .emg-garis,#landing .slot-titik{background:var(--aksen)}
 #landing .emg-chip-kiri,#landing .emg-suara{background:#000c}
-#landing :is(.crs-nav button,.crs-foot button,.tp-foot button,.gt-panah,.navc-panah){background:var(--lapis);color:var(--aksen);border-color:var(--bingkai)}
-#landing :is(.crs-nav button,.crs-foot button,.tp-foot button,.gt-panah,.navc-panah):not(:disabled):hover{background:var(--aksen);color:var(--dasar)}
+#landing :is(.crs-nav button,.crs-foot button,.gt-panah,.navc-panah){background:var(--lapis);color:var(--aksen);border-color:var(--bingkai)}
+#landing :is(.crs-nav button,.crs-foot button,.gt-panah,.navc-panah):not(:disabled):hover{background:var(--aksen);color:var(--dasar)}
 #landing .navc-titik button:not(.navc-on):before{background:#67643c}
 #landing :is(.vp-tab-isi,.vp-detail,.tlp-gaya,.tlp-catatan,.emg-catatan,.fh-isi p,.seri-isi li,.faq details p,.am-catatan,.garansi span){color:var(--abu)}
 #landing .fh-gambar{background:#f2efc5}
 #landing .fh-instan .fh-gambar{background:#756d14}
 #landing .angka-besar b,#landing .angka-kutip b{background:none}
-#landing :is(.tp-tab button small,.vp-tab-durasi,.termasuk li:before,.faq summary:after,.seri-isi li:before){
+#landing :is(.vp-tab-durasi,.termasuk li:before,.faq summary:after,.seri-isi li:before){
  background:var(--hangat)!important;color:var(--aksen)!important;border-color:var(--bingkai)
 }
-#landing :is(.mb-tab,.tp-tab) button[aria-selected=true],#landing .faq details[open] summary:after{background:var(--aksen)!important;color:var(--dasar)!important;border-color:var(--aksen)!important}
-#landing .mb-tab button[aria-selected=true] b,#landing .tp-tab button[aria-selected=true] small{background:#171608!important;color:var(--aksen)!important}
+#landing .mb-tab button[aria-selected=true],#landing .faq details[open] summary:after{background:var(--aksen)!important;color:var(--dasar)!important;border-color:var(--aksen)!important}
+#landing .mb-tab button[aria-selected=true] b{background:#171608!important;color:var(--aksen)!important}
 #landing .vp-tab-on,#landing .vp-tab:hover{background:var(--hangat)!important;border-color:var(--aksen)!important}
 #landing .mb-daftar li,#landing .mb-daftar li.lain{border-color:var(--garis)}
 #landing .kartu-harga .bukan-bulanan{background:var(--hangat)!important}
@@ -202,3 +202,23 @@ html,body{background:#090909;color-scheme:dark}
 #landing #gaya .pawai .jalur{animation:aj-format-loop var(--loop-duration,0s) linear infinite paused}
 #landing #gaya .pawai .jalur.balik{animation-direction:reverse}
 #landing #gaya[data-running] .pawai .jalur{animation-play-state:running}
+
+@keyframes aj-topic-slide{
+  from{transform:translate3d(var(--start-x),0,0)}
+  to{transform:translate3d(var(--end-x),0,0)}
+}
+#landing #tp-panel{
+  --card-width:min(62vw,240px);
+  gap:16px;justify-content:start;margin-inline:0;padding:4px 0 14px;
+  overflow-x:auto;scroll-behavior:auto
+}
+#landing #tp-panel .tp-kartu{width:var(--card-width);flex:0 0 var(--card-width)}
+#landing #tp-panel .vbox:focus-visible{outline:3px solid var(--aksen);outline-offset:-4px}
+#landing #tp-panel[data-slide]:not(:has(:focus-visible)){
+  display:grid;grid-template-columns:var(--card-width);overflow:hidden;overflow:clip;scroll-snap-type:none
+}
+#landing #tp-panel[data-slide]:not(:has(:focus-visible)) .tp-kartu{
+  grid-area:1 / 1;
+  animation:aj-topic-slide var(--lap-time) linear calc(var(--slot) * var(--step-time)) infinite paused
+}
+#landing:not(:has(.gt-lapis)) #tp-panel[data-slide][data-in-view]:not(:active) .tp-kartu{animation-play-state:running}

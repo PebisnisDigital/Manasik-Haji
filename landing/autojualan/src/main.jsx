@@ -513,51 +513,46 @@ for(const [selector,items] of [['#monet',media.gaya],['#gaya-terbaru',media.baru
  const list=one('.gt-daftar',wrap)
  all('.gt-panah',wrap).forEach((b,i)=>b.onclick=()=>list.scrollBy({left:(i?1:-1)*stride(list),behavior:'smooth'}))
 }
-function tabs(section,fn){
- const buttons=all(section+' [role=tab]')
- buttons.forEach((b,i)=>{
-  b.onclick=()=>{
-   buttons.forEach(btn=>{btn.setAttribute('aria-selected',String(b===btn));btn.tabIndex=b===btn?0:-1})
-   fn(i)
+// One instance per video. Each card re-enters on the right only after it
+// has fully cleared the left edge, keeping the loop and tab order distinct.
+function initTopicGallery(){
+  const panel=one('#tp-panel')
+  const template=one('#tp-card').content
+  const byId=new Map(media.topik.flatMap(group=>group.videos.map(clip=>[clip.id,clip])))
+  const ids=['edu-langit-biru','edu-minyak-air','ac-dingin','sains-senja',
+    'borobudur','gorengan','gigi','charger','cvt','edu-since-for']
+  const cards=ids.map((id,index)=>{
+    const clip=byId.get(id)
+    const card=template.firstElementChild.cloneNode(true)
+    const button=one('button',card)
+    one('img',card).src=clip.poster
+    one('figcaption b',card).textContent=clip.title
+    one('figcaption small',card).textContent=clip.style+' · '+clip.dur
+    button.setAttribute('aria-label','Putar video: '+clip.title)
+    button.onclick=()=>showMovie({nama:clip.title,judul:clip.style+' · '+clip.dur,penuh:clip.src,poster:clip.poster},button)
+    card.style.setProperty('--slot',index+1-ids.length)
+    panel.append(card)
+    return card
+  })
+  const speed=Number(panel.dataset.pixelsPerSecond)
+  const fullMotion=headerCta?.classList.contains('aj-full-motion')
+  function layout(){
+    const gap=parseFloat(getComputedStyle(panel).columnGap)
+    const step=cards[0].getBoundingClientRect().width+gap
+    const distance=step*cards.length
+    panel.style.setProperty('--start-x',distance-step+'px')
+    panel.style.setProperty('--end-x',-step+'px')
+    panel.style.setProperty('--step-time',step/speed+'s')
+    panel.style.setProperty('--lap-time',distance/speed+'s')
+    const slide=(!motionPreference.matches||fullMotion)&&distance-step>=panel.clientWidth
+    panel.toggleAttribute('data-slide',slide)
   }
-  b.onkeydown=e=>{
-   if(!['ArrowRight','ArrowLeft'].includes(e.key))return
-   e.preventDefault()
-   const next=buttons[(i+(e.key==='ArrowRight'?1:-1)+buttons.length)%buttons.length]
-   next.focus();next.click()
-  }
- })
+  layout()
+  if(typeof ResizeObserver==='function')new ResizeObserver(layout).observe(panel)
+  else addEventListener('resize',layout,{passive:true})
+  motionPreference.addEventListener?.('change',layout)
+  new IntersectionObserver(([entry])=>panel.toggleAttribute('data-in-view',entry.isIntersecting)).observe(panel)
 }
-function setupClip(box,clip){
- const v=one('video',box),img=one('img',box)
- img.src=clip.poster;img.removeAttribute('srcset')
- v.dataset.local=clip.src;v.muted=true
- const title=clip.judul||clip.title
- box.setAttribute('aria-label','Ketuk untuk nyalakan suara: '+title)
- v.onplaying=()=>{box.classList.remove('buffering');v.classList.add('on')}
- v.onwaiting=()=>box.classList.add('buffering')
- function setSound(on){
-  if(on){if(!v.getAttribute('src'))v.src=clip.src;v.currentTime=0;focusSound(v)}else v.muted=true
-  box.classList.toggle('loud',on);one('.vchip span',box).textContent=on?'Suara aktif':'ketuk'
-  box.setAttribute('aria-label',(on?'Matikan suara: ':'Ketuk untuk nyalakan suara: ')+title)
- }
- v.addEventListener('silence',()=>setSound(false))
- box.onclick=()=>setSound(v.muted)
- observe.observe(v)
-}
-function clearClips(parent){all('video',parent).forEach(v=>{v.pause();observe.unobserve(v)})}
-const topics=one('#tp-panel'),sample=one('.tp-kartu').cloneNode(true)
-function renderTopics(i){
- clearClips(topics);topics.replaceChildren()
- const group=media.topik[i];topics.setAttribute('aria-labelledby','tp-tab-'+group.id)
- group.videos.forEach(clip=>{
-  const figure=sample.cloneNode(true)
-  one('figcaption b',figure).textContent=clip.title
-  one('figcaption small',figure).textContent=clip.style+' · '+clip.dur
-  topics.append(figure);setupClip(one('.vbox',figure),clip)
- })
- topics.scrollLeft=0
-}
-tabs('#topik',renderTopics);renderTopics(0)
+initTopicGallery()
 
 if(location.hash)requestAnimationFrame(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView())
