@@ -1,50 +1,65 @@
-#landing #harga .puncak{padding:26px 20px}
-#landing #harga .angka{font-size:clamp(2.25rem,8vw,3.9rem);color:var(--aksen);margin:8px auto}
-#landing #harga .form-beli{padding:clamp(16px,4vw,28px)}
+/* Keep the light palette inside the pricing card, including the invoice. */
+#landing #harga .kartu-harga{
+  color-scheme:light;
+  --tinta:#121212;--abu:#434343;--garis:#cccdd0;--bingkai:#c2c3c6;--hangat:#fff9cb;
+  color:var(--tinta);background:#fff!important;border-color:#111!important
+}
+#landing #harga .puncak{padding:26px 20px;background:var(--aksen)!important;border-bottom:2px solid var(--tinta)!important}
+#landing #harga .puncak .tangan{background:transparent!important;color:var(--tinta)!important;font-weight:900!important;letter-spacing:.08em}
+#landing #harga .puncak .angka{font-size:clamp(2.25rem,8vw,3.9rem);color:var(--tinta)!important;margin:8px auto;font-variant-numeric:tabular-nums}
+#landing #harga .form-beli{padding:clamp(16px,4vw,28px);background:#fff}
+#landing #checkout :focus-visible{outline:2px solid #111;outline-offset:3px}
 #landing :is(#beli,#checkout,#checkout-status){scroll-margin-top:135px}
 #landing #checkout{text-align:left;color:var(--tinta);font-size:1rem}
 #landing #checkout [hidden],#landing #payment-logos:empty{display:none!important}
 #landing #checkout #dialog-title{font-size:1.55rem;font-family:var(--f-judul);line-height:1.15;margin:0 0 16px;color:var(--tinta)}
-#landing #checkout-status:not(:empty){font-size:.93rem;line-height:1.5;background:var(--hangat);padding:12px 14px;border-radius:12px;color:var(--aksen-muda);margin:0 0 16px}
-#landing #checkout .beli{display:grid;gap:18px;padding:0;margin:0;min-width:0}
-#landing #checkout .aj-product,#landing #checkout .aj-note,#landing #checkout .aj-consent{font-size:.9rem;font-weight:500;line-height:1.55;color:#d4d2cc}
+#landing #checkout-status:not(:empty){font-size:.93rem;line-height:1.5;background:var(--hangat);padding:12px 14px;border-radius:12px;color:var(--tinta);margin:0 0 16px}
+#landing #checkout .beli{
+ --b-ink:var(--tinta);--b-ink-2:#292929;--b-ink-3:var(--abu);
+ --b-rule:var(--garis);--b-fill:#fff;--b-cobalt:var(--tinta);
+ --color-kl-cobalt:var(--tinta);--color-kl-ink:var(--tinta);color:var(--tinta);
+ display:grid;gap:18px;padding:0;margin:0;min-width:0}
+#landing #checkout .aj-product,#landing #checkout .aj-note,#landing #checkout .aj-consent{font-size:.94rem;font-weight:500;line-height:1.55;color:var(--abu)}
 #landing #checkout .aj-note{margin-top:10px}
 #landing #checkout .beli-field{display:grid;gap:6px;margin:0}
 #landing #checkout .beli-field label,#landing #checkout legend{font-size:.96rem;font-weight:800;color:var(--tinta)}
-#landing #checkout .beli-field input{width:100%;padding:13px 14px;font-size:16px;line-height:1.4;border-radius:12px}
-#landing #checkout .beli-kupon{margin:0;padding:15px;border:1px solid var(--bingkai);border-radius:15px;display:grid;gap:10px}
-#landing #checkout .beli-kupon-head{display:flex;flex-wrap:wrap;gap:7px;align-items:center;color:var(--aksen);font-size:.95rem;margin:0 0 4px}
-#landing #checkout #coupon-name{overflow-wrap:anywhere;letter-spacing:.035em;color:var(--aksen-muda)}
+#landing #checkout .beli-field input{color:var(--tinta);background:#fff!important;box-shadow:inset 0 0 0 1px #888!important;width:100%;padding:13px 14px;font-size:16px;line-height:1.4;border-radius:12px}
+#landing #checkout .beli-field input::placeholder{color:#656565;opacity:1}
+#landing #checkout .beli-field input:focus{outline:0;box-shadow:inset 0 0 0 2px #151515,0 0 0 3px var(--aksen)!important}
+#landing #checkout .beli-kupon-tag{background:var(--tinta);color:var(--aksen)}
+#landing #checkout .beli-kupon{background:#fffbe0!important;color:var(--tinta);margin:0;padding:15px;border:1px solid var(--bingkai)!important;border-radius:15px;display:grid;gap:10px}
+#landing #checkout .beli-kupon-head{display:flex;flex-wrap:wrap;gap:7px;align-items:center;color:var(--tinta);font-size:.95rem;margin:0 0 4px}
+#landing #checkout #coupon-name{overflow-wrap:anywhere;letter-spacing:.035em;background:var(--aksen);border-radius:5px;padding:2px 6px;color:var(--tinta)}
 #landing #checkout .beli-kupon-row{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:.93rem;margin:0}
 #landing #checkout .beli-kupon-pay{border-top:1px dashed var(--bingkai);padding-top:10px;font-weight:800}
-#landing #checkout #total{color:var(--aksen);font-size:clamp(1.1rem,5vw,1.45rem);font-weight:900}
+#landing #checkout #total{color:var(--tinta);font-size:clamp(1.1rem,5vw,1.45rem);font-weight:900}
 #landing #checkout .beli-methods{padding:0;margin:0;min-width:0;border:0}
 #landing #checkout #payment-options{display:grid;gap:10px;margin:10px 0 0}
-#landing #payment-options .beli-channel{display:grid;grid-template-columns:18px minmax(0,1fr) auto;align-items:center;gap:12px;position:relative;background:#111;border:1px solid #47473e;border-radius:14px;padding:13px;box-shadow:none;cursor:pointer}
+#landing #payment-options .beli-channel{display:grid;grid-template-columns:18px minmax(0,1fr) auto;align-items:center;gap:12px;position:relative;background:#fff;border:1px solid var(--bingkai);border-radius:14px;padding:13px;box-shadow:none;cursor:pointer}
 #landing #payment-options input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
-#landing #payment-options .beli-radio{width:18px;height:18px;border-radius:50%;border:1px solid #88876a}
-#landing #payment-options .beli-channel:has(:checked){border-color:var(--aksen);background:var(--hangat)!important}
-#landing #payment-options .beli-channel:has(:checked) .beli-radio{background:var(--aksen)!important;border-color:var(--aksen)}
-#landing #payment-options .beli-channel:focus-within{outline:2px solid #fff;outline-offset:3px}
-#landing .aj-bank{display:grid;gap:2px;line-height:1.33;overflow-wrap:anywhere}
-#landing .aj-bank strong{color:var(--aksen);font-size:.93rem}
-#landing .aj-bank b{color:white;font-size:1.08rem;letter-spacing:.03em;font-variant-numeric:tabular-nums}
-#landing .aj-bank span{font-size:.83rem;color:#d4d2cc}
+#landing #payment-options .beli-radio{width:18px;height:18px;border-radius:50%;border:1px solid #737373;background:white}
+#landing #payment-options .beli-channel:has(:checked){border-color:var(--tinta);box-shadow:inset 0 0 0 1px var(--tinta);background:var(--hangat)!important}
+#landing #payment-options .beli-channel:has(:checked) .beli-radio{background:var(--tinta)!important;border-color:var(--tinta);box-shadow:inset 0 0 0 4px var(--aksen)!important}
+#landing #payment-options .beli-channel:focus-within{outline:2px solid #111;outline-offset:3px}
+#landing .aj-bank{display:grid;gap:2px;line-height:1.35;overflow-wrap:anywhere}
+#landing .aj-bank strong{color:var(--tinta);font-size:.93rem}
+#landing .aj-bank b{color:var(--tinta);font-size:1.08rem;letter-spacing:.03em;font-variant-numeric:tabular-nums}
+#landing .aj-bank span{font-size:.83rem;color:var(--abu)}
 #landing #payment-options .aj-mark{display:grid;place-items:center;background:white;padding:7px 9px;border-radius:7px;width:74px;height:35px}
 #landing .aj-mark img{object-fit:contain;width:100%;height:100%;max-height:22px}
 #landing #payment-logos .aj-mark{width:60px;height:28px;padding:5px}
 #landing #checkout .aj-consent{display:flex;align-items:flex-start;gap:10px;cursor:pointer}
-#landing #checkout .aj-consent input{width:18px;height:18px;flex:0 0 18px;margin:2px 0;appearance:auto;accent-color:var(--aksen);box-shadow:none!important}
+#landing #checkout .aj-consent input{width:18px;height:18px;flex:0 0 18px;margin:2px 0;appearance:auto;accent-color:var(--tinta);box-shadow:none!important}
 #landing #checkout #submit-order{border-radius:999px;padding:15px 10px;font-size:1rem;display:block;width:100%;font-weight:850;text-align:center;cursor:pointer}
 #landing #checkout button:disabled{opacity:.58;cursor:wait}
-#landing #checkout #ask-admin{margin-top:20px}
+#landing #checkout #ask-admin{margin-top:20px;color:var(--tinta);text-decoration:underline;text-underline-offset:3px}
 #landing #checkout #invoice{display:grid;gap:14px;text-align:center;overflow-wrap:anywhere;line-height:1.55}
 #landing #checkout #invoice img{max-width:100%;margin:auto}
-#landing #checkout #invoice .manual-bank-card{background:#1e1e12;border-color:var(--bingkai)}
-#landing #checkout #invoice .manual-bank-account,#landing #checkout #invoice .manual-bank-name{color:var(--aksen)}
+#landing #checkout #invoice .manual-bank-card{background:var(--hangat);border-color:var(--bingkai)}
+#landing #checkout #invoice .manual-bank-account,#landing #checkout #invoice .manual-bank-name{color:var(--tinta)}
 #landing #checkout #invoice .manual-bank-logo{background:#fff;border-radius:6px;padding:3px}
 #landing #checkout #invoice .btn{white-space:normal;padding:12px;line-height:1.4;text-align:center}
-#landing #checkout #reset-order{display:block;margin:20px auto 0;color:var(--aksen);text-decoration:underline}
+#landing #checkout #reset-order{display:block;margin:20px auto 0;color:var(--tinta);text-decoration:underline}
 @media(max-width:400px){
  #landing #payment-options .beli-channel{padding:11px;gap:8px}
  #landing #payment-options .aj-mark{width:52px;height:28px;padding:5px}

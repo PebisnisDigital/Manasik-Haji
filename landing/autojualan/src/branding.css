@@ -63,12 +63,12 @@ html,body{background:#090909;color-scheme:dark}
 #landing .hero-demo-bingkai,#landing .hero-demo-bingkai video{background:#111;border-color:var(--bingkai);box-shadow:0 18px 48px #0008}
 #landing .hero-demo-penuh,#landing .hero-demo-suara[aria-pressed=true]{background:var(--kartu)!important;color:white!important;border-color:var(--garis)}
 #landing :is(.viral,.dv-pil,.angka-ajak,.mb-angka,.tumbuh-angka li,.monet-tambah .bisa-monet,.emg-label,.bukan-bulanan,.simulasi){background:var(--hangat)!important;border-color:var(--bingkai)!important;color:var(--tinta)}
-#landing :is(.viral,.dv-angka,.dv-sub,.dv-tangan,.angka-besar b,.angka-kutip b,.tumbuh-angka b,.slot-judul b,.puncak .angka,.buy-wa,.beli-kupon-pay b){color:var(--aksen)!important}
+#landing :is(.viral,.dv-angka,.dv-sub,.dv-tangan,.angka-besar b,.angka-kutip b,.tumbuh-angka b,.slot-judul b){color:var(--aksen)!important}
 #landing .viral small{color:white}
-#landing :is(.crs-card,.dv-kartu,.monet-tambah .satu-topik,.tumbuh blockquote,.kartu-gaya span,.angka-shot,.angka-chip,.kartu-harga,.faq div:has(>details),.vp-tab,.mb-tab button,.tp-tab button,.mb-daftar li.lain,.fh-isi li,.emg,.am){
+#landing :is(.crs-card,.dv-kartu,.monet-tambah .satu-topik,.tumbuh blockquote,.kartu-gaya span,.angka-shot,.angka-chip,.faq div:has(>details),.vp-tab,.mb-tab button,.tp-tab button,.mb-daftar li.lain,.fh-isi li,.emg,.am){
  background:var(--kartu)!important;color:var(--tinta);border-color:var(--garis)!important
 }
-#landing :is(.dv-kartu,.hero-demo-bingkai,.kartu-harga){border-color:var(--bingkai)!important}
+#landing :is(.dv-kartu,.hero-demo-bingkai){border-color:var(--bingkai)!important}
 #landing :is(.crs-media,.kartu-gaya,.dv-trek img,.fh-label-pojok,.mb-tab button b){background:var(--dasar)}
 #landing :is(.gt-putar,.gt-baru,.crs-play,.am-baru,.tlp-chip,.kartu-gaya i,.emg-chip-kanan,.vbox.loud .vchip,.emg-suara[aria-pressed=true],.vp-tab-on .vp-tab-durasi){
  background:var(--aksen)!important;color:var(--dasar)!important
@@ -83,37 +83,20 @@ html,body{background:#090909;color-scheme:dark}
 #landing .fh-gambar{background:#f2efc5}
 #landing .fh-instan .fh-gambar{background:#756d14}
 #landing .angka-besar b,#landing .angka-kutip b{background:none}
-#landing :is(.tp-tab button small,.vp-tab-durasi,.termasuk li:before,.faq summary:after,.seri-isi li:before,.puncak .tangan){
+#landing :is(.tp-tab button small,.vp-tab-durasi,.termasuk li:before,.faq summary:after,.seri-isi li:before){
  background:var(--hangat)!important;color:var(--aksen)!important;border-color:var(--bingkai)
 }
 #landing :is(.mb-tab,.tp-tab) button[aria-selected=true],#landing .faq details[open] summary:after{background:var(--aksen)!important;color:var(--dasar)!important;border-color:var(--aksen)!important}
 #landing .mb-tab button[aria-selected=true] b,#landing .tp-tab button[aria-selected=true] small{background:#171608!important;color:var(--aksen)!important}
 #landing .vp-tab-on,#landing .vp-tab:hover{background:var(--hangat)!important;border-color:var(--aksen)!important}
 #landing .mb-daftar li,#landing .mb-daftar li.lain{border-color:var(--garis)}
-#landing .kartu-harga .puncak{background:linear-gradient(#242207,#16160f)!important}
 #landing .kartu-harga .bukan-bulanan{background:var(--hangat)!important}
 #landing .slot-bar{background:#35352d}
 #landing .slot-bar span{background:var(--aksen)}
-#landing .beli{
- --b-ink:var(--tinta);--b-ink-2:#e1dfd7;--b-ink-3:var(--abu);
- --b-rule:var(--garis);--b-fill:var(--lapis);--b-cobalt:var(--aksen);
- --color-kl-cobalt:var(--aksen);--color-kl-ink:var(--tinta);color:var(--tinta)
-}
-#landing main>section.harga form.beli input{background:#0f0f0e!important;color:white;box-shadow:inset 0 0 0 1px #63614b!important}
-#landing main>section.harga form.beli input::placeholder{color:#aca9a0}
-#landing main>section.harga form.beli input:focus{box-shadow:inset 0 0 0 2px var(--aksen)!important}
-#landing .beli-channel{background:#111;color:var(--tinta)}
-#landing .beli-channel:has(input:checked){background:var(--hangat)!important}
-#landing .beli-channel:has(input:checked) .beli-radio{box-shadow:inset 0 0 0 4px var(--hangat),0 0 0 1px var(--aksen)!important}
-#landing .beli-channel-b i,#landing footer .bayar span{background:#fff}
-#landing .beli-kupon,#landing .garansi{background:#1e1e12!important;color:var(--tinta)!important;border-color:var(--bingkai)!important}
-#landing .beli-kupon :is(.beli-kupon-tag,.beli-kupon-ok){background:var(--aksen);color:#121200}
-#landing .beli-kupon :is(.beli-kupon-head,.beli-kupon-row){color:var(--tinta)}
+#landing footer .bayar span{background:#fff}
+#landing .garansi{background:#1e1e12!important;color:var(--tinta)!important;border-color:var(--bingkai)!important}
 #landing .hak,#landing footer{border-color:var(--garis)}
 #landing .mb-tab button[aria-selected=true] .mb-tab-topik{color:#302e00!important}
-#landing .beli-kupon-row s{color:#d8d7c3;text-decoration-color:var(--aksen)}
-#landing .beli-channel:not(:has(input:checked)) .beli-radio{background:#181716}
-#landing .beli-kupon .beli-kupon-ok{background:none;color:var(--aksen)}
 #landing .slot-titik{box-shadow:0 0 0 4px #ffea0019}
 
 
