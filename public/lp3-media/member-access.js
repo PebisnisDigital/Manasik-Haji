@@ -24,7 +24,12 @@
   fetch('/api/registration'+(token?(resume?'/resume':'/redeem'):''),options).then(function(r){return r.json().then(function(d){if(!r.ok||d.error)throw Error(d.error||'Akses belum tersedia.');return d;});}).then(function(d){
    var r=d.registration;
    if(r&&r.status==='approved'&&r.access_suspended===false&&['hajj','umrah'].indexOf(r.program)!==-1){location.replace(destination);return;}
-   if(resume&&r&&['pending','reported'].indexOf(r.status)!==-1&&r.access_suspended===false){location.replace('/?resume-payment=1');return;}
+   // A top-level visit from another site can omit a Strict cookie. Check the
+  // original session first, then let the new domain check its own session.
+  if(!r&&!token&&!resume&&!params.has('mitra')&&location.origin==='https://hajji.digital'){
+   location.replace('https://autojualan.biz.id/akses-member.html'+(lobby?'?tujuan=autojualan':''));return;
+  }
+  if(resume&&r&&['pending','reported'].indexOf(r.status)!==-1&&r.access_suspended===false){location.replace('/?resume-payment=1');return;}
    throw Error('Tiket belum aktif. Gunakan magic link setelah pembayaran terverifikasi atau hubungi admin.');
   }).catch(function(e){fail(e.name==='AbortError'||e instanceof TypeError?'Koneksi terputus. Coba lagi.':e.message);}).then(function(){if(timer!==null)clearTimeout(timer);});
  }

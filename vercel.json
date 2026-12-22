@@ -84,8 +84,8 @@
           "value": "hajidigital.vercel.app"
         }
       ],
-      "destination": "https://hajji.digital/:path",
-      "permanent": false
+      "destination": "https://autojualan.biz.id/:path",
+      "permanent": true
     },
     {
       "source": "/:path((?!api(?:/|$)).*)",
@@ -95,8 +95,8 @@
           "value": "manasik-haji-rho.vercel.app"
         }
       ],
-      "destination": "https://hajji.digital/:path",
-      "permanent": false
+      "destination": "https://autojualan.biz.id/:path",
+      "permanent": true
     },
     {
       "source": "/:path((?!api(?:/|$)).*)",
@@ -106,8 +106,8 @@
           "value": "www.hajji.digital"
         }
       ],
-      "destination": "https://hajji.digital/:path",
-      "permanent": false
+      "destination": "https://autojualan.biz.id/:path",
+      "permanent": true
     },
     {
       "source": "/:path((?!api(?:/|$)).*)",
@@ -117,8 +117,8 @@
           "value": "manasik-haji-jualdigital.vercel.app"
         }
       ],
-      "destination": "https://hajji.digital/:path",
-      "permanent": false
+      "destination": "https://autojualan.biz.id/:path",
+      "permanent": true
     }
   ],
   "rewrites": [

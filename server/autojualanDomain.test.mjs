@@ -90,7 +90,7 @@ async function openLink(href,status){
  vm.runInNewContext(entry,{
   location:Object.assign(new URL(href),{replace:u=>moves.push(u)}),history:{replaceState:(_,__,u)=>history.push(u)},
   URLSearchParams,document:{getElementById:()=>({})},
-  fetch:async (url,request)=>{calls.push([url,request.method,request.body]);return Response.json({registration:{status,program:'hajj',access_suspended:false}});}
+  fetch:async (url,request)=>{calls.push([url,request.method,request.body]);return Response.json({registration:status===null?null:{status,program:'hajj',access_suspended:false}});}
  });
  await new Promise(resolve=>setImmediate(resolve));
  return {moves,calls,history};
@@ -112,6 +112,11 @@ test('legacy token crosses once by fragment only, redeems once and never creates
  const session=await openLink(oldOrigin+'/akses-member.html?tujuan=autojualan','approved');
  assert.deepEqual(session.calls,[['/api/registration','GET',undefined]]);
  assert.deepEqual(session.moves,['/autojualan']);
+ const missing=await openLink(oldOrigin+'/akses-member.html?tujuan=autojualan&other=private',null);
+ assert.deepEqual(missing.calls,[['/api/registration','GET',undefined]]);
+ assert.deepEqual(missing.moves,[canonical+'?tujuan=autojualan']);
+ assert.deepEqual((await openLink(missing.moves[0],null)).moves,[]);
+ for(const status of ['pending','reported'])assert.deepEqual((await openLink(oldOrigin+'/akses-member.html',status)).moves,[]);
  const bad=await openLink(oldOrigin+'/akses-member.html?access=1#token=bad','approved');
  assert.deepEqual(bad.moves,[]);assert.deepEqual(bad.calls,[]);
 });

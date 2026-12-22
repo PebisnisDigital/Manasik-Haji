@@ -395,7 +395,6 @@ test('AUTOJUALAN homepage serves direct and affiliate visits, preserving other r
     ['https://autojualan.biz.id/?ref=MITRA-DEMO', '/autojualan-lp.html'],
     ['https://autojualan.biz.id/MITRA-DEMO', '/autojualan-lp.html'],
     ['https://autojualan.biz.id/?open-checkout=1', '/autojualan-lp.html'],
-    ['https://hajji.digital/', '/autojualan-lp.html'],
   ]) {
     const response = await middleware(new Request(route, { method: 'HEAD' }));
     assert.equal(new URL(response.headers.get('x-middleware-rewrite')).pathname, expected, route);
@@ -419,7 +418,8 @@ test('AUTOJUALAN shares one homepage for both link formats and counts only the f
    let url=new URL(link),visits=0;
    for(let i=0;i<4;i++){
     const response=await middleware(new Request(url,{method,headers:{'user-agent':'TestBot'}}),{waitUntil(){visits++}});
-    if(response.status===307){
+    if(response.status===307||response.status===308){
+     if(url.hostname==='hajji.digital')assert.equal(response.status,308,link);
      assert.equal(visits,0,link);url=new URL(response.headers.get('location'));continue;
     }
     assert.equal(response.status,200,link);
@@ -448,7 +448,7 @@ test('Affiliate routing leaves KULWA, checkout and member access on their own ro
   const legacy=new URL((await request('/landing-autojualan.html?open-checkout=1&ref=viniju')).headers.get('location'));
   assert.equal(legacy.pathname,'/');
   assert.equal(legacy.search,'?open-checkout=1&ref=viniju');
-  assert.equal(legacy.origin,origin);
+  assert.equal(legacy.origin,'https://autojualan.biz.id');
   assert.equal((await request('/autojualan?ref=viniju')).status,303);
  }
 });
@@ -550,7 +550,7 @@ test('old KULWA and checkout links move before attribution and keep the exact ca
   let visits=0;
   const visit=u=>middleware(new Request(u,{headers:{'user-agent':'TestBot'}}),{waitUntil(){visits++}});
   const first=await visit(url);
-  assert.equal(first.status,307);assert.equal(visits,0);
+  assert.equal(first.status,308);assert.equal(visits,0);
   const dest=new URL(first.headers.get('location'));
   assert.equal(dest.origin,'https://autojualan.biz.id');
   assert.equal(dest.searchParams.get('utm_source'),'wa');
@@ -565,5 +565,52 @@ test('old KULWA and checkout links move before attribution and keep the exact ca
  for(const path of ['/kulwa','/kulwa/','/kulwa-privasi.html']){
   const response=await middleware(new Request('https://hajji.digital'+path));
   assert.equal(response.headers.get('location'),'https://autojualan.biz.id'+path);
+ }
+});
+
+test('permanent public migration uses one canonical hop with no stale referral or private query',async()=>{
+ const origin='https://autojualan.biz.id';
+ for(const [from,to] of [
+  ['/','/'],['/index.html?ref=lp2','/'],['/autojualan-lp.html','/'],
+  ['/?ref=HJ-123456789ABC&utm_medium=status&token=private&email=private','/?ref=HJ-123456789ABC&utm_medium=status'],
+  ['/ViNiJu/?ref=OTHER&utm_source=wa&open-checkout=1','/viniju?utm_source=wa&open-checkout=1'],
+  ['/lp3?ref=MITRA&open-checkout=1','/?ref=MITRA&open-checkout=1'],
+  ['/checkout?ref=TEH-01&open-checkout=1','/?ref=TEH-01&open-checkout=1'],
+  ['/kulwa/Teh-01?utm_campaign=vol%202&next=private','/kulwa/Teh-01?utm_campaign=vol+2'],
+  ['/kulwa-privasi.html','/kulwa-privasi.html'],
+  ['/?member=required&tujuan=autojualan','/?member=required&tujuan=autojualan'],
+  ['/admin.html','/admin.html'],['/materikulwa','/admin.html#materikulwa'],
+  ['/tukangbubur/','/tukangbubur'],['/verify.html?c=demo&token=private','/verify.html?c=demo']
+ ]){
+  for(const host of ['hajji.digital','www.hajji.digital'])for(const method of ['GET','HEAD']){
+   const first=await middleware(new Request('https://'+host+from,{method}),{waitUntil(){assert.fail('old visit counted')}});
+   assert.equal(first.status,308,from);
+   assert.equal(first.headers.get('location'),origin+to,from);
+   assert.equal(first.headers.get('referrer-policy'),'no-referrer');
+   assert.match(first.headers.get('cache-control'),/no-store/);
+   const last=await middleware(new Request(origin+to,{method:'HEAD'}));
+   assert.equal(last.status,200,to);
+   assert.equal(last.headers.get('location'),null,to);
+  }
+ }
+});
+test('the public migration never redirects API requests, POST bodies or active private workflows across hosts',async()=>{
+ const origin='https://hajji.digital';
+ for(const path of ['/','/kulwa/viniju','/checkout','/api/registration','/api/buatqris-webhook','/api/threads']){
+  const response=await middleware(new Request(origin+path,{method:'POST',body:'fixture'}));
+  assert.equal(response.headers.get('location'),null,path);
+ }
+ for(const path of ['/?resume-payment=1','/?mitra=travel','/?access=1','/akses-member.html?access=resume','/affiliate.html?access=1','/api/registration','/api/buatqris-webhook','/autojualan','/district.html','/sw.js','/brand/autojualan.webp']){
+  const r=await middleware(new Request(origin+path,{method:'HEAD'}));
+  assert.equal(new URL(r.headers.get('location')||path,origin).origin,origin,path);
+ }
+ const session=await middleware(new Request(origin+'/?member=required',{headers:{cookie:'manasik_registration='+token}}));
+ assert.equal(session.status,200);
+ assert.equal(new URL(session.headers.get('x-middleware-rewrite')).origin,origin);
+ const config=JSON.parse(fs.readFileSync(new URL('../vercel.json',import.meta.url),'utf8'));
+ for(const rule of config.redirects){
+  assert.equal(rule.destination,'https://autojualan.biz.id/:path');
+  assert.equal(rule.permanent,true);
+  assert.match(rule.source,/!api/);
  }
 });

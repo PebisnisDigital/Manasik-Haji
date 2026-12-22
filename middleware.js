@@ -72,17 +72,60 @@ function autojualanHost(host) {
 function marketingKey(key) {
  return key==='ref'||/^utm_[a-z_]+$/i.test(key)||['fbclid','gclid','ttclid','msclkid'].includes(key);
 }
+// Public links can move permanently. Cookies, invoice recovery and tenant
+// handoffs are origin-bound. Never copy a raw query string across domains.
+const canonicalOrigin='https://autojualan.biz.id';
+const legacyHosts=new Set(['hajji.digital','www.hajji.digital']);
+function moved(dest){
+ return new Response(null,{status:308,headers:{...cacheHeaders,Location:dest.href}});
+}
+function migratePublicLink(url,route,request){
+ const q=url.searchParams;
+ const kulwa=/^\/kulwa(?:\.html|\/[a-z0-9][a-z0-9-]{2,29})?\/?$/i.test(url.pathname);
+ const dest=new URL(canonicalOrigin);
+ if(kulwa||route.name==='kulwa-privasi'){
+  dest.pathname=kulwa?url.pathname.replace(/^\/kulwa\.html\/?$/i,'/kulwa.html'):'/kulwa-privasi.html';
+  for(const [key,value] of q)if(marketingKey(key))dest.searchParams.append(key,value);
+  return moved(dest);
+ }
+ if(['access','resume-payment','mitra'].some(k=>q.has(k)))return null;
+ if(route.name==='verify'){
+  dest.pathname='/verify.html';
+  if(q.has('c'))dest.searchParams.set('c',q.get('c'));
+  return moved(dest);
+ }
+ if(route.name==='materikulwa'){
+  dest.pathname='/admin.html';dest.hash='materikulwa';
+  return moved(dest);
+ }
+ if(['admin','certificate-admin','voice-admin','account','studio','peserta','tukangbubur'].includes(route.name)){
+  dest.pathname=route.name==='tukangbubur'?'/tukangbubur':'/'+route.name+'.html';
+  return moved(dest);
+ }
+ const slug=referralSlug(url);
+ if(!slug&&!retiredSales.has(route.name)&&!['checkout','autojualan-lp'].includes(route.name))return null;
+ if(q.has('member')&&readMemberCookie(request))return null;
+ if(slug)dest.pathname='/'+slug;
+ for(const [key,value] of q){
+  if(key==='ref'&&(slug||/^lp[123]$/i.test(value)))continue;
+  if(marketingKey(key)||key==='open-checkout'||key==='animasi')dest.searchParams.append(key,value);
+ }
+ if(q.get('member')==='required'){
+  dest.searchParams.set('member','required');
+  if(q.get('tujuan')==='district'||q.get('tujuan')==='autojualan')dest.searchParams.set('tujuan',q.get('tujuan'));
+  else if(url.pathname!=='/'&&retiredSales.has(route.name))dest.searchParams.set('tujuan','district');
+ }
+ return moved(dest);
+}
 // Preserve short links on the public domain. Redirect old sales links before counting visits.
 function affiliateDestination(url, target) {
  if(target?.channel!=='game' || ['access','mitra','open-checkout','token','resume-payment','member'].some(key=>url.searchParams.has(key)))return null;
- const legacy=['hajji.digital','www.hajji.digital'].includes(url.hostname);
- if(!legacy&&!autojualanHost(url.hostname))return null;
+ if(!autojualanHost(url.hostname))return null;
  const slug=referralSlug(url);
- if(legacy || (!slug && url.pathname!=='/')){
-  const dest=new URL(legacy?'https://autojualan.biz.id':url.origin);
-  dest.pathname=slug?'/'+slug:'/';
+ if(!slug && url.pathname!=='/'){
+  const dest=new URL(url.origin);
   for(const [key,value] of url.searchParams)if(marketingKey(key)&&key!=='ref')dest.searchParams.append(key,value);
-  if(!slug)dest.searchParams.set('ref',target.code);
+  dest.searchParams.set('ref',target.code);
   return new Response(null,{status:307,headers:{...cacheHeaders,Location:dest.href}});
  }
  const dest=new URL(url.href);
@@ -95,20 +138,14 @@ export default async function middleware(request,event){
  const navigation=request.method==='GET'||request.method==='HEAD';
  const send=(path,ref)=>{const target=new URL(url.href);target.pathname=path;target.hash='';if(ref)target.searchParams.set('ref',ref.toUpperCase());return new Response(null,{status:307,headers:{...cacheHeaders,Location:target.href}});};
  if(navigation&&!route.protected){
-  // Send public KULWA invitations to the new host before recording the visit.
-  // Never forward unknown parameters, private tokens or requests with a body.
-  const legacy=['hajji.digital','www.hajji.digital'].includes(url.hostname);
-  const kulwa=/^\/kulwa(?:\.html|\/[a-z0-9][a-z0-9-]{2,29})?\/?$/i.test(url.pathname);
-  if(legacy&&(kulwa||url.pathname==='/kulwa-privasi.html')){
-   const dest=new URL('https://autojualan.biz.id');
-   dest.pathname=url.pathname;
-   for(const [key,value] of url.searchParams)if(marketingKey(key))dest.searchParams.append(key,value);
-   return new Response(null,{status:307,headers:{...cacheHeaders,Location:dest.href}});
+  if(legacyHosts.has(url.hostname)){
+   const migration=migratePublicLink(url,route,request);
+   if(migration)return migration;
   }
   if(route.name==='checkout'){
    if(url.searchParams.has('access'))return send('/akses-member.html');
    if(['resume-payment','mitra','member'].some(k=>url.searchParams.has(k)))return send('/');
-   const dest=new URL('/',legacy?'https://autojualan.biz.id':url.origin);
+   const dest=new URL('/',url.origin);
    for(const [key,value] of url.searchParams)if(marketingKey(key)||key==='open-checkout')dest.searchParams.append(key,value);
    return new Response(null,{status:307,headers:{...cacheHeaders,Location:dest.href}});
   }
