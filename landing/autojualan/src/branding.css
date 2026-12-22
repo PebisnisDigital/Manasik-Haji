@@ -60,7 +60,8 @@ html,body{background:#090909;color-scheme:dark}
   #landing .hero .cta-baris{width:min(100%,28rem);max-width:100%;margin-inline:auto}
 }
 @media(hover:hover) and (pointer:fine){
-  #landing main a.aj-enroll-cta:hover,#landing .nav a:hover .aj-header-face,#landing #checkout #submit-order:enabled:hover{
+  #landing .nav a:hover .aj-header-face{background:#fff453!important}
+  #landing main a.aj-enroll-cta:hover,#landing #checkout #submit-order:enabled:hover{
     background:#fff453!important;transform:translate(-2px,-3px)!important;
     box-shadow:0 0 0 1px var(--aksen),calc(var(--depth) + 2px) calc(var(--depth) + 3px) 0 1px var(--edge)!important
   }
