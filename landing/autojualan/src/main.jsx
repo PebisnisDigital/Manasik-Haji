@@ -96,7 +96,21 @@ const enrollmentTitle=one('#harga h2',root)
 const enrollmentForm=one('#beli',root)
 enrollmentTitle?.setAttribute('tabindex','-1')
 const headerCta=one('.nav .kanan a.btn',root)
-if(headerCta)headerCta.setAttribute('href','#harga')
+if(headerCta){
+  headerCta.setAttribute('href','#harga')
+  // A visitor can opt into full motion for this button alone.
+  const setting=new URLSearchParams(location.search).get('animasi')
+  const key='autojualan:header-motion'
+  let fullMotion=setting==='aktif'
+  try{
+    if(fullMotion)localStorage.setItem(key,'aktif')
+    else if(setting==='otomatis')localStorage.removeItem(key)
+    else fullMotion=localStorage.getItem(key)==='aktif'
+  }catch{
+    // The explicit choice still works on this visit if storage is blocked.
+  }
+  headerCta.classList.toggle('aj-full-motion',fullMotion)
+}
 const motionPreference=matchMedia('(prefers-reduced-motion:reduce)')
 // Seeing the price section is not the same as starting to fill in the form.
 if(headerCta&&enrollmentForm){

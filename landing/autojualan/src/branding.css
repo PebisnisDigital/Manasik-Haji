@@ -88,10 +88,10 @@ html,body{background:#090909;color-scheme:dark}
 }
 @keyframes aj-header-bounce{
   0%,100%{transform:translate(0,0)}
-  18%{transform:translate(-8px,-2px) scale(1.06) rotate(-1.5deg)}
-  34%{transform:translate(-2px,1px) scale(.98)}
-  49%{transform:translate(-6px,-2px) scale(1.035) rotate(1deg)}
-  72%{transform:translate(0,0)}
+  18%{transform:translate(-11px,-2px) scale(1.08) rotate(-2deg)}
+  34%{transform:translate(-1px,1px) scale(.97)}
+  51%{transform:translate(-8px,-2px) scale(1.05) rotate(1.5deg)}
+  76%{transform:translate(0,0)}
 }
 @keyframes aj-header-glint{
   0%,34%{background-position:100% 50%}
@@ -106,16 +106,17 @@ html,body{background:#090909;color-scheme:dark}
   50%{opacity:.8}
 }
 @keyframes aj-spin{to{transform:rotate(1turn)}}
-#landing .nav .aj-header-face{animation:aj-header-bounce 1.65s ease-in-out infinite}
-#landing .nav .aj-header-face::before{animation:aj-header-glint 1.65s ease-in-out infinite}
-#landing .nav .aj-enroll-arrow{animation:aj-header-arrow .825s ease-in-out infinite}
+#landing .nav .aj-header-face{animation:aj-header-bounce 1.5s ease-in-out infinite}
+#landing .nav .aj-header-face::before{animation:aj-header-glint 1.5s ease-in-out infinite}
+#landing .nav .aj-enroll-arrow{animation:aj-header-arrow .75s ease-in-out infinite}
 @media(prefers-reduced-motion:no-preference){
   #landing #checkout[aria-busy=true] #submit-order::before{animation:aj-spin .8s linear infinite}
 }
 @media(prefers-reduced-motion:reduce){
-  #landing a.aj-enroll-cta,#landing .nav .aj-header-face,#landing #checkout #submit-order{transition:none!important;transform:none!important}
-  #landing .nav .aj-header-face,#landing .nav .aj-enroll-arrow{animation:none}
-  #landing .nav .aj-header-face::before{background:#fff;animation:aj-header-tint 3s ease-in-out infinite}
+  #landing a.aj-enroll-cta,#landing #checkout #submit-order{transition:none!important;transform:none!important}
+  #landing .nav a:not(.aj-full-motion) .aj-header-face,
+  #landing .nav a:not(.aj-full-motion) .aj-enroll-arrow{animation:none;transition:none!important;transform:none!important}
+  #landing .nav a:not(.aj-full-motion) .aj-header-face::before{background:#fff;animation:aj-header-tint 3s ease-in-out infinite}
 }
 #landing .nav a:is(.aj-resting,.aj-pressed,:active,:focus-visible) .aj-header-face,
 #landing .nav a:is(.aj-resting,.aj-pressed,:active,:focus-visible) .aj-enroll-arrow{animation:none}
