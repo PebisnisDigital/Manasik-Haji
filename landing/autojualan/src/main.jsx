@@ -398,9 +398,54 @@ const countIO=new IntersectionObserver(([e])=>{
 })
 countIO.observe(counter)
 const motionIO=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{
- target.toggleAttribute(target.matches('.dv')?'data-jalan':'data-main',isIntersecting&&!reduced)
+ target.toggleAttribute('data-jalan',isIntersecting&&!reduced)
 }))
-all('.dv,.pawai').forEach(el=>motionIO.observe(el))
+all('.dv').forEach(el=>motionIO.observe(el))
+// Measure one set including its trailing gap. Repeat only enough cards to
+// keep the viewport covered when the animation wraps back to its start.
+const formats=one('#gaya',root)
+if(formats){
+  const toggle=one('[data-format-toggle]',formats)
+  const speed=Number(formats.dataset.pixelsPerSecond)||500
+  const fullMotion=headerCta?.classList.contains('aj-full-motion')
+  let paused=reduced&&!fullMotion
+  let inView=true
+  function syncFormats(){
+    formats.toggleAttribute('data-running',inView&&!document.hidden&&!paused)
+    toggle.textContent=paused?'Putar slide':'Jeda slide'
+  }
+  for(const rail of all('.pawai .jalur',formats)){
+    const originals=[...rail.children]
+    if(!originals.length)continue
+    const viewport=rail.parentElement
+    function fillRail(){
+      const gap=parseFloat(getComputedStyle(rail).columnGap)||0
+      const width=originals[0].getBoundingClientRect().width+gap
+      if(!width)return
+      const distance=originals.length*width
+      const total=originals.length+Math.ceil(viewport.clientWidth/width)+1
+      while(rail.children.length<total){
+        const copy=originals[rail.children.length%originals.length].cloneNode(true)
+        copy.setAttribute('aria-hidden','true')
+        rail.append(copy)
+      }
+      while(rail.children.length>total)rail.lastElementChild.remove()
+      rail.style.setProperty('--loop-offset',-distance+'px')
+      rail.style.setProperty('--loop-duration',distance/speed+'s')
+    }
+    fillRail()
+    if(typeof ResizeObserver==='function')new ResizeObserver(fillRail).observe(viewport)
+    else addEventListener('resize',fillRail,{passive:true})
+  }
+  toggle.onclick=()=>{paused=!paused;syncFormats()}
+  document.addEventListener('visibilitychange',syncFormats)
+  new IntersectionObserver(([entry])=>{
+    inView=entry.isIntersecting
+    syncFormats()
+  }).observe(formats)
+  syncFormats()
+}
+
 function showMovie(data,trigger){
  const modal=document.createElement('div')
  modal.className='gt-lapis';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true')

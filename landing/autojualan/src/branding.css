@@ -194,3 +194,24 @@ html,body{background:#090909;color-scheme:dark}
 #landing .aj-platforms-visual figcaption{color:#fff;text-align:center;margin:.48rem 0 0;font-size:.8rem;font-weight:800}
 #landing .aj-platforms-cta{margin-top:1.2rem}
 @media(max-width:760px){#landing .aj-platforms{grid-template-columns:minmax(0,1fr)}#landing .aj-platforms-visual{width:min(100%,390px);margin-inline:auto}#landing .aj-platforms-copy{width:min(100%,560px);margin-inline:auto}}
+
+@keyframes aj-format-loop{
+  from{transform:translate3d(0,0,0)}
+  to{transform:translate3d(var(--loop-offset),0,0)}
+}
+#landing #gaya .pawai .jalur{animation:aj-format-loop var(--loop-duration,0s) linear infinite paused}
+#landing #gaya .pawai .jalur.balik{animation-direction:reverse}
+#landing #gaya[data-running] .pawai .jalur{animation-play-state:running}
+#landing #gaya .jumlah-gaya{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 16px}
+#landing #gaya [data-format-toggle]{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  color:var(--aksen);background:#171708;border:1px solid #776f1a;border-radius:24px;
+  min-width:120px;min-height:42px;padding:8px 15px;font:800 .84rem/1.25 system-ui,sans-serif;cursor:pointer
+}
+#landing #gaya [data-format-toggle]::before{
+  content:'';border-style:solid;border-color:transparent transparent transparent currentColor;border-width:6px 0 6px 10px
+}
+#landing #gaya[data-running] [data-format-toggle]::before{
+  width:10px;height:12px;box-sizing:border-box;border-color:currentColor;border-width:0 3px
+}
+#landing #gaya [data-format-toggle]:hover{border-color:var(--aksen)}
