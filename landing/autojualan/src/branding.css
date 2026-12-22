@@ -71,19 +71,36 @@ html,body{background:#090909;color-scheme:dark}
   transform:translate(var(--depth),var(--depth))!important;box-shadow:0 0 0 1px var(--aksen)!important;
   transition-duration:55ms!important
 }
-@keyframes aj-nudge{
-  0%,8%,16%,100%{transform:translateX(0)}
-  4%,12%{transform:translateX(.34em)}
+/* One beat, a diagonal glint, then two arrow nudges. Keep the label legible. */
+@keyframes aj-header-beat{
+  0%,16%,100%{scale:1;rotate:0deg}
+  5%{scale:1.055;rotate:-1.2deg}
+  9%{scale:.985;rotate:.7deg}
+  12%{scale:1.022;rotate:0deg}
 }
-@keyframes aj-pop{
-  0%{scale:.94}
-  60%{scale:1.035}
-  100%{scale:1}
+@keyframes aj-header-glint{
+  0%,10%{background-position:100% 50%}
+  31%,100%{background-position:0% 50%}
+}
+@keyframes aj-header-arrow{
+  0%,28%,36%,44%,100%{transform:translateX(0)}
+  32%,40%{transform:translateX(.32em)}
 }
 @keyframes aj-spin{to{transform:rotate(1turn)}}
 @media(prefers-reduced-motion:no-preference){
-  #landing main .aj-enroll-cta.aj-arrived{animation:aj-pop .32s ease-out}
-  #landing main .aj-in-view .aj-enroll-arrow{animation:aj-nudge 4s .5s ease-in-out infinite}
+  #landing .nav a.aj-enroll-cta:not(.aj-resting,.aj-pressed,:active,:focus-visible){
+    --cycle:3.8s .35s ease-in-out infinite;
+    isolation:isolate;
+    animation:aj-header-beat var(--cycle)
+  }
+  #landing .nav a.aj-enroll-cta:not(.aj-resting,.aj-pressed,:active,:focus-visible)::before{
+    content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:6px;
+    background:linear-gradient(112deg,transparent 42%,#fff9 46%,#fffd 49%,transparent 50% 51%,#fff9 52% 53%,transparent 54%) 100% 50% / 260% 100% no-repeat;
+    animation:aj-header-glint var(--cycle)
+  }
+  #landing .nav a.aj-enroll-cta:not(.aj-resting,.aj-pressed,:active,:focus-visible) .aj-enroll-arrow{
+    animation:aj-header-arrow var(--cycle)
+  }
   #landing #checkout[aria-busy=true] #submit-order::before{animation:aj-spin .8s linear infinite}
 }
 @media(prefers-reduced-motion:reduce){
