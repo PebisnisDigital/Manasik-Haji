@@ -98,12 +98,10 @@ enrollmentTitle?.setAttribute('tabindex','-1')
 const headerCta=one('.nav .kanan a.btn',root)
 if(headerCta)headerCta.setAttribute('href','#harga')
 const motionPreference=matchMedia('(prefers-reduced-motion:reduce)')
-// Let the sticky CTA rest while the visitor is filling in the form or reviewing payment.
-if(headerCta&&enrollmentForm&&typeof IntersectionObserver==='function'){
-  const checkoutVisibility=new IntersectionObserver(([entry])=>{
-    headerCta.classList.toggle('aj-resting',entry.isIntersecting)
-  },{rootMargin:'-100px 0px 0px'})
-  checkoutVisibility.observe(enrollmentForm)
+// Seeing the price section is not the same as starting to fill in the form.
+if(headerCta&&enrollmentForm){
+  enrollmentForm.addEventListener('focusin',()=>headerCta.classList.add('aj-resting'))
+  enrollmentForm.addEventListener('focusout',()=>headerCta.classList.remove('aj-resting'))
 }
 for(const link of all('a.btn[href="#beli"], a.btn[href="#harga"]',root)){
   link.classList.add('aj-enroll-cta')
@@ -111,7 +109,14 @@ for(const link of all('a.btn[href="#beli"], a.btn[href="#harga"]',root)){
   const arrow=document.createElement('span')
   arrow.className='aj-enroll-arrow'
   arrow.setAttribute('aria-hidden','true')
-  link.replaceChildren('Daftar Sekarang ',arrow)
+  if(link===headerCta){
+    const face=document.createElement('span')
+    face.className='aj-header-face'
+    face.append('Daftar Sekarang ',arrow)
+    link.replaceChildren(face)
+  }else{
+    link.replaceChildren('Daftar Sekarang ',arrow)
+  }
 }
 function syncEnrollmentOffset(){
   const nav=one('.nav .bar',root), strip=one('.promo-strip',root)

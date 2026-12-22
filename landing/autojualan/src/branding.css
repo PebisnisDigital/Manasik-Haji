@@ -27,7 +27,7 @@ html,body{background:#090909;color-scheme:dark}
 }
 #landing .btn:hover,#landing .am-tautan:hover,#landing .hero-demo-suara:hover,#landing .tlp-putar:hover{background:var(--aksen-muda)!important}
 #landing #harga{scroll-margin-top:var(--aj-enroll-offset,132px)}
-#landing a.aj-enroll-cta,#landing #checkout #submit-order{
+#landing main a.aj-enroll-cta,#landing .aj-header-face,#landing #checkout #submit-order{
   --depth:6px;--edge:#fff;
   position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.8em;
   box-sizing:border-box;min-height:64px;max-width:100%;padding:.75rem 1.6rem;
@@ -39,7 +39,6 @@ html,body{background:#090909;color-scheme:dark}
   transition:transform .15s cubic-bezier(.2,1.65,.4,1),box-shadow .13s ease-out,background-color .12s ease-out!important;
 }
 #landing .hero a.aj-enroll-cta{--depth:8px;min-height:72px;font-size:clamp(1.2rem,4vw,1.4rem);padding-inline:2rem}
-#landing .nav a.aj-enroll-cta{--depth:3px;min-height:44px;font-size:.8rem;padding:.45rem .85rem;white-space:nowrap;gap:.5em}
 #landing .aj-enroll-arrow{
   position:relative;display:block;width:1.35em;height:.2em;background:currentColor;flex:none
 }
@@ -53,59 +52,74 @@ html,body{background:#090909;color-scheme:dark}
 #landing #checkout[aria-busy=true] #submit-order::before{
   content:'';width:1em;height:1em;border:3px solid;border-right-color:transparent;border-radius:50%
 }
-#landing a.aj-enroll-cta:focus-visible,#landing #checkout #submit-order:focus-visible{outline:3px solid var(--edge);outline-offset:5px}
+#landing a.aj-enroll-cta:focus-visible,#landing #checkout #submit-order:focus-visible{outline:3px solid var(--edge,#fff);outline-offset:5px}
 #landing #harga h2:focus,#landing #checkout #dialog-title:focus{outline:none}
 @media(max-width:600px){
   #landing main a.aj-enroll-cta{width:min(100%,28rem);padding-inline:.55rem;font-size:clamp(1rem,4.8vw,1.15rem)}
   #landing main .hero a.aj-enroll-cta{font-size:clamp(1.05rem,5.2vw,1.3rem)}
   #landing .hero .cta-baris{width:min(100%,28rem);max-width:100%;margin-inline:auto}
-  #landing .nav a.aj-enroll-cta{font-size:.72rem;padding-inline:.5rem}
 }
 @media(hover:hover) and (pointer:fine){
-  #landing a.aj-enroll-cta:hover,#landing #checkout #submit-order:enabled:hover{
+  #landing main a.aj-enroll-cta:hover,#landing .nav a:hover .aj-header-face,#landing #checkout #submit-order:enabled:hover{
     background:#fff453!important;transform:translate(-2px,-3px)!important;
     box-shadow:0 0 0 1px var(--aksen),calc(var(--depth) + 2px) calc(var(--depth) + 3px) 0 1px var(--edge)!important
   }
 }
-#landing a.aj-enroll-cta:is(:active,.aj-pressed),#landing #checkout #submit-order:enabled:active{
+#landing main a.aj-enroll-cta:is(:active,.aj-pressed),#landing .nav a:is(:active,.aj-pressed) .aj-header-face,#landing #checkout #submit-order:enabled:active{
   transform:translate(var(--depth),var(--depth))!important;box-shadow:0 0 0 1px var(--aksen)!important;
   transition-duration:55ms!important
 }
-/* One beat, a diagonal glint, then two arrow nudges. Keep the label legible. */
-@keyframes aj-header-beat{
-  0%,16%,100%{scale:1;rotate:0deg}
-  5%{scale:1.055;rotate:-1.2deg}
-  9%{scale:.985;rotate:.7deg}
-  12%{scale:1.022;rotate:0deg}
+/* The link stays put, even while the yellow face moves. */
+#landing .nav a.aj-enroll-cta{
+  display:inline-flex;padding:0;min-height:44px;align-items:center;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  transform:none!important;touch-action:manipulation;-webkit-tap-highlight-color:transparent
+}
+#landing .nav .aj-header-face{
+  --depth:3px;isolation:isolate;min-height:44px;font-size:.8rem;
+  padding:.45rem .85rem;white-space:nowrap;gap:.5em
+}
+@media(max-width:600px){
+  #landing .nav .aj-header-face{font-size:.72rem;padding-inline:.5rem}
+}
+#landing .nav .aj-header-face::before{
+  content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:6px;
+  background:linear-gradient(112deg,transparent 40%,#fff9 44%,#fff 49%,transparent 50% 51%,#fffd 52% 54%,transparent 55%) 100% 50% / 250% 100% no-repeat
+}
+@keyframes aj-header-bounce{
+  0%,100%{transform:translate(0,0)}
+  18%{transform:translate(-8px,-2px) scale(1.06) rotate(-1.5deg)}
+  34%{transform:translate(-2px,1px) scale(.98)}
+  49%{transform:translate(-6px,-2px) scale(1.035) rotate(1deg)}
+  72%{transform:translate(0,0)}
 }
 @keyframes aj-header-glint{
-  0%,10%{background-position:100% 50%}
-  31%,100%{background-position:0% 50%}
+  0%,34%{background-position:100% 50%}
+  100%{background-position:0% 50%}
 }
 @keyframes aj-header-arrow{
-  0%,28%,36%,44%,100%{transform:translateX(0)}
-  32%,40%{transform:translateX(.32em)}
+  0%,100%{transform:translateX(-.18em)}
+  50%{transform:translateX(.32em)}
+}
+@keyframes aj-header-tint{
+  0%,100%{opacity:0}
+  50%{opacity:.8}
 }
 @keyframes aj-spin{to{transform:rotate(1turn)}}
+#landing .nav .aj-header-face{animation:aj-header-bounce 1.65s ease-in-out infinite}
+#landing .nav .aj-header-face::before{animation:aj-header-glint 1.65s ease-in-out infinite}
+#landing .nav .aj-enroll-arrow{animation:aj-header-arrow .825s ease-in-out infinite}
 @media(prefers-reduced-motion:no-preference){
-  #landing .nav a.aj-enroll-cta:not(.aj-resting,.aj-pressed,:active,:focus-visible){
-    --cycle:3.8s .35s ease-in-out infinite;
-    isolation:isolate;
-    animation:aj-header-beat var(--cycle)
-  }
-  #landing .nav a.aj-enroll-cta:not(.aj-resting,.aj-pressed,:active,:focus-visible)::before{
-    content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:6px;
-    background:linear-gradient(112deg,transparent 42%,#fff9 46%,#fffd 49%,transparent 50% 51%,#fff9 52% 53%,transparent 54%) 100% 50% / 260% 100% no-repeat;
-    animation:aj-header-glint var(--cycle)
-  }
-  #landing .nav a.aj-enroll-cta:not(.aj-resting,.aj-pressed,:active,:focus-visible) .aj-enroll-arrow{
-    animation:aj-header-arrow var(--cycle)
-  }
   #landing #checkout[aria-busy=true] #submit-order::before{animation:aj-spin .8s linear infinite}
 }
 @media(prefers-reduced-motion:reduce){
-  #landing a.aj-enroll-cta,#landing #checkout #submit-order{transition:none!important;transform:none!important}
+  #landing a.aj-enroll-cta,#landing .nav .aj-header-face,#landing #checkout #submit-order{transition:none!important;transform:none!important}
+  #landing .nav .aj-header-face,#landing .nav .aj-enroll-arrow{animation:none}
+  #landing .nav .aj-header-face::before{background:#fff;animation:aj-header-tint 3s ease-in-out infinite}
 }
+#landing .nav a:is(.aj-resting,.aj-pressed,:active,:focus-visible) .aj-header-face,
+#landing .nav a:is(.aj-resting,.aj-pressed,:active,:focus-visible) .aj-enroll-arrow{animation:none}
+#landing .nav a:is(.aj-resting,.aj-pressed,:active,:focus-visible) .aj-header-face::before{content:none}
 #landing main>section.hero .btn-garis{background:#12120c!important;border-color:var(--bingkai)!important;color:var(--aksen)!important}
 #landing main>section.hero .btn-garis:hover{background:var(--hangat)!important}
 #landing main>section.hero .bebas{background:#1c1b0d!important;border-color:#514e19!important}
