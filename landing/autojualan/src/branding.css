@@ -89,9 +89,9 @@ html,body{background:#090909;color-scheme:dark}
 }
 @keyframes aj-header-bounce{
   0%,100%{transform:translate(0,0)}
-  18%{transform:translate(-11px,-2px) scale(1.08) rotate(-2deg)}
+  18%{transform:translate(-12px,-2px) scale(1.09) rotate(-2.4deg)}
   34%{transform:translate(-1px,1px) scale(.97)}
-  51%{transform:translate(-8px,-2px) scale(1.05) rotate(1.5deg)}
+  51%{transform:translate(-9px,-2px) scale(1.055) rotate(1.8deg)}
   76%{transform:translate(0,0)}
 }
 @keyframes aj-header-glint{
@@ -100,7 +100,7 @@ html,body{background:#090909;color-scheme:dark}
 }
 @keyframes aj-header-arrow{
   0%,100%{transform:translateX(-.18em)}
-  50%{transform:translateX(.32em)}
+  50%{transform:translateX(.38em)}
 }
 @keyframes aj-header-tint{
   0%,100%{opacity:0}

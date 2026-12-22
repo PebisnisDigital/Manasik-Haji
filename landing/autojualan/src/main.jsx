@@ -98,7 +98,7 @@ enrollmentTitle?.setAttribute('tabindex','-1')
 const headerCta=one('.nav .kanan a.btn',root)
 if(headerCta){
   headerCta.setAttribute('href','#harga')
-  // A visitor can opt into full motion for this button alone.
+  // Full motion is limited to the header and the reasons grid.
   const setting=new URLSearchParams(location.search).get('animasi')
   const key='autojualan:header-motion'
   let fullMotion=setting==='aktif'
@@ -132,6 +132,54 @@ for(const link of all('a.btn[href="#beli"], a.btn[href="#harga"]',root)){
     link.replaceChildren('Daftar Sekarang ',arrow)
   }
 }
+// Keep a single moving highlight, in reading order. On short screens skip
+// cards outside the viewport rather than spending several turns off screen.
+const reasons=one('#alasan-ikut',root)
+if(reasons){
+  const cards=all('.aj-alasan-list li',reasons)
+  reasons.classList.toggle('aj-full-motion',headerCta?.classList.contains('aj-full-motion')??false)
+  const visible=new Set()
+  let current=null,waiting=false
+  function showReason(next){
+    const previous=current
+    previous?.classList.remove('aj-highlight')
+    current=next
+    waiting=false
+    if(!next)return
+    const from=previous&&visible.has(previous)?previous:next
+    next.style.setProperty('--from-x',(from.offsetLeft-next.offsetLeft)+'px')
+    next.style.setProperty('--from-y',(from.offsetTop-next.offsetTop)+'px')
+    next.style.setProperty('--from-height',String(from.offsetHeight/next.offsetHeight))
+    next.classList.toggle('aj-next-row',from.offsetTop!==next.offsetTop)
+    next.classList.add('aj-highlight')
+  }
+  function syncReasons(){
+    if(document.hidden)showReason(null)
+    else if(!visible.has(current))showReason(cards.find(card=>visible.has(card))??null)
+  }
+  reasons.addEventListener('animationend',event=>{
+    if(event.target!==current||event.animationName!=='aj-reason-turn')return
+    const onScreen=cards.filter(card=>visible.has(card))
+    if(onScreen.length>1)showReason(onScreen[(onScreen.indexOf(current)+1)%onScreen.length])
+    else waiting=true
+  })
+  if(typeof IntersectionObserver==='function'){
+    const observer=new IntersectionObserver(entries=>{
+      for(const {target,intersectionRatio} of entries){
+        if(intersectionRatio>=.5)visible.add(target)
+        else if(intersectionRatio<.25)visible.delete(target)
+      }
+      syncReasons()
+      if(visible.size>1&&waiting)showReason(cards.find(card=>visible.has(card)&&card!==current))
+    },{rootMargin:'-104px 0px 0px',threshold:[.25,.5]})
+    cards.forEach(card=>observer.observe(card))
+    document.addEventListener('visibilitychange',syncReasons)
+  }else{
+    cards.forEach(card=>visible.add(card))
+    syncReasons()
+  }
+}
+
 function syncEnrollmentOffset(){
   const nav=one('.nav .bar',root), strip=one('.promo-strip',root)
   const offset=Math.ceil((nav?.getBoundingClientRect().height||0)+(strip?.getBoundingClientRect().height||0))+20
