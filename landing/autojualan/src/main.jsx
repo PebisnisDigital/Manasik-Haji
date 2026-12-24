@@ -524,59 +524,5 @@ for(const [selector,items] of [['#monet',media.gaya],['#gaya-terbaru',media.baru
  const list=one('.gt-daftar',wrap)
  all('.gt-panah',wrap).forEach((b,i)=>b.onclick=()=>list.scrollBy({left:(i?1:-1)*stride(list),behavior:'smooth'}))
 }
-// One instance per video. Each card re-enters on the right only after it
-// has fully cleared the left edge, keeping the loop and tab order distinct.
-function initTopicGallery(){
-  const panel=one('#tp-panel')
-  const template=one('#tp-card').content
-  const byId=new Map(media.topik.flatMap(group=>group.videos.map(clip=>[clip.id,clip])))
-  const ids=['edu-langit-biru','edu-minyak-air','ac-dingin','sains-senja',
-    'borobudur','gorengan','gigi','charger','cvt','edu-since-for']
-  const cards=ids.map((id,index)=>{
-    const clip=byId.get(id)
-    const card=template.firstElementChild.cloneNode(true)
-    const button=one('button',card)
-    if(id==='ac-dingin'){
-      // Approved reconstructed testimonial: static original PNG, not a video.
-      const image=one('img',card)
-      image.src='/landing/newlp/testi-nadira.png'
-      image.alt='Rekonstruksi testimoni Nadira yang disetujui member'
-      image.width=1086
-      image.height=2048
-      image.style.cssText='display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:contain;object-position:center;background:transparent'
-      button.replaceWith(image)
-      one('figcaption b',card).textContent='Nadira • Rekonstruksi testimoni yang disetujui member'
-      one('figcaption small',card).remove()
-    }else{
-      one('img',card).src=clip.poster
-      one('figcaption b',card).textContent=clip.title
-      one('figcaption small',card).textContent=clip.style+' · '+clip.dur
-      button.setAttribute('aria-label','Putar video: '+clip.title)
-      button.onclick=()=>showMovie({nama:clip.title,judul:clip.style+' · '+clip.dur,penuh:clip.src,poster:clip.poster},button)
-    }
-    card.style.setProperty('--slot',index+1-ids.length)
-    panel.append(card)
-    return card
-  })
-  const speed=Number(panel.dataset.pixelsPerSecond)
-  const fullMotion=headerCta?.classList.contains('aj-full-motion')
-  function layout(){
-    const gap=parseFloat(getComputedStyle(panel).columnGap)
-    const step=cards[0].getBoundingClientRect().width+gap
-    const distance=step*cards.length
-    panel.style.setProperty('--start-x',distance-step+'px')
-    panel.style.setProperty('--end-x',-step+'px')
-    panel.style.setProperty('--step-time',step/speed+'s')
-    panel.style.setProperty('--lap-time',distance/speed+'s')
-    const slide=(!motionPreference.matches||fullMotion)&&distance-step>=panel.clientWidth
-    panel.toggleAttribute('data-slide',slide)
-  }
-  layout()
-  if(typeof ResizeObserver==='function')new ResizeObserver(layout).observe(panel)
-  else addEventListener('resize',layout,{passive:true})
-  motionPreference.addEventListener?.('change',layout)
-  new IntersectionObserver(([entry])=>panel.toggleAttribute('data-in-view',entry.isIntersecting)).observe(panel)
-}
-initTopicGallery()
 
 if(location.hash)requestAnimationFrame(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView())

@@ -279,3 +279,28 @@ html,body{background:#090909;color-scheme:dark}
 
 /* Keep the compact testimonial caption adjacent to the image, with clear contrast. */
 #landing #monet .monet-bukti .aj-testimonial-disclosure{display:block;margin:.65rem 0 0!important;padding:0!important;background:transparent!important;color:#fff!important;border:none!important;border-radius:0!important;font-size:clamp(.9rem,1.3vw,1rem)!important;line-height:1.45;font-weight:650;opacity:1!important;text-align:center!important}
+
+
+/* Static testimonials: two equal tracks wrap seamlessly with no video interaction. */
+@keyframes aj-testimonial-loop{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+#landing #topik #tp-panel.aj-testimonial-panel{
+  display:block!important;overflow:hidden!important;scrollbar-width:none;scroll-snap-type:none!important
+}
+#landing #topik #tp-panel.aj-testimonial-panel::-webkit-scrollbar{display:none}
+#landing #topik .aj-testimonial-rail{
+  display:inline-flex!important;width:max-content!important;max-width:none!important;
+  animation:aj-testimonial-loop 2.926s linear infinite!important;
+  animation-play-state:running!important;will-change:transform
+}
+#landing #topik .aj-testimonial-run{display:flex;flex:0 0 auto;align-items:center}
+#landing #topik .aj-testimonial-run .tp-kartu{
+  width:240px!important;flex:0 0 240px!important;max-width:none!important;margin:0 16px 0 0!important
+}
+#landing #topik .aj-testimonial-run img{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:contain;background:transparent}
+@media(max-width:385px){
+  #landing #topik .aj-testimonial-run .tp-kartu{width:62vw!important;flex-basis:62vw!important}
+  #landing #topik .aj-testimonial-rail{animation-duration:2.5s!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #landing #topik .aj-testimonial-rail{animation:aj-testimonial-loop 2.926s linear infinite!important}
+}
