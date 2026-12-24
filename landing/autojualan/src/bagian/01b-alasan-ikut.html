@@ -25,27 +25,25 @@
 #landing .aj-alasan .cta-seksi{margin-top:1.25rem}
 @media(max-width:920px){#landing .aj-alasan-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}}
 @media(max-width:345px){#landing .aj-alasan-list li{padding:.62rem}}
-/* One five-second turn: move the outline for 1s, zoom for 3s, settle for 1s. */
+/* One second per card: highlight immediately, grow and settle in 200ms. */
 #landing .aj-alasan-list li.aj-highlight{
-  z-index:1;animation:aj-reason-turn 5s ease-in-out both
+  z-index:1;animation:aj-reason-turn 1s ease-in-out both
 }
 #landing .aj-alasan-list li.aj-highlight::after{
   content:'';position:absolute;inset:-1px;pointer-events:none;border-radius:inherit;
   border:2px solid #ffea00;box-shadow:0 0 18px #ffea0038,inset 0 0 24px #ffea000a;
-  transform-origin:top left;animation:aj-reason-pass 1s ease-in-out both
+  transform-origin:top left;animation:aj-reason-pass .2s ease-out both
 }
 #landing .aj-alasan-list li.aj-next-row{--between-rows:0}
-#landing .aj-alasan-list li.aj-highlight h3{animation:aj-reason-title 1s ease-out both}
+#landing .aj-alasan-list li.aj-highlight h3{animation:aj-reason-title .2s ease-out both}
 @keyframes aj-reason-pass{
-  from{transform:translate(var(--from-x),var(--from-y)) scaleY(var(--from-height))}
-  50%{opacity:var(--between-rows,.38)}
-  to{transform:translate(0,0) scaleY(1)}
+  from{opacity:.55}
+  to{opacity:1}
 }
 @keyframes aj-reason-title{from{color:white}to{color:#ffea00}}
 @keyframes aj-reason-turn{
-  0%{background-color:#191917;transform:scale(1)}
-  20%{background-color:#302b10;transform:scale(1)}
-  80%{background-color:#39310c;transform:scale(var(--reason-zoom))}
+  0%{background-color:#302b10;transform:scale(1)}
+  20%,80%{background-color:#39310c;transform:scale(var(--reason-zoom))}
   100%{background-color:#302b10;transform:scale(1)}
 }
 @media(max-width:920px){
