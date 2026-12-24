@@ -3,6 +3,9 @@ import './preview.css'
 import './branding.css'
 import './manual-invoice.css'
 import './registration.css'
+import './day.css'
+import './theme-switch.css'
+import {initTheme} from './theme-switch.js'
 
 // Setiap bagian halaman dapat diedit terpisah di folder bagian.
 const files = import.meta.glob('./bagian/*.html',{query:'?raw',import:'default',eager:true})
@@ -108,6 +111,7 @@ const one=(s,p=document)=>p.querySelector(s)
 const all=(s,p=document)=>[...p.querySelectorAll(s)]
 const root=one('#landing')
 root.innerHTML=sections.shift()+'<main id="atas">'+sections.slice(0,-1).join('')+'</main>'+sections.at(-1)
+initTheme(root)
 import('./memberLogin.js').catch(() => {
   for (const link of all('[data-member-login]')) link.href = '/akses-member.html?tujuan=autojualan'
 })

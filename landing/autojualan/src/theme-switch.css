@@ -1,0 +1,11 @@
+/* The toggle is only an extra header control; other theme rules remain unchanged. */
+#landing .nav .aj-theme-toggle{appearance:none;display:grid!important;place-items:center;width:44px;height:44px;flex:0 0 44px;box-sizing:border-box;padding:0;margin:0 10px 0 0;border:2px solid #ffea00!important;border-radius:999px;background:#191918!important;color:#ffea00!important;cursor:pointer;line-height:1;touch-action:manipulation;position:relative;z-index:1;-webkit-tap-highlight-color:transparent}
+#landing .nav .aj-theme-toggle .aj-theme-icon{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#landing .nav .aj-theme-toggle .aj-theme-moon{display:none}
+html[data-aj-theme="day"] #landing .nav .aj-theme-toggle{background:#fff!important;color:#121212!important;border-color:#121212!important}
+html[data-aj-theme="day"] #landing .nav .aj-theme-toggle .aj-theme-moon{display:block}
+html[data-aj-theme="day"] #landing .nav .aj-theme-toggle .aj-theme-sun{display:none}
+#landing .nav .aj-theme-toggle:focus-visible{outline:3px solid #ffea00!important;outline-offset:3px}
+html[data-aj-theme="day"] #landing .nav .aj-theme-toggle:focus-visible{outline-color:#121212!important}
+@media(hover:hover) and (pointer:fine){#landing .nav .aj-theme-toggle:hover{background:#ffea00!important;color:#121212!important}}
+@media(max-width:390px){#landing .nav .bar{gap:.4rem}#landing .nav .kanan{gap:.5rem}#landing .nav .logo{min-width:0}#landing .nav .logo img{max-width:100%}}

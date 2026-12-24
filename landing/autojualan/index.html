@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id" data-checkout-title="DAFTAR AUTOJUALAN" class="__variable_b2b8b6 __variable_b70d07 __variable_2147f8 __variable_d91d10">
+<html lang="id" data-aj-theme="night" data-checkout-title="DAFTAR AUTOJUALAN" class="__variable_b2b8b6 __variable_b70d07 __variable_2147f8 __variable_d91d10">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,6 +7,10 @@
 <meta name="referrer" content="no-referrer">
 <title>AUTOJUALAN</title>
 <meta name="theme-color" content="#0a0a0a">
+<script>
+try { if (localStorage.getItem('autojualan:theme') === 'day') { document.documentElement.dataset.ajTheme = 'day'; document.querySelector('meta[name="theme-color"]').content = '#ffffff'; } } catch {}
+</script>
+<style>html[data-aj-theme="day"],html[data-aj-theme="day"] body{background:#fff;color-scheme:light}</style>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/pwa-apple-180.png">
 <link rel="icon" type="image/png" sizes="64x64" href="/icon.png?v=autojualan">
