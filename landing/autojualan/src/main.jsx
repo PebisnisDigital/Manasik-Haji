@@ -44,13 +44,42 @@ files[galleryPart]=files[galleryPart]
  .replace(/<div class="crs-cap"><div class="crs-no">[^<]*<\/div><div class="crs-title">[^<]*<\/div><\/div>/g,'')
  .replace(/<div class="crs-foot">[\s\S]*?<\/div>/g,'')
  .replace('Bikin video seperti ini →','SERAHKAN SAMA AUTOJUALAN →')
+// Build both matching runs with the section markup. This keeps the marquee
+// independent of Web Animations / ResizeObserver and later script execution.
+files[galleryPart]=files[galleryPart].replace(/<div class="crs-track">([\s\S]*?)<\/button><\/div>/,
+ (_,cards)=>{
+  const original=cards+'</button>'
+  const duplicate=original.replace(/<button /g,'<button aria-hidden="true" tabindex="-1" ')
+  return '<div class="crs-track" data-aj-rolling><div class="aj-slide-rail"><div class="aj-slide-set">'+original+'</div><div class="aj-slide-set aj-slide-copy" aria-hidden="true">'+duplicate+'</div></div></div>'
+ })
 const galleryStyle=document.createElement('style')
 galleryStyle.textContent=`
- #bukti .crs-track{scrollbar-width:none}
- #bukti .crs-track[data-aj-rolling]{display:block!important;overflow:hidden!important;scroll-snap-type:none!important;scroll-behavior:auto!important;padding:0}
- #bukti .aj-slide-rail{display:flex;align-items:stretch;gap:16px;width:max-content;will-change:transform}
- #bukti .aj-slide-rail>.crs-card{flex:0 0 auto;width:clamp(158px,22vw,240px);scroll-snap-align:none}
- #bukti .crs-track::-webkit-scrollbar{display:none}
+ @keyframes aj-proof-loop{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+ #landing #bukti .crs-track{scrollbar-width:none}
+ #landing #bukti .crs-track[data-aj-rolling]{display:block!important;overflow:hidden!important;scroll-snap-type:none!important;scroll-behavior:auto!important;padding:0}
+ #landing #bukti .aj-slide-rail{
+  display:inline-flex!important;width:max-content!important;max-width:none!important;
+  align-items:stretch;will-change:transform;
+  animation:aj-proof-loop 27.794s linear infinite!important;animation-play-state:running!important
+ }
+ #landing #bukti .aj-slide-set{display:flex;flex:0 0 auto;align-items:stretch}
+ #landing #bukti .aj-slide-set>.crs-card{
+  box-sizing:border-box;flex:0 0 240px;width:240px;margin-right:16px;scroll-snap-align:none
+ }
+ #landing #bukti .crs-track::-webkit-scrollbar{display:none}
+ @media(max-width:1000px){
+  #landing #bukti .aj-slide-rail{animation-duration:23.451s!important}
+  #landing #bukti .aj-slide-set>.crs-card{flex-basis:200px;width:200px}
+ }
+ @media(max-width:600px){
+  #landing #bukti .aj-slide-rail{animation-duration:24.489s!important}
+  #landing #bukti .aj-slide-set>.crs-card{flex-basis:158px;width:158px}
+ }
+ @media(prefers-reduced-motion:reduce){
+  #landing #bukti[data-aj-system-motion] .crs-track[data-aj-rolling]{overflow-x:auto!important}
+  #landing #bukti[data-aj-system-motion] .aj-slide-rail{animation:none!important;transform:none!important}
+  #landing #bukti[data-aj-system-motion] .aj-slide-copy{display:none!important}
+ }
 `
 document.head.append(galleryStyle)
 const dailyGalleryPart='./bagian/07-gaya-terbaru.html'
@@ -335,88 +364,29 @@ hero.addEventListener('webkitbeginfullscreen',syncHeroCenterPlay)
 hero.addEventListener('webkitendfullscreen',syncHeroCenterPlay)
 syncHeroCenterPlay()
 function stride(row){return row.children[1].offsetLeft-row.children[0].offsetLeft}
-const track=one('.crs-track')
-let activeCard,galleryAnimation=null,galleryRail=null,galleryResize=null
+const track=one('#bukti .crs-track')
+let activeCard
 const galleryCards=all('.crs-card',track)
-function syncGalleryMotion(){
- if(!galleryAnimation)return
- if(document.hidden||motionPreference.matches)galleryAnimation.pause()
- else galleryAnimation.play()
+const originalCount=all('.aj-slide-set:not(.aj-slide-copy) .crs-card',track).length
+// The marquee is always on by default, as explicitly requested. An explicit
+// animasi=otomatis visit still offers a system-motion-sensitive alternative.
+if(new URLSearchParams(location.search).get('animasi')==='otomatis'){
+ one('#bukti',root).setAttribute('data-aj-system-motion','')
 }
-function startGalleryMotion(){
- if(galleryRail||galleryCards.length<2||typeof track.animate!=='function')return
- galleryRail=document.createElement('div')
- galleryRail.className='aj-slide-rail'
- track.setAttribute('data-aj-rolling','')
- track.scrollLeft=0
- galleryCards.forEach(card=>galleryRail.append(card))
- let seam
- // Clone enough of the beginning to cover the whole viewport at the loop seam.
- galleryCards.forEach((card,index)=>{
-  const copy=card.cloneNode(true)
-  copy.setAttribute('aria-hidden','true')
-  copy.tabIndex=-1
-  copy.onclick=()=>playGalleryCard(copy,index)
-  if(!seam)seam=copy
-  galleryRail.append(copy)
- })
- track.append(galleryRail)
- let duration=0
- function rebuild(){
-  const distance=seam.offsetLeft-galleryCards[0].offsetLeft
-  if(distance<=0)return
-  const nextDuration=distance/(track.clientWidth<560?.135:.175)
-  if(galleryAnimation&&duration===nextDuration)return
-  const previous=duration?((Number(galleryAnimation?.currentTime)||0)%duration)/duration:0
-  galleryAnimation?.cancel()
-  duration=nextDuration
-  galleryAnimation=galleryRail.animate([{transform:'translate3d(0,0,0)'},{transform:'translate3d(-'+distance+'px,0,0)'}],
-   {duration,iterations:Infinity,easing:'linear'})
-  galleryAnimation.currentTime=previous*duration
-  syncGalleryMotion()
- }
- rebuild()
- if(typeof ResizeObserver==='function'){galleryResize=new ResizeObserver(rebuild);galleryResize.observe(track)}
-}
-function stopGalleryMotion(){
- if(!galleryRail)return
- stopCard()
- galleryResize?.disconnect();galleryResize=null
- galleryAnimation?.cancel();galleryAnimation=null
- galleryCards.forEach(card=>track.append(card))
- galleryRail.remove();galleryRail=null
- track.removeAttribute('data-aj-rolling')
-}
-if(!reduced)startGalleryMotion()
-document.addEventListener('visibilitychange',syncGalleryMotion)
-motionPreference.addEventListener?.('change',()=>{
- if(motionPreference.matches)stopGalleryMotion()
- else startGalleryMotion()
-})
-// Keyboard users can reveal a focused original card, without stopping the loop.
-track.addEventListener('focusin',event=>{
- const card=event.target.closest('.crs-card')
- if(!galleryAnimation||!card?.matches(':focus-visible'))return
- const bounds=card.getBoundingClientRect(),viewport=track.getBoundingClientRect()
- if(bounds.left<viewport.left||bounds.right>viewport.right){
-  const elapsed=(card.offsetLeft-galleryCards[0].offsetLeft)/(track.clientWidth<560?.135:.175)
-  galleryAnimation.currentTime=Math.max(0,elapsed)
- }
-})
 function stopCard(){
  if(!activeCard)return
  const v=one('video',activeCard)
  v.pause();v.remove();one('.crs-play',activeCard).hidden=false
- activeCard.setAttribute('aria-pressed','false');activeCard=null;syncGalleryMotion()
+ activeCard.setAttribute('aria-pressed','false');activeCard=null
 }
 function playGalleryCard(card,i){
  const was=activeCard===card;stopCard();if(was)return
  const v=document.createElement('video')
- v.src=media.demo[i%galleryCards.length].src;v.playsInline=true
+ v.src=media.demo[i%originalCount].src;v.playsInline=true
  one('.crs-media',card).append(v);one('.crs-play',card).hidden=true
  card.setAttribute('aria-pressed','true');activeCard=card
  v.onended=stopCard;v.addEventListener('silence',stopCard)
- focusSound(v);syncGalleryMotion()
+ focusSound(v)
 }
 galleryCards.forEach((card,i)=>card.onclick=()=>playGalleryCard(card,i))
 new IntersectionObserver(([e])=>{if(!e.isIntersecting)stopCard()},{threshold:0}).observe(track)
