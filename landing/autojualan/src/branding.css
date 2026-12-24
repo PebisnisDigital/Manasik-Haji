@@ -261,3 +261,14 @@ html,body{background:#090909;color-scheme:dark}
 @media(max-width:760px){
   #landing .aj-hero-scrim{background:linear-gradient(to bottom,rgba(0,0,0,.52) 0%,rgba(0,0,0,.52) calc(100% - 44px),rgba(0,0,0,0) calc(100% - 28px))}
 }
+
+/* Official square brand icon in the about section, without an old caption. */
+#landing #apa-itu-autojualan .aj-tentang-icon{display:grid;place-items:center;min-width:0}
+#landing #apa-itu-autojualan .aj-tentang-icon img{
+  width:min(100%,390px);height:auto;aspect-ratio:1;object-fit:contain;
+  padding:0;background:transparent;border:0!important;border-radius:12px;
+  box-shadow:none!important;transform:none!important
+}
+@media(max-width:760px){
+  #landing #apa-itu-autojualan .aj-tentang-icon img{width:min(76%,260px)}
+}
