@@ -272,3 +272,7 @@ html,body{background:#090909;color-scheme:dark}
 @media(max-width:760px){
   #landing #apa-itu-autojualan .aj-tentang-icon img{width:min(76%,260px)}
 }
+
+/* Separate the historical distribution metric from the illustrative background. */
+#landing #sudah-dibuat .dv-reference{display:block;max-width:100%;margin:0 auto .8rem;padding:.6rem .85rem;background:#090909;color:#fff;border:1px solid #ffea00;border-radius:.55rem;text-align:center;font-size:.88rem;line-height:1.4;font-weight:700}
+#landing #sudah-dibuat .dv-sub{font-size:clamp(1.05rem,3.7vw,1.85rem);line-height:1.2;overflow-wrap:anywhere}

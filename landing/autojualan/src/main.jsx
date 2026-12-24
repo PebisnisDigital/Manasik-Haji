@@ -390,16 +390,24 @@ function playGalleryCard(card,i){
 }
 galleryCards.forEach((card,i)=>card.onclick=()=>playGalleryCard(card,i))
 new IntersectionObserver(([e])=>{if(!e.isIntersecting)stopCard()},{threshold:0}).observe(track)
-const counter=one('.dv-angka')
-const count=Number(counter.textContent.replaceAll('.',''))
-const countIO=new IntersectionObserver(([e])=>{
- if(!e.isIntersecting)return
- countIO.disconnect()
- const start=performance.now()
- function draw(t){const p=Math.min(1,Math.max(0,(t-start)/1450));counter.textContent=Math.round(count*(1-(1-p)**3)).toLocaleString('id-ID');if(p<1)requestAnimationFrame(draw)}
- if(!reduced)requestAnimationFrame(draw)
-})
-countIO.observe(counter)
+const counter=one('#sudah-dibuat [data-aj-distribution-count]')
+const count=Number(counter?.dataset.ajDistributionCount)
+if(counter&&Number.isSafeInteger(count)&&count>1&&!reduced&&typeof IntersectionObserver==='function'){
+ const format=new Intl.NumberFormat('id-ID')
+ const countIO=new IntersectionObserver(([e])=>{
+  if(!e.isIntersecting)return
+  countIO.disconnect()
+  counter.textContent='1'
+  const start=performance.now()
+  function draw(t){
+   const p=Math.min(1,Math.max(0,(t-start)/1450))
+   counter.textContent=format.format(1+Math.floor((count-1)*(1-(1-p)**3)))
+   if(p<1)requestAnimationFrame(draw)
+  }
+  requestAnimationFrame(draw)
+ },{threshold:.25})
+ countIO.observe(counter)
+}
 const motionIO=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{
  target.toggleAttribute('data-jalan',isIntersecting&&!reduced)
 }))
