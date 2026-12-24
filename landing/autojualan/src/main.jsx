@@ -536,11 +536,24 @@ function initTopicGallery(){
     const clip=byId.get(id)
     const card=template.firstElementChild.cloneNode(true)
     const button=one('button',card)
-    one('img',card).src=clip.poster
-    one('figcaption b',card).textContent=clip.title
-    one('figcaption small',card).textContent=clip.style+' · '+clip.dur
-    button.setAttribute('aria-label','Putar video: '+clip.title)
-    button.onclick=()=>showMovie({nama:clip.title,judul:clip.style+' · '+clip.dur,penuh:clip.src,poster:clip.poster},button)
+    if(id==='ac-dingin'){
+      // Approved reconstructed testimonial: static original PNG, not a video.
+      const image=one('img',card)
+      image.src='/landing/newlp/testi-nadira.png'
+      image.alt='Rekonstruksi testimoni Nadira yang disetujui member'
+      image.width=1086
+      image.height=2048
+      image.style.cssText='display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:contain;object-position:center;background:transparent'
+      button.replaceWith(image)
+      one('figcaption b',card).textContent='Nadira • Rekonstruksi testimoni yang disetujui member'
+      one('figcaption small',card).remove()
+    }else{
+      one('img',card).src=clip.poster
+      one('figcaption b',card).textContent=clip.title
+      one('figcaption small',card).textContent=clip.style+' · '+clip.dur
+      button.setAttribute('aria-label','Putar video: '+clip.title)
+      button.onclick=()=>showMovie({nama:clip.title,judul:clip.style+' · '+clip.dur,penuh:clip.src,poster:clip.poster},button)
+    }
     card.style.setProperty('--slot',index+1-ids.length)
     panel.append(card)
     return card
