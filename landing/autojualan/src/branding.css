@@ -245,7 +245,19 @@ html,body{background:#090909;color-scheme:dark}
 }
 #landing .aj-hero-center-play[hidden]{display:none}
 #landing .aj-hero-center-play svg{width:53%;height:53%;fill:currentColor}
-#landing .aj-hero-center-play:hover{background:#fff}
+#landing .aj-hero-center-play:hover{background:#fff56b}
 #landing .aj-hero-center-play:active{transform:translate(calc(-50% + 3px),calc(-50% + 3px));box-shadow:2px 2px 0 #fff}
 #landing .aj-hero-center-play:focus-visible{outline:3px solid #fff;outline-offset:4px}
 @media(max-width:760px){#landing .aj-hero-center-play{box-shadow:3px 3px 0 #fff}}
+
+/* Darken the in-frame preview only while its central play control is visible.
+   The bottom fade keeps native transport controls readable, and the scrim
+   cannot intercept clicks, taps or keyboard focus. */
+#landing .aj-hero-scrim{
+  display:none;position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:linear-gradient(to bottom,rgba(0,0,0,.52) 0%,rgba(0,0,0,.52) calc(100% - 65px),rgba(0,0,0,0) calc(100% - 38px))
+}
+#landing .aj-hero-center-play:not([hidden]) + .aj-hero-scrim{display:block}
+@media(max-width:760px){
+  #landing .aj-hero-scrim{background:linear-gradient(to bottom,rgba(0,0,0,.52) 0%,rgba(0,0,0,.52) calc(100% - 44px),rgba(0,0,0,0) calc(100% - 28px))}
+}
