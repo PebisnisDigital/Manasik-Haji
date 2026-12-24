@@ -291,51 +291,18 @@ function focusSound(v){
  v.muted=false
  play(v)
 }
-const hero=one('.hero-demo video'), sound=one('.hero-demo-suara')
-const heroPlay=one('.hero-demo-play'), heroFull=one('.hero-demo-penuh:not(.hero-demo-play)')
+const hero=one('.hero-demo video')
 hero.muted=true
 hero.defaultMuted=true
 if(reduced){hero.autoplay=false;hero.pause()}
-observe.observe(hero)
-function syncHeroPlay(){
- const paused=hero.paused
- const label=paused?'Putar video':'Jeda video'
- heroPlay.setAttribute('aria-label',label)
- heroPlay.title=label
- one('path',heroPlay).setAttribute('d',paused?'M8 5l12 7-12 7z':'M9 5v14M15 5v14')
-}
-function syncHeroSound(){
- const on=!hero.muted
- sound.setAttribute('aria-pressed',String(on))
- sound.lastChild.nodeValue=on?'Matikan suara':'Putar dengan suara'
-}
-function speak(on){
- if(on){
-  delete hero.dataset.userPaused
-  if(hero.muted)hero.currentTime=0
-  focusSound(hero)
- }else hero.muted=true
- syncHeroSound()
-}
-sound.onclick=()=>speak(hero.muted)
-heroPlay.onclick=()=>{
- if(hero.paused){delete hero.dataset.userPaused;play(hero)}
- else{hero.dataset.userPaused='1';hero.pause()}
- syncHeroPlay()
-}
-hero.addEventListener('play',syncHeroPlay)
-hero.addEventListener('pause',syncHeroPlay)
-hero.addEventListener('volumechange',syncHeroSound)
-hero.addEventListener('silence',()=>speak(false))
-syncHeroPlay()
-syncHeroSound()
-hero.ontimeupdate=()=>one('.hero-demo-progres span').style.transform='scaleX('+(hero.currentTime/hero.duration||0)+')'
-heroFull.onclick=()=>{
- speak(true);hero.controls=true
- if(hero.requestFullscreen)hero.requestFullscreen().catch(()=>{})
- else hero.webkitEnterFullscreen?.()
-}
-document.addEventListener('fullscreenchange',()=>{hero.controls=document.fullscreenElement===hero})
+// The hero uses native media controls. Do not register it with the gallery
+// observer: scrolling must not restart a video the visitor manually paused.
+hero.addEventListener('silence',()=>{hero.muted=true})
+hero.addEventListener('volumechange',()=>{
+ if(!hero.muted)all('video').forEach(other=>{
+  if(other!==hero&&!other.muted){other.dispatchEvent(new Event('silence'));other.muted=true}
+ })
+})
 function stride(row){return row.children[1].offsetLeft-row.children[0].offsetLeft}
 const track=one('.crs-track')
 let activeCard,galleryPaused=false,galleryAnimation=null,galleryRail=null
