@@ -277,5 +277,5 @@ html,body{background:#090909;color-scheme:dark}
 #landing #sudah-dibuat .dv-reference{display:block;max-width:100%;margin:0 auto .8rem;padding:.6rem .85rem;background:#090909;color:#fff;border:1px solid #ffea00;border-radius:.55rem;text-align:center;font-size:.88rem;line-height:1.4;font-weight:700}
 #landing #sudah-dibuat .dv-sub{font-size:clamp(1.05rem,3.7vw,1.85rem);line-height:1.2;overflow-wrap:anywhere}
 
-/* Keep the reconstructed-testimonial disclosure adjacent and visible before the image. */
-#landing #monet .monet-bukti .aj-testimonial-disclosure{display:block;margin:0 0 .65rem!important;padding:.8rem .9rem;background:#090909;color:#fff!important;border:2px solid #ffea00;border-radius:8px;font-size:clamp(.9rem,1.3vw,1rem)!important;line-height:1.45;font-weight:800;opacity:1!important;text-align:center!important}
+/* Keep the compact testimonial caption adjacent to the image, with clear contrast. */
+#landing #monet .monet-bukti .aj-testimonial-disclosure{display:block;margin:.65rem 0 0!important;padding:0!important;background:transparent!important;color:#fff!important;border:none!important;border-radius:0!important;font-size:clamp(.9rem,1.3vw,1rem)!important;line-height:1.45;font-weight:650;opacity:1!important;text-align:center!important}
