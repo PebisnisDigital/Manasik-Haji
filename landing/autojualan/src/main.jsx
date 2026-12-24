@@ -275,7 +275,7 @@ const play=v=>v.play().catch(()=>{})
 const observe=new IntersectionObserver(entries=>{
  for(const entry of entries){
   const v=entry.target
-  if(entry.isIntersecting && !reduced && !one('.gt-lapis')){
+  if(entry.isIntersecting && !reduced && !one('.gt-lapis') && !v.dataset.userPaused){
    if(v.dataset.local && !v.getAttribute('src'))v.src=v.dataset.local
    play(v)
   }else if(!entry.isIntersecting && !document.fullscreenElement){
@@ -292,18 +292,45 @@ function focusSound(v){
  play(v)
 }
 const hero=one('.hero-demo video'), sound=one('.hero-demo-suara')
+const heroPlay=one('.hero-demo-play'), heroFull=one('.hero-demo-penuh:not(.hero-demo-play)')
 hero.muted=true
+hero.defaultMuted=true
+if(reduced){hero.autoplay=false;hero.pause()}
 observe.observe(hero)
-function speak(on){
- if(on){if(hero.muted)hero.currentTime=0;focusSound(hero)}
- else hero.muted=true
+function syncHeroPlay(){
+ const paused=hero.paused
+ const label=paused?'Putar video':'Jeda video'
+ heroPlay.setAttribute('aria-label',label)
+ heroPlay.title=label
+ one('path',heroPlay).setAttribute('d',paused?'M8 5l12 7-12 7z':'M9 5v14M15 5v14')
+}
+function syncHeroSound(){
+ const on=!hero.muted
  sound.setAttribute('aria-pressed',String(on))
  sound.lastChild.nodeValue=on?'Matikan suara':'Putar dengan suara'
 }
+function speak(on){
+ if(on){
+  delete hero.dataset.userPaused
+  if(hero.muted)hero.currentTime=0
+  focusSound(hero)
+ }else hero.muted=true
+ syncHeroSound()
+}
 sound.onclick=()=>speak(hero.muted)
+heroPlay.onclick=()=>{
+ if(hero.paused){delete hero.dataset.userPaused;play(hero)}
+ else{hero.dataset.userPaused='1';hero.pause()}
+ syncHeroPlay()
+}
+hero.addEventListener('play',syncHeroPlay)
+hero.addEventListener('pause',syncHeroPlay)
+hero.addEventListener('volumechange',syncHeroSound)
 hero.addEventListener('silence',()=>speak(false))
+syncHeroPlay()
+syncHeroSound()
 hero.ontimeupdate=()=>one('.hero-demo-progres span').style.transform='scaleX('+(hero.currentTime/hero.duration||0)+')'
-one('.hero-demo-penuh').onclick=()=>{
+heroFull.onclick=()=>{
  speak(true);hero.controls=true
  if(hero.requestFullscreen)hero.requestFullscreen().catch(()=>{})
  else hero.webkitEnterFullscreen?.()

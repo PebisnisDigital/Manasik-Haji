@@ -1,10 +1,14 @@
 {
-  "landing/newlp/hero/hero-1080.mp4": {
-    "sha256": "50b8cc8a843651acf414747d16004cb03d3823f4b37b1b443fd392a3420cfe71",
-    "parts": 12
-  },
   "landing/newlp/cerita/black-death.mp4": {
     "sha256": "98028d1e4937f1e101344a3ca2413394ed0dcd59ac958d91d57d68a392c3b106",
     "parts": 6
+  },
+  "landing/newlp/hero/hero-komik-720-v1.mp4": {
+    "sha256": "15517460835b1adce1b1c530ce2d7aeab18546868fe1f654f1d7d1a06ccd6858",
+    "parts": 21
+  },
+  "landing/newlp/hero/hero-komik-540-v1.mp4": {
+    "sha256": "17ab61c4203efbd775024a57eaa8e304e650d7bde3d37cffb288686b098a9e6e",
+    "parts": 14
   }
 }
