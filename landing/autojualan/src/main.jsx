@@ -42,7 +42,7 @@ const galleryPart='./bagian/03-bukti.html'
 files[galleryPart]=files[galleryPart]
  .replace(/<div class="crs-head">[\s\S]*?<\/div><\/div>(?=<div class="crs-track">)/g,'')
  .replace(/<div class="crs-cap"><div class="crs-no">[^<]*<\/div><div class="crs-title">[^<]*<\/div><\/div>/g,'')
- .replace(/<div class="crs-foot">[\s\S]*?<\/div>/g,'<div class="aj-gallery-controls"><button type="button" data-aj-gallery-toggle hidden style="display:none">Jeda slide</button></div>')
+ .replace(/<div class="crs-foot">[\s\S]*?<\/div>/g,'')
  .replace('Bikin video seperti ini →','SERAHKAN SAMA AUTOJUALAN →')
 const galleryStyle=document.createElement('style')
 galleryStyle.textContent=`
@@ -51,9 +51,6 @@ galleryStyle.textContent=`
  #bukti .aj-slide-rail{display:flex;align-items:stretch;gap:16px;width:max-content;will-change:transform}
  #bukti .aj-slide-rail>.crs-card{flex:0 0 auto;width:clamp(158px,22vw,240px);scroll-snap-align:none}
  #bukti .crs-track::-webkit-scrollbar{display:none}
- #bukti .aj-gallery-controls{text-align:right;margin:.4rem 0 0}
- #bukti [data-aj-gallery-toggle]{appearance:none;background:transparent;color:inherit;font:inherit;font-size:.8rem;border:1px solid #6b672b;border-radius:999px;padding:.25rem .65rem;cursor:pointer}
- #bukti [data-aj-gallery-toggle]:focus-visible{outline:2px solid #ffea00;outline-offset:3px}
 `
 document.head.append(galleryStyle)
 const dailyGalleryPart='./bagian/07-gaya-terbaru.html'
@@ -339,12 +336,11 @@ hero.addEventListener('webkitendfullscreen',syncHeroCenterPlay)
 syncHeroCenterPlay()
 function stride(row){return row.children[1].offsetLeft-row.children[0].offsetLeft}
 const track=one('.crs-track')
-let activeCard,galleryPaused=false,galleryAnimation=null,galleryRail=null
-const galleryToggle=one('[data-aj-gallery-toggle]')
+let activeCard,galleryAnimation=null,galleryRail=null,galleryResize=null
 const galleryCards=all('.crs-card',track)
 function syncGalleryMotion(){
  if(!galleryAnimation)return
- if(galleryPaused||activeCard||document.hidden||track.matches(':has(:focus-visible)'))galleryAnimation.pause()
+ if(document.hidden||motionPreference.matches)galleryAnimation.pause()
  else galleryAnimation.play()
 }
 function startGalleryMotion(){
@@ -355,7 +351,8 @@ function startGalleryMotion(){
  track.scrollLeft=0
  galleryCards.forEach(card=>galleryRail.append(card))
  let seam
- galleryCards.slice(0,8).forEach((card,index)=>{
+ // Clone enough of the beginning to cover the whole viewport at the loop seam.
+ galleryCards.forEach((card,index)=>{
   const copy=card.cloneNode(true)
   copy.setAttribute('aria-hidden','true')
   copy.tabIndex=-1
@@ -364,40 +361,48 @@ function startGalleryMotion(){
   galleryRail.append(copy)
  })
  track.append(galleryRail)
+ let duration=0
  function rebuild(){
   const distance=seam.offsetLeft-galleryCards[0].offsetLeft
   if(distance<=0)return
-  const previous=galleryAnimation?.currentTime??0
+  const nextDuration=distance/(track.clientWidth<560?.135:.175)
+  if(galleryAnimation&&duration===nextDuration)return
+  const previous=duration?((Number(galleryAnimation?.currentTime)||0)%duration)/duration:0
   galleryAnimation?.cancel()
+  duration=nextDuration
   galleryAnimation=galleryRail.animate([{transform:'translate3d(0,0,0)'},{transform:'translate3d(-'+distance+'px,0,0)'}],
-   {duration:distance/(track.clientWidth<560?.135:.175),iterations:Infinity,easing:'linear'})
-  galleryAnimation.currentTime=previous
+   {duration,iterations:Infinity,easing:'linear'})
+  galleryAnimation.currentTime=previous*duration
   syncGalleryMotion()
  }
  rebuild()
- if(typeof ResizeObserver==='function')new ResizeObserver(rebuild).observe(track)
- track.addEventListener('focusin',event=>{
-  const card=event.target.closest('.crs-card')
-  if(galleryAnimation&&card?.matches(':focus-visible')){
-   const elapsed=(card.offsetLeft-galleryCards[0].offsetLeft)/(track.clientWidth<560?.135:.175)
-   galleryAnimation.currentTime=Math.max(0,elapsed);syncGalleryMotion()
-  }
- })
- track.addEventListener('focusout',()=>requestAnimationFrame(syncGalleryMotion))
- document.addEventListener('visibilitychange',syncGalleryMotion)
+ if(typeof ResizeObserver==='function'){galleryResize=new ResizeObserver(rebuild);galleryResize.observe(track)}
 }
-if(galleryToggle&&typeof track.animate==='function'){
- galleryToggle.hidden=false
- galleryToggle.style.removeProperty('display')
- galleryToggle.textContent=reduced?'Jalankan slide':'Jeda slide'
- galleryToggle.onclick=()=>{
-  if(!galleryRail){startGalleryMotion();galleryPaused=false}
-  else galleryPaused=!galleryPaused
-  galleryToggle.textContent=galleryPaused?'Jalankan slide':'Jeda slide'
-  syncGalleryMotion()
- }
+function stopGalleryMotion(){
+ if(!galleryRail)return
+ stopCard()
+ galleryResize?.disconnect();galleryResize=null
+ galleryAnimation?.cancel();galleryAnimation=null
+ galleryCards.forEach(card=>track.append(card))
+ galleryRail.remove();galleryRail=null
+ track.removeAttribute('data-aj-rolling')
 }
 if(!reduced)startGalleryMotion()
+document.addEventListener('visibilitychange',syncGalleryMotion)
+motionPreference.addEventListener?.('change',()=>{
+ if(motionPreference.matches)stopGalleryMotion()
+ else startGalleryMotion()
+})
+// Keyboard users can reveal a focused original card, without stopping the loop.
+track.addEventListener('focusin',event=>{
+ const card=event.target.closest('.crs-card')
+ if(!galleryAnimation||!card?.matches(':focus-visible'))return
+ const bounds=card.getBoundingClientRect(),viewport=track.getBoundingClientRect()
+ if(bounds.left<viewport.left||bounds.right>viewport.right){
+  const elapsed=(card.offsetLeft-galleryCards[0].offsetLeft)/(track.clientWidth<560?.135:.175)
+  galleryAnimation.currentTime=Math.max(0,elapsed)
+ }
+})
 function stopCard(){
  if(!activeCard)return
  const v=one('video',activeCard)
