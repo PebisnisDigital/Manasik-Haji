@@ -155,7 +155,8 @@ for(const link of all('a.btn[href="#beli"], a.btn[href="#harga"]',root)){
     face.append('Daftar Sekarang ',arrow)
     link.replaceChildren(face)
   }else{
-    link.replaceChildren('Daftar Sekarang ',arrow)
+    const label=link.classList.contains('dv-ajak')?'Daftar & Siapkan Kolam':link.classList.contains('aj-bonus-ai-cta')?'Daftar AUTOJUALAN':'Daftar Sekarang'
+    link.replaceChildren(label+' ',arrow)
   }
 }
 // Keep a single moving highlight, in reading order. On short screens skip
