@@ -234,3 +234,18 @@ html,body{background:#090909;color-scheme:dark}
   #landing .hero-demo{width:calc(100% - 6px)}
   #landing .hero-demo-bingkai{border-width:3px!important;border-radius:3px;box-shadow:5px 5px 0 #fff}
 }
+
+/* Large in-frame play affordance; native transport controls stay untouched. */
+#landing .aj-hero-center-play{
+  position:absolute;left:50%;top:50%;z-index:3;transform:translate(-50%,-50%);
+  width:clamp(60px,16vw,118px);aspect-ratio:1;padding:0;
+  display:grid;place-items:center;background:#ffea00;color:#090909;
+  border:clamp(3px,.5vw,5px) solid #090909;border-radius:50%;
+  box-shadow:5px 5px 0 #fff;cursor:pointer;touch-action:manipulation
+}
+#landing .aj-hero-center-play[hidden]{display:none}
+#landing .aj-hero-center-play svg{width:53%;height:53%;fill:currentColor}
+#landing .aj-hero-center-play:hover{background:#fff}
+#landing .aj-hero-center-play:active{transform:translate(calc(-50% + 3px),calc(-50% + 3px));box-shadow:2px 2px 0 #fff}
+#landing .aj-hero-center-play:focus-visible{outline:3px solid #fff;outline-offset:4px}
+@media(max-width:760px){#landing .aj-hero-center-play{box-shadow:3px 3px 0 #fff}}

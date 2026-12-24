@@ -291,18 +291,52 @@ function focusSound(v){
  v.muted=false
  play(v)
 }
-const hero=one('.hero-demo video')
+const hero=one('.hero-demo video'),heroCenterPlay=one('.aj-hero-center-play')
+let heroIntro=true
 hero.muted=true
 hero.defaultMuted=true
 if(reduced){hero.autoplay=false;hero.pause()}
-// The hero uses native media controls. Do not register it with the gallery
-// observer: scrolling must not restart a video the visitor manually paused.
+// Keep the native controls; the prominent initial play affordance starts the
+// intended narrated experience. No scroll or observer can override a user pause.
+function syncHeroCenterPlay(){
+ const fullscreen=document.fullscreenElement===hero||hero.webkitDisplayingFullscreen
+ heroCenterPlay.hidden=Boolean(fullscreen||(!heroIntro&&!hero.paused))
+ const label=heroIntro?'Putar video dari awal dengan suara':'Lanjutkan video'
+ heroCenterPlay.setAttribute('aria-label',label)
+ heroCenterPlay.title=label
+}
+heroCenterPlay.onclick=()=>{
+ const startFromBeginning=heroIntro
+ heroIntro=false
+ if(startFromBeginning){
+  try{hero.currentTime=0}catch{}
+  focusSound(hero)
+ }else play(hero)
+ syncHeroCenterPlay()
+ hero.focus({preventScroll:true})
+}
+function engageHeroNative(){
+ heroIntro=false
+ syncHeroCenterPlay()
+}
+hero.addEventListener('pointerdown',engageHeroNative)
+hero.addEventListener('keydown',engageHeroNative)
+hero.addEventListener('play',syncHeroCenterPlay)
+hero.addEventListener('pause',syncHeroCenterPlay)
 hero.addEventListener('silence',()=>{hero.muted=true})
 hero.addEventListener('volumechange',()=>{
- if(!hero.muted)all('video').forEach(other=>{
-  if(other!==hero&&!other.muted){other.dispatchEvent(new Event('silence'));other.muted=true}
- })
+ if(!hero.muted){
+  heroIntro=false
+  all('video').forEach(other=>{
+   if(other!==hero&&!other.muted){other.dispatchEvent(new Event('silence'));other.muted=true}
+  })
+ }
+ syncHeroCenterPlay()
 })
+document.addEventListener('fullscreenchange',syncHeroCenterPlay)
+hero.addEventListener('webkitbeginfullscreen',syncHeroCenterPlay)
+hero.addEventListener('webkitendfullscreen',syncHeroCenterPlay)
+syncHeroCenterPlay()
 function stride(row){return row.children[1].offsetLeft-row.children[0].offsetLeft}
 const track=one('.crs-track')
 let activeCard,galleryPaused=false,galleryAnimation=null,galleryRail=null
