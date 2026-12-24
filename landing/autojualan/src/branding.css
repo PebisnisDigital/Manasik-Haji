@@ -289,7 +289,7 @@ html,body{background:#090909;color-scheme:dark}
 #landing #topik #tp-panel.aj-testimonial-panel::-webkit-scrollbar{display:none}
 #landing #topik .aj-testimonial-rail{
   display:inline-flex!important;width:max-content!important;max-width:none!important;
-  animation:aj-testimonial-loop 2.926s linear infinite!important;
+  animation:aj-testimonial-loop 8s linear infinite!important;
   animation-play-state:running!important;will-change:transform
 }
 #landing #topik .aj-testimonial-run{display:flex;flex:0 0 auto;align-items:center}
@@ -299,8 +299,7 @@ html,body{background:#090909;color-scheme:dark}
 #landing #topik .aj-testimonial-run img{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:contain;background:transparent}
 @media(max-width:385px){
   #landing #topik .aj-testimonial-run .tp-kartu{width:62vw!important;flex-basis:62vw!important}
-  #landing #topik .aj-testimonial-rail{animation-duration:2.5s!important}
 }
 @media(prefers-reduced-motion:reduce){
-  #landing #topik .aj-testimonial-rail{animation:aj-testimonial-loop 2.926s linear infinite!important}
+  #landing #topik .aj-testimonial-rail{animation:aj-testimonial-loop 8s linear infinite!important}
 }
