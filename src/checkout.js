@@ -5,6 +5,7 @@ import { ADMIN_WHATSAPP, manualConfirmationUrl } from './registrationHandoff.ts'
 import { manualInvoicePrices } from './manualInvoicePrices.js';
 import { landingReferral } from './landingReferral.js';
 import { renderCheckoutOffer } from './checkoutOfferDisplay.js';
+import { requestRegistrationConsent } from './checkoutConsent.js';
 
 const el = (id) => document.getElementById(id);
 const dialog = el('checkout');
@@ -167,8 +168,11 @@ function resetCheckout() {
   invoice.replaceChildren();
   status.textContent = '';
 }
-el('ask-admin').href = 'https://wa.me/' + ADMIN_WHATSAPP + '?text=' + encodeURIComponent('Halo, saya ingin bertanya tentang pendaftaran AUTOJUALAN.');
-el('ask-admin').hidden = false;
+const askAdmin = el('ask-admin');
+if (askAdmin) {
+  askAdmin.href = 'https://wa.me/' + ADMIN_WHATSAPP + '?text=' + encodeURIComponent('Halo, saya ingin bertanya tentang pendaftaran AUTOJUALAN.');
+  askAdmin.hidden = false;
+}
 el('reset-order').onclick = () => {
   if (busy) return;
   resetCheckout();
@@ -432,7 +436,7 @@ function paint(data) {
     }
   }, 25000);
 }
-form.onsubmit = (e) => {
+form.onsubmit = async (e) => {
   e.preventDefault();
   if (busy || form.querySelector('button[type="submit"]').disabled) return;
   const identity = {
@@ -450,6 +454,14 @@ form.onsubmit = (e) => {
     status.scrollIntoView({block:'center'});
     return;
   }
+  // The main landing page uses a compact confirmation; LP2 keeps its checkbox.
+  // Neither path sends personal data or creates an order unless the buyer agrees.
+  const consent = await requestRegistrationConsent(
+    el('registration-consent'),
+    el('accept'),
+    () => window.confirm(el('registration-consent-text').textContent + '\n\n' + el('payment-note').textContent),
+  );
+  if (!consent || busy || form.querySelector('button[type="submit"]').disabled) return;
   void run(async () => {
     const found = await request('/lookup', identity);
     if (found.lookup === 'verified' && found.registration) {
@@ -480,7 +492,7 @@ form.onsubmit = (e) => {
       avatar: 'male', // Legacy registration API requires a starter avatar; members choose their character in-game.
       method: qr ? 'qris' : 'transfer',
       bank_id: qr ? undefined : method.value.slice(5),
-      consent: true,
+      consent,
       coupon: quote.code,
       expected_amount: quote.amount,
     });

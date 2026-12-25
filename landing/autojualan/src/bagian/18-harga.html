@@ -33,14 +33,20 @@
             <legend>Pilih metode pembayaran</legend>
             <div class="beli-channels" id="payment-options"></div>
             <input type="hidden" id="method">
-            <p class="aj-note" id="payment-note">Tunggu tagihan muncul sebelum transfer.</p>
           </fieldset>
-          <label class="aj-consent"><input id="accept" type="checkbox" required><span>Saya memahami isi paket dan menyetujui penggunaan data untuk pendaftaran, pembayaran, dan pencatatan referral.</span></label>
           <button class="kl-btn kl-btn-ink beli-wide" id="submit-order" type="submit" disabled>Daftar &amp; Lanjut Pembayaran →</button>
         </form>
+        <dialog id="registration-consent" aria-labelledby="registration-consent-title" aria-describedby="registration-consent-text">
+          <h3 id="registration-consent-title">Konfirmasi pendaftaran</h3>
+          <p id="registration-consent-text">Saya memahami isi paket dan menyetujui penggunaan data untuk pendaftaran, pembayaran, dan pencatatan referral.</p>
+          <p class="aj-note" id="payment-note">Tunggu tagihan muncul sebelum transfer.</p>
+          <form method="dialog" class="registration-consent-actions">
+            <button type="submit" value="cancel" autofocus>Kembali</button>
+            <button type="submit" value="agree">Setuju &amp; Lanjut</button>
+          </form>
+        </dialog>
         <section id="invoice" aria-live="polite" hidden></section>
         <button type="button" id="reset-order" hidden>Kembali ke formulir</button>
-        <a class="buy-wa" id="ask-admin" hidden target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true"><use href="#i-chat"></use></svg> Tanya via WhatsApp</a>
       </section>
     </div>
   </div>

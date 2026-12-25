@@ -480,8 +480,20 @@ test('AUTOJUALAN native registration form has no simulated order, embedded price
   const html = fs.readFileSync(new URL('../landing/autojualan/src/bagian/18-harga.html',import.meta.url),'utf8');
   assert.match(html,/id="checkout" data-inline/);
   for(const id of ['order-form','coupon','full-name','email','whatsapp','payment-options','base','total','invoice'])assert.ok(html.includes('id="'+id+'"'));
-  assert.doesNotMatch(html, /<dialog|simulasi|Rp\s*\d|QRIS/i);
-  assert.match(html, /id="accept" type="checkbox" required/);
+  const orderForm = html.match(/<form[^>]*id="order-form"[\s\S]*?<\/form>/)?.[0] ?? '';
+  assert.ok(orderForm);
+  assert.doesNotMatch(orderForm, /<dialog|simulasi|Rp\s*\d|QRIS|id="accept"|id="payment-note"/i);
+  assert.doesNotMatch(html, /id="ask-admin"/);
+  assert.match(html, /<dialog id="registration-consent"/);
+  assert.match(html, /<form method="dialog"/);
+  assert.match(html, /value="cancel"/);
+  assert.match(html, /value="agree"/);
+  assert.match(html, /id="payment-note"/);
+  const lp2 = fs.readFileSync(new URL('../landing/autojualan-lp2/src/bagian/18-harga.html',import.meta.url),'utf8');
+  assert.match(lp2, /id="accept" type="checkbox" required/);
+  const js = fs.readFileSync(new URL('../src/checkout.js',import.meta.url),'utf8');
+  assert.match(js, /if \(!consent \|\| busy/);
+  assert.match(js, /\n      consent,\n/);
 });
 
 test('retired sales links preserve attribution and reach one checkout without counting twice',async()=>{
@@ -636,4 +648,31 @@ test('LP2 is a separately editable public clone; root and affiliate routes remai
  assert.equal(new URL((await middleware(new Request(host+'/lp2?access=1'))).headers.get('location')).pathname,'/akses-member.html');
  assert.equal(new URL((await middleware(new Request(host+'/lp2?resume-payment=1'))).headers.get('location')).pathname,'/');
  assert.ok(!classify(new URL(host+'/autojualan-lp2.html')).protected);
+});
+
+
+import { requestRegistrationConsent } from '../src/checkoutConsent.js';
+test('checkout consent cannot be granted by dismissal, missing checkbox or repeated click', async () => {
+  assert.equal(await requestRegistrationConsent(null, null, ()=>true),false);
+  assert.equal(await requestRegistrationConsent(null, {checked:false},()=>true),false);
+  assert.equal(await requestRegistrationConsent(null, {checked:true},()=>false),true);
+  class Prompt extends EventTarget {
+    open=false; returnValue='';
+    showModal(){ this.open=true; }
+    close(value){
+      if(value!==undefined)this.returnValue=value;
+      this.open=false;
+      this.dispatchEvent(new Event('close'));
+    }
+  }
+  const prompt=new Prompt();
+  let result=requestRegistrationConsent(prompt,null,()=>true);
+  assert.equal(await requestRegistrationConsent(prompt,null,()=>true),false);
+  prompt.close(); assert.equal(await result,false);
+  result=requestRegistrationConsent(prompt,null,()=>true);
+  prompt.close('cancel'); assert.equal(await result,false);
+  result=requestRegistrationConsent(prompt,null,()=>false);
+  prompt.close('agree'); assert.equal(await result,true);
+  assert.equal(await requestRegistrationConsent({},null,()=>false),false);
+  assert.equal(await requestRegistrationConsent({},null,()=>true),true);
 });
