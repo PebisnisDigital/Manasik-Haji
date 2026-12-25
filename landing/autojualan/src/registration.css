@@ -96,15 +96,26 @@
 #landing #close-member-login{position:absolute;right:10px;top:12px;width:42px;height:42px;border:0;background:transparent;color:white;font-size:28px;cursor:pointer}
 #member-login-status[data-state=error]{color:#ffaeae}
 
-/* Data consent appears only after the primary registration CTA is pressed. */
-#landing #registration-consent{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(92vw,440px);max-height:90dvh;overflow:auto;padding:22px;background:#fff;color:#171717;border:2px solid #111;border-radius:14px;box-shadow:6px 6px 0 #ffea00;text-align:left}
-#landing #registration-consent:not([open]){display:none!important}
-#registration-consent::backdrop{background:#000b}
-#landing #registration-consent h3{font-size:1.35rem;font-weight:850;margin:0 0 .75rem;color:#111}
-#landing #registration-consent p{font-size:.95rem;line-height:1.5;margin:.6rem 0;color:#222}
-#landing #registration-consent .registration-consent-actions{display:grid;grid-template-columns:1fr 1.45fr;gap:10px;margin:18px 0 0}
-#landing #registration-consent button{border:2px solid #111;border-radius:8px;font-weight:850;padding:.75rem .55rem;min-height:46px;color:#111;background:#fff;cursor:pointer;font-size:.92rem;line-height:1.3}
-#landing #registration-consent button[value=agree]{background:#ffea00}
+/* Main landing page: one informed registration action, then a payment dialog. */
+#landing #checkout .aj-registration-data-notice{margin:0;color:#4b4b4b;font-size:.76rem;line-height:1.45}
+#landing #checkout #payment-confirmation{
+ position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(calc(100vw - 28px),500px);
+ max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px);overflow-y:auto;overscroll-behavior:contain;
+ padding:clamp(12px,4vw,20px);background:#fff;color:#121212;border:2px solid #111;border-radius:14px;
+ box-shadow:5px 5px 0 #ffea00;text-align:center;color-scheme:light
+}
+#landing #checkout #payment-confirmation:not([open]){display:none!important}
+#landing #payment-confirmation::backdrop{background:rgba(0,0,0,.76)}
+#landing #payment-confirmation .aj-payment-popup-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
+#landing #payment-confirmation-title{margin:0;color:#121212;font-family:var(--f-judul);font-size:clamp(1.4rem,5.4vw,1.85rem);line-height:1.14;text-align:left}
+#landing #close-payment-confirmation{flex:0 0 44px;width:44px;height:44px;border:1px solid #111;border-radius:8px;background:#fff;color:#111;cursor:pointer;font-size:1.55rem;line-height:1}
+#landing #payment-popup-status{margin:0 0 10px;padding:9px;background:#fff9cb;color:#121212;border-radius:8px;font-size:.9rem;line-height:1.4}
+#landing #checkout #payment-confirmation #invoice{gap:10px}
+#landing #checkout #payment-confirmation #invoice .manual-invoice-message{font-size:.9rem;gap:8px}
+#landing #checkout #payment-confirmation #invoice .manual-bank-card{padding:10px 8px}
+#landing #checkout #payment-confirmation #invoice .manual-copy-account{min-height:44px}
+#landing #checkout #payment-confirmation #invoice .btn{min-height:44px}
+#landing #checkout #reopen-payment-confirmation{width:100%;margin:8px 0 0;min-height:48px}
 
 /* Compact native payment picker for the homepage only. */
 #landing #checkout #payment-options[data-picker=dropdown]{display:block;margin:10px 0 0}

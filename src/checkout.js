@@ -17,6 +17,40 @@ const couponFeedback = el('coupon-feedback');
 const method = el('method');
 const status = el('checkout-status');
 const quoteBanner = document.querySelector('[data-aj-quote-banner]');
+// Main landing page only: completed registration opens its existing invoice in a modal.
+// Legacy and LP2 checkouts have no such dialog, so their prior behavior stays unchanged.
+const paymentPopup = el('payment-confirmation');
+const popupTitle = el('payment-confirmation-title');
+const popupStatus = el('payment-popup-status');
+const reopenPayment = el('reopen-payment-confirmation');
+function syncPopupStatus() {
+  if (!popupStatus) return;
+  popupStatus.textContent = status.textContent;
+  popupStatus.hidden = !status.textContent.trim();
+}
+function openPaymentPopup() {
+  if (!paymentPopup || invoice.hidden || paymentPopup.open) return;
+  syncPopupStatus();
+  if (typeof paymentPopup.showModal === 'function') {
+    try { paymentPopup.showModal(); }
+    catch { paymentPopup.setAttribute('open',''); }
+  } else paymentPopup.setAttribute('open','');
+  popupTitle?.focus({preventScroll:true});
+}
+function closePaymentPopup() {
+  if (!paymentPopup?.open) return;
+  if (typeof paymentPopup.close === 'function') paymentPopup.close();
+  else paymentPopup.removeAttribute('open');
+}
+if (paymentPopup) {
+  el('close-payment-confirmation').onclick = closePaymentPopup;
+  reopenPayment.onclick = openPaymentPopup;
+  paymentPopup.addEventListener('close', () => {
+    if (!invoice.hidden) reopenPayment.focus({preventScroll:true});
+  });
+  new MutationObserver(syncPopupStatus).observe(status,{childList:true,subtree:true,characterData:true});
+}
+
 const money = (n) => 'Rp' + n.toLocaleString('id-ID');
 const ref = landingReferral(location);
 const pricingControls = '#coupon,#apply-coupon,#method,button[type="submit"]';
@@ -221,6 +255,8 @@ function resetCheckout() {
   form.reset();
   showCouponFeedback('');
   delete invoice.dataset.shown;
+  if (reopenPayment) reopenPayment.hidden = true;
+  closePaymentPopup();
   method.replaceChildren();
   clearOfferDisplay('Memuat harga…');
   if (quoteBanner) quoteBanner.hidden = false;
@@ -354,10 +390,18 @@ function paint(data) {
   status.textContent = '';
   el('dialog-title').textContent = 'Tagihan AUTOJUALAN';
   el('reset-order').hidden = false;
+  if (popupTitle) popupTitle.textContent = r.status === 'approved'
+    ? 'Pembayaran Terverifikasi'
+    : r.status === 'reported' ? 'Pembayaran Sedang Diverifikasi' : 'Segera Bayar';
+  if (reopenPayment) {
+    reopenPayment.hidden = false;
+    reopenPayment.textContent = r.status === 'approved' ? 'Lihat Akses Member' : 'Lihat Tagihan';
+  }
   if (!invoice.dataset.shown) {
     el('dialog-title').focus({preventScroll:true});
     dialog.scrollIntoView({block:'start'});
     invoice.dataset.shown = 'true';
+    if (paymentPopup) queueMicrotask(openPaymentPopup);
   }
   if (r.payment_method === 'qris' || r.status === 'approved') {
     invoice.append(node('h3', r.name), node('p', 'ID ' + r.id + ' · ' + money(r.amount ?? bank.amount)));
@@ -514,13 +558,16 @@ form.onsubmit = async (e) => {
     status.scrollIntoView({block:'center'});
     return;
   }
-  // The main landing page uses a compact confirmation; LP2 keeps its checkbox.
-  // Neither path sends personal data or creates an order unless the buyer agrees.
-  const consent = await requestRegistrationConsent(
-    el('registration-consent'),
-    el('accept'),
-    () => window.confirm(el('registration-consent-text').textContent + '\n\n' + el('payment-note').textContent),
-  );
+  // The main page discloses the data use next to its explicit submit action.
+  // Preserve the legacy checkbox/dialog path on other pages; no extra click on main.
+  const direct = form.dataset.registrationConsent === 'submit';
+  const consent = direct
+    ? Boolean(e.submitter === el('submit-order') && el('registration-data-notice')?.isConnected)
+    : await requestRegistrationConsent(
+      el('registration-consent'),
+      el('accept'),
+      () => window.confirm(el('registration-consent-text').textContent + '\n\n' + el('payment-note').textContent),
+    );
   if (!consent || busy || form.querySelector('button[type="submit"]').disabled) return;
   void run(async () => {
     const found = await request('/lookup', identity);
@@ -561,8 +608,10 @@ form.onsubmit = async (e) => {
       qr &&
       created.registration?.payment_method === 'qris' &&
       created.registration.status === 'pending'
-    )
+    ) {
+      status.textContent = 'Menyiapkan QRIS pembayaran…';
       paint(sameTicket(await request('/qris-create', {})));
+    }
   });
 };
 // A resume link already established a session. Never create an order or

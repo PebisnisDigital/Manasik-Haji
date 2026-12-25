@@ -25,7 +25,7 @@
     #landing #harga #checkout #submit-order {min-height:48px;padding-block:10px;margin:2px 0 0}
     @media(min-width:620px) {
       #landing #harga #checkout #order-form {grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px}
-      #landing #harga #checkout #order-form > :is(.beli-field:first-child,.beli-methods,.beli-kupon,#submit-order) {grid-column:1/-1}
+      #landing #harga #checkout #order-form > :is(.beli-field:first-child,.beli-methods,.beli-kupon,#registration-data-notice,#submit-order) {grid-column:1/-1}
     }
   </style>
   <span class="tangan">Sekali bayar · tanpa langganan</span>
@@ -36,7 +36,7 @@
         <h3 id="dialog-title" tabindex="-1">Data pendaftaran</h3>
         <div id="checkout-status" role="status" aria-live="polite">Memuat harga dan rekening…</div>
         <button type="button" id="retry-settings" class="btn secondary" hidden>Muat ulang</button>
-        <form class="beli" id="order-form" method="post" data-step="form">
+        <form class="beli" id="order-form" method="post" data-step="form" data-registration-consent="submit">
           <div class="beli-field"><label for="full-name">Nama lengkap</label><input type="text" placeholder="Nama kamu" id="full-name" autocomplete="name" required minlength="2" maxlength="60"></div>
           <div class="beli-field"><label for="email">Email</label><input type="email" placeholder="kamu@email.com" id="email" autocomplete="email" inputmode="email" required maxlength="150"></div>
           <div class="beli-field"><label for="whatsapp">Nomor WhatsApp</label><input type="tel" placeholder="08xxxxxxxxxx" id="whatsapp" autocomplete="tel" inputmode="tel" required maxlength="24"></div>
@@ -56,18 +56,19 @@
             <p class="beli-kupon-row" data-aj-checkout-discount hidden><span>Potongan kupon</span><b id="discount">—</b></p>
             <p class="beli-kupon-row beli-kupon-pay"><span>Total bayar</span><b id="total">—</b></p>
           </div>
-          <button class="kl-btn kl-btn-ink beli-wide" id="submit-order" data-ready-label="DAFTAR SEKARANG GASKAN !" type="submit" disabled>DAFTAR SEKARANG GASKAN !</button>
+          <p id="registration-data-notice" class="aj-registration-data-notice">Dengan klik Daftar, kamu menyetujui penggunaan data untuk pendaftaran, pembayaran, dan pencatatan referral.</p>
+          <button aria-describedby="registration-data-notice" class="kl-btn kl-btn-ink beli-wide" id="submit-order" data-ready-label="DAFTAR SEKARANG GASKAN !" type="submit" disabled>DAFTAR SEKARANG GASKAN !</button>
         </form>
-        <dialog id="registration-consent" aria-labelledby="registration-consent-title" aria-describedby="registration-consent-text">
-          <h3 id="registration-consent-title">Konfirmasi pendaftaran</h3>
-          <p id="registration-consent-text">Saya memahami isi paket dan menyetujui penggunaan data untuk pendaftaran, pembayaran, dan pencatatan referral.</p>
-          <p class="aj-note" id="payment-note">Tunggu tagihan muncul sebelum transfer.</p>
-          <form method="dialog" class="registration-consent-actions">
-            <button type="submit" value="cancel" autofocus>Kembali</button>
-            <button type="submit" value="agree">Setuju &amp; Lanjut</button>
-          </form>
+        <p id="payment-note" hidden>Tunggu tagihan muncul sebelum transfer.</p>
+        <dialog id="payment-confirmation" aria-labelledby="payment-confirmation-title">
+          <header class="aj-payment-popup-header">
+            <h3 id="payment-confirmation-title" tabindex="-1">Segera Bayar</h3>
+            <button type="button" id="close-payment-confirmation" aria-label="Tutup tagihan">×</button>
+          </header>
+          <p id="payment-popup-status" role="status" aria-live="polite" hidden></p>
+          <section id="invoice" aria-live="polite" hidden></section>
         </dialog>
-        <section id="invoice" aria-live="polite" hidden></section>
+        <button type="button" class="btn btn-kuning" id="reopen-payment-confirmation" hidden>Lihat Tagihan</button>
         <button type="button" id="reset-order" hidden>Kembali ke formulir</button>
       </section>
     </div>
