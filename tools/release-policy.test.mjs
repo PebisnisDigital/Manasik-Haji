@@ -47,7 +47,7 @@ test('every member entry and root gameplay alias requires access',()=>{
  for(const route of ['/','/index.html?access=1','/index.html?access=resume','/index.html?setup=1','/index.html?guide=1','/checkout.html','/admin.html'])assert(!classify(new URL(route,base)).protected,route);
 });
 test('anonymous visitors are redirected before the arena is served',async()=>{
- for(const page of MEMBER_GAME_PAGES){const r=await middleware(new Request(base+'/'+page));assert.equal(r.status,303);assert.equal(new URL(r.headers.get('location')).pathname,page==='autojualan.html'?'/akses-member.html':'/');assert.match(r.headers.get('cache-control'),/no-store/);}
+ for(const page of MEMBER_GAME_PAGES){const first=await middleware(new Request(base+'/'+page));const r=page==='autojualan.html'?await middleware(new Request(first.headers.get('location'))):first;assert.equal(r.status,303);assert.equal(new URL(r.headers.get('location')).pathname,page==='autojualan.html'?'/akses-member.html':'/');assert.match(r.headers.get('cache-control'),/no-store/);}
  const r=await middleware(new Request(base+'/district.html',{headers:{cookie:'manasik_registration=fake'}}));assert.equal(r.status,303);
  const head=await middleware(new Request(base+'/district.html',{method:'HEAD'}));assert.equal(head.status,303);
  assert.equal(readMemberCookie(new Request(base,{headers:{cookie:'manasik_registration='+token+'; manasik_registration='+token}})),null);
@@ -110,7 +110,7 @@ test('member login removes pasted token fields but keeps verified session gate',
  assert.ok(js.includes("data.lookup==='verified'&&r&&matches(identity,r)"));
  assert.ok(js.includes("if(r.access_suspended)"));
  assert.ok(js.includes("if(r.status==='approved')"));
- assert.ok(js.includes("location.assign(memberDestination)")&&js.includes("autoDestination?'/autojualan':'/district.html?board=magic'"));
+ assert.ok(js.includes("location.assign(memberDestination)")&&js.includes("autoDestination?'/member-area':'/district.html?board=magic'"));
  assert.ok(!js.includes("request('/redeem'"));
 });
 
@@ -187,7 +187,7 @@ test('Magic links use verified sessions for Autojualan or legacy District; pendi
  assert.ok(js.includes("resume?'/resume':'/redeem'"));
  assert.ok(js.includes("history.replaceState(null,'',location.pathname+location.search)"));
  assert.ok(js.includes("r.status==='approved'&&r.access_suspended===false"));
- assert.ok(js.includes("location.replace(destination)")&&js.includes("lobby?'/autojualan':'/district.html?board=magic'"));
+ assert.ok(js.includes("location.replace(destination)")&&js.includes("lobby?'/member-area':'/district.html?board=magic'"));
  assert.ok(js.includes("location.replace('/?resume-payment=1')"));
  const admin=fs.readFileSync(new URL('../src/ticketAdmin.ts',import.meta.url),'utf8');assert.ok(admin.includes("memberAccessUrl(result.href,resume)"));
  const login=fs.readFileSync(new URL('../landing/autojualan/src/memberLogin.js',import.meta.url),'utf8');assert.ok(login.includes("get('member')==='required'"));
@@ -366,10 +366,18 @@ test('KULWA opens directly in focus view and navigates each of the 21 bubbles wi
 });
 
 test('Autojualan is not available to signed-out visitors at any page alias',async()=>{
- for(const path of ['/autojualan','/autojualan/','/autojualan.html','/AUTOJUALAN','/%61utojualan','/autojualan?akses=1&aktivasi=1','/autojualan.html?demo=1']){
+ for(const path of ['/autojualan','/autojualan/','/autojualan.html','/AUTOJUALAN','/%61utojualan','/autojualan?akses=1&aktivasi=1','/autojualan.html?demo=1','/member-area','/member-area/','/member-area.html','/MEMBER-AREA','/%6dember-area']){
   const url=new URL(base+path);
   assert.equal(classify(url).protected,true,path);assert.equal(referralSlug(url),null,path);
-  const r=await middleware(new Request(url,{headers:{cookie:'manasik_registration=fake'}}));
+  const first=await middleware(new Request(url,{headers:{cookie:'manasik_registration=fake'}}));
+  if(url.pathname!=='/member-area'){
+   assert.equal(first.status,307,path);
+   const canonical=new URL(first.headers.get('location'));
+   assert.equal(canonical.pathname,'/member-area');
+   assert.equal(canonical.search,url.search);
+   assert.equal(first.headers.get('x-middleware-rewrite'),null);
+  }
+  const r=url.pathname==='/member-area'?first:await middleware(new Request(first.headers.get('location'),{headers:{cookie:'manasik_registration=fake'}}));
   assert.equal(r.status,303,path);assert.equal(r.headers.get('x-middleware-rewrite'),null,path);
   const dest=new URL(r.headers.get('location'));assert.equal(dest.pathname,'/akses-member.html',path);assert.equal(dest.searchParams.get('tujuan'),'autojualan',path);
  }
@@ -382,7 +390,7 @@ test('Autojualan uses the verified member session; suspended tickets cannot ente
  try{
   process.env[env[0]]='https://fixture.supabase.test';process.env[env[1]]='test-key';process.env[env[2]]='test-gate';
   globalThis.fetch=async(url,options)=>{calls++;assert.equal(url,'https://fixture.supabase.test/rest/v1/rpc/hajji_ticket_gateway');const data=JSON.parse(options.body);assert.equal(data.op,'get');assert.equal(data.secret,'a'.repeat(64));return Response.json({registration:{status:'approved',access_suspended:suspended,program:'hajj'}});};
-  const request=()=>new Request(base+'/autojualan?aktivasi=1',{headers:{cookie:'manasik_registration='+'a'.repeat(64)}});
+  const request=()=>new Request(base+'/member-area?aktivasi=1',{headers:{cookie:'manasik_registration='+'a'.repeat(64)}});
   const live=await middleware(request());assert.equal(live.status,200);assert.equal(new URL(live.headers.get('x-middleware-rewrite')).pathname,'/autojualan.html');assert.match(live.headers.get('cache-control'),/no-store/);
   suspended=true;const locked=await middleware(request());assert.equal(locked.status,303);assert.equal(new URL(locked.headers.get('location')).pathname,'/akses-member.html');assert.equal(calls,2);
  }finally{globalThis.fetch=originalFetch;env.forEach((k,i)=>{if(old[i]===undefined)delete process.env[k];else process.env[k]=old[i];});}
@@ -449,7 +457,7 @@ test('Affiliate routing leaves KULWA, checkout and member access on their own ro
   assert.equal(legacy.pathname,'/');
   assert.equal(legacy.search,'?open-checkout=1&ref=viniju');
   assert.equal(legacy.origin,'https://autojualan.biz.id');
-  assert.equal((await request('/autojualan?ref=viniju')).status,303);
+  const old=await request('/autojualan?ref=viniju');assert.equal(old.status,307);assert.equal(new URL(old.headers.get('location')).pathname,'/member-area');
  }
 });
 
@@ -614,7 +622,7 @@ test('the public migration never redirects API requests, POST bodies or active p
   const response=await middleware(new Request(origin+path,{method:'POST',body:'fixture'}));
   assert.equal(response.headers.get('location'),null,path);
  }
- for(const path of ['/?resume-payment=1','/?mitra=travel','/?access=1','/akses-member.html?access=resume','/affiliate.html?access=1','/api/registration','/api/buatqris-webhook','/autojualan','/district.html','/sw.js','/brand/autojualan.webp']){
+ for(const path of ['/?resume-payment=1','/?mitra=travel','/?access=1','/akses-member.html?access=resume','/affiliate.html?access=1','/api/registration','/api/buatqris-webhook','/autojualan','/member-area','/district.html','/sw.js','/brand/autojualan.webp']){
   const r=await middleware(new Request(origin+path,{method:'HEAD'}));
   assert.equal(new URL(r.headers.get('location')||path,origin).origin,origin,path);
  }
@@ -724,4 +732,19 @@ test('exact /admin alias serves existing noncacheable admin shell; legacy links 
  }
  const post=await middleware(new Request(base+'/admin',{method:'POST',body:'fixture'}));
  assert.equal(post.headers.get('x-middleware-rewrite'),null);
+});
+
+test('member-area legacy URL retains activation and tenant query; canonical is gated for GET and HEAD',async()=>{
+ for(const method of ['GET','HEAD']){
+  const old=new URL('https://autojualan.biz.id/autojualan?aktivasi=1&mitra=demo');
+  const response=await middleware(new Request(old,{method}));
+  assert.equal(response.status,307);
+  assert.equal(response.headers.get('location'),'https://autojualan.biz.id/member-area?aktivasi=1&mitra=demo');
+  assert.match(response.headers.get('cache-control'),/no-store/);
+  const target=new URL(response.headers.get('location'));
+  assert.equal(trafficTarget(target),null);assert.equal(referralSlug(target),null);
+  const gate=await middleware(new Request(target,{method}));
+  assert.equal(gate.status,303);assert.equal(gate.headers.get('x-middleware-rewrite'),null);
+  assert.equal(new URL(gate.headers.get('location')).pathname,'/akses-member.html');
+ }
 });

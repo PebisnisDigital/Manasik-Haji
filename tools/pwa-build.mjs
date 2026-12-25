@@ -35,7 +35,7 @@ else if(process.argv[2]==='finish'){
  // The same actual worker must recover game navigation when the network is gone.
  context.fetch=async()=>{throw new Error('offline');};
  for(const page of PUBLIC_GAME_PAGES)assert.equal(await request(scope+page,{mode:'navigate'}),true);
- for(const page of [...MEMBER_GAME_PAGES,'account.html','admin.html','studio.html','peserta.html','certificate-admin.html','voice-admin.html','verify.html'])assert.equal(await request(scope+page,{mode:'navigate'}),false);
+ for(const page of [...MEMBER_GAME_PAGES,'member-area','member-area.html','autojualan','account.html','admin.html','studio.html','peserta.html','certificate-admin.html','voice-admin.html','verify.html'])assert.equal(await request(scope+page,{mode:'navigate'}),false);
  assert.equal(cacheWrites.length,before);
  console.log('PWA QA: manifest, 4 icon sizes, worker syntax, '+PUBLIC_GAME_PAGES.length+' public game routes online/offline and private-route/cache isolation passed. '+assets.length+' build assets eligible for lazy cache.');
 }else throw new Error('Use prepare or finish');

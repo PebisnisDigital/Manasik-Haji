@@ -3,7 +3,7 @@
  'use strict';
  var title=document.getElementById('accessTitle'),status=document.getElementById('accessStatus'),retry=document.getElementById('accessRetry'),back=document.getElementById('accessBack');
  var params=new URLSearchParams(location.search),hash=location.hash,token=new URLSearchParams(hash.slice(1)).get('token'),resume=params.get('access')==='resume',busy=false;
- var lobby=!resume&&params.get('tujuan')==='autojualan';var destination=lobby?'/autojualan':'/district.html?board=magic';
+ var lobby=!resume&&params.get('tujuan')==='autojualan';var destination=lobby?'/member-area':'/district.html?board=magic';
  if(lobby)back.href='/?member=required&tujuan=autojualan';
  if(hash)history.replaceState(null,'',location.pathname+location.search);
  // Move only complete private links, never a cookie-only session or an open invoice.

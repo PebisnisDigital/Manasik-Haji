@@ -1,6 +1,6 @@
 /** Server-side paid member gate. Never trust browser progress, query flags or a cookie's mere presence. */
 const publicPages=new Set(['lp1','lp2','landing-v2','lp3','landing-v3','landing-autojualan','home-jualagi','autojualan-lp','autojualan-lp2','jualagi-reference','kulwa','materikulwa','kulwa-privasi','tukangbubur','akses-member','index','checkout','affiliate','account','admin','studio','peserta','certificate-admin','voice-admin','verify','offline']);
-const arenaPages=new Set(['autojualan','member-lite','bankkonten','district','manasik','player','sai','umrah','hajj','explore','legacy','adventure','adventure-map','avatar-preview','oleh-oleh','hajj-adventure','tawaf-adventure','sai-adventure','tahallul-adventure','mina-adventure','arafah-adventure','muzdalifah-adventure','aqabah-adventure','ifadah-adventure','tasyrik-adventure','wada-adventure']);
+const arenaPages=new Set(['autojualan','member-area','member-lite','bankkonten','district','manasik','player','sai','umrah','hajj','explore','legacy','adventure','adventure-map','avatar-preview','oleh-oleh','hajj-adventure','tawaf-adventure','sai-adventure','tahallul-adventure','mina-adventure','arafah-adventure','muzdalifah-adventure','aqabah-adventure','ifadah-adventure','tasyrik-adventure','wada-adventure']);
 // Keep old names reserved. They must never become new affiliate codes.
 const retiredSales = new Set(['lp1','lp2','lp3','landing-v2','landing-v3','landing-autojualan','home-jualagi','jualagi-reference','index']);
 const oldChapters = new Map([
@@ -136,7 +136,10 @@ function affiliateDestination(url, target) {
 export default async function middleware(request,event){
  const url=new URL(request.url),route=classify(url);
  const navigation=request.method==='GET'||request.method==='HEAD';
+ const memberArea=route.name==='autojualan'||route.name==='member-area';
  const send=(path,ref)=>{const target=new URL(url.href);target.pathname=path;target.hash='';if(ref)target.searchParams.set('ref',ref.toUpperCase());return new Response(null,{status:307,headers:{...cacheHeaders,Location:target.href}});};
+ // Keep the old business district URL as a same-origin alias. The canonical page still requires the paid session.
+ if(navigation&&memberArea&&url.pathname!=='/member-area')return send('/member-area');
  if(navigation&&!route.protected){
   if(legacyHosts.has(url.hostname)){
    const migration=migratePublicLink(url,route,request);
@@ -219,14 +222,13 @@ export default async function middleware(request,event){
  if(route.name==='bankkonten'&&url.searchParams.get('admin')==='1'&&!route.demo)return next(true);
  const verdict=await verifyMember(readMemberCookie(request));
  if(verdict==='unavailable')return new Response('Layanan verifikasi member belum tersedia. Muat ulang beberapa saat lagi.',{status:503,headers:{...cacheHeaders,'Content-Type':'text/plain; charset=utf-8','Retry-After':'15'}});
- if(verdict!=='approved')return redirect(url,route.name==='autojualan'?'/akses-member.html?tujuan=autojualan':'/?member=required&tujuan=district');
+ if(verdict!=='approved')return redirect(url,memberArea?'/akses-member.html?tujuan=autojualan':'/?member=required&tujuan=district');
  if(navigation&&oldChapters.has(route.name)){
   url.searchParams.set('campaign','hajj');
   url.searchParams.set('chapter',oldChapters.get(route.name));
   return send('/hajj-adventure.html');
  }
- if(route.name==='autojualan'){
-  if(navigation&&url.pathname!=='/autojualan')return send('/autojualan');
+ if(memberArea){
   const target=new URL(url.href);target.pathname='/autojualan.html';target.hash='';
   return new Response(null,{headers:{...cacheHeaders,'X-Robots-Tag':'noindex, nofollow','x-middleware-rewrite':target.href}});
  }

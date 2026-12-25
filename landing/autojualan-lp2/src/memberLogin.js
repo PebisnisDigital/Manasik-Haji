@@ -8,7 +8,7 @@ const normalizedEmail=s=>String(s||'').trim().toLowerCase();
 const matches=(a,b)=>normalizedName(a.name)===normalizedName(b.name)&&normalizedEmail(a.email)===normalizedEmail(b.email)&&normalizedPhone(a.phone)===normalizedPhone(b.phone);
 const params=new URLSearchParams(location.search);
 const autoDestination=params.get('tujuan')!=='district';
-const memberDestination=autoDestination?'/autojualan':'/district.html?board=magic';
+const memberDestination=autoDestination?'/member-area':'/district.html?board=magic';
 let busy=false,generation=0,redirecting=false;
 function notice(message,state=''){status.textContent=message;status.dataset.state=state;}
 function reset(){generation++;redirecting=false;busy=false;form.reset();pay.hidden=register.hidden=true;submit.disabled=false;submit.setAttribute('aria-busy','false');notice('');}

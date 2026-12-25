@@ -99,7 +99,7 @@ test('legacy token crosses once by fragment only, redeems once and never creates
  for(const [query,status,action,landing] of [
   ['?access=resume','pending','resume','/?resume-payment=1'],
   ['?access=resume','reported','resume','/?resume-payment=1'],
-  ['?access=1&tujuan=autojualan','approved','redeem','/autojualan'],
+  ['?access=1&tujuan=autojualan','approved','redeem','/member-area'],
   ['?access=1','approved','redeem','/district.html?board=magic']
  ]){
   const old=await openLink(oldOrigin+'/akses-member.html'+query+fragment,status);
@@ -111,7 +111,7 @@ test('legacy token crosses once by fragment only, redeems once and never creates
  }
  const session=await openLink(oldOrigin+'/akses-member.html?tujuan=autojualan','approved');
  assert.deepEqual(session.calls,[['/api/registration','GET',undefined]]);
- assert.deepEqual(session.moves,['/autojualan']);
+ assert.deepEqual(session.moves,['/member-area']);
  const missing=await openLink(oldOrigin+'/akses-member.html?tujuan=autojualan&other=private',null);
  assert.deepEqual(missing.calls,[['/api/registration','GET',undefined]]);
  assert.deepEqual(missing.moves,[canonical+'?tujuan=autojualan']);
@@ -136,4 +136,14 @@ test('QRIS uses the production domain for app and callback with a simulated prov
  assert.equal(fields.get('app_url'),PUBLIC_APP_URL);
  assert.equal(fields.get('callback_url'),PUBLIC_APP_URL+'/api/buatqris-webhook');
  assert.equal(fields.get('test'),'1');
+});
+
+test('member-area cannot be claimed as an affiliate short URL or coupon through registration API',async t=>{
+ mockGateway(t,async ()=>{throw Error('Reserved alias must never reach gateway');});
+ for(const code of ['MEMBER-AREA',' member-area '])for(const kind of ['affiliate','coupon']){
+  const res={setHeader(){},status(n){this.code=n;return this},json(d){this.body=d}};
+  await registration({method:'POST',headers:headers('autojualan.biz.id'),url:'/api/registration/affiliate-save',body:{code,kind}},res);
+  assert.equal(res.code,400);
+  assert.match(res.body.error,/dicadangkan/);
+ }
 });
