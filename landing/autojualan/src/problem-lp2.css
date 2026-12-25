@@ -1,0 +1,16 @@
+/* Scoped LP2 problem block; wrapper preserves existing home section styles. */
+#landing #problem-lp2{padding-block:clamp(2.2rem,4.5vw,4rem);text-align:center}
+#landing #problem-lp2 h2{font-size:clamp(1.9rem,4.5vw,3.5rem);line-height:1.1;margin:0 auto .8rem;max-width:27ch;text-wrap:balance}
+#landing #problem-lp2 h3{font-size:clamp(1.2rem,2vw,1.55rem);line-height:1.2;margin:0 0 .55rem}
+#landing #problem-lp2 p{margin:.5rem 0;line-height:1.55}
+#landing #problem-lp2 .h2-lead{max-width:61ch;margin:.7rem auto 1.5rem;font-size:1.05rem;line-height:1.55}
+#landing #problem-lp2 .h2-problem-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem;list-style:none;padding:0;margin:1.5rem auto;max-width:900px;text-align:left}
+#landing #problem-lp2 .h2-problem-grid li{min-width:0;background:var(--kartu);color:var(--tinta);border:1.5px solid var(--garis);border-radius:1rem;padding:clamp(1rem,2vw,1.5rem)}
+#landing #problem-lp2 .h2-problem-grid li{display:flex;gap:.65rem;align-items:center;font-weight:700}
+#landing #problem-lp2 .h2-problem-grid li span{display:grid;place-items:center;width:28px;height:28px;flex:0 0 28px;border-radius:50%;background:#b51b23;color:#fff;font-size:1.4rem;font-weight:900}
+#landing #problem-lp2 .h2-callout{padding:1.3rem;max-width:900px;margin:1.2rem auto;background:var(--hangat);border:1px solid var(--bingkai);border-radius:1rem;color:var(--tinta)}
+#landing #problem-lp2 .h2-callout p{max-width:62ch;margin:.4rem auto 0}
+#landing .aj-lp2-problem-band{width:100%;background:var(--selang)!important;box-shadow:0 0 0 100vmax var(--selang)!important;clip-path:inset(0 -100vmax)!important;color:var(--tinta)!important}
+#landing #problem-lp2{padding-block:56px!important;margin-block:0!important;scroll-margin-top:var(--aj-enroll-offset,132px)}
+@media(min-width:861px){#landing #problem-lp2{padding-block:80px!important}}
+@media(max-width:540px){#landing #problem-lp2 .h2-problem-grid{grid-template-columns:minmax(0,1fr);gap:.55rem}}
