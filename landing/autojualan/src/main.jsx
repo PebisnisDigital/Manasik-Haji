@@ -62,7 +62,7 @@ galleryStyle.textContent=`
  #landing #bukti .aj-slide-rail{
   display:inline-flex!important;width:max-content!important;max-width:none!important;
   align-items:stretch;will-change:transform;
-  animation:aj-proof-loop 27.794s linear infinite!important;animation-play-state:running!important
+  animation:aj-proof-loop 7.314s linear infinite!important;animation-play-state:running!important
  }
  #landing #bukti .aj-slide-set{display:flex;flex:0 0 auto;align-items:stretch}
  #landing #bukti .aj-slide-set>.crs-card{
@@ -70,11 +70,11 @@ galleryStyle.textContent=`
  }
  #landing #bukti .crs-track::-webkit-scrollbar{display:none}
  @media(max-width:1000px){
-  #landing #bukti .aj-slide-rail{animation-duration:23.451s!important}
+  #landing #bukti .aj-slide-rail{animation-duration:6.171s!important}
   #landing #bukti .aj-slide-set>.crs-card{flex-basis:200px;width:200px}
  }
  @media(max-width:600px){
-  #landing #bukti .aj-slide-rail{animation-duration:24.489s!important}
+  #landing #bukti .aj-slide-rail{animation-duration:6.444s!important}
   #landing #bukti .aj-slide-set>.crs-card{flex-basis:158px;width:158px}
  }
  @media(prefers-reduced-motion:reduce){
@@ -367,7 +367,6 @@ function stride(row){return row.children[1].offsetLeft-row.children[0].offsetLef
 const track=one('#bukti .crs-track')
 let activeCard
 const galleryCards=all('.crs-card',track)
-const originalCount=all('.aj-slide-set:not(.aj-slide-copy) .crs-card',track).length
 // The marquee is always on by default, as explicitly requested. An explicit
 // animasi=otomatis visit still offers a system-motion-sensitive alternative.
 if(new URLSearchParams(location.search).get('animasi')==='otomatis'){
@@ -379,16 +378,16 @@ function stopCard(){
  v.pause();v.remove();one('.crs-play',activeCard).hidden=false
  activeCard.setAttribute('aria-pressed','false');activeCard=null
 }
-function playGalleryCard(card,i){
+function playGalleryCard(card){
  const was=activeCard===card;stopCard();if(was)return
  const v=document.createElement('video')
- v.src=media.demo[i%originalCount].src;v.playsInline=true
+ v.src=card.dataset.videoSrc;v.playsInline=true
  one('.crs-media',card).append(v);one('.crs-play',card).hidden=true
  card.setAttribute('aria-pressed','true');activeCard=card
  v.onended=stopCard;v.addEventListener('silence',stopCard)
  focusSound(v)
 }
-galleryCards.forEach((card,i)=>card.onclick=()=>playGalleryCard(card,i))
+galleryCards.forEach(card=>card.onclick=()=>playGalleryCard(card))
 new IntersectionObserver(([e])=>{if(!e.isIntersecting)stopCard()},{threshold:0}).observe(track)
 const counter=one('#sudah-dibuat [data-aj-distribution-count]')
 const count=Number(counter?.dataset.ajDistributionCount)
