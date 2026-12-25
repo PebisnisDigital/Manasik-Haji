@@ -46,7 +46,6 @@ files[galleryPart]=files[galleryPart]
  .replace(/<div class="crs-head">[\s\S]*?<\/div><\/div>(?=<div class="crs-track">)/g,'')
  .replace(/<div class="crs-cap"><div class="crs-no">[^<]*<\/div><div class="crs-title">[^<]*<\/div><\/div>/g,'')
  .replace(/<div class="crs-foot">[\s\S]*?<\/div>/g,'')
- .replace('Bikin video seperti ini →','SERAHKAN SAMA AUTOJUALAN →')
 // Build both matching runs with the section markup. This keeps the marquee
 // independent of Web Animations / ResizeObserver and later script execution.
 files[galleryPart]=files[galleryPart].replace(/<div class="crs-track">([\s\S]*?)<\/button><\/div>/,
@@ -87,10 +86,6 @@ galleryStyle.textContent=`
 document.head.append(galleryStyle)
 const dailyGalleryPart='./bagian/07-gaya-terbaru.html'
 files[dailyGalleryPart]=files[dailyGalleryPart]
- .replace("gaya baru tiap minggu:","Update Konten Setiap Hari")
- .replace("Gaya terbaru, <span class=\"sorot\">update setiap minggu</span>","Konten terbaru, <span class=\"sorot\">update setiap Pagi, Siang, Sore, Malam</span>")
- .replace("Cocok buat mengejar monetisasi: tiap video tampil beda, channel-mu nggak monoton. Ketuk untuk tonton contohnya.","Jadwal promosi berjalan di empat waktu: pagi, siang, sore, dan malam. Ketuk kartu untuk melihat contoh videonya.")
- .replace("Mulai bikin video →","AKTIFKAN AUTOJUALANMU")
  .replace(/<button aria-label="Geser ke (?:kiri|kanan)" class="gt-panah gt-(?:kiri|kanan)" type="button">[^<]*<\/button>\s*/g,'')
 const dailyGalleryStyle=document.createElement('style')
 dailyGalleryStyle.textContent=`
