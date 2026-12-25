@@ -284,15 +284,15 @@ body.affiliateDashboard .affiliateBuyer .affiliateFollowUp:focus-visible{outline
 .proof-admin-form{display:grid;gap:12px;max-width:660px;margin:20px 0}.proof-admin-form label{display:grid;gap:6px;font-weight:650}.proof-admin-form input:not([type=checkbox]),.proof-admin-form select,.proof-admin-form textarea{width:100%;box-sizing:border-box;border:1px solid #c8c8c8;border-radius:8px;padding:10px;font:inherit}.proof-admin-form label.proof-check{display:flex;align-items:flex-start;gap:9px;font-weight:500}.proof-check input{flex:none;margin-top:4px}.proof-admin-actions{display:flex;flex-wrap:wrap;gap:8px}.proof-admin-item{border:1px solid #c8c8c8;padding:14px;margin:10px 0;border-radius:10px}.proof-admin-item button{margin:6px 8px 0 0}.proof-admin-item p{margin:6px 0}
 
 
-/* HAJJI black and gold admin theme — scoped to superadmin; shared affiliate/game styling remains unchanged. */
+/* AUTOJUALAN black, white and yellow admin theme — scoped to superadmin; shared affiliate/game styling remains unchanged. */
 html:has(body.hajjiAdmin){background:#090909}
 body.hajjiAdmin{
- --admin-bg:#090909;--admin-surface:#171613;--admin-raised:#201e19;--admin-field:#11110f;
- --admin-border:#40392c;--admin-gold:#ffda76;--admin-gold-deep:#c6a456;
- --admin-text:#f6f4ef;--admin-muted:#bcb6aa;
+ --admin-bg:#090909;--admin-surface:#181818;--admin-raised:#222222;--admin-field:#121212;
+ --admin-border:#3b3b3b;--admin-gold:#ffea00;--admin-gold-deep:#fff66b;
+ --admin-text:#ffffff;--admin-muted:#c9c9c9;
  background:var(--admin-bg);color:var(--admin-text);color-scheme:dark;box-shadow:none;font-size:14px;
 }
-.hajjiAdmin .adminTop{background:#100f0d;color:var(--admin-text);border-color:var(--admin-border)}
+.hajjiAdmin .adminTop{background:#101010;color:var(--admin-text);border-color:var(--admin-border)}
 .hajjiAdmin .brand{color:var(--admin-text)}.hajjiAdmin .brand span{color:var(--admin-gold)}
 .hajjiAdmin .brand small,.hajjiAdmin .notice,.hajjiAdmin .muted{color:var(--admin-muted)}
 .hajjiAdmin .headActions a{color:var(--admin-gold)}
@@ -304,115 +304,115 @@ body.hajjiAdmin{
 .hajjiAdmin h1,.hajjiAdmin h2,.hajjiAdmin h3{letter-spacing:-.025em}
 .hajjiAdmin .stats span,.hajjiAdmin .stats small,.hajjiAdmin .memberSummary span,.hajjiAdmin .program small,.hajjiAdmin .quick p,.hajjiAdmin .settingsGrid p,.hajjiAdmin .ticketCard small,.hajjiAdmin td small{color:var(--admin-muted)}
 .hajjiAdmin .stats strong,.hajjiAdmin .number,.hajjiAdmin .memberSummary strong{color:var(--admin-text)}
-.hajjiAdmin .ticketStats article:nth-child(2),.hajjiAdmin .memberSummary article:nth-child(2){background:#251f12;border-color:#6d5730}
+.hajjiAdmin .ticketStats article:nth-child(2),.hajjiAdmin .memberSummary article:nth-child(2){background:#272509;border-color:#756d14}
 .hajjiAdmin .ticketStats article:nth-child(2) strong,.hajjiAdmin .memberSummary article:nth-child(2) strong{color:var(--admin-gold)}
 .hajjiAdmin .ticketStats article:nth-child(3){background:#15241c;border-color:#385744}
 .hajjiAdmin .ticketStats article:nth-child(3) strong,.hajjiAdmin .done{color:#8cdeb0}
 .hajjiAdmin .memberSummary article:first-child,.hajjiAdmin .revenue{
- background:linear-gradient(115deg,#292013,#1b1811);border:1px solid #7e6637;color:var(--admin-text)
+ background:linear-gradient(115deg,#262509,#171717);border:1px solid #756d14;color:var(--admin-text)
 }
 .hajjiAdmin .revenue strong,.hajjiAdmin .memberSummary article:first-child strong{color:var(--admin-gold)}
-.hajjiAdmin .revenue small{color:#d3c6aa}
-.hajjiAdmin .primary{background:#ffd35a;color:#211a0c;border:1px solid #ffd35a;box-shadow:none}
-.hajjiAdmin .primary:not(:disabled):hover{background:#ffe18b;border-color:#ffe18b}
-.hajjiAdmin .secondary{background:var(--admin-raised);border:1px solid #665435;color:var(--admin-gold);box-shadow:none}
-.hajjiAdmin .secondary:not(:disabled):hover{background:#30281a;border-color:var(--admin-gold-deep)}
+.hajjiAdmin .revenue small{color:#e0e0e0}
+.hajjiAdmin .primary{background:#ffea00;color:#101010;border:1px solid #ffea00;box-shadow:none}
+.hajjiAdmin .primary:not(:disabled):hover{background:#fff66b;border-color:#fff66b}
+.hajjiAdmin .secondary{background:var(--admin-raised);border:1px solid #4d4d4d;color:var(--admin-gold);box-shadow:none}
+.hajjiAdmin .secondary:not(:disabled):hover{background:#282828;border-color:var(--admin-gold-deep)}
 .hajjiAdmin button:not([class]){background:var(--admin-raised);color:var(--admin-text);border:1px solid var(--admin-border)}
 .hajjiAdmin button.danger{background:#321c1c;color:#ffb4ad;border:1px solid #834444}
 .hajjiAdmin button.danger:not(:disabled):hover{background:#482626}
 .hajjiAdmin input:not([type=checkbox]):not([type=radio]),.hajjiAdmin select,.hajjiAdmin textarea{
- background:var(--admin-field);color:var(--admin-text);border:1px solid #554a37;border-radius:10px;font-family:inherit
+ background:var(--admin-field);color:var(--admin-text);border:1px solid #555555;border-radius:10px;font-family:inherit
 }
-.hajjiAdmin input::placeholder,.hajjiAdmin textarea::placeholder{color:#9e988c;opacity:1}
-.hajjiAdmin input[type=checkbox],.hajjiAdmin input[type=radio],.hajjiAdmin progress{accent-color:#e8ba53}
+.hajjiAdmin input::placeholder,.hajjiAdmin textarea::placeholder{color:#aaaaaa;opacity:1}
+.hajjiAdmin input[type=checkbox],.hajjiAdmin input[type=radio],.hajjiAdmin progress{accent-color:#ffea00}
 .hajjiAdmin label{color:var(--admin-text)}
 .hajjiAdmin legend{color:var(--admin-gold)}
 .hajjiAdmin :is(button,input,select,textarea,a):focus-visible{outline:2px solid var(--admin-gold);outline-offset:3px}
-.hajjiAdmin .adminBottomNav{background:#151410;border-color:var(--admin-border);box-shadow:none}
+.hajjiAdmin .adminBottomNav{background:#141414;border-color:var(--admin-border);box-shadow:none}
 .hajjiAdmin .adminBottomNav a{color:var(--admin-muted)}
-.hajjiAdmin .adminBottomNav a:hover{background:#242018;color:var(--admin-text)}
-.hajjiAdmin .adminBottomNav a[aria-current=page]{background:#332814;color:var(--admin-gold);box-shadow:inset 0 0 0 1px #67512a}
-.hajjiAdmin .adminSegment{background:#100f0d;border:1px solid var(--admin-border)}
+.hajjiAdmin .adminBottomNav a:hover{background:#242424;color:var(--admin-text)}
+.hajjiAdmin .adminBottomNav a[aria-current=page]{background:#312e0a;color:var(--admin-gold);box-shadow:inset 0 0 0 1px #756d14}
+.hajjiAdmin .adminSegment{background:#101010;border:1px solid var(--admin-border)}
 .hajjiAdmin .adminSegment a{color:var(--admin-muted)}
-.hajjiAdmin .adminSegment a[aria-current=page]{background:#302517;color:var(--admin-gold);box-shadow:none}
+.hajjiAdmin .adminSegment a[aria-current=page]{background:#28270a;color:var(--admin-gold);box-shadow:none}
 .hajjiAdmin .adminShortcuts a{color:var(--admin-text)}
-.hajjiAdmin .adminShortcuts a:nth-child(n)>span,.hajjiAdmin .serviceSymbol{background:#302517;color:var(--admin-gold);border:1px solid #604c2a}
+.hajjiAdmin .adminShortcuts a:nth-child(n)>span,.hajjiAdmin .serviceSymbol{background:#28270a;color:var(--admin-gold);border:1px solid #756d14}
 .hajjiAdmin .adminServices a,.hajjiAdmin .ticketTableRow .ticketActions,.hajjiAdmin .ticketTableRow .ticketCell:nth-child(2){border-color:var(--admin-border)}
 .hajjiAdmin .adminServices small{color:var(--admin-muted)}
 .hajjiAdmin .adminServices b,.hajjiAdmin .quick span{color:var(--admin-gold)}
-.hajjiAdmin .ticketCard,.hajjiAdmin .settingsGrid article,.hajjiAdmin .bankExtra,.hajjiAdmin .proof-admin-item{background:#12110f;border-color:var(--admin-border)}
-.hajjiAdmin .ticketTableHead,.hajjiAdmin th{background:#242019;color:#e4c981;border-color:var(--admin-border)}
+.hajjiAdmin .ticketCard,.hajjiAdmin .settingsGrid article,.hajjiAdmin .bankExtra,.hajjiAdmin .proof-admin-item{background:#121212;border-color:var(--admin-border)}
+.hajjiAdmin .ticketTableHead,.hajjiAdmin th{background:#242424;color:#ffea00;border-color:var(--admin-border)}
 .hajjiAdmin td,.hajjiAdmin td:first-child,.hajjiAdmin tr{border-color:var(--admin-border)}
 .hajjiAdmin td:not(:first-child):before{color:var(--admin-muted)}
-.hajjiAdmin .ticketState{background:#3a2c17;color:#ffda76}
-.hajjiAdmin .ticketState.reported{background:#44321a;color:#ffda87}
+.hajjiAdmin .ticketState{background:#302e0c;color:#ffea00}
+.hajjiAdmin .ticketState.reported{background:#37330b;color:#fff66b}
 .hajjiAdmin .ticketState.approved{background:#1c3829;color:#a0e4bc}
 .hajjiAdmin .ticketState.suspended{background:#402123;color:#ffb4ad}
-.hajjiAdmin .ticketState[style]{background:#3a2c17!important;color:#ffda76!important}
-.hajjiAdmin .ticketActions a{background:#282217;color:var(--admin-gold);border:1px solid #665435}
+.hajjiAdmin .ticketState[style]{background:#302e0c!important;color:#ffea00!important}
+.hajjiAdmin .ticketActions a{background:#282828;color:var(--admin-gold);border:1px solid #4d4d4d}
 .hajjiAdmin .ticketTableRow .ticketActions .adminFollowUpButton,.hajjiAdmin .adminFollowUpDialog .adminFollowUpSend{background:#185a3b;color:#e8fff0;border:1px solid #397e55}
-.hajjiAdmin .payment{background:#211c12;border-color:#5a492e;color:var(--admin-text)}
+.hajjiAdmin .payment{background:#212121;border-color:#4a4a4a;color:var(--admin-text)}
 .hajjiAdmin .payment span{color:var(--admin-gold)}
 .hajjiAdmin #payments hr{border-color:var(--admin-border)}
-.hajjiAdmin .ticketDialog{background:var(--admin-surface);color:var(--admin-text);border:1px solid #80683b;box-shadow:0 20px 70px #0008}
+.hajjiAdmin .ticketDialog{background:var(--admin-surface);color:var(--admin-text);border:1px solid #756d14;box-shadow:0 20px 70px #0008}
 .hajjiAdmin .ticketDialog::backdrop{background:#000b}
 .hajjiAdmin .memberEditDialog>p,.hajjiAdmin .memberEditMeta small,.hajjiAdmin .memberEditAccess>small,.hajjiAdmin .memberEditAccess>p,.hajjiAdmin .memberEditReset small,.hajjiAdmin .memberEditForm>label:not(.check){color:var(--admin-muted)}
-.hajjiAdmin .memberEditMeta>div,.hajjiAdmin .adminFollowUpDialog .adminFollowUpRecipient{background:#201c14;border-color:#54452e}
-.hajjiAdmin .memberEditAccess,.hajjiAdmin .memberEditReset{background:#262014;border-color:#7d6435}
+.hajjiAdmin .memberEditMeta>div,.hajjiAdmin .adminFollowUpDialog .adminFollowUpRecipient{background:#202020;border-color:#555555}
+.hajjiAdmin .memberEditAccess,.hajjiAdmin .memberEditReset{background:#262626;border-color:#606060}
 .hajjiAdmin .memberEditAccess h3{color:var(--admin-gold)}
-.hajjiAdmin .autoAdmin{--autoGold:#ffda76}
-.hajjiAdmin .autoAdmin .autoRow,.hajjiAdmin .autoBankEditor,.hajjiAdmin .autoAdmin .autoChecks{background:#12110f;border-color:var(--admin-border)}
+.hajjiAdmin .autoAdmin{--autoGold:#ffea00}
+.hajjiAdmin .autoAdmin .autoRow,.hajjiAdmin .autoBankEditor,.hajjiAdmin .autoAdmin .autoChecks{background:#121212;border-color:var(--admin-border)}
 .hajjiAdmin .autoAdmin .autoBankHeader p{color:var(--admin-muted)}
-.hajjiAdmin .autoAdmin .autoPreview{background:#211e17;color:var(--admin-text)}
-.hajjiAdmin .autoAdmin .autoWarn{background:#322613;color:#ffdf9a}
+.hajjiAdmin .autoAdmin .autoPreview{background:#212121;color:var(--admin-text)}
+.hajjiAdmin .autoAdmin .autoWarn{background:#35300b;color:#fff66b}
 .hajjiAdmin .autoBankTabs button,.hajjiAdmin .autoTabs button{background:var(--admin-raised);color:var(--admin-text);border-color:var(--admin-border)}
-.hajjiAdmin .autoBankTabs button[aria-pressed=true],.hajjiAdmin .autoTabs button[aria-pressed=true]{background:#ffd35a;color:#211a0c;border-color:#ffd35a}
-.hajjiAdmin .autoBankMeta span{background:#332814;color:#f3d38b}
+.hajjiAdmin .autoBankTabs button[aria-pressed=true],.hajjiAdmin .autoTabs button[aria-pressed=true]{background:#ffea00;color:#101010;border-color:#ffea00}
+.hajjiAdmin .autoBankMeta span{background:#312e0a;color:#ffea00}
 .hajjiAdmin .autoCapacity{background:var(--admin-surface);color:var(--admin-text);border-color:var(--admin-border)}
 .hajjiAdmin .autoCapacityState{color:#8cdeb0}
-.hajjiAdmin .autoCapacity--warning{border-color:#997637}.hajjiAdmin .autoCapacity--warning .autoCapacityState{color:var(--admin-gold)}
+.hajjiAdmin .autoCapacity--warning{border-color:#756d14}.hajjiAdmin .autoCapacity--warning .autoCapacityState{color:var(--admin-gold)}
 .hajjiAdmin :is(.autoCapacity--critical,.autoCapacity--full){border-color:#834444}
 .hajjiAdmin :is(.autoCapacity--critical,.autoCapacity--full) .autoCapacityState{color:#ffb4ad}
 .hajjiAdmin .autoCapacityQueue{border-color:var(--admin-border)}
 .hajjiAdmin .autoCapacity a{color:var(--admin-gold)}
 @media(max-width:767px){
- .hajjiAdmin .adminBottomNav{background:#151410}
+ .hajjiAdmin .adminBottomNav{background:#141414}
  .hajjiAdmin .adminBottomNav a{min-height:57px}
  .hajjiAdmin .ticketTableRow .ticketActions button,.hajjiAdmin .ticketActions a{min-height:44px}
 }
 
 /* Premium operational dashboard — intentionally excluded from the ivory color remapper. */
 html[data-hajji-admin="dark"]{background:#090909;color-scheme:dark}
-body.hajjiAdmin{background:#090909;color:#f6f4ef;font:14px/1.55 system-ui,-apple-system,BlinkMacSystemFont,sans-serif}
-.hajjiAdmin .adminTop{background:#090909;border-bottom:1px solid #302a20;padding-block:16px}
+body.hajjiAdmin{background:#090909;color:#ffffff;font:14px/1.55 system-ui,-apple-system,BlinkMacSystemFont,sans-serif}
+.hajjiAdmin .adminTop{background:#090909;border-bottom:1px solid #303030;padding-block:16px}
 .hajjiAdmin .adminTop .brand{display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;min-height:52px;width:166px;max-width:100%;padding:0;background:#090909 url('/brand/autojualan.webp') left top/166px auto no-repeat;color:transparent;font-size:0;letter-spacing:0}
 .hajjiAdmin .adminTop .brand>span{font-size:0;color:transparent}
-.hajjiAdmin .adminTop .brand>small{margin:60px 0 0;padding-left:4px;color:#bcb6aa;font-size:10px;font-weight:500;letter-spacing:.04em;line-height:1.2}
+.hajjiAdmin .adminTop .brand>small{margin:60px 0 0;padding-left:4px;color:#c9c9c9;font-size:10px;font-weight:500;letter-spacing:.04em;line-height:1.2}
 .hajjiAdmin .adminBottomNav{padding:6px;gap:6px}
 .hajjiAdmin .adminBottomNav a{font-size:13px;font-weight:650}
 .hajjiAdmin .adminBottomNav a span{font-size:inherit}
-.hajjiAdmin .adminBottomNav a[aria-current=page]{background:#ffd35a;color:#1a150b;box-shadow:none}
-.hajjiAdmin .adminSectionTitle{font-size:25px;line-height:1.3;color:#f6f4ef;font-weight:750;margin:8px 0 16px}
+.hajjiAdmin .adminBottomNav a[aria-current=page]{background:#ffea00;color:#101010;box-shadow:none}
+.hajjiAdmin .adminSectionTitle{font-size:25px;line-height:1.3;color:#ffffff;font-weight:750;margin:8px 0 16px}
 .hajjiAdmin .stats article,.hajjiAdmin .memberSummary article{padding:20px;gap:10px;border-radius:14px}
 .hajjiAdmin .stats strong,.hajjiAdmin .number{font-size:30px;line-height:1.15}
 .hajjiAdmin .stats span,.hajjiAdmin .memberSummary span{font-size:13px;text-transform:none;letter-spacing:0;font-weight:600}
-.hajjiAdmin .ticketStats article:nth-child(2){background:#201b12;border-color:#604b2b}
+.hajjiAdmin .ticketStats article:nth-child(2){background:#212109;border-color:#756d14}
 .hajjiAdmin .ticketStats article:nth-child(3){background:#14231b;border-color:#345640}
-.hajjiAdmin .revenue{display:flex;flex-direction:column;justify-content:center;gap:10px;background:radial-gradient(ellipse at 96% 0%,#493719 0%,transparent 75%),#1c1810;padding:24px;border:1px solid #8a6d35;border-radius:16px}
-.hajjiAdmin .revenue>span{font-size:13px;font-weight:650;color:#ead7a7}
+.hajjiAdmin .revenue{display:flex;flex-direction:column;justify-content:center;gap:10px;background:radial-gradient(ellipse at 96% 0%,#363209 0%,transparent 75%),#181818;padding:24px;border:1px solid #756d14;border-radius:16px}
+.hajjiAdmin .revenue>span{font-size:13px;font-weight:650;color:#ffffff}
 .hajjiAdmin .revenue strong{font-size:clamp(28px,3.2vw,46px);letter-spacing:-.045em}
 .hajjiAdmin .program{padding:22px}
 .hajjiAdmin .program h2{font-size:18px}
-.hajjiAdmin .program progress{accent-color:#e8ba53;color-scheme:dark}
+.hajjiAdmin .program progress{accent-color:#ffea00;color-scheme:dark}
 .hajjiAdmin .quick{padding:18px}
-.hajjiAdmin .quick:hover,.hajjiAdmin .adminServices a:hover{border-color:#887042;background:#211d15}
+.hajjiAdmin .quick:hover,.hajjiAdmin .adminServices a:hover{border-color:#757575;background:#212121}
 .hajjiAdmin .ticketCard header{background:transparent;color:inherit;border:0}
-.hajjiAdmin option{background:#171613;color:#f6f4ef}
+.hajjiAdmin option{background:#181818;color:#ffffff}
 .hajjiAdmin :is(input,select,textarea){color-scheme:dark}
-.hajjiAdmin .headActions button:hover{background:#302517}
+.hajjiAdmin .headActions button:hover{background:#28270a}
 .hajjiAdmin #qrisTestOutput img{background:#fff;padding:5px;border-radius:4px}
 .hajjiAdmin .ticketDialog textarea{padding:12px;line-height:1.55}
-.hajjiAdmin .ticketDialog .primary{color:#211a0c}
+.hajjiAdmin .ticketDialog .primary{color:#101010}
 .hajjiAdmin .proof-check input,.hajjiAdmin .check input{width:18px;height:18px;min-height:0}
 @media(min-width:768px){
  .hajjiAdmin #console{max-width:1500px;margin-inline:auto;padding-inline:clamp(24px,3vw,44px)}
@@ -447,11 +447,11 @@ body.hajjiAdmin{background:#090909;color:#f6f4ef;font:14px/1.55 system-ui,-apple
 /* Editorial sidebar workspace — reference-inspired superadmin layout. */
 body.hajjiAdmin{
  --admin-bg:#090909;--admin-surface:#181818;--admin-raised:#222222;--admin-field:#121212;
- --admin-border:#34312b;--admin-text:#f7f5f0;--admin-muted:#b6b2aa;--admin-gold:#f5ca70;
+ --admin-border:#343434;--admin-text:#ffffff;--admin-muted:#c9c9c9;--admin-gold:#ffea00;
 }
 .hajjiAdmin .adminTop{background:#090909}
 .hajjiAdmin .adminTop .headActions{gap:12px}
-.hajjiAdmin .adminBottomNav a[aria-current=page]{background:#f5ca70;color:#19150d}
+.hajjiAdmin .adminBottomNav a[aria-current=page]{background:#ffea00;color:#101010}
 .hajjiAdmin .adminBottomNav a svg{flex-shrink:0}
 .hajjiAdmin .adminOverviewHeader{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:4px}
 .hajjiAdmin .adminOverviewHeader h1{font-size:clamp(23px,2.3vw,34px);margin:4px 0 0;font-weight:750}
@@ -459,41 +459,41 @@ body.hajjiAdmin{
 .hajjiAdmin .adminOverviewHeader .overviewRefresh{display:grid;justify-items:end;gap:6px}
 .hajjiAdmin .overviewRefresh small{font-size:11px;color:var(--admin-muted);text-align:right}
 .hajjiAdmin .adminSectionTitle{font-size:17px;font-weight:700;letter-spacing:0;color:var(--admin-text)}
-.hajjiAdmin .stats article{position:relative;background:#1d1c19;border:1px solid #38332b;min-width:0;box-shadow:none}
-.hajjiAdmin .ticketStats article:nth-child(n){background:#1d1c19;border-color:#38332b}
-.hajjiAdmin .ticketStats article:nth-child(2) strong{color:#f5ca70}
+.hajjiAdmin .stats article{position:relative;background:#1c1c1c;border:1px solid #383838;min-width:0;box-shadow:none}
+.hajjiAdmin .ticketStats article:nth-child(n){background:#1c1c1c;border-color:#383838}
+.hajjiAdmin .ticketStats article:nth-child(2) strong{color:#ffea00}
 .hajjiAdmin .ticketStats article:nth-child(3) strong{color:#8cdeb0}
-.hajjiAdmin .metricSymbol{width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:#342b1b;color:#f5ca70}
+.hajjiAdmin .metricSymbol{width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:#34300b;color:#ffea00}
 .hajjiAdmin .metricSymbol svg{width:19px;height:19px;stroke:currentColor}
 .hajjiAdmin .ticketStats article:nth-child(3) .metricSymbol{background:#203428;color:#9bd6ae}
-.hajjiAdmin .ticketStats article:nth-child(4) .metricSymbol{background:#34291b;color:#f1c178}
-.hajjiAdmin .revenue{background:linear-gradient(135deg,#292215,#1b1915);border-color:#675333;min-width:0}
+.hajjiAdmin .ticketStats article:nth-child(4) .metricSymbol{background:#34300b;color:#fff66b}
+.hajjiAdmin .revenue{background:linear-gradient(135deg,#292709,#191919);border-color:#756d14;min-width:0}
 .hajjiAdmin .revenue strong{font-size:clamp(26px,3vw,42px)}
-.hajjiAdmin .auditCard{display:grid;gap:14px;align-content:start;min-width:0;padding:22px;background:#1d1c19;border:1px solid #38332b;border-radius:16px}
+.hajjiAdmin .auditCard{display:grid;gap:14px;align-content:start;min-width:0;padding:22px;background:#1c1c1c;border:1px solid #383838;border-radius:16px}
 .hajjiAdmin .auditCard h2{margin:0;font-size:15px;font-weight:650}
-.hajjiAdmin .auditRing{--progress:0%;position:relative;display:grid;place-items:center;aspect-ratio:1;width:min(150px,100%);margin:0 auto;border-radius:50%;background:conic-gradient(#e8bd64 var(--progress),#38352e 0)}
-.hajjiAdmin .auditRing::before{content:"";position:absolute;inset:9px;background:#1d1c19;border-radius:50%}
+.hajjiAdmin .auditRing{--progress:0%;position:relative;display:grid;place-items:center;aspect-ratio:1;width:min(150px,100%);margin:0 auto;border-radius:50%;background:conic-gradient(#ffea00 var(--progress),#383838 0)}
+.hajjiAdmin .auditRing::before{content:"";position:absolute;inset:9px;background:#1c1c1c;border-radius:50%}
 .hajjiAdmin .auditRing>div{z-index:1;display:grid;justify-items:center;gap:3px}
-.hajjiAdmin .auditRing strong{font-size:30px;font-weight:750;color:#f7f5f0;line-height:1}
-.hajjiAdmin .auditRing small{font-size:11px;color:#b6b2aa}
+.hajjiAdmin .auditRing strong{font-size:30px;font-weight:750;color:#ffffff;line-height:1}
+.hajjiAdmin .auditRing small{font-size:11px;color:#c9c9c9}
 .hajjiAdmin .auditCard>p{margin:0;text-align:center;color:var(--admin-muted);font-size:12px}
 .hajjiAdmin .workspace>.panel{background:#181818}
-.hajjiAdmin .ticketTableRow{background:#1d1c19;border-color:#38332b}
-.hajjiAdmin .ticketTableRow:hover{border-color:#75613e}
-.hajjiAdmin .ticketTableHead{background:#24221e;color:#ddc692}
-.hajjiAdmin .programGrid .program,.hajjiAdmin .quickGrid .quick{background:#1d1c19;border-color:#38332b}
+.hajjiAdmin .ticketTableRow{background:#1c1c1c;border-color:#383838}
+.hajjiAdmin .ticketTableRow:hover{border-color:#756d14}
+.hajjiAdmin .ticketTableHead{background:#242424;color:#ffea00}
+.hajjiAdmin .programGrid .program,.hajjiAdmin .quickGrid .quick{background:#1c1c1c;border-color:#383838}
 @media(min-width:1000px){
  .hajjiAdmin .adminTop{max-width:1600px;margin:0 auto;padding:17px 34px;border-bottom:0}
  .hajjiAdmin #console{display:grid;grid-template-columns:215px minmax(0,1fr);gap:0;max-width:1600px;padding:0 24px 28px;align-items:start}
  .hajjiAdmin #console[hidden]{display:none!important}
- .hajjiAdmin .adminBottomNav{position:sticky;inset:auto;top:90px;left:auto;right:auto;bottom:auto;transform:none;grid-column:1;grid-row:1;align-self:start;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:7px;min-height:calc(100vh - 140px);max-height:calc(100vh - 106px);overflow-y:auto;width:100%;margin:0;border:1px solid #38332b;border-right:0;border-radius:22px 0 0 22px;padding:24px 12px 20px;background:#141310}
- .hajjiAdmin .adminBottomNav::before{content:"MENU UTAMA";font-size:10px;font-weight:750;letter-spacing:.15em;color:#a59a84;padding:0 12px 14px}
+ .hajjiAdmin .adminBottomNav{position:sticky;inset:auto;top:90px;left:auto;right:auto;bottom:auto;transform:none;grid-column:1;grid-row:1;align-self:start;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:7px;min-height:calc(100vh - 140px);max-height:calc(100vh - 106px);overflow-y:auto;width:100%;margin:0;border:1px solid #383838;border-right:0;border-radius:22px 0 0 22px;padding:24px 12px 20px;background:#141414}
+ .hajjiAdmin .adminBottomNav::before{content:"MENU UTAMA";font-size:10px;font-weight:750;letter-spacing:.15em;color:#bdbdbd;padding:0 12px 14px}
  .hajjiAdmin .adminBottomNav a{justify-content:flex-start;flex-direction:row;gap:13px;padding:13px 12px;min-height:49px;font-size:13px;border-radius:10px;text-align:left}
  .hajjiAdmin .adminBottomNav a span{font-size:13px}
  .hajjiAdmin .adminBottomNav a svg{width:20px;height:20px}
  .hajjiAdmin .adminBottomNav a:last-child{margin-top:16px}
- .hajjiAdmin .adminBottomNav a[aria-current=page]{border-radius:10px;background:#f5ca70;color:#19150d}
- .hajjiAdmin .workspace{grid-column:2;grid-row:1;position:relative;min-width:0;width:100%;min-height:calc(100vh - 140px);border:1px solid #38332b;border-radius:22px;background:#181818;padding:clamp(20px,2.4vw,34px)}
+ .hajjiAdmin .adminBottomNav a[aria-current=page]{border-radius:10px;background:#ffea00;color:#101010}
+ .hajjiAdmin .workspace{grid-column:2;grid-row:1;position:relative;min-width:0;width:100%;min-height:calc(100vh - 140px);border:1px solid #383838;border-radius:22px;background:#181818;padding:clamp(20px,2.4vw,34px)}
  .hajjiAdmin .workspace>.panel{border:0;padding:0;box-shadow:none}
  .hajjiAdmin #overview{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:18px}
  .hajjiAdmin #overview>.adminOverviewHeader,.hajjiAdmin #overview>.adminSectionTitle,.hajjiAdmin #overview>.ticketStats{grid-column:1/-1}
@@ -527,7 +527,7 @@ body.hajjiAdmin{
 /* Layout guard: desktop nav participates in its grid track, never inherits the mobile centering offset. */
 @media(min-width:1000px){
  .hajjiAdmin #console:not([hidden]){display:grid;grid-template-rows:auto;column-gap:16px;align-items:start}
- .hajjiAdmin #console>.adminBottomNav{left:auto;right:auto;bottom:auto;transform:none;margin:0;border:1px solid #38332b;border-radius:18px;z-index:2}
+ .hajjiAdmin #console>.adminBottomNav{left:auto;right:auto;bottom:auto;transform:none;margin:0;border:1px solid #383838;border-radius:18px;z-index:2}
  .hajjiAdmin #console>.workspace{grid-column:2;grid-row:1;max-width:100%;border-radius:18px}
  .hajjiAdmin .adminTop{z-index:10}
 }
@@ -543,7 +543,49 @@ body.hajjiAdmin{
 
 
 /* KULWA: focused content within the normal admin workspace. */
-.hajjiAdmin #materikulwa #hostKitFrame{display:block;width:100%;height:clamp(420px,65dvh,650px);min-width:0;border:1px solid #34322c;border-radius:14px;background:#0d0e0e;margin:16px 0 0}
+.hajjiAdmin #materikulwa #hostKitFrame{display:block;width:100%;height:clamp(420px,65dvh,650px);min-width:0;border:1px solid #343434;border-radius:14px;background:#0d0e0e;margin:16px 0 0}
 .hajjiAdmin #materikulwa #hostKitFrame[hidden],.hajjiAdmin #hostKitReload[hidden]{display:none!important}
 .hajjiAdmin #hostKitStatus:empty{display:none}
 @media(max-width:600px){.hajjiAdmin #materikulwa #hostKitFrame{height:clamp(400px,65dvh,600px)}}
+
+/* Keep the admin UI compact and readable across narrow mobile and tablet screens. */
+.hajjiAdmin .adminTop .brand>small{color:var(--admin-muted)}
+.hajjiAdmin .workspace,.hajjiAdmin .workspace>*,
+.hajjiAdmin .panel,.hajjiAdmin .ticketCell,.hajjiAdmin .ticketActions,
+.hajjiAdmin .stats article,.hajjiAdmin .memberSummary article{min-width:0;max-width:100%}
+.hajjiAdmin :is(.ticketActions,.autoActions,.filters,.payBankActions) button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.hajjiAdmin .stats strong,.hajjiAdmin .number,.hajjiAdmin .memberSummary strong{overflow-wrap:anywhere}
+.hajjiAdmin :is(.ticketDialog,.memberEditDialog) summary:focus-visible,.hajjiAdmin summary:focus-visible{outline:2px solid var(--admin-gold);outline-offset:3px}
+.hajjiAdmin .proof-admin-item,.hajjiAdmin .autoCapacity{overflow-wrap:anywhere}
+.hajjiAdmin .autoCapacity progress{accent-color:#187947}
+.hajjiAdmin .autoCapacity--warning progress{accent-color:var(--admin-gold)}
+.hajjiAdmin :is(.autoCapacity--critical,.autoCapacity--full) progress{accent-color:#b42318}
+.hajjiAdmin #payments :is(.payBankRow,.payQris,.payQrisContent,.payQris>summary){border-color:var(--admin-border)!important}
+.hajjiAdmin #payments [style*="background-color:#1d1c19"]{background-color:#1c1c1c!important;color:#fff!important;border-color:#383838!important}
+.hajjiAdmin .adminFollowUpDialog textarea,.hajjiAdmin .memberEditForm textarea{background:var(--admin-field);color:var(--admin-text);border-color:#555}
+@media(max-width:767px){
+ .hajjiAdmin #console{padding-inline:12px}
+ .hajjiAdmin .adminTop{padding-inline:12px;gap:8px}
+ .hajjiAdmin .adminTop .headActions{gap:6px;min-width:0;flex-wrap:wrap;justify-content:flex-end}
+ .hajjiAdmin .adminTop .headActions a{white-space:normal;overflow-wrap:anywhere}
+ .hajjiAdmin .adminBottomNav a span{white-space:normal;text-align:center;overflow-wrap:anywhere;line-height:1.15}
+ .hajjiAdmin .stats article,.hajjiAdmin .memberSummary article{padding:11px}
+ .hajjiAdmin .ticketTableRow .ticketActions button,.hajjiAdmin .ticketActions a{min-width:0;white-space:normal}
+ .hajjiAdmin .autoBankToolbar{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .hajjiAdmin .autoBankToolbar>*{min-width:0}
+ .hajjiAdmin .adminBottomNav a{gap:3px}
+}
+@media(max-width:360px){
+ .hajjiAdmin .adminTop .brand{width:120px;min-width:120px;background-size:120px auto}
+ .hajjiAdmin .adminTop .brand>small{margin-top:42px}
+ .hajjiAdmin .ticketTableRow .ticketActions{flex-wrap:wrap}
+ .hajjiAdmin .ticketTableRow .ticketActions button,.hajjiAdmin .ticketActions a{flex:1 1 100px}
+ .hajjiAdmin .adminBottomNav a span{font-size:9px}
+}
+
+/* Dashboard affiliate summary shares the existing audit card workspace. */
+.hajjiAdmin .dashboardAffiliateMetrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0}
+.hajjiAdmin .dashboardAffiliateMetrics>div{min-width:0;display:grid;gap:3px;padding:10px;border:1px solid var(--admin-border);border-radius:10px;background:var(--admin-field)}
+.hajjiAdmin .dashboardAffiliateMetrics dt{font-size:12px;font-weight:600;color:var(--admin-muted);overflow-wrap:anywhere}
+.hajjiAdmin .dashboardAffiliateMetrics dd{font-size:clamp(18px,2vw,22px);font-weight:750;color:var(--admin-text);margin:0;line-height:1.2;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+@media(max-width:360px){.hajjiAdmin .dashboardAffiliateMetrics{gap:8px}.hajjiAdmin .dashboardAffiliateMetrics>div{padding:8px}}

@@ -709,3 +709,19 @@ test('homepage dropdown preserves the enabled bank IDs and selected method acros
     if (prior === undefined) delete globalThis.document; else globalThis.document=prior;
   }
 });
+
+test('exact /admin alias serves existing noncacheable admin shell; legacy links remain valid',async()=>{
+ for(const method of ['GET','HEAD']){
+  const response=await middleware(new Request(base+'/admin?source=existing',{method}));
+  assert.equal(response.status,200);
+  assert.equal(response.headers.get('x-middleware-rewrite'),base+'/admin.html?source=existing');
+  assert.match(response.headers.get('cache-control'),/no-store/);
+  assert.match(response.headers.get('x-robots-tag'),/noindex/);
+  const direct=await middleware(new Request(base+'/admin.html',{method}));
+  assert.equal(direct.headers.get('x-middleware-next'),'1');
+  const old=await middleware(new Request('https://hajji.digital/admin',{method}));
+  assert.equal(old.headers.get('location'),'https://autojualan.biz.id/admin.html');
+ }
+ const post=await middleware(new Request(base+'/admin',{method:'POST',body:'fixture'}));
+ assert.equal(post.headers.get('x-middleware-rewrite'),null);
+});

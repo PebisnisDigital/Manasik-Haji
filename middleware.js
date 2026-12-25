@@ -182,6 +182,11 @@ export default async function middleware(request,event){
   }
   if(affiliate)return affiliate;
  }
+ // The exact extensionless admin URL serves the existing authenticated console shell.
+ if(navigation&&url.pathname==='/admin'){
+  const target=new URL(url.href);target.pathname='/admin.html';
+  return new Response(null,{headers:{...cacheHeaders,'X-Robots-Tag':'noindex, nofollow','x-middleware-rewrite':target.href}});
+ }
  // Keep original game entry, ticket handoffs, tenant URLs and private routes intact.
  if(navigation&&/^\/materikulwa(?:\.html)?\/?$/i.test(url.pathname))return redirect(url,'/admin.html#materikulwa');
  // Browsers can preload these before the nested campaign page sets its base URL.
