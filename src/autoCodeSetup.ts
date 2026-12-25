@@ -13,12 +13,12 @@ async function affiliateRequest(action='affiliate',data:object={}):Promise<Affil
  const d=await r.json();if(!r.ok||!d.affiliate)throw Error(d.error||'Pengaturan affiliate belum tersedia. Buka Magic Link pribadi jika sesi berakhir.');return d.affiliate;
 }
 export function createAutoCodeSetup(getStatus:()=>Promise<CodeStatus>,onReady:()=>void,onClose:()=>void){
- const root=document.createElement('section');root.className='autoCodeSetup';root.hidden=true;let generation=0;
+ const root=document.createElement('section');root.className='autoCodeSetup';root.hidden=true;let generation=0;let draft:{code:string;coupon:string;parent:string}|undefined;
  const make=(label:string,cls='')=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.className=cls;return b;};
- const hide=()=>{generation++;root.hidden=true;root.replaceChildren();};
+ const hide=()=>{generation++;draft=undefined;root.hidden=true;root.replaceChildren();};
  async function open(message=''){
   const id=++generation;root.hidden=false;root.replaceChildren();
-  const title=document.createElement('strong');title.textContent='ATUR KODE AFFILIATE DULU!';
+  const title=document.createElement('strong');title.textContent='Misi 1: Siapkan kode jualan';
   const note=document.createElement('p');note.setAttribute('role','status');note.textContent=message||'Memuat pengaturan kode…';
   const back=make('Kembali');back.onclick=()=>{hide();onClose();};root.append(title,note,back);
   root.scrollIntoView({block:'nearest'});
@@ -31,14 +31,14 @@ export function createAutoCodeSetup(getStatus:()=>Promise<CodeStatus>,onReady:()
    const field=(label:string,value:string,disabled:boolean,placeholder:string)=>{
     const l=document.createElement('label');l.textContent=label;const i=document.createElement('input');i.type='text';i.value=value;i.disabled=disabled;i.required=!disabled;i.maxLength=30;i.placeholder=placeholder;i.autocomplete='off';i.autocapitalize='characters';i.spellcheck=false;l.append(i);form.append(l);return i;
    };
-   const code=field('Kode affiliate pribadi',s.code_ready?a.code:'',!m.affiliate,'Contoh: BUNDA25');
+   const code=field('Kode affiliate (nama link jualan Anda)',s.code_ready?a.code:(draft?.code??''),!m.affiliate,'Contoh: BUNDA25');
    const link=document.createElement('p');link.className='autoCodePreview';const preview=()=>{const v=code.value.trim().toUpperCase();link.textContent=personalCode(v)?'Link jualan: autojualan.biz.id/'+v.toLowerCase():'Link jualan dibuat otomatis setelah kode diisi.';};code.addEventListener('input',preview);preview();form.append(link);
-   const coupon=field('Kode kupon pribadi',s.coupon_ready?a.coupon_code??'':'',!m.coupon,'Contoh: HEMAT25');
-   const parentLabel=document.createElement('label');parentLabel.textContent='Kupon induk (pilih yang aktif)';const parent=document.createElement('select');parent.required=m.coupon;parent.disabled=!m.coupon;
-   const parents=a.parent_coupons??[];parent.add(new Option('Pilih kupon induk',''));for(const p of parents)parent.add(new Option(p.code+' · potongan Rp'+p.discount.toLocaleString('id-ID'),p.code));
-   parent.value=parents.some(p=>p.code===a.parent_coupon_code)?a.parent_coupon_code!:parents.length===1?parents[0]!.code:'';parentLabel.append(parent);form.append(parentLabel);
+   const coupon=field('Kode kupon (kode diskon pembeli)',s.coupon_ready?a.coupon_code??'':(draft?.coupon??''),!m.coupon,'Contoh: HEMAT25');
+   const parentLabel=document.createElement('label');parentLabel.textContent='Kupon induk (sumber potongan harga)';const parent=document.createElement('select');parent.required=m.coupon;parent.disabled=!m.coupon;
+   const parents=a.parent_coupons??[];parent.add(new Option('Pilih kupon induk aktif',''));for(const p of parents)parent.add(new Option(p.code+' · '+(p.kind==='percent'?p.value+'%':('Rp'+p.discount.toLocaleString('id-ID'))),p.code));
+   parent.value=parents.some(p=>p.code===draft?.parent)?draft!.parent:parents.some(p=>p.code===a.parent_coupon_code)?a.parent_coupon_code!:parents.length===1?parents[0]!.code:'';parentLabel.append(parent);form.append(parentLabel);
    const policy=document.createElement('p');policy.textContent='Pastikan kode benar. Perubahan kode dibatasi sekali per 30 hari dan kode terkunci sampai seluruh konten AUTOJUALAN terbit.';form.append(policy);
-   const save=make('SIMPAN & LANJUTKAN','autoCodeCTA');save.type='submit';form.append(save);back.before(form);note.textContent=message||'Isi kode yang belum lengkap. Kode yang sudah benar tidak perlu diubah.';
+   const save=make('Simpan & lanjutkan','autoCodeCTA');save.type='submit';form.append(save);back.before(form);note.textContent=message||'Buat dua kode berbeda, 3–30 huruf/angka/tanda hubung. Jika sudah terisi, tidak perlu diubah. Pilih kupon induk yang tersedia.';
    form.onsubmit=async e=>{
     e.preventDefault();if(id!==generation||save.disabled)return;
     const c=code.value.trim().toUpperCase(),v=coupon.value.trim().toUpperCase(),p=parent.value;
@@ -46,6 +46,7 @@ export function createAutoCodeSetup(getStatus:()=>Promise<CodeStatus>,onReady:()
     if(m.coupon&&!parents.some(x=>x.code===p)){note.textContent='Pilih kupon induk aktif.';return;}
     if(m.affiliate&&m.coupon&&c===v){note.textContent='Gunakan kode affiliate dan kode kupon yang berbeda.';return;}
     if(!confirm('Simpan kode ini? Setelah disimpan, perubahan kode dikunci selama 30 hari.'))return;
+    draft={code:c,coupon:v,parent:p};
     save.disabled=true;back.disabled=true;code.disabled=coupon.disabled=parent.disabled=true;note.textContent='Menyimpan kode…';
     try{
      const fresh=await getStatus();if(id!==generation)return;

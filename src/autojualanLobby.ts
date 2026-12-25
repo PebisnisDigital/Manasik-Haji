@@ -11,6 +11,9 @@ import {lobbyAccess,type LobbyAccess} from './autojualanLobbyAccess.ts';
 import {createRenderBudget} from './graphicsQuality.ts';
 import {Ambience} from './adventure/ambience.ts';
 import {journeyAmbience} from './frontSettings.ts';
+import {loadMemberMission,type MissionSnapshot} from './memberMissionState.ts';
+import {mountMemberMissionUI} from './memberMissionUI.ts';
+import {createMissionVoice} from './memberMissionVoice.ts';
 
 const get=<E extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as E;
 const arena=get<HTMLCanvasElement>('arena'), world=get('scene3d'), fallback=get('fallback3d');
@@ -22,18 +25,43 @@ const guides={
 } as const;
 type Guide=keyof typeof guides;
 const guideKeys:Guide[]=['wa','threads','haji'];
-const hint='Dekati Bu Salma, Pak Husen, atau Pak Haji untuk ngobrol.';
+const hint=matchMedia('(pointer:coarse)').matches?'Joystick kiri: jalan · kanan: lihat arah':'WASD / panah: jalan · geser layar: lihat arah';
 const clamp=T.MathUtils.clamp;
 const keys=new Set<string>(), joy={x:0,y:0};
 let active=true, playing=false, avatar=lobbyAvatar(), clearInputs=()=>{}, chooseAvatar=(a: 'male'|'female')=>{avatar=a;};
 let marked:Guide|null=null;
 let resetCameraMenu=()=>{}, toggleSprintMenu=()=>false;
-const visited=new Set<Guide>();
 let access:LobbyAccess='checking', checking:Promise<void>|undefined, lastChecked=0, speaking:Guide|null=null;
-const menus=mountLobbyMenus({gameReady:()=>access==='active',recheck:()=>void refreshAccess(true),clear:()=>clearInputs(),resetCamera:()=>resetCameraMenu(),toggleSprint:()=>toggleSprintMenu(),avatar:()=>avatar,choose:a=>chooseAvatar(a),visited,playing:()=>playing,
- guide:id=>{marked=id;status.textContent='Ikuti penanda menuju '+guides[id].name+'.';}});
+let snapshot:MissionSnapshot={stage:'checking',codesReady:false,connected:false,campaignApproved:false,published:0,total:0};
+const gameReady=()=>access==='active'&&snapshot.connected&&snapshot.campaignApproved&&(snapshot.stage==='active'||snapshot.stage==='complete');
+const voice=createMissionVoice();
+let guidanceEngaged=false, spokenStage:MissionSnapshot["stage"]|undefined;
+function missionCount(){
+ return Number(snapshot.codesReady)+Number(Boolean(snapshot.platform))+Number(snapshot.connected)+Number(snapshot.campaignApproved&&snapshot.connected)+Number(snapshot.campaignApproved&&snapshot.connected&&snapshot.published>0);
+}
+function markGuide(id:Guide){marked=id;status.textContent='Ikuti penanda menuju '+guides[id].name+'.';}
+const menus=mountLobbyMenus({gameReady,recheck:()=>void refreshAccess(true),clear:()=>clearInputs(),resetCamera:()=>resetCameraMenu(),toggleSprint:()=>toggleSprintMenu(),avatar:()=>avatar,choose:a=>chooseAvatar(a),missionCount,playing:()=>playing,guide:markGuide});
+const mission=mountMemberMissionUI(get('memberMissionHost'),{
+ onAction(action){
+  guidanceEngaged=true;
+  if(action==='refresh'){void refreshAccess(true);return;}
+  if(action==='haji'){
+   if(gameReady()){location.assign('./district.html?board=magic');return;}
+   void refreshAccess(true);return;
+  }
+  if(action==='network'||action==='commission'||action==='bank'||action==='support'){menus.openFeature(action);return;}
+  const platform=snapshot.platform==='whatsapp'?'wa':snapshot.platform==='threads'?'threads':undefined;
+  menus.openActivation(action==='choose'?undefined:platform,action==='codes');
+ },
+ onGuide(id){guidanceEngaged=true;if(playing){markGuide(id);mission.setCompact(true);}else if(id==='haji'){talk(id);}else menus.openActivation(id);},
+ onSpeak:text=>{guidanceEngaged=true;spokenStage=snapshot.stage;voice.speak(text);},
+ onSoundToggle:()=>{const enabled=voice.toggle();if(enabled)guidanceEngaged=true;syncNpcSound();return enabled;},
+ isSoundOn:()=>voice.isOn(),
+ isVoiceAvailable:()=>voice.available()
+});
+mission.update(snapshot);
 function invitation(id:Guide){
- if(access==='active')return id==='haji'?'Yuk, Kak, masuk ke Game Manasik 3D.':'Autojualan sudah aktif, Kak. Silakan ke Pak Haji.';
+ if(gameReady())return id==='haji'?'Yuk, Kak, masuk ke Game Manasik 3D.':'Autojualan sudah aktif, Kak. Silakan ke Pak Haji.';
  if(id==='haji')return access==='checking'?'Cek status Autojualan dulu, Kak.':access==='unavailable'?'Status belum bisa dicek, Kak.':'Aktifkan Autojualan dulu, Kak.';
  return id==='wa'?'Sini Kak, aktifkan Autojualannya di WA.':'Sini Kak, aktifkan Autojualannya di Threads.';
 }
@@ -42,17 +70,18 @@ const chatActions:ChatAction[]=['npcNext','npcActivate','npcRecheck','npcGoWA','
 let chatPage=0,lastChatKind='';
 function chatFor(id:Guide):{key:string;lines:string[];actions:ChatAction[]}{
  if(id==='haji'){
-  if(access==='active')return {key:'haji-active',lines:['Sini, Kak. Autojualan sudah aktif. Yuk, mulai latihan di Game Manasik 3D!'],actions:['npcGameEntry']};
+  if(gameReady())return {key:'haji-active',lines:['Sini, Kak. Autojualan sudah aktif. Yuk, mulai latihan di Game Manasik 3D!'],actions:['npcGameEntry']};
   if(access==='checking')return {key:'haji-checking',lines:['Sebentar, Kak. Saya cek dulu apakah Autojualan sudah aktif.'],actions:[]};
   if(access==='unavailable')return {key:'haji-unavailable',lines:['Maaf, Kak. Statusnya belum bisa saya cek. Coba lagi, ya.'],actions:['npcRecheck']};
   return {key:'haji-locked',lines:['Aktifkan Autojualan dulu, Kak. Temui Bu Salma di loket WA atau Pak Husen di loket Threads.'],actions:['npcGoWA','npcGoThreads','npcRecheck']};
  }
- if(access==='active')return {key:id+'-active',lines:['Autojualannya sudah aktif, Kak. Silakan ke loket Produk dan temui Pak Haji.'],actions:['npcGoHaji']};
+ if(gameReady())return {key:id+'-active',lines:['Autojualan sudah aktif, Kak. Pak Haji siap mengantar ke bonus Manasik 3D.'],actions:['npcGoHaji','npcActivate']};
+ if(snapshot.stage==='checking'||snapshot.stage==='unavailable')return {key:id+'-status',lines:[snapshot.stage==='checking'?'Saya sedang memeriksa misi Kakak.':'Status misi belum tersedia. Cek kembali dulu, ya.'],actions:['npcRecheck']};
  const platform=id==='wa'?'WhatsApp':'Threads';
  return {key:id+'-setup',lines:[
-  id==='wa'?'Sini, Kak. Kita aktifkan Autojualannya di Status WA.':'Sini, Kak. Kita aktifkan Autojualannya di Threads.',
-  'Hubungkan akun '+platform+' dulu, ya. Setelah terhubung, Kakak bisa cek konten dan jam tayangnya.',
-  'Kalau sudah cocok, tekan Aktifkan Autojualan dan beri izin. Konten baru masuk jadwal setelah Kakak setuju.'
+  !snapshot.codesReady?'Kak, siapkan kode affiliate dan kupon dulu. Setelah itu pilih satu kolam.':id==='wa'?'Yuk, siapkan Status WhatsApp Kakak sebagai kolam.':'Yuk, siapkan Threads Kakak sebagai kolam.',
+  'Hubungkan akun '+platform+' milik Kakak, lalu periksa jadwal kontennya.',
+  'Kalau sudah cocok, beri izin dan aktifkan. Konten mulai dijadwalkan setelah Kakak setuju.'
  ],actions:['npcActivate']};
 }
 function fillConversation(id:Guide){
@@ -64,45 +93,84 @@ function fillConversation(id:Guide){
  get('npcChatStep').textContent=chat.lines.length>1?(chatPage+1)+' / '+chat.lines.length:'';
  const visible=chatPage<chat.lines.length-1?['npcNext']:chat.actions;
  for(const id of chatActions)get(id).hidden=!visible.includes(id);
+ get('npcActivate').textContent=gameReady()?'Lihat progres Autojualan':!snapshot.codesReady?'Atur kode & lanjutkan':'Buka panduan aktivasi';
 }
+function syncNpcSound(){
+ const on=voice.isOn()&&voice.available();
+ const available=voice.available();
+ get('npcSound').textContent=available?(on?'Suara hidup':'Suara mati'):'Suara tidak tersedia';
+ get('npcSound').setAttribute('aria-pressed',String(on));
+ get<HTMLButtonElement>('npcSound').disabled=!available;
+ get('npcReplay').hidden=!available;
+}
+function speakNpc(){if(voice.isOn()&&voice.available())voice.speak(get('npcLine').textContent??'');}
 function refreshAccess(force=false){
  if(checking)return checking;
  if(!force&&Date.now()-lastChecked<16000)return Promise.resolve();
- const previous=access;
- checking=lobbyAccess().then(next=>{
-  access=next;lastChecked=Date.now();
-  if(next==='active'&&previous!=='active')marked='haji';
-  if(next!=='active'&&previous==='active'&&marked==='haji')marked=null;
-  get('fallbackGameLink').hidden=next!=='active';get('fallbackGameNote').hidden=next==='active';
+ const previous=gameReady();
+ // Both independent read-only checks share identical responses during this refresh.
+ // The existing gate still independently validates the package and connection.
+ const cached=new Map<string,Promise<Response>>();
+ const sharedFetch:typeof fetch=async (input,init)=>{
+  const key=typeof input==='string'?input:input instanceof URL?input.href:input.url;
+  let pending=cached.get(key);
+  if(!pending){pending=fetch(input,init);cached.set(key,pending);}
+  return (await pending).clone();
+ };
+ checking=Promise.all([lobbyAccess(sharedFetch),loadMemberMission(sharedFetch)]).then(([next,state])=>{
+  access=next;snapshot=state;lastChecked=Date.now();
+  if(gameReady()&&!previous)marked='haji';
+  if(!gameReady()&&previous&&marked==='haji')marked=null;
+  get('fallbackGameLink').hidden=!gameReady();get('fallbackGameNote').hidden=gameReady();
+  get('lobbyProgress').textContent=state.stage==='unavailable'?'Periksa lagi':missionCount()+' / 5 misi';
+  mission.update(state);
   if(speaking&&dialog.open)fillConversation(speaking);
+  if(guidanceEngaged&&voice.isOn()&&voice.available()&&!menus.isOpen()&&state.stage!=='checking'&&spokenStage!==state.stage){
+   spokenStage=state.stage;const title=get('memberMissionHost').querySelector('.memberMissionTitle')?.textContent??'';
+   const desc=get('memberMissionHost').querySelector('.memberMissionDesc')?.textContent??'';voice.speak(title+'. '+desc);
+  }
  }).finally(()=>{checking=undefined;});
  return checking;
 }
 function talk(id:Guide){
  if(menus.isOpen())return;
- speaking=id;chatPage=0;lastChatKind='';visited.add(id);if(marked===id)marked=null;
- get('lobbyProgress').textContent='★ '+visited.size+' / '+guideKeys.length;
- fillConversation(id);
+ speaking=id;chatPage=0;lastChatKind='';if(marked===id)marked=null;
+ fillConversation(id);syncNpcSound();
  clearInputs();status.textContent='Berbicara dengan '+guides[id].name;
- dialog.showModal();void refreshAccess();
+ dialog.showModal();speakNpc();void refreshAccess();
 }
-get('npcActivate').onclick=()=>{const id=speaking;if(!id||id==='haji'||access==='active')return;dialog.close();menus.openActivation(id);};
-get('npcRecheck').onclick=()=>{if(access==='active')return;void refreshAccess(true);};
-get('npcNext').onclick=()=>{if(!speaking)return;chatPage++;fillConversation(speaking);if(get('npcNext').hidden)get('npcActivate').focus({preventScroll:true});};
+get('npcActivate').onclick=()=>{guidanceEngaged=true;const id=speaking;if(!id||id==='haji')return;voice.stop();dialog.close();menus.openActivation(id,!snapshot.codesReady);};
+get('npcRecheck').onclick=()=>{void refreshAccess(true);};
+get('npcNext').onclick=()=>{guidanceEngaged=true;if(!speaking)return;chatPage++;fillConversation(speaking);speakNpc();if(get('npcNext').hidden)get('npcActivate').focus({preventScroll:true});};
+get('npcReplay').onclick=()=>{guidanceEngaged=true;if(voice.available()){if(!voice.isOn())voice.toggle();speakNpc();}syncNpcSound();mission.update(snapshot);};
+get('npcSound').onclick=()=>{guidanceEngaged=true;const on=voice.toggle();syncNpcSound();mission.update(snapshot);if(on&&voice.available())speakNpc();};
 get('npcChatClose').onclick=()=>dialog.close();
+for(const id of ['npcGameEntry','fallbackGameLink'])get(id).addEventListener('click',e=>{if(!gameReady()){e.preventDefault();void refreshAccess(true);}});
 function markFromChat(id:Guide){
- marked=id;status.textContent='Ikuti penanda menuju '+guides[id].name+'.';dialog.close();
+ voice.stop();dialog.close();
+ if(playing){markGuide(id);return;}
+ // A practical-mode user can go directly to the required action.
+ if(id==='haji'){if(gameReady())location.assign('./district.html?board=magic');return;}
+ menus.openActivation(id);
 }
 get('npcGoWA').onclick=()=>markFromChat('wa');
 get('npcGoThreads').onclick=()=>markFromChat('threads');
 get('npcGoHaji').onclick=()=>markFromChat('haji');
-dialog.addEventListener('close',()=>{if(!dialog.open)speaking=null;status.textContent=hint;});
+dialog.addEventListener('close',()=>{if(!dialog.open)speaking=null;voice.stop();status.textContent=hint;});
+get('lobbyPanel').addEventListener('close',()=>{voice.stop();void refreshAccess(true);});
 window.addEventListener('pageshow',()=>void refreshAccess());
 window.addEventListener('focus',()=>void refreshAccess());
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refreshAccess();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refreshAccess();else voice.stop();});
+window.addEventListener('pagehide',()=>voice.stop());
+window.setInterval(()=>{if(!document.hidden&&!menus.isOpen())void refreshAccess();},30000);
+document.querySelectorAll<HTMLButtonElement>('[data-lobby-guide]').forEach(b=>b.onclick=()=>talk(b.dataset.lobbyGuide as Guide));
+const modeButton=get<HTMLButtonElement>('lobbyMode'),modeKey='autojualan-lobby-mode-v1';
+function preferredPractical(){try{return localStorage.getItem(modeKey)==='practical';}catch{return false;}}
+function syncMode(practical:boolean){modeButton.hidden=false;modeButton.textContent=practical?'Kembali ke 3D':'Mode praktis';modeButton.setAttribute('aria-pressed',String(practical));}
+modeButton.onclick=()=>{const practical=playing;voice.stop();try{localStorage.setItem(modeKey,practical?'practical':'3d');}catch{/* mode works via one-time URL below */}const u=new URL(location.href);if(practical)u.searchParams.set('mode','praktis');else u.searchParams.delete('mode');if(u.href===location.href)location.reload();else location.assign(u.href);};
 void refreshAccess();
 function showFallback(){
- world.hidden=true;fallback.hidden=false;document.body.dataset.lobbyEntry='fallback';
+ world.hidden=true;fallback.hidden=false;document.body.dataset.lobbyEntry='fallback';syncMode(true);mission.setCompact(false);
 }
 function init(){
  const renderer=new T.WebGLRenderer({canvas:arena,antialias:!matchMedia('(pointer: coarse)').matches,powerPreference:'low-power'});
@@ -178,6 +246,7 @@ function init(){
  chooseAvatar=a=>{if(a===avatar)return;const old=hero;scene.remove(old);hero=characters.get(a)??humanPlayer(scene,a,'casual');scene.add(hero);characters.set(a,hero);hero.position.copy(old.position);hero.rotation.y=heading;avatar=a;world.dataset.avatar=a;};
  world.dataset.avatar=avatar;
  const destination=new T.Mesh(new T.RingGeometry(.48,.60,36),new T.MeshBasicMaterial({color:0xffc44d,side:T.DoubleSide}));destination.rotation.x=-Math.PI/2;scene.add(destination);
+ const arrow=new T.Mesh(new T.ConeGeometry(.26,.65,4),new T.MeshBasicMaterial({color:0xffd33d}));arrow.rotation.z=Math.PI;scene.add(arrow);
  const mapPlayer=document.getElementById('lobbyMapPlayer')!;
  const bubbles=guideKeys.map(id=>({id,el:get('bubble-'+id),line:get('bubble-'+id).querySelector('span')!}));
  let dismissed:Guide|null=null,nextGuide:Guide|null=null,nearSince=0;
@@ -195,7 +264,7 @@ function init(){
   yaw=heading;rig.reset();
  }
  const controls=attachAdventureControls({canvas:arena,keys,joy,active:()=>active&&!menus.isOpen(),
-  look:(dx,dy)=>{yaw-=dx*.004;rig.orbitPitch(dy);},interact:()=>{},pause:()=>menus.openSettings()});
+  look:(dx,dy)=>{yaw-=dx*.004;rig.orbitPitch(dy);},interact:()=>{const id=near();if(id)talk(id);},pause:()=>menus.openSettings()});
  document.body.classList.add('simplePlay');
  const pad=document.body.querySelector('.arenaLookPad');if(pad)world.append(pad);
  let sprinting=false;
@@ -203,7 +272,7 @@ function init(){
  toggleSprintMenu=()=>{sprinting=!sprinting;return sprinting;};
  clearInputs=()=>{controls.clear();sprinting=false;};
  dialog.addEventListener('close',()=>rig.reset());
- world.hidden=false;fallback.hidden=true;playing=true;document.body.classList.add('lobby-playing');
+ world.hidden=false;fallback.hidden=true;playing=true;document.body.classList.add('lobby-playing');syncMode(false);mission.setCompact(true);
  let w=0,h=0,last=0;
  const stop=()=>{active=playing=false;audio.stop();budget.dispose();controls.dispose();document.body.classList.remove('simplePlay','lobby-playing');showFallback();renderer.setAnimationLoop(null);};
  arena.addEventListener('webglcontextlost',stop,{once:true});
@@ -241,7 +310,7 @@ function init(){
   }else rig.update(presentation.focus.x,presentation.focus.z,presentation.focus.yaw,dt,{eye:1.52});
   const menuOpen=menus.isOpen();
   for(const b of bubbles){
-   if(menuOpen||access==='active'&&b.id!=='haji'){b.el.hidden=true;continue;}
+   if(menuOpen||gameReady()&&b.id!=='haji'){b.el.hidden=true;continue;}
    const pos=npcs[b.id].position;projected.copy(pos);projected.y+=2.05;projected.project(camera);
    const distance=Math.hypot(hero.position.x-pos.x,hero.position.z-pos.z);
    b.el.hidden=projected.z>=1||projected.z< -1||Math.abs(projected.x)>.98||Math.abs(projected.y)>.85||distance>19;
@@ -255,7 +324,7 @@ function init(){
    if(status.textContent!==message)status.textContent=message;
   }
   status.toggleAttribute('data-route',!!marked&&!closest);
-  destination.visible=!!marked;if(marked)destination.position.set(guides[marked].x,.024,.6);
+  destination.visible=arrow.visible=!!marked;if(marked){destination.position.set(guides[marked].x,.024,.6);arrow.position.set(guides[marked].x,3.85,.6);}
   mapPlayer.setAttribute('transform','translate('+ (58+hero.position.x*5.5).toFixed(1)+' '+(43+hero.position.z*3.1).toFixed(1)+') rotate('+((Math.PI-heading)*180/Math.PI).toFixed(1)+')');
   updateHumanActors(scene,dt,true,camera);budget.draw(now,scene,camera,menus.isOpen());
   if(!world.dataset.ready){
@@ -265,4 +334,4 @@ function init(){
  });
 
 }
-try{init();}catch(e){console.warn('Arena Autojualan belum bisa dibuka di perangkat ini.',e);showFallback();}
+if(new URL(location.href).searchParams.get('mode')==='praktis'||preferredPractical()){showFallback();}else try{init();}catch(e){console.warn('Arena Autojualan belum bisa dibuka di perangkat ini.',e);showFallback();}

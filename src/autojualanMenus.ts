@@ -7,7 +7,7 @@ type Guide='wa'|'threads'|'haji';
 type Avatar='male'|'female';
 const avatarKey='autojualan-lobi-avatar-v1';
 export const lobbyAvatar=():Avatar=>{try{return localStorage.getItem(avatarKey)==='male'?'male':'female';}catch{return 'female';}};
-type Hooks={recheck:()=>void;gameReady:()=>boolean;clear:()=>void; resetCamera:()=>void; toggleSprint:()=>boolean; avatar:()=>Avatar; choose:(a:Avatar)=>void; visited:ReadonlySet<Guide>; guide:(id:Guide)=>void; playing:()=>boolean};
+type Hooks={recheck:()=>void;gameReady:()=>boolean;clear:()=>void; resetCamera:()=>void; toggleSprint:()=>boolean; avatar:()=>Avatar; choose:(a:Avatar)=>void; missionCount:()=>number; guide:(id:Guide)=>void; playing:()=>boolean};
 const district='./district.html?board=magic';
 const features={
  affiliate:{title:'Affiliate Saya',path:'./affiliate.html?embedded=1&view=affiliate'},
@@ -53,13 +53,14 @@ export function mountLobbyMenus(h:Hooks){
   if(document.querySelector('dialog[open]'))return;
   source=trigger;h.clear();heading.textContent=label;body.replaceChildren(...content);panel.showModal();
  }
- function openActivation(platform?:'wa'|'threads'){
+ function openActivation(platform?:'wa'|'threads',codes=false){
   const button=menu.querySelector<HTMLElement>('[data-menu="autojualan"]')!;
   if(document.querySelector('dialog[open]'))return;
   activation??=threadsContent({lobby:true,onActivationChange:h.recheck});
-  const intro=platform==='wa'?'Loket Status WhatsApp: pilih WhatsApp, hubungkan akun, lalu aktifkan Autojualan.':platform==='threads'?'Loket Threads: pilih Threads, hubungkan akun, lalu aktifkan Autojualan.':'Pilih satu kanal, hubungkan akun, lalu aktifkan Autojualan.';
+  activation.setPreferredPlatform(platform==='wa'?'whatsapp':platform);
+  const intro=platform==='wa'?'Loket Bu Salma · Status WhatsApp':platform==='threads'?'Loket Pak Husen · Threads':'Ikuti langkah hingga Autojualan aktif.';
   open('Aktifkan Autojualan',button,node('p',intro),activation.body);
-  activationOpen=true;void activation.refresh(false);
+  activationOpen=true;void activation.refresh(false);if(codes)activation.openCodes();
  }
  function showSupport(button:HTMLButtonElement){
   support??=supportContent();
@@ -101,8 +102,8 @@ export function mountLobbyMenus(h:Hooks){
   const ul=node('ul');
   const destinations:Guide[]=includeGame?['wa','threads','haji']:['wa','threads'];
   for(const id of destinations){
-   const li=node('li');if(includeGame&&(id==='wa'||id==='haji'))li.append(node('small',id==='haji'?'PRODUK':'AUTOJUALAN'));li.append(node('strong',names[id]),node('small',h.visited.has(id)?'Sudah ditemui':'Belum ditemui'));
-   if(h.playing()){const b=node('button','Tandai loket');b.type='button';b.onclick=()=>{panel.close();h.guide(id);};li.append(b);}
+   const li=node('li');if(includeGame&&(id==='wa'||id==='haji'))li.append(node('small',id==='haji'?'PRODUK':'AUTOJUALAN'));li.append(node('strong',names[id]));
+   if(h.playing()){const b=node('button','Tandai arah loket');b.type='button';b.onclick=()=>{panel.close();h.guide(id);};li.append(b);}
    ul.append(li);
   }
   return ul;
@@ -110,7 +111,7 @@ export function mountLobbyMenus(h:Hooks){
  const icons:Record<string,string>={"network":"<circle cx=\"12\" cy=\"5\" r=\"3\"/><circle cx=\"5\" cy=\"19\" r=\"3\"/><circle cx=\"19\" cy=\"19\" r=\"3\"/><path d=\"M12 8v4H5v4m7-4h7v4\"/>","affiliate":"<circle cx=\"18\" cy=\"5\" r=\"3\"/><circle cx=\"6\" cy=\"12\" r=\"3\"/><circle cx=\"18\" cy=\"19\" r=\"3\"/><path d=\"m8.6 10.5 6.8-4m-6.8 7 6.8 4\"/>","commission":"<rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M2 9a4 4 0 0 0 4-4m12 0a4 4 0 0 0 4 4M2 15a4 4 0 0 1 4 4m12 0a4 4 0 0 1 4-4\"/>","support":"<path d=\"M20.4 11.7a8.5 8.5 0 0 1-12.6 7.5L3 20.5l1.3-4.7a8.5 8.5 0 1 1 16.1-4.1Z\"/><path d=\"M8.2 7.8c-.7.4-.9 1.3-.6 2.2.8 2.4 2.9 4.5 5.2 5.3.9.3 1.8 0 2.3-.7l.5-.8-2.4-1.2-.8.8c-1.3-.5-2.1-1.3-2.6-2.6l.7-.8-1.1-2.4-.8.2Z\"/>","autojualan":"<path d=\"M3 11v2a2 2 0 0 0 2 2h2l3 5h2l-2-5 10 4V5L7 9H5a2 2 0 0 0-2 2Z\"/><path d=\"M22 9v6\"/>","bank":"<path d=\"M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14\"/>"};
  for(const b of document.querySelectorAll<HTMLButtonElement>('[data-menu]')){
  const key=b.dataset.menu||'';
- if(key!=='missions'){const label=key==='autojualan'?'AUTOJUALAN':key==='bank'?'BANK KONTEN':(b.textContent?.trim().replace(/^[^\p{L}]+/u,'')||'');
+ if(key!=='missions'){const label=key==='autojualan'?'Autojualan':key==='bank'?'Bank Konten':(b.textContent?.trim().replace(/^[^\p{L}]+/u,'')||'');
  b.textContent='';b.insertAdjacentHTML('afterbegin',svg(icons[key]||''));
  const caption=node('span',label);caption.className='hud-label';b.append(caption);}
  b.onclick=()=>{
@@ -119,7 +120,7 @@ export function mountLobbyMenus(h:Hooks){
    openActivation();return;
   }
   if(id==='missions'){
-   open('Misi Autojualan',b,node('p','Temui para penjaga loket. Setelah Autojualan aktif, Pak Haji bisa mengantar ke Distrik Manasik.'),missions(true),...(h.gameReady()?[links(link('Buka Distrik Manasik',district,true))]:[]));return;
+   open('Misi Autojualan',b,node('p',h.missionCount()+' dari 5 misi selesai. Ikuti panduan misi di layar atau pilih arah loket di bawah.'),missions(true),...(h.gameReady()?[links(link('Buka Distrik Manasik',district,true))]:[]));return;
   }
   if(id==='support'){showSupport(b);return;}
   if(!Object.hasOwn(features,id))return;
@@ -127,5 +128,5 @@ export function mountLobbyMenus(h:Hooks){
  };}
  menu.hidden=false;
  const url=new URL(location.href);if(url.searchParams.get('aktivasi')==='1'){url.searchParams.delete('aktivasi');history.replaceState(null,'',url.href);queueMicrotask(()=>openActivation('threads'));}
- return {openActivation,openSettings:()=>gear.click(),isOpen:()=>!!document.querySelector('dialog[open]')};
+ return {openActivation,openFeature:(name:keyof typeof features|'support')=>menu.querySelector<HTMLButtonElement>('[data-menu='+name+']')?.click(),openSettings:()=>gear.click(),isOpen:()=>!!document.querySelector('dialog[open]')};
 }

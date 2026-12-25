@@ -143,7 +143,59 @@ html body #npcDialog .npc-chat-actions #npcChatClose{
 @media(max-width:620px){html body #npcDialog{bottom:max(9px,env(safe-area-inset-bottom));max-height:min(176px,44dvh)}#npcDialog .npc-inside{padding:8px 10px}
  html body #npcDialog #npcLine{font-size:.8rem;margin-bottom:6px}#npcDialog .npc-chat-actions{justify-content:flex-start}
  html body #npcDialog .npc-chat-actions :is(button,a){min-height:36px;padding:4px 7px;font-size:.7rem}}
-undefined
 html body #lobbyPanel.member-feature-panel{width:min(1020px,calc(100% - 24px));max-height:min(90dvh,940px)}
 .lobby-member-frame{display:block;width:100%;height:clamp(240px,70dvh,760px);border:0;border-radius:8px;background:#fff}
 @media(max-width:620px){#lobbyPanel.member-feature-panel #lobbyPanelBody{padding:6px 8px}}
+
+/* Member missions: readable controls, direct actions and device-independent mode. */
+html body .lobby-menu button{
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ width:72px!important;min-width:72px!important;height:58px!important;min-height:58px!important;
+ gap:4px!important;padding:4px 2px!important;border-radius:9px!important;overflow:hidden!important
+}
+html body .lobby-menu button svg{width:22px;height:22px;flex:none}
+html body .lobby-menu button .hud-label,
+html body .lobby-menu button:is([data-menu=bank],[data-menu=autojualan]) .hud-label{
+ position:static;transform:none;display:block;width:auto;max-width:100%;white-space:normal;
+ font:650 11px/1.1 DM,system-ui,sans-serif;text-shadow:none;text-align:center
+}
+html body .lobby-menu button[data-menu=autojualan]{background:#ffdb35!important;border-color:#171510!important}
+html body button.lobby-mode{
+ position:absolute;z-index:8;top:91px;right:max(21px,env(safe-area-inset-right));border:1px solid #292415;border-radius:8px;
+ min-height:44px;padding:8px 14px;background:#fffdf7;color:#181711;cursor:pointer;font:750 .85rem/1.2 DM,system-ui,sans-serif
+}
+html body .lobby-menu{gap:6px;padding-bottom:0}
+html body .lobby-menu button:focus-visible,html body button.lobby-mode:focus-visible,html body .lobby-direct:focus-visible{outline:3px solid #e8b900;outline-offset:2px}
+html body .world button.lobby-map{width:124px}
+.world-status:not([data-route]){
+ clip-path:none;left:50%;top:auto;bottom:max(12px,env(safe-area-inset-bottom));max-width:calc(100% - 260px);
+ width:max-content;height:auto;padding:7px 10px;right:auto;transform:translateX(-50%);text-align:center;overflow:visible
+}
+.world-status[data-route]{background:#2c2410;color:#ffec9e;border-color:#edc000}
+.world .movement-label{font-size:.78rem;color:#fff;font-weight:800;background:#151b18d9;text-shadow:none;padding:2px 8px;border-radius:5px}
+.world .arenaLookPad::after{display:block;content:'LIHAT';font-size:.65rem;font-weight:800;text-shadow:0 1px 3px #181611}
+html body #npcDialog .npc-chat-actions :is(button,a){min-height:44px;font-size:.8rem}
+html body #npcDialog{max-height:min(280px,56dvh)}
+html body .lobby-direct{display:inline-flex;align-items:center;min-height:44px;color:#231c0b;background:#ffdb35;border:1px solid #c2a328;border-radius:7px;padding:8px 12px;font:750 .85rem DM,system-ui,sans-serif;cursor:pointer}
+body[data-lobby-entry=fallback] #memberMissionHost{position:relative;z-index:2;padding:140px 18px 0;max-width:1080px;width:100%;margin:auto}
+body[data-lobby-entry=fallback] #fallback3d .inner{padding-top:20px}
+body[data-lobby-entry=boot] #memberMissionHost{visibility:hidden}
+body.lobby-playing #memberMissionHost{position:relative;height:0}
+@media(max-width:900px){
+ html body .lobby-menu{top:max(8px,env(safe-area-inset-top));left:8px;right:8px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;max-width:480px;margin-inline:auto;justify-content:stretch}
+ html body .lobby-menu button{width:100%!important;min-width:0!important;height:48px!important;min-height:48px!important;gap:2px!important}
+ html body .lobby-menu button svg{width:18px;height:18px}
+ html body .lobby-menu button .hud-label,html body .lobby-menu button:is([data-menu=bank],[data-menu=autojualan]) .hud-label{font-size:10px;font-weight:650}
+ html body button.lobby-mode{top:calc(max(8px,env(safe-area-inset-top)) + 104px);right:8px}
+ html body .world button.lobby-map{top:calc(max(8px,env(safe-area-inset-top)) + 104px);left:8px;width:80px}
+ body[data-lobby-entry=fallback] #memberMissionHost{padding-top:calc(max(8px,env(safe-area-inset-top)) + 164px)}
+ .world-status:not([data-route]),.world-status[data-route]{max-width:calc(100% - 186px);font-size:.69rem;bottom:max(16px,env(safe-area-inset-bottom));padding:5px 7px}
+ .world .movement-label{font-size:.68rem;padding:2px 6px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ html body .lobby-menu{grid-template-columns:repeat(9,minmax(0,1fr));left:104px;right:8px;max-width:none}
+ html body .lobby-menu button{height:44px!important;min-height:44px!important}
+ html body .world button.lobby-map{top:8px;left:8px}
+ html body button.lobby-mode{top:58px}
+ .world-status:not([data-route]){font-size:.65rem}
+}

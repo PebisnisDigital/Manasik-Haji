@@ -1,0 +1,62 @@
+/* Compact guided mission HUD. Keep the scene usable and the actual action readable on mobile. */
+html body .memberMissionBoard{
+ --mission-surface:#171717;--mission-ink:#fff;--mission-yellow:#ffdf32;--mission-muted:#ddd;--mission-dark:#181818;--mission-border:#757575;--mission-track:#555;--mission-divider:#454545;
+ box-sizing:border-box;display:grid;gap:8px;width:min(100% - 24px,46rem);margin:14px auto 22px;padding:13px;
+ color:var(--mission-ink);background:var(--mission-surface);border:1px solid var(--mission-yellow);border-radius:13px;
+ font:500 14px/1.4 DM,system-ui,sans-serif;text-align:left;overflow-wrap:anywhere;isolation:isolate;
+}
+html body.lobby-playing .memberMissionBoard{position:fixed;z-index:5;left:max(14px,env(safe-area-inset-left));bottom:max(164px,calc(env(safe-area-inset-bottom) + 154px));width:min(350px,calc(100% - 28px));max-height:min(50dvh,440px);margin:0;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-color:var(--mission-border) var(--mission-dark)}
+html body .memberMissionBoard [hidden]{display:none!important}
+.memberMissionBoard .memberMissionHead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.memberMissionBoard .memberMissionProgress{font-size:12px;font-weight:800;color:var(--mission-yellow);font-variant-numeric:tabular-nums}
+html body .memberMissionBoard .memberMissionMeter{display:block;width:100%;height:6px;padding:0;border:0;border-radius:4px;appearance:none!important;background:var(--mission-track)!important;overflow:hidden;accent-color:var(--mission-yellow)!important}
+.memberMissionMeter::-webkit-progress-bar{background:var(--mission-track)!important;border-radius:4px}.memberMissionMeter::-webkit-progress-value{background:var(--mission-yellow)!important;border-radius:4px}.memberMissionMeter::-moz-progress-bar{background:var(--mission-yellow)}
+.memberMissionBoard .memberMissionLive{display:grid;gap:4px}
+html body .memberMissionBoard .memberMissionTitle{font:800 18px/1.22 DM,system-ui,sans-serif;letter-spacing:-.025em;margin:0;color:var(--mission-ink)!important}
+html body .memberMissionBoard p{font:500 14px/1.4 DM,system-ui,sans-serif;color:var(--mission-muted)!important;margin:0}
+html body .memberMissionBoard .memberMissionNotice{font-size:12px;color:var(--mission-yellow)!important;font-weight:700}
+html body .memberMissionBoard :is(button,a){font:700 13px/1.25 DM,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:8px 12px;color:var(--mission-ink)!important;background:transparent!important;border:1px solid var(--mission-border)!important;border-radius:8px;cursor:pointer;white-space:normal;text-decoration:none}
+html body .memberMissionBoard button:focus-visible{outline:2px solid var(--mission-yellow);outline-offset:3px}
+html body .memberMissionBoard button:hover:not(:disabled){border-color:var(--mission-yellow)!important}
+html body .memberMissionBoard button:disabled{cursor:default;opacity:.6}
+html body .memberMissionBoard .memberMissionPrimary{background:var(--mission-yellow)!important;border-color:var(--mission-yellow)!important;color:var(--mission-dark)!important;font-size:15px;width:100%;font-weight:850;min-height:48px}
+html body .memberMissionBoard .memberMissionToggle{border:0!important;background:transparent!important;color:var(--mission-yellow)!important;padding:0 1px;text-underline-offset:3px;text-decoration:underline;flex-shrink:0}
+.memberMissionBoard .memberMissionQuick,.memberMissionBoard .memberMissionMore,.memberMissionBoard .memberMissionAudio{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.memberMissionMore button:last-child{grid-column:1/-1}
+.memberMissionBoard .memberMissionAudio{display:flex;gap:6px;flex-wrap:wrap}
+html body .memberMissionBoard .memberMissionAudio button{flex:1 1 auto;min-height:44px;font-size:12px;padding:5px 8px}
+html body .memberMissionBoard .memberMissionAudio button[aria-pressed=true]{color:var(--mission-yellow)!important;border-color:var(--mission-yellow)!important}
+html body .memberMissionBoard .memberMissionAudioNote{font-size:12px;color:var(--mission-muted)}
+.memberMissionBoard .memberMissionDetails{display:grid;gap:11px;padding-top:5px}
+.memberMissionBoard .memberMissionChecklist{padding:0;margin:0;list-style:none;display:grid;gap:4px}
+.memberMissionBoard .memberMissionChecklist li{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:7px;align-items:center;padding:6px 0;border-bottom:1px solid var(--mission-divider);font-size:12px}
+.memberMissionBoard .memberMissionMarker{width:24px;height:24px;border:1px solid var(--mission-border);border-radius:50%;display:grid;place-items:center;font-weight:850;font-variant-numeric:tabular-nums}
+.memberMissionBoard .memberMissionChecklist li[data-done=true] .memberMissionMarker,.memberMissionBoard .memberMissionChecklist li[data-current=true] .memberMissionMarker{background:var(--mission-yellow);border-color:var(--mission-yellow);color:var(--mission-dark)}
+.memberMissionBoard .memberMissionStepName{font-weight:650}
+.memberMissionBoard .memberMissionStepStatus{color:var(--mission-muted);font-size:11px}
+.memberMissionBoard li:is([data-current=true],[data-done=true]) .memberMissionStepStatus{color:var(--mission-yellow);font-weight:700}
+.memberMissionBoard .memberMissionRoutes{display:grid;grid-template-columns:1fr;gap:6px}
+html body .memberMissionBoard .memberMissionRouteTitle{font-size:12px;font-weight:750;color:var(--mission-muted)}
+body:not(.lobby-playing) .memberMissionBoard .memberMissionRoutes{display:none!important}
+html body.lobby-playing .memberMissionBoard[data-compact=false]{max-height:min(62dvh,510px)}
+@media(max-width:700px){
+ html body.lobby-playing .memberMissionBoard{left:12px;bottom:max(136px,calc(env(safe-area-inset-bottom) + 126px));width:min(400px,calc(100% - 24px));padding:10px;gap:6px;max-height:min(44dvh,350px)}
+ html body.lobby-playing .memberMissionBoard[data-compact=false]{max-height:54dvh}
+ html body .memberMissionBoard .memberMissionTitle{font-size:17px}
+ html body .memberMissionBoard p{font-size:13px}
+}
+@media(max-height:530px) and (orientation:landscape){
+ html body.lobby-playing .memberMissionBoard{left:max(120px,env(safe-area-inset-left));bottom:12px;width:min(315px,calc(100% - 244px));max-height:calc(100dvh - 99px)}
+ html body.lobby-playing .memberMissionBoard[data-compact=false]{max-height:calc(100dvh - 99px)}
+}
+/* Optional collapse leaves movement visible on small screens, without hiding the next task. */
+html body .memberMissionBoard .memberMissionMinimize{width:44px;padding:0;flex:0 0 44px;min-height:44px;border-color:var(--mission-border)!important}
+body:not(.lobby-playing) .memberMissionBoard .memberMissionMinimize{display:none!important}
+body.lobby-playing .memberMissionBoard[data-minimized=true] :is(.memberMissionMeter,.memberMissionDesc,.memberMissionNotice,.memberMissionToggle,.memberMissionQuick,.memberMissionDetails,.memberMissionAudio,.memberMissionAudioNote){display:none!important}
+body.lobby-playing .memberMissionBoard[data-minimized=true] .memberMissionMinimize svg{transform:rotate(180deg)}
+@media(max-width:700px) and (orientation:portrait){
+ /* The minimized mission sits beside the map below Mode praktis, leaving the avatar and ground visible. */
+ html body.lobby-playing .memberMissionBoard[data-minimized=true]{
+  top:calc(max(8px,env(safe-area-inset-top)) + 156px);left:auto;right:max(12px,env(safe-area-inset-right));bottom:auto;width:min(260px,calc(100% - 108px));max-height:min(40dvh,230px)
+ }
+}
