@@ -1,0 +1,19 @@
+/* Only the transferred LP2 hero; other homepage section styles are unchanged. */
+#landing .h2-hero{padding-top:clamp(2rem,5vw,4rem)!important}
+#landing .h2-hero .h2-eyebrow{display:inline-block;border:1px solid var(--garis);background:var(--kartu);border-radius:999px;padding:.45rem .9rem;font-size:.82rem;font-weight:800;letter-spacing:.035em}
+#landing .h2-hero h1{margin-block:1.2rem .9rem;line-height:1.04;max-width:1080px;overflow-wrap:normal}
+#landing .h2-hero h1 .h1-atas{font-size:clamp(1.6rem,4.7vw,3.7rem);line-height:1.11}
+#landing .h2-hero h1 .sorot{display:inline;margin-top:.3rem;font-size:clamp(2.15rem,6.4vw,5.1rem);line-height:1.12}
+#landing .h2-hero .lead{max-width:64ch;margin:.8rem auto;font-size:clamp(.95rem,1.6vw,1.17rem);line-height:1.5}
+#landing .h2-hero-price{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.35rem .65rem;margin:1.15rem auto .85rem;width:min(100%,35rem);padding:.65rem 1rem;border:1px solid var(--garis);border-radius:.8rem;background:var(--kartu);color:var(--tinta)}
+#landing .h2-hero-price strong{font-size:clamp(1.35rem,3.3vw,2.2rem);font-weight:900;letter-spacing:-.035em;color:var(--tinta)}
+#landing .h2-hero-price small{flex-basis:100%;font-size:.75rem}
+#landing .h2-hero-price [hidden]{display:none!important}
+#landing .h2-hero-help{margin:.8rem 0;font-weight:700}#landing .h2-hero-help a{text-decoration:underline;text-underline-offset:.23em;color:var(--tinta)}
+#landing .h2-hero .hero-demo{max-width:820px;margin:1.2rem auto 0}
+@media(max-width:540px){
+ #landing .h2-hero-price{padding:.5rem .55rem;gap:.2rem .4rem}
+ #landing .h2-hero-price>span:first-child{flex-basis:100%;font-size:.8rem}
+ #landing .h2-hero .h1-atas{line-height:1.13}
+ #landing .h2-hero .hero-demo{margin-top:.8rem}
+}
