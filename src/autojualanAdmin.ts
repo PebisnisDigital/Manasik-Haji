@@ -24,6 +24,8 @@ function warning(text:string){const p=el('p',text);p.className='autoWarn';return
 function row(){const a=el('article');a.className='autoRow';return a;}
 function rows(){const a=el('div');a.className='autoRows';return a;}
 const destinations:[string,string][]=[['threads','Threads'],['wa_status','Status WhatsApp']];
+// Grup WA is a manually shared member-library destination, never an automated campaign destination.
+const libraryDestinations:[string,string][]=[...destinations,['wa_group','Grup WA · materi manual']];
 const destLabel=(d:string|undefined,p:string)=>d==='wa_group'?'Grup WA (arsip)':destinations.find(x=>x[0]===d)?.[1]??platformName(p);
 const maxTimes=(d:string)=>d==='threads'?5:4;
 const savedTimes=(s:Settings,d:string)=>d==='threads'?s.threads_times:s.status_times;
@@ -32,9 +34,32 @@ const bankLabels:Record<string,string>={threads:'Threads',wa_group:'Grup WA',wa_
 export function mountAutojualanAdmin(){
  const $=(id:string)=>document.getElementById(id)!;
  const root=$('autoWorkspace'),stats=$('autoStats'),tabs=$('autoTabs'),note=$('autoNotice'),capacityHost=$('autoCapacity');
+ // Sales/dispatch actions precede capacity detail; keep the production capacity monitor and its live refresh.
+ const capDetails=el('details'),capSummary=el('summary','Kapasitas & daftar tunggu');capDetails.className='autoCapacityDisclosure';capacityHost.before(capDetails);capDetails.append(capSummary,capacityHost);
+ capDetails.before(stats,tabs);stats.classList.remove('stats');stats.classList.add('autoPerformance');
+ const style=el('style');style.textContent=`
+ #autojualan .autoPerformance{margin:9px 0 12px;padding:13px;display:grid;gap:9px;border:1px solid var(--admin-border);border-radius:12px;background:var(--admin-field);min-width:0}
+ #autojualan .autoPerformance:empty{display:none}
+ #autojualan .autoPerformance h3,#autojualan .autoPerformance p{margin:0}
+ #autojualan .autoPerformanceMetrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ #autojualan .autoPerformanceMetrics>div{min-width:0;display:grid;gap:3px;padding:9px;border:1px solid var(--admin-border);border-radius:9px}
+ #autojualan .autoPerformanceMetrics strong{font-size:clamp(19px,4.8vw,25px);line-height:1.1;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+ #autojualan .autoPerformanceMetrics small{font-size:12px;line-height:1.35;color:var(--admin-muted)}
+ #autojualan .autoPerformanceMetrics .needsReview{border-color:#756d14;background:#292609}#autojualan .needsReview strong{color:var(--admin-gold)}
+ #autojualan .autoPerformance .autoActions{margin:0}#autojualan .autoPerformance .autoActions button{min-height:42px}
+ #autojualan .autoCapacityDisclosure{border:1px solid var(--admin-border);border-radius:10px;padding:9px 12px;margin:9px 0 14px;min-width:0}
+ #autojualan .autoCapacityDisclosure>summary{font-weight:700;color:var(--admin-text);cursor:pointer;overflow-wrap:anywhere;min-height:28px}
+ #autojualan .autoCapacityDisclosure[data-level=warning]>summary{color:var(--admin-gold)}
+ #autojualan .autoCapacityDisclosure:is([data-level=critical],[data-level=full])>summary{color:#ffb4ad}
+ #autojualan .autoCapacityDisclosure .autoCapacity{border:0;margin-bottom:0;padding:8px 0 0}
+ #autojualan #autoWorkspace{scroll-margin-top:76px}
+ #autojualan .autoIssuesOnly{margin:10px 0 12px;min-height:42px}
+ @media(max-width:420px){#autojualan .autoPerformanceMetrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}#autojualan .autoPerformanceMetrics>div{padding:7px}#autojualan .autoPerformanceMetrics small{font-size:11px}#autojualan .autoPerformance .autoActions button{flex:1 1 130px}}
+ `;document.head.append(style);
  let capacityTimer:number|undefined,capacityRequest=0;
- let active=false,epoch=0,view='members',snapshot:Snapshot|null=null,busy=false,search='',filter='both',stopBatch=false,runningCampaign:string|null=null,bankTab='threads',bankQuery='',bankCategory='all';
+ let active=false,epoch=0,view='members',snapshot:Snapshot|null=null,busy=false,search='',filter='both',stopBatch=false,runningCampaign:string|null=null,bankTab='threads',bankQuery='',bankCategory='all',calendarIssuesOnly=false;
  const menu=[['members','Akun Member'],['content','Bank Konten'],['campaign','Buat Campaign'],['calendar','Kalender'],['settings','Pengaturan']];
+ function setRouteTab(key:string){if(!menu.some(([id])=>id===key))return;view=key;calendarIssuesOnly=false;if(active&&snapshot)render();}
  const say=(t:string)=>{note.textContent=t;};
  const capacityLabels={normal:'NORMAL',warning:'SIAPKAN TAMBAHAN SLOT',critical:'SEGERA TAMBAH KAPASITAS',full:'KAPASITAS PENUH'};
  const capacityHint={normal:'Slot tersedia. Affiliate yang sudah aktif tetap berjalan.',warning:'Penggunaan mencapai 80%. Siapkan tambahan slot.',critical:'Penggunaan mencapai 90%. Tambah kapasitas sebelum habis.',full:'Koneksi baru ditahan. Affiliate yang sudah aktif tetap berjalan.'};
@@ -50,7 +75,8 @@ export function mountAutojualanAdmin(){
    if(!Number.isSafeInteger(d.used)||d.used<0||!Number.isSafeInteger(d.limit)||d.limit<0||!Number.isSafeInteger(d.remaining)||d.remaining<0||!Number.isFinite(d.percent)||!(d.level in capacityLabels))throw Error('Data kuota tidak valid.');
    if(!active||epoch!==e||request!==capacityRequest)return;
    const panel=el('article');panel.className='autoCapacity autoCapacity--'+d.level;
-   const head=el('div');head.className='sectionHead';const intro=el('div');intro.append(el('div','KAPASITAS AUTOJUALAN'),el('h3','Capacity Monitor'));head.append(intro,button('Perbarui Kuota',()=>void refreshCapacity()));panel.append(head);
+   const head=el('div');head.className='sectionHead';const intro=el('div');intro.append(el('h3','Kapasitas AUTOJUALAN'));head.append(intro,button('Perbarui Kuota',()=>void refreshCapacity()));panel.append(head);
+   capDetails.dataset.level=d.level;capSummary.textContent='Kapasitas & daftar tunggu · '+capacityLabels[d.level]+' · '+fmt(d.remaining)+' slot';
    const status=el('p',capacityLabels[d.level]);status.className='autoCapacityState';status.setAttribute('role','status');panel.append(status);
    const metrics=el('div');metrics.className='stats autoCapacityMetrics';
    for(const [label,value] of [['Akun terpakai',fmt(d.used)],['Kapasitas maksimal',fmt(d.limit)],['Slot tersedia',fmt(d.remaining)],['Penggunaan',fmt(d.percent)+'%']]){const a=el('article');a.append(el('span',label),el('strong',value));metrics.append(a);}panel.append(metrics);
@@ -67,10 +93,20 @@ export function mountAutojualanAdmin(){
      if(w.count>w.entries.length)queue.append(el('p','Menampilkan '+w.entries.length+' permintaan terlama.'));
     }
    }catch{if(active&&epoch===e&&request===capacityRequest)queue.replaceChildren(el('p','Daftar tunggu belum dapat dimuat.'));}
-  }catch{if(active&&epoch===e&&request===capacityRequest){const panel=el('article');panel.className='autoCapacity';panel.append(el('h3','Capacity Monitor'),warning('Kuota belum dapat diperiksa. Jangan anggap slot tersedia.'),button('Coba lagi',()=>void refreshCapacity()));capacityHost.replaceChildren(panel);}}
+  }catch{if(active&&epoch===e&&request===capacityRequest){const panel=el('article');panel.className='autoCapacity';panel.append(el('h3','Kapasitas AUTOJUALAN'),warning('Kuota belum dapat diperiksa. Jangan anggap slot tersedia.'),button('Coba lagi',()=>void refreshCapacity()));delete capDetails.dataset.level;capSummary.textContent='Kapasitas & daftar tunggu · belum dapat diperiksa';capacityHost.replaceChildren(panel);}}
  }
- function render(){if(!active||!snapshot)return;const s=snapshot;stats.replaceChildren();for(const [label,count] of [['Member lunas',s.members.length],['Threads terhubung',s.members.filter(m=>m.connected&&m.platform==='threads').length],['WA terhubung',s.members.filter(m=>m.connected&&m.platform==='whatsapp').length],['Draft campaign',s.campaigns.filter(c=>c.status==='draft').length]] as [string,number][]){const a=el('article');a.append(el('span',label),el('strong',count.toLocaleString('id-ID')));stats.append(a);}
-  tabs.replaceChildren();for(const [key,title] of menu){const b=button(title,()=>{view=key;render();});b.setAttribute('aria-pressed',String(view===key));tabs.append(b);}root.replaceChildren();
+ function render(){if(!active||!snapshot)return;const s=snapshot;stats.replaceChildren();
+  // The existing admin snapshot contains the latest 100 campaigns, each with lifetime plan counts.
+  // Never report a missing aggregate as zero, and never equate issues with failed publications only.
+  const sum=(field:'issues'|'published'|'accepted')=>s.campaigns.every(c=>Number.isSafeInteger(c[field])&&c[field]!>=0)?fmt(s.campaigns.reduce((total,c)=>total+(c[field]??0),0)):'—';
+  stats.append(el('h3','Status publikasi'));
+  const metrics=el('div');metrics.className='autoPerformanceMetrics';
+  for(const [label,value] of [['Perlu diperiksa',sum('issues')],['Sudah terbit',sum('published')],['Diterima Repliz / terbit',sum('accepted')]]){const a=el('div');if(label==='Perlu diperiksa'&&value!=='0'&&value!=='—')a.className='needsReview';a.append(el('strong',value),el('small',label));metrics.append(a);}
+  stats.append(metrics,el('p','Seluruh jadwal dalam '+fmt(s.campaigns.length)+' campaign terbaru (maks. 100). Perlu diperiksa mencakup gagal, belum pasti, sedang kirim atau batalkan.'));
+  const actions=el('div');actions.className='autoActions';actions.append(button('Periksa kendala',()=>{view='calendar';calendarIssuesOnly=true;render();root.scrollIntoView({block:'start'});},true),button('Buat campaign',()=>{setRouteTab('campaign');root.scrollIntoView({block:'start'});}));
+  stats.append(actions,el('p','Member lunas: '+fmt(s.members.length)+' · Threads '+fmt(s.members.filter(m=>m.connected&&m.platform==='threads').length)+' · WA '+fmt(s.members.filter(m=>m.connected&&m.platform==='whatsapp').length)+' terhubung (database).'));
+  const draftCount=s.campaigns.filter(c=>c.status==='draft'&&!c.automatic&&c.dispatch_state==='unapproved').length;stats.append(el('p',fmt(draftCount)+' campaign manual belum disetujui.'));
+  tabs.replaceChildren();for(const [key,title] of menu){const b=button(title,()=>setRouteTab(key));b.setAttribute('aria-pressed',String(view===key));tabs.append(b);}root.replaceChildren();
   if(view==='members')members(s);else if(view==='content')contents(s);else if(view==='campaign')campaign(s);else if(view==='calendar')calendar(s);else settings(s);
  }
  async function load(){stopBatch=true;runningCampaign=null;const e=++epoch;active=true;busy=false;if(capacityTimer!==undefined)window.clearInterval(capacityTimer);void refreshCapacity(e);capacityTimer=window.setInterval(()=>{if(active&&!document.hidden&&!$('autojualan').hidden)void refreshCapacity();},60000);say('Memuat data…');try{const s=await rpc<Snapshot>('get');if(active&&epoch===e){snapshot=s;render();say('');}}catch(err){if(active&&epoch===e)say(err instanceof Error?err.message:'Data belum tersedia.');}}
@@ -84,8 +120,8 @@ export function mountAutojualanAdmin(){
  function contents(s:Snapshot){
   const header=el('div');header.className='autoBankHeader';header.append(el('h3','Bank Konten'),el('p','Koleksi materi terpisah untuk setiap tujuan publikasi.'));root.append(header);
   const bankTabs=el('div');bankTabs.className='autoBankTabs';bankTabs.setAttribute('aria-label','Pilih bank konten');
-  for(const [id,label] of destinations){const b=button('',()=>{bankTab=id;bankQuery='';bankCategory='all';render();});b.setAttribute('aria-pressed',String(bankTab===id));b.append(el('strong',bankLabels[id]??label),el('small',s.contents.filter(c=>c.destination===id).length+' konten'));bankTabs.append(b);}root.append(bankTabs);
-  const intro:Record<string,string>={threads:'Teks ringkas, storytelling, edukasi dan ajakan diskusi. Maksimal 500 karakter setelah personalisasi.',wa_group:'Copywriting broadcast yang mudah dibaca, dengan paragraf, poin dan CTA.',wa_status:'Materi singkat untuk Status WhatsApp; teks, gambar atau video.'};
+  for(const [id,label] of libraryDestinations){const b=button('',()=>{bankTab=id;bankQuery='';bankCategory='all';render();});b.setAttribute('aria-pressed',String(bankTab===id));b.append(el('strong',id==='wa_group'?label:bankLabels[id]??label),el('small',s.contents.filter(c=>c.destination===id).length+' konten'));bankTabs.append(b);}root.append(bankTabs);
+  const intro:Record<string,string>={threads:'Teks ringkas, storytelling, edukasi dan ajakan diskusi. Maksimal 500 karakter setelah personalisasi.',wa_group:'Materi broadcast untuk dibagikan manual oleh member. Tidak tersedia untuk campaign otomatis.',wa_status:'Materi singkat untuk Status WhatsApp; teks, gambar atau video.'};
   const preview=el('a','Buka Bank Konten Member ↗');preview.href='/bankkonten?admin=1';preview.target='_blank';preview.rel='noopener';root.append(preview);
   root.append(el('p',intro[bankTab]),warning('Gunakan {{NAMA_MEMBER}}, {{KODE_KUPON}}, {{LINK_AFFILIATE}}. Media berupa link HTTPS publik. Menyimpan materi tidak memublikasikan konten.'));
   const editor=el('div'),toolbar=el('div');toolbar.className='autoBankToolbar';const q=input(bankQuery);q.placeholder='Cari judul atau isi konten';q.setAttribute('aria-label','Cari konten');const cat=select([['all','Semua kategori'],['TOFU','TOFU · Edukasi'],['MOFU','MOFU · Pengenalan'],['BOFU','BOFU · Penawaran']],bankCategory);cat.setAttribute('aria-label','Filter kategori');toolbar.append(q,cat,button('+ Tambah Konten',()=>editContent(editor,bankTab),true));root.append(toolbar,editor);
@@ -109,14 +145,15 @@ export function mountAutojualanAdmin(){
   f.onsubmit=e=>{e.preventDefault();const member_ids=ms.filter(x=>x.i.checked).map(x=>x.id),content_ids=cs.filter(x=>x.i.checked).map(x=>x.id),daily_times=tf.values();if(!member_ids.length||!content_ids.length){say('Pilih member dan materi terlebih dahulu.');return;}if(new Set(daily_times).size!==daily_times.length){say('Jam posting tidak boleh sama.');return;}if(!confirm('Buat draft campaign '+destLabel(destination.value,'')+'? Tidak ada pesan yang dikirim.'))return;void save('create-campaign',{name:name.value,destination:destination.value,platform:destination.value==='threads'?'threads':'whatsapp',start_date:start.value,duration:Number(dur.value),threads_daily:1,whatsapp_daily:1,daily_times,member_ids,content_ids});};root.append(f);
  }
  function calendar(s:Snapshot){root.append(el('h3','Kalender Campaign'),warning('Konfirmasi sekali untuk seluruh campaign. Antrean mengirim bertahap selama halaman admin terbuka; jadwal yang sudah diterima Repliz berjalan sendiri. Jika ada respons tidak pasti, antrean berhenti. Jeda menghentikan pengiriman baru, bukan posting yang telah dijadwalkan.'));
-  const l=rows();for(const c of s.campaigns){const a=row();a.append(el('h3',c.name),el('p',destLabel(c.destination,c.platform)+' · '+c.start_date+' · '+c.duration+' hari'),el('p',c.daily_times?.join(' · ')||'Jadwal lama'),el('p',c.drafts+' total jadwal · '+(c.status==='archived'?'Diarsipkan':c.dispatch_state==='approved'?'Disetujui':c.dispatch_state==='paused'?'Dijeda':'Belum disetujui')));const detail=el('div'),progress=el('p');progress.setAttribute('role','status');const actions=el('div');actions.className='autoActions';actions.append(button('Lihat Kalender',()=>void plan(c,detail,0)));if(c.status==='draft'&&c.automatic){a.append(el('p','Paket otomatis · dikelola worker'),el('p',(c.accepted??0)+'/'+c.drafts+' diterima Repliz · '+(c.published??0)+' terbit · '+(c.issues??0)+' perlu diperiksa · '+(c.cancelled??0)+' batal'));actions.append(button('Hentikan Paket',()=>{if(confirm('Hentikan paket otomatis dan batalkan jadwal tertunda?'))void pauseCampaign(c,progress);}));}else if(c.status==='draft'){
+  const filter=button(calendarIssuesOnly?'Tampilkan semua campaign':'Hanya kendala publikasi',()=>{calendarIssuesOnly=!calendarIssuesOnly;render();});filter.classList.add('autoIssuesOnly');filter.setAttribute('aria-pressed',String(calendarIssuesOnly));root.append(filter);
+  const l=rows();const shown=[...s.campaigns].filter(c=>!calendarIssuesOnly||c.issues===undefined||c.issues>0).sort((a,b)=>(b.issues??0)-(a.issues??0));for(const c of shown){const a=row();a.append(el('h3',c.name),el('p',destLabel(c.destination,c.platform)+' · '+c.start_date+' · '+c.duration+' hari'),el('p',c.daily_times?.join(' · ')||'Jadwal lama'),el('p',c.drafts+' total jadwal · '+(c.status==='archived'?'Diarsipkan':c.dispatch_state==='approved'?'Disetujui':c.dispatch_state==='paused'?'Dijeda':'Belum disetujui')),el('p',(c.published??'—')+' terbit · '+(c.issues??'—')+' perlu diperiksa · '+(c.cancelled??'—')+' batal'));const detail=el('div'),progress=el('p');progress.setAttribute('role','status');const actions=el('div');actions.className='autoActions';actions.append(button('Lihat Kalender',()=>void plan(c,detail,0)));if(c.status==='draft'&&c.automatic){a.append(el('p','Paket otomatis · dikelola worker'),el('p',(c.accepted??'—')+'/'+c.drafts+' diterima Repliz / terbit'));actions.append(button('Hentikan Paket',()=>{if(confirm('Hentikan paket otomatis dan batalkan jadwal tertunda?'))void pauseCampaign(c,progress);}));}else if(c.status==='draft'){
    if(c.dispatch_state==='unapproved')actions.append(button('Jadwalkan Semua',()=>{if(confirm('Setujui seluruh '+c.drafts+' jadwal campaign '+c.name+'? Pastikan seluruh materi, kupon dan izin setiap tujuan telah diperiksa. Repliz akan memublikasikan sesuai jadwal.'))void runBatch(c,progress,'approve');},true));
    if(c.dispatch_state==='approved')actions.append(button('Lanjutkan Antrean',()=>void runBatch(c,progress,'submit'),true));
    if(c.dispatch_state==='paused')actions.append(button('Lanjutkan Campaign',()=>void runBatch(c,progress,'resume'),true));
    actions.append(button('Jeda Campaign',()=>void pauseCampaign(c,progress)));
    if(c.dispatch_state!=='unapproved')actions.append(button('Batalkan Jadwal Tertunda',()=>{if(confirm('Jeda campaign dan batalkan jadwal Repliz yang masih tertunda? Postingan terbit tidak dihapus.'))void runBatch(c,progress,'cancel');}));
    actions.append(button('Arsipkan',()=>{if(confirm('Arsipkan campaign ini? Jadwal aktif harus dibatalkan dahulu.'))void save('archive-campaign',{id:c.id});}));
-  }a.append(actions,progress,detail);l.append(a);}if(!s.campaigns.length)l.append(el('p','Belum ada draft campaign.'));root.append(l);
+  }a.append(actions,progress,detail);l.append(a);}if(!shown.length)l.append(el('p',calendarIssuesOnly?'Tidak ada kendala tercatat dalam campaign terbaru.':'Belum ada campaign.'));root.append(l);
  }
  async function requestBridge(action:string,id:string,batch=false){const auth=await token();const r=await fetch('/api/threads?action=admin-bridge',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{Authorization:'Bearer '+auth,'Content-Type':'application/json'},body:JSON.stringify({action,id,confirm:true,batch}),signal:timeoutSignal(40000)});const d=await r.json();if(!r.ok)throw Error(d.error||'Permintaan gagal.');return d;}
  const showQueue=(q:Queue)=>q.scheduled+' / '+q.total+' diterima/terbit · '+q.draft+' draft · '+q.failed+' gagal · '+q.uncertain+' perlu diperiksa · '+q.cancelled+' dibatalkan';
@@ -142,5 +179,5 @@ export function mountAutojualanAdmin(){
  const f=el('form');f.className='autoForm';const enabled=input('','checkbox');enabled.checked=s.settings.planner_enabled;const auto=input('','checkbox');auto.checked=s.settings.auto_enabled;const dur=input(String(s.settings.duration),'number');dur.min='1';dur.max='30';dur.required=true;const t=timeFields('threads',s.settings.threads_times,()=>{}),w=timeFields('wa_status',s.settings.status_times,()=>{});
  const b=el('button','Simpan Pengaturan');b.className='primary';b.type='submit';f.append(field('Aktifkan paket otomatis 30 hari',auto),warning('Aktivasi membuka paket untuk member yang menyetujui secara eksplisit. Nonaktifkan untuk menghentikan paket otomatis dan membatalkan jadwal tertunda. Uji integrasi Repliz sebelum mengaktifkan.'),field('Aktifkan pembuatan draft',enabled),field('Durasi default (hari)',dur),el('h3','Threads'),t.host,el('h3','Status WhatsApp'),w.host,el('p','Maksimum 1 akun aktif per member.'),b);f.onsubmit=e=>{e.preventDefault();if(auto.checked&&!s.settings.auto_enabled&&!confirm('Aktifkan paket otomatis untuk member yang memberikan izin? Pastikan integrasi Repliz sudah diuji.'))return;void save('save-settings',{auto_enabled:auto.checked,planner_enabled:enabled.checked,duration:Number(dur.value),threads_daily:t.values().length,whatsapp_daily:s.settings.whatsapp_daily,threads_times:t.values(),group_times:s.settings.group_times,status_times:w.values()});};root.append(f);}
  $('autoReload').onclick=()=>{if(active)void load();};
- return {start:load,stop(){stopBatch=true;active=false;epoch++;capacityRequest++;if(capacityTimer!==undefined)window.clearInterval(capacityTimer);capacityTimer=undefined;capacityHost.replaceChildren();snapshot=null;busy=false;root.replaceChildren();tabs.replaceChildren();stats.replaceChildren();say('');}};
+ return {start:load,setRouteTab,stop(){stopBatch=true;active=false;epoch++;capacityRequest++;if(capacityTimer!==undefined)window.clearInterval(capacityTimer);capacityTimer=undefined;capacityHost.replaceChildren();capDetails.open=false;delete capDetails.dataset.level;capSummary.textContent='Kapasitas & daftar tunggu';snapshot=null;busy=false;view='members';calendarIssuesOnly=false;root.replaceChildren();tabs.replaceChildren();stats.replaceChildren();say('');}};
 }

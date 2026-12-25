@@ -1,19 +1,23 @@
 import {memberAccessUrl} from '../server/autojualanDomain.js';
-import {adminFollowUpMessage,adminFollowUpUrl,canAdminFollowUp,followUpPhone} from './adminFollowUp.ts';
+import {adminFollowUpMessage,adminFollowUpUrl,canAdminFollowUp,followUpPhone,crmOutcomeLabels,crmStopContact,crmAllowsSchedule,crmQueueAge,isDue,wibDate,type CrmMeta,type CrmOutcome} from './adminFollowUp.ts';
+import './adminCrm.css';
 import {rest} from './commercialApi.ts';
 type Status='pending'|'reported'|'approved';
-type Row={kind?:'game';kulwa_registered?:boolean;manual_registration?:boolean;delete_block_reason?:'paid'|'real_qris'|'referrals'|null;access_suspended:boolean;updated_at:string;referrer_name?:string;id:string;name:string;phone:string;email?:string;discount?:number;referrer_id?:string;referral_commission?:number;payment_method?:string;transfer_destination?:BankOption|null;program:string;avatar:string;status:Status;amount:number;reference:string|null;bank_reference:string|null;created:string;approved:string|null};
+type Row={kind?:'game';crm?:CrmMeta;kulwa_registered?:boolean;manual_registration?:boolean;delete_block_reason?:'paid'|'real_qris'|'referrals'|null;access_suspended:boolean;updated_at:string;referrer_name?:string;id:string;name:string;phone:string;email?:string;discount?:number;referrer_id?:string;referral_commission?:number;payment_method?:string;transfer_destination?:BankOption|null;program:string;avatar:string;status:Status;amount:number;reference:string|null;bank_reference:string|null;created:string;approved:string|null};
 type BankOption={id:string;bank:string;account:string;holder:string};
 type Settings={enabled:boolean;bank:string;account:string;holder:string;extra_banks?:BankOption[]};
-type LeadRow={kind:'kulwa';id:string;name:string;phone:string;email:string;created:string;referrer_id:string|null;referrer_name:string|null;source_code:string;status:'lead'};
-type Snapshot={member_total?:number;kulwa_only?:number;summary:{total:number;pending:number;reported:number;approved:number;revenue:number};settings:Settings;total:number;rows:(Row|LeadRow)[]};
+type LeadRow={kind:'kulwa';crm?:CrmMeta;id:string;name:string;phone:string;email:string;created:string;referrer_id:string|null;referrer_name:string|null;source_code:string;status:'lead'};
+type CrmCounts={pending_new:number;pending_stale:number;due:number;reported:number;kulwa:number};
+type ContactEntry={id:string;created_at:string;outcome:CrmOutcome;note:string;next_follow_up_on:string|null;contact_basis:string};
+type Snapshot={crm_counts?:CrmCounts;member_total?:number;kulwa_only?:number;summary:{total:number;pending:number;reported:number;approved:number;revenue:number};settings:Settings;total:number;rows:(Row|LeadRow)[]};
 const rpc=<T>(op:string,data:object={})=>rest<T>('rpc/hajji_ticket_admin',{method:'POST',auth:true,body:{op,data:{...data,single_link:true}}});
+const crmRpc=<T>(op:string,data:object={})=>rest<T>('rpc/hajji_admin_crm',{method:'POST',auth:true,body:{op,data}});
 const $=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
 const money=(n:number)=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(n);
 const label:Record<Status,string>={pending:'Belum bayar',reported:'Perlu verifikasi',approved:'Member aktif'};
 const button=(text:string,fn:()=>void,primary=false)=>{const b=document.createElement('button');b.type='button';b.className=primary?'primary':'secondary';b.textContent=text;b.onclick=fn;return b;};
 export function mountTicketAdmin(onDashboard?:(loaded:boolean)=>void){
- let active=false,epoch=0,seq=0,page=0,total=0,busy=false,settingsLoaded=false;
+ let active=false,epoch=0,seq=0,page=0,total=0,busy=false,settingsLoaded=false,crmAvailable=false,pendingRouteModal='';
  const form=$<HTMLFormElement>('ticketSettings'),notice=$('ticketNotice'),payment=$('paymentNotice'),rows=$('ticketRows');const dialog=document.createElement('dialog');dialog.className='ticketDialog';document.body.append(dialog);
  const set=(id:string,value:string|number)=>$(id).textContent=String(value);
  const error=(e:unknown)=>e instanceof Error?e.message:'Permintaan gagal.';
@@ -29,19 +33,74 @@ export function mountTicketAdmin(onDashboard?:(loaded:boolean)=>void){
 
  function close(){if(dialog.open)dialog.close();dialog.classList.remove('memberEditDialog','adminFollowUpDialog');dialog.replaceChildren();}
  function popup(title:string){close();const h=document.createElement('h2');h.textContent=title;dialog.append(h);dialog.showModal();}
- function openFollowUp(r:Row){
-  if(!active||!canAdminFollowUp(r))return;
-  popup('Follow Up WhatsApp');dialog.classList.add('adminFollowUpDialog');
-  const recipient=document.createElement('div');recipient.className='adminFollowUpRecipient';const name=document.createElement('strong');name.textContent=r.name;recipient.append(name,paragraph(r.phone+' · Belum bayar'),paragraph('Tagihan: '+money(r.amount)));
-  const label=document.createElement('label');label.textContent='Isi chat follow-up';const value=document.createElement('textarea');value.rows=10;value.maxLength=2000;value.value=adminFollowUpMessage(r);value.setAttribute('aria-label','Isi chat follow-up');label.append(value);
-  const note=paragraph('Edit pesan sesuai kebutuhan. WhatsApp akan terbuka dengan chat siap dikirim; tekan Kirim di WhatsApp.');note.className='muted';
-  const feedback=paragraph('');feedback.setAttribute('role','status');
-  const actions=actionArea();const copy=button('Salin Chat',async()=>{const message=value.value.trim();if(!message)return;try{if(!navigator.clipboard)throw Error();await navigator.clipboard.writeText(message);feedback.textContent='Chat berhasil disalin.';}catch{value.focus();value.select();try{if(document.execCommand('copy')){feedback.textContent='Chat berhasil disalin.';return;}}catch{}feedback.textContent='Teks sudah dipilih. Gunakan menu Salin atau Ctrl+C.';}});
-  const wa=document.createElement('a');wa.className='primary adminFollowUpSend';wa.target='_blank';wa.rel='noopener noreferrer';wa.textContent='Kirim WA Langsung';
-  function update(){const url=adminFollowUpUrl(r.phone,value.value);copy.disabled=!value.value.trim();wa.setAttribute('aria-disabled',String(!url));if(url)wa.href=url;else wa.removeAttribute('href');}
-  wa.onclick=e=>{if(!active||!adminFollowUpUrl(r.phone,value.value)){e.preventDefault();feedback.textContent='Periksa nomor WhatsApp atau isi chat.';}};
-  value.oninput=update;update();if(!followUpPhone(r.phone))feedback.textContent='Nomor WhatsApp belum valid. Perbaiki melalui EDIT; chat tetap bisa disalin.';
-  actions.append(copy,wa,button('Tutup',close));dialog.append(recipient,label,note,actions,feedback);
+ function openFollowUp(r:Row|LeadRow,readOnly=false){
+  if(!active)return;
+  const lead=r.kind==='kulwa',kind=lead?'kulwa':'game',mayRecord=lead||canAdminFollowUp(r);
+  readOnly=readOnly||!mayRecord;
+  popup(lead?'Riwayat interaksi KULWA':readOnly?'Riwayat follow up':'Follow Up Pembayaran');dialog.classList.add('adminFollowUpDialog');
+  const recipient=document.createElement('div');recipient.className='adminFollowUpRecipient';const name=document.createElement('strong');name.textContent=r.name;
+  recipient.append(name,paragraph(r.phone+' · '+(lead?'Peserta KULWA':r.status==='pending'?'Belum bayar':label[r.status])));
+  if(!lead)recipient.append(paragraph('Tagihan: '+money(r.amount)));
+  dialog.append(recipient);
+  const feedback=paragraph('Memuat riwayat…');feedback.setAttribute('role','status');dialog.append(feedback);
+  let known=false,stopped=false,saving=false;
+  const history=document.createElement('section');history.className='crmHistory';const historyTitle=document.createElement('h3');historyTitle.textContent='Riwayat interaksi';const historyRows=document.createElement('div');history.append(historyTitle,historyRows);
+  const dateTime=(v:string)=>new Intl.DateTimeFormat('id-ID',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Jakarta'}).format(new Date(v))+' WIB';
+  const valid=()=>active&&dialog.open&&history.isConnected&&e===epoch;
+  const e=epoch;
+  let wa:HTMLAnchorElement|undefined,copy:HTMLButtonElement|undefined,value:HTMLTextAreaElement|undefined;
+  let record:HTMLFormElement|undefined,submit:HTMLButtonElement|undefined;
+  const sync=()=>{
+   if(wa&&copy&&value){const url=known&&!stopped?adminFollowUpUrl(r.phone,value.value):'';copy.disabled=!known||stopped||!value.value.trim();wa.setAttribute('aria-disabled',String(!url));if(url)wa.href=url;else wa.removeAttribute('href');}
+   if(submit)submit.disabled=!known||stopped||saving;
+  };
+  if(!lead&&!readOnly){
+   const label=document.createElement('label');label.textContent='Isi chat bantuan pembayaran';value=document.createElement('textarea');value.rows=8;value.maxLength=2000;value.value=adminFollowUpMessage(r);value.setAttribute('aria-label','Isi chat follow-up');label.append(value);dialog.append(label);
+   const note=paragraph('Pesan transaksional untuk tagihan ini saja. Buka WhatsApp untuk memeriksa dan mengirim sendiri.');note.className='muted';dialog.append(note);
+   const actions=actionArea();copy=button('Salin Chat',async()=>{if(!value||!known||stopped)return;const message=value.value.trim();if(!message)return;try{if(!navigator.clipboard)throw Error();await navigator.clipboard.writeText(message);feedback.textContent='Chat berhasil disalin; belum dicatat sebagai terkirim.';}catch{value.focus();value.select();try{if(document.execCommand('copy')){feedback.textContent='Chat berhasil disalin; belum dicatat sebagai terkirim.';return;}}catch{}feedback.textContent='Teks sudah dipilih. Gunakan menu Salin atau Ctrl+C.';}});
+   wa=document.createElement('a');wa.className='primary adminFollowUpSend';wa.target='_blank';wa.rel='noopener noreferrer';wa.textContent='Buka WhatsApp';wa.onclick=ev=>{if(!active||!known||stopped||!value||!adminFollowUpUrl(r.phone,value.value)){ev.preventDefault();feedback.textContent='Periksa nomor, izin kontak, dan isi chat.';}else feedback.textContent='WhatsApp dibuka. Catat hanya setelah interaksi benar-benar terjadi.';};value.oninput=sync;actions.append(copy,wa);dialog.append(actions);
+   if(!followUpPhone(r.phone))feedback.textContent='Nomor WhatsApp belum valid. Periksa data sebelum menghubungi.';
+  }else if(lead){
+   const caution=paragraph('Pendaftaran KULWA tidak otomatis mengizinkan promosi pribadi. Catat hanya interaksi masuk atau yang telah diizinkan secara terpisah. Tidak ada tombol kirim otomatis.');caution.className='muted';dialog.append(caution);
+  }
+  if(!readOnly){
+   record=document.createElement('form');record.className='crmRecord';
+   const title=document.createElement('h3');title.textContent='Catat hasil interaksi';record.append(title);
+   const wrap=(labelText:string,input:HTMLElement)=>{const l=document.createElement('label');l.textContent=labelText;l.append(input);return l;};
+   const outcome=document.createElement('select');outcome.required=true;outcome.add(new Option('Pilih hasil',''));for(const [k,v] of Object.entries(crmOutcomeLabels)){if(lead&&(k==='payment_issue'||k==='payment_claimed'))continue;outcome.add(new Option(v,k));}
+   const note=document.createElement('textarea');note.maxLength=500;note.rows=3;note.placeholder='Opsional, misalnya kendala atau kesepakatan berikutnya';
+   const next=document.createElement('input');next.type='date';next.min=wibDate(new Date());next.max=wibDate(new Date(Date.now()+365*86400000));next.disabled=true;
+   const ack=document.createElement('input');ack.type='checkbox';ack.required=true;
+   const check=document.createElement('label');check.className='check';check.append(ack,document.createTextNode(lead?'Saya mengonfirmasi peserta menghubungi kami atau secara terpisah memberikan izin interaksi ini.':'Saya mengonfirmasi kontak sudah benar-benar dilakukan atau member telah menyampaikan hasil ini.'));
+   submit=document.createElement('button');submit.type='submit';submit.className='primary';submit.textContent='Simpan Riwayat';submit.disabled=true;
+   const recordStatus=paragraph('');recordStatus.setAttribute('role','status');
+   record.append(wrap('Hasil',outcome),wrap('Catatan (opsional)',note),wrap('Follow up berikutnya (WIB, opsional)',next),check,submit,recordStatus);
+   outcome.onchange=()=>{next.disabled=!outcome.value||!crmAllowsSchedule(outcome.value as CrmOutcome);if(next.disabled)next.value='';};
+   let requestId=crypto.randomUUID();let lastPayload='';
+   record.onsubmit=async ev=>{
+    ev.preventDefault();if(!valid()||!known||stopped||saving||!outcome.value||!ack.checked)return;
+    const payload={kind,id:r.id,outcome:outcome.value,note:note.value.trim(),next_on:next.disabled?'':next.value,contact_confirmed:true,contact_basis:lead?'inbound_or_explicit_permission':'payment_support'};
+    const serialized=JSON.stringify(payload);if(lastPayload&&serialized!==lastPayload)requestId=crypto.randomUUID();lastPayload=serialized;
+    saving=true;sync();recordStatus.textContent='Menyimpan…';
+    try{const result=await crmRpc<{history:ContactEntry[]}>('record',{...payload,request_id:requestId});if(!valid())return;renderHistory(result.history);recordStatus.textContent='Riwayat tersimpan. Status pembayaran tidak diubah.';record!.reset();next.disabled=true;requestId=crypto.randomUUID();lastPayload='';void refresh();}
+    catch(err){if(valid())recordStatus.textContent=error(err);}
+    finally{saving=false;if(valid())sync();}
+   };
+   dialog.append(record);
+  }
+  dialog.append(history,button('Tutup',close));sync();
+  function renderHistory(entries:ContactEntry[]){
+   if(!Array.isArray(entries))throw Error('Riwayat tidak valid.');
+   historyRows.replaceChildren();
+   stopped=crmStopContact(entries[0]?.outcome)||(!entries.length&&crmStopContact(r.crm?.outcome));
+   if(entries[0]?.outcome==='payment_claimed')stopped=true;
+   if(!entries.length)historyRows.append(paragraph('Belum ada catatan interaksi.'));
+   for(const entry of entries){const row=document.createElement('article');const head=document.createElement('strong');head.textContent=crmOutcomeLabels[entry.outcome]??'Interaksi';const date=document.createElement('small');date.textContent=dateTime(entry.created_at);row.append(head,paragraph(date.textContent));if(entry.note)row.append(paragraph(entry.note));if(entry.next_follow_up_on)row.append(paragraph('Follow up: '+entry.next_follow_up_on+' (WIB)'));historyRows.append(row);}
+   known=true;sync();
+   if(stopped){feedback.textContent=entries[0]?.outcome==='payment_claimed'?'Member menyampaikan sudah bayar. Periksa mutasi sebelum ACC, jangan kirim pengingat lagi.':'Kontak ditandai tidak perlu dihubungi lagi.';if(record)record.hidden=true;}else feedback.textContent='';
+  }
+  if(!crmAvailable){feedback.textContent='CRM belum tersedia. Muat ulang sebelum membuka chat.';sync();return;}
+  void crmRpc<{history:ContactEntry[]}>('history',{kind,id:r.id}).then(result=>{if(valid())renderHistory(result.history);}).catch(err=>{if(valid()){known=false;sync();feedback.textContent=error(err);}});
  }
  function paragraph(t:string){const p=document.createElement('p');p.textContent=t;return p;}
  function actionArea(){const a=document.createElement('div');a.className='ticketActions';return a;}
@@ -111,6 +170,12 @@ export function mountTicketAdmin(onDashboard?:(loaded:boolean)=>void){
  pricingLink.onclick=()=>void openPricing();
 
 
+ const queueTabs=document.createElement('nav');queueTabs.className='crmQueueTabs';queueTabs.setAttribute('aria-label','Antrian Member');
+ const queueNote=paragraph('');queueNote.className='crmQueueNotice';queueNote.setAttribute('role','status');
+ const queueChoices:[string,string,keyof CrmCounts|null][]=[['','Semua',null],['reported','Verifikasi','reported'],['pending_new','Baru <24 jam','pending_new'],['pending_stale','Belum bayar ≥24 jam','pending_stale'],['due','Follow up jatuh tempo','due'],['kulwa','Peserta KULWA','kulwa'],['approved','Member aktif',null]];
+ const queueButtons=queueChoices.map(([status,title,count])=>{const b=button(title,()=>{void setRouteStatus(status);});b.dataset.crmStatus=status;const n=document.createElement('strong');n.textContent='—';if(count)b.append(n);queueTabs.append(b);return {b,n,status,count};});
+ $('ticketFilter').before(queueTabs);queueTabs.after(queueNote);
+ function renderQueue(data?:Snapshot){const chosen=$<HTMLSelectElement>('ticketStatus').value;for(const x of queueButtons){x.b.setAttribute('aria-pressed',String(x.status===chosen));x.b.disabled=!crmAvailable&&['pending_new','pending_stale','due'].includes(x.status);if(x.count)x.n.textContent=data?.crm_counts?String(data.crm_counts[x.count]):'—';}queueNote.textContent=crmAvailable?'Prioritas: verifikasi, follow up jatuh tempo, lalu pendaftaran baru. Catatan bayar belum berarti lunas.':'Antrian CRM belum tersedia; data member tetap dapat dikelola.';}
  const manualButton=button('+ Tambah Member',()=>void manualCheckout(),true);
  $('ticketReload').before(manualButton);
  async function manualCheckout(){
@@ -193,27 +258,58 @@ export function mountTicketAdmin(onDashboard?:(loaded:boolean)=>void){
  const payment=f.elements.namedItem('verified_payment_cleanup') as HTMLInputElement;payment.required=r.status==='approved'||r.status==='reported'||!!r.approved||!!r.bank_reference||r.delete_block_reason==='paid'||r.delete_block_reason==='real_qris';
  const referral=f.elements.namedItem('confirmed_referral_cleanup') as HTMLInputElement;referral.required=r.delete_block_reason==='referrals';
  f.onsubmit=async ev=>{ev.preventDefault();if(id.value.trim()!==r.id){id.setCustomValidity('ID member tidak cocok.');id.reportValidity();return;}const b=f.querySelector('button')!;b.disabled=true;const data=new FormData(f);const ok=await mutate('delete',{id:r.id,updated_at:r.updated_at,confirmed:data.get('confirmed')==='on',confirm_id:id.value.trim(),verified_payment_cleanup:payment.checked,confirmed_referral_cleanup:referral.checked});if(ok){close();if(page>0&&page*25>=total){page--;await refresh();}notice.textContent='Member dan data terkait berhasil dihapus permanen dari Supabase.';}else{b.disabled=false;f.querySelector('p[role=status]')!.textContent=notice.textContent||'Penghapusan belum berhasil. Muat ulang data.';}};dialog.append(f,button('Batal',close));}
- function render(data:Snapshot){const s=data.summary;renderActiveRatio(s);set('ticketTotal',s.total);set('ticketReported',s.reported);set('ticketApproved',s.approved);set('ticketPending',s.pending);set('ticketRevenue',money(s.revenue));set('memberRevenue',money(s.revenue));set('memberPending',s.pending+s.reported);set('memberTotal',data.member_total??s.total);total=data.total;rows.replaceChildren();
+ function render(data:Snapshot){const s=data.summary;renderActiveRatio(s);set('ticketTotal',s.total);set('ticketReported',s.reported);set('ticketApproved',s.approved);set('ticketPending',s.pending);set('ticketRevenue',money(s.revenue));set('memberRevenue',money(s.revenue));set('memberPending',s.pending+s.reported);set('memberTotal',data.member_total??s.total);total=data.total;rows.replaceChildren();renderQueue(data);
   if(!settingsLoaded){for(const key of ['bank','account','holder'] as const)(form.elements.namedItem(key) as HTMLInputElement).value=data.settings[key];(form.elements.namedItem('enabled') as HTMLInputElement).checked=data.settings.enabled;for(let i=1;i<=3;i++){const bank=data.settings.extra_banks?.find(b=>b.id==='extra-'+i);for(const key of ['bank','account','holder'] as const)(form.elements.namedItem(key+'_'+i) as HTMLInputElement).value=bank?.[key]??'';}settingsLoaded=true;}
   payment.textContent=data.settings.enabled?'Pendaftaran terbuka · transfer manual.':'Pendaftaran ditutup. Konfirmasi rekening untuk membukanya.';
-  for(const [i,r] of data.rows.entries()){const card=document.createElement('article');card.className='ticketCard ticketTableRow';const cell=(title:string,main:string,sub?:string)=>{const box=document.createElement('div');box.className='ticketCell';const lab=document.createElement('small');lab.className='ticketMobileLabel';lab.textContent=title;const value=document.createElement('strong');value.textContent=main;box.append(lab,value);if(sub){const detail=document.createElement('small');detail.textContent=sub;box.append(detail);}return box;};
- if(r.kind==='kulwa'){
-  const index=cell('No',String(page*25+i+1)),identity=cell('Member',r.name,r.email);const phone=document.createElement('small');phone.textContent=r.phone;identity.append(phone);
-  const pkg=cell('Paket','KULWA','Belum daftar AUTOJUALAN'),affiliation=cell('Afiliasi',r.referrer_name??(r.referrer_id?'Affiliate':'Langsung'),r.source_code==='DIRECT'?'Tanpa afiliasi':r.source_code);
-  const state=cell('Status','');const badge=document.createElement('span');badge.className='ticketState';badge.style.cssText='background:#fff0cc;color:#6b4700';badge.textContent='PESERTA KULWA';state.append(badge);const date=document.createElement('small');date.textContent=new Date(r.created).toLocaleDateString('id-ID',{timeZone:'Asia/Jakarta'});state.append(date);
-  const actions=actionArea(),wa=document.createElement('a');const pn=followUpPhone(r.phone);if(pn){wa.className='secondary';wa.target='_blank';wa.rel='noopener noreferrer';wa.href='https://wa.me/'+pn+'?text='+encodeURIComponent('Assalamualaikum '+r.name+', terima kasih sudah mendaftar KULWA. Apakah ada yang ingin ditanyakan mengenai materi Kolam Uang?');wa.textContent='FOLLOW UP';actions.append(wa);}
-  card.append(index,identity,pkg,affiliation,state,actions);rows.append(card);continue;
- }
- const index=cell('No',String(page*25+i+1)),identity=cell('Member',r.name,r.email??'Email belum diisi');const phone=document.createElement('small');phone.textContent=r.phone;identity.append(phone);const rid=document.createElement('small');rid.textContent=r.id;identity.append(rid);if(r.kulwa_registered){const source=document.createElement('small');source.textContent='Pernah daftar KULWA';identity.append(source);}const pkg=cell('Paket',r.program==='hajj'?'AUTOJUALAN · Bonus Haji':'AUTOJUALAN · Bonus Umroh',money(r.amount)+' · '+(r.transfer_destination?.bank??r.payment_method?.toUpperCase()??'—'));const affiliation=cell('Afiliasi',r.referrer_name??(r.referrer_id?'Affiliate':'Langsung'),r.referrer_id??'Tanpa afiliasi');const status=cell('Status','',undefined);const badge=document.createElement('span');badge.className='ticketState '+(r.access_suspended?'suspended':r.status);badge.textContent=r.access_suspended?'NONAKTIF':label[r.status];status.append(badge);const sub=document.createElement('small');sub.textContent=r.status==='approved'?'Pembayaran lunas':new Date(r.created).toLocaleDateString('id-ID',{timeZone:'Asia/Jakarta'});status.append(sub);
- const actions=actionArea();actions.append(button('EDIT',()=>edit(r,page*25+i+1),true));if(canAdminFollowUp(r)){const follow=button('FOLLOW UP',()=>openFollowUp(r));follow.classList.add('adminFollowUpButton');follow.setAttribute('aria-label','Follow up WhatsApp '+r.name);actions.append(follow);}const del=button('HAPUS',()=>remove(r));del.classList.add('danger');del.setAttribute('aria-label','Hapus pendaftaran '+r.name);actions.append(del);card.append(index,identity,pkg,affiliation,status,actions);rows.append(card);}
-
+  function appendCrmMeta(status:HTMLElement,r:Row|LeadRow){
+   if(!r.crm?.outcome)return;
+   const line=document.createElement('small');line.className='crmMeta';line.textContent=crmOutcomeLabels[r.crm.outcome]??'';status.append(line);
+   if(r.crm.next_on){const next=document.createElement('small');next.className='crmMeta'+(isDue(r.crm)?' crmMetaDue':'');next.textContent=(isDue(r.crm)?'Jatuh tempo: ':'Follow up: ')+r.crm.next_on;status.append(next);}
+  }
+  for(const [i,r] of data.rows.entries()){
+   const card=document.createElement('article');card.className='ticketCard ticketTableRow';
+   const cell=(title:string,main:string,sub?:string)=>{const box=document.createElement('div');box.className='ticketCell';const lab=document.createElement('small');lab.className='ticketMobileLabel';lab.textContent=title;const value=document.createElement('strong');value.textContent=main;box.append(lab,value);if(sub){const detail=document.createElement('small');detail.textContent=sub;box.append(detail);}return box;};
+   const actions=actionArea();actions.classList.add('crmControls');
+   const primary=(title:string,fn:()=>void)=>{const b=button(title,fn,true);b.classList.add('crmPrimary');return b;};
+   const displayDate=(date:string)=>new Date(date).toLocaleDateString('id-ID',{timeZone:'Asia/Jakarta'});
+   if(r.kind==='kulwa'){
+    const index=cell('No',String(page*25+i+1)),identity=cell('Member',r.name,r.email);const phone=document.createElement('small');phone.textContent=r.phone;identity.append(phone);
+    const pkg=cell('Paket','KULWA','Belum daftar AUTOJUALAN'),affiliation=cell('Afiliasi',r.referrer_name??(r.referrer_id?'Affiliate':'Langsung'),r.source_code==='DIRECT'?'Tanpa afiliasi':r.source_code);
+    const state=cell('Status','');const badge=document.createElement('span');badge.className='ticketState';badge.textContent='PESERTA KULWA';state.append(badge);const date=document.createElement('small');date.textContent=displayDate(r.created);state.append(date);appendCrmMeta(state,r);
+    const record=primary(crmStopContact(r.crm?.outcome)?'Lihat Riwayat':'Catat Interaksi',()=>openFollowUp(r));record.disabled=!crmAvailable;actions.append(record);
+    card.append(index,identity,pkg,affiliation,state,actions);rows.append(card);continue;
+   }
+   const index=cell('No',String(page*25+i+1)),identity=cell('Member',r.name,r.email??'Email belum diisi');const phone=document.createElement('small');phone.textContent=r.phone;identity.append(phone);const rid=document.createElement('small');rid.textContent=r.id;identity.append(rid);if(r.kulwa_registered){const source=document.createElement('small');source.textContent='Pernah daftar KULWA';identity.append(source);}
+   const pkg=cell('Paket',r.program==='hajj'?'AUTOJUALAN · Bonus Haji':'AUTOJUALAN · Bonus Umroh',money(r.amount)+' · '+(r.transfer_destination?.bank??r.payment_method?.toUpperCase()??'—'));const affiliation=cell('Afiliasi',r.referrer_name??(r.referrer_id?'Affiliate':'Langsung'),r.referrer_id??'Tanpa afiliasi'),status=cell('Status','');
+   const badge=document.createElement('span');badge.className='ticketState '+(r.access_suspended?'suspended':r.status);badge.textContent=r.access_suspended?'NONAKTIF':label[r.status];status.append(badge);const sub=document.createElement('small');sub.className='crmAge';sub.textContent=r.status==='approved'?'Pembayaran lunas':crmQueueAge(r.created)+' · '+displayDate(r.created);status.append(sub);appendCrmMeta(status,r);
+   const needsReview=r.status==='reported'||r.crm?.outcome==='payment_claimed';
+   if(needsReview){actions.append(primary('Periksa Pembayaran',()=>edit(r,page*25+i+1)));}
+   else if(canAdminFollowUp(r)&&!crmStopContact(r.crm?.outcome)){const follow=primary('Follow Up',()=>openFollowUp(r));follow.disabled=!crmAvailable;follow.setAttribute('aria-label','Follow up WhatsApp '+r.name);actions.append(follow);}
+   else {actions.append(primary('Kelola Member',()=>edit(r,page*25+i+1)));}
+   const more=document.createElement('details');more.className='crmMore';const sum=document.createElement('summary');sum.textContent='Lainnya';more.append(sum);
+   if(!needsReview&&canAdminFollowUp(r)&&!crmStopContact(r.crm?.outcome))more.append(button('Edit Member',()=>edit(r,page*25+i+1)));
+   const recorded=button('Lihat Riwayat',()=>openFollowUp(r,true));recorded.disabled=!crmAvailable;more.append(recorded);
+   const del=button('Hapus',()=>remove(r));del.classList.add('danger');del.setAttribute('aria-label','Hapus pendaftaran '+r.name);more.append(del);actions.append(more);
+   card.append(index,identity,pkg,affiliation,status,actions);rows.append(card);
+  }
   if(!data.rows.length)rows.append(paragraph('Belum ada pendaftaran yang sesuai.'));
   set('ticketPage','Halaman '+(page+1)+' / '+Math.max(1,Math.ceil(total/25)));$<HTMLButtonElement>('ticketPrev').disabled=page===0;$<HTMLButtonElement>('ticketNext').disabled=(page+1)*25>=total;notice.textContent=total+' pendaftaran ditemukan · '+(data.kulwa_only??0)+' peserta KULWA belum checkout.';
  }
- async function refresh(){if(!active)return;const e=epoch,t=++seq;try{const data=await rpc<Snapshot>('member-list',{search:$<HTMLInputElement>('ticketSearch').value,status:$<HTMLSelectElement>('ticketStatus').value,offset:page*25});if(active&&e===epoch&&t===seq){render(data);onDashboard?.([data.summary.total,data.summary.pending,data.summary.reported,data.summary.approved,data.summary.revenue].every(v=>Number.isFinite(v)&&v>=0));}}catch(err){if(active&&e===epoch&&t===seq){rows.replaceChildren();notice.textContent='Data member belum tersedia: '+error(err);onDashboard?.(false);}}}
- const statusFilter=$<HTMLSelectElement>('ticketStatus');statusFilter.add(new Option('Peserta KULWA (belum checkout)','kulwa'));
+ async function refresh(){if(!active)return;const e=epoch,t=++seq;const args={search:$<HTMLInputElement>('ticketSearch').value,status:$<HTMLSelectElement>('ticketStatus').value,offset:page*25};
+  try{let data:Snapshot;let available=true;try{data=await crmRpc<Snapshot>('queue',args);if(!data.crm_counts||!Array.isArray(data.rows))throw Error('Data CRM belum lengkap.');}catch{available=false;
+    const status=['pending_new','pending_stale','due'].includes(args.status)?'pending':args.status;
+    data=await rpc<Snapshot>('member-list',{...args,status});}
+   if(active&&e===epoch&&t===seq){crmAvailable=available;if(!available&&['pending_new','pending_stale','due'].includes(args.status))statusFilter.value='pending';
+    render(data);onDashboard?.([data.summary.total,data.summary.pending,data.summary.reported,data.summary.approved,data.summary.revenue].every(v=>Number.isFinite(v)&&v>=0));}
+  }catch(err){if(active&&e===epoch&&t===seq){crmAvailable=false;renderQueue();rows.replaceChildren();notice.textContent='Data member belum tersedia: '+error(err);onDashboard?.(false);}}
+ }
+ const statusFilter=$<HTMLSelectElement>('ticketStatus');statusFilter.add(new Option('Peserta KULWA (belum checkout)','kulwa'));statusFilter.add(new Option('Pendaftaran baru <24 jam','pending_new'));statusFilter.add(new Option('Belum bayar ≥24 jam','pending_stale'));statusFilter.add(new Option('Follow up jatuh tempo','due'));
+ function setRouteStatus(status:string){if(![...statusFilter.options].some(o=>o.value===status))return;
+  statusFilter.value=status;$<HTMLInputElement>('ticketSearch').value='';page=0;renderQueue();if(active)return refresh();
+ }
+ function openRouteModal(modal:string){if(!['support','pricing'].includes(modal))return;if(!active){pendingRouteModal=modal;return;}pendingRouteModal='';if(modal==='support')supportLink.click();else pricingLink.click();}
  const memberHeading=$('tickets').querySelector('h2');if(memberHeading)memberHeading.textContent='Data Member & Peserta KULWA';
- $<HTMLFormElement>('ticketFilter').onsubmit=e=>{e.preventDefault();page=0;void refresh();};$('ticketReload').onclick=()=>void refresh();$('ticketPrev').onclick=()=>{if(page>0){page--;void refresh();}};$('ticketNext').onclick=()=>{if((page+1)*25<total){page++;void refresh();}};
+ $<HTMLFormElement>('ticketFilter').onsubmit=e=>{e.preventDefault();page=0;void refresh();};statusFilter.onchange=()=>{page=0;void refresh();};$('ticketReload').onclick=()=>void refresh();$('ticketPrev').onclick=()=>{if(page>0){page--;void refresh();}};$('ticketNext').onclick=()=>{if((page+1)*25<total){page++;void refresh();}};
  form.onsubmit=async e=>{e.preventDefault();if(!active)return;const d=new FormData(form);const extras:BankOption[]=[];for(let i=1;i<=3;i++){const bank=String(d.get('bank_'+i)??'').trim(),account=String(d.get('account_'+i)??'').trim(),holder=String(d.get('holder_'+i)??'').trim();if(bank||account||holder){if(!bank||!/^\d{6,24}$/.test(account)||!holder){payment.textContent='Lengkapi rekening tambahan '+i+' atau kosongkan semua kolomnya.';return;}extras.push({id:'extra-'+i,bank,account,holder});}}if(await mutate('settings',{extra_banks:extras,bank:d.get('bank'),account:d.get('account'),holder:d.get('holder'),enabled:d.get('enabled')==='on',confirmed:d.get('confirmed')==='on'})){(form.elements.namedItem('confirmed') as HTMLInputElement).checked=false;payment.textContent='Pengaturan tersimpan.';}else payment.textContent=notice.textContent;};
- return {refresh,start(){active=true;epoch++;settingsLoaded=false;page=0;return refresh();},stop(){active=false;epoch++;onDashboard?.(false);close();rows.replaceChildren();form.reset();settingsLoaded=false;renderActiveRatio();for(const id of ['ticketTotal','ticketReported','ticketApproved','ticketPending','ticketRevenue','memberRevenue','memberPending','memberTotal'])set(id,'—');}};
+ return {refresh,setRouteStatus,openRouteModal,setRouteModal:openRouteModal,start(){active=true;epoch++;settingsLoaded=false;page=0;const modal=pendingRouteModal;if(modal)openRouteModal(modal);return refresh();},stop(){active=false;epoch++;crmAvailable=false;pendingRouteModal='';onDashboard?.(false);close();rows.replaceChildren();form.reset();settingsLoaded=false;renderActiveRatio();renderQueue();for(const id of ['ticketTotal','ticketReported','ticketApproved','ticketPending','ticketRevenue','memberRevenue','memberPending','memberTotal'])set(id,'—');}};
 }

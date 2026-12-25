@@ -1,3 +1,5 @@
+import {mountDistrictAdminHub} from './districtAdminHub.ts';
+import {mountSalesDashboard} from './salesDashboard.ts';
 import {mountKulwaAdmin} from './kulwaAdmin.ts';
 import {mountSocialProofAdmin} from './socialProofAdmin.ts';
 import {mountAutojualanAdmin} from './autojualanAdmin.ts';
@@ -6,7 +8,8 @@ import {mountQrisAdmin} from './qrisAdmin.ts';
 import {mountTicketAdmin} from './ticketAdmin.ts';
 import {configured,session,me,signIn,logout,token} from './commercialApi.ts';import {getSummary,getRuns,getProgramSettings,setProgramOpen} from './adminApi.ts';import {complete,rate,pages,type Summary,type AdminRun,type ProgramSetting} from './adminModel.ts';import {levelNumber} from './coreProgress.ts';import {programName} from './certificateModel.ts';import type {Program} from './coreProgress.ts';
 const $=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;const btn=(id:string)=>$<HTMLButtonElement>(id);const say=(s:string)=>{const notice=$('notice');notice.textContent=s;notice.hidden=!s;};const num=(v:number)=>v.toLocaleString('id-ID');
-const proofAdmin=mountSocialProofAdmin(),kulwaAdmin=mountKulwaAdmin();
+const proofAdmin=mountSocialProofAdmin(),kulwaAdmin=mountKulwaAdmin(),salesDashboard=mountSalesDashboard();
+mountDistrictAdminHub($('district-admin-host'));
 // Dashboard consumes the same authenticated snapshots already used by Member and Affiliate.
 type DashboardAffiliateSnapshot={active:number|null;earned:number|null;paid:number|null;reserved:number|null;available:number|null};
 let dashboardTicketReady=false,dashboardAffiliateReady=false,dashboardRefresh=0;
@@ -35,7 +38,7 @@ async function reloadBusiness(){
  const request=++dashboardRefresh,e=epoch;
  btn('reload').disabled=true;
  $('lastSync').textContent='Memuat data bisnis…';
- try{await Promise.allSettled([ticketAdmin.refresh(),referralAdmin.refresh()]);}
+ try{await Promise.allSettled([ticketAdmin.refresh(),referralAdmin.refresh(),salesDashboard.refresh()]);}
  finally{if(allowed&&request===dashboardRefresh&&e===epoch){btn('reload').disabled=false;syncDashboardStatus();}}
 }
 let allowed=false,epoch=0,tableTicket=0,overviewTicket=0,page=0,total=0,filter={search:'',program:'',status:''},settings:ProgramSetting[]=[];
@@ -56,8 +59,10 @@ async function startHostKit(force=false){
  }catch(e){if(g===hostKitGeneration){$('hostKitStatus').textContent=e instanceof Error?e.message:'Materi gagal dimuat.';btn('hostKitReload').hidden=false;}}finally{if(g===hostKitGeneration)hostKitLoading=false;}
 }
 btn('hostKitReload').onclick=()=>void startHostKit(true);
+function bonusPageVisible(){return !$('hajji-bonus').hidden||!$('participants').hidden;}
 function showAdminPage(){
- const hash=location.hash.slice(1),page:AdminPage=adminPages.find(p=>p===hash)??'overview';
+ const [hash,query]=location.hash.slice(1).split('?'),page:AdminPage=adminPages.find(p=>p===hash)??'overview';
+ const params=new URLSearchParams(query??'');
  for(const p of adminPages)$(p).hidden=p!==page;
  for(const link of document.querySelectorAll<HTMLAnchorElement>('[data-admin-nav]')){
   const active=link.dataset.adminNav===(['participants','hajji-bonus','social-proof'].includes(page)?'settings':(['kulwa','kulwa-peserta','materikulwa'].includes(page)?'kulwa':page));
@@ -66,7 +71,12 @@ function showAdminPage(){
  for(const link of document.querySelectorAll<HTMLAnchorElement>('[data-member-nav]')){
   if(link.dataset.memberNav===page)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
  }
- if(allowed&&page==='autojualan')void autoAdmin.start();
+ if(allowed&&page==='overview'){salesDashboard.start();}
+ if(allowed&&page==='tickets'&&params.has('status')){const state=params.get('status')??'';if(['pending','pending_new','pending_stale','due','reported','kulwa','approved','suspended',''].includes(state))ticketAdmin.setRouteStatus(state);}
+ if(allowed&&page==='settings'){const modal=params.get('modal');if(modal==='support'||modal==='pricing')ticketAdmin.openRouteModal(modal);}
+ if(allowed&&page==='referrals'&&params.has('tab')){const tab=params.get('tab')??'';if(['command','members','payout','settings'].includes(tab))referralAdmin.setRouteTab(tab);}
+ if(allowed&&page==='autojualan'){const tab=params.get('tab')??'';if(['members','content','campaign','calendar','settings'].includes(tab))autoAdmin.setRouteTab(tab);void autoAdmin.start();}
+ if(allowed&&(page==='hajji-bonus'||page==='participants'))void reload();else if(allowed){overviewTicket++;say('');}
  if(allowed&&page==='social-proof')void proofAdmin.start();
  for(const link of document.querySelectorAll<HTMLAnchorElement>('[data-kulwa-nav]')){
   if(link.dataset.kulwaNav===page)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
@@ -83,7 +93,7 @@ function renderRows(rows:AdminRun[]){$('rows').replaceChildren();for(const r of 
 async function refreshTable(){if(!allowed)return;const key=++tableTicket,sessionEpoch=epoch;btn('prev').disabled=btn('next').disabled=true;text('tableStatus','Memuat…');try{const result=await getRuns(filter.search,filter.program,filter.status,page*25);if(!allowed||key!==tableTicket||sessionEpoch!==epoch)return;total=result.total;if(page>=pages(total)){page=pages(total)-1;return void refreshTable();}renderRows(result.rows);text('tableStatus',num(total)+' sesi ditemukan');text('pageInfo','Halaman '+(page+1)+' / '+pages(total));btn('prev').disabled=page===0;btn('next').disabled=page+1>=pages(total);}catch{if(key===tableTicket&&sessionEpoch===epoch){$('rows').replaceChildren();text('tableStatus','Gagal memuat data. Coba lagi.');text('pageInfo','—');}}}
 function renderSettings(){for(const p of ['umrah','hajj'] as const){const suffix=p==='umrah'?'Umrah':'Hajj',row=settings.find(v=>v.program===p),b=btn('toggle'+suffix);text('setting'+suffix,row?(row.new_sessions_open?'Sesi baru dibuka':'Sesi baru dijeda'):'Belum tersedia');b.textContent=row?(row.new_sessions_open?'Jeda sesi baru':'Buka sesi baru'):'—';b.disabled=!row;b.onclick=()=>void change(p);}}
 async function change(program:Program){const s=settings.find(v=>v.program===program);if(!allowed||!s)return;const open=!s.new_sessions_open;if(!confirm((open?'Buka':'Jeda')+' sesi baru '+programName(program)+'? Latihan lama tidak berubah.'))return;for(const id of ['toggleUmrah','toggleHajj'])btn(id).disabled=true;const e=epoch;try{const rows=await setProgramOpen(program,open);if(!allowed||e!==epoch)return;if(!rows.length)throw Error('Tidak ada perubahan.');settings=settings.map(v=>v.program===program?rows[0]:v);say('Pengaturan tersimpan.');}catch(err){if(e===epoch)say(err instanceof Error?err.message:'Gagal menyimpan.');}finally{if(allowed&&e===epoch)renderSettings();}}
-async function reload(){if(!allowed)return;const t=++overviewTicket,e=epoch;btn('bonusReload').disabled=true;try{const [s,c]=await Promise.all([getSummary(),getProgramSettings()]);if(!allowed||t!==overviewTicket||e!==epoch)return;renderSummary(s);settings=c;renderSettings();say('');}catch{if(e===epoch&&t===overviewTicket)say('Data bonus game belum dapat dimuat. Coba muat ulang.');}finally{if(e===epoch&&t===overviewTicket)btn('bonusReload').disabled=false;}if(allowed&&e===epoch)void refreshTable();}
-async function load(){ticketAdmin.stop();qrisAdmin.stop();referralAdmin.stop();autoAdmin.stop();proofAdmin.stop();kulwaAdmin.stop();stopHostKit();allowed=false;epoch++;$('console').hidden=true;$('loginPanel').hidden=false;btn('logout').hidden=!session();if(!configured){say('Database belum dikonfigurasi.');return;}if(!session()){say('Masuk dengan akun superadmin.');return;}try{const u=await me();if(u.app_metadata?.manasik_superadmin!==true){say('Akses ditolak. Hanya superadmin.');return;}allowed=true;$('loginPanel').hidden=true;$('console').hidden=false;btn('logout').hidden=false;showAdminPage();void ticketAdmin.start();void qrisAdmin.start();void referralAdmin.start();await reload();}catch{say('Sesi tidak dapat diverifikasi. Masuk kembali.');}}
+async function reload(){if(!allowed)return;const t=++overviewTicket,e=epoch;btn('bonusReload').disabled=true;try{const [s,c]=await Promise.all([getSummary(),getProgramSettings()]);if(!allowed||t!==overviewTicket||e!==epoch)return;renderSummary(s);settings=c;renderSettings();say('');}catch{if(e===epoch&&t===overviewTicket&&bonusPageVisible())say('Data bonus game belum dapat dimuat. Coba muat ulang.');}finally{if(e===epoch&&t===overviewTicket)btn('bonusReload').disabled=false;}if(allowed&&e===epoch&&t===overviewTicket&&bonusPageVisible())void refreshTable();}
+async function load(){salesDashboard.stop();ticketAdmin.stop();qrisAdmin.stop();referralAdmin.stop();autoAdmin.stop();proofAdmin.stop();kulwaAdmin.stop();stopHostKit();allowed=false;epoch++;$('console').hidden=true;$('loginPanel').hidden=false;btn('logout').hidden=!session();if(!configured){say('Database belum dikonfigurasi.');return;}if(!session()){say('Masuk dengan akun superadmin.');return;}try{const u=await me();if(u.app_metadata?.manasik_superadmin!==true){say('Akses ditolak. Hanya superadmin.');return;}allowed=true;$('loginPanel').hidden=true;$('console').hidden=false;btn('logout').hidden=false;void ticketAdmin.start();void qrisAdmin.start();void referralAdmin.start();showAdminPage();}catch{say('Sesi tidak dapat diverifikasi. Masuk kembali.');}}
 $<HTMLFormElement>('login').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget as HTMLFormElement,d=new FormData(f);try{await signIn(String(d.get('email')),String(d.get('password')));f.reset();await load();}catch(err){say(err instanceof Error?err.message:'Login gagal.');}};
-btn('logout').onclick=async()=>{ticketAdmin.stop();qrisAdmin.stop();referralAdmin.stop();autoAdmin.stop();proofAdmin.stop();kulwaAdmin.stop();stopHostKit();allowed=false;epoch++;$('console').hidden=true;$('rows').replaceChildren();sessionStorage.removeItem('umroh-admin-cert-draft');await logout();await load();};btn('reload').onclick=()=>void reloadBusiness();btn('bonusReload').onclick=()=>void reload();$<HTMLFormElement>('filter').onsubmit=e=>{e.preventDefault();filter={search:$<HTMLInputElement>('search').value,program:$<HTMLSelectElement>('program').value,status:$<HTMLSelectElement>('filterStatus').value};page=0;void refreshTable();};btn('prev').onclick=()=>{if(page>0){page--;void refreshTable();}};btn('next').onclick=()=>{if(page+1<pages(total)){page++;void refreshTable();}};void load();
+btn('logout').onclick=async()=>{salesDashboard.stop();ticketAdmin.stop();qrisAdmin.stop();referralAdmin.stop();autoAdmin.stop();proofAdmin.stop();kulwaAdmin.stop();stopHostKit();allowed=false;epoch++;$('console').hidden=true;$('rows').replaceChildren();sessionStorage.removeItem('umroh-admin-cert-draft');await logout();await load();};btn('reload').onclick=()=>void reloadBusiness();btn('bonusReload').onclick=()=>void reload();$<HTMLFormElement>('filter').onsubmit=e=>{e.preventDefault();filter={search:$<HTMLInputElement>('search').value,program:$<HTMLSelectElement>('program').value,status:$<HTMLSelectElement>('filterStatus').value};page=0;void refreshTable();};btn('prev').onclick=()=>{if(page>0){page--;void refreshTable();}};btn('next').onclick=()=>{if(page+1<pages(total)){page++;void refreshTable();}};void load();

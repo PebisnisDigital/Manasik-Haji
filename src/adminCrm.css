@@ -1,0 +1,35 @@
+/* Scoped operator CRM styles; existing member dialogs and payment controls stay intact. */
+.hajjiAdmin #tickets .crmQueueTabs{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0 14px}
+.hajjiAdmin #tickets .crmQueueTabs button{display:inline-flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;min-height:44px;max-width:100%;text-align:left;background:#222;color:var(--admin-text,#f4f4f4);border:1px solid var(--admin-border,#383838);border-radius:10px}
+.hajjiAdmin #tickets .crmQueueTabs button strong{font-variant-numeric:tabular-nums}
+.hajjiAdmin #tickets .crmQueueTabs button[aria-pressed=true]{background:#ffea00;color:#141414;border-color:#ffea00}
+.hajjiAdmin #tickets .crmQueueNotice{font-size:13px;line-height:1.45;margin:8px 0 12px;color:var(--admin-muted,#c8c8c8)}
+.hajjiAdmin #tickets .ticketCard .crmAge{font-variant-numeric:tabular-nums}
+.hajjiAdmin #tickets .ticketCard .crmMeta{display:block;line-height:1.35;overflow-wrap:anywhere}
+.hajjiAdmin #tickets .ticketCard .crmMetaDue{color:#ffea00;font-weight:700}
+.hajjiAdmin #tickets .ticketCard .crmControls{display:flex;flex-direction:column;align-items:stretch;gap:7px}
+.hajjiAdmin #tickets .ticketCard .crmControls>button,.hajjiAdmin #tickets .ticketCard .crmControls details button{min-height:42px;min-width:0;width:100%;font-size:13px;padding:8px}
+.hajjiAdmin #tickets .ticketCard .crmControls>button.crmPrimary{background:#ffea00;color:#101010;border:1px solid #ffea00;font-weight:800}
+.hajjiAdmin #tickets .ticketCard .crmMore{min-width:0;width:100%;margin:0;padding:0}
+.hajjiAdmin #tickets .ticketCard .crmMore summary{cursor:pointer;padding:9px;min-height:40px;color:var(--admin-text,#f4f4f4);font-size:13px;text-align:center;border:1px solid var(--admin-border,#383838);border-radius:8px}
+.hajjiAdmin #tickets .ticketCard .crmMore[open] summary{margin-bottom:6px}
+.hajjiAdmin #tickets .ticketCard .crmMore button+button{margin-top:5px}
+.hajjiAdmin .adminFollowUpDialog .crmRecord{display:grid;gap:10px;border:1px solid var(--admin-border,#383838);border-radius:12px;padding:14px;margin-top:14px}
+.hajjiAdmin .adminFollowUpDialog .crmRecord h3,.hajjiAdmin .adminFollowUpDialog .crmHistory h3{margin:0;font-size:16px}
+.hajjiAdmin .adminFollowUpDialog .crmRecord textarea{min-height:90px;max-height:28vh}
+.hajjiAdmin .adminFollowUpDialog .crmRecord .check{display:flex;align-items:flex-start;gap:8px;font-size:13px;font-weight:500}
+.hajjiAdmin .adminFollowUpDialog .crmHistory{display:grid;gap:8px;padding-top:12px}
+.hajjiAdmin .adminFollowUpDialog .crmHistory article{border-block-end:1px solid var(--admin-border,#383838);padding:8px 0}
+.hajjiAdmin .adminFollowUpDialog .crmHistory p{margin:4px 0;overflow-wrap:anywhere}
+.hajjiAdmin .adminFollowUpDialog .crmHistory small{color:var(--admin-muted,#c8c8c8)}
+@media(max-width:700px){
+ .hajjiAdmin #tickets .crmQueueTabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .hajjiAdmin #tickets .crmQueueTabs button{font-size:13px;padding:8px;min-width:0}
+ .hajjiAdmin #tickets .ticketCard .crmControls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);align-items:start}
+ .hajjiAdmin #tickets .ticketCard .crmControls>button,.hajjiAdmin #tickets .ticketCard .crmControls details button{min-height:44px}
+}
+/* Prevent shared legacy button remapping from recoloring the queue controls. */
+html body.hajjiAdmin #tickets .crmQueueTabs button.secondary{background:#242424!important;color:#f7f7f7!important;border-color:#4a4a4a!important}
+html body.hajjiAdmin #tickets .crmQueueTabs button.secondary[aria-pressed=true]{background:#ffea00!important;color:#101010!important;border-color:#ffea00!important}
+html body.hajjiAdmin #tickets .crmQueueTabs button.secondary:not(:disabled):hover{border-color:#ffea00!important}
+html body.hajjiAdmin #tickets .crmQueueTabs button.secondary:focus-visible{outline:2px solid #ffea00;outline-offset:3px}
