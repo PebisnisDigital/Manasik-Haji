@@ -99,7 +99,7 @@ initTheme(root)
 // The backdrop runs by default; an explicit automatic preference follows the OS motion setting.
 one('#sudah-dibuat',root)?.toggleAttribute('data-aj-system-motion',new URLSearchParams(location.search).get('animasi')==='otomatis')
 import('./memberLogin.js').catch(() => {
-  for (const link of all('[data-member-login]')) link.href = '/akses-member.html?tujuan=autojualan'
+  for (const link of all('[data-member-login]')) link.href = '/member-area?access=1'
 })
 // Checkout loads independently of the video controls.
 import('../../../src/checkout.js').catch(() => {

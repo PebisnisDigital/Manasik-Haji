@@ -3,19 +3,20 @@
  'use strict';
  var title=document.getElementById('accessTitle'),status=document.getElementById('accessStatus'),retry=document.getElementById('accessRetry'),back=document.getElementById('accessBack');
  var params=new URLSearchParams(location.search),hash=location.hash,token=new URLSearchParams(hash.slice(1)).get('token'),resume=params.get('access')==='resume',busy=false;
- var lobby=!resume&&params.get('tujuan')==='autojualan';var destination=lobby?'/member-area':'/district.html?board=magic';
+ var direct=location.pathname==='/member-area';
+ var lobby=!resume&&(direct||params.get('tujuan')==='autojualan');var destination=lobby?'/member-area':'/district.html?board=magic';
  if(lobby)back.href='/?member=required&tujuan=autojualan';
  if(hash)history.replaceState(null,'',location.pathname+location.search);
  // Move only complete private links, never a cookie-only session or an open invoice.
  if(location.origin==='https://hajji.digital'&&token&&/^[a-f0-9]{64}$/.test(token)&&(resume||params.get('access')==='1')){
-  var path=resume?'?access=resume':'?access=1'+(lobby?'&tujuan=autojualan':'');
-  location.replace('https://autojualan.biz.id/akses-member.html'+path+'#token='+token);
+  var path=resume?'/akses-member.html?access=resume':lobby?'/member-area?access=1':'/akses-member.html?access=1';
+  location.replace('https://autojualan.biz.id'+path+'#token='+token);
   return;
  }
  function fail(message){title.textContent='Akses belum bisa dibuka';status.textContent=message;retry.hidden=false;back.hidden=false;busy=false;}
  function enter(){
   if(busy)return;busy=true;retry.hidden=true;back.hidden=true;title.textContent=lobby?'Membuka MEMBER AREA AUTOJUALAN…':'Membuka Distrik…';status.textContent='Memeriksa akses pribadi.';
-  if(hash&&(!token||!(/^[a-f0-9]{64}$/.test(token)))){fail('Magic link tidak valid. Gunakan tautan lengkap dari admin.');retry.hidden=true;return;}
+  if(hash&&(!token||!(/^[a-f0-9]{64}$/.test(token))||(direct&&!/^#token=[a-f0-9]{64}$/.test(hash)))){fail('Magic link tidak valid. Gunakan tautan lengkap dari admin.');retry.hidden=true;return;}
   var controller=typeof AbortController==='function'?new AbortController():null;
   var timer=controller?setTimeout(function(){controller.abort();},12000):null;
   var options={method:token?'POST':'GET',credentials:'same-origin',cache:'no-store'};

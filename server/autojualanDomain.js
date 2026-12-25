@@ -21,12 +21,13 @@ export function memberAccessUrl(href, resume = false, pageOrigin = APP_ORIGIN) {
  const input = new URL(href, origin);
  const mode = resume ? 'resume' : '1';
  if ((input.origin !== origin && !(live && input.origin === appOrigin('hajji.digital'))) ||
-     input.username || input.password || !['/index.html','/akses-member.html'].includes(input.pathname) ||
+     input.username || input.password || !['/index.html','/akses-member.html',...(!resume?['/member-area']:[])].includes(input.pathname) ||
      input.searchParams.getAll('access').length !== 1 || input.searchParams.get('access') !== mode ||
      !/^#token=[a-f0-9]{64}$/.test(input.hash)) throw Error('Tautan akses tidak valid.');
- const url = new URL('/akses-member.html', origin);
+ const direct = live&&!resume;
+ const url = new URL(direct?'/member-area':'/akses-member.html', origin);
  url.searchParams.set('access', mode);
- if (!resume) url.searchParams.set('tujuan','autojualan');
+ if (!resume&&!direct) url.searchParams.set('tujuan','autojualan');
  url.hash = input.hash;
  return url;
 }

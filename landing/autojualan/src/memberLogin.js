@@ -15,7 +15,7 @@ function reset(){generation++;redirecting=false;busy=false;form.reset();pay.hidd
 
 async function openLogin(){
  if(dialog.open||busy)return;reset();
- if(!dialog.showModal){location.assign('/akses-member.html?access=1'+(autoDestination?'&tujuan=autojualan':''));return;}
+ if(!dialog.showModal){location.assign(autoDestination?'/member-area?access=1':'/akses-member.html?access=1');return;}
  dialog.showModal();setBusy(true);notice('Memeriksa sesi member…');
  const run=generation;
  try{

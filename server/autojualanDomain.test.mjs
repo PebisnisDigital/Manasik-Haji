@@ -45,12 +45,13 @@ const oldOrigin='https://hajji.digital';
 const token='a'.repeat(64);
 const fragment='#token='+token;
 const canonical='https://autojualan.biz.id/akses-member.html';
+const memberCanonical='https://autojualan.biz.id/member-area';
 test('new links use the member entry and never include the token in a request URL',()=>{
  for(const base of [oldOrigin,APP_ORIGIN]){
-  for(const from of ['./index.html',oldOrigin+'/akses-member.html',APP_ORIGIN+'/index.html']){
+  for(const from of ['./index.html',oldOrigin+'/akses-member.html',APP_ORIGIN+'/index.html',APP_ORIGIN+'/member-area']){
    const u=memberAccessUrl(from+'?access=1&next=ignore'+fragment,false,base);
-   assert.equal(u.href,canonical+'?access=1&tujuan=autojualan'+fragment);
-   assert.equal(memberAccessUrl(from+'?access=resume'+fragment,true,base).href,canonical+'?access=resume'+fragment);
+   assert.equal(u.href,memberCanonical+'?access=1'+fragment);
+   if(!from.endsWith('/member-area'))assert.equal(memberAccessUrl(from+'?access=resume'+fragment,true,base).href,canonical+'?access=resume'+fragment);
   }
  }
  assert.equal(memberAccessUrl('./index.html?access=1'+fragment,false,'http://localhost:5173').origin,'http://localhost:5173');
@@ -80,7 +81,7 @@ test('registration magic-link and verified lookup issue the same new link from e
   const res={setHeader(){},status(n){this.code=n;return this},json(d){this.body=d}};
   await registration({method:'POST',headers:headers(host),url:'/api/registration/'+action,body:{}},res);
   assert.equal(res.code,200);assert.equal(res.body.secret,undefined);
-  assert.equal(res.body.href,canonical+'?access=1&tujuan=autojualan'+fragment);
+  assert.equal(res.body.href,memberCanonical+'?access=1'+fragment);
  }
 });
 
@@ -103,11 +104,11 @@ test('legacy token crosses once by fragment only, redeems once and never creates
   ['?access=1','approved','redeem','/district.html?board=magic']
  ]){
   const old=await openLink(oldOrigin+'/akses-member.html'+query+fragment,status);
-  assert.deepEqual(old.calls,[]);assert.deepEqual(old.moves,[canonical+query+fragment]);
+  assert.deepEqual(old.calls,[]);assert.deepEqual(old.moves,[query.includes('tujuan=autojualan')?memberCanonical+'?access=1'+fragment:canonical+query+fragment]);
   const current=await openLink(old.moves[0],status);
   assert.deepEqual(current.calls,[['/api/registration/'+action,'POST',JSON.stringify({token})]]);
   assert.deepEqual(current.moves,[landing]);
-  assert.deepEqual(current.history,['/akses-member.html'+query]);
+  assert.deepEqual(current.history,[query.includes('tujuan=autojualan')?'/member-area?access=1':'/akses-member.html'+query]);
  }
  const session=await openLink(oldOrigin+'/akses-member.html?tujuan=autojualan','approved');
  assert.deepEqual(session.calls,[['/api/registration','GET',undefined]]);
@@ -146,4 +147,20 @@ test('member-area cannot be claimed as an affiliate short URL or coupon through 
   assert.equal(res.code,400);
   assert.match(res.body.error,/dicadangkan/);
  }
+});
+
+test('official member-area Magic Link redeems once via body and only approved sessions open the district',async()=>{
+ const href=memberCanonical+'?access=1'+fragment;
+ const valid=await openLink(href,'approved');
+ assert.deepEqual(valid.calls,[['/api/registration/redeem','POST',JSON.stringify({token})]]);
+ assert.deepEqual(valid.moves,['/member-area']);
+ assert.deepEqual(valid.history,['/member-area?access=1']);
+ for(const status of [null,'pending','reported']){
+  const notApproved=await openLink(href,status);assert.deepEqual(notApproved.moves,[]);
+ }
+ const bad=await openLink(memberCanonical+'?access=1#token=invalid','approved');
+ assert.deepEqual(bad.calls,[]);assert.deepEqual(bad.moves,[]);
+ const noToken=await openLink(memberCanonical+'?access=1',null);
+ assert.deepEqual(noToken.calls,[['/api/registration','GET',undefined]]);
+ assert.deepEqual(noToken.moves,[]);
 });

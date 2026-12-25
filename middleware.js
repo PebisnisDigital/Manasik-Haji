@@ -136,10 +136,18 @@ function affiliateDestination(url, target) {
 export default async function middleware(request,event){
  const url=new URL(request.url),route=classify(url);
  const navigation=request.method==='GET'||request.method==='HEAD';
- const memberArea=route.name==='autojualan'||route.name==='member-area';
+ const memberArea=route.name==='member-area';
  const send=(path,ref)=>{const target=new URL(url.href);target.pathname=path;target.hash='';if(ref)target.searchParams.set('ref',ref.toUpperCase());return new Response(null,{status:307,headers:{...cacheHeaders,Location:target.href}});};
- // Keep the old business district URL as a same-origin alias. The canonical page still requires the paid session.
+ // Retire the old business URL without treating it as an affiliate code.
+ // The compiled autojualan.html file remains the private internal rewrite target.
+ if(route.name==='autojualan')return new Response('Halaman lama sudah ditutup. Buka https://autojualan.biz.id/member-area atau gunakan Magic Link pribadi.',{status:410,headers:{...cacheHeaders,'Content-Type':'text/plain; charset=utf-8','X-Robots-Tag':'noindex, nofollow'}});
  if(navigation&&memberArea&&url.pathname!=='/member-area')return send('/member-area');
+ // A fragment token is intentionally absent from HTTP requests. Only the
+ // empty access shell may be public; the actual 3D page still needs approval.
+ if(navigation&&memberArea&&url.searchParams.getAll('access').length===1&&url.searchParams.get('access')==='1'){
+  const target=new URL(url.href);target.pathname='/akses-member.html';target.hash='';
+  return new Response(null,{headers:{...cacheHeaders,'X-Robots-Tag':'noindex, nofollow','x-middleware-rewrite':target.href}});
+ }
  if(navigation&&!route.protected){
   if(legacyHosts.has(url.hostname)){
    const migration=migratePublicLink(url,route,request);
@@ -222,7 +230,7 @@ export default async function middleware(request,event){
  if(route.name==='bankkonten'&&url.searchParams.get('admin')==='1'&&!route.demo)return next(true);
  const verdict=await verifyMember(readMemberCookie(request));
  if(verdict==='unavailable')return new Response('Layanan verifikasi member belum tersedia. Muat ulang beberapa saat lagi.',{status:503,headers:{...cacheHeaders,'Content-Type':'text/plain; charset=utf-8','Retry-After':'15'}});
- if(verdict!=='approved')return redirect(url,memberArea?'/akses-member.html?tujuan=autojualan':'/?member=required&tujuan=district');
+ if(verdict!=='approved')return redirect(url,memberArea?'/member-area?access=1':'/?member=required&tujuan=district');
  if(navigation&&oldChapters.has(route.name)){
   url.searchParams.set('campaign','hajj');
   url.searchParams.set('chapter',oldChapters.get(route.name));
