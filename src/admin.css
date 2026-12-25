@@ -670,3 +670,73 @@ body.hajjiAdmin{
  .hajjiAdmin .login{padding:20px}
  .hajjiAdmin .adminBottomNav a span{font-size:clamp(9px,2.35vw,11px);line-height:1.1}
 }
+
+/* Compact operational view: less decoration, consistent readable type, no
+   changes to the fields, actions, status messages or authorization. */
+body.hajjiAdmin{font-size:13px;line-height:1.45}
+.hajjiAdmin .adminTop{padding-block:9px;gap:10px}
+.hajjiAdmin .adminTop .brand{display:block;min-height:48px;height:48px;width:140px;min-width:140px;background-size:140px auto;background-position:left center}
+.hajjiAdmin h1,.hajjiAdmin .adminOverviewHeader h1{font-size:clamp(21px,2.2vw,26px);line-height:1.2;margin:0 0 4px}
+.hajjiAdmin h2,.hajjiAdmin .adminSectionTitle{font-size:clamp(16px,1.7vw,19px);line-height:1.25;margin:0 0 8px}
+.hajjiAdmin h3,.hajjiAdmin .autoAdmin .autoBankHeader h3{font-size:14px;line-height:1.35}
+.hajjiAdmin p,.hajjiAdmin .muted{font-size:13px;line-height:1.45}
+.hajjiAdmin p{margin:4px 0}
+.hajjiAdmin .adminOverviewHeader{margin-bottom:8px;gap:8px;align-items:center}
+.hajjiAdmin .adminOverviewHeader .overviewRefresh{gap:3px}
+.hajjiAdmin .adminSectionTitle{margin:0 0 4px}
+.hajjiAdmin .sectionHead{margin-bottom:9px}
+.hajjiAdmin .notice{margin-block:6px;font-size:12px}
+.hajjiAdmin .muted:empty:not([role=status]){display:none}
+.hajjiAdmin [role=status]:empty{margin:0;padding:0;min-height:0}
+.hajjiAdmin .stats,.hajjiAdmin .memberSummary{gap:8px;margin-bottom:9px}
+.hajjiAdmin .stats article,.hajjiAdmin .memberSummary article{padding:11px;gap:5px;border-radius:12px}
+.hajjiAdmin .stats span,.hajjiAdmin .memberSummary span{font-size:12px}
+.hajjiAdmin .stats strong,.hajjiAdmin .number{font-size:clamp(20px,2vw,24px)}
+.hajjiAdmin .metricSymbol{width:30px;height:30px;border-radius:8px}
+.hajjiAdmin .metricSymbol svg{width:16px;height:16px}
+.hajjiAdmin .revenue{padding:15px;gap:6px;border-radius:12px}
+.hajjiAdmin .revenue strong{font-size:clamp(24px,2.7vw,32px)}
+.hajjiAdmin .revenue small{font-size:12px}
+.hajjiAdmin .auditCard{padding:14px;gap:10px}
+.hajjiAdmin .dashboardAffiliateMetrics dt{font-size:12px;line-height:1.35}
+.hajjiAdmin .dashboardAffiliateMetrics dd{font-size:clamp(17px,1.7vw,20px)}
+.hajjiAdmin .adminServices a{padding-block:9px;gap:8px}
+.hajjiAdmin .adminServices a strong{font-size:13px}
+.hajjiAdmin .serviceSymbol{width:36px;height:36px;border-radius:9px;font-size:18px}
+.hajjiAdmin .adminSegment{margin-bottom:10px;gap:4px;padding:3px}
+.hajjiAdmin .adminSegment a{font-size:12px;padding:10px 13px;min-height:44px}
+.hajjiAdmin .sectionHead button,.hajjiAdmin button{font-size:12px;line-height:1.35}
+.hajjiAdmin label{font-size:12px;gap:4px}
+.hajjiAdmin :is(.bankSettings,.proof-admin-form,.filters,.autoForm){gap:9px}
+.hajjiAdmin .proof-admin-form{margin:12px 0}
+.hajjiAdmin .ticketTableRow{padding:10px;gap:8px}
+.hajjiAdmin .ticketTableRow .ticketCell:nth-child(2) strong{font-size:15px}
+.hajjiAdmin .ticketTableRow .ticketActions{padding-top:8px}
+.hajjiAdmin #referrals .affiliateOverview{margin:12px 0}
+.hajjiAdmin #referrals .affiliateMetric{padding:10px}
+.hajjiAdmin #referrals .affiliateMetric strong{font-size:clamp(17px,1.65vw,22px);margin-top:5px}
+.hajjiAdmin #referrals .affiliateTabs{margin:12px 0 8px;padding-bottom:8px;gap:5px}
+.hajjiAdmin #referrals .affiliateTabs button{padding:8px 10px}
+.hajjiAdmin #referrals .affiliateWorkspace{padding:9px 0}
+.hajjiAdmin .autoCapacity{margin:9px 0;padding:12px}
+.hajjiAdmin .autoAdmin .autoBankHeader{margin:3px 0 9px}
+.hajjiAdmin .autoAdmin .autoRow,.hajjiAdmin .autoBankEditor{padding:12px}
+.hajjiAdmin #console>.adminBottomNav::before{content:none}
+@media(min-width:1000px){
+ .hajjiAdmin #console:not([hidden]){column-gap:12px;padding-top:6px}
+ .hajjiAdmin #console>.adminBottomNav{top:72px;padding:8px;gap:4px}
+ .hajjiAdmin #console>.adminBottomNav a{padding:9px 8px}
+ .hajjiAdmin #console>.workspace{padding:15px}
+ .hajjiAdmin #overview{gap:10px}
+ .hajjiAdmin #overview>.revenue{min-height:145px}
+ .hajjiAdmin #overview>.ticketStats{gap:8px}
+ .hajjiAdmin input:not([type=checkbox]):not([type=radio]),.hajjiAdmin select,.hajjiAdmin textarea{font-size:13px;padding:8px 10px}
+}
+@media(max-width:767px){
+ .hajjiAdmin .adminTop .brand{width:120px;min-width:120px;height:43px;min-height:43px;background-size:120px auto}
+ .hajjiAdmin .adminTop{padding-block:8px}
+ .hajjiAdmin .workspace>.panel{padding:11px}
+ .hajjiAdmin .stats article,.hajjiAdmin .memberSummary article{padding:10px}
+ .hajjiAdmin .adminOverviewHeader .overviewRefresh{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+ .hajjiAdmin input:not([type=checkbox]):not([type=radio]),.hajjiAdmin select,.hajjiAdmin textarea{font-size:16px}
+}

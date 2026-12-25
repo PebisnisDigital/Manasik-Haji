@@ -766,3 +766,11 @@ test('admin frame shares landing page width and preserves its dark theme at buil
  assert.ok(css.includes('/* AUTOJUALAN black, white and yellow admin theme'));
  assert.ok(brand.includes("code.indexOf('/* AUTOJUALAN black, white and yellow admin theme')"));
 });
+
+test('compact admin hides redundant decor but retains important operational labels',()=>{
+ const html=fs.readFileSync(new URL('../admin.html',import.meta.url),'utf8');
+ assert.doesNotMatch(html,/<div class="overline">(?:PUSAT KENDALI|PROGRAM AFFILIATE|LANDING PAGE|AUTOJUALAN MARKETING CENTER)<\/div>/);
+ for(const id of ['ticketReload','ticketSettings','qrisSettings','referralSettings','autoCapacity','proofForm','kulwaAdminForm','hostKitFrame','bonusReload','lastSync'])assert.ok(html.includes('id="'+id+'"'),id);
+ assert.match(html,/Sandbox tidak mengaktifkan tiket berbayar/);
+ assert.match(html,/Izin publikasi sudah diperoleh dan data sensitif sudah disamarkan/);
+});
