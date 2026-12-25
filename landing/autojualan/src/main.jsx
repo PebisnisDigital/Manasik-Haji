@@ -10,6 +10,7 @@ import './problem-lp2.css'
 import './steps-lp2.css'
 import './anatomy.css'
 import './visual-refine.css'
+import './performance.css'
 import {initTheme} from './theme-switch.js'
 
 // Setiap bagian halaman dapat diedit terpisah di folder bagian.
@@ -78,6 +79,8 @@ document.head.append(galleryStyle)
 const dailyGalleryPart='./bagian/07-gaya-terbaru.html'
 files[dailyGalleryPart]=files[dailyGalleryPart]
  .replace(/<button aria-label="Geser ke (?:kiri|kanan)" class="gt-panah gt-(?:kiri|kanan)" type="button">[^<]*<\/button>\s*/g,'')
+ // Poster-only examples are loaded near the opened rail, not at page startup.
+ .replace(/<video\b[^>]*>/g,tag=>tag.replace(/\sposter=/,' data-aj-poster=').replace(/\ssrc=/,' data-local='))
 const dailyGalleryStyle=document.createElement('style')
 dailyGalleryStyle.textContent=`
  #gaya-terbaru .gt-daftar{scrollbar-width:none}
@@ -139,6 +142,15 @@ if(headerCta){
   headerCta.classList.toggle('aj-full-motion',fullMotion)
 }
 const motionPreference=matchMedia('(prefers-reduced-motion:reduce)')
+const motionEnabled=()=>!motionPreference.matches||Boolean(headerCta?.classList.contains('aj-full-motion'))
+root.toggleAttribute('data-aj-force-motion',Boolean(headerCta?.classList.contains('aj-full-motion')))
+const visualActive=()=>!document.hidden
+const syncDocumentVisibility=()=>root.toggleAttribute('data-aj-page-hidden',document.hidden)
+syncDocumentVisibility()
+document.addEventListener('visibilitychange',syncDocumentVisibility)
+if(enrollment&&headerCta&&typeof IntersectionObserver==='function'){
+ new IntersectionObserver(([entry])=>headerCta.classList.toggle('aj-checkout-in-view',entry.isIntersecting),{threshold:0}).observe(enrollment)
+}
 // Seeing the price section is not the same as starting to fill in the form.
 if(headerCta&&enrollmentForm){
   enrollmentForm.addEventListener('focusin',()=>headerCta.classList.add('aj-resting'))
@@ -182,7 +194,7 @@ if(reasons){
     next.classList.add('aj-highlight')
   }
   function syncReasons(){
-    if(document.hidden)showReason(null)
+    if(document.hidden||!motionEnabled())showReason(null)
     else if(!visible.has(current))showReason(cards.find(card=>visible.has(card))??null)
   }
   reasons.addEventListener('animationend',event=>{
@@ -202,6 +214,7 @@ if(reasons){
     },{rootMargin:'-104px 0px 0px',threshold:[.25,.5]})
     cards.forEach(card=>observer.observe(card))
     document.addEventListener('visibilitychange',syncReasons)
+    motionPreference.addEventListener?.('change',syncReasons)
   }else{
     cards.forEach(card=>visible.add(card))
     syncReasons()
@@ -211,7 +224,7 @@ if(reasons){
 function syncEnrollmentOffset(){
   const nav=one('.nav .bar',root), strip=one('.promo-strip',root)
   const offset=Math.ceil((nav?.getBoundingClientRect().height||0)+(strip?.getBoundingClientRect().height||0))+20
-  enrollment?.style.setProperty('--aj-enroll-offset',offset+'px')
+  root.style.setProperty('--aj-enroll-offset',offset+'px')
   return offset
 }
 syncEnrollmentOffset()
@@ -228,18 +241,15 @@ function showEnrollment(){
   const compact=minScroll>headingTop
   const delta=compact?Math.max(minScroll,one('.kartu-harga',enrollment).getBoundingClientRect().top-offset):headingTop
   const focusTarget=compact?one('#dialog-title',enrollmentForm):enrollmentTitle
-  const animate=!motionPreference.matches && typeof enrollment.animate==='function'
-  // Only glide the last part of the journey on this very long page.
-  const glide=animate?Math.sign(delta)*Math.min(64,Math.abs(delta)):0
+  // Jump immediately; the nearby focus cue supplies feedback without delaying checkout.
   window.scrollTo({top:scrollY+delta,behavior:'instant'})
   focusTarget?.focus({preventScroll:true})
-  if(!animate)return
-  enrollment.animate([{transform:'translateY('+glide+'px)'},{transform:'translateY(0)'}],{duration:240,easing:'ease-out'})
+  if(!motionEnabled()||typeof enrollment.animate!=='function')return
   enrollmentFlash?.cancel()
   if(showName)enrollmentFlash=field.animate([
     {outline:'0px solid #ffea00'},{outline:'5px solid #ffea00',offset:.22},
     {outline:'5px solid #ffea00',offset:.66},{outline:'0px solid transparent'}
-  ],{duration:1000,delay:140})
+  ],{duration:550})
 }
 let pressing=false
 root.addEventListener('click',event=>{
@@ -249,17 +259,14 @@ root.addEventListener('click',event=>{
   event.preventDefault()
   if(pressing)return
   if(motionPreference.matches||!button.classList.contains('aj-enroll-cta'))return showEnrollment()
-  // A quick tap can start and end between frames. Hold the press through the next paint.
+  // Keep the tactile press, but never impose a wait before the form is visible.
   pressing=true
   button.classList.add('aj-pressed')
-  setTimeout(()=>button.classList.remove('aj-pressed'),90)
-  setTimeout(()=>{
-    pressing=false
-    showEnrollment()
-  },175)
+  showEnrollment()
+  setTimeout(()=>{button.classList.remove('aj-pressed');pressing=false},100)
 })
 
-const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches
+const reduced=!motionEnabled()
 // Date reflects the latest successful refresh, never the visitor's calendar alone.
 async function renderAutofillViews(){
  const badge=one('[data-autojualan-view-badge]')
@@ -314,7 +321,10 @@ const observe=new IntersectionObserver(entries=>{
 },{threshold:.08})
 function focusSound(v){
  all('video').forEach(other=>{
-  if(other!==v&&!other.muted){other.dispatchEvent(new Event('silence'));other.muted=true}
+  if(other!==v){
+   if(!other.muted){other.dispatchEvent(new Event('silence'));other.muted=true}
+   if(other===hero)other.pause()
+  }
  })
  v.muted=false
  play(v)
@@ -323,7 +333,26 @@ const hero=one('.hero-demo video'),heroCenterPlay=one('.aj-hero-center-play')
 let heroIntro=true
 hero.muted=true
 hero.defaultMuted=true
-if(reduced){hero.autoplay=false;hero.pause()}
+let heroVisible=false,heroLoaded=false
+const savingData=()=>navigator.connection?.saveData||/^(slow-2g|2g)$/.test(navigator.connection?.effectiveType||'')
+function loadHero(){
+ if(heroLoaded)return
+ heroLoaded=true
+ all('source[data-src]',hero).forEach(source=>{source.src=source.dataset.src;delete source.dataset.src})
+ hero.load()
+}
+function syncHeroVisibility(){
+ if(!heroVisible||!visualActive()){
+  // Do not interrupt an explicitly opened fullscreen playback.
+  if(!document.fullscreenElement&&!hero.webkitDisplayingFullscreen)hero.pause()
+  return
+ }
+ if(heroIntro&&motionEnabled()&&!savingData()&&!activeCard&&!one('.gt-lapis')){
+  loadHero()
+  hero.muted=true
+  play(hero)
+ }
+}
 // Keep the native controls; the prominent initial play affordance starts the
 // intended narrated experience. No scroll or observer can override a user pause.
 function syncHeroCenterPlay(){
@@ -335,6 +364,7 @@ function syncHeroCenterPlay(){
 }
 heroCenterPlay.onclick=()=>{
  const startFromBeginning=heroIntro
+ loadHero()
  heroIntro=false
  if(startFromBeginning){
   try{hero.currentTime=0}catch{}
@@ -344,6 +374,7 @@ heroCenterPlay.onclick=()=>{
  hero.focus({preventScroll:true})
 }
 function engageHeroNative(){
+ loadHero()
  heroIntro=false
  syncHeroCenterPlay()
 }
@@ -365,6 +396,14 @@ document.addEventListener('fullscreenchange',syncHeroCenterPlay)
 hero.addEventListener('webkitbeginfullscreen',syncHeroCenterPlay)
 hero.addEventListener('webkitendfullscreen',syncHeroCenterPlay)
 syncHeroCenterPlay()
+if(typeof IntersectionObserver==='function'){
+ new IntersectionObserver(([entry])=>{
+  heroVisible=entry.isIntersecting
+  syncHeroVisibility()
+ },{threshold:.12}).observe(hero)
+}else{heroVisible=true;queueMicrotask(syncHeroVisibility)}
+document.addEventListener('visibilitychange',syncHeroVisibility)
+motionPreference.addEventListener?.('change',()=>{if(heroIntro&&!motionEnabled())hero.pause();else syncHeroVisibility()})
 function stride(row){return row.children[1].offsetLeft-row.children[0].offsetLeft}
 const track=one('#bukti .crs-track')
 let activeCard
@@ -404,19 +443,36 @@ if(counter&&Number.isSafeInteger(count)&&count>1&&!reduced&&typeof IntersectionO
  },{threshold:.25})
  countIO.observe(counter)
 }
-const motionIO=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{
- target.toggleAttribute('data-jalan',isIntersecting&&!reduced)
-}))
-all('.dv').forEach(el=>motionIO.observe(el))
+const movingBackdrops=new Map()
+const syncBackdrops=()=>movingBackdrops.forEach((visible,target)=>target.toggleAttribute('data-jalan',visible&&visualActive()&&motionEnabled()))
+const motionIO=new IntersectionObserver(entries=>{
+ for(const {target,isIntersecting} of entries)movingBackdrops.set(target,isIntersecting)
+ syncBackdrops()
+})
+all('.dv').forEach(el=>{movingBackdrops.set(el,false);motionIO.observe(el)})
+document.addEventListener('visibilitychange',syncBackdrops)
+motionPreference.addEventListener?.('change',syncBackdrops)
+
+// The social-platform orbit is active only while visible. Its existing pause control
+// remains authoritative; reduced-motion visitors start paused and may opt in.
+const orbit=one('.aj-orbit-stage'),orbitPause=one('#aj-orbit-pause')
+if(orbit&&orbitPause){
+ let inView=false
+ const syncOrbit=()=>orbit.toggleAttribute('data-aj-orbit-running',inView&&visualActive()&&!orbitPause.checked)
+ if(!motionEnabled())orbitPause.checked=true
+ new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;syncOrbit()},{threshold:.05}).observe(orbit)
+ orbitPause.addEventListener('change',syncOrbit)
+ document.addEventListener('visibilitychange',syncOrbit)
+ motionPreference.addEventListener?.('change',()=>{orbitPause.checked=!motionEnabled();syncOrbit()})
+}
 // Measure one set including its trailing gap. Repeat only enough cards to
 // keep the viewport covered when the animation wraps back to its start.
 const formats=one('#gaya',root)
 if(formats){
   const speed=Number(formats.dataset.pixelsPerSecond)||500
-  const fullMotion=headerCta?.classList.contains('aj-full-motion')
-  let inView=true
+  let inView=false
   function syncFormats(){
-    formats.toggleAttribute('data-running',inView&&!document.hidden&&(!motionPreference.matches||fullMotion))
+    formats.toggleAttribute('data-running',inView&&visualActive()&&motionEnabled()&&Boolean(formats.closest('details')?.open))
   }
   for(const rail of all('.pawai .jalur',formats)){
     const originals=[...rail.children]
@@ -443,6 +499,7 @@ if(formats){
   }
   motionPreference.addEventListener?.('change',syncFormats)
   document.addEventListener('visibilitychange',syncFormats)
+  formats.closest('details')?.addEventListener('toggle',syncFormats)
   new IntersectionObserver(([entry])=>{
     inView=entry.isIntersecting
     syncFormats()
@@ -465,12 +522,21 @@ function showMovie(data,trigger){
 function initDailyGallery(wrap,items){
  const list=one('.gt-daftar',wrap),viewport=one('.gt-carousel',wrap)
  const cards=Array.from(list.children)
+ const posterIO=new IntersectionObserver(entries=>{
+  for(const {target,isIntersecting} of entries){
+   if(!isIntersecting)continue
+   const clip=one('video[data-aj-poster]',target)
+   if(clip){clip.poster=clip.dataset.ajPoster;delete clip.dataset.ajPoster}
+   posterIO.unobserve(target)
+  }
+ },{rootMargin:'220px'})
  const activate=(el,i)=>{
   const button=one('.gt-kartu',el)
   if(button&&items[i])button.onclick=()=>showMovie(items[i],button)
+  posterIO.observe(el)
  }
  cards.forEach(activate)
- if(reduced||cards.length<2||typeof list.animate!=='function')return
+ if(cards.length<2||typeof list.animate!=='function')return
  viewport.setAttribute('data-aj-stepped','')
  let seam,animation,visible=false
  cards.slice(0,8).forEach((card,i)=>{
@@ -486,7 +552,7 @@ function initDailyGallery(wrap,items){
  const dwell=1500
  function sync(){
   if(!animation)return
-  if(!visible||document.hidden||one('.gt-lapis')||list.matches(':has(:focus-visible)'))animation.pause()
+  if(!visible||document.hidden||!motionEnabled()||!wrap.closest('details')?.open||one('.gt-lapis')||list.matches(':has(:focus-visible)'))animation.pause()
   else animation.play()
  }
  function rebuild(){
@@ -506,6 +572,8 @@ function initDailyGallery(wrap,items){
  })
  list.addEventListener('focusout',()=>requestAnimationFrame(sync))
  document.addEventListener('visibilitychange',sync)
+ motionPreference.addEventListener?.('change',sync)
+ wrap.closest('details')?.addEventListener('toggle',sync)
  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()},{threshold:.06}).observe(viewport)
  new MutationObserver(sync).observe(root,{childList:true})
  rebuild()

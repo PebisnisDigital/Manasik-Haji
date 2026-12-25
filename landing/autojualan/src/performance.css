@@ -1,0 +1,44 @@
+/* Phase 3: viewport-bound motion, instant CTA feedback, and reduced-data playback.
+   Keep all proof values, copy, images, colors, and section placements unchanged. */
+#landing .nav .aj-header-face{animation-duration:3.6s}
+#landing .nav .aj-header-face::before{animation-duration:3.6s}
+#landing .nav .aj-enroll-arrow{animation:none}
+@keyframes aj-header-bounce{
+  0%,100%,42%,75%{transform:translate(0,0)}
+  12%{transform:translate(-4px,-1px) scale(1.035) rotate(-1deg)}
+  24%{transform:translate(0,0) scale(.99)}
+  32%{transform:translate(-2px,-1px) scale(1.015)}
+}
+#landing .nav a.aj-checkout-in-view .aj-header-face,
+#landing[data-aj-page-hidden] .nav .aj-header-face,
+#landing[data-aj-page-hidden] .nav .aj-header-face::before,
+#landing .nav a.aj-checkout-in-view .aj-header-face::before{animation-play-state:paused!important}
+#landing #sudah-dibuat:not([data-jalan]) .dv-trek,
+#landing #sudah-dibuat:not([data-jalan]) .dv-titik{animation-play-state:paused!important;will-change:auto!important}
+#landing #gaya:not([data-running]) .pawai .jalur{animation-play-state:paused!important;will-change:auto!important}
+#landing .aj-orbit-stage:not([data-aj-orbit-running]) .aj-orbit-face{animation-play-state:paused!important;will-change:auto!important}
+#landing .aj-orbit-toggle:checked~.aj-orbit-stage .aj-orbit-face{will-change:auto!important}
+#landing .aj-orbit-control{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding-inline:.85rem}
+#landing #gaya-terbaru .gt-carousel:not(:has(.gt-daftar:focus-within)) .gt-daftar{scrollbar-width:none}
+#landing #gaya-terbaru .gt-video video{background:#111}
+#landing #harga #checkout #submit-order{touch-action:manipulation}
+#landing #harga #checkout :is(input,select,button){scroll-margin-top:var(--aj-enroll-offset,100px)}
+#landing #harga #checkout {scroll-margin-top:var(--aj-enroll-offset,100px)}
+/* Proof rails are not playing when collapsed or offscreen. Visitors who prefer less
+   motion can browse the same examples with native horizontal scrolling. */
+@media(prefers-reduced-motion:reduce){
+ #landing:not([data-aj-force-motion]) .nav .aj-header-face,
+ #landing:not([data-aj-force-motion]) .nav .aj-header-face::before{animation:none!important}
+ #landing:not([data-aj-force-motion]) .nav .aj-header-face::before{opacity:0}
+ #landing:not([data-aj-force-motion]) #gaya-terbaru .gt-carousel[data-aj-stepped] .gt-daftar{
+   width:100%;overflow-x:auto!important;max-width:100%;transform:none!important;scroll-snap-type:x mandatory!important;
+ }
+ #landing:not([data-aj-force-motion]) #gaya-terbaru .gt-daftar>li{scroll-snap-align:start}
+ #landing:not([data-aj-force-motion]) #gaya-terbaru .gt-daftar>li[aria-hidden=true]{display:none}
+ #landing:not([data-aj-force-motion]) #gaya .pawai{overflow-x:auto}
+}
+@media(max-width:360px){
+ #landing #harga #checkout .beli-coupon-edit{min-width:0}
+ #landing #harga #checkout #coupon{min-width:0}
+ #landing .hero-demo-bingkai{max-width:100%}
+}
