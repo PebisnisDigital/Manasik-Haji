@@ -31,6 +31,42 @@ export function renderPayments(ticket, selected, onSelect) {
       ? 'Kode QRIS untuk tagihanmu akan tampil setelah pendaftaran.'
       : 'Tunggu tagihan muncul sebelum transfer.';
   };
+  const bankMark = item => {
+    const brand = item.label.toLowerCase().replace(/^bank\s+/, '').trim();
+    if (!['bca', 'mandiri', 'bri', 'bni', 'qris'].includes(brand)) return null;
+    const img = document.createElement('img');
+    img.alt = '';
+    img.src = '/landing/bayar/' + brand + '.svg';
+    const mark = document.createElement('span');
+    mark.className = 'aj-mark';
+    mark.append(img);
+    return mark;
+  };
+  // Only the main homepage opts into a native dropdown. The LP2 radio list stays intact.
+  if (list.dataset.picker === 'dropdown') {
+    const picker = document.createElement('select');
+    picker.id = 'payment-select';
+    picker.name = 'payment';
+    picker.required = true;
+    picker.setAttribute('aria-label', 'Pilih metode pembayaran');
+    picker.disabled = !current;
+    for (const item of choices) {
+      const option = document.createElement('option');
+      option.value = item.value;
+      const hasDuplicate = choices.filter(choice => choice.label === item.label).length > 1;
+      option.textContent = hasDuplicate && item.account
+        ? item.label + ' · ' + item.holder + ' (…' + item.account.slice(-4) + ')'
+        : item.label;
+      picker.append(option);
+      const mark = bankMark(item);
+      if (mark) logos.append(mark);
+    }
+    picker.value = current?.value ?? '';
+    picker.onchange = () => select(choices.find(item => item.value === picker.value));
+    list.append(picker);
+    select(current);
+    return;
+  }
   for (const item of choices) {
     const label = document.createElement('label');
     label.className = 'beli-channel';
@@ -57,14 +93,8 @@ export function renderPayments(ticket, selected, onSelect) {
     }
     text.append(detail);
     label.append(input, indicator, text);
-    const brand = item.label.toLowerCase().replace(/^bank\s+/, '').trim();
-    if (['bca', 'mandiri', 'bri', 'bni', 'qris'].includes(brand)) {
-      const img = document.createElement('img');
-      img.alt = '';
-      img.src = '/landing/bayar/' + brand + '.svg';
-      const mark = document.createElement('span');
-      mark.className = 'aj-mark';
-      mark.append(img);
+    const mark = bankMark(item);
+    if (mark) {
       label.append(mark);
       logos.append(mark.cloneNode(true));
     }

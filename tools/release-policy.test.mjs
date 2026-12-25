@@ -453,7 +453,7 @@ test('Affiliate routing leaves KULWA, checkout and member access on their own ro
  }
 });
 
-import { paymentOptions, checkoutSnapshot } from '../src/inlinePayments.js';
+import { paymentOptions, checkoutSnapshot, renderPayments } from '../src/inlinePayments.js';
 test('AUTOJUALAN inline checkout shows only real methods enabled by the admin', () => {
   const first = {id:'primary', bank:'BCA', account:'00123', holder:'Test'};
   const second = {...first, id:'other', bank:'Mandiri', account:'00456'};
@@ -491,6 +491,8 @@ test('AUTOJUALAN native registration form has no simulated order, embedded price
   assert.match(html, /id="payment-note"/);
   const lp2 = fs.readFileSync(new URL('../landing/autojualan-lp2/src/bagian/18-harga.html',import.meta.url),'utf8');
   assert.match(lp2, /id="accept" type="checkbox" required/);
+  assert.match(html, /id="payment-options" data-picker="dropdown"/);
+  assert.doesNotMatch(lp2, /data-picker="dropdown"/);
   const js = fs.readFileSync(new URL('../src/checkout.js',import.meta.url),'utf8');
   assert.match(js, /if \(!consent \|\| busy/);
   assert.match(js, /\n      consent,\n/);
@@ -675,4 +677,35 @@ test('checkout consent cannot be granted by dismissal, missing checkbox or repea
   prompt.close('agree'); assert.equal(await result,true);
   assert.equal(await requestRegistrationConsent({},null,()=>false),false);
   assert.equal(await requestRegistrationConsent({},null,()=>true),true);
+});
+
+
+test('homepage dropdown preserves the enabled bank IDs and selected method across rerenders', () => {
+  const prior = globalThis.document;
+  const element = tag => ({ tag, children:[], dataset:{}, append(...kids){this.children.push(...kids)},
+    replaceChildren(){this.children=[]}, setAttribute(k,v){this[k]=v}, cloneNode(){return this} });
+  const nodes = Object.fromEntries(['payment-options','payment-logos','payment-methods','payment-note'].map(id=>[id,element('div')]));
+  nodes['payment-options'].dataset.picker='dropdown';
+  globalThis.document = {getElementById:id=>nodes[id],createElement:element};
+  try {
+    const ticket={manual_enabled:true,bank_options:[{id:'first',bank:'BCA',account:'0123',holder:'Test'},{id:'second',bank:'Mandiri',account:'0456',holder:'Test'}],qris_enabled:false};
+    let chosen;
+    renderPayments(ticket,'bank:second',value=>{chosen=value;});
+    const picker=nodes['payment-options'].children[0];
+    assert.equal(picker.tag,'select');
+    assert.deepEqual(picker.children.map(x=>x.value),['bank:first','bank:second']);
+    assert.deepEqual(picker.children.map(x=>x.textContent),['BCA','Mandiri']);
+    assert.equal(picker.value,'bank:second');assert.equal(chosen,'bank:second');
+    picker.value='bank:first';picker.onchange();assert.equal(chosen,'bank:first');
+    assert.equal(nodes['payment-logos'].children.length,2);
+    renderPayments(ticket,'missing',value=>{chosen=value;});assert.equal(chosen,'bank:first');
+    renderPayments({...ticket,manual_enabled:false},chosen,value=>{chosen=value;});assert.equal(chosen,'');assert.equal(nodes['payment-methods'].hidden,true);
+    nodes['payment-options'].dataset.picker='';
+    renderPayments(ticket,'bank:second',value=>{chosen=value;});
+    assert.equal(nodes['payment-options'].children.length,2);
+    assert.equal(nodes['payment-options'].children[0].children[0].type,'radio');
+    assert.equal(chosen,'bank:second');
+  } finally {
+    if (prior === undefined) delete globalThis.document; else globalThis.document=prior;
+  }
 });
