@@ -93,7 +93,7 @@ export function mountLobbyMenus(h:Hooks){
  gear.onclick=()=>open('Pengaturan',gear,options);
  mountCharacterMenu(gear,{getAvatar:h.avatar,
   persist:a=>{try{localStorage.setItem(avatarKey,a);}catch{/* character can still change during this visit */}return true;},apply:h.choose,
-  onOpen:h.clear,note:'Karakter ini khusus lobi Autojualan. Progres di Distrik Manasik tidak berubah.'});
+  onOpen:h.clear,note:'Karakter ini khusus MEMBER AREA AUTOJUALAN. Progres di Distrik Manasik tidak berubah.'});
  const character=menu.querySelector<HTMLButtonElement>('#gameCharacterButton');
  if(character){const label=node('span','Karakter');label.className='hud-label';character.append(label);character.title='Ganti karakter';}
  function missions(includeGame=false){

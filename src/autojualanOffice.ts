@@ -4,7 +4,7 @@ const w=22,d=4.5, back=-10.95, front=-6.45, z=(back+front)/2, roof=9.2;
 export function officeBounds(){
  return new T.Box3(new T.Vector3(-w/2,0,back),new T.Vector3(w/2,roof+.54,front+.14));
 }
-export const officeGreeting='Selamat Datang di';
+export const officeGreeting='MEMBER AREA';
 export const officeName='AUTOJUALAN';
 export const officeTagline='Buat Kolamnya, Hubungkan, Aktifkan, Kami yang Jualan, Anda Dibayar Komisi';
 export function createAutojualanOffice(scene:T.Scene){
