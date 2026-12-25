@@ -93,6 +93,8 @@ const all=(s,p=document)=>[...p.querySelectorAll(s)]
 const root=one('#landing')
 root.innerHTML=sections.shift()+'<main id="atas">'+sections.slice(0,-1).join('')+'</main>'+sections.at(-1)
 initTheme(root)
+// The backdrop runs by default; an explicit automatic preference follows the OS motion setting.
+one('#sudah-dibuat',root)?.toggleAttribute('data-aj-system-motion',new URLSearchParams(location.search).get('animasi')==='otomatis')
 import('./memberLogin.js').catch(() => {
   for (const link of all('[data-member-login]')) link.href = '/akses-member.html?tujuan=autojualan'
 })
