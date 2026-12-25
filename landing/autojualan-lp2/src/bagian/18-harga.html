@@ -1,0 +1,47 @@
+<section class="harga wadah" id="harga">
+  <span class="tangan">sekali bayar</span>
+  <h2>Daftar Affiliate <span class="sorot">AUTOJUALAN</span></h2>
+  <div class="kartu-harga">
+    <div class="puncak" data-aj-quote-banner aria-live="polite" aria-atomic="true">
+      <span class="tangan">Total bayar</span>
+      <div class="angka" data-amount="promo">—</div>
+      <div class="aj-price-discount" data-aj-quote-discount hidden>
+        <span>Harga normal <s data-amount="normal">—</s></span>
+        <span class="aj-price-saving">Hemat <b data-amount="saving">—</b></span>
+      </div>
+      <small data-aj-quote-caption>Memuat harga…</small>
+      <small class="aj-price-once">Sekali bayar · tanpa langganan</small>
+    </div>
+    <div class="form-beli" id="beli">
+      <section id="checkout" data-inline aria-labelledby="dialog-title">
+        <h3 id="dialog-title" tabindex="-1">Data pendaftaran</h3>
+        <div id="checkout-status" role="status" aria-live="polite">Memuat harga dan rekening…</div>
+        <button type="button" id="retry-settings" class="btn secondary" hidden>Muat ulang</button>
+        <form class="beli" id="order-form" method="post" data-step="form">
+          <p class="aj-product">Akses member, bantuan promosi terjadwal di Status WhatsApp atau Threads, dan bonus member. Komisi dari pembelian terverifikasi yang memenuhi ketentuan, bukan pendapatan pasti.</p>
+          <div class="beli-field"><label for="full-name">Nama lengkap</label><input type="text" placeholder="Nama kamu" id="full-name" autocomplete="name" required minlength="2" maxlength="60"></div>
+          <div class="beli-field"><label for="email">Email</label><input type="email" placeholder="kamu@email.com" id="email" autocomplete="email" inputmode="email" required maxlength="150"></div>
+          <div class="beli-field"><label for="whatsapp">Nomor WhatsApp</label><input type="tel" placeholder="08xxxxxxxxxx" id="whatsapp" autocomplete="tel" inputmode="tel" required maxlength="24"></div>
+          <div class="beli-kupon" aria-live="polite">
+            <p class="beli-kupon-head"><span class="beli-kupon-tag" aria-hidden="true">%</span><span id="coupon-label">Kupon otomatis</span><b id="coupon-name">—</b></p>
+            <input type="hidden" id="coupon">
+            <p class="beli-kupon-row" data-aj-checkout-discount hidden><span>Harga normal</span><s id="base">—</s></p>
+            <p class="beli-kupon-row" data-aj-checkout-discount hidden><span>Potongan kupon</span><b id="discount">—</b></p>
+            <p class="beli-kupon-row beli-kupon-pay"><span>Total bayar</span><b id="total">—</b></p>
+          </div>
+          <fieldset class="beli-methods" id="payment-methods" hidden>
+            <legend>Pilih metode pembayaran</legend>
+            <div class="beli-channels" id="payment-options"></div>
+            <input type="hidden" id="method">
+            <p class="aj-note" id="payment-note">Tunggu tagihan muncul sebelum transfer.</p>
+          </fieldset>
+          <label class="aj-consent"><input id="accept" type="checkbox" required><span>Saya memahami isi paket dan menyetujui penggunaan data untuk pendaftaran, pembayaran, dan pencatatan referral.</span></label>
+          <button class="kl-btn kl-btn-ink beli-wide" id="submit-order" type="submit" disabled>Daftar &amp; Lanjut Pembayaran →</button>
+        </form>
+        <section id="invoice" aria-live="polite" hidden></section>
+        <button type="button" id="reset-order" hidden>Kembali ke formulir</button>
+        <a class="buy-wa" id="ask-admin" hidden target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true"><use href="#i-chat"></use></svg> Tanya via WhatsApp</a>
+      </section>
+    </div>
+  </div>
+</section>

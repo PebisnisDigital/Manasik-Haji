@@ -1,0 +1,795 @@
+{
+  "demo": [
+    {
+      "id": "cvt",
+      "title": "Motor matic tanpa gigi, kok bisa ngebut?",
+      "style": "Bengkel 3D",
+      "dur": "1:26",
+      "src": "/landing/newlp/demo/cvt.mp4",
+      "poster": "/landing/newlp/demo/cvt.webp",
+      "posterSm": "/landing/newlp/demo/cvt-sm.webp",
+      "kelompok": "3d"
+    },
+    {
+      "id": "fpso",
+      "title": "Kapal raksasa ini tidak pernah berlayar",
+      "style": "Kapal & Kilang 3D",
+      "dur": "0:59",
+      "src": "/landing/newlp/demo/fpso.mp4",
+      "poster": "/landing/newlp/demo/fpso.webp",
+      "posterSm": "/landing/newlp/demo/fpso-sm.webp",
+      "kelompok": "3d"
+    },
+    {
+      "id": "gigi",
+      "title": "Gigi disikat tiap hari, kok masih berlubang?",
+      "style": "Diorama 3D",
+      "dur": "1:26",
+      "src": "/landing/newlp/demo/gigi.mp4",
+      "poster": "/landing/newlp/demo/gigi.webp",
+      "posterSm": "/landing/newlp/demo/gigi-sm.webp",
+      "kelompok": "3d"
+    },
+    {
+      "id": "vga",
+      "title": "VGA lebih besar dari prosesor. Isinya apa?",
+      "style": "Bongkar 3D",
+      "dur": "1:34",
+      "src": "/landing/newlp/demo/vga.mp4",
+      "poster": "/landing/newlp/demo/vga.webp",
+      "posterSm": "/landing/newlp/demo/vga-sm.webp",
+      "kelompok": "3d"
+    },
+    {
+      "id": "borobudur",
+      "title": "Borobudur tanpa semen, kok nggak runtuh?",
+      "style": "Diorama Sejarah 3D",
+      "dur": "0:49",
+      "src": "/landing/newlp/demo/borobudur.mp4",
+      "poster": "/landing/newlp/demo/borobudur.webp",
+      "posterSm": "/landing/newlp/demo/borobudur-sm.webp",
+      "kelompok": "3d"
+    },
+    {
+      "id": "rem",
+      "title": "Ditarik dua jari, kok motor bisa berhenti?",
+      "style": "Bengkel Malam 3D",
+      "dur": "0:48",
+      "src": "/landing/newlp/demo/rem.mp4",
+      "poster": "/landing/newlp/demo/rem.webp",
+      "posterSm": "/landing/newlp/demo/rem-sm.webp",
+      "kelompok": "3d"
+    },
+    {
+      "id": "ac-dingin",
+      "title": "AC bikin dingin tanpa es. Kok bisa?",
+      "style": "Rumah Belah 3D",
+      "dur": "0:47",
+      "src": "/landing/newlp/demo/ac-dingin.mp4",
+      "poster": "/landing/newlp/demo/ac-dingin.webp",
+      "posterSm": "/landing/newlp/demo/ac-dingin-sm.webp",
+      "kelompok": "3d"
+    },
+    {
+      "id": "charger",
+      "title": "Charger 20 ribu vs 200 ribu, bedanya apa?",
+      "style": "Bongkar Mainan 3D",
+      "dur": "0:48",
+      "src": "/landing/newlp/demo/charger.mp4",
+      "poster": "/landing/newlp/demo/charger.webp",
+      "posterSm": "/landing/newlp/demo/charger-sm.webp",
+      "kelompok": "3d"
+    },
+    {
+      "id": "chat",
+      "title": "Tekan kirim, pesanmu terbang ribuan km",
+      "style": "Hologram 3D",
+      "dur": "0:50",
+      "src": "/landing/newlp/demo/chat.mp4",
+      "poster": "/landing/newlp/demo/chat.webp",
+      "posterSm": "/landing/newlp/demo/chat-sm.webp",
+      "kelompok": "3d"
+    },
+    {
+      "id": "wifi",
+      "title": "WiFi kamar belakang kok selalu lemot?",
+      "style": "Cetak Biru Hologram",
+      "dur": "0:46",
+      "src": "/landing/newlp/demo/wifi.mp4",
+      "poster": "/landing/newlp/demo/wifi.webp",
+      "posterSm": "/landing/newlp/demo/wifi-sm.webp",
+      "kelompok": "3d"
+    },
+    {
+      "id": "malaka",
+      "title": "Selat sempit yang menentukan harga dunia",
+      "style": "Peta Relief 3D",
+      "dur": "0:49",
+      "src": "/landing/newlp/demo/malaka.mp4",
+      "poster": "/landing/newlp/demo/malaka.webp",
+      "posterSm": "/landing/newlp/demo/malaka-sm.webp",
+      "kelompok": "3d"
+    },
+    {
+      "id": "gorengan",
+      "title": "Gorengan dulu 500 perak, sekarang 2 ribu",
+      "style": "Pasar 3D",
+      "dur": "0:46",
+      "src": "/landing/newlp/demo/gorengan.mp4",
+      "poster": "/landing/newlp/demo/gorengan.webp",
+      "posterSm": "/landing/newlp/demo/gorengan-sm.webp",
+      "kelompok": "3d"
+    },
+    {
+      "id": "uang",
+      "title": "Garis gelap di uang 100 ribu itu apa?",
+      "style": "Meja Lampu 3D",
+      "dur": "0:46",
+      "src": "/landing/newlp/demo/uang.mp4",
+      "poster": "/landing/newlp/demo/uang.webp",
+      "posterSm": "/landing/newlp/demo/uang-sm.webp",
+      "kelompok": "3d"
+    },
+    {
+      "id": "edu-langit-biru",
+      "title": "Langit biru karena pantulan laut? Salah besar",
+      "style": "Diorama Sains 3D",
+      "dur": "0:40",
+      "src": "/landing/newlp/demo/edu-langit-biru.mp4",
+      "poster": "/landing/newlp/demo/edu-langit-biru.webp",
+      "posterSm": "/landing/newlp/demo/edu-langit-biru-sm.webp",
+      "kelompok": "3d"
+    },
+    {
+      "id": "edu-minyak-air",
+      "title": "Kenapa minyak dan air nggak bisa nyatu?",
+      "style": "Lab Molekul 3D",
+      "dur": "0:48",
+      "src": "/landing/newlp/demo/edu-minyak-air.mp4",
+      "poster": "/landing/newlp/demo/edu-minyak-air.webp",
+      "posterSm": "/landing/newlp/demo/edu-minyak-air-sm.webp",
+      "kelompok": "3d"
+    },
+    {
+      "id": "edu-karat",
+      "title": "Pagar pantai cepat karatan, sial atau sains?",
+      "style": "Diorama Pantai 3D",
+      "dur": "0:47",
+      "src": "/landing/newlp/demo/edu-karat.mp4",
+      "poster": "/landing/newlp/demo/edu-karat.webp",
+      "posterSm": "/landing/newlp/demo/edu-karat-sm.webp",
+      "kelompok": "3d"
+    },
+    {
+      "id": "edu-diskon",
+      "title": "Diskon 50% + 20% = 70%? Salah",
+      "style": "Kelas 3D",
+      "dur": "0:43",
+      "src": "/landing/newlp/demo/edu-diskon.mp4",
+      "poster": "/landing/newlp/demo/edu-diskon.webp",
+      "posterSm": "/landing/newlp/demo/edu-diskon-sm.webp",
+      "kelompok": "3d"
+    },
+    {
+      "id": "edu-i-agree",
+      "title": "\"I am agree\"? Bule nggak pernah bilang gitu",
+      "style": "Kelas Bahasa 3D",
+      "dur": "0:38",
+      "src": "/landing/newlp/demo/edu-i-agree.mp4",
+      "poster": "/landing/newlp/demo/edu-i-agree.webp",
+      "posterSm": "/landing/newlp/demo/edu-i-agree-sm.webp",
+      "kelompok": "3d"
+    },
+    {
+      "id": "edu-since-for",
+      "title": "Since atau for? Banyak yang ketuker",
+      "style": "Kelas Bahasa 3D",
+      "dur": "0:42",
+      "src": "/landing/newlp/demo/edu-since-for.mp4",
+      "poster": "/landing/newlp/demo/edu-since-for.webp",
+      "posterSm": "/landing/newlp/demo/edu-since-for-sm.webp",
+      "kelompok": "3d"
+    }
+  ],
+  "baru": [
+    {
+      "id": "aj-06",
+      "nama": "Kolam dari HP",
+      "kartu": "/landing/newlp/autojualan-reels/aj-06.mp4",
+      "poster": "/landing/newlp/autojualan-reels-style/aj-06.webp",
+      "penuh": "/landing/newlp/autojualan-reels/aj-06.mp4",
+      "judul": "Paper cut — waktu untuk keluarga",
+      "baru": true
+    },
+    {
+      "id": "aj-07",
+      "nama": "Promosi dibantu",
+      "kartu": "/landing/newlp/autojualan-reels/aj-07.mp4",
+      "poster": "/landing/newlp/autojualan-reels-style/aj-07.webp",
+      "penuh": "/landing/newlp/autojualan-reels/aj-07.mp4",
+      "judul": "Whiteboard — promosi sendiri atau dibantu tim",
+      "baru": true
+    },
+    {
+      "id": "aj-08",
+      "nama": "Konten ke kolam",
+      "kartu": "/landing/newlp/autojualan-reels/aj-08.mp4",
+      "poster": "/landing/newlp/autojualan-reels-style/aj-08.webp",
+      "penuh": "/landing/newlp/autojualan-reels/aj-08.mp4",
+      "judul": "Pixel art — HP sebagai kolam promosi",
+      "baru": true
+    },
+    {
+      "id": "aj-09",
+      "nama": "Link afiliasi",
+      "kartu": "/landing/newlp/autojualan-reels/aj-09.mp4",
+      "poster": "/landing/newlp/autojualan-reels-style/aj-09.webp",
+      "penuh": "/landing/newlp/autojualan-reels/aj-09.mp4",
+      "judul": "Kinetic typography — alur link afiliasi",
+      "baru": true
+    },
+    {
+      "id": "aj-10",
+      "nama": "Ide konten",
+      "kartu": "/landing/newlp/autojualan-reels/aj-10.mp4",
+      "poster": "/landing/newlp/autojualan-reels-style/aj-10.webp",
+      "penuh": "/landing/newlp/autojualan-reels/aj-10.mp4",
+      "judul": "Kartun — tidak perlu mulai dari nol",
+      "baru": true
+    },
+    {
+      "id": "aj-11",
+      "nama": "Siapkan akun",
+      "kartu": "/landing/newlp/autojualan-reels/aj-11.mp4",
+      "poster": "/landing/newlp/autojualan-reels-style/aj-11.webp",
+      "penuh": "/landing/newlp/autojualan-reels/aj-11.mp4",
+      "judul": "Isometrik — promosi dibantu tim",
+      "baru": true
+    },
+    {
+      "id": "aj-12",
+      "nama": "Link pribadi",
+      "kartu": "/landing/newlp/autojualan-reels/aj-12.mp4",
+      "poster": "/landing/newlp/autojualan-reels-style/aj-12.webp",
+      "penuh": "/landing/newlp/autojualan-reels/aj-12.mp4",
+      "judul": "Paper stop motion — pembelian memenuhi syarat",
+      "baru": true
+    },
+    {
+      "id": "aj-13",
+      "nama": "Program afiliasi",
+      "kartu": "/landing/newlp/autojualan-reels/aj-13.mp4",
+      "poster": "/landing/newlp/autojualan-reels-style/aj-13.webp",
+      "penuh": "/landing/newlp/autojualan-reels/aj-13.mp4",
+      "judul": "Papan tulis — program tanpa stok barang",
+      "baru": true
+    },
+    {
+      "id": "aj-14",
+      "nama": "Untuk introvert",
+      "kartu": "/landing/newlp/autojualan-reels/aj-14.mp4",
+      "poster": "/landing/newlp/autojualan-reels-style/aj-14.webp",
+      "penuh": "/landing/newlp/autojualan-reels/aj-14.mp4",
+      "judul": "Komik — siapkan akun promosi",
+      "baru": true
+    },
+    {
+      "id": "aj-15",
+      "nama": "Konten rutin",
+      "kartu": "/landing/newlp/autojualan-reels/aj-15.mp4",
+      "poster": "/landing/newlp/autojualan-reels-style/aj-15.webp",
+      "penuh": "/landing/newlp/autojualan-reels/aj-15.mp4",
+      "judul": "Motion 3D — jadwal konten empat waktu",
+      "baru": true
+    },
+    {
+      "id": "aj-16",
+      "nama": "Aktifkan kolam",
+      "kartu": "/landing/newlp/autojualan-reels/aj-16.mp4",
+      "poster": "/landing/newlp/autojualan-reels-style/aj-16.webp",
+      "penuh": "/landing/newlp/autojualan-reels/aj-16.mp4",
+      "judul": "Blueprint — langkah aktivasi akun",
+      "baru": true
+    },
+    {
+      "id": "aj-17",
+      "nama": "Kolam sudah ada",
+      "kartu": "/landing/newlp/autojualan-reels/aj-17.mp4",
+      "poster": "/landing/newlp/autojualan-reels-style/aj-17.webp",
+      "penuh": "/landing/newlp/autojualan-reels/aj-17.mp4",
+      "judul": "Sketsa — mulai dari kanal yang dimiliki",
+      "baru": true
+    },
+    {
+      "id": "aj-18",
+      "nama": "Tim siapkan konten",
+      "kartu": "/landing/newlp/autojualan-reels/aj-18.mp4",
+      "poster": "/landing/newlp/autojualan-reels-style/aj-18.webp",
+      "penuh": "/landing/newlp/autojualan-reels/aj-18.mp4",
+      "judul": "Editorial — tim bantu menyiapkan konten",
+      "baru": true
+    },
+    {
+      "id": "aj-19",
+      "nama": "Cerita fiktif Pak Budi",
+      "kartu": "/landing/newlp/autojualan-reels/aj-19.mp4",
+      "poster": "/landing/newlp/autojualan-reels-style/aj-19.webp",
+      "penuh": "/landing/newlp/autojualan-reels/aj-19.mp4",
+      "judul": "Cerita fiktif — pensiunan belajar bisnis digital",
+      "baru": true
+    },
+    {
+      "id": "aj-20",
+      "nama": "Tanpa barang fisik",
+      "kartu": "/landing/newlp/autojualan-reels/aj-20.mp4",
+      "poster": "/landing/newlp/autojualan-reels-style/aj-20.webp",
+      "penuh": "/landing/newlp/autojualan-reels/aj-20.mp4",
+      "judul": "Papercraft — promosi program digital",
+      "baru": true
+    },
+    {
+      "id": "aj-21",
+      "nama": "Takut salah posting",
+      "kartu": "/landing/newlp/autojualan-reels/aj-21.mp4",
+      "poster": "/landing/newlp/autojualan-reels-style/aj-21.webp",
+      "penuh": "/landing/newlp/autojualan-reels/aj-21.mp4",
+      "judul": "Komik koran — pemula belajar promosi",
+      "baru": true
+    },
+    {
+      "id": "aj-22",
+      "nama": "Pilih satu kanal",
+      "kartu": "/landing/newlp/autojualan-reels/aj-22.mp4",
+      "poster": "/landing/newlp/autojualan-reels-style/aj-22.webp",
+      "penuh": "/landing/newlp/autojualan-reels/aj-22.mp4",
+      "judul": "Line art — WA Status atau Threads",
+      "baru": true
+    },
+    {
+      "id": "aj-23",
+      "nama": "Bagikan ilmu",
+      "kartu": "/landing/newlp/autojualan-reels/aj-23.mp4",
+      "poster": "/landing/newlp/autojualan-reels-style/aj-23.webp",
+      "penuh": "/landing/newlp/autojualan-reels/aj-23.mp4",
+      "judul": "Doodle — konten edukasi dan promosi",
+      "baru": true
+    }
+  ],
+  "gaya": [
+    {
+      "id": "explainer-3d",
+      "nama": "Explainer 3D",
+      "kartu": "/landing/newlp/satu-topik/explainer-3d-kartu.mp4",
+      "poster": "/landing/newlp/satu-topik/explainer-3d.jpg",
+      "penuh": "/landing/newlp/satu-topik/explainer-3d.mp4",
+      "judul": "Pesawat 575 ton kok bisa terbang?",
+      "baru": false
+    },
+    {
+      "id": "metafora",
+      "nama": "Metafora",
+      "kartu": "/landing/newlp/satu-topik/metafora-kartu.mp4",
+      "poster": "/landing/newlp/satu-topik/metafora.jpg",
+      "penuh": "/landing/newlp/satu-topik/metafora.mp4",
+      "judul": "Pesawat 575 ton kok bisa terbang?",
+      "baru": false
+    },
+    {
+      "id": "kisah-desain",
+      "nama": "Kisah di Balik Desain",
+      "kartu": "/landing/newlp/satu-topik/kisah-desain-kartu.mp4",
+      "poster": "/landing/newlp/satu-topik/kisah-desain.jpg",
+      "penuh": "/landing/newlp/satu-topik/kisah-desain.mp4",
+      "judul": "Pesawat 575 ton kok bisa terbang?",
+      "baru": false
+    }
+  ],
+  "cerita": [
+    {
+      "id": "remaja-1990",
+      "judul": "Romansa remaja era 1990: mixtape, surat, dan telepon umum",
+      "gaya": "Cerita bergambar",
+      "dur": "4:38",
+      "src": "/landing/newlp/cerita/remaja-1990.mp4",
+      "poster": "/landing/newlp/cerita/remaja-1990-sm.webp",
+      "posterSm": "/landing/newlp/cerita/remaja-1990-sm.webp"
+    },
+    {
+      "id": "nabung-emas",
+      "judul": "Nabung emas vs deposito vs reksa dana, mana paling untung?",
+      "gaya": "Komik penjelas",
+      "dur": "5:33",
+      "src": "/landing/newlp/cerita/nabung-emas.mp4",
+      "poster": "/landing/newlp/cerita/nabung-emas-sm.webp",
+      "posterSm": "/landing/newlp/cerita/nabung-emas-sm.webp"
+    },
+    {
+      "id": "nyetir-kiri",
+      "judul": "Kenapa Indonesia menyetir di kiri?",
+      "gaya": "Ilustrasi sejarah",
+      "dur": "7:39",
+      "src": "/landing/newlp/cerita/nyetir-kiri.mp4",
+      "poster": "/landing/newlp/cerita/nyetir-kiri-sm.webp",
+      "posterSm": "/landing/newlp/cerita/nyetir-kiri-sm.webp"
+    },
+    {
+      "id": "ngontrak-kpr",
+      "judul": "10 tahun ngontrak vs ambil KPR, siapa lebih kaya?",
+      "gaya": "Cerita bergambar",
+      "dur": "4:26",
+      "src": "/landing/newlp/cerita/ngontrak-kpr.mp4",
+      "poster": "/landing/newlp/cerita/ngontrak-kpr-sm.webp",
+      "posterSm": "/landing/newlp/cerita/ngontrak-kpr-sm.webp"
+    },
+    {
+      "id": "hidup-di-mars",
+      "judul": "Bisakah manusia hidup di Mars?",
+      "gaya": "Ilustrasi sejarah",
+      "dur": "6:45",
+      "src": "/landing/newlp/cerita/hidup-di-mars.mp4",
+      "poster": "/landing/newlp/cerita/hidup-di-mars-sm.webp",
+      "posterSm": "/landing/newlp/cerita/hidup-di-mars-sm.webp"
+    },
+    {
+      "id": "black-death",
+      "judul": "Wabah Black Death yang mengubah Eropa",
+      "gaya": "Ilustrasi sejarah",
+      "dur": "9:34",
+      "src": "/landing/newlp/cerita/black-death.mp4",
+      "poster": "/landing/newlp/cerita/black-death-sm.webp",
+      "posterSm": "/landing/newlp/cerita/black-death-sm.webp"
+    }
+  ],
+  "topik": [
+    {
+      "id": "sains",
+      "nama": "Edukasi & Sains",
+      "videos": [
+        {
+          "id": "edu-langit-biru",
+          "title": "Langit biru karena pantulan laut? Salah besar",
+          "style": "Diorama Sains 3D",
+          "dur": "0:40",
+          "src": "/landing/newlp/demo/edu-langit-biru.mp4",
+          "poster": "/landing/newlp/demo/edu-langit-biru.webp",
+          "posterSm": "/landing/newlp/demo/edu-langit-biru-sm.webp"
+        },
+        {
+          "id": "edu-minyak-air",
+          "title": "Kenapa minyak dan air nggak bisa nyatu?",
+          "style": "Lab Molekul 3D",
+          "dur": "0:48",
+          "src": "/landing/newlp/demo/edu-minyak-air.mp4",
+          "poster": "/landing/newlp/demo/edu-minyak-air.webp",
+          "posterSm": "/landing/newlp/demo/edu-minyak-air-sm.webp"
+        },
+        {
+          "id": "ac-dingin",
+          "title": "AC bikin dingin tanpa es. Kok bisa?",
+          "style": "Rumah Belah 3D",
+          "dur": "0:47",
+          "src": "/landing/newlp/demo/ac-dingin.mp4",
+          "poster": "/landing/newlp/demo/ac-dingin.webp",
+          "posterSm": "/landing/newlp/demo/ac-dingin-sm.webp"
+        },
+        {
+          "id": "sains-senja",
+          "title": "Kenapa langit sore berwarna oranye?",
+          "style": "Mode Thinking",
+          "dur": "0:34",
+          "src": "/landing/newlp/topik/sains-senja.mp4",
+          "poster": "/landing/newlp/topik/sains-senja.webp",
+          "posterSm": "/landing/newlp/topik/sains-senja-sm.webp"
+        }
+      ]
+    },
+    {
+      "id": "sejarah",
+      "nama": "Sejarah",
+      "videos": [
+        {
+          "id": "borobudur",
+          "title": "Borobudur tanpa semen, kok nggak runtuh?",
+          "style": "Diorama Sejarah 3D",
+          "dur": "0:49",
+          "src": "/landing/newlp/demo/borobudur.mp4",
+          "poster": "/landing/newlp/demo/borobudur.webp",
+          "posterSm": "/landing/newlp/demo/borobudur-sm.webp"
+        },
+        {
+          "id": "woyla",
+          "title": "Operasi 3 menit di Bandara Don Mueang",
+          "style": "Sinematik Sejarah",
+          "dur": "1:16",
+          "src": "/landing/newlp/topik/woyla.mp4",
+          "poster": "/landing/newlp/topik/woyla.webp",
+          "posterSm": "/landing/newlp/topik/woyla-sm.webp"
+        },
+        {
+          "id": "malaka",
+          "title": "Selat sempit yang menentukan harga dunia",
+          "style": "Peta Relief 3D",
+          "dur": "0:49",
+          "src": "/landing/newlp/demo/malaka.mp4",
+          "poster": "/landing/newlp/demo/malaka.webp",
+          "posterSm": "/landing/newlp/demo/malaka-sm.webp"
+        },
+        {
+          "id": "sejarah-voc",
+          "title": "Kenapa VOC yang kaya bisa bangkrut?",
+          "style": "Mode Thinking 3D",
+          "dur": "0:35",
+          "src": "/landing/newlp/topik/sejarah-voc.mp4",
+          "poster": "/landing/newlp/topik/sejarah-voc.webp",
+          "posterSm": "/landing/newlp/topik/sejarah-voc-sm.webp"
+        },
+        {
+          "id": "sejarah-chengho-3d",
+          "title": "Armada Cheng Ho sampai ke Nusantara",
+          "style": "Mode Thinking 3D",
+          "dur": "0:34",
+          "src": "/landing/newlp/topik/sejarah-chengho-3d.mp4",
+          "poster": "/landing/newlp/topik/sejarah-chengho-3d.webp",
+          "posterSm": "/landing/newlp/topik/sejarah-chengho-3d-sm.webp"
+        }
+      ]
+    },
+    {
+      "id": "uang",
+      "nama": "Bisnis & Uang",
+      "videos": [
+        {
+          "id": "gorengan",
+          "title": "Gorengan dulu 500 perak, sekarang 2 ribu",
+          "style": "Pasar 3D",
+          "dur": "0:46",
+          "src": "/landing/newlp/demo/gorengan.mp4",
+          "poster": "/landing/newlp/demo/gorengan.webp",
+          "posterSm": "/landing/newlp/demo/gorengan-sm.webp"
+        },
+        {
+          "id": "uang",
+          "title": "Garis gelap di uang 100 ribu itu apa?",
+          "style": "Meja Lampu 3D",
+          "dur": "0:46",
+          "src": "/landing/newlp/demo/uang.mp4",
+          "poster": "/landing/newlp/demo/uang.webp",
+          "posterSm": "/landing/newlp/demo/uang-sm.webp"
+        },
+        {
+          "id": "edu-diskon",
+          "title": "Diskon 50% + 20% = 70%? Salah",
+          "style": "Kelas 3D",
+          "dur": "0:43",
+          "src": "/landing/newlp/demo/edu-diskon.mp4",
+          "poster": "/landing/newlp/demo/edu-diskon.webp",
+          "posterSm": "/landing/newlp/demo/edu-diskon-sm.webp"
+        },
+        {
+          "id": "uang-emas",
+          "title": "Kenapa harga emas terus naik?",
+          "style": "Mode Thinking",
+          "dur": "0:31",
+          "src": "/landing/newlp/topik/uang-emas.mp4",
+          "poster": "/landing/newlp/topik/uang-emas.webp",
+          "posterSm": "/landing/newlp/topik/uang-emas-sm.webp"
+        }
+      ]
+    },
+    {
+      "id": "kesehatan",
+      "nama": "Kesehatan",
+      "videos": [
+        {
+          "id": "gigi",
+          "title": "Gigi disikat tiap hari, kok masih berlubang?",
+          "style": "Diorama 3D",
+          "dur": "1:26",
+          "src": "/landing/newlp/demo/gigi.mp4",
+          "poster": "/landing/newlp/demo/gigi.webp",
+          "posterSm": "/landing/newlp/demo/gigi-sm.webp"
+        },
+        {
+          "id": "kes-luka",
+          "title": "Bagaimana luka kecil sembuh sendiri?",
+          "style": "Mode Thinking",
+          "dur": "0:36",
+          "src": "/landing/newlp/topik/kes-luka.mp4",
+          "poster": "/landing/newlp/topik/kes-luka.webp",
+          "posterSm": "/landing/newlp/topik/kes-luka-sm.webp"
+        },
+        {
+          "id": "kes-begadang",
+          "title": "Habis begadang kok susah fokus?",
+          "style": "Mode Thinking",
+          "dur": "0:36",
+          "src": "/landing/newlp/topik/kes-begadang.mp4",
+          "poster": "/landing/newlp/topik/kes-begadang.webp",
+          "posterSm": "/landing/newlp/topik/kes-begadang-sm.webp"
+        },
+        {
+          "id": "kes-keroncongan",
+          "title": "Kenapa perut bunyi keroncongan?",
+          "style": "Mode Thinking",
+          "dur": "0:36",
+          "src": "/landing/newlp/topik/kes-keroncongan.mp4",
+          "poster": "/landing/newlp/topik/kes-keroncongan.webp",
+          "posterSm": "/landing/newlp/topik/kes-keroncongan-sm.webp"
+        }
+      ]
+    },
+    {
+      "id": "teknologi",
+      "nama": "Teknologi",
+      "videos": [
+        {
+          "id": "vga",
+          "title": "VGA lebih besar dari prosesor. Isinya apa?",
+          "style": "Bongkar 3D",
+          "dur": "1:34",
+          "src": "/landing/newlp/demo/vga.mp4",
+          "poster": "/landing/newlp/demo/vga.webp",
+          "posterSm": "/landing/newlp/demo/vga-sm.webp"
+        },
+        {
+          "id": "charger",
+          "title": "Charger 20 ribu vs 200 ribu, bedanya apa?",
+          "style": "Bongkar Mainan 3D",
+          "dur": "0:48",
+          "src": "/landing/newlp/demo/charger.mp4",
+          "poster": "/landing/newlp/demo/charger.webp",
+          "posterSm": "/landing/newlp/demo/charger-sm.webp"
+        },
+        {
+          "id": "chat",
+          "title": "Tekan kirim, pesanmu terbang ribuan km",
+          "style": "Hologram 3D",
+          "dur": "0:50",
+          "src": "/landing/newlp/demo/chat.mp4",
+          "poster": "/landing/newlp/demo/chat.webp",
+          "posterSm": "/landing/newlp/demo/chat-sm.webp"
+        },
+        {
+          "id": "tek-wifi",
+          "title": "Bagaimana WiFi kirim data lewat udara?",
+          "style": "Mode Thinking 3D",
+          "dur": "0:31",
+          "src": "/landing/newlp/topik/tek-wifi.mp4",
+          "poster": "/landing/newlp/topik/tek-wifi.webp",
+          "posterSm": "/landing/newlp/topik/tek-wifi-sm.webp"
+        }
+      ]
+    },
+    {
+      "id": "otomotif",
+      "nama": "Otomotif & Mesin",
+      "videos": [
+        {
+          "id": "cvt",
+          "title": "Motor matic tanpa gigi, kok bisa ngebut?",
+          "style": "Bengkel 3D",
+          "dur": "1:26",
+          "src": "/landing/newlp/demo/cvt.mp4",
+          "poster": "/landing/newlp/demo/cvt.webp",
+          "posterSm": "/landing/newlp/demo/cvt-sm.webp"
+        },
+        {
+          "id": "rem",
+          "title": "Ditarik dua jari, kok motor bisa berhenti?",
+          "style": "Bengkel Malam 3D",
+          "dur": "0:48",
+          "src": "/landing/newlp/demo/rem.mp4",
+          "poster": "/landing/newlp/demo/rem.webp",
+          "posterSm": "/landing/newlp/demo/rem-sm.webp"
+        },
+        {
+          "id": "excavator",
+          "title": "Excavator angkat tanah pakai oli",
+          "style": "Dokumenter",
+          "dur": "1:19",
+          "src": "/landing/newlp/topik/excavator.mp4",
+          "poster": "/landing/newlp/topik/excavator.webp",
+          "posterSm": "/landing/newlp/topik/excavator-sm.webp"
+        },
+        {
+          "id": "oto-diesel",
+          "title": "Kenapa mesin diesel tidak pakai busi?",
+          "style": "Mode Thinking 3D",
+          "dur": "0:30",
+          "src": "/landing/newlp/topik/oto-diesel.mp4",
+          "poster": "/landing/newlp/topik/oto-diesel.webp",
+          "posterSm": "/landing/newlp/topik/oto-diesel-sm.webp"
+        },
+        {
+          "id": "oto-turbo",
+          "title": "Bagaimana turbo bikin mesin bertenaga?",
+          "style": "Mode Thinking 3D",
+          "dur": "0:31",
+          "src": "/landing/newlp/topik/oto-turbo.mp4",
+          "poster": "/landing/newlp/topik/oto-turbo.webp",
+          "posterSm": "/landing/newlp/topik/oto-turbo-sm.webp"
+        }
+      ]
+    },
+    {
+      "id": "bahasa",
+      "nama": "Belajar Bahasa Inggris",
+      "videos": [
+        {
+          "id": "edu-since-for",
+          "title": "Since atau for? Banyak yang ketuker",
+          "style": "Kelas Bahasa 3D",
+          "dur": "0:42",
+          "src": "/landing/newlp/demo/edu-since-for.mp4",
+          "poster": "/landing/newlp/demo/edu-since-for.webp",
+          "posterSm": "/landing/newlp/demo/edu-since-for-sm.webp"
+        },
+        {
+          "id": "bhs-much-many",
+          "title": "Much atau many? Banyak yang ketuker",
+          "style": "Mode Thinking",
+          "dur": "0:35",
+          "src": "/landing/newlp/topik/bhs-much-many.mp4",
+          "poster": "/landing/newlp/topik/bhs-much-many.webp",
+          "posterSm": "/landing/newlp/topik/bhs-much-many-sm.webp"
+        },
+        {
+          "id": "bhs-much-many-3d",
+          "title": "Much vs many, versi kelas 3D",
+          "style": "Mode Thinking 3D",
+          "dur": "0:36",
+          "src": "/landing/newlp/topik/bhs-much-many-3d.mp4",
+          "poster": "/landing/newlp/topik/bhs-much-many-3d.webp",
+          "posterSm": "/landing/newlp/topik/bhs-much-many-3d-sm.webp"
+        },
+        {
+          "id": "bhs-say-tell",
+          "title": "Say atau tell? Bedanya di sini",
+          "style": "Mode Thinking",
+          "dur": "0:32",
+          "src": "/landing/newlp/topik/bhs-say-tell.mp4",
+          "poster": "/landing/newlp/topik/bhs-say-tell.webp",
+          "posterSm": "/landing/newlp/topik/bhs-say-tell-sm.webp"
+        },
+        {
+          "id": "bhs-used-to",
+          "title": "Used to itu artinya apa?",
+          "style": "Mode Thinking",
+          "dur": "0:29",
+          "src": "/landing/newlp/topik/bhs-used-to.mp4",
+          "poster": "/landing/newlp/topik/bhs-used-to.webp",
+          "posterSm": "/landing/newlp/topik/bhs-used-to-sm.webp"
+        }
+      ]
+    }
+  ],
+  "gerak": [
+    {
+      "id": "kahfi",
+      "judul": "Kisah Ashabul Kahfi: Pemuda Gua yang Tertidur 309 Tahun",
+      "gaya": "Dunia 3D",
+      "genre": "Kisah islami",
+      "dur": "3:31",
+      "src": "/landing/newlp/thinking-panjang/kahfi.mp4",
+      "poster": "/landing/newlp/thinking-panjang/kahfi.jpg"
+    },
+    {
+      "id": "lampor",
+      "judul": "Lampor: Keranda Terbang dari Lereng Sumbing",
+      "gaya": "Legenda Siluet",
+      "genre": "Horor & legenda",
+      "dur": "3:26",
+      "src": "/landing/newlp/thinking-panjang/lampor.mp4",
+      "poster": "/landing/newlp/thinking-panjang/lampor.jpg"
+    },
+    {
+      "id": "diponegoro",
+      "judul": "Perang Diponegoro: Lima Tahun yang Mengguncang Belanda",
+      "gaya": "Peta Relief 3D",
+      "genre": "Sejarah",
+      "dur": "3:42",
+      "src": "/landing/newlp/thinking-panjang/diponegoro.mp4",
+      "poster": "/landing/newlp/thinking-panjang/diponegoro.jpg"
+    }
+  ]
+}

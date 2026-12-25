@@ -1,5 +1,5 @@
 /** Server-side paid member gate. Never trust browser progress, query flags or a cookie's mere presence. */
-const publicPages=new Set(['lp1','lp2','landing-v2','lp3','landing-v3','landing-autojualan','home-jualagi','autojualan-lp','jualagi-reference','kulwa','materikulwa','kulwa-privasi','tukangbubur','akses-member','index','checkout','affiliate','account','admin','studio','peserta','certificate-admin','voice-admin','verify','offline']);
+const publicPages=new Set(['lp1','lp2','landing-v2','lp3','landing-v3','landing-autojualan','home-jualagi','autojualan-lp','autojualan-lp2','jualagi-reference','kulwa','materikulwa','kulwa-privasi','tukangbubur','akses-member','index','checkout','affiliate','account','admin','studio','peserta','certificate-admin','voice-admin','verify','offline']);
 const arenaPages=new Set(['autojualan','member-lite','bankkonten','district','manasik','player','sai','umrah','hajj','explore','legacy','adventure','adventure-map','avatar-preview','oleh-oleh','hajj-adventure','tawaf-adventure','sai-adventure','tahallul-adventure','mina-adventure','arafah-adventure','muzdalifah-adventure','aqabah-adventure','ifadah-adventure','tasyrik-adventure','wada-adventure']);
 // Keep old names reserved. They must never become new affiliate codes.
 const retiredSales = new Set(['lp1','lp2','lp3','landing-v2','landing-v3','landing-autojualan','home-jualagi','jualagi-reference','index']);
@@ -148,6 +148,20 @@ export default async function middleware(request,event){
    const dest=new URL('/',url.origin);
    for(const [key,value] of url.searchParams)if(marketingKey(key)||key==='open-checkout')dest.searchParams.append(key,value);
    return new Response(null,{status:307,headers:{...cacheHeaders,Location:dest.href}});
+  }
+  // LP2 is an independent experiment; existing affiliate short URLs and
+  // session/invoice/tenant handoffs still use the established primary flow.
+  if(autojualanHost(url.hostname)&&/^\/lp2\/?$/.test(url.pathname)
+     &&!['access','resume-payment','mitra','member','token'].some(k=>url.searchParams.has(k))){
+   if(/^lp[123]$/i.test(url.searchParams.get('ref')||''))url.searchParams.delete('ref');
+   if(url.pathname.endsWith('/'))return send('/lp2');
+   const target=trafficTarget(url);
+   if(target&&request.method==='GET'){
+    const task=recordTraffic(request,target);
+    if(typeof event?.waitUntil==='function')event.waitUntil(task);else await task;
+   }
+   const dest=new URL(url.href);dest.pathname='/autojualan-lp2.html';dest.hash='';
+   return new Response(null,{headers:{...cacheHeaders,'X-Robots-Tag':'noindex, nofollow','x-middleware-rewrite':dest.href}});
   }
   // Canonicalize before recording traffic. Session and invoice links stay on the issuing origin.
   if(retiredSales.has(route.name)){

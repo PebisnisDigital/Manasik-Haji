@@ -38,3 +38,21 @@ try {
 } finally {
   rmSync(temp, {recursive:true,force:true});
 }
+
+// Preserve the primary landing page verbatim; compile a separate independent
+// LP2 source tree and bundle. Shared static asset URLs avoid duplicating videos.
+const lp2Root = resolve('landing/autojualan-lp2');
+const lp2Temp = mkdtempSync(join(tmpdir(), 'autojualan-lp2-'));
+try {
+  await build({
+    root:lp2Root, configFile:false, envDir:false, base:'./',
+    publicDir:join(root,'public'),
+    build:{outDir:lp2Temp,emptyOutDir:true,assetsDir:'autojualan-lp2'}
+  });
+  const html = read(join(lp2Temp,'index.html')).replaceAll('href="/','href="./');
+  assert.ok(html.includes('id="landing"') && html.includes('autojualan-lp2/'));
+  cpSync(join(lp2Temp,'autojualan-lp2'),join(dest,'autojualan-lp2'),{recursive:true});
+  writeFileSync(join(dest,'autojualan-lp2.html'),html);
+} finally {
+  rmSync(lp2Temp,{recursive:true,force:true});
+}

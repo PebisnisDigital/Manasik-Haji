@@ -1,0 +1,4 @@
+#landing .crs-play[hidden]{display:none}
+#landing .tlp-layar video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#101126}
+#landing .tlp-slide{cursor:pointer}
+#landing .tlp-layar.is-playing .tlp-chip,#landing .tlp-layar.is-playing .tlp-dur{display:none}

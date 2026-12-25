@@ -614,3 +614,26 @@ test('the public migration never redirects API requests, POST bodies or active p
   assert.match(rule.source,/!api/);
  }
 });
+
+test('LP2 is a separately editable public clone; root and affiliate routes remain unchanged',async()=>{
+ const host='https://autojualan.biz.id';
+ for(const method of ['GET','HEAD']){
+  const r=await middleware(new Request(host+'/lp2',{method}));
+  assert.equal(r.status,200);assert.equal(r.headers.get('location'),null);
+  assert.equal(new URL(r.headers.get('x-middleware-rewrite')).pathname,'/autojualan-lp2.html');
+  assert.match(r.headers.get('x-robots-tag'),/noindex/);
+  assert.equal(referralSlug(new URL(host+'/lp2')),null);
+  assert.equal(landingReferral(new URL(host+'/lp2')),'');
+  assert.equal(new URL((await middleware(new Request(host+'/',{method}))).headers.get('x-middleware-rewrite')).pathname,'/autojualan-lp.html');
+ }
+ let visits=0;
+ const ref=new URL(host+'/lp2?ref=VINI&utm_source=wa');
+ const r=await middleware(new Request(ref,{headers:{'user-agent':'TestBot'}}),{waitUntil(){visits++}});
+ const target=new URL(r.headers.get('x-middleware-rewrite'));
+ assert.equal(target.pathname,'/autojualan-lp2.html');assert.equal(target.search,ref.search);assert.equal(visits,1);
+ assert.equal(landingReferral(ref),'VINI');
+ assert.equal(new URL((await middleware(new Request(host+'/lp2/'))).headers.get('location')).pathname,'/lp2');
+ assert.equal(new URL((await middleware(new Request(host+'/lp2?access=1'))).headers.get('location')).pathname,'/akses-member.html');
+ assert.equal(new URL((await middleware(new Request(host+'/lp2?resume-payment=1'))).headers.get('location')).pathname,'/');
+ assert.ok(!classify(new URL(host+'/autojualan-lp2.html')).protected);
+});

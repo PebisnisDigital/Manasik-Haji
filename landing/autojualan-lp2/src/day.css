@@ -1,0 +1,153 @@
+/* AUTOJUALAN mode siang — exclusively opt-in. Night is intentionally untouched. */
+html[data-aj-theme="day"],html[data-aj-theme="day"] body {
+  background:#fff;
+  color-scheme:light;
+}
+html[data-aj-theme="day"] #landing {
+  --dasar:#fff; --selang:#fff8c8; --kartu:#fff; --lapis:#fffdeb;
+  --aksen:#ffea00; --aksen-muda:#fff66b; --hangat:#fff4a3;
+  --garis:#262620; --bingkai:#383524;
+  --tinta:#141414; --putih:#fff; --abu:#44423b; --kuning:var(--aksen);
+  --biru:var(--dasar); --biru-tua:var(--selang); --krem:var(--kartu);
+  --pink-50:var(--selang); --pink-200:var(--hangat); --pink-500:var(--tinta);
+  --hijau:var(--aksen); --ungu:var(--aksen); --sian:var(--aksen-muda); --merah:var(--aksen);
+  --tepi:2.5px solid var(--garis); --bayang:0 4px 0 #141414;
+  background:var(--dasar)!important;
+  color:var(--tinta)!important;
+}
+html[data-aj-theme="day"] #landing::before {background:var(--dasar)}
+html[data-aj-theme="day"] #landing main>section:nth-of-type(odd) {
+  background:#fff!important;box-shadow:0 0 0 100vmax #fff!important;
+}
+html[data-aj-theme="day"] #landing main>section:nth-of-type(even) {
+  background:var(--selang)!important;box-shadow:0 0 0 100vmax var(--selang)!important;
+}
+/* A sunny hero, distinct solid-yellow feature bands, subtle doodle line art. */
+html[data-aj-theme="day"] #landing main>section.hero {
+  background:radial-gradient(ellipse at 50% 5%,#ffea003a,transparent 66%),#fff!important;
+  box-shadow:0 0 0 100vmax #fff!important;
+}
+html[data-aj-theme="day"] #landing main>:is(#alasan-ikut,#bukti,#fitur,.penutup) {
+  background:#ffea00!important;box-shadow:0 0 0 100vmax #ffea00!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='160' viewBox='0 0 200 160'%3E%3Cg fill='none' stroke='%23141414' stroke-width='1.5' opacity='.075' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 26h20m-10-10v20M140 103l18-18m-3 12 3-12-12 3M80 66q12-18 24 0t24 0M158 25h14v14h-14zM50 125l6 12 13-3m-13 3 9 8'/%3E%3Ccircle cx='103' cy='15' r='6'/%3E%3Ccircle cx='14' cy='93' r='5'/%3E%3C/g%3E%3C/svg%3E")!important;
+}
+html[data-aj-theme="day"] #landing :is(.gelombang,.gerigi) path {fill:#fff!important}
+html[data-aj-theme="day"] #landing section :is(.sorot,.kotak),
+html[data-aj-theme="day"] #landing .hero h1 .sorot,
+html[data-aj-theme="day"] #landing #fitur #fitur-judul .sorot {
+  color:var(--tinta)!important;-webkit-text-fill-color:var(--tinta)!important;
+  background:linear-gradient(transparent 67%,#ffea00 67% 93%,transparent 93%)!important;
+  box-decoration-break:clone;-webkit-box-decoration-break:clone;
+}
+html[data-aj-theme="day"] #landing :is(#alasan-ikut,#bukti,#fitur,.penutup) :is(.sorot,.kotak) {
+  background:linear-gradient(transparent 67%,#fff 67% 93%,transparent 93%)!important;
+}
+html[data-aj-theme="day"] #landing :is(.tangan,.cukup-begini) {color:#4d4100!important}
+html[data-aj-theme="day"] #landing .hero .lead,
+html[data-aj-theme="day"] #landing .hero .lead b {color:var(--tinta)}
+html[data-aj-theme="day"] #landing .hero h1 {color:var(--tinta)}
+html[data-aj-theme="day"] #landing .hero-main {stroke:#736300}
+html[data-aj-theme="day"] #landing main>section.hero .bebas {background:#fff!important;border-color:#262620!important}
+html[data-aj-theme="day"] #landing .semua-isi li {background:#fff;border-color:#141414;color:#141414;box-shadow:0 3px 0 #141414}
+html[data-aj-theme="day"] #landing .promo-strip {background:#ffea00;color:#141414;box-shadow:inset 0 -1px #141414}
+html[data-aj-theme="day"] #landing .promo-strip :is(.promo-strip-angka,.promo-strip-ambil){color:#141414}
+html[data-aj-theme="day"] #landing .nav .bar {background:#fff;color:#141414;border-color:#141414!important;box-shadow:0 3px 0 #141414!important}
+/* Source wordmark has a dark opaque background; retain the original artwork. */
+html[data-aj-theme="day"] #landing .nav .logo img,
+html[data-aj-theme="day"] #landing .logo-kaki img {border-radius:.5rem}
+html[data-aj-theme="day"] #landing .logo-kaki {background:#090909;color:#fff;border-color:#141414!important;box-shadow:0 3px 0 #141414!important}
+html[data-aj-theme="day"] #landing .nav a:not(.btn):hover,html[data-aj-theme="day"] #landing footer a:hover {color:#141414;text-decoration:underline;text-decoration-color:#9b8200;text-underline-offset:3px}
+html[data-aj-theme="day"] #landing :focus-visible {outline-color:#141414}
+html[data-aj-theme="day"] #landing main a.aj-enroll-cta,
+html[data-aj-theme="day"] #landing .nav .aj-header-face {--edge:#141414}
+html[data-aj-theme="day"] #landing main>section.hero .btn-garis {background:#fff!important;color:#141414!important;border-color:#141414!important;box-shadow:3px 3px 0 #141414}
+html[data-aj-theme="day"] #landing main>section.hero .btn-garis:hover{background:#fff0a2!important}
+html[data-aj-theme="day"] #landing .hero-demo-bingkai {box-shadow:8px 8px 0 #141414;background:#111;border-color:var(--aksen)!important}
+html[data-aj-theme="day"] #landing .hero-demo-bingkai video{background:#111;box-shadow:none;color-scheme:dark}
+@media(max-width:760px){
+  html[data-aj-theme="day"] #landing .hero-demo-bingkai {box-shadow:5px 5px 0 #141414}
+}
+/* Keep playback scrims and overlays dark, their white control text intact. */
+html[data-aj-theme="day"] #landing .hero-demo-penuh,
+html[data-aj-theme="day"] #landing .hero-demo-suara[aria-pressed=true]{background:#141414!important;color:#fff!important}
+html[data-aj-theme="day"] #landing .gt-video,
+html[data-aj-theme="day"] #landing .crs-media,
+html[data-aj-theme="day"] #landing .kartu-gaya{background:#111}
+html[data-aj-theme="day"] #landing :is(.gt-putar,.gt-baru,.crs-play,.am-baru,.tlp-chip,.kartu-gaya i,.emg-chip-kanan,.vbox.loud .vchip,.emg-suara[aria-pressed=true],.vp-tab-on .vp-tab-durasi){
+  background:var(--aksen)!important;color:#141414!important
+}
+html[data-aj-theme="day"] #landing :is(.crs-nav button,.crs-foot button,.gt-panah,.navc-panah){background:#fff;color:#141414;border-color:#141414}
+html[data-aj-theme="day"] #landing :is(.crs-nav button,.crs-foot button,.gt-panah,.navc-panah):not(:disabled):hover{background:var(--aksen);color:#141414}
+/* Light cards and consistent legibility: keep original card sizes, counts and animation. */
+html[data-aj-theme="day"] #landing :is(.seri-kartu,.crs-card,.dv-kartu,.monet-teks blockquote,.monet-tambah .satu-topik,.tumbuh blockquote,.angka-kartu,.angka-shot,.faq div:has(>details),.am,.aj-cara-steps li,.aj-alasan-list li,.aj-cara-example,.aj-platforms,.aj-bonus-ai-section,.aj-bonus-ebook-grid li,.aj-max-card){
+  background:#fff!important;color:var(--tinta)!important;border-color:#262620!important;box-shadow:0 4px 0 #141414!important;
+}
+html[data-aj-theme="day"] #landing :is(.monet-chat,.tumbuh-chat,.kartu-gaya,.gt-video) {border-color:#141414!important;box-shadow:0 4px 0 #141414!important}
+html[data-aj-theme="day"] #landing .seri-isi :is(li,p),html[data-aj-theme="day"] #landing :is(.aj-cara-intro,.aj-cara-steps p,.aj-cara-example p,.aj-alasan-list p,.aj-platforms-intro,.aj-max-heading p,.aj-max-card p,.aj-max-note,.aj-bonus-ai-copy p,.emg-teks p){color:var(--abu)!important}
+html[data-aj-theme="day"] #landing :is(.aj-cara-steps h3,.aj-cara-example h3,.aj-alasan-list h3,.aj-platforms-active h3,.aj-max-group>h3,.aj-max-card h4,.aj-bonus-ai-copy h3){color:var(--tinta)!important}
+html[data-aj-theme="day"] #landing :is(.aj-cara-example,.aj-platforms-active li,.monet-tambah .bisa-monet) {
+  background:#fff4a3!important;border-color:#141414!important;color:#141414!important;
+}
+html[data-aj-theme="day"] #landing :is(.aj-cara-example .aj-cara-math,.aj-max-number,.aj-bonus-ai-copy .aj-bonus-ai-label){
+  color:#4d4100!important
+}
+html[data-aj-theme="day"] #landing :is(.aj-alasan-check,.aj-cara-steps li>span,.aj-platforms-ready){
+  outline:1px solid #141414;color:#141414
+}
+/* Keep the original animation name, callback, timing and transforms; recolor only. */
+html[data-aj-theme="day"] #landing .aj-alasan-list li.aj-highlight {background:#fff6b2!important}
+html[data-aj-theme="day"] #landing .aj-alasan-list li.aj-highlight h3{color:#141414!important}
+html[data-aj-theme="day"] #landing .aj-alasan-list li.aj-highlight::after{border-color:#141414;box-shadow:0 0 18px #14141418,inset 0 0 24px #ffea0030}
+/* Distribution count: reference remains associated and legible above real content. */
+html[data-aj-theme="day"] #landing #sudah-dibuat {background:#fff8c8;color:var(--tinta)}
+html[data-aj-theme="day"] #landing :is(.dv-angka,.dv-sub,.dv-tangan,.viral,.angka-besar b,.angka-kutip b,.tumbuh-angka b,.slot-judul b){color:#141414!important}
+html[data-aj-theme="day"] #landing :is(.dv-angka,.angka-besar b,.angka-kutip b) {background:linear-gradient(transparent 65%,#ffea00 65%)}
+html[data-aj-theme="day"] #landing #sudah-dibuat .dv-reference{background:#fff!important;color:#141414!important;border-color:#141414!important}
+html[data-aj-theme="day"] #landing .viral small {color:#141414}
+html[data-aj-theme="day"] #landing :is(.dv-pil,.tumbuh-angka li,.angka-ajak,.simulasi){background:#fff4a3!important;border-color:#262620!important;color:#141414}
+html[data-aj-theme="day"] #landing #monet .monet-bukti .aj-testimonial-disclosure,
+html[data-aj-theme="day"] #landing #tumbuh .tumbuh-bukti figcaption{color:#303030!important}
+html[data-aj-theme="day"] #landing .am :is(.am-kepala h3,.am-daftar li b) {color:#141414!important}
+html[data-aj-theme="day"] #landing .am :is(.am-kepala p,.am-daftar li,.am-catatan) {color:#44423b!important}
+html[data-aj-theme="day"] #landing .am-anim li span,
+html[data-aj-theme="day"] #landing .monet-tambah .satu-topik figcaption{color:#141414!important}
+html[data-aj-theme="day"] #landing .am-cek rect {fill:var(--aksen);stroke:#141414}
+html[data-aj-theme="day"] #landing .am-cek path {stroke:#141414}
+html[data-aj-theme="day"] #landing .monet-tambah .satu-topik>span{color:#44423b}
+html[data-aj-theme="day"] #landing .aj-platforms-soon li {background:#fff;border-color:#262620}
+html[data-aj-theme="day"] #landing .aj-platforms-active p,html[data-aj-theme="day"] #landing .aj-platforms-soon small{color:#44423b}
+html[data-aj-theme="day"] #landing .aj-platforms-soon strong,html[data-aj-theme="day"] #landing .aj-platforms-visual figcaption{color:#141414}
+html[data-aj-theme="day"] #landing .aj-platforms-icon{background:#141414;color:#fff}
+html[data-aj-theme="day"] #landing .aj-platforms-active .aj-platforms-icon{background:#ffea00;color:#141414}
+html[data-aj-theme="day"] #landing .aj-orbit-stage{background:radial-gradient(ellipse at center,#ffea00 0%,#fff5a3 31%,transparent 69%)}
+html[data-aj-theme="day"] #landing .aj-orbit-floor{border-color:#64580c66;box-shadow:0 0 24px #ffcc0046,inset 0 0 24px #ffcc0016}
+html[data-aj-theme="day"] #landing .aj-orbit-floor:after{border-color:#64580c44}
+html[data-aj-theme="day"] #landing .aj-orbit-core,html[data-aj-theme="day"] #landing .aj-orbit-core span{color:#141414}
+html[data-aj-theme="day"] #landing .aj-orbit-control{background:#fff;color:#141414;border-color:#141414}
+html[data-aj-theme="day"] #landing .aj-orbit-toggle:focus-visible~.aj-orbit-control{outline-color:#141414}
+/* Keep orbit icon tiles dark: some brand SVG paths are pure white. Preserve original images. */
+html[data-aj-theme="day"] #landing :is(.aj-bonus-ai-media,.aj-max-card>a){background:#f4f4f1;border-color:#262620}
+html[data-aj-theme="day"] #landing .aj-bonus-ebook-grid li{border-color:#141414!important}
+/* Checkout already owns an intentionally light local palette; do not retheme inputs, payment or invoice flow. */
+html[data-aj-theme="day"] #landing #harga .kartu-harga{box-shadow:6px 6px 0 #141414!important}
+html[data-aj-theme="day"] #landing #harga .puncak{color:#141414}
+html[data-aj-theme="day"] #landing #harga .garansi {background:#fff4a3!important;color:#141414!important;border-color:#141414!important}
+html[data-aj-theme="day"] #landing .faq summary:after{background:#fff3a3!important;color:#141414!important;border-color:#141414}
+html[data-aj-theme="day"] #landing .faq details[open] summary:after{background:#ffea00!important;color:#141414!important}
+html[data-aj-theme="day"] #landing :is(.faq details p,.faq summary){color:var(--tinta)}
+html[data-aj-theme="day"] #landing :is(footer,.hak){color:#141414;border-color:#262620}
+html[data-aj-theme="day"] #landing footer h4{color:#141414!important}
+html[data-aj-theme="day"] #landing #member-login{
+  background:#fff;color:#141414;border:2px solid #141414;box-shadow:5px 5px 0 #ffea00;
+}
+html[data-aj-theme="day"] #landing #member-login h2{color:#141414}
+html[data-aj-theme="day"] #landing #member-login input{color:#141414;background:#fff;border-color:#595959}
+html[data-aj-theme="day"] #landing #member-login input::placeholder{color:#666;opacity:1}
+html[data-aj-theme="day"] #landing #close-member-login{color:#141414}
+html[data-aj-theme="day"] #landing #member-login-status[data-state=error]{color:#a11c21}
+/* Explicitly leave video modals dark with light labels and native transport. */
+html[data-aj-theme="day"] #landing .gt-lapis-bawah{color:#fff}
+html[data-aj-theme="day"] #landing .gt-lapis-isi video{background:#000;color-scheme:dark}
+
+/* Preserve the wording and readability of the reference-performance disclosure. */
+html[data-aj-theme="day"] #landing :is(.angka-kepala p,.angka-catatan) {color:var(--abu)!important}
