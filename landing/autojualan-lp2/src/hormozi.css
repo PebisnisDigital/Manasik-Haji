@@ -80,3 +80,10 @@
 #landing .h2-social-card figcaption span{color:var(--abu);font-size:.8rem}
 #landing .h2-social-card figcaption a{font-weight:850;color:var(--tinta);text-decoration:underline;text-underline-offset:.24em;overflow-wrap:anywhere}
 @media(max-width:720px){#landing .h2-social-proof-grid{grid-template-columns:minmax(0,1fr);max-width:440px}}
+
+/* LP2: the approved historical reconstruction is not a verified testimonial. */
+#landing .h2-member-story-card{width:min(100%,420px);margin:1.25rem auto;display:grid;gap:.7rem;padding:clamp(.65rem,2vw,1rem);box-sizing:border-box;border:2px solid var(--garis);border-radius:1rem;background:var(--kartu);color:var(--tinta)}
+#landing .h2-member-story-card figcaption{display:grid;gap:.35rem;text-align:center;padding:.65rem .7rem;border:1px solid currentColor;border-radius:.5rem;color:var(--tinta);line-height:1.45;background:var(--hangat)}
+#landing .h2-member-story-card figcaption strong{font-size:1rem;font-weight:850}
+#landing .h2-member-story-card figcaption span{font-size:.9rem}
+#landing .h2-member-story-card img{display:block;width:100%;height:auto;max-height:720px;object-fit:contain;margin:auto}
