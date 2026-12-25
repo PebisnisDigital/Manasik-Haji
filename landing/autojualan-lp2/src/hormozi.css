@@ -71,3 +71,12 @@
  #landing .h2-hero .h1-atas{line-height:1.13}
  #landing .h2-hero .hero-demo{margin-top:.8rem}
 }
+
+/* Approved archive of actual published member posts, kept distinct from sample videos. */
+#landing .h2-social-proof-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(.65rem,1.8vw,1.2rem);max-width:1090px;margin:1.45rem auto 1rem;text-align:left}
+#landing .h2-social-card{display:flex;flex-direction:column;margin:0;min-width:0;border:2px solid var(--garis);border-radius:.85rem;overflow:hidden;background:var(--kartu);box-shadow:0 4px 0 var(--garis)}
+#landing .h2-social-card img{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:contain;background:#fff8e8}
+#landing .h2-social-card figcaption{display:grid;gap:.42rem;padding:.7rem .85rem;font-size:.85rem;color:var(--tinta)}
+#landing .h2-social-card figcaption span{color:var(--abu);font-size:.8rem}
+#landing .h2-social-card figcaption a{font-weight:850;color:var(--tinta);text-decoration:underline;text-underline-offset:.24em;overflow-wrap:anywhere}
+@media(max-width:720px){#landing .h2-social-proof-grid{grid-template-columns:minmax(0,1fr);max-width:440px}}

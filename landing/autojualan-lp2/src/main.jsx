@@ -89,7 +89,7 @@ dailyGalleryStyle.textContent=`
 `
 document.head.append(dailyGalleryStyle)
 // LP2 uses a shorter offer-led sequence; primary landing page is untouched.
-const order=['00-navigasi','01-hero','01a-tentang-autojualan','01c-cara-kerja-affiliate','01bb-produk-affiliate','11-bahasa','05-sudah-dibuat','03-bukti','07-gaya-terbaru','06-monet','01b-alasan-ikut','12-fitur','12a-bonus-ebook','16-cerita-panjang','20-krem','18-harga','21-penutup','99-footer']
+const order=['00-navigasi','01-hero','01a-tentang-autojualan','01c-cara-kerja-affiliate','01bb-produk-affiliate','11-bahasa','05-sudah-dibuat','05a-social-proof','03-bukti','07-gaya-terbaru','06-monet','01b-alasan-ikut','12-fitur','12a-bonus-ebook','16-cerita-panjang','20-krem','18-harga','21-penutup','99-footer']
 const sections=order.map(k=>files['./bagian/'+k+'.html'])
 const more=order.indexOf('07-gaya-terbaru')
 sections[more]='<div class="wadah h2-gallery-more"><details class="h2-more"><summary>Lihat 18 contoh konten lainnya</summary>'+sections[more]+'</details></div>'
