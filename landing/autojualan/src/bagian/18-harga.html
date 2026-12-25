@@ -1,17 +1,36 @@
 <section class="harga wadah" id="harga">
-  <span class="tangan">sekali bayar</span>
+  <style>
+    /* Main pricing card only. Keep inputs and primary CTA comfortably tappable. */
+    #landing main > #harga {padding-block:clamp(28px,4.5vw,48px)!important}
+    #landing #harga > .tangan {font-size:.82rem;line-height:1.3;margin:0 0 5px}
+    #landing #harga > h2 {font-size:clamp(1.65rem,3.7vw,2.5rem);line-height:1.13;margin:0}
+    #landing #harga .kartu-harga {max-width:540px;margin:14px auto 0;border-radius:16px}
+    #landing #harga .form-beli {padding:clamp(12px,3vw,20px)}
+    #landing #harga .form-beli > #checkout {margin:0}
+    #landing #harga #checkout #dialog-title {font-size:1.15rem;line-height:1.2;margin:0 0 10px}
+    #landing #harga #checkout #order-form {gap:10px}
+    #landing #harga #checkout .beli-field {gap:3px}
+    #landing #harga #checkout :is(.beli-field label,legend) {font-size:.87rem;line-height:1.25}
+    #landing #harga #checkout .beli-field input {box-sizing:border-box;min-width:0;min-height:44px;padding:9px 11px;font-size:16px;line-height:1.35;border-radius:9px}
+    #landing #harga #payment-options[data-picker=dropdown] {margin:5px 0 0}
+    #landing #harga #checkout #payment-select {min-height:44px;padding:9px 32px 9px 11px;border-radius:9px}
+    #landing #harga #checkout .beli-kupon {padding:10px;gap:6px;border-radius:11px}
+    #landing #harga #checkout .beli-kupon-head {font-size:.86rem;margin:0;line-height:1.25;gap:5px}
+    #landing #harga #checkout .beli-kupon:has(#coupon-feedback[hidden]) #coupon-name {display:none}
+    #landing #harga #checkout .beli-coupon-edit {gap:6px}
+    #landing #harga #checkout .beli-coupon-edit :is(input,button) {min-height:44px;padding-block:8px}
+    #landing #harga #checkout .beli-kupon-row {font-size:.89rem;line-height:1.35}
+    #landing #harga #checkout .beli-kupon-pay {padding-top:7px}
+    #landing #harga #checkout #total {font-size:clamp(1.3rem,5vw,1.7rem)}
+    #landing #harga #checkout #submit-order {min-height:48px;padding-block:10px;margin:2px 0 0}
+    @media(min-width:620px) {
+      #landing #harga #checkout #order-form {grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px}
+      #landing #harga #checkout #order-form > :is(.beli-field:first-child,.beli-methods,.beli-kupon,#submit-order) {grid-column:1/-1}
+    }
+  </style>
+  <span class="tangan">Sekali bayar · tanpa langganan</span>
   <h2>Daftar Affiliate <span class="sorot">AUTOJUALAN</span></h2>
   <div class="kartu-harga">
-    <div class="puncak" data-aj-quote-banner aria-live="polite" aria-atomic="true">
-      <span class="tangan">Total bayar</span>
-      <div class="angka" data-amount="promo">—</div>
-      <div class="aj-price-discount" data-aj-quote-discount hidden>
-        <span>Harga normal <s data-amount="normal">—</s></span>
-        <span class="aj-price-saving">Hemat <b data-amount="saving">—</b></span>
-      </div>
-      <small data-aj-quote-caption>Memuat harga…</small>
-      <small class="aj-price-once">Sekali bayar · tanpa langganan</small>
-    </div>
     <div class="form-beli" id="beli">
       <section id="checkout" data-inline aria-labelledby="dialog-title">
         <h3 id="dialog-title" tabindex="-1">Data pendaftaran</h3>
@@ -27,7 +46,7 @@
             <input type="hidden" id="method">
           </fieldset>
           <div class="beli-kupon" aria-live="polite">
-            <p class="beli-kupon-head"><span class="beli-kupon-tag" aria-hidden="true">%</span><span id="coupon-label">Kupon otomatis</span><b id="coupon-name">—</b></p>
+            <p class="beli-kupon-head"><span id="coupon-label">Kupon otomatis</span><b id="coupon-name">—</b></p>
             <div class="beli-coupon-edit">
               <input type="text" id="coupon" aria-label="Kode kupon" aria-describedby="coupon-feedback" placeholder="Kode kupon" maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false" disabled>
               <button type="button" id="apply-coupon" disabled>Terapkan</button>
