@@ -8,6 +8,7 @@ import './theme-switch.css'
 import './hero-lp2.css'
 import './problem-lp2.css'
 import './steps-lp2.css'
+import './anatomy.css'
 import {initTheme} from './theme-switch.js'
 
 // Setiap bagian halaman dapat diedit terpisah di folder bagian.
@@ -90,7 +91,16 @@ dailyGalleryStyle.textContent=`
  }
 `
 document.head.append(dailyGalleryStyle)
-const sections=Object.keys(files).sort().map(k=>files[k])
+// Stage 1: one narrative, with optional examples still available on demand.
+const part=name=>files['./bagian/'+name+'.html']
+const deferred=new Set(['07-gaya-terbaru','08-tumbuh','09-hasil','10-gaya','19-topik','20-krem','21-penutup'])
+const sections=Object.keys(files).sort().filter(k=>!deferred.has(k.split('/').at(-1).replace('.html',''))).map(k=>{
+  if(k.endsWith('/05-sudah-dibuat.html'))return files[k]+part('09-hasil')+
+    '<details class="wadah aj-secondary-details aj-gallery-details" id="tumbuh"><summary>Lihat lebih banyak contoh konten promosi</summary>'+
+    part('07-gaya-terbaru')+part('10-gaya')+'</details>'
+  if(k.endsWith('/18-harga.html'))return part('20-krem')+files[k]
+  return files[k]
+})
 const one=(s,p=document)=>p.querySelector(s)
 const all=(s,p=document)=>[...p.querySelectorAll(s)]
 const root=one('#landing')
@@ -510,4 +520,13 @@ for(const [selector,items] of [['#monet',media.gaya],['#gaya-terbaru',media.baru
  all('.gt-panah',wrap).forEach((b,i)=>b.onclick=()=>list.scrollBy({left:(i?1:-1)*stride(list),behavior:'smooth'}))
 }
 
-if(location.hash)requestAnimationFrame(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView())
+// Deep links into optional content remain usable when the gallery is collapsed.
+function revealSectionHash(){
+ const target=document.getElementById(location.hash.slice(1))
+ if(!target)return
+ let panel=target.closest('details')
+ while(panel){panel.open=true;panel=panel.parentElement?.closest('details')}
+ requestAnimationFrame(()=>target.scrollIntoView())
+}
+if(location.hash)revealSectionHash()
+addEventListener('hashchange',revealSectionHash)
