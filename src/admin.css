@@ -589,3 +589,84 @@ body.hajjiAdmin{
 .hajjiAdmin .dashboardAffiliateMetrics dt{font-size:12px;font-weight:600;color:var(--admin-muted);overflow-wrap:anywhere}
 .hajjiAdmin .dashboardAffiliateMetrics dd{font-size:clamp(18px,2vw,22px);font-weight:750;color:var(--admin-text);margin:0;line-height:1.2;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 @media(max-width:360px){.hajjiAdmin .dashboardAffiliateMetrics{gap:8px}.hajjiAdmin .dashboardAffiliateMetrics>div{padding:8px}}
+
+/* Align the superadmin's page frame with the landing page's 1120px .wadah.
+   Preserve all existing views and the private member/game styles. */
+@font-face{font-family:AJAdminText;src:url('../landing/autojualan/public/_next/static/media/be6419ffe34f1ed7-s.p.woff2') format('woff2');font-weight:400 800;font-style:normal;font-display:swap}
+body.hajjiAdmin{
+ --aj-admin-width:1120px;--aj-admin-gutter:16px;
+ width:100%;max-width:var(--aj-admin-width);margin-inline:auto;
+ font-family:AJAdminText,system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
+ font-size:14px;line-height:1.55;
+}
+.hajjiAdmin .adminTop{
+ max-width:var(--aj-admin-width);width:100%;margin-inline:auto;
+ padding:12px var(--aj-admin-gutter);gap:12px;
+}
+.hajjiAdmin .adminTop .brand{width:140px;min-width:140px;min-height:50px;background-size:140px auto}
+.hajjiAdmin .adminTop .brand>small{margin-top:50px;font-size:10px;line-height:1.2}
+.hajjiAdmin .notice{max-width:var(--aj-admin-width);margin:8px auto;padding-inline:var(--aj-admin-gutter)}
+.hajjiAdmin #console{max-width:var(--aj-admin-width);margin-inline:auto;padding-inline:var(--aj-admin-gutter)}
+.hajjiAdmin .workspace,.hajjiAdmin .panel{min-width:0;max-width:100%;border-radius:16px}
+.hajjiAdmin .workspace>.panel{padding:clamp(14px,2vw,20px)}
+.hajjiAdmin .login{max-width:420px;width:calc(100% - 2 * var(--aj-admin-gutter));margin:28px auto 16px;padding:24px}
+.hajjiAdmin h1,.hajjiAdmin .adminOverviewHeader h1{font-size:clamp(23px,2.5vw,30px);line-height:1.2;font-weight:800;letter-spacing:-.035em}
+.hajjiAdmin h2,.hajjiAdmin .adminSectionTitle{font-size:clamp(17px,1.8vw,21px);line-height:1.3;font-weight:750;letter-spacing:-.02em}
+.hajjiAdmin h3{font-size:15px;line-height:1.4}
+.hajjiAdmin .adminOverviewHeader{gap:10px}
+.hajjiAdmin .stats article,.hajjiAdmin .memberSummary article{padding:14px;gap:7px}
+.hajjiAdmin .stats strong,.hajjiAdmin .number{font-size:clamp(21px,2.35vw,27px);line-height:1.2}
+.hajjiAdmin .revenue{padding:20px;gap:8px}
+.hajjiAdmin .revenue strong{font-size:clamp(25px,3vw,35px)}
+.hajjiAdmin .auditCard{padding:18px}
+.hajjiAdmin .sectionHead{gap:10px}
+.hajjiAdmin .tableWrap{max-width:100%;min-width:0}
+.hajjiAdmin :is(.filters,.ticketFilters,.bankSettings,.settingsGrid,.programGrid,.quickGrid,.autoBankToolbar)>*{min-width:0}
+.hajjiAdmin :is(input,select,textarea){max-width:100%}
+.hajjiAdmin :is(.ticketActions,.autoActions,.sectionHead,.payBankActions){min-width:0;flex-wrap:wrap}
+.hajjiAdmin :is(.ticketActions,.autoActions,.sectionHead,.payBankActions) button{max-width:100%;white-space:normal}
+.hajjiAdmin .adminBottomNav a{font-weight:700}
+@media(min-width:1000px){
+ .hajjiAdmin #console:not([hidden]){grid-template-columns:180px minmax(0,1fr);column-gap:14px;padding:10px var(--aj-admin-gutter) 32px}
+ .hajjiAdmin #console>.adminBottomNav{top:84px;min-height:0;max-height:calc(100dvh - 100px);padding:14px 9px;gap:5px}
+ .hajjiAdmin .adminBottomNav a{padding:10px 9px;gap:9px;min-height:44px}
+ .hajjiAdmin .adminBottomNav a span{font-size:12px;white-space:normal;overflow-wrap:anywhere}
+ .hajjiAdmin .adminBottomNav a:last-child{margin-top:8px}
+ .hajjiAdmin #console>.workspace{padding:20px;min-height:0}
+ .hajjiAdmin .workspace>.panel{padding:0}
+ .hajjiAdmin #overview{gap:14px;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}
+ .hajjiAdmin #overview>.ticketStats{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+ .hajjiAdmin #overview>.stats:not(.ticketStats){grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .hajjiAdmin #overview>.revenue{min-height:170px}
+ .hajjiAdmin #overview .dashboardAffiliateMetrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .hajjiAdmin #overview .dashboardAffiliateMetrics>div{padding:9px}
+ /* The centered workspace is narrower than the previous full-screen layout.
+    Rows retain the responsive card format so actions don't crowd each other. */
+ .hajjiAdmin .ticketTableHead{display:none}
+ .hajjiAdmin .ticketTableRow{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px}
+ .hajjiAdmin .ticketTableRow .ticketCell:first-child{display:none}
+ .hajjiAdmin .ticketTableRow .ticketCell:nth-child(2),.hajjiAdmin .ticketTableRow .ticketCell:nth-child(5),.hajjiAdmin .ticketTableRow .ticketActions{grid-column:1/-1}
+ .hajjiAdmin .ticketTableRow .ticketMobileLabel{display:block!important}
+ .hajjiAdmin .ticketTableRow .ticketActions{justify-content:flex-start}
+}
+@media(min-width:768px) and (max-width:999px){
+ .hajjiAdmin #console{padding-top:10px}
+ .hajjiAdmin #console>.adminBottomNav{width:100%;margin:0 0 14px;gap:5px}
+ .hajjiAdmin #console>.adminBottomNav a{flex:1 1 100px;padding:9px;justify-content:center}
+ .hajjiAdmin .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:767px){
+ body.hajjiAdmin{--aj-admin-gutter:12px}
+ .hajjiAdmin #console{padding-top:8px;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+ .hajjiAdmin #console>.adminBottomNav{width:100%;max-width:var(--aj-admin-width)}
+ .hajjiAdmin .workspace>.panel{padding:13px}
+ .hajjiAdmin .adminTop{padding-block:10px}
+ .hajjiAdmin .adminTop .brand{width:120px;min-width:120px;min-height:45px;background-size:120px auto}
+ .hajjiAdmin .adminTop .brand>small{margin-top:43px}
+ .hajjiAdmin .stats article,.hajjiAdmin .memberSummary article{padding:10px}
+ .hajjiAdmin .sectionHead>div:first-child{flex-basis:180px}
+ .hajjiAdmin .memberSummary{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .hajjiAdmin .memberSummary article:first-child{grid-column:1/-1}
+ .hajjiAdmin .login{padding:20px}
+ .hajjiAdmin .adminBottomNav a span{font-size:clamp(9px,2.35vw,11px);line-height:1.1}
+}

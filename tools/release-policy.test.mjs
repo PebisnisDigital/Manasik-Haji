@@ -757,3 +757,12 @@ test('official member area preserves authentication; old route is retired, Magic
   assert.equal(invalid.status,303);assert.equal(invalid.headers.get('x-middleware-rewrite'),null);
  }
 });
+
+test('admin frame shares landing page width and preserves its dark theme at build',()=>{
+ const css=fs.readFileSync(new URL('../src/admin.css',import.meta.url),'utf8');
+ const brand=fs.readFileSync(new URL('../hajjiBrand.ts',import.meta.url),'utf8');
+ assert.match(css,/--aj-admin-width:1120px/);
+ assert.match(css,/font-family:AJAdminText/);
+ assert.ok(css.includes('/* AUTOJUALAN black, white and yellow admin theme'));
+ assert.ok(brand.includes("code.indexOf('/* AUTOJUALAN black, white and yellow admin theme')"));
+});

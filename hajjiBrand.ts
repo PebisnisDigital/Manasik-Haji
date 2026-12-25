@@ -217,7 +217,7 @@ export function hajjiBrand():Plugin{
   transform(code,id){const path=id.split('?')[0]!.replace(/\\/g,'/');if(!path.includes('/src/')||path.includes('/node_modules/'))return;
    if(path.endsWith('.css')){
     // Keep the shared legacy CSS branded, but never recolor the explicit superadmin theme.
-    const boundary=path.endsWith('/src/admin.css')?code.indexOf('/* HAJJI black and gold admin theme'):-1;
+    const boundary=path.endsWith('/src/admin.css')?code.indexOf('/* AUTOJUALAN black, white and yellow admin theme'):-1;
     return {code:boundary>=0?brandCSS(code.slice(0,boundary))+code.slice(boundary):brandCSS(code),map:null};
    }
    if(sceneFiles.test(path)||path.endsWith('/src/pwa.ts'))return {code:sceneColors(architectureColors(locationSigns(code,path),path)).replace(/tujuan hijau/g,'tujuan emas'),map:null};
