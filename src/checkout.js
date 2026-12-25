@@ -12,15 +12,18 @@ const dialog = el('checkout');
 const form = el('order-form');
 const invoice = el('invoice');
 const coupon = el('coupon');
+const applyCouponButton = el('apply-coupon');
+const couponFeedback = el('coupon-feedback');
 const method = el('method');
 const status = el('checkout-status');
 const quoteBanner = document.querySelector('[data-aj-quote-banner]');
 const money = (n) => 'Rp' + n.toLocaleString('id-ID');
 const ref = landingReferral(location);
-const pricingControls = '#coupon,#method,button[type="submit"]';
+const pricingControls = '#coupon,#apply-coupon,#method,button[type="submit"]';
 let ticket,
   offer,
   quote,
+  manualCoupon = null,
   activeId,
   loading,
   busy = false,
@@ -60,6 +63,7 @@ function checkedQuote(data) {
 }
 function displayOffer() {
   priceReady = renderCheckoutOffer(document, ticket, offer);
+  if (manualCoupon && priceReady) for (const node of document.querySelectorAll('[data-aj-quote-caption]')) node.textContent = 'Kupon sudah dihitung';
 }
 function clearOfferDisplay(caption = 'Harga belum tersedia. Muat ulang penawaran.') {
   priceReady = renderCheckoutOffer(document, null, null, caption);
@@ -67,18 +71,20 @@ function clearOfferDisplay(caption = 'Harga belum tersedia. Muat ulang penawaran
   el('coupon-label').textContent = 'Kupon otomatis';
   for (const node of document.querySelectorAll('[data-aj-checkout-discount]')) node.hidden = true;
 }
-async function loadSettings() {
+async function loadSettings(code = manualCoupon) {
   // Independent reads: the quote contains no participant data and creates no order.
   const [data, quoted] = await Promise.all([
     request(''),
-    request('/coupon', { reward_ref: ref }),
+    request('/coupon', code === null ? { reward_ref: ref } : { code }),
   ]);
   if (!Number.isInteger(data.ticket?.amount) || data.ticket.amount <= 0)
     throw Error('Harga belum tersedia.');
+  const next = checkedQuote(quoted);
+  if (data.ticket.amount !== next.amount + next.discount || (code !== null && next.code !== code))
+    throw Error('Harga atau kode kupon berubah. Muat ulang penawaran.');
   ticket = data.ticket;
-  offer = checkedQuote(quoted);
-  if (ticket.amount !== offer.amount + offer.discount)
-    throw Error('Harga baru tersedia. Muat ulang penawaran.');
+  offer = next;
+  manualCoupon = code;
   displayOffer();
 }
 function settings() {
@@ -104,6 +110,7 @@ function total() {
 function prepare() {
   quote = offer;
   coupon.value = offer.code;
+  showCouponFeedback('');
   total();
   renderPayments(ticket, method.value, value => {method.value = value;});
   form.hidden = false;
@@ -141,10 +148,61 @@ async function run(action) {
   } finally {
     for (const control of controls) control.disabled = loadingOffer && !succeeded;
     el('submit-order').textContent = el('submit-order').dataset?.readyLabel || (dialog.matches('#landing #beli #checkout[data-inline]') ? 'Daftar & Lanjut Pembayaran →' : 'Daftar Sekarang →');
-    el('submit-order').disabled = !priceReady || !ticket?.enabled || !method.value || !quote || (loadingOffer && !succeeded);
     busy = false;
+    syncCouponControls(loadingOffer && !succeeded);
     dialog.removeAttribute('aria-busy');
   }
+}
+// Main homepage opts in; older checkout pages and LP2 keep their automatic coupon.
+function normalizedCoupon() {
+  return coupon.value.trim().toUpperCase();
+}
+function isCouponDirty() {
+  return !!applyCouponButton && (!priceReady || normalizedCoupon() !== quote?.code);
+}
+function showCouponFeedback(message) {
+  if (!couponFeedback) return;
+  couponFeedback.textContent = message;
+  couponFeedback.hidden = !message;
+}
+function syncCouponControls(loadFailed = false) {
+  el('submit-order').disabled = busy || loadFailed || !priceReady || !ticket?.enabled || !method.value || !quote || isCouponDirty();
+  if (applyCouponButton) {
+    coupon.disabled = busy || !ticket;
+    applyCouponButton.disabled = busy || !ticket || !isCouponDirty();
+  }
+}
+if (applyCouponButton) {
+  coupon.addEventListener('input', () => {
+    showCouponFeedback(isCouponDirty() ? 'Klik Terapkan untuk menghitung ulang harga.' : '');
+    syncCouponControls();
+  });
+  coupon.addEventListener('keydown', event => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      if (!applyCouponButton.disabled) applyCouponButton.click();
+    }
+  });
+  applyCouponButton.onclick = () => {
+    if (busy || !isCouponDirty()) return;
+    const code = normalizedCoupon();
+    if (!/^[A-Z0-9_-]{2,30}$/.test(code)) {
+      showCouponFeedback('Masukkan kode kupon yang valid.');
+      return;
+    }
+    void run(async () => {
+      try {
+        await loadSettings(code);
+        prepare();
+        status.textContent = '';
+      } catch (error) {
+        status.textContent = '';
+        showCouponFeedback(error instanceof TypeError || error.name === 'TimeoutError'
+          ? 'Koneksi terputus. Coba terapkan kembali.'
+          : error.message);
+      }
+    });
+  };
 }
 async function setup() {
   el('retry-settings').hidden = true;
@@ -159,7 +217,9 @@ function resetCheckout() {
   revision++;
   clearInterval(timer);
   activeId = null;
+  manualCoupon = null;
   form.reset();
+  showCouponFeedback('');
   delete invoice.dataset.shown;
   method.replaceChildren();
   clearOfferDisplay('Memuat harga…');

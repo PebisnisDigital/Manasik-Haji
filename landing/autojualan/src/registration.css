@@ -110,3 +110,11 @@
 #landing #checkout #payment-options[data-picker=dropdown]{display:block;margin:10px 0 0}
 #landing #checkout #payment-select{box-sizing:border-box;display:block;width:100%;min-width:0;min-height:52px;padding:12px 38px 12px 14px;appearance:auto;background:#fff!important;color:#121212;border:1px solid #888;border-radius:12px;font:inherit;font-size:16px;font-weight:750;cursor:pointer;box-shadow:none!important}
 #landing #checkout #payment-select:focus-visible{outline:2px solid #111;outline-offset:3px;box-shadow:0 0 0 3px #ffea00!important}
+
+/* Compact, editable coupon inside the existing price summary. */
+#landing #checkout .beli-coupon-edit{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch}
+#landing #checkout .beli-coupon-edit input{box-sizing:border-box;min-width:0;width:100%;min-height:46px;padding:10px 12px;color:#121212;background:#fff!important;border:1px solid #888;border-radius:10px;font:inherit;font-size:16px;font-weight:750;text-transform:uppercase}
+#landing #checkout .beli-coupon-edit button{min-height:46px;padding:8px 12px;background:#ffea00;color:#121212;border:2px solid #121212;border-radius:10px;font:inherit;font-size:.88rem;font-weight:850;cursor:pointer;white-space:nowrap}
+#landing #checkout .beli-coupon-edit button:disabled{opacity:.65;cursor:default}
+#landing #checkout #coupon-feedback{font-size:.85rem;line-height:1.35;margin:0;color:#9b2424;font-weight:700}
+#landing #checkout #coupon-feedback[hidden]{display:none!important}
