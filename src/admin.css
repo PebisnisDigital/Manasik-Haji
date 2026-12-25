@@ -740,3 +740,12 @@ body.hajjiAdmin{font-size:13px;line-height:1.45}
  .hajjiAdmin .adminOverviewHeader .overviewRefresh{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
  .hajjiAdmin input:not([type=checkbox]):not([type=radio]),.hajjiAdmin select,.hajjiAdmin textarea{font-size:16px}
 }
+
+/* Harga otomatis stays within the existing compact admin pricing dialog. */
+.priceScheduleAdmin{border:1px solid currentColor;border-radius:12px;padding:12px;margin:16px 0;display:grid;gap:10px;min-width:0}
+.priceScheduleAdmin h3,.priceScheduleAdmin p{margin:0}
+.priceScheduleSummary{font-weight:700}
+.priceScheduleForm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.priceScheduleForm :is(input,select){width:100%;min-width:0;box-sizing:border-box}
+.priceScheduleForm :is(p,button){grid-column:1/-1}
+@media(max-width:480px){.priceScheduleForm{grid-template-columns:minmax(0,1fr)}}

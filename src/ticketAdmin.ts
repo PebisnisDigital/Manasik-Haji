@@ -46,7 +46,8 @@ export function mountTicketAdmin(onDashboard?:(loaded:boolean)=>void){
  function paragraph(t:string){const p=document.createElement('p');p.textContent=t;return p;}
  function actionArea(){const a=document.createElement('div');a.className='ticketActions';return a;}
  type Promo={code:string;kind:'fixed'|'percent';value:number;enabled:boolean};
- type Pricing={price:number;coupons:Promo[]};
+ type PriceSchedule={enabled:boolean;step_amount:number;cadence:'day'|'week'|'month'|'year';first_at:string|null;ceiling:number;next_at:string|null;next_price:number|null};
+ type Pricing={price:number;coupons:Promo[];schedule?:PriceSchedule};
  const pricingLink=document.createElement('button');pricingLink.type='button';pricingLink.className='secondary';pricingLink.style.cssText='width:100%;margin:12px 0;text-align:left;padding:16px';pricingLink.textContent='Harga & Kode Kupon AUTOJUALAN  ›';$('settings').querySelector('.payment')?.before(pricingLink);
  const supportLink=document.createElement('button');supportLink.type='button';supportLink.className='secondary';supportLink.style.cssText=pricingLink.style.cssText;supportLink.textContent='Grup WhatsApp Member  ›';pricingLink.after(supportLink);
  let supportGeneration=0;
@@ -71,7 +72,32 @@ export function mountTicketAdmin(onDashboard?:(loaded:boolean)=>void){
    if(!valid())return;dialog.replaceChildren();const heading=document.createElement('h2');heading.textContent='Harga & Kode Kupon AUTOJUALAN';dialog.append(heading,paragraph('Berlaku untuk pendaftaran baru AUTOJUALAN, termasuk pilihan bonus game. Tagihan lama tetap menggunakan nominal sebelumnya.'));
    const msg=paragraph('Harga aktif: '+money(s.price));msg.dataset.pricingNotice='';msg.setAttribute('role','status');dialog.append(msg);
    const priceForm=document.createElement('form');priceForm.innerHTML='<label>Harga pendaftaran (Rp)<input name="price" type="number" min="10000" max="999999" step="1" required></label><button class="primary">Simpan harga</button>';const price=priceForm.elements.namedItem('price') as HTMLInputElement;price.value=String(s.price);
-   priceForm.onsubmit=async ev=>{ev.preventDefault();const b=priceForm.querySelector('button')!;b.disabled=true;await run('pricing-save',{price:Number(price.value)});b.disabled=false;};dialog.append(priceForm);
+   priceForm.onsubmit=async ev=>{ev.preventDefault();const b=priceForm.querySelector('button')!;if(s.schedule?.enabled&&!confirm('Simpan harga manual dan hentikan jadwal kenaikan otomatis?'))return;b.disabled=true;await run('pricing-save',{price:Number(price.value)});b.disabled=false;};dialog.append(priceForm);
+   const schedule=s.schedule;
+   if(schedule){
+    const box=document.createElement('section');box.className='priceScheduleAdmin';
+    const title=document.createElement('h3');title.textContent='Kenaikan harga otomatis';box.append(title);
+    const when=(v:string)=>new Intl.DateTimeFormat('id-ID',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Jakarta'}).format(new Date(v))+' WIB';
+    const summary=paragraph(schedule.enabled?(schedule.next_at&&schedule.next_price!==null?'Aktif · '+money(schedule.next_price)+' pada '+when(schedule.next_at):'Batas harga tercapai.'):'Nonaktif');summary.className='priceScheduleSummary';box.append(summary);
+    const schedForm=document.createElement('form');schedForm.className='priceScheduleForm';
+    schedForm.innerHTML='<label>Kenaikan tiap periode (Rp)<input name="step_amount" type="number" min="1" max="989999" step="1" required></label><label>Periode<select name="cadence"><option value="day">Setiap hari</option><option value="week">Setiap minggu</option><option value="month">Setiap bulan</option><option value="year">Setiap tahun</option></select></label><label>Kenaikan pertama (WIB)<input name="first_at" type="datetime-local" required></label><label>Batas harga normal (Rp)<input name="ceiling" type="number" max="999999" step="1" required></label><p class="muted" data-schedule-preview></p><button class="primary" type="submit">Simpan &amp; aktifkan jadwal</button>';
+    const step=schedForm.elements.namedItem('step_amount') as HTMLInputElement;
+    const cadence=schedForm.elements.namedItem('cadence') as HTMLSelectElement;
+    const start=schedForm.elements.namedItem('first_at') as HTMLInputElement;
+    const cap=schedForm.elements.namedItem('ceiling') as HTMLInputElement;
+    const submit=schedForm.querySelector('button')!;
+    const wib=(d:Date)=>new Date(d.getTime()+7*3600000).toISOString().slice(0,16);
+    start.min=wib(new Date(Date.now()+60000));start.value=schedule.next_at?wib(new Date(schedule.next_at)):wib(new Date(Date.now()+86400000));
+    step.value=String(schedule.step_amount);cadence.value=schedule.cadence;
+    cap.min=String(s.price+1);cap.value=String(Math.max(s.price+1,schedule.ceiling));
+    const preview=()=>{const next=Math.min(Number(cap.value),s.price+Number(step.value));schedForm.querySelector('[data-schedule-preview]')!.textContent=next>s.price?'Harga normal berikutnya: '+money(next)+'. Kupon dan komisi tetap mengikuti aturan yang berlaku.':'Batas harga harus lebih tinggi dari harga saat ini.';};
+    schedForm.oninput=preview;preview();
+    if(s.price>=999999){submit.disabled=true;box.append(paragraph('Harga sudah mencapai batas sistem.'));}
+    schedForm.onsubmit=async ev=>{ev.preventDefault();if(!valid()||submit.disabled)return;submit.disabled=true;await run('price-schedule-save',{step_amount:Number(step.value),cadence:cadence.value,first_at:start.value,ceiling:Number(cap.value)});submit.disabled=false;};
+    box.append(schedForm);
+    if(schedule.enabled)box.append(button('Hentikan jadwal',()=>void run('price-schedule-stop')));
+    dialog.append(box);
+   }
    const subtitle=document.createElement('h3');subtitle.textContent='Kupon pusat (non-afiliasi)';dialog.append(subtitle,paragraph('Kupon pusat tidak menghasilkan komisi sendiri. Kode affiliate, termasuk kode lama HJ-, dikelola di menu Affiliate.'));
    const f=document.createElement('form');f.innerHTML='<label>Kode kupon<input name="code" required minlength="2" maxlength="30" pattern="[A-Za-z0-9_\\-]{2,30}" autocomplete="off" placeholder="PROMOHEMAT"></label><label>Jenis potongan<select name="kind"><option value="fixed">Nominal (Rp)</option><option value="percent">Persentase (%)</option></select></label><label>Nilai potongan<input name="value" type="number" min="1" step="1" required></label><label class="check"><input name="enabled" type="checkbox" checked> Kupon aktif</label><p class="muted" data-preview></p><button class="primary">Simpan kupon</button>';
    const code=f.elements.namedItem('code') as HTMLInputElement,kind=f.elements.namedItem('kind') as HTMLSelectElement,value=f.elements.namedItem('value') as HTMLInputElement,enabled=f.elements.namedItem('enabled') as HTMLInputElement;

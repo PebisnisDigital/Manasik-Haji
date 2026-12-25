@@ -23,9 +23,12 @@
     #landing #harga #checkout .beli-kupon-pay {padding-top:7px}
     #landing #harga #checkout #total {font-size:clamp(1.3rem,5vw,1.7rem)}
     #landing #harga #checkout #submit-order {min-height:48px;padding-block:10px;margin:2px 0 0}
+    #landing #harga .aj-price-countdown:not([hidden]) {display:grid;gap:5px;padding:12px;border:2px solid #151515;background:#ffe000;color:#151515;border-radius:10px;text-align:center;box-shadow:3px 3px 0 #151515;font-size:.88rem;line-height:1.35}
+    #landing #harga .aj-price-countdown strong {font-size:1.12rem}
+    #landing #harga .aj-price-countdown time {font-size:1.32rem;font-weight:850;letter-spacing:.035em;font-variant-numeric:tabular-nums}
     @media(min-width:620px) {
       #landing #harga #checkout #order-form {grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px}
-      #landing #harga #checkout #order-form > :is(.beli-field:first-child,.beli-methods,.beli-kupon,#registration-data-notice,#submit-order) {grid-column:1/-1}
+      #landing #harga #checkout #order-form > :is(.beli-field:first-child,.beli-methods,.beli-kupon,.aj-price-countdown,#registration-data-notice,#submit-order) {grid-column:1/-1}
     }
   </style>
   <span class="tangan">Sekali bayar · tanpa langganan</span>
@@ -56,6 +59,11 @@
             <p class="beli-kupon-row" data-aj-checkout-discount hidden><span>Potongan kupon</span><b id="discount">—</b></p>
             <p class="beli-kupon-row beli-kupon-pay"><span>Total bayar</span><b id="total">—</b></p>
           </div>
+          <aside class="aj-price-countdown" id="price-countdown" hidden>
+            <strong id="price-next-label"></strong>
+            <time id="price-countdown-time" aria-label="Waktu tersisa"></time>
+            <span id="price-next-date"></span>
+          </aside>
           <p id="registration-data-notice" class="aj-registration-data-notice">Dengan klik Daftar, kamu menyetujui penggunaan data untuk pendaftaran, pembayaran, dan pencatatan referral.</p>
           <button aria-describedby="registration-data-notice" class="kl-btn kl-btn-ink beli-wide" id="submit-order" data-ready-label="DAFTAR SEKARANG GASKAN !" type="submit" disabled>DAFTAR SEKARANG GASKAN !</button>
         </form>

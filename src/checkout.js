@@ -17,6 +17,7 @@ const couponFeedback = el('coupon-feedback');
 const method = el('method');
 const status = el('checkout-status');
 const quoteBanner = document.querySelector('[data-aj-quote-banner]');
+const priceCountdown = el('price-countdown');
 // Main landing page only: completed registration opens its existing invoice in a modal.
 // Legacy and LP2 checkouts have no such dialog, so their prior behavior stays unchanged.
 const paymentPopup = el('payment-confirmation');
@@ -64,6 +65,45 @@ let ticket,
   priceReady = false,
   revision = 0,
   timer;
+let priceDeadline = null, refreshAfter = 0;
+const priceExpired = () => priceDeadline !== null && performance.now() >= priceDeadline;
+function syncPriceCountdown() {
+  if (!priceCountdown) return;
+  priceCountdown.hidden = true;
+  priceDeadline = null;
+  const schedule = offer?.price_schedule;
+  const remaining = Date.parse(schedule?.next_at) - Date.parse(schedule?.server_now);
+  if (!priceReady || activeId || !Number.isFinite(remaining) || remaining <= 0 ||
+      !Number.isInteger(schedule?.next_amount) || schedule.next_amount < offer.amount) return;
+  priceDeadline = performance.now() + remaining;
+  refreshAfter = 0;
+  el('price-next-label').textContent = (schedule.next_amount > offer.amount ? 'Harga akan naik jadi ' : 'Harga berikutnya ') + money(schedule.next_amount);
+  el('price-next-date').textContent = new Intl.DateTimeFormat('id-ID',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Jakarta'}).format(new Date(schedule.next_at))+' WIB · dengan kupon saat ini';
+  priceCountdown.hidden = false;
+  updatePriceCountdown();
+}
+function updatePriceCountdown() {
+  if (!priceCountdown || priceDeadline === null || activeId) return;
+  const seconds=Math.max(0,Math.ceil((priceDeadline-performance.now())/1000));
+  const days=Math.floor(seconds/86400),hours=Math.floor(seconds/3600)%24,minutes=Math.floor(seconds/60)%60;
+  const pad=n=>String(n).padStart(2,'0');
+  el('price-countdown-time').textContent=(days?days+' hari ':'')+pad(hours)+':'+pad(minutes)+':'+pad(seconds%60);
+  if(seconds>0||busy||document.hidden||form.hidden||performance.now()<refreshAfter)return;
+  priceReady=false;syncCouponControls();
+  refreshAfter=performance.now()+20000;
+  el('price-next-label').textContent='Memperbarui harga…';
+  const draft=isCouponDirty()&&normalizedCoupon()!==quote?.code?coupon.value:null;
+  void run(async()=>{
+    await loadSettings();
+    prepare();
+    if(draft!==null){coupon.value=draft;showCouponFeedback('Klik Terapkan untuk menghitung ulang harga.');}
+    status.textContent='Harga terbaru sudah diperbarui.';
+  });
+}
+if(priceCountdown){
+  setInterval(updatePriceCountdown,1000);
+  document.addEventListener('visibilitychange',updatePriceCountdown);
+}
 
 async function request(action, body) {
   const version = revision;
@@ -97,10 +137,12 @@ function checkedQuote(data) {
 }
 function displayOffer() {
   priceReady = renderCheckoutOffer(document, ticket, offer);
+  syncPriceCountdown();
   if (manualCoupon && priceReady) for (const node of document.querySelectorAll('[data-aj-quote-caption]')) node.textContent = 'Kupon sudah dihitung';
 }
 function clearOfferDisplay(caption = 'Harga belum tersedia. Muat ulang penawaran.') {
   priceReady = renderCheckoutOffer(document, null, null, caption);
+  if(priceCountdown){priceCountdown.hidden=true;priceDeadline=null;}
   for (const id of ['coupon-name', 'base', 'discount', 'total']) el(id).textContent = '—';
   el('coupon-label').textContent = 'Kupon otomatis';
   for (const node of document.querySelectorAll('[data-aj-checkout-discount]')) node.hidden = true;
@@ -200,7 +242,7 @@ function showCouponFeedback(message) {
   couponFeedback.hidden = !message;
 }
 function syncCouponControls(loadFailed = false) {
-  el('submit-order').disabled = busy || loadFailed || !priceReady || !ticket?.enabled || !method.value || !quote || isCouponDirty();
+  el('submit-order').disabled = busy || loadFailed || priceExpired() || !priceReady || !ticket?.enabled || !method.value || !quote || isCouponDirty();
   if (applyCouponButton) {
     coupon.disabled = busy || !ticket;
     applyCouponButton.disabled = busy || !ticket || !isCouponDirty();
@@ -382,6 +424,7 @@ function paint(data) {
   activeId = r.id;
   form.hidden = true;
   if (quoteBanner) quoteBanner.hidden = true;
+  if(priceCountdown){priceCountdown.hidden=true;priceDeadline=null;}
   invoice.hidden = false;
   invoice.replaceChildren();
   invoice.classList.toggle('manual-invoice', r.payment_method !== 'qris' && r.status !== 'approved');
@@ -542,7 +585,7 @@ function paint(data) {
 }
 form.onsubmit = async (e) => {
   e.preventDefault();
-  if (busy || form.querySelector('button[type="submit"]').disabled) return;
+  if (busy || form.querySelector('button[type="submit"]').disabled || priceExpired()) {updatePriceCountdown();return;}
   const identity = {
     name: el('full-name').value.trim(),
     email: el('email').value.trim().toLowerCase(),
