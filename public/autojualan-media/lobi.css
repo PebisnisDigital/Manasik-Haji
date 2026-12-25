@@ -91,7 +91,7 @@ body:not(.lobby-playing) #fallback3d .inner{padding-top:98px}
  .world .arenaLookPad{right:max(12px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom))}
  .world-status[data-route]{max-width:calc(100% - 190px);bottom:max(19px,env(safe-area-inset-bottom));font-size:.64rem}
 }
-@media(max-width:330px){.lobby-menu{display:grid;grid-template-columns:repeat(4,36px);row-gap:18px}html body .world button.lobby-map{top:12px}body:not(.lobby-playing) #fallback3d .inner{padding-top:130px}}
+@media(max-width:385px){.lobby-menu{display:grid;grid-template-columns:repeat(5,36px);row-gap:18px}html body .world button.lobby-map{top:12px}body:not(.lobby-playing) #fallback3d .inner{padding-top:130px}}
 
 /* Keep the fallback out of the initial paint; only show it after WebGL fails. */
 html body[data-lobby-entry="boot"]{min-height:100dvh;background:#b8d9ea!important}

@@ -15,7 +15,7 @@ type Wallet={earned:number;paid:number;reserved:number;available:number;shortfal
 type Buyer={id:string;name:string;program:string;status:string;amount:number;commission:number;created:string};
 type ParentCoupon={code:string;kind:'fixed'|'percent';value:number;discount:number};
 type Referral={payout_inbox?:PayoutInbox;bank_profile?:BankProfile|null;parent_coupon_code?:string|null;parent_coupons?:ParentCoupon[];coupon_code?:string;member_id?:string;member_name?:string;buyers?:Buyer[];wallet?:Wallet;payout_enabled?:boolean;payout_minimum?:number;can_withdraw?:boolean;withdrawals?:Withdrawal[];code:string;requested:boolean;eligible:boolean;enabled:boolean;discount:number;commission_percent:number;referrals:number;paid_referrals:number;earned:number};
-const viewMode=new URLSearchParams(location.search).get('view'),affiliateOnly=viewMode==='affiliate',commissionOnly=viewMode==='commission',fullView=!affiliateOnly&&!commissionOnly;
+const viewMode=new URLSearchParams(location.search).get('view'),affiliateOnly=viewMode==='affiliate',commissionOnly=viewMode==='commission',networkOnly=viewMode==='jaringan',fullView=!affiliateOnly&&!commissionOnly&&!networkOnly;
 const $=(id:string)=>document.getElementById(id)!;const money=(n:number)=>'Rp'+n.toLocaleString('id-ID');
 const notice=$('affiliateNotice'),form=$('editAffiliate') as HTMLFormElement,field=$('customCode') as HTMLInputElement,requestButton=$('requestAffiliate') as HTMLButtonElement,copyCode=$('copyCode') as HTMLButtonElement,copyLink=$('copyLink') as HTMLButtonElement;
 const couponForm=$('editCoupon') as HTMLFormElement,couponField=$('customCoupon') as HTMLInputElement,wa=$('withdrawWhatsApp') as HTMLAnchorElement;
@@ -188,6 +188,7 @@ withdrawForm.onsubmit=async e=>{e.preventDefault();if(submitting||bankSaving||!w
 async function bootAffiliate(){
  const params=new URLSearchParams(location.search),view=params.get('view');
  if(params.get('embedded')==='1'&&window.parent!==window){document.body.classList.add('affiliateEmbedded');}
+ if(view==='jaringan'){document.body.dataset.affiliateView=view;$('affiliateData').hidden=true;$('affiliateHeading').textContent='Jaringan Saya';$('affiliateOverline').hidden=true;document.title='Jaringan — AUTOJUALAN';const back=document.querySelector<HTMLAnchorElement>('header a:last-child');if(back){back.href='/member-area';back.textContent='Kembali ke Member Area';}}
  if(view==='affiliate'||view==='commission'){
   document.body.dataset.affiliateView=view;
   $('affiliatePromotion').hidden=view==='commission';
@@ -202,13 +203,14 @@ async function bootAffiliate(){
   if(!token||!/^[a-f0-9]{64}$/.test(token)){notice.textContent='Magic Link affiliate tidak valid. Gunakan tautan lengkap dari admin.';return;}
   if(location.origin==='https://hajji.digital'){
    const dest=new URL('/affiliate.html?access=1',APP_ORIGIN);
-   if(view==='affiliate'||view==='commission')dest.searchParams.set('view',view);
+   if(view==='affiliate'||view==='commission'||view==='jaringan')dest.searchParams.set('view',view);
    dest.hash='token='+token;
    location.replace(dest.href);return;
   }
-  try{const res=await fetch('/api/registration/redeem',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({token}),signal:timeoutSignal(8000)});const data=await res.json();if(!res.ok||data.registration?.status!=='approved'||data.registration.access_suspended)throw Error(data.error||'Magic Link affiliate belum aktif.');window.history.replaceState(null,'',location.pathname);}
+  try{const res=await fetch('/api/registration/redeem',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({token}),signal:timeoutSignal(8000)});const data=await res.json();if(!res.ok||data.registration?.status!=='approved'||data.registration.access_suspended)throw Error(data.error||'Magic Link affiliate belum aktif.');window.history.replaceState(null,'',location.pathname+(networkOnly?'?view=jaringan':''));}
   catch(e){notice.textContent=e instanceof Error?e.message:'Akses affiliate gagal. Buka kembali Magic Link dari admin.';return;}
  }
+ if(networkOnly){const {mountMemberNetwork}=await import('./memberNetwork.ts');mountMemberNetwork($('memberNetwork'),notice);return;}
  await run();
 }
-void bootAffiliate().then(()=>{if(!affiliateOnly)mountMemberSupportShortcut();});
+void bootAffiliate().then(()=>{if(!affiliateOnly&&!networkOnly)mountMemberSupportShortcut();});
