@@ -5,6 +5,7 @@ import './manual-invoice.css'
 import './registration.css'
 import './day.css'
 import './theme-switch.css'
+import './hormozi.css'
 import {initTheme} from './theme-switch.js'
 
 // Setiap bagian halaman dapat diedit terpisah di folder bagian.
@@ -87,7 +88,12 @@ dailyGalleryStyle.textContent=`
  }
 `
 document.head.append(dailyGalleryStyle)
-const sections=Object.keys(files).sort().map(k=>files[k])
+// LP2 uses a shorter offer-led sequence; primary landing page is untouched.
+const order=['00-navigasi','01-hero','01a-tentang-autojualan','01c-cara-kerja-affiliate','01bb-produk-affiliate','11-bahasa','05-sudah-dibuat','03-bukti','07-gaya-terbaru','06-monet','01b-alasan-ikut','12-fitur','12a-bonus-ebook','16-cerita-panjang','20-krem','18-harga','21-penutup','99-footer']
+const sections=order.map(k=>files['./bagian/'+k+'.html'])
+const more=order.indexOf('07-gaya-terbaru')
+sections[more]='<div class="wadah h2-gallery-more"><details class="h2-more"><summary>Lihat 18 contoh konten lainnya</summary>'+sections[more]+'</details></div>'
+
 const one=(s,p=document)=>p.querySelector(s)
 const all=(s,p=document)=>[...p.querySelectorAll(s)]
 const root=one('#landing')
@@ -499,6 +505,7 @@ function initDailyGallery(wrap,items){
 }
 for(const [selector,items] of [['#monet',media.gaya],['#gaya-terbaru',media.baru]]){
  const wrap=one(selector)
+ if(!wrap)continue
  if(selector==='#gaya-terbaru'){initDailyGallery(wrap,items);continue}
  all('.gt-kartu',wrap).forEach((card,i)=>{
   observe.observe(one('video',card));card.onclick=()=>showMovie(items[i],card)
