@@ -21,6 +21,11 @@
           <div class="beli-field"><label for="full-name">Nama lengkap</label><input type="text" placeholder="Nama kamu" id="full-name" autocomplete="name" required minlength="2" maxlength="60"></div>
           <div class="beli-field"><label for="email">Email</label><input type="email" placeholder="kamu@email.com" id="email" autocomplete="email" inputmode="email" required maxlength="150"></div>
           <div class="beli-field"><label for="whatsapp">Nomor WhatsApp</label><input type="tel" placeholder="08xxxxxxxxxx" id="whatsapp" autocomplete="tel" inputmode="tel" required maxlength="24"></div>
+          <fieldset class="beli-methods" id="payment-methods" hidden>
+            <legend>Pilih metode pembayaran</legend>
+            <div class="beli-channels" id="payment-options" data-picker="dropdown"></div>
+            <input type="hidden" id="method">
+          </fieldset>
           <div class="beli-kupon" aria-live="polite">
             <p class="beli-kupon-head"><span class="beli-kupon-tag" aria-hidden="true">%</span><span id="coupon-label">Kupon otomatis</span><b id="coupon-name">—</b></p>
             <input type="hidden" id="coupon">
@@ -28,12 +33,7 @@
             <p class="beli-kupon-row" data-aj-checkout-discount hidden><span>Potongan kupon</span><b id="discount">—</b></p>
             <p class="beli-kupon-row beli-kupon-pay"><span>Total bayar</span><b id="total">—</b></p>
           </div>
-          <fieldset class="beli-methods" id="payment-methods" hidden>
-            <legend>Pilih metode pembayaran</legend>
-            <div class="beli-channels" id="payment-options" data-picker="dropdown"></div>
-            <input type="hidden" id="method">
-          </fieldset>
-          <button class="kl-btn kl-btn-ink beli-wide" id="submit-order" type="submit" disabled>Daftar &amp; Lanjut Pembayaran →</button>
+          <button class="kl-btn kl-btn-ink beli-wide" id="submit-order" data-ready-label="DAFTAR SEKARANG GASKAN !" type="submit" disabled>DAFTAR SEKARANG GASKAN !</button>
         </form>
         <dialog id="registration-consent" aria-labelledby="registration-consent-title" aria-describedby="registration-consent-text">
           <h3 id="registration-consent-title">Konfirmasi pendaftaran</h3>
