@@ -4,6 +4,7 @@ import { renderPayments, checkoutSnapshot } from './inlinePayments.js';
 import { ADMIN_WHATSAPP, manualConfirmationUrl } from './registrationHandoff.ts';
 import { manualInvoicePrices } from './manualInvoicePrices.js';
 import { landingReferral } from './landingReferral.js';
+import { renderCheckoutOffer } from './checkoutOfferDisplay.js';
 
 const el = (id) => document.getElementById(id);
 const dialog = el('checkout');
@@ -12,6 +13,7 @@ const invoice = el('invoice');
 const coupon = el('coupon');
 const method = el('method');
 const status = el('checkout-status');
+const quoteBanner = document.querySelector('[data-aj-quote-banner]');
 const money = (n) => 'Rp' + n.toLocaleString('id-ID');
 const ref = landingReferral(location);
 const pricingControls = '#coupon,#method,button[type="submit"]';
@@ -21,6 +23,7 @@ let ticket,
   activeId,
   loading,
   busy = false,
+  priceReady = false,
   revision = 0,
   timer;
 
@@ -55,14 +58,13 @@ function checkedQuote(data) {
   return q;
 }
 function displayOffer() {
-  const amounts = {
-    normal: money(ticket.amount),
-    promo: money(offer.amount),
-    saving: money(offer.discount),
-    percent: '−' + Math.round((100 * offer.discount) / ticket.amount) + '%',
-  };
-  for (const node of document.querySelectorAll('[data-amount]'))
-    node.textContent = amounts[node.dataset.amount];
+  priceReady = renderCheckoutOffer(document, ticket, offer);
+}
+function clearOfferDisplay(caption = 'Harga belum tersedia. Muat ulang penawaran.') {
+  priceReady = renderCheckoutOffer(document, null, null, caption);
+  for (const id of ['coupon-name', 'base', 'discount', 'total']) el(id).textContent = '—';
+  el('coupon-label').textContent = 'Kupon otomatis';
+  for (const node of document.querySelectorAll('[data-aj-checkout-discount]')) node.hidden = true;
 }
 async function loadSettings() {
   // Independent reads: the quote contains no participant data and creates no order.
@@ -80,16 +82,20 @@ async function loadSettings() {
 }
 function settings() {
   if (!loading)
-    loading = loadSettings().finally(() => {
+    loading = loadSettings().catch(error => {
+      clearOfferDisplay();
+      throw error;
+    }).finally(() => {
       loading = null;
     });
   return loading;
 }
 function total() {
   el('coupon-name').textContent = quote?.code || '—';
-  el('coupon-label').textContent = quote ? 'Kupon terpasang' : 'Kupon otomatis';
+  el('coupon-label').textContent = quote?.discount > 0 ? 'Kupon terpakai' : 'Kupon otomatis';
   el('base').textContent = money(ticket.amount);
   el('discount').textContent = quote ? money(quote.discount) : '—';
+  for (const node of document.querySelectorAll('[data-aj-checkout-discount]')) node.hidden = !(quote?.discount > 0);
   el('total').textContent = quote
     ? money(quote.amount)
     : 'Terapkan kupon dahulu';
@@ -133,8 +139,8 @@ async function run(action) {
     }
   } finally {
     for (const control of controls) control.disabled = loadingOffer && !succeeded;
-    el('submit-order').textContent = dialog.matches('#landing #beli #checkout[data-inline]') ? 'Lanjut ke Pembayaran →' : 'Daftar Sekarang →';
-    el('submit-order').disabled = !ticket?.enabled || !method.value || !quote || (loadingOffer && !succeeded);
+    el('submit-order').textContent = dialog.matches('#landing #beli #checkout[data-inline]') ? 'Daftar & Lanjut Pembayaran →' : 'Daftar Sekarang →';
+    el('submit-order').disabled = !priceReady || !ticket?.enabled || !method.value || !quote || (loadingOffer && !succeeded);
     busy = false;
     dialog.removeAttribute('aria-busy');
   }
@@ -155,7 +161,8 @@ function resetCheckout() {
   form.reset();
   delete invoice.dataset.shown;
   method.replaceChildren();
-  for (const id of ['base', 'discount', 'total']) el(id).textContent = '—';
+  clearOfferDisplay('Memuat harga…');
+  if (quoteBanner) quoteBanner.hidden = false;
   form.hidden = invoice.hidden = true;
   invoice.replaceChildren();
   status.textContent = '';
@@ -274,6 +281,7 @@ function paint(data) {
     throw Error('Tagihan belum tersedia. Periksa kembali data peserta.');
   activeId = r.id;
   form.hidden = true;
+  if (quoteBanner) quoteBanner.hidden = true;
   invoice.hidden = false;
   invoice.replaceChildren();
   invoice.classList.toggle('manual-invoice', r.payment_method !== 'qris' && r.status !== 'approved');
@@ -377,18 +385,18 @@ function paint(data) {
     if (r.status === 'reported') {
       message.append(node('p', 'Bukti pembayaran sedang menunggu verifikasi admin. Tidak perlu transfer ulang.'));
     } else {
-      const price = node('p', 'Pendaftaran AUTOJUALAN');
+      const price = node('div', '');
+      price.className = 'aj-invoice-summary';
+      const amount = node('strong', money(prices.total));
+      amount.className = 'aj-invoice-amount';
+      price.append(node('p', 'Total transfer'), amount);
       if (prices.normal !== null && prices.normal > prices.total) {
-        price.append(document.createElement('br'), document.createTextNode('Harga Normal : '), node('del', money(prices.normal)));
-        price.append(document.createElement('br'), document.createTextNode('Total setelah kupon '), node('strong', money(prices.total)));
-      } else {
-        price.append(document.createElement('br'), document.createTextNode('Harga tiket : '), node('strong', money(prices.total)));
+        const normal = node('p', 'Harga normal ');
+        normal.append(node('s', money(prices.normal)));
+        price.append(normal);
       }
-      message.append(price);
-      const destination = node('p', 'Silahkan Tf ');
-      destination.append(node('strong', money(prices.total)), document.createElement('br'), document.createTextNode('ke REKENING :'));
-      message.append(destination, bankAccountCard(bank));
-      message.append(node('p', 'Jika sudah tf, harap segera kirim buktinya ke saya ya kak, biar saya bisa proses pendaftarannya dengan cepat dan sat set.'), node('p', 'Ditunggu 😉'));
+      message.append(price, node('p', 'Transfer tepat sesuai nominal tagihan ke rekening ini:'), bankAccountCard(bank));
+      message.append(node('p', 'Setelah transfer, kirim bukti pembayaran ke admin. Akses member diberikan setelah pembayaran terverifikasi.'));
     }
     invoice.append(message);
     link('Kirim bukti transfer ke admin', manualConfirmationUrl(r, bank, true), true);
@@ -505,6 +513,7 @@ if (entry.searchParams.get('open-checkout') === '1') {
 }
 if (resuming) {
   form.hidden = true;
+  if (quoteBanner) quoteBanner.hidden = true;
   dialog.scrollIntoView({block:'start'});
   void run(resumeInvoice);
 } else {

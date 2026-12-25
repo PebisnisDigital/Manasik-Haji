@@ -6,7 +6,13 @@
 }
 #landing #harga .puncak{padding:26px 20px;background:var(--aksen)!important;border-bottom:2px solid var(--tinta)!important}
 #landing #harga .puncak .tangan{background:transparent!important;color:var(--tinta)!important;font-weight:900!important;letter-spacing:.08em}
-#landing #harga .puncak .angka{font-size:clamp(2.25rem,8vw,3.9rem);color:var(--tinta)!important;margin:8px auto;font-variant-numeric:tabular-nums}
+#landing #harga .puncak .angka{font-size:clamp(2.45rem,8.5vw,4.3rem);line-height:1;color:var(--tinta)!important;margin:12px auto 10px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#landing #harga .puncak[hidden],#landing #harga .aj-price-discount[hidden]{display:none!important}
+#landing #harga .aj-price-discount{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 12px;margin:0 auto 12px;font-size:clamp(.93rem,3.2vw,1.03rem);line-height:1.4;color:#121212}
+#landing #harga .aj-price-discount s{font-weight:700;text-decoration-thickness:1.5px}
+#landing #harga .aj-price-saving{padding:5px 9px;background:#121212;color:#ffdf32;border-radius:6px;font-weight:800}
+#landing #harga .puncak small[data-aj-quote-caption],#landing #harga .puncak .aj-price-once{display:block;color:#121212!important;line-height:1.45;letter-spacing:0}
+#landing #harga .puncak .aj-price-once{margin-top:4px;font-weight:800}
 #landing #harga .form-beli{padding:clamp(16px,4vw,28px);background:#fff}
 #landing #checkout :focus-visible{outline:2px solid #111;outline-offset:3px}
 #landing :is(#beli,#checkout,#checkout-status){scroll-margin-top:135px}
@@ -32,7 +38,11 @@
 #landing #checkout #coupon-name{overflow-wrap:anywhere;letter-spacing:.035em;background:var(--aksen);border-radius:5px;padding:2px 6px;color:var(--tinta)}
 #landing #checkout .beli-kupon-row{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:.93rem;margin:0}
 #landing #checkout .beli-kupon-pay{border-top:1px dashed var(--bingkai);padding-top:10px;font-weight:800}
-#landing #checkout #total{color:var(--tinta);font-size:clamp(1.1rem,5vw,1.45rem);font-weight:900}
+#landing #checkout #total{color:var(--tinta);font-size:clamp(1.25rem,5vw,1.7rem);font-weight:900;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#landing #checkout #base{text-decoration-thickness:1.5px;font-weight:700}
+#landing #checkout #invoice .aj-invoice-summary{display:grid;gap:5px;box-sizing:border-box;width:100%;padding:16px;background:var(--aksen);border:2px solid #121212;border-radius:12px;color:#121212}
+#landing #checkout #invoice .aj-invoice-amount{font-size:clamp(1.7rem,6vw,2.4rem);font-weight:900;line-height:1.12;font-variant-numeric:tabular-nums;color:#121212}
+#landing #checkout #invoice .aj-invoice-summary s{font-weight:700;text-decoration-thickness:1.5px}
 #landing #checkout .beli-methods{padding:0;margin:0;min-width:0;border:0}
 #landing #checkout #payment-options{display:grid;gap:10px;margin:10px 0 0}
 #landing #payment-options .beli-channel{display:grid;grid-template-columns:18px minmax(0,1fr) auto;align-items:center;gap:12px;position:relative;background:#fff;border:1px solid var(--bingkai);border-radius:14px;padding:13px;box-shadow:none;cursor:pointer}

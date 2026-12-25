@@ -10,5 +10,41 @@
   "landing/newlp/hero/hero-komik-540-v1.mp4": {
     "sha256": "17ab61c4203efbd775024a57eaa8e304e650d7bde3d37cffb288686b098a9e6e",
     "parts": 14
+  },
+  "landing/newlp/autojualan-reels/aj-11.mp4": {
+    "sha256": "0f6512a66cd5acd8a8faff2ac5c78be7c8d8ccb0fd098c602705e7b2433efc3e",
+    "parts": 2
+  },
+  "landing/newlp/autojualan-reels/aj-16.mp4": {
+    "sha256": "a64080518c4ebc7bb18b0b242001f40870738f7f5bdc4ed9c9f9c5fa761854fd",
+    "parts": 3
+  },
+  "landing/newlp/autojualan-reels/aj-17.mp4": {
+    "sha256": "3a324c47d1ede03656b62923aa1cf436bcd2e4e33aa2e2450bbebd989614ae7b",
+    "parts": 3
+  },
+  "landing/newlp/autojualan-reels/aj-18.mp4": {
+    "sha256": "d60ebb05465f014053ee88f7a0f5f7d2d983a3c51abb704696dd94e740c7dbe6",
+    "parts": 2
+  },
+  "landing/newlp/autojualan-reels/aj-19.mp4": {
+    "sha256": "372e0bb8e0274221d327d83549d479dd9dbd40edd5951666e89c78c9649acf8f",
+    "parts": 4
+  },
+  "landing/newlp/autojualan-reels/aj-20.mp4": {
+    "sha256": "d05c34fe958b4d0a71ebedd5c46c54b5ab8481a86f41168caf72b7a6070b770e",
+    "parts": 3
+  },
+  "landing/newlp/autojualan-reels/aj-21.mp4": {
+    "sha256": "c6f64122987505f6078adec38c6195dbaca8c72528ce827d982dd85d447eb3a9",
+    "parts": 3
+  },
+  "landing/newlp/autojualan-reels/aj-22.mp4": {
+    "sha256": "3ff32fc1e5dd551b18957e68170d87e8f7fbfe64f6e8868f3f2354a89adacfb4",
+    "parts": 2
+  },
+  "landing/newlp/autojualan-reels/aj-23.mp4": {
+    "sha256": "d9de9839111eefc9aba60964fa3c903ef8c9a571b064e0c87987b7b6e4be8890",
+    "parts": 6
   }
 }
