@@ -1,6 +1,6 @@
 /** Server-side paid member gate. Never trust browser progress, query flags or a cookie's mere presence. */
 const publicPages=new Set(['lp1','lp2','landing-v2','lp3','landing-v3','landing-autojualan','home-jualagi','autojualan-lp','autojualan-lp2','jualagi-reference','kulwa','materikulwa','kulwa-privasi','tukangbubur','akses-member','index','checkout','affiliate','account','admin','studio','peserta','certificate-admin','voice-admin','verify','offline']);
-const arenaPages=new Set(['autojualan','member-area','member-lite','bankkonten','district','manasik','player','sai','umrah','hajj','explore','legacy','adventure','adventure-map','avatar-preview','oleh-oleh','hajj-adventure','tawaf-adventure','sai-adventure','tahallul-adventure','mina-adventure','arafah-adventure','muzdalifah-adventure','aqabah-adventure','ifadah-adventure','tasyrik-adventure','wada-adventure']);
+const arenaPages=new Set(['autojualan','member-area','member-city','member-lite','bankkonten','district','manasik','player','sai','umrah','hajj','explore','legacy','adventure','adventure-map','avatar-preview','oleh-oleh','hajj-adventure','tawaf-adventure','sai-adventure','tahallul-adventure','mina-adventure','arafah-adventure','muzdalifah-adventure','aqabah-adventure','ifadah-adventure','tasyrik-adventure','wada-adventure']);
 // Keep old names reserved. They must never become new affiliate codes.
 const retiredSales = new Set(['lp1','lp2','lp3','landing-v2','landing-v3','landing-autojualan','home-jualagi','jualagi-reference','index']);
 const oldChapters = new Map([
@@ -236,8 +236,9 @@ export default async function middleware(request,event){
   url.searchParams.set('chapter',oldChapters.get(route.name));
   return send('/hajj-adventure.html');
  }
+ if(navigation&&route.name==='member-city')return redirect(url,'/member-area');
  if(memberArea){
-  const target=new URL(url.href);target.pathname='/autojualan.html';target.hash='';
+  const target=new URL(url.href);target.pathname=url.searchParams.get('mode')==='praktis'?'/autojualan.html':'/member-city.html';target.hash='';
   return new Response(null,{headers:{...cacheHeaders,'X-Robots-Tag':'noindex, nofollow','x-middleware-rewrite':target.href}});
  }
  if(route.demo)return redirect(url,'/district.html?board=magic');
