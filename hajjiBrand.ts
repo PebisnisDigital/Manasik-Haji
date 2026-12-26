@@ -215,8 +215,8 @@ function architectureColors(code:string,path:string){
 export function hajjiBrand():Plugin{
  return {name:'hajji-ivory-gold-brand',enforce:'pre',
   transform(code,id){const path=id.split('?')[0]!.replace(/\\/g,'/');if(!path.includes('/src/')||path.includes('/node_modules/'))return;
-   // Explicit AUTOJUALAN flat-game art is already color-directed; never pass it through the legacy ivory/gold mapper.
-   if(/\/src\/(?:cityActivation|cityMember|cityBonusVideo)\.css$/.test(path)||/\/src\/adventure\/(?:district\.css|districtBoard\.css|districtWorld\.ts|missionCity\.ts|cityLivePlazas\.ts|district\.ts|districtBoard\.ts|cityMinimap\.ts|souvenirCelebration\.ts|districtArt\.ts)$/.test(path))return;
+   // Member Area owns its black/white/yellow art. Leave all Haji / District legacy transformations unchanged.
+   if(/\/src\/(?:cityActivation|cityMember|cityBonusVideo)\.css$/.test(path))return;
    if(path.endsWith('.css')){
     // Keep the shared legacy CSS branded, but never recolor the explicit superadmin theme.
     const boundary=path.endsWith('/src/admin.css')?code.indexOf('/* AUTOJUALAN black, white and yellow admin theme'):-1;
@@ -226,13 +226,10 @@ export function hajjiBrand():Plugin{
   },
   transformIndexHtml:{order:'pre',handler(html,ctx){
    const page=(ctx.filename||ctx.path).replace(/\\/g,'/').split('/').pop()||'index.html';
-   // Preserve authored superadmin inline CSS: the ivory mapper is for other pages only.
-   // The official member city owns its full stylesheet and assets, including its
-   // existing favicon and CSP. District retains the shared layout/controls but uses
-   // the explicit flat marker, which prevents old ivory-only HUD overrides.
+   // Member Area owns its stylesheet and existing favicon/CSP.
    if(page==='member-city.html')return html.replace(/(<meta\s+name="theme-color"\s+content=")[^"]+"/gi,'$1#0a0a0a"');
-   const flatDistrict=page==='district.html';
-   let next=page==='admin.html'||flatDistrict?html:html.replace(/<style([^>]*)>([\s\S]*?)<\/style>/gi,(_,attrs:string,css:string)=>'<style'+attrs+'>'+brandCSS(css)+'</style>');
+   // Preserve authored superadmin inline CSS: the ivory mapper is for other pages only.
+   let next=page==='admin.html'?html:html.replace(/<style([^>]*)>([\s\S]*?)<\/style>/gi,(_,attrs:string,css:string)=>'<style'+attrs+'>'+brandCSS(css)+'</style>');
    next=next.replace(/(<meta\s+name="theme-color"\s+content=")[^"]+"/gi,'$1#0a0a0a"');
    // Superadmin has its own dark theme. Do not inject the global ivory stylesheet.
    if(page==='admin.html'){
@@ -241,7 +238,7 @@ export function hajjiBrand():Plugin{
     return next;
    }
    const gameplay=/^(?:index|tukangbubur|legacy|manasik|district|player|sai|umrah|hajj|explore|avatar-preview|oleh-oleh|adventure|adventure-map|[a-z]+-adventure)\.html$/.test(page);
-   next=next.replace(/<html\b/i,flatDistrict?'<html data-hajji-game="flat"':gameplay?'<html data-hajji-game="ivory"':'<html data-hajji-office="ivory"').replace(/(<meta\s+name="theme-color"\s+content=")[^"]+"/gi,flatDistrict?'$1#0a0a0a"':'$1#fffdf8"');
+   next=next.replace(/<html\b/i,gameplay?'<html data-hajji-game="ivory"':'<html data-hajji-office="ivory"').replace(/(<meta\s+name="theme-color"\s+content=")[^"]+"/gi,'$1#fffdf8"');
    if(!gameplay&&!/<(?:a|div)[^>]*class="[^"]*\bbrand\b/i.test(next)) next=next.replace(/(<body\b[^>]*>\s*<header\b[^>]*>)/i,'$1<img class="hajji-page-logo" src="./brand/autojualan.webp" width="700" height="250" alt="AUTOJUALAN">');
    next=next.replace(/<link\b[^>]*\brel=["'](?:shortcut )?icon["'][^>]*>/gi,'');
    next=next.replace('</head>','<link rel="icon" type="image/png" sizes="64x64" href="./favicon.png"></head>');

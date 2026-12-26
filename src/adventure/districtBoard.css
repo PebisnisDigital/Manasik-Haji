@@ -1,40 +1,23 @@
 
-.districtJourneyBoard{width:min(860px,87vw);padding:clamp(15px,2.4vw,30px);margin:auto;border:1px solid #ffffff;outline:none;background:#0a0a0a;border-radius:10px;box-shadow:0 5px 0 #00000055;color:#ffffff}
-.boardHeader{display:flex;justify-content:space-between;align-items:center;gap:12px}.boardBrand{font-size:11px;font-weight:900;letter-spacing:.12em;color:#ffffff}.boardProgress{font-size:11px;letter-spacing:.06em;font-weight:800;color:#ffffff}.districtJourneyBoard h1{font-size:clamp(23px,3.5vw,43px);line-height:1.06;letter-spacing:-.04em;margin:8px 0 3px}.boardSubtitle{font-size:clamp(11px,1.4vw,14px);color:#e8e8e8;margin:0 0 15px;line-height:1.4}.boardLevels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.boardLevel{min-width:0;min-height:80px;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:5px 9px;text-align:left;border:1px solid #ffffff4d;border-radius:7px;padding:10px;color:#ffffff;background:#313131}.boardNumber{grid-row:span 2;font-size:clamp(19px,3vw,30px);font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-.05em}.boardLevelTitle{font-size:clamp(11px,1.4vw,15px);line-height:1.23;overflow-wrap:anywhere}.boardLevelStatus{font-size:10px;line-height:1.2;color:#e8e8e8}.boardLevel.available{background:#ffea00;color:#0a0a0a;border-color:#ffea00;box-shadow:none}.boardLevel.available .boardLevelStatus{color:#0a0a0a;font-weight:800}.boardLevel.done{background:#404040;border-color:#e8e8e8}.boardLevel.locked{opacity:1;color:#c6c6c6;background:#242424;border-color:#555555}.boardLevel.locked .boardLevelStatus{color:#c6c6c6}.boardLevel:not(:disabled):hover{filter:brightness(1.08)}.boardLevel:focus-visible{outline:3px solid #ffea00;outline-offset:2px}.boardFooter{margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.boardLegend{font-size:10px;color:#e8e8e8}.boardBonus,.boardBack{border:1px solid #c6c6c6;border-radius:6px;background:#171717;color:#ffffff;padding:8px 12px;font-weight:700;font-size:11px;min-height:36px}.boardStatus{font-size:11px;color:#ffffff;margin:8px 0 0}.boardStatus:empty{display:none}.boardFallback{background:#0a0a0a}
+.districtJourneyBoard{width:min(860px,87vw);padding:clamp(15px,2.4vw,30px);margin:auto;border:3px solid #d3b578;outline:5px solid #173c31;background:linear-gradient(145deg,#173e32,#0d2923);border-radius:10px;box-shadow:0 12px 50px #0c221db3,inset 0 0 0 2px #a88c4b;color:#fff8e5}
+.boardHeader{display:flex;justify-content:space-between;align-items:center;gap:12px}.boardBrand{font-size:11px;font-weight:900;letter-spacing:.12em;color:#eed09b}.boardProgress{font-size:11px;letter-spacing:.06em;font-weight:800;color:#f0d38d}.districtJourneyBoard h1{font-size:clamp(23px,3.5vw,43px);line-height:1.06;letter-spacing:-.04em;margin:8px 0 3px}.boardSubtitle{font-size:clamp(11px,1.4vw,14px);color:#d5dfd1;margin:0 0 15px;line-height:1.4}.boardLevels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.boardLevel{min-width:0;min-height:80px;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:5px 9px;text-align:left;border:1px solid #9aafa14d;border-radius:7px;padding:10px;color:#e5e6de;background:#364840}.boardNumber{grid-row:span 2;font-size:clamp(19px,3vw,30px);font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-.05em}.boardLevelTitle{font-size:clamp(11px,1.4vw,15px);line-height:1.23;overflow-wrap:anywhere}.boardLevelStatus{font-size:10px;line-height:1.2;color:#d0d4c8}.boardLevel.available{background:#e8c77e;color:#193b2d;border-color:#ffe2a2;box-shadow:0 0 13px #eec77345}.boardLevel.available .boardLevelStatus{color:#36513a;font-weight:800}.boardLevel.done{background:#2c6250;border-color:#8abda0}.boardLevel.locked{opacity:1;color:#b0b9af;background:#283b34}.boardLevel.locked .boardLevelStatus{color:#aeb7ad}.boardLevel:not(:disabled):hover{filter:brightness(1.08)}.boardLevel:focus-visible{outline:3px solid #fff2ce;outline-offset:2px}.boardFooter{margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.boardLegend{font-size:10px;color:#c6d3c4}.boardBonus,.boardBack{border:1px solid #be9f65;border-radius:6px;background:#244a3d;color:#f4d89d;padding:8px 12px;font-weight:700;font-size:11px;min-height:36px}.boardStatus{font-size:11px;color:#f1d38d;margin:8px 0 0}.boardStatus:empty{display:none}.boardFallback{background:radial-gradient(ellipse at 50% 25%,#819080,#183b32 75%)}
 @media(max-width:660px) and (orientation:portrait){.districtJourneyBoard{width:94vw;padding:13px}.boardLevels{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.boardLevel{min-height:63px;padding:8px}.boardLevelTitle{font-size:12px}.boardFooter{margin-top:9px}}
 @media(orientation:landscape) and (max-height:530px){.districtJourneyBoard{width:min(850px,94vw);padding:10px 13px}.boardHeader{gap:6px}.boardBrand,.boardProgress{font-size:9px}.districtJourneyBoard h1{font-size:23px;margin:4px 0 2px}.boardSubtitle{font-size:10px;margin:0 0 7px}.boardLevels{gap:5px}.boardLevel{min-height:57px;padding:6px;gap:3px 5px}.boardNumber{font-size:21px}.boardLevelTitle{font-size:11px}.boardLevelStatus{font-size:9px}.boardFooter{margin-top:7px;gap:5px}.boardBonus{min-height:32px;padding:5px 8px}.boardLegend{font-size:9px}}
 
 .districtHubLoading .districtHud,.districtHubLoading .districtBottom,.districtHubLoading .npcName,.districtHubLoading .checkpointStatus,.districtHubLoading .rotateCover{display:none!important}
 .districtHubMode .npcName{display:none!important}
 .districtHubMode .missionCard{width:min(285px,36vw);padding:11px 14px}.districtHubMode .missionCard h1{font-size:clamp(15px,2vw,21px)}.districtHubMode .missionCard p{font-size:10px}
-.boardReadDialog{border:0;background:#00000088;max-width:none;max-height:none;width:100%;height:100%;padding:15px;overflow:auto;place-items:center}.boardReadDialog[open]{display:grid}.boardReadDialog .districtJourneyBoard{max-width:860px;margin:auto}.boardReadDialog::backdrop{background:#00000066}
+.boardReadDialog{border:0;background:#112b24b3;max-width:none;max-height:none;width:100%;height:100%;padding:15px;overflow:auto;place-items:center}.boardReadDialog[open]{display:grid}.boardReadDialog .districtJourneyBoard{max-width:860px;margin:auto}.boardReadDialog::backdrop{background:#0b201a66}
 @media(orientation:landscape) and (max-height:530px){.districtHubMode .missionCard{width:200px;padding:7px 9px}.districtHubMode .missionCard h1{font-size:14px}.districtHubMode .missionCard p{font-size:9px}.boardReadDialog{padding:7px}}
 
 /* City only: map replaces the old mission card, preserving the top-right menu. */
 .districtHubMode .districtHud .missionCard{display:none!important}
-.districtHubMode .districtHud .miniMap{width:clamp(155px,15vw,220px);max-width:32vw;padding:7px;background:#0a0a0af2;pointer-events:none}
-.districtHubMode .districtHud .miniMap span{font-size:10px;max-width:none;color:#ffffff}
-.districtHubMode .districtHud .miniMap strong{color:#ffffff;font-size:12px}
+.districtHubMode .districtHud .miniMap{width:clamp(155px,15vw,220px);max-width:32vw;padding:7px;background:#183a31f2;pointer-events:none}
+.districtHubMode .districtHud .miniMap span{font-size:10px;max-width:none;color:#b9f3c8}
+.districtHubMode .districtHud .miniMap strong{color:#8cf4a5;font-size:12px}
 .districtHubMode .districtHud .topRight{margin-left:auto}
 @media(max-height:550px){.districtHubMode .districtHud .miniMap{width:clamp(114px,18vw,150px);max-height:45dvh;padding:5px}.districtHubMode .districtHud .miniMap span{font-size:8px}.districtHubMode .districtHud .miniMap strong{font-size:10px}}
 
-.cityStarCounter{display:block!important;text-align:center;color:#ffffff;font-size:13px;font-weight:900;letter-spacing:.06em;padding:3px 0 1px;border-top:1px solid #ffffff44}.boardLevel.done .boardLevelStatus{color:#ffffff}
+.cityStarCounter{display:block!important;text-align:center;color:#f6d47d;font-size:13px;font-weight:900;letter-spacing:.06em;padding:3px 0 1px;border-top:1px solid #d6c18f44}.boardLevel.done .boardLevelStatus{color:#ffe09a}
 
-.guardExampleCode{display:block;width:100%;min-height:44px;box-sizing:border-box;padding:10px 12px;border:1px solid #c6c6c6;border-radius:7px;background:#ffffff;color:#0a0a0a;font:inherit;margin-bottom:10px;outline-offset:3px}
-
-/* Flat board, current destination gets the only solid yellow fill. */
-.boardLevel.available .boardLevelStatus{font-weight:800;color:#0a0a0a}
-.boardBack,.boardBonus{min-height:44px;padding:7px 12px}
-.boardBonus:not(:disabled):focus-visible,.boardBack:focus-visible{outline:2px solid #ffea00;outline-offset:3px}
-.boardReadDialog{overflow:auto;overscroll-behavior:contain}
-.boardLevel:not(:disabled):hover{outline:2px solid #ffffff;outline-offset:1px}
-@media(orientation:portrait) and (max-width:420px){
- .boardReadDialog{padding:8px}
- .districtJourneyBoard{width:100%;max-width:none;padding:10px}
- .boardLevels{gap:6px}
- .boardLevel{min-height:64px;padding:7px;gap:4px}
- .boardLevelTitle{font-size:12px}
- .boardNumber{font-size:20px}
- .boardLevelStatus{font-size:10px}
- .boardLegend{overflow-wrap:anywhere}
-}
+.guardExampleCode{display:block;width:100%;min-height:44px;box-sizing:border-box;padding:10px 12px;border:1px solid #bcaa7a;border-radius:7px;background:#f9f5e8;color:#173d32;font:inherit;margin-bottom:10px;outline-offset:3px}

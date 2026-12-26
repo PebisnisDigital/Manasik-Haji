@@ -57,10 +57,10 @@ export function createWorldJourneyBoard(scene:THREE.Scene,access:DistrictBoardAc
  const {program,name}=access;
  const width=10,height=5.05,base=.75;
  const group=new THREE.Group();group.position.set(BOARD_POINT.x,base+height/2,BOARD_POINT.z);scene.add(group);
- const dark=new THREE.MeshStandardMaterial({color:0x171717,roughness:.62}),frameMaterial=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,metalness:0});
+ const dark=new THREE.MeshStandardMaterial({color:0x171717,roughness:.62}),gold=new THREE.MeshStandardMaterial({color:0xb5975b,roughness:.45,metalness:.32});
  function box(w:number,h:number,d:number,x:number,y:number,z:number,m:THREE.Material){const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);return mesh;}
- box(width+.32,height+.32,.30,0,0,0,frameMaterial);box(width+.10,height+.10,.34,0,0,0,dark);
- for(const x of [-4.45,4.45]){box(.28,base+.28,.34,x,-height/2-base/2,0,frameMaterial);box(.9,.14,.72,x,-height/2-base+.07,0,dark);}
+ box(width+.32,height+.32,.30,0,0,0,gold);box(width+.10,height+.10,.34,0,0,0,dark);
+ for(const x of [-4.45,4.45]){box(.28,base+.28,.34,x,-height/2-base/2,0,gold);box(.9,.14,.72,x,-height/2-base+.07,0,dark);}
  const c=document.createElement('canvas');c.width=2048;c.height=1034;const ctx=c.getContext('2d')!;
  const texture=new THREE.CanvasTexture(c);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=4;
  const face=new THREE.Mesh(new THREE.PlaneGeometry(width,height),new THREE.MeshBasicMaterial({map:texture,toneMapped:false}));face.position.z=.181;group.add(face);
@@ -95,26 +95,26 @@ export function createWorldJourneyBoard(scene:THREE.Scene,access:DistrictBoardAc
  const boardLogo=new Image();boardLogo.onload=()=>draw();boardLogo.src='./brand/autojualan.webp';
  function draw(){
   list=levels(program);const completed=list.filter(l=>l.done).length,stars=program==='hajj'?readStars(list):[];cachedBonusReady=program==='hajj'&&canOpenSouvenir(completed===12,stars,example,preview);
-  const w=c.width,h=c.height;ctx.fillStyle='#141414';ctx.fillRect(0,0,w,h);ctx.strokeStyle='#ffffff';ctx.lineWidth=8;ctx.strokeRect(16,16,w-32,h-32);
-  ctx.textAlign='left';ctx.fillStyle='#ffffff';ctx.font='bold 31px system-ui';if(boardLogo.complete&&boardLogo.naturalWidth)ctx.drawImage(boardLogo,66,25,196,70);else ctx.fillText('AUTOJUALAN',66,70);
+  const w=c.width,h=c.height;ctx.fillStyle='#141414';ctx.fillRect(0,0,w,h);ctx.strokeStyle='#c9ac6c';ctx.lineWidth=8;ctx.strokeRect(16,16,w-32,h-32);
+  ctx.textAlign='left';ctx.fillStyle='#edc97b';ctx.font='bold 31px system-ui';if(boardLogo.complete&&boardLogo.naturalWidth)ctx.drawImage(boardLogo,66,25,196,70);else ctx.fillText('AUTOJUALAN',66,70);
   ctx.fillStyle='#ffffff';ctx.font='bold 66px system-ui';ctx.fillText(program==='hajj'?'PETA PERJALANAN HAJI':'PETA PERJALANAN UMROH',66,151);
-  ctx.font='32px system-ui';ctx.fillStyle='#e8e8e8';ctx.fillText('Pilih tujuan gedung · '+(program==='hajj'?'★ '+stars.length+' / 12 bintang':completed+' / '+list.length+' selesai'),69,205);
+  ctx.font='32px system-ui';ctx.fillStyle='#e9dec8';ctx.fillText('Pilih tujuan gedung · '+(program==='hajj'?'★ '+stars.length+' / 12 bintang':completed+' / '+list.length+' selesai'),69,205);
   const cols=4,gap=25,tw=(w-132-3*gap)/4,th=205,y0=262;
   hitZones.length=0;
   // A continuous route snakes through the numbered stops.
   const centers=list.map((_,i)=>{const row=Math.floor(i/cols),col=row%2?cols-1-i%cols:i%cols;return [66+col*(tw+gap)+tw/2,y0+row*(th+gap)+th/2];});
-  ctx.strokeStyle='#777777';ctx.lineWidth=14;ctx.beginPath();centers.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();
+  ctx.strokeStyle='#aa9158';ctx.lineWidth=14;ctx.beginPath();centers.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();
   for(let i=0;i<list.length;i++){
    const l=list[i],row=Math.floor(i/cols),col=row%2?cols-1-i%cols:i%cols,x=66+col*(tw+gap),y=y0+row*(th+gap);
    hitZones.push({x,y,w:tw,h:th,number:l.number});
-   ctx.fillStyle=l.done?'#404040':l.available?'#ffea00':'#292929';ctx.fillRect(x,y,tw,th);
-   ctx.strokeStyle=l.done?'#e8e8e8':l.available?'#ffea00':'#777777';ctx.lineWidth=3;ctx.strokeRect(x,y,tw,th);
-   ctx.fillStyle=l.available&&!l.done?'#0a0a0a':'#ffffff';ctx.font='bold 55px system-ui';ctx.fillText(String(l.number).padStart(2,'0'),x+22,y+63);
+   ctx.fillStyle=l.done?'#42351e':l.available?'#e9c77c':'#292929';ctx.fillRect(x,y,tw,th);
+   ctx.strokeStyle=l.available||l.done?'#d6b46b':'#77716a';ctx.lineWidth=3;ctx.strokeRect(x,y,tw,th);
+   ctx.fillStyle=l.available&&!l.done?'#25211b':'#ffffff';ctx.font='bold 55px system-ui';ctx.fillText(String(l.number).padStart(2,'0'),x+22,y+63);
    ctx.font='bold 32px system-ui';const words=l.title.split(' ');let line='',yy=y+108;
    for(const word of words){const next=line?line+' '+word:word;if(ctx.measureText(next).width>tw-42&&line){ctx.fillText(line,x+22,yy,tw-42);yy+=39;line=word;}else line=next;}ctx.fillText(line,x+22,yy,tw-42);
-   ctx.font='bold 25px system-ui';ctx.fillStyle=l.done?(stars.includes(l.number)?'#ffea00':'#ffffff'):l.available?'#0a0a0a':'#e8e8e8';ctx.fillText(stars.includes(l.number)?'★ BINTANG DITERIMA':l.done?'SELESAI · CEK PENJAGA':l.available?'KUNJUNGI GEDUNG':'TERKUNCI',x+22,y+185,tw-42);
+   ctx.font='bold 25px system-ui';ctx.fillStyle=l.done?'#edc97b':l.available?'#473512':'#e9dec8';ctx.fillText(stars.includes(l.number)?'★ BINTANG DITERIMA':l.done?'SELESAI · CEK PENJAGA':l.available?'KUNJUNGI GEDUNG':'TERKUNCI',x+22,y+185,tw-42);
   }
-  ctx.fillStyle='#ffffff';ctx.font='bold 26px system-ui';ctx.fillText(program==='hajj'?'GEDUNG OLEH-OLEH · '+(bonusReady()?'TERBUKA':example?'MODE LATIHAN':'KUMPULKAN 12 BINTANG'):'JALUR LATIHAN UMROH',66,989);
+  ctx.fillStyle='#edc97b';ctx.font='bold 26px system-ui';ctx.fillText(program==='hajj'?'GEDUNG OLEH-OLEH · '+(bonusReady()?'TERBUKA':example?'MODE LATIHAN':'KUMPULKAN 12 BINTANG'):'JALUR LATIHAN UMROH',66,989);
   if(program==='hajj')hitZones.push({x:66,y:936,w:1000,h:65,number:0});
   if(preview||example){ctx.textAlign='right';ctx.font='23px system-ui';ctx.fillText(example?'MODE CONTOH · GRATIS':'PRATINJAU DESAIN',w-66,989);ctx.textAlign='left';}
   texture.needsUpdate=true;

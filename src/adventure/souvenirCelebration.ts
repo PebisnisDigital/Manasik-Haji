@@ -1,4 +1,3 @@
-import {DISTRICT_ART as ART} from './districtArt.ts';
 import * as THREE from 'three';
 import {humanActor} from '../characters/HumanActors.ts';
 import {Clip} from '../sim/States.ts';
@@ -9,26 +8,26 @@ import type {Point,Rect} from './districtModel.ts';
 export function createSouvenirCelebration(scene:THREE.Scene){
  const b=SOUVENIR_BUILDING,root=new THREE.Group();root.name='souvenir-celebration';root.position.set(b.x,0,b.z);scene.add(root);
  const geometries:THREE.BufferGeometry[]=[],materials:THREE.Material[]=[],textures:THREE.Texture[]=[],solids:Rect[]=[];
- const mat=(color:number)=>{const m=new THREE.MeshStandardMaterial({color,metalness:0,roughness:.88,flatShading:true});materials.push(m);return m;};
- const emerald=mat(ART.charcoal),gold=mat(ART.yellow),red=mat(0xa71e36),white=mat(ART.wall),dark=mat(ART.charcoal),glass=mat(ART.glass),black=mat(ART.ink),pavement=mat(ART.paving);
- const light=new THREE.MeshBasicMaterial({color:ART.wall});materials.push(light);
+ const mat=(color:number,metalness=0)=>{const m=new THREE.MeshStandardMaterial({color,metalness,roughness:metalness?.36:.78});materials.push(m);return m;};
+ const emerald=mat(0x12634e),gold=mat(0xe3b85a,.48),red=mat(0xa71e36),white=mat(0xf4f1e6),dark=mat(0x263746),glass=mat(0x375b70,.35),black=mat(0x172126),pavement=mat(0xd2cab2);
+ const light=new THREE.MeshBasicMaterial({color:0xffe4ac});materials.push(light);
  function mesh(parent:THREE.Object3D,geo:THREE.BufferGeometry,m:THREE.Material,x=0,y=0,z=0){geometries.push(geo);const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);parent.add(o);return o;}
  const box=(p:THREE.Object3D,w:number,h:number,d:number,m:THREE.Material,x=0,y=0,z=0)=>mesh(p,new THREE.BoxGeometry(w,h,d),m,x,y,z);
  const sphere=(p:THREE.Object3D,w:number,h:number,d:number,m:THREE.Material,x=0,y=0,z=0)=>{const o=mesh(p,new THREE.SphereGeometry(1,14,9),m,x,y,z);o.scale.set(w,h,d);return o;};
- function pole(p:THREE.Object3D,x:number,z:number,h:number){mesh(p,new THREE.CylinderGeometry(.075,.095,h,8),dark,x,h/2,z);sphere(p,.15,.15,.15,dark,x,h,z);}
- function sign(p:THREE.Object3D,w:number,h:number,lines:readonly string[],x:number,y:number,z:number,background='#0a0a0a'){const c=document.createElement('canvas');c.width=1024;c.height=Math.round(1024*h/w);const ctx=c.getContext('2d')!;ctx.fillStyle=background;ctx.fillRect(0,0,c.width,c.height);ctx.strokeStyle='#ffffff';ctx.lineWidth=12;ctx.strokeRect(15,15,c.width-30,c.height-30);ctx.textAlign='center';ctx.textBaseline='middle';for(let i=0;i<lines.length;i++){ctx.fillStyle=i===0?'#ffea00':'#ffffff';ctx.font='bold '+Math.min(i===0?96:60,(c.height-60)/lines.length*.63)+'px system-ui';ctx.fillText(lines[i]!,c.width/2,30+(i+.5)*(c.height-60)/lines.length,c.width-65);}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;textures.push(t);const m=new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide,toneMapped:false});materials.push(m);return mesh(p,new THREE.PlaneGeometry(w,h),m,x,y,z);}
+ function pole(p:THREE.Object3D,x:number,z:number,h:number){mesh(p,new THREE.CylinderGeometry(.075,.095,h,8),gold,x,h/2,z);sphere(p,.15,.15,.15,gold,x,h,z);}
+ function sign(p:THREE.Object3D,w:number,h:number,lines:readonly string[],x:number,y:number,z:number,background='#124b3e'){const c=document.createElement('canvas');c.width=1024;c.height=Math.round(1024*h/w);const ctx=c.getContext('2d')!;ctx.fillStyle=background;ctx.fillRect(0,0,c.width,c.height);ctx.strokeStyle='#e3ba66';ctx.lineWidth=12;ctx.strokeRect(15,15,c.width-30,c.height-30);ctx.textAlign='center';ctx.textBaseline='middle';for(let i=0;i<lines.length;i++){ctx.fillStyle=i===0?'#ffe4a3':'#fff7e3';ctx.font='bold '+Math.min(i===0?96:60,(c.height-60)/lines.length*.63)+'px system-ui';ctx.fillText(lines[i]!,c.width/2,30+(i+.5)*(c.height-60)/lines.length,c.width-65);}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;textures.push(t);const m=new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide,toneMapped:false});materials.push(m);return mesh(p,new THREE.PlaneGeometry(w,h),m,x,y,z);}
  // Broad carpet, clear central approach, display banners flanking the entrance.
  box(root,20,.10,15,pavement,0,.09,17.5);box(root,4.5,.045,15,red,0,.17,17.5);
  for(const x of [-2.17,2.17])box(root,.10,.047,15,gold,x,.175,17.5);
  for(const side of [-1,1]){
   const x=side*7.4;
-  box(root,5.8,4.5,.22,dark,x,4.4,12.3);
+  box(root,5.8,4.5,.22,gold,x,4.4,12.3);
   sign(root,5.5,4.2,side===-1?['SELAMAT!','PERJALANAN AUTOJUALAN','12 LEVEL · 12 BINTANG']:['GEDUNG OLEH-OLEH','PERAYAAN KELULUSAN','HADIAH PERJALANAN'],x,4.4,12.44);
   for(const dx of [-2.5,2.5]){pole(root,x+dx,12.3,6.9);solids.push({x:b.x+x+dx,z:b.z+12.3,w:.35,d:.35});}
   solids.push({x:b.x+x,z:b.z+12.3,w:5.8,d:.26});
  }
  const flags:THREE.Group[]=[];
- for(let i=0;i<8;i++){const side=i<4?-1:1,x=side*10.8,z=12+(i%4)*3.6;pole(root,x,z,7.6);solids.push({x:b.x+x,z:b.z+z,w:.35,d:.35});const flag=new THREE.Group();flag.position.set(x,5.7,z);root.add(flag);sign(flag,1.45,3.8,CELEBRATION_FLAGS[i%CELEBRATION_FLAGS.length]!.split('|'),side*.76,0,0,i%2?'#0a0a0a':'#303237');flags.push(flag);}
+ for(let i=0;i<8;i++){const side=i<4?-1:1,x=side*10.8,z=12+(i%4)*3.6;pole(root,x,z,7.6);solids.push({x:b.x+x,z:b.z+z,w:.35,d:.35});const flag=new THREE.Group();flag.position.set(x,5.7,z);root.add(flag);sign(flag,1.45,3.8,CELEBRATION_FLAGS[i%CELEBRATION_FLAGS.length]!.split('|'),side*.76,0,0,i%2?'#96334a':'#155341');flags.push(flag);}
  // Warm accent lights on the facade and a twelve-star ceremonial arch.
  for(let i=0;i<12;i++){const a=Math.PI*i/11;const star=new THREE.Shape();for(let j=0;j<10;j++){const r=j%2?.16:.34,t=Math.PI/2+j*Math.PI/5;if(j===0)star.moveTo(Math.cos(t)*r,Math.sin(t)*r);else star.lineTo(Math.cos(t)*r,Math.sin(t)*r);}star.closePath();mesh(root,new THREE.ShapeGeometry(star),gold,Math.cos(a)*4.5,7.5+Math.sin(a)*2.25,10.42);}
  for(const x of [-9,-5,5,9]){box(root,.12,8,.14,light,x,8.8,10.4);}
@@ -51,7 +50,7 @@ export function createSouvenirCelebration(scene:THREE.Scene){
  for(const side of [-1,1]){const wing=box(aircraft,5.5,.14,1.6,white,side*3.1,-.18,-.25);wing.rotation.y=side*.24;box(aircraft,1.9,.12,.85,white,side*1.2,.1,-4.1);const engine=mesh(aircraft,new THREE.CylinderGeometry(.43,.43,1.5,12),emerald,side*2.7,-.56,.2);engine.rotation.x=Math.PI/2;}
  const tail=box(aircraft,.16,2.3,1.35,emerald,0,1.25,-4.1);tail.rotation.x=-.22;
  const helicopters=Array.from({length:2},(_,i)=>{const h=new THREE.Group();h.name='celebration-helicopter-'+i;scene.add(h);sphere(h,1.05,.95,1.95,i?white:emerald);sphere(h,.85,.7,1.02,glass,0,.19,1.15);box(h,.30,.35,3.7,white,0,.25,-2.8);box(h,.16,1.1,.75,emerald,0,.68,-4.4);for(const x of [-.87,.87]){box(h,.10,.10,3.3,dark,x,-1.14,0);for(const z of [-.85,.85])box(h,.085,.5,.085,dark,x,-.86,z);}const rotor=new THREE.Group();rotor.position.y=1.16;h.add(rotor);box(rotor,6.8,.06,.22,dark);box(rotor,.22,.06,6.8,dark);sphere(h,.16,.16,.16,gold,0,1.19,0);const tailRotor=new THREE.Group();tailRotor.position.set(.17,.64,-4.5);h.add(tailRotor);box(tailRotor,.06,1.25,.11,dark);box(tailRotor,.06,.11,1.25,dark);return {h,rotor,tailRotor};});
- const pieces=new THREE.InstancedMesh(new THREE.PlaneGeometry(.14,.27),new THREE.MeshBasicMaterial({side:THREE.DoubleSide}),80);geometries.push(pieces.geometry);materials.push(pieces.material as THREE.Material);root.add(pieces);pieces.visible=false;for(let i=0;i<80;i++)pieces.setColorAt(i,new THREE.Color([ART.yellow,ART.wall,ART.charcoal,0xd4546c][i%4]!));const dummy=new THREE.Object3D();
+ const pieces=new THREE.InstancedMesh(new THREE.PlaneGeometry(.14,.27),new THREE.MeshBasicMaterial({side:THREE.DoubleSide}),80);geometries.push(pieces.geometry);materials.push(pieces.material as THREE.Material);root.add(pieces);pieces.visible=false;for(let i=0;i<80;i++)pieces.setColorAt(i,new THREE.Color([0xe8bc62,0xf4eee2,0x2db283,0xd4546c][i%4]!));const dummy=new THREE.Object3D();
  let clock=0,cutAt=-100,cut=false;function celebrate(){if(cut)return;cut=true;cutAt=clock;}
  function update(hero:Point,dt:number,active:boolean,unlocked=false){const enabled=(unlocked||cut)&&Math.hypot(hero.x-b.x,hero.z-b.z)<55;if(!enabled){root.visible=false;aircraft.visible=false;pieces.visible=false;for(const h of helicopters)h.h.visible=false;for(const a of actors)a.actor.visible=false;return;}if(active)clock+=Math.max(0,Math.min(.08,dt));const distance=Math.hypot(hero.x-b.x,hero.z-b.z),near=distance<42;
   root.visible=true;for(let i=0;i<flags.length;i++)flags[i]!.rotation.y=Math.sin(clock*1.7+i)*.18;

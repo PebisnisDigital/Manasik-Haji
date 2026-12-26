@@ -1,4 +1,3 @@
-import {styleDistrictCharacters} from './districtArt.ts';
 import {installTicketAutosave} from '../ticketAutosave.ts';
 import {TICKET_PROGRESS_EVENT} from '../ticketProgress.ts';
 import {mountCharacterMenu} from '../characterMenu.ts';
@@ -68,10 +67,10 @@ function persistErrands(){let stored=false;try{stored=storeErrands(localStorage,
 function boot(hub?:{access:import('./districtBoard.ts').DistrictBoardAccess;module:typeof import('./districtBoard.ts')}){
   const canvas=el<HTMLCanvasElement>('districtWorld');canvas.tabIndex=0;
   const renderer=new THREE.WebGLRenderer({canvas,antialias:!hub&&graphicsTier()!=='low',powerPreference:graphicsTier()==='low'?'low-power':'high-performance'});
-  renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=hub?THREE.NoToneMapping:THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;
-  const budget=createRenderBudget(renderer),world=createDistrictWorld(renderer,arafahToMuzdalifah,!!hub),camera=new THREE.PerspectiveCamera(hub?58:61,1,.1,hub?125:230);
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;
+  const budget=createRenderBudget(renderer),world=createDistrictWorld(renderer,arafahToMuzdalifah,!!hub),camera=new THREE.PerspectiveCamera(61,1,.1,hub?125:230);
   camera.far=graphicsTier()==='low'?(hub?100:130):(hub?320:230);camera.updateProjectionMatrix();
-  const rig=new ThirdPersonCamera(camera,(hub?(hub.access.program==='hajj'?[...CITY_BUILDINGS,SOUVENIR_BUILDING]:CITY_BUILDINGS.slice(0,5)):BUILDINGS).map(b=>new THREE.Box3(new THREE.Vector3(b.x-b.w/2,0,b.z-b.d/2),new THREE.Vector3(b.x+b.w/2,b.height,b.z+b.d/2))),!!hub);
+  const rig=new ThirdPersonCamera(camera,(hub?(hub.access.program==='hajj'?[...CITY_BUILDINGS,SOUVENIR_BUILDING]:CITY_BUILDINGS.slice(0,5)):BUILDINGS).map(b=>new THREE.Box3(new THREE.Vector3(b.x-b.w/2,0,b.z-b.d/2),new THREE.Vector3(b.x+b.w/2,b.height,b.z+b.d/2))));
   const journeyBus=()=>transfer?transferBus(save as TransferSave):busSpawn(save);
   const journeySpawn=()=>hub?hub.module.BOARD_SPAWN:transfer?(transferExit(journeyBus(),save.stage>=4?STATIONS.arrival:STATIONS.luggage)??districtSpawn(save)):(save.stage===5?errandSpawn(errands):null)??districtSpawn(save);
   const returning=hub?.access.program==='hajj'&&new URLSearchParams(location.search).get('board')!=='preview'?[...CITY_BUILDINGS,SOUVENIR_BUILDING].find(b=>b.number===districtVisit()):undefined;
@@ -86,7 +85,7 @@ function boot(hub?:{access:import('./districtBoard.ts').DistrictBoardAccess;modu
   let player: PlayerRenderer;
   function makePlayer(){
     if(player){world.scene.remove(player.group);player.dispose();}
-    player=new PlayerRenderer(1,quality,save.avatar,'journey');world.scene.add(player.group);styleDistrictCharacters(player.group);
+    player=new PlayerRenderer(1,quality,save.avatar,'journey');world.scene.add(player.group);
   }
   makePlayer();
   // Free-roaming pilgrims and legacy transfer guides are not part of the member hub.
@@ -96,7 +95,6 @@ function boot(hub?:{access:import('./districtBoard.ts').DistrictBoardAccess;modu
   const npcs=Array.from({length:hub?0:graphicsTier()==='low'?6:12},(_,i)=>{const route=routes[i%routes.length],index=i%4;return {x:route[index*2],z:route[index*2+1],route,index:(index+1)%4,yaw:0,motion:new DistrictLocomotion(i*.13),palette:i%8,waiting:false};});
   let toastTimer=0;
   const city=hub?createMissionCity(world.scene,hub.access.program,hub.module.BOARD_SOLID):null;
-  styleDistrictCharacters(world.scene);
   const cityMinimap=city&&hub?mountCityMinimap(city.places,city.solids,hub.module.BOARD_SOLID):null;
   let cityVehicle:CityVehicle|null=null,targetLevel=1,queuedBuilding:number|null=null,queueStage=0,queueAuthorized:number|null=null;
   let guardTalk:ReturnType<typeof mountDistrictGuard>|null=null,guardNumber:number|null=null;
@@ -153,7 +151,7 @@ function boot(hub?:{access:import('./districtBoard.ts').DistrictBoardAccess;modu
     const parcelStatus=parcel?'selesai · 40 poin':errands.stage===3?'paket sedang dibawa':escort?'tersedia di kedai':'terbuka setelah Pak Hasan tiba';
     const actions:Action[]=[{text:'Kembali bermain'},{text:'Peta level',href:'./adventure-map.html',secondary:true}];
     if(journey.next.href!=='./district.html')actions.push({text:journey.next.label,href:journey.next.href,secondary:true});
-    showDialog('Buku perjalanan',`Perjalanan utama: ${save.stage}/5 tujuan · ${districtReward(save)} poin.\nDampingi Pak Hasan ke halte: ${escortStatus}.\nAntar paket dari Pak Rizal ke Bu Salma: ${parcelStatus}.\n\n${chapterText}\n\n${main?'Misi tambahan bersifat opsional. Ikuti penanda kuning dan gunakan Interaksi di dekat tokoh.':'Selesaikan perjalanan ke terminal untuk membuka misi tambahan.'}`,actions,'MISI UTAMA & TAMBAHAN');
+    showDialog('Buku perjalanan',`Perjalanan utama: ${save.stage}/5 tujuan · ${districtReward(save)} poin.\nDampingi Pak Hasan ke halte: ${escortStatus}.\nAntar paket dari Pak Rizal ke Bu Salma: ${parcelStatus}.\n\n${chapterText}\n\n${main?'Misi tambahan bersifat opsional. Ikuti penanda emas dan gunakan Interaksi di dekat tokoh.':'Selesaikan perjalanan ke terminal untuk membuka misi tambahan.'}`,actions,'MISI UTAMA & TAMBAHAN');
   }
   function frameCamera(cut=false){cameraPresentation.transition(driving,cut||reducedMotion.matches);if(cut||reducedMotion.matches)rig.reset();playerMotion.reset();lastLook=performance.now();}
   function exitBus(){const p=transfer?transferExit(bus):exitPoint(bus);if(!p){toast('Berhenti dahulu dan pastikan sisi bus bebas.');return;}clearSimpleInput();hero.set(p.x,0,p.z);heading=bus.yaw;cameraYaw=heading;driving=false;bus.speed=0;frameCamera();controls.clear();}
@@ -364,14 +362,14 @@ function boot(hub?:{access:import('./districtBoard.ts').DistrictBoardAccess;modu
     if(salma){salma.beginFrame();if(!magicBoarding||!driving||save.stage>=4)submit(salma,guidePoint.x,guidePoint.z,Math.atan2(hero.x-guidePoint.x,hero.z-guidePoint.z),clock*.00016,false,transfer&&save.avatar==='male'?0:8);salma.endFrame();}
     cameraPresentation.update(hero,cameraYaw,step);rig.framing=cameraPresentation.framing;
     if(guardTalk&&guardNumber!==null&&city){const g=city.guardPoint(guardNumber);if(g){camera.position.lerp(new THREE.Vector3(hero.x,save.avatar==='female'?1.52:1.64,hero.z),followAlpha(9,dt));camera.lookAt(g.x,1.58,g.z);camera.updateMatrixWorld();guardTalk.layout(camera,g);}}else rig.update(cameraPresentation.focus.x,cameraPresentation.focus.z,cameraPresentation.focus.yaw,dt,{vehicle:driving,eye:save.avatar==='female'?1.52:1.64});
-    const baseFov=hub?(camera.aspect<.8?64:58):61;const targetFov=guardTalk?58:driving&&!reducedMotion.matches?61+Math.abs(bus.speed)*.45:baseFov;
+    const targetFov=guardTalk?58:driving&&!reducedMotion.matches?61+Math.abs(bus.speed)*.45:61;
     if(Math.abs(camera.fov-targetFov)>.02){camera.fov+=(targetFov-camera.fov)*followAlpha(3,guardTalk?dt:step);camera.updateProjectionMatrix();}
     const goal=city?.places.find(b=>b.number===targetLevel)?.door??boardPoint??(transfer?(save.stage>=4?STATIONS.arrival:save.stage===3?transferCue(bus,(save as TransferSave).gate).target:bus):save.stage===5?(bonusGoal??STATIONS.arrival):save.stage===2?bus:DISTRICT_STEPS[save.stage].target);
     if(cityMinimap)cityMinimap.update(hero,driving?bus.yaw:heading,targetLevel,now);
     else{el('mapPlayer').setAttribute('transform',`translate(${hero.x+70} ${hero.z+57}) rotate(${180-(driving?bus.yaw:heading)*180/Math.PI})`);el('mapGoal').setAttribute('cx',String(goal.x+70));el('mapGoal').setAttribute('cy',String(goal.z+57));}
     const bonusTitles=['Opsional: temui Pak Hasan','Dampingi Pak Hasan ke halte','Opsional: temui petugas kedai','Antar paket ke Bu Salma','Semua bantuan selesai'];
     const escortHint=hasan.waiting==='distance'?'Pak Hasan menunggu. Kembali mendekat; jaga jarak maksimal 7 m.':hasan.waiting==='vehicle'?'Turun dari kendaraan untuk berjalan bersama Pak Hasan.':hasan.waiting==='bus'?'Bus menghalangi jalur Pak Hasan. Pindahkan kendaraan dahulu.':hasan.gate===3?'Pak Hasan sudah di halte. Bicara dengannya untuk menerima reward.':'Berjalan bersama di jalur menuju halte. Pak Hasan menunggu bila kamu menjauh.';
-    const bonusDetails=['Ada jemaah yang membutuhkan teman berjalan. Ikuti penanda kuning di pelataran.',escortHint,'Pak Rizal berada di deretan kedai sebelah utara penginapan.','Bawa paket ke pelataran terminal, lalu serahkan melalui Interaksi.','Dua misi tambahan selesai. Lanjutkan manasik atau jelajahi kawasan.'];
+    const bonusDetails=['Ada jemaah yang membutuhkan teman berjalan. Ikuti penanda emas di pelataran.',escortHint,'Pak Rizal berada di deretan kedai sebelah utara penginapan.','Bawa paket ke pelataran terminal, lalu serahkan melalui Interaksi.','Dua misi tambahan selesai. Lanjutkan manasik atau jelajahi kawasan.'];
     if(!hub){text('missionTitle',save.stage===5?bonusTitles[errands.stage]:DISTRICT_STEPS[save.stage].title);text('missionDetail',save.stage===5?bonusDetails[errands.stage]:DISTRICT_STEPS[save.stage].detail);text('objectiveNumber',save.stage<5?`MISI ${save.stage+1} / 5`:errands.stage===4?'2/2 BANTUAN SELESAI':'MISI TAMBAHAN · '+(errands.stage<2?'1/2':'2/2'));el('missionFill').style.width=(save.stage===5?[0,25,50,75,100][errands.stage]:save.stage*20)+'%';text('districtCoins',String(districtReward(save)+(save.stage===5?errandReward(errands):0)));}
     if(transfer){const gate=(save as TransferSave).gate;text('missionTitle',save.stage<3?(muzdalifahToMina?'Naik bus Muzdalifah → Mina':minaToArafah?'Naik bus Mina → Arafah':arafahToMuzdalifah?'Naik bus malam ke Muzdalifah':'Naik bus rombongan'):save.stage===3?(muzdalifahToMina?'Muzdalifah → Mina · Aqabah':minaToArafah?'Mina → Arafah · bersama rombongan':arafahToMuzdalifah?'Arafah → Muzdalifah · malam':'Menuju '+transfer.title):'Temui '+transferGuide+' di terminal');text('missionDetail',save.stage<3?'Dekati bus dan pilih NAIK BUS. '+transferGuide+' menunggu rombongan siap berangkat.':save.stage===3?'Ikuti garis rute. Pelan di tikungan, lalu rem di terminal.':'Parkir dan turun dari bus, lalu dekati '+transferGuide+' untuk memulai misi.');text('objectiveNumber','PERJALANAN KE LEVEL '+transfer.number);el('missionFill').style.width=(save.stage>=4?100:Math.round(gate/TRANSFER_ROUTE.length*85))+'%';}
     if(hub&&journeyBoard){const p=journeyBoard.progress();text('missionTitle',targetLevel===SOUVENIR_NUMBER?'Tujuan · Gedung Oleh-Oleh':'Tujuan · Gedung '+targetLevel);text('missionDetail',queuedBuilding!==null?'Tetap di barisan sampai giliran Anda.':cityVehicle?'Kemudikan '+(city?.label(cityVehicle.kind)??'kendaraan')+' menuju gedung tujuan.':'Pilih tujuan di papan. Naik kendaraan atau berjalan ke pintu gedung.');text('objectiveNumber',p.done+' / '+p.total+' LEVEL SELESAI');el('missionFill').style.width=(p.done/p.total*100)+'%';}

@@ -50,7 +50,7 @@ export const DISTRICT_DIALOGUE_ID={
   'hint.4':'Bus sudah tiba di terminal. Turun saat kendaraan berhenti, lalu temui Bu Salma di pelataran sebelah barat bangunan terminal.',
   'hint.hasan':'Pak Hasan berada di pelataran penginapan. Ikuti garis jalan kaki pada peta kecil, lalu bicara dengannya untuk menawarkan pendampingan.',
   'hint.escort':'Berjalan bersama Pak Hasan melalui zebra cross menuju halte selatan. Jaga jarak maksimal 7 meter; bila ia menunggu, mendekatlah hingga kurang dari 6 meter.',
-  'hint.distance':'Pak Hasan menunggu di jalur karena kamu terlalu jauh. Kembali ke penanda kuning dan mendekat hingga kurang dari 6 meter; beliau akan berjalan lagi.',
+  'hint.distance':'Pak Hasan menunggu di jalur karena kamu terlalu jauh. Kembali ke penanda emas dan mendekat hingga kurang dari 6 meter; beliau akan berjalan lagi.',
   'hint.vehicle':'Turun dari kendaraan agar Pak Hasan dapat melanjutkan berjalan bersamamu. Tetap berada di dekat beliau menuju halte.',
   'hint.bus':'Jalur Pak Hasan terhalang bus. Pindahkan kendaraan dari zebra cross atau jalur menuju halte, lalu kembali mendampingi beliau.',
   'hint.finish':'Pak Hasan sudah berada di halte. Bicara dengannya dan pilih Selesaikan pendampingan. Mencapai halte saja belum menyerahkan penyelesaian misi.',
