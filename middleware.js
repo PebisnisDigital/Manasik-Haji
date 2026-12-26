@@ -9,6 +9,7 @@ const oldChapters = new Map([
  ['aqabah-adventure','aqabah'],['ifadah-adventure','ifadah'],['tasyrik-adventure','mina'],['wada-adventure','wada']
 ]);
 const cacheHeaders={'Cache-Control':'private, no-store, max-age=0','CDN-Cache-Control':'no-store','Vercel-CDN-Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff'};
+function pilotDenied(){return new Response('<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Halaman uji terbatas</title><main><h1>Halaman uji terbatas</h1><p>Buka magic link akun uji terlebih dahulu di browser ini.</p><p><a href="/member-area">Kembali ke Member Area</a></p></main></html>',{status:404,headers:{...cacheHeaders,'Content-Type':'text/html; charset=utf-8','X-Robots-Tag':'noindex, nofollow','Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'; base-uri 'none'"}});}
 function next(privatePage=false){return new Response(null,{headers:{'x-middleware-next':'1',...(privatePage?cacheHeaders:{})}});}
 function redirect(url,path){const target=new URL(path,url.origin);const tenant=url.searchParams.get('mitra');if(tenant&&/^[a-z0-9-]{1,64}$/i.test(tenant))target.searchParams.set('mitra',tenant);return new Response(null,{status:303,headers:{...cacheHeaders,Location:target.href}});}
 export function classify(url){
@@ -232,10 +233,10 @@ export default async function middleware(request,event){
  // Admin preview serves only the empty HTML shell; its RPC independently verifies superadmin.
  if(route.name==='bankkonten'&&url.searchParams.get('admin')==='1'&&!route.demo)return next(true);
  const owner=pilot?pilotOwnerId():null;
- if(pilot&&!owner)return new Response('Tidak tersedia.',{status:404,headers:cacheHeaders});
+ if(pilot&&!owner)return pilotDenied();
  const verdict=await verifyMember(readMemberCookie(request),process.env,fetch,owner);
  if(verdict==='unavailable')return new Response('Layanan verifikasi member belum tersedia. Muat ulang beberapa saat lagi.',{status:503,headers:{...cacheHeaders,'Content-Type':'text/plain; charset=utf-8','Retry-After':'15'}});
- if(verdict!=='approved'){if(pilot)return new Response('Tidak tersedia.',{status:404,headers:cacheHeaders});return redirect(url,memberArea?'/member-area?access=1':'/?member=required&tujuan=district');}
+ if(verdict!=='approved'){if(pilot)return pilotDenied();return redirect(url,memberArea?'/member-area?access=1':'/?member=required&tujuan=district');}
  if(navigation&&oldChapters.has(route.name)){
   url.searchParams.set('campaign','hajj');
   url.searchParams.set('chapter',oldChapters.get(route.name));
