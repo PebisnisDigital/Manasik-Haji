@@ -1,4 +1,4 @@
-import {pilotRequested,pilotOwnerId,pilotCookie,pilotMarker} from './server/cityOwnerPilot.js';
+import {pilotRequested,pilotCookie,pilotMarker} from './server/cityOwnerPilot.js';
 /** Server-side paid member gate. Never trust browser progress, query flags or a cookie's mere presence. */
 const publicPages=new Set(['lp1','lp2','landing-v2','lp3','landing-v3','landing-autojualan','home-jualagi','autojualan-lp','autojualan-lp2','jualagi-reference','kulwa','materikulwa','kulwa-privasi','tukangbubur','akses-member','index','checkout','affiliate','account','admin','studio','peserta','certificate-admin','voice-admin','verify','offline']);
 const arenaPages=new Set(['autojualan','member-area','member-city','member-lite','bankkonten','district','manasik','player','sai','umrah','hajj','explore','legacy','adventure','adventure-map','avatar-preview','oleh-oleh','hajj-adventure','tawaf-adventure','sai-adventure','tahallul-adventure','mina-adventure','arafah-adventure','muzdalifah-adventure','aqabah-adventure','ifadah-adventure','tasyrik-adventure','wada-adventure']);
@@ -9,6 +9,7 @@ const oldChapters = new Map([
  ['aqabah-adventure','aqabah'],['ifadah-adventure','ifadah'],['tasyrik-adventure','mina'],['wada-adventure','wada']
 ]);
 const cacheHeaders={'Cache-Control':'private, no-store, max-age=0','CDN-Cache-Control':'no-store','Vercel-CDN-Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff'};
+function pilotDenied(){return new Response('<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Halaman uji terbatas</title><main><h1>Halaman uji terbatas</h1><p>Buka magic link akun uji terlebih dahulu di browser ini.</p><p><a href="/member-area">Kembali ke Member Area</a></p></main></html>',{status:404,headers:{...cacheHeaders,'Content-Type':'text/html; charset=utf-8','X-Robots-Tag':'noindex, nofollow','Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'; base-uri 'none'"}});}
 function next(privatePage=false){return new Response(null,{headers:{'x-middleware-next':'1',...(privatePage?cacheHeaders:{})}});}
 function redirect(url,path){const target=new URL(path,url.origin);const tenant=url.searchParams.get('mitra');if(tenant&&/^[a-z0-9-]{1,64}$/i.test(tenant))target.searchParams.set('mitra',tenant);return new Response(null,{status:303,headers:{...cacheHeaders,Location:target.href}});}
 export function classify(url){
@@ -231,11 +232,17 @@ export default async function middleware(request,event){
  if(!route.protected)return next(route.name==='akses-member');
  // Admin preview serves only the empty HTML shell; its RPC independently verifies superadmin.
  if(route.name==='bankkonten'&&url.searchParams.get('admin')==='1'&&!route.demo)return next(true);
- const owner=pilot?pilotOwnerId():null;
- if(pilot&&!owner)return new Response('Tidak tersedia.',{status:404,headers:cacheHeaders});
- const verdict=await verifyMember(readMemberCookie(request),process.env,fetch,owner);
+ // The Edge layer serves only the inert shell. No owner identity, data, or
+ // readonly cookie is granted here. The Node API independently checks owner
+ // allowlist and live member session before the client imports the engine.
+ if(pilot){
+  if(!readMemberCookie(request))return pilotDenied();
+  const target=new URL(url.href);target.pathname='/member-city.html';target.hash='';
+  return new Response(null,{headers:{...cacheHeaders,'X-Robots-Tag':'noindex, nofollow','x-middleware-rewrite':target.href}});
+ }
+ const verdict=await verifyMember(readMemberCookie(request));
  if(verdict==='unavailable')return new Response('Layanan verifikasi member belum tersedia. Muat ulang beberapa saat lagi.',{status:503,headers:{...cacheHeaders,'Content-Type':'text/plain; charset=utf-8','Retry-After':'15'}});
- if(verdict!=='approved'){if(pilot)return new Response('Tidak tersedia.',{status:404,headers:cacheHeaders});return redirect(url,memberArea?'/member-area?access=1':'/?member=required&tujuan=district');}
+ if(verdict!=='approved')return redirect(url,memberArea?'/member-area?access=1':'/?member=required&tujuan=district');
  if(navigation&&oldChapters.has(route.name)){
   url.searchParams.set('campaign','hajj');
   url.searchParams.set('chapter',oldChapters.get(route.name));
@@ -243,8 +250,8 @@ export default async function middleware(request,event){
  }
  if(navigation&&route.name==='member-city')return redirect(url,'/member-area');
  if(memberArea){
-  const target=new URL(url.href);target.pathname=pilot?'/member-city.html':'/autojualan.html';target.hash='';
-  const cookie=pilot?pilotCookie(true):pilotMarker(request.headers.get('cookie'))?pilotCookie(false):null;
+  const target=new URL(url.href);target.pathname='/autojualan.html';target.hash='';
+  const cookie=pilotMarker(request.headers.get('cookie'))?pilotCookie(false):null;
   return new Response(null,{headers:{...cacheHeaders,'X-Robots-Tag':'noindex, nofollow','x-middleware-rewrite':target.href,...(cookie?{'Set-Cookie':cookie}:{})}});
  }
  if(route.demo)return redirect(url,'/district.html?board=magic');
