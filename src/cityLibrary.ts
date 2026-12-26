@@ -2,42 +2,26 @@ import type * as THREE from 'three';
 import {Box3,Raycaster,Vector2,Vector3} from 'three';
 import type {CityInterior,CityPortal} from './cityEngine.ts';
 import {libraryPreviews} from './cityBonus.ts';
+import {libraryFrontCover} from './cityLibraryCovers.ts';
 
-// The two source PNGs are the existing, approved AUTOJUALAN cover mockups.
-// Crop only each front cover; do not texture the books with the mockup background.
-const FRONT_CROPS:Readonly<Record<string,readonly [number,number,number,number]>>={
- whatsapp:[245,171,751,1061],
- 'passive-income':[258,143,782,1105],
-};
-const SHELVES=[-1.68,1.68] as const;
-const ROWS=[.22,.77,1.32] as const;
-const COLS=[-.48,-.24,0,.24,.48] as const;
-const BOOK_WIDTH=.205,BOOK_HEIGHT=.287,BOOK_DEPTH=.104;
+// A walk-through gallery with a wide central promenade and four display columns.
+// The entrance and existing city portal remain continuous, not a teleport.
+export const LIBRARY_GALLERY_WIDTH=10.2,LIBRARY_GALLERY_DEPTH=12.2;
+export const LIBRARY_CASE_WIDTH=.78,LIBRARY_CASE_DEPTH=.78;
+const BOOK_WIDTH=.49,BOOK_HEIGHT=.69,BOOK_DEPTH=.105;
+const PLINTH_HEIGHT=.87, CASE_TOP=2.12, BOOK_CENTER=1.47;
 type Placement={id:string;x:number;y:number;z:number};
-export function libraryBookPlacements(depth:number):Placement[]{
- const z=-depth/2+.27+.065+.56;
- const slots=SHELVES.flatMap(center=>ROWS.flatMap(base=>COLS.map(col=>({x:center+col,y:base+.04+BOOK_HEIGHT/2,z}))));
+export function libraryBookPlacements(depth=LIBRARY_GALLERY_DEPTH,width=LIBRARY_GALLERY_WIDTH):Placement[]{
+ const xScale=width/LIBRARY_GALLERY_WIDTH,zScale=depth/LIBRARY_GALLERY_DEPTH;
+ const slots=Array.from({length:7},(_,row)=>[-3.55,-1.35,1.35,3.55].map(x=>({x:x*xScale,y:BOOK_CENTER,z:(-4.92+row*1.64)*zScale}))).flat();
  return libraryPreviews.map((book,index)=>({id:book.id,...slots[index]}));
 }
-/** Only the exact original placeholder spine boxes/outline triangles are replaced. */
-function removeGenericBooks(interior:CityInterior,depth:number){
- const back=-depth/2+.27+.065,boxes=SHELVES.flatMap(shelf=>ROWS.flatMap(base=>Array.from({length:5},(_,n)=>{
-  const h=.31+n%3*.058;return {x:shelf-.48+n*.235,y:base+.04+h/2,z:back+.46,h};
- })));
- for(const obj of interior.group.children){
-  const mesh=obj as THREE.Mesh<THREE.BufferGeometry>;
-  if(!mesh.isMesh||mesh.geometry.index||mesh.geometry.type!=='BufferGeometry'||mesh.position.lengthSq()>.00001)continue;
-  const p=mesh.geometry.getAttribute('position');if(!p)continue;let dirty=false;
-  for(let i=0;i+2<p.count;i+=3){
-   if(!boxes.some(b=>[i,i+1,i+2].every(v=>Math.abs(p.getX(v)-b.x)<=.111&&Math.abs(p.getY(v)-b.y)<=b.h/2+.026&&Math.abs(p.getZ(v)-b.z)<=.126)))continue;
-   const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
-   p.setXYZ(i+1,x,y,z);p.setXYZ(i+2,x,y,z);dirty=true;
-  }
-  if(dirty){p.needsUpdate=true;mesh.geometry.computeBoundingBox();mesh.geometry.computeBoundingSphere();}
- }
+export interface CityLibrary{
+ pick(clientX:number,clientY:number,canvas:HTMLCanvasElement,camera:THREE.PerspectiveCamera):string|null;
+ colliders:THREE.Box3[];cameraColliders:THREE.Box3[];
+ update(dt:number):void;dispose():void;
 }
-export interface CityLibrary{pick(clientX:number,clientY:number,canvas:HTMLCanvasElement,camera:THREE.PerspectiveCamera):string|null;dispose():void}
-/** Build from native engine constructors only; imported Three objects are pure ray math, not WebGL resources. */
+/** Native engine constructors share the existing engine's renderer. Imported three objects are pure math. */
 export function createCityLibrary(interior:CityInterior,portal:CityPortal):CityLibrary|null{
  const group=interior.group;
  const objects=group.children.filter((o):o is THREE.Mesh<THREE.BufferGeometry,THREE.MeshBasicMaterial>=>{
@@ -52,57 +36,99 @@ export function createCityLibrary(interior:CityInterior,portal:CityPortal):CityL
  const Geometry=batch.geometry.constructor as new()=>THREE.BufferGeometry;
  const Attr=batch.geometry.getAttribute('position').constructor as new(a:Float32Array,n:number)=>THREE.BufferAttribute;
  const Texture=sample.material.map.constructor as new(canvas:HTMLCanvasElement)=>THREE.CanvasTexture;
- const mat=(color:string)=>{const m=sample.material.clone();m.color.set(color);m.map=null;m.side=0;m.toneMapped=false;return m;};
- // Native box geometry made from outward-facing triangles. Reused across all identical copies.
+ const materials=new Map<string,THREE.MeshBasicMaterial>(),textures:THREE.CanvasTexture[]=[],images:HTMLImageElement[]=[],ownedMaterials=new Set<THREE.Material>();
+ const mat=(color:string,opacity=1)=>{const m=sample.material.clone();m.color.set(color);m.map=null;m.side=0;m.toneMapped=false;m.transparent=opacity<1;m.opacity=opacity;m.depthWrite=opacity===1;m.fog=false;ownedMaterials.add(m);return m;};
  function boxGeometry(w:number,h:number,d:number){
   const x=w/2,y=h/2,z=d/2,pts=[[-x,-y,-z],[x,-y,-z],[x,y,-z],[-x,y,-z],[-x,-y,z],[x,-y,z],[x,y,z],[-x,y,z]];
   const vertices:number[]=[];
   for(const [a,b,c,e] of [[0,3,2,1],[4,5,6,7],[0,4,7,3],[1,2,6,5],[3,7,6,2],[0,1,5,4]])for(const i of [a,b,c,a,c,e])vertices.push(...pts[i]);
   const geometry=new Geometry();geometry.setAttribute('position',new Attr(new Float32Array(vertices),3));geometry.computeVertexNormals();geometry.computeBoundingSphere();return geometry;
  }
- const root=new Group();root.name='Perpustakaan AUTOJUALAN';
- const materials=new Map<string,THREE.MeshBasicMaterial>(),textures:THREE.CanvasTexture[]=[],images:HTMLImageElement[]=[];
+ const root=new Group();root.name='Perpustakaan AUTOJUALAN';root.userData.libraryGallery=true;
+ const geometries=new Set<THREE.BufferGeometry>();
+ const boxCache=new Map<string,THREE.BufferGeometry>();
+ const box=(w:number,h:number,d:number)=>{const key=[w,h,d].join('|');let g=boxCache.get(key);if(!g){g=boxGeometry(w,h,d);boxCache.set(key,g);geometries.add(g);}return g;};
+ const addBox=(parent:THREE.Group,w:number,h:number,d:number,x:number,y:number,z:number,m:THREE.Material,name?:string)=>{const mesh=new Mesh(box(w,h,d),m);mesh.position.set(x,y,z);if(name)mesh.name=name;parent.add(mesh);return mesh;};
  let alive=true;
  for(const ebook of libraryPreviews){
-  const source=document.createElement('canvas');source.width=256;source.height=362;
+  const source=document.createElement('canvas');source.width=320;source.height=452;
   const ctx=source.getContext('2d');if(!ctx)return null;
-  ctx.fillStyle='#101010';ctx.fillRect(0,0,256,362);ctx.fillStyle='#ffe900';ctx.fillRect(0,310,256,52);
-  ctx.fillStyle='#fff';ctx.font='bold 24px sans-serif';ctx.textAlign='center';
-  const lines:string[]=[];let line='';for(const word of ebook.title.split(' ')){if((line+word).length>16&&line){lines.push(line.trim());line='';}line+=word+' ';}lines.push(line.trim());
-  lines.forEach((str,i)=>ctx.fillText(str,128,90+i*32,240));
+  ctx.fillStyle='#101010';ctx.fillRect(0,0,320,452);ctx.fillStyle='#ffe900';ctx.fillRect(0,387,320,65);
+  ctx.fillStyle='#fff';ctx.font='bold 27px sans-serif';ctx.textAlign='center';
+  const lines:string[]=[];let line='';for(const word of ebook.title.split(' ')){if((line+word).length>16&&line){lines.push(line.trim());line='';}line+=word+' ';}if(line)lines.push(line.trim());
+  lines.forEach((str,i)=>ctx.fillText(str,160,96+i*36,294));
   const texture=new Texture(source);texture.colorSpace=sample.material.map.colorSpace;texture.needsUpdate=true;textures.push(texture);
   const cover=mat('#ffffff');cover.map=texture;materials.set(ebook.id,cover);
-  const img=new Image();images.push(img);img.onload=()=>{
-   if(!alive)return;
-   const crop=FRONT_CROPS[ebook.id];
-   if(crop&&img.naturalWidth===1122&&img.naturalHeight===1402)ctx.drawImage(img,...crop,0,0,256,362);
-   else ctx.drawImage(img,0,0,256,362);
-   texture.needsUpdate=true;
-  };img.src='/lp3-media/'+ebook.cover;
+  const src=libraryFrontCover(ebook.id);if(!src)continue;
+  const img=new Image();images.push(img);img.onload=()=>{if(!alive)return;ctx.drawImage(img,0,0,320,452);texture.needsUpdate=true;};img.src=src;
  }
- const board=mat('#151515'),pages=mat('#ebe9df'),frontGeometry=new Plane(BOOK_WIDTH,BOOK_HEIGHT);
- const pageGeometry=boxGeometry(BOOK_WIDTH-.018,BOOK_HEIGHT-.018,BOOK_DEPTH-.018),backGeometry=boxGeometry(BOOK_WIDTH,BOOK_HEIGHT,.014);
- const spineGeometry=boxGeometry(.025,BOOK_HEIGHT,BOOK_DEPTH);
- const pickable:{id:string;box:Box3}[]=[];
- removeGenericBooks(interior,portal.depth);
- for(const [i,p] of libraryBookPlacements(portal.depth).entries()){
-  const g=new Group();g.name='library-book-'+String(i+1).padStart(2,'0');g.userData.ebookId=p.id;g.position.set(p.x,p.y,p.z);root.add(g);
-  const fill=new Mesh(pageGeometry,pages);fill.position.set(.004,0,0);g.add(fill);
+ // Warm-white large tiles, charcoal central inlaid promenade, slim silver border.
+ const floor=mat('#e9e9e7'),tile=mat('#f5f5f3'),lineMat=mat('#d4d4d2'),walk=mat('#ececec'),dark=mat('#151719'),black=mat('#101113'),silver=mat('#aeb4b7'),chrome=mat('#e6eaee'),light=mat('#fffdf5'),glass=mat('#d8eff6',.065),reflection=mat('#ffffff',.17),shadow=mat('#090909',.12);
+ const W=portal.width-.56,D=portal.depth-.54;
+ addBox(root,W,.012,D,0,.052,0,floor,'gallery-floor');
+ // Tile seams are batched into a single mesh, as are opaque case structures.
+ const staticBatches=new Map<THREE.Material,number[]>();
+ function staticBox(m:THREE.Material,w:number,h:number,d:number,x:number,y:number,z:number){
+  const p=box(w,h,d).getAttribute('position');const list=staticBatches.get(m)??[];
+  for(let i=0;i<p.count;i++)list.push(p.getX(i)+x,p.getY(i)+y,p.getZ(i)+z);
+  staticBatches.set(m,list);
+ }
+ const nx=10,nz=12;
+ for(let i=0;i<nx;i++)for(let j=0;j<nz;j++)staticBox(tile,W/nx-.022,.01,D/nz-.022,-W/2+(i+.5)*W/nx,.063,-D/2+(j+.5)*D/nz);
+ staticBox(walk,1.52,.014,D-.18,0,.073,0);
+ for(const s of [-1,1])staticBox(lineMat,.045,.015,D-.18,s*.80,.077,0);
+ // Low discreet trim at the walls keeps the gallery looking architectural.
+ staticBox(dark,W,.18,.06,0,.17,-D/2+.03);for(const s of [-1,1])staticBox(dark,.06,.18,D-.08,s*(W/2-.03),.17,0);
+ const board=mat('#171717'),pages=mat('#eeeae2'),frontGeometry=new Plane(BOOK_WIDTH,BOOK_HEIGHT);geometries.add(frontGeometry);
+ const pageGeometry=box(BOOK_WIDTH-.025,BOOK_HEIGHT-.022,BOOK_DEPTH-.018),backGeometry=box(BOOK_WIDTH,BOOK_HEIGHT,.016),spineGeometry=box(.026,BOOK_HEIGHT,BOOK_DEPTH);
+ const pickable:{id:string;box:Box3}[]=[],colliders:THREE.Box3[]=[],cameraColliders:THREE.Box3[]=[],floating:THREE.Group[]=[];
+ group.updateMatrixWorld(true);
+ const worldBox=(x:number,z:number,w:number,d:number,bottom:number,top:number)=>new Box3(new Vector3(x-w/2,bottom,z-d/2),new Vector3(x+w/2,top,z+d/2)).applyMatrix4(group.matrixWorld);
+ for(const [i,p] of libraryBookPlacements(portal.depth,portal.width).entries()){
+  const caseGroup=new Group();caseGroup.name='library-vitrine-'+String(i+1).padStart(2,'0');caseGroup.userData.ebookId=p.id;caseGroup.position.set(p.x,0,p.z);root.add(caseGroup);
+  const step=.82;
+  staticBox(shadow,.89,.009,.89,p.x,.085,p.z);
+  staticBox(dark,step,.10,step,p.x,.13,p.z);
+  staticBox(black,LIBRARY_CASE_WIDTH,PLINTH_HEIGHT-.18,LIBRARY_CASE_DEPTH,p.x,(PLINTH_HEIGHT+.18)/2,p.z);
+  staticBox(silver,.79,.045,.79,p.x,PLINTH_HEIGHT-.015,p.z);
+  staticBox(chrome,.70,.028,.70,p.x,PLINTH_HEIGHT+.021,p.z);
+  const clearH=CASE_TOP-PLINTH_HEIGHT-.105,clearY=PLINTH_HEIGHT+clearH/2+.018;
+  // Separate transparent surfaces retain correct depth and book readability.
+  // Four slim silver edges and cap mimic a real museum case.
+  for(const sx of [-1,1])for(const sz of [-1,1])staticBox(silver,.019,clearH,.019,p.x+sx*.376,clearY,p.z+sz*.376);
+  for(const sz of [-1,1])addBox(caseGroup,.75,clearH,.008,0,clearY,sz*.377,glass,'vitrine-glass');
+  for(const sx of [-1,1])addBox(caseGroup,.008,clearH,.75,sx*.377,clearY,0,glass,'vitrine-glass');
+  staticBox(silver,.80,.105,.80,p.x,CASE_TOP-.053,p.z);
+  staticBox(chrome,.76,.024,.76,p.x,CASE_TOP+.004,p.z);
+  staticBox(dark,.70,.028,.70,p.x,CASE_TOP-.114,p.z);
+  for(const dx of [-.21,.21])staticBox(light,.11,.015,.15,p.x+dx,CASE_TOP-.136,p.z);
+  for(const sz of [-1,1]){
+   const glint=addBox(caseGroup,.032,.46,.006,-.285,1.68,sz*.384,reflection,'glass-reflection');glint.rotation.z=-.14;
+  }
+  // The book hovers freely, with clear empty space above the plinth.
+  const g=new Group();g.name='library-book-'+String(i+1).padStart(2,'0');g.userData.ebookId=p.id;g.position.set(0,BOOK_CENTER,0);caseGroup.add(g);floating.push(g);
+  const fill=new Mesh(pageGeometry,pages);fill.position.set(.005,0,0);g.add(fill);
   const back=new Mesh(backGeometry,board);back.position.z=-BOOK_DEPTH/2;g.add(back);
   const spine=new Mesh(spineGeometry,board);spine.position.x=-BOOK_WIDTH/2+.013;g.add(spine);
-  const front=new Mesh(frontGeometry,materials.get(p.id)!);front.position.z=BOOK_DEPTH/2+.0005;front.name='ebook-cover-'+p.id;g.add(front);
-  const localBox=new Box3(new Vector3(p.x-BOOK_WIDTH/2,p.y-BOOK_HEIGHT/2,p.z-BOOK_DEPTH/2-.008),new Vector3(p.x+BOOK_WIDTH/2,p.y+BOOK_HEIGHT/2,p.z+BOOK_DEPTH/2+.008));
-  pickable.push({id:p.id,box:localBox.applyMatrix4(group.matrixWorld)});
+  const front=new Mesh(frontGeometry,materials.get(p.id)!);front.position.z=BOOK_DEPTH/2+.001;front.name='ebook-cover-'+p.id;g.add(front);
+  // Each case owns its complete interaction footprint, including glass.
+  pickable.push({id:p.id,box:worldBox(p.x,p.z,.80,.80,.14,CASE_TOP+.02)});
+  colliders.push(worldBox(p.x,p.z,.78,.78,0,CASE_TOP));
+  cameraColliders.push(worldBox(p.x,p.z,.78,.78,0,PLINTH_HEIGHT));
  }
+ for(const [m,positions] of staticBatches){const g=new Geometry();g.setAttribute('position',new Attr(new Float32Array(positions),3));g.computeVertexNormals();g.computeBoundingSphere();geometries.add(g);root.add(new Mesh(g,m));}
  group.add(root);group.updateMatrixWorld(true);
- // The existing center placard gives a discoverable instruction, without adding UI clutter.
+ // The collection label and accessible list are retained.
  const label=objects.find(m=>Math.abs(m.position.y-1.35)<.01);
  if(label?.material.map?.image instanceof HTMLCanvasElement){
   const image=label.material.map.image,ctx=image.getContext('2d');
   if(ctx){ctx.fillStyle='#ffffff';ctx.fillRect(0,0,image.width,image.height);ctx.fillStyle='#171717';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='900 78px system-ui';ctx.fillText('PERPUSTAKAAN',image.width/2,image.height*.34,image.width-40);ctx.font='700 48px system-ui';ctx.fillText('2 bonus · 25 referensi',image.width/2,image.height*.69,image.width-40);label.material.map.needsUpdate=true;}
  }
  const ray=new Raycaster(),ndc=new Vector2(),hit=new Vector3();
+ let elapsed=0;
  return{
+  colliders,cameraColliders,
+  update(dt){elapsed+=Math.min(.1,Math.max(0,dt));for(const [i,book] of floating.entries()){book.position.y=BOOK_CENTER+Math.sin(elapsed*1.25+i*.71)*.045;book.rotation.y=Math.sin(elapsed*.72+i*.35)*.075;}},
   pick(x,y,canvas,camera){
    const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height||x<rect.left||x>rect.right||y<rect.top||y>rect.bottom)return null;
    ndc.set((x-rect.left)/rect.width*2-1,1-(y-rect.top)/rect.height*2);ray.setFromCamera(ndc,camera);
@@ -110,7 +136,6 @@ export function createCityLibrary(interior:CityInterior,portal:CityPortal):CityL
    for(const b of pickable)if(ray.ray.intersectBox(b.box,hit)){const d=hit.distanceToSquared(ray.ray.origin);if(d<distance){best=b.id;distance=d;}}
    return best;
   },
-  dispose(){alive=false;for(const img of images)img.onload=null;for(const tex of textures)tex.dispose();},
+  dispose(){if(!alive)return;alive=false;root.removeFromParent();for(const img of images)img.onload=null;for(const tex of textures)tex.dispose();for(const m of ownedMaterials)m.dispose();for(const g of geometries)g.dispose();},
  };
 }
-

@@ -1,20 +1,24 @@
 import {existsSync,readFileSync} from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import {libraryBookPlacements} from '../src/cityLibrary.ts';
+import {libraryBookPlacements,LIBRARY_GALLERY_DEPTH,LIBRARY_GALLERY_WIDTH,LIBRARY_CASE_DEPTH,LIBRARY_CASE_WIDTH} from '../src/cityLibrary.ts';
 import {ebookPreviews,libraryPreviews} from '../src/cityBonus.ts';
 
 describe('library bonus books',()=>{
- it('fits every unique bonus and reference within both existing shelves',()=>{
-  const books=libraryBookPlacements(4.3*Math.sqrt(1.5));
+ it('fits 27 unique one-book vitrines in a walkable expanded gallery',()=>{
+  const books=libraryBookPlacements();
   expect(books).toHaveLength(27);
   expect(new Set(books.map(b=>b.id))).toEqual(new Set(libraryPreviews.map(e=>e.id)));
-  for(const x of [-1.68,1.68])for(const y of [.22,.77,1.32]){
-   expect(books.filter(b=>Math.abs(b.x-x)<.49&&Math.abs(b.y-y-.04-.287/2)<.001).length).toBeLessThanOrEqual(5);
+  expect(new Set(books.map(b=>b.x))).toEqual(new Set([-3.55,-1.35,1.35,3.55]));
+  expect(new Set(books.map(b=>b.z)).size).toBe(7);
+  expect(new Set(books.map(b=>b.x+','+b.z)).size).toBe(27);
+  for(const b of books){
+   expect(Math.abs(b.x)+LIBRARY_CASE_WIDTH/2).toBeLessThan(LIBRARY_GALLERY_WIDTH/2-.29);
+   expect(Math.abs(b.z)+LIBRARY_CASE_DEPTH/2).toBeLessThan(LIBRARY_GALLERY_DEPTH/2-.27);
+   expect(Math.abs(b.x)-LIBRARY_CASE_WIDTH/2).toBeGreaterThan(.9);
+   for(const other of books.filter(o=>o!==b))expect(Math.abs(b.x-other.x)>=LIBRARY_CASE_WIDTH+.65||Math.abs(b.z-other.z)>=LIBRARY_CASE_DEPTH+.65).toBe(true);
   }
-  expect(new Set(books.map(b=>b.id)).size).toBe(27);
   expect(libraryPreviews.filter(b=>b.reference)).toHaveLength(25);
   expect(libraryPreviews.every(b=>!Object.hasOwn(b,'url')&&!Object.hasOwn(b,'download'))).toBe(true);
-  expect(books.every(b=>Number.isFinite(b.z))).toBe(true);
  });
  it('uses one unified landing section for both bonus and reference covers',()=>{
   const landing=readFileSync('landing/autojualan/src/bagian/12a-bonus-ebook.html','utf8');

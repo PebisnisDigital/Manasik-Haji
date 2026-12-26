@@ -203,7 +203,7 @@ async function startWorld(){
  for(const portal of world.portals){const r=roomById(portal.id);if(!r)continue;const inside=engine.createCityInterior(r,portal.interiorOrigin,portal.rotationY,{width:portal.width,depth:portal.depth});if(r.kind==='class')resizeCinemaScreen(inside,portal);interiors.set(portal.id,inside);scene.add(inside.group);world.colliders.push(...inside.colliders);world.cameraColliders.push(...inside.colliders);}
  applyCityPalette(scene,world,tower,interiors.values(),localTime);
  const libraryPortal=world.portals.find(p=>p.id==='library'),libraryInterior=interiors.get('library');
- if(libraryPortal&&libraryInterior)try{library=createCityLibrary(libraryInterior,libraryPortal);}catch{library=null;}
+ if(libraryPortal&&libraryInterior)try{library=createCityLibrary(libraryInterior,libraryPortal);if(library){world.colliders.push(...library.colliders);world.cameraColliders.push(...library.cameraColliders);}}catch{library=null;}
  // The park is an independent exterior adapter: the approved city engine stays unchanged.
  try{park=createCityPark(scene,world);park?.update(0,localTime.snapshot.minutes);}catch{park=null;}
  camera=new engine.PerspectiveCamera(50,1,.07,110);refreshEntrances();
@@ -214,7 +214,7 @@ async function startWorld(){
  if(!seating?.isSeated&&controller){controller.update(dt);if(world&&camera&&scene){const p=world.portals.find(p=>p.id.startsWith('ai')&&p.bounds.containsPoint(controller!.position)&&interiors.get(p.id)?.group.userData.cityCinemaTheater===true);applyCinemaFloorPose(controller,camera,scene,p,dt);}}detectCrossing();const date=new Date();localTime?.update(dt,date,camera?.position);tower?.update(date);if(localTime)park?.update(dt,localTime.snapshot.minutes,!!interiorRoom);
  if(camera){const goal=cameraPortalId?(camera.aspect<.85?88:74):(camera.aspect<.85?84:68);camera.fov+=(goal-camera.fov)*(1-Math.exp(-dt*5));camera.updateProjectionMatrix();}
  if(controller&&camera&&now-lastDiag>100){lastDiag=now;canvas.dataset.playerX=controller.position.x.toFixed(2);canvas.dataset.playerZ=controller.position.z.toFixed(2);canvas.dataset.currentRoom=interiorRoom?.id??'exterior';canvas.dataset.cameraDistance=camera.position.distanceTo(controller.position).toFixed(2);canvas.dataset.sceneMode='continuous';canvas.dataset.graphicsQuality=quality;canvas.dataset.pixelRatio=String(renderer?.getPixelRatio());canvas.dataset.cameraSensitivity=String(sensitivity);canvas.dataset.cameraZoom=String(zoom);canvas.dataset.volume=String(volume);if(park){canvas.dataset.streetlights=String(park.lampCount);canvas.dataset.streetlightLevel=park.lightLevel.toFixed(2);}if(localTime){canvas.dataset.timePhase=localTime.snapshot.phase;canvas.dataset.localTime=localTime.snapshot.time;}if(clock){canvas.dataset.towerTime=String(clock.userData.localTime??'');if(hour&&minute){canvas.dataset.towerHour=hour.rotation.z.toFixed(4);canvas.dataset.towerMinute=minute.rotation.z.toFixed(4);}}}
- seating?.update();if(renderer&&scene&&camera){cinema?.update(camera);renderer.render(scene,camera);}});
+ seating?.update();if(interiorRoom?.kind==='library')library?.update(dt);if(renderer&&scene&&camera){cinema?.update(camera);renderer.render(scene,camera);}});
  canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();contextFailed=true;renderer?.setAnimationLoop(null);toggleMode(true);},{once:true});
  }catch{contextFailed=true;renderer?.setAnimationLoop(null);toggleMode(true);}finally{started=!!renderer||contextFailed;working=false;}
 }

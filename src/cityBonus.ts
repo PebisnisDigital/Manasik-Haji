@@ -4,6 +4,7 @@ import { loadMemberMission } from './memberMissionState.ts';
 import { STAR_BASE, uniqueStars } from './ticketProgress.ts';
 import './cityBonusVideo.css';
 import {referencePreviews} from './referenceCatalog.ts';
+import {libraryFrontCover} from './cityLibraryCovers.ts';
 
 export type CityBonusRoom = 'manasik'|'ai01'|'ai02'|'ai03'|'ai04'|'ai05'|'ai06'|'ai07'|'ai08'|'library';
 type LessonRoom = Exclude<CityBonusRoom,'manasik'|'library'>;
@@ -62,8 +63,8 @@ export function savedGameStars(data:unknown):number|null {
  try{const stars:unknown=JSON.parse(raw);return Array.isArray(stars)?uniqueStars(stars).length:null;}catch{return null;}
 }
 const el=<K extends keyof HTMLElementTagNameMap>(tag:K,text?:string)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;};
-function ebookImage(preview:Preview){
- const img=el('img');img.src='/lp3-media/'+preview.cover;img.alt='Sampul '+preview.title;img.loading='lazy';img.decoding='async';return img;
+function ebookImage(preview:typeof libraryPreviews[number]){
+ const img=el('img');img.src=libraryFrontCover(preview.id)??('/lp3-media/'+preview.cover);img.alt='Sampul '+preview.title;img.loading='lazy';img.decoding='async';return img;
 }
 function ebookDetail(preview:typeof libraryPreviews[number],back:()=>void){
  const card=el('article');card.className='city-ebook-detail';card.dataset.ebook=preview.id;
