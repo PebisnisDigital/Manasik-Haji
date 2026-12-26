@@ -28,7 +28,8 @@ describe('library bonus books',()=>{
   expect(landing.match(/<li><img\b/g)).toHaveLength(27);
   expect(landing).toContain('lp-ebook-mockups-alpha/01.webp');
   expect(landing).toContain('lp-ebook-mockups-alpha/02.webp');
-  expect(landing).toContain('2 bonus e-book dan 25 referensi bacaan');
+  expect(landing).toContain('2 bonus e-book dan 25 rekomendasi bacaan pilihan.');
+  expect(landing).toContain('Satu ide baru bisa membuka peluang cuan baru.');
   const references=libraryPreviews.filter(book=>book.reference);
   expect(references).toHaveLength(25);
   expect(new Set(references.map(book=>book.title)).size).toBe(25);
@@ -47,7 +48,11 @@ describe('library bonus books',()=>{
    expect(bytes[20]&0x10).toBe(0x10);
    expect(bytes.length).toBeLessThan(95000);
   }
-  expect(landing).toContain('bukan bonus unduhan');
+  expect(landing).toContain('File unduhan belum tersedia.');
+  const member=readFileSync('src/cityBonus.ts','utf8');
+  expect(member).toContain('Satu ide baru bisa membuka peluang cuan baru. Jelajahi 2 bonus e-book dan 25 rekomendasi bacaan pilihan. File unduhan belum tersedia.');
+  expect(member).toContain('Referensi bacaan, bukan bonus unduhan. Izin distribusi belum tersedia.');
+  expect(readFileSync('src/cityLibrary.ts','utf8')).toContain('TEMUKAN IDE CUAN BARU');
  });
  it('uses two authentic preview images without a fabricated download URL',()=>{
   expect(ebookPreviews.map(e=>e.cover)).toEqual(['bonus-ebook-whatsapp-sampul.png','bonus-ebook-passive-income-sampul.png']);

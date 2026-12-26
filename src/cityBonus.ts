@@ -136,7 +136,7 @@ export function openCityBonus(host:HTMLElement,roomId:CityBonusRoom,ebookId?:str
   }catch{if(current()){status.textContent='Akses belum dapat diperiksa. Coba lagi.';retry.hidden=false;}return;}
   if(!current())return;
   if(!member){status.textContent='Akses member aktif diperlukan. Masuk dengan Magic Link pribadi.';retry.hidden=false;return;}
-  if(roomId==='library'){status.textContent='2 bonus · 25 referensi bacaan.';renderEbooks(content,ebookId);return;}
+  if(roomId==='library'){status.textContent='Satu ide baru bisa membuka peluang cuan baru. Jelajahi 2 bonus e-book dan 25 rekomendasi bacaan pilihan. File unduhan belum tersedia.';renderEbooks(content,ebookId);return;}
   if(roomId!=='manasik'){
    if(!Object.hasOwn(lessonPreviews,roomId)){status.textContent='Ruang bonus tidak tersedia.';return;}
    status.textContent='Akses member aktif. Video contoh tersedia; materi kelas asli menyusul.';
