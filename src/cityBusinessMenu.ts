@@ -21,7 +21,7 @@ export function readCityMember(value:unknown):CityMember|null{
  return {name:nonempty(r.name),email:nonempty(r.email),id:nonempty(r.id)};
 }
 const make=<K extends keyof HTMLElementTagNameMap>(tag:K,content?:string)=>{const e=document.createElement(tag);if(content!==undefined)e.textContent=content;return e;};
-export function openCityBusinessMenu(root:HTMLElement,view:CityBusinessView):()=>void {
+export function openCityBusinessMenu(root:HTMLElement,view:CityBusinessView,options:{readOnly?:boolean}={}):()=>void {
  const content=make('section');content.className='city-business-content';
  const status=make('p','Memeriksa akses member…');status.setAttribute('role','status');
  const retry=make('button','Coba lagi');retry.type='button';retry.hidden=true;
@@ -45,12 +45,13 @@ export function openCityBusinessMenu(root:HTMLElement,view:CityBusinessView):()=
    }else{
     const feature=cityBusinessPages[view];const frame=make('iframe');
     frame.title=feature.title;frame.referrerPolicy='no-referrer';frame.allow='clipboard-write; web-share';
+    if(options.readOnly){frame.sandbox.add('allow-scripts','allow-same-origin');frame.allow='';}
     frame.className='city-business-frame';frame.style.cssText='display:block;width:100%;height:min(62vh,680px);min-height:230px;border:0;background:#fff;border-radius:8px';
     frame.src=feature.path;
     // Native embedded panels may trigger a close via Escape; the shell owns
     // the actual dialog visibility and keyboard/focus recovery.
-    frame.addEventListener('load',()=>{if(!active)return;try{frame.contentDocument?.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();root.dispatchEvent(new CustomEvent('city-member-menu-close',{bubbles:true}));}});}catch{/* Parent close button remains available. */}});
-    content.replaceChildren(frame);
+    frame.addEventListener('load',()=>{if(!active)return;try{const doc=frame.contentDocument;doc?.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();root.dispatchEvent(new CustomEvent('city-member-menu-close',{bubbles:true}));}});if(options.readOnly&&doc){const block=(event:Event)=>{const element=event.target as Element|null;if(event.type==='submit'||element?.closest?.('button,a,input,select,textarea,form,[role=button]')){event.preventDefault();event.stopImmediatePropagation();}};doc.addEventListener('click',block,true);doc.addEventListener('submit',block,true);doc.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '||event.key==='Spacebar')block(event);},true);}}catch{/* Parent close button remains available. */}});
+    if(options.readOnly){const note=make('p','Uji baca saja. Kontrol perubahan dinonaktifkan.');content.replaceChildren(note,frame);}else content.replaceChildren(frame);
    }
   }catch(err){if(!active||id!==run)return;status.textContent=err instanceof Error&&err.message.startsWith('Akses member')?err.message:'Layanan member belum tersedia. Coba lagi.';retry.hidden=false;}
   finally{clearTimeout(timer);}
