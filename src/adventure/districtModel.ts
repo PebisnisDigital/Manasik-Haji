@@ -16,7 +16,7 @@ export const DISTRICT_STEPS=[
   {title:'Temui ketua rombongan',detail:'Jelajahi pelataran penginapan. Temukan Pak Farid untuk menerima misi perjalanan.',target:STATIONS.briefing},
   {title:'Ambil koper perjalanan',detail:'Periksa koper di dekat pelataran, lalu bawa ke bus rombongan.',target:STATIONS.luggage},
   {title:'Naik bus rombongan',detail:'Dekati pintu bus. Tekan E atau Interaksi untuk masuk ke kursi pengemudi simulasi.',target:STATIONS.bus},
-  {title:'Antar bus ke terminal',detail:'Ikuti jalan ke sisi timur kawasan. Parkir di kotak emas dekat terminal, lalu berhenti.',target:STATIONS.terminal},
+  {title:'Antar bus ke terminal',detail:'Ikuti jalan ke sisi timur kawasan. Parkir di kotak kuning dekat terminal, lalu berhenti.',target:STATIONS.terminal},
   {title:'Temui pembimbing di terminal',detail:'Turun saat bus berhenti, lalu temui Bu Salma untuk melanjutkan ke level manasik.',target:STATIONS.arrival},
   {title:'Kawasan selesai dijelajahi',detail:'Lanjutkan level manasik atau jelajahi kawasan dengan berjalan kaki dan bus.',target:STATIONS.arrival},
 ] as const;
