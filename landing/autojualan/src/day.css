@@ -79,7 +79,7 @@ html[data-aj-theme="day"] #landing :is(.gt-putar,.gt-baru,.crs-play,.am-baru,.tl
 html[data-aj-theme="day"] #landing :is(.crs-nav button,.crs-foot button,.gt-panah,.navc-panah){background:#fff;color:#141414;border-color:#141414}
 html[data-aj-theme="day"] #landing :is(.crs-nav button,.crs-foot button,.gt-panah,.navc-panah):not(:disabled):hover{background:var(--aksen);color:#141414}
 /* Light cards and consistent legibility: keep original card sizes, counts and animation. */
-html[data-aj-theme="day"] #landing :is(.seri-kartu,.crs-card,.dv-kartu,.monet-teks blockquote,.monet-tambah .satu-topik,.tumbuh blockquote,.angka-kartu,.angka-shot,.faq div:has(>details),.am,.aj-cara-steps li,.aj-alasan-list li,.aj-cara-example,.aj-platforms,.aj-bonus-ai-section,.aj-bonus-ebook-grid li,.aj-max-card){
+html[data-aj-theme="day"] #landing :is(.seri-kartu,.crs-card,.dv-kartu,.monet-teks blockquote,.monet-tambah .satu-topik,.tumbuh blockquote,.angka-kartu,.angka-shot,.faq div:has(>details),.am,.aj-cara-steps li,.aj-alasan-list li,.aj-cara-example,.aj-platforms,.aj-bonus-ai-section,.aj-max-card){
   background:#fff!important;color:var(--tinta)!important;border-color:#262620!important;box-shadow:0 4px 0 #141414!important;
 }
 html[data-aj-theme="day"] #landing :is(.monet-chat,.tumbuh-chat,.kartu-gaya,.gt-video) {border-color:#141414!important;box-shadow:0 4px 0 #141414!important}
@@ -127,7 +127,6 @@ html[data-aj-theme="day"] #landing .aj-orbit-control{background:#fff;color:#1414
 html[data-aj-theme="day"] #landing .aj-orbit-toggle:focus-visible~.aj-orbit-control{outline-color:#141414}
 /* Keep orbit icon tiles dark: some brand SVG paths are pure white. Preserve original images. */
 html[data-aj-theme="day"] #landing :is(.aj-bonus-ai-media,.aj-max-card>a){background:#f4f4f1;border-color:#262620}
-html[data-aj-theme="day"] #landing .aj-bonus-ebook-grid li{border-color:#141414!important}
 /* Checkout already owns an intentionally light local palette; do not retheme inputs, payment or invoice flow. */
 html[data-aj-theme="day"] #landing #harga .kartu-harga{box-shadow:6px 6px 0 #141414!important}
 html[data-aj-theme="day"] #landing #harga .puncak{color:#141414}
