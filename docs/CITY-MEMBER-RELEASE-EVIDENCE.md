@@ -53,3 +53,50 @@ Release integrity: 27 entry pages, 595 files, 199252280 bytes; local targets, su
 
 
 ```
+
+## Actual touch and continuous office route
+
+Additional WebGL browser synthetic test using CDP touch, physical auto-route to office, real activation staff panel, continuous exit, zero unknown/external/mutation requests or page errors.
+
+```
+actual touch movement 11.50 11.19
+actual office crossing {
+  engine: 'three.js r185',
+  playerX: '-6.80',
+  playerZ: '2.76',
+  currentRoom: 'office',
+  cameraDistance: '2.15',
+  sceneMode: 'continuous',
+  graphicsQuality: 'auto',
+  pixelRatio: '1',
+  cameraSensitivity: '1',
+  cameraZoom: '1',
+  volume: '75',
+  timePhase: 'siang',
+  localTime: '12:00',
+  towerTime: '12:00',
+  towerHour: '0.0000',
+  towerMinute: '0.0000'
+}
+office WA panel actual Bu Salma · Status WhatsApp
+actual office exit {
+  engine: 'three.js r185',
+  playerX: '-6.65',
+  playerZ: '2.79',
+  currentRoom: 'exterior',
+  cameraDistance: '1.96',
+  sceneMode: 'continuous',
+  graphicsQuality: 'auto',
+  pixelRatio: '1',
+  cameraSensitivity: '1',
+  cameraZoom: '1',
+  volume: '75',
+  timePhase: 'siang',
+  localTime: '12:00',
+  towerTime: '12:00',
+  towerHour: '0.0000',
+  towerMinute: '0.0000'
+}
+PHYSICAL QA PASS
+
+```
