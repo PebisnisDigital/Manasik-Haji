@@ -8,7 +8,7 @@ export function pilotMarker(cookie=''){
  return String(cookie).split(';').map(value=>value.trim()).some(value=>value===CITY_PILOT_COOKIE+'=1');
 }
 export function pilotRequested(url){
- return url.hostname==='autojualan.biz.id'&&url.pathname==='/member-area'&&url.searchParams.getAll(CITY_PILOT_PARAM).length===1&&url.searchParams.get(CITY_PILOT_PARAM)==='1'&&!url.searchParams.has('access')&&!url.searchParams.has('mode');
+ return url.hostname==='autojualan.biz.id'&&!url.searchParams.has('access')&&!url.searchParams.has('mode')&&(url.pathname==='/uji-kota'&&!url.searchParams.has(CITY_PILOT_PARAM)||url.pathname==='/member-area'&&url.searchParams.getAll(CITY_PILOT_PARAM).length===1&&url.searchParams.get(CITY_PILOT_PARAM)==='1');
 }
 export function pilotOwnerId(env=process.env){
  const value=env.CITY_OWNER_TEST_MEMBER_ID;
