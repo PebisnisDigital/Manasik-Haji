@@ -29,3 +29,68 @@ test('full during callback clears only the claimed connection',async t=>{const f
 test('quota outage does not start OAuth',async t=>{const f=fixture(t,{retry:true,quotaError:true});assert.equal((await f.run()).status,503);assert.deepEqual(f.events,['auto-status','capacity']);});
 
 test('OAuth keeps pending legacy sessions on their issuing host',async t=>{const f=fixture(t,{retry:true,host:'hajji.digital'});assert.equal((await f.run()).body.status,'pending');assert.ok(f.events.includes('authorize'));});
+
+import {createHash} from 'node:crypto';
+function igFixture(t,{status=null,ready=true,existing=false,providerStatus=200,accountType='instagram',providerConnected=true,providerIdentity='ig-id-stable',badUrl=false,denyClaim=false,denyStart=false,quotaFull=false,origin='https://autojualan.biz.id',reconnectError=false}={}){
+ const old=Object.fromEntries(names.map(k=>[k,process.env[k]])),original=globalThis.fetch,events=[];
+ for(const k of names)process.env[k]='test';process.env.VITE_SUPABASE_URL='https://db.invalid';
+ const aid='a'.repeat(24),state='c'.repeat(64),identity='instagram:'+createHash('sha256').update('ig-id-stable').digest('hex');
+ const stored={platform:'instagram',status:'connected',account_id:aid,username:'demo',provider_identity:identity,targets:[]};
+ let reconnected=false;
+ globalThis.fetch=async(url,opt={})=>{
+  url=String(url);const p=new URL(url),action=p.pathname;
+  if(url.startsWith('https://db.invalid')){
+   const b=JSON.parse(opt.body);events.push(b.op);if(b.data.platform==='instagram')assert.equal(b.data.platform,'instagram');
+   if(b.op==='auto-status')return Response.json({affiliate_ready:ready});
+   if(b.op==='status')return Response.json(status??stored);
+   if(b.op==='start'&&denyStart)return Response.json({error:'Akun sudah terhubung'});
+   if(['claim','ig-reconnect-claim'].includes(b.op)&&denyClaim)return Response.json({error:'Otorisasi invalid'});
+   if(b.op==='ig-reconnect-claim')return Response.json({account_id:aid,identity});
+   if(b.op==='finish'){assert.equal(b.data.identity,identity);assert.equal(b.data.account_id,aid);}
+   if(b.op==='ig-reconnect-start'){assert.equal(b.data.identity,identity);assert.equal(b.data.account_id,aid);assert.equal(b.data.consent,true);}
+   if(b.op==='ig-reconnect-finish'){assert.equal(b.data.identity,identity);assert.equal(b.data.account_id,aid);}
+   if(b.op==='capacity-wait')return Response.json({queued:true});
+   return Response.json({ok:true,status:b.op==='disconnect_begin'?'disconnecting':'none'});
+  }
+  if(p.pathname==='/public/account/count'){events.push('capacity');return Response.json({total:quotaFull?200:18,limit:200});}
+  if(p.pathname==='/public/account/instagram/authorize'){
+   const redirect=new URL(p.searchParams.get('redirect'));assert.equal(redirect.origin,'https://autojualan.biz.id');assert.equal(redirect.searchParams.get('action'),'ig-callback');assert.match(redirect.searchParams.get('flow'),/^[a-f0-9]{64}$/);
+   events.push('ig-authorize');return Response.json({url:badUrl?'https://www.instagram.com.evil.test/oauth/authorize':'https://www.instagram.com/oauth/authorize?state=new'});
+  }
+  if(p.pathname==='/public/account'&&p.searchParams.has('page')){events.push('list');return Response.json({docs:existing?[{id:aid}]:[],hasNextPage:false});}
+  if(p.pathname==='/public/account/instagram/connect'){events.push('ig-provider-connect');assert.deepEqual(JSON.parse(opt.body),{code:'example-code'});return Response.json({accountId:aid});}
+  if(p.pathname==='/public/account/instagram/connect/'+aid){events.push('ig-provider-reconnect');assert.deepEqual(JSON.parse(opt.body),{code:'example-code'});if(reconnectError)return new Response('',{status:400});reconnected=true;return new Response(null,{status:204});}
+  if(p.pathname==='/public/account/'+aid){events.push('verify');if(providerStatus!==200)return new Response('',{status:providerStatus});return Response.json({id:aid,type:accountType,generatedId:providerIdentity,isConnected:reconnected||providerConnected,username:'demo',tags:['AUTOJUALAN.BIZ.ID']});}
+  throw Error('Unexpected endpoint: '+action);
+ };
+ t.after(()=>{globalThis.fetch=original;for(const k of names)if(old[k]===undefined)delete process.env[k];else process.env[k]=old[k];});
+ const run=async(op,body={},cookie='manasik_registration='+'b'.repeat(64),method='POST')=>{
+  let status,b;const headers={};const res={setHeader(k,v){headers[k]=v},status(n){status=n;return this},json(d){b=d;return this},send(d){b=d;return this}};
+  await handler({method,url:'/api/threads?action='+op,headers:{host:'autojualan.biz.id',origin,'content-type':'application/json',cookie},body},res);return {status,body:b,headers};
+ };
+ return {events,run,aid,state,stored};
+}
+const igConsent={consent:true,return_to:'autojualan'};
+const igCode={code:'example-code',state:'c'.repeat(64)};
+test('Instagram start uses consent, affiliate readiness, capacity and member state before verified provider URL',async t=>{const f=igFixture(t);const r=await f.run('ig-start',igConsent);assert.equal(r.status,200);assert.equal(r.body.platform,'instagram');assert.equal(r.body.status,'pending');assert.match(r.body.lobby_flow,/^[a-f0-9]{64}$/);assert.deepEqual(f.events,['auto-status','capacity','start','ig-authorize']);});
+test('Instagram rejects missing consent and cross-origin before database/provider',async t=>{const f=igFixture(t,{origin:'https://evil.invalid'});assert.equal((await f.run('ig-start',igConsent)).status,403);assert.deepEqual(f.events,[]);});
+test('Instagram rejects absent member and consent',async t=>{const f=igFixture(t);assert.equal((await f.run('ig-start',igConsent,'')).status,403);assert.equal((await f.run('ig-start',{})).status,400);assert.deepEqual(f.events,[]);});
+test('Instagram affiliate prerequisite and capacity preserve existing controls',async t=>{const f=igFixture(t,{ready:false});assert.equal((await f.run('ig-start',igConsent)).status,403);assert.deepEqual(f.events,['auto-status']);});
+test('Instagram full workspace queues without authorization',async t=>{const f=igFixture(t,{quotaFull:true});assert.equal((await f.run('ig-start',igConsent)).status,402);assert.deepEqual(f.events,['auto-status','capacity','capacity-wait']);});
+test('Instagram second platform denied before provider authorization',async t=>{const f=igFixture(t,{denyStart:true});assert.equal((await f.run('ig-start',igConsent)).status,403);assert.deepEqual(f.events,['auto-status','capacity','start']);});
+test('Instagram rejects deceptive OAuth URL and cancels only its own pending flow',async t=>{const f=igFixture(t,{badUrl:true});assert.equal((await f.run('ig-start',igConsent)).status,503);assert.deepEqual(f.events,['auto-status','capacity','start','ig-authorize','cancel_unstarted']);});
+test('Instagram callback finishes only after provider type, identity and connection verification',async t=>{const f=igFixture(t);const r=await f.run('ig-connect',igCode);assert.equal(r.status,200);assert.deepEqual(r.body,{status:'connected',platform:'instagram',username:'demo'});assert.deepEqual(f.events,['claim','capacity','list','ig-provider-connect','verify','finish']);});
+test('Instagram denies a replayed/foreign claim before provider write',async t=>{const f=igFixture(t,{denyClaim:true});assert.equal((await f.run('ig-connect',igCode)).status,403);assert.deepEqual(f.events,['claim']);});
+test('Instagram never adopts a workspace account already present before callback',async t=>{const f=igFixture(t,{existing:true});assert.equal((await f.run('ig-connect',igCode)).status,409);assert.deepEqual(f.events,['claim','capacity','list','ig-provider-connect','abort']);});
+test('Instagram rejects mismatched provider type and never finishes ownership',async t=>{const f=igFixture(t,{accountType:'threads'});assert.equal((await f.run('ig-connect',igCode)).status,409);assert.deepEqual(f.events,['claim','capacity','list','ig-provider-connect','verify']);});
+test('Instagram status fails closed on unverified provider',async t=>{const f=igFixture(t,{providerStatus:503});const r=await f.run('status');assert.equal(r.body.status,'disconnected');assert.equal(r.body.igReconnect,false);assert.equal(r.body.accountId,undefined);assert.equal(r.body.provider_identity,undefined);});
+test('Instagram status exposes reconnect only for verified owned disconnected account',async t=>{const f=igFixture(t,{providerConnected:false});const r=await f.run('status');assert.equal(r.body.status,'disconnected');assert.equal(r.body.igReconnect,true);assert.equal(r.body.provider_identity,undefined);});
+test('Instagram reconnect uses member-owned identity and fresh OAuth without consuming capacity',async t=>{const f=igFixture(t,{providerConnected:false});const r=await f.run('ig-reconnect-start',igConsent);assert.equal(r.body.status,'pending');assert.deepEqual(f.events,['status','verify','ig-reconnect-start','ig-authorize']);});
+test('Instagram reconnect rejects foreign expected account before provider access',async t=>{const f=igFixture(t,{providerConnected:false});assert.equal((await f.run('ig-reconnect-start',{...igConsent,expected_account:'b'.repeat(24)})).status,409);assert.deepEqual(f.events,['status']);});
+test('Instagram reconnect claim, provider exact owned account, identity recheck',async t=>{const f=igFixture(t,{providerConnected:false});const r=await f.run('ig-reconnect-connect',igCode);assert.equal(r.body.status,'connected');assert.deepEqual(f.events,['ig-reconnect-claim','verify','ig-provider-reconnect','verify','ig-reconnect-finish']);});
+test('Instagram reconnect provider identity mismatch prevents write',async t=>{const f=igFixture(t,{providerConnected:false,providerIdentity:'different'});assert.equal((await f.run('ig-reconnect-connect',igCode)).status,409);assert.deepEqual(f.events,['ig-reconnect-claim','verify']);});
+test('Instagram reconnect failure never changes ownership',async t=>{const f=igFixture(t,{providerConnected:false,reconnectError:true});assert.equal((await f.run('ig-reconnect-connect',igCode)).status,409);assert.deepEqual(f.events,['ig-reconnect-claim','verify','ig-provider-reconnect','ig-reconnect-finish']);});
+test('Instagram connected does not permit publication or schedule calls',async t=>{const f=igFixture(t);assert.equal((await f.run('auto-activate',{consent:true,target_ids:['feed']})).status,409);assert.deepEqual(f.events,['status']);});
+test('Instagram disconnect and cancellation require explicit confirmation',async t=>{const f=igFixture(t);assert.equal((await f.run('disconnect',{platform:'instagram',confirm:true})).status,400);assert.equal((await f.run('disconnect',{platform:'instagram',confirm:true,confirm_remove:true})).status,200);assert.deepEqual(f.events,['disconnect_begin']);});
+test('Instagram callback cleans URL, keeps credentials local, and returns canonical member-area',async t=>{const f=igFixture(t);const r=await f.run('ig-callback',{},'','GET');assert.equal(r.status,200);assert.match(r.headers['Content-Security-Policy'],/frame-ancestors 'none'/);assert.match(r.body,/history\.replaceState/);assert.match(r.body,/\/member-area\?aktivasi=instagram/);assert.deepEqual(f.events,[]);});
+test('Instagram ambiguous duplicate cookies fail before OAuth or reconnect writes',async t=>{const f=igFixture(t);const cookie='manasik_registration='+'b'.repeat(64)+'; manasik_registration='+'c'.repeat(64);assert.equal((await f.run('ig-connect',igCode,cookie)).status,403);assert.equal((await f.run('ig-reconnect-connect',igCode,cookie)).status,403);assert.equal((await f.run('disconnect',{platform:'instagram',confirm:true,confirm_remove:true},cookie)).status,403);assert.deepEqual(f.events,[]);});
