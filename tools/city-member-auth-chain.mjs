@@ -33,6 +33,10 @@ const decorate=r=>r?{...r,access_suspended:r.id===approved.registration.id?suspe
 // The local SQLite registration store handles token generation, digest, redemption and revocation.
 globalThis.fetch=async (input,init)=>{
  const url=typeof input==='string'?input:input.url;
+ if(url==='https://isolated-gateway.invalid/rest/v1/rpc/hajji_qris_gateway'){
+  // Existing pending-registration GET may read the QRIS record. No creation, settlement or provider call.
+  const req=JSON.parse(init.body);assert.equal(req.op,'get');assert.equal(req.k,'synthetic-capability');calls.push('qris-read');return json({qris:null});
+ }
  if(url!=='https://isolated-gateway.invalid/rest/v1/rpc/hajji_ticket_gateway'){blocked.push(url);throw Error('Unexpected outbound request blocked');}
  assert.equal(init.method,'POST');
  assert.equal(init.headers.apikey,'synthetic-publishable');
@@ -97,7 +101,7 @@ try{
  suspended=true;r=await gate('/member-area',session);assert.equal(r.status,303);assert.equal((await check(session)).status,'denied');suspended=false;ok('suspended account loses access in middleware and frontend');
  unavailable=true;r=await gate('/member-area',session);assert.equal(r.status,503);assert.equal((await check(session)).status,'unavailable');unavailable=false;ok('gateway outage fails closed in middleware and frontend');
  store.revoke(approved.registration.id);r=await gate('/member-area',session);assert.equal(r.status,303);assert.equal((await check(session)).status,'denied');const revoked=await runActualAccessClient('#token='+link.token);assert.equal(revoked.redirect,null);assert.equal(revoked.cookie,'');ok('revoked magic link and derived session blocked');
- assert.deepEqual(blocked,[]);assert(calls.every(op=>op==='redeem'||op==='get'));ok('no external requests, payment, scheduling, activation or production data');
+ assert.deepEqual(blocked,[]);assert(calls.every(op=>['redeem','get','qris-read'].includes(op)));ok('no external requests, payment, scheduling, activation or production data');
  console.log('AUTH CHAIN PASS',total,'checks. Actual client + API + middleware + city predicate, local SQLite gateway fixture only; not actual production PostgREST or real member.');
 }finally{
  globalThis.fetch=realFetch;store.close();
