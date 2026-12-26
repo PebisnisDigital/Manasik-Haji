@@ -1,4 +1,4 @@
-import {readFileSync} from 'node:fs';
+import {existsSync,readFileSync} from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {libraryBookPlacements} from '../src/cityLibrary.ts';
 import {ebookPreviews,libraryPreviews} from '../src/cityBonus.ts';
@@ -16,8 +16,15 @@ describe('library bonus books',()=>{
   expect(libraryPreviews.every(b=>!Object.hasOwn(b,'url')&&!Object.hasOwn(b,'download'))).toBe(true);
   expect(books.every(b=>Number.isFinite(b.z))).toBe(true);
  });
- it('matches all reference catalog assets in the separate landing section',()=>{
-  const landing=readFileSync('landing/autojualan/src/bagian/12b-perpustakaan-referensi.html','utf8');
+ it('uses one unified landing section for both bonus and reference covers',()=>{
+  const landing=readFileSync('landing/autojualan/src/bagian/12a-bonus-ebook.html','utf8');
+  expect(existsSync('landing/autojualan/src/bagian/12b-perpustakaan-referensi.html')).toBe(false);
+  expect(landing.match(/<section\b/g)).toHaveLength(1);
+  expect(landing.match(/<ul\b/g)).toHaveLength(1);
+  expect(landing.match(/<li><img\b/g)).toHaveLength(27);
+  expect(landing).toContain('lp-ebook-mockups/01.webp');
+  expect(landing).toContain('lp-ebook-mockups/02.webp');
+  expect(landing).toContain('2 bonus e-book dan 25 referensi bacaan');
   const references=libraryPreviews.filter(book=>book.reference);
   expect(references).toHaveLength(25);
   expect(new Set(references.map(book=>book.title)).size).toBe(25);

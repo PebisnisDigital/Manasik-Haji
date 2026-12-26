@@ -11,7 +11,6 @@ import './steps-lp2.css'
 import './anatomy.css'
 import './visual-refine.css'
 import './performance.css'
-import './reference-catalog.css'
 import {initTheme} from './theme-switch.js'
 
 // Setiap bagian halaman dapat diedit terpisah di folder bagian.
@@ -38,12 +37,13 @@ bonusAiStyle.textContent = `#landing #fitur #fitur-judul .sorot{color:#000!impor
   #landing .aj-bonus-ai-copy{padding:0 .15rem .2rem}
 }
 #landing .aj-bonus-ebook-grid {
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.85rem,2.5vw,1.5rem);
-  max-width:720px;margin:2rem auto 0;padding:0;list-style:none;
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,1.6vw,18px);
+  max-width:1000px;margin:1.5rem auto 0;padding:0;list-style:none;
 }
 #landing .aj-bonus-ebook-grid li {min-width:0;margin:0;border:0;border-radius:0;overflow:hidden;background:transparent}
 #landing .aj-bonus-ebook-grid img {display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:contain}
-@media(max-width:470px){#landing .aj-bonus-ebook-grid{grid-template-columns:minmax(0,1fr);max-width:310px}}
+@media(max-width:800px){#landing .aj-bonus-ebook-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:480px){#landing .aj-bonus-ebook-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 `
 document.head.append(bonusAiStyle)

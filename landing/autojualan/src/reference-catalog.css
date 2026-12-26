@@ -1,7 +1,0 @@
-#landing .aj-reference-section{margin-inline:auto;color:inherit;text-align:center}
-#landing .aj-reference-section .fh-kepala p{max-width:62ch;margin-inline:auto}
-#landing .aj-reference-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,1.6vw,18px);list-style:none;padding:0;margin:1.5rem auto 0;max-width:1000px}
-#landing .aj-reference-grid li{margin:0;min-width:0;padding:0;border:0;border-radius:0;overflow:hidden;background:transparent;box-shadow:none}
-#landing .aj-reference-grid img{width:100%;height:auto;aspect-ratio:4/5;display:block;object-fit:contain}
-@media(max-width:800px){#landing .aj-reference-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:480px){#landing .aj-reference-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
