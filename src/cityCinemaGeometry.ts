@@ -1,5 +1,5 @@
 import type * as THREE from 'three';
-import type {CityInterior,CityPortal} from './cityEngine.ts';
+import type {CityInterior,CityPortal,CityPlayer} from './cityEngine.ts';
 
 /** Low-cost auditorium adaptation on the approved engine's native meshes.
  * Only class furniture is changed; office, library, game and exterior remain untouched.
@@ -131,4 +131,21 @@ export function resizeCinemaScreen(interior:CityInterior,portal:CityPortal):bool
  }
  interior.group.userData.cityCinemaTheater=true;
  return true;
+}
+
+/** Visual only: route coordinates, room bounds, collision and magic-link state
+ * stay on the approved horizontal controller. The camera translates together
+ * with the native avatar, so walking up/down tiers preserves its framing.
+ * Call once immediately after each real controller.update (not seated frames).
+ */
+const poseHeights=new WeakMap<THREE.Object3D,number>();
+export function applyCinemaFloorPose(controller:CityPlayer,camera:THREE.PerspectiveCamera,scene:THREE.Scene,portal:CityPortal|undefined,dt:number):void{
+ const avatar=scene.children.find(o=>o.position===controller.position)?.children[0];
+ if(!avatar)return;
+ const target=portal?cinemaFloorHeight(portal,controller.position.x,controller.position.z):0;
+ const prior=poseHeights.get(avatar)??0;
+ const next=Math.abs(prior-target)<.003?target:prior+(target-prior)*(1-Math.exp(-Math.max(.001,dt)*15));
+ poseHeights.set(avatar,next);
+ avatar.position.y=next;
+ camera.position.y+=next;
 }
