@@ -36,8 +36,9 @@ export function findCinemaScreen(interior:CityInterior,portal:CityPortal):Screen
 
 export type CityCinema={update(camera:THREE.PerspectiveCamera):void;dispose():void};
 export function mountCityCinema(host:HTMLElement,engine:CityEngine,interior:CityInterior,portal:CityPortal,title:string):CityCinema|null{
- const screen=findCinemaScreen(interior,portal),example=lessonExampleVideo(portal.id);
- if(!screen||!example)return null;
+ const found=findCinemaScreen(interior,portal),example=lessonExampleVideo(portal.id);
+ if(!found||!example)return null;
+ const screen:ScreenMesh=found;
  const {width:worldWidth,height:worldHeight}=screen.geometry.parameters;
  const height=480,width=height*worldWidth/worldHeight;
  const root=document.createElement('div');root.className='city-cinema-screen';root.dataset.room=portal.id;
