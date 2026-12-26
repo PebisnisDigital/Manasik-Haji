@@ -7,7 +7,7 @@ import './citySeats.css';
 type Options={host:HTMLElement;canvas:HTMLCanvasElement;scene:THREE.Scene;camera:THREE.PerspectiveCamera;player:CityPlayer;route:(seat:CinemaSeat)=>boolean;cancelRoute:()=>void};
 const horizontalDistance=(a:THREE.Vector3,b:THREE.Vector3)=>Math.hypot(a.x-b.x,a.z-b.z);
 export function seatLabel(id:string){return 'Kursi '+id.replace(/^seat[-_:]/i,'');}
-type Pose={root:THREE.Group;body:THREE.Group;position:THREE.Vector3;rotation:number;arms:{object:THREE.Group;x:number}[];shadow:{object:THREE.Object3D;visible:boolean}[];geometry:{mesh:THREE.Mesh;original:THREE.BufferGeometry;bent:THREE.BufferGeometry}[]};
+type Pose={root:THREE.Group;body:THREE.Group;position:THREE.Vector3;rotation:number;bodyY:number;legs:{object:THREE.Group;x:number}[];arms:{object:THREE.Group;x:number}[];shadow:{object:THREE.Object3D;visible:boolean}[];geometry:{mesh:THREE.Mesh;original:THREE.BufferGeometry;bent:THREE.BufferGeometry}[]};
 
 /** Bend the existing avatar meshes around their hip and knee pivots; no duplicate avatar or false progress. */
 function seatPose(scene:THREE.Scene,player:CityPlayer,seat:CinemaSeat):Pose|null{
@@ -17,8 +17,10 @@ function seatPose(scene:THREE.Scene,player:CityPlayer,seat:CinemaSeat):Pose|null
  if(!root||!body)return null;
  const legs=body.children.filter(child=>(child as THREE.Group).isGroup&&child.position.y>.8&&child.position.y<1) as THREE.Group[];
  if(legs.length!==2)return null;
- const pose:Pose={root,body,position:root.position.clone(),rotation:body.rotation.y,arms:[],shadow:[],geometry:[]};
+ const pose:Pose={root,body,position:root.position.clone(),rotation:body.rotation.y,bodyY:body.position.y,legs:[],arms:[],shadow:[],geometry:[]};
  try{
+  body.position.y=0;
+  for(const leg of legs){pose.legs.push({object:leg,x:leg.rotation.x});leg.rotation.x=0;}
   root.updateMatrixWorld(true);
   for(const leg of legs){
    const inverseLeg=new Matrix4().copy(leg.matrixWorld).invert();
@@ -48,7 +50,8 @@ function seatPose(scene:THREE.Scene,player:CityPlayer,seat:CinemaSeat):Pose|null
 }
 function restorePose(pose:Pose){
  for(const {mesh,original,bent} of pose.geometry){mesh.geometry=original;bent.dispose();}
- for(const {object,x} of pose.arms)object.rotation.x=x;
+ for(const {object,x} of [...pose.arms,...pose.legs])object.rotation.x=x;
+ pose.body.position.y=pose.bodyY;
  for(const {object,visible} of pose.shadow)object.visible=visible;
  pose.root.position.copy(pose.position);pose.body.rotation.y=pose.rotation;pose.root.updateMatrixWorld(true);
 }
@@ -96,7 +99,7 @@ export function createCinemaSeats(options:Options){
   if(!portal||event.altKey||event.ctrlKey||event.metaKey||event.target instanceof Element&&event.target.closest('input,select,textarea,button,[contenteditable],dialog'))return;
   if(document.querySelector('dialog[open]'))return;
   if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(event.key.toLowerCase())){cancel();stand();}
-  else if(event.key.toLowerCase()==='e'||event.key===' '){if(seated||pending||view.contains(document.activeElement))return;if(horizontalDistance(player.position,seats.find(s=>s.id===select.value)?.approach??player.position)>.9)return;const seat=seats.find(s=>s.id===select.value);if(seat){event.preventDefault();event.stopImmediatePropagation();choose(seat);}}
+  else if(event.key.toLowerCase()==='e'||event.key===' '){if(seated){event.preventDefault();event.stopImmediatePropagation();stand();return;}if(pending||view.contains(document.activeElement))return;if(horizontalDistance(player.position,seats.find(s=>s.id===select.value)?.approach??player.position)>.9)return;const seat=seats.find(s=>s.id===select.value);if(seat){event.preventDefault();event.stopImmediatePropagation();choose(seat);}}
  }
  function touchWalk(){if(portal){cancel();stand();}}
  function pointerDown(event:PointerEvent){if(!portal||event.button!==0)return;down=new Vector2(event.clientX,event.clientY);}
@@ -104,7 +107,7 @@ export function createCinemaSeats(options:Options){
   if(!portal||!down)return;const start=down;down=null;
   if(Math.hypot(event.clientX-start.x,event.clientY-start.y)>6)return;
   if(seated){event.stopImmediatePropagation();event.preventDefault();return;}
-  const rect=canvas.getBoundingClientRect();pointer.set((event.clientX-rect.left)/rect.width*2-1,-((event.clientY-rect.top)/rect.height*2-1));
+  const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;pointer.set((event.clientX-rect.left)/rect.width*2-1,-((event.clientY-rect.top)/rect.height*2-1));
   ray.setFromCamera(pointer,camera);
   let chosen:CinemaSeat|null=null,distance=Infinity;
   for(const seat of seats){
