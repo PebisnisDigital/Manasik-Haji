@@ -7,6 +7,7 @@ import {openCityBusinessMenu,type CityBusinessView} from './cityBusinessMenu.ts'
 import {openCityBonus,lessonPreviews,type CityBonusRoom} from './cityBonus.ts';
 import {loadCityEngine,type CityEngine,type CityWorld,type CityPlayer,type CityInterior} from './cityEngine.ts';
 import {applyCityPalette} from './cityPalette.ts';
+import {createCityPark,type CityPark} from './cityPark.ts';
 import './cityMember.css';
 import {mountCityCinema,type CityCinema} from './cityCinema.ts';
 import {resizeCinemaScreen} from './cityCinemaGeometry.ts';
@@ -34,7 +35,7 @@ let quality:'auto'|'hemat'|'tinggi'='auto',sensitivity=1,zoom=1,volume=75,charac
 try{const v=JSON.parse(localStorage.getItem(preferencesKey)??'{}');if(['auto','hemat','tinggi'].includes(v.quality))quality=v.quality;if(Number.isFinite(v.sensitivity))sensitivity=Math.max(.6,Math.min(1.6,v.sensitivity));if(Number.isFinite(v.zoom))zoom=Math.max(.85,Math.min(1.25,v.zoom));if(Number.isFinite(v.volume))volume=Math.max(0,Math.min(100,v.volume));if(v.character==='male'||v.character==='female')savedCharacter=v.character;}catch{}
 function savePrefs(){try{localStorage.setItem(preferencesKey,JSON.stringify({quality,sensitivity,zoom,volume,character}));}catch{}}
 const interiors=new Map<string,CityInterior>(),activeEntrances:Entrance[]=[];
-let cinema:CityCinema|null=null;
+let cinema:CityCinema|null=null,park:CityPark|null=null;
 function closeCinema(){cinema?.dispose();cinema=null;}
 function syncCinema(){
  if(!member||!interiorRoom||interiorRoom.kind!=='class'||contextFailed||practicalMode||!engine||!world||document.hidden){closeCinema();return;}
@@ -187,13 +188,15 @@ async function startWorld(){
  localTime.update(0,new Date());tower.update(new Date());const clock=scene.getObjectByName('city-clock-tower'),hour=clock?.getObjectByName('hour-hand-0'),minute=clock?.getObjectByName('minute-hand-0');
  for(const portal of world.portals){const r=roomById(portal.id);if(!r)continue;const inside=engine.createCityInterior(r,portal.interiorOrigin,portal.rotationY,{width:portal.width,depth:portal.depth});if(r.kind==='class')resizeCinemaScreen(inside,portal);interiors.set(portal.id,inside);scene.add(inside.group);world.colliders.push(...inside.colliders);world.cameraColliders.push(...inside.colliders);}
  applyCityPalette(scene,world,tower,interiors.values(),localTime);
+ // The park is an independent exterior adapter: the approved city engine stays unchanged.
+ try{park=createCityPark(scene,world);park?.update(0,localTime.snapshot.minutes);}catch{park=null;}
  camera=new engine.PerspectiveCamera(50,1,.07,110);refreshEntrances();
  controller=engine.createCityPlayer({scene,camera,canvas,spawn:world.spawn,colliders:world.colliders,cameraColliders:world.cameraColliders,entrances:activeEntrances,bounds:world.bounds,character,arrivalRadius:id=>(roomById(id)||id==='exit'||id==='arrival') ? 0.20 : 1.35,joystick:$('walk-joystick'),lookJoystick:$('look-joystick'),onNear:updateNear,onEnter:e=>{if(interiorRoom&&e.id!=='exit')interactInterior(e.id);},onRoute:id=>{destinationId=id;if(id===null&&arrivalTarget){arrivalTarget=null;refreshEntrances();}updateMission();}});
  cameraSettings();resize();updateMission();resizeObserver=new ResizeObserver(resize);resizeObserver.observe(sceneArea);
  let last=performance.now(),lastDiag=0;renderer.setAnimationLoop(()=>{const now=performance.now(),dt=Math.min(.065,Math.max(0,(now-last)/1000));last=now;if(!member||document.hidden||practicalMode||dialog.open)return;
- controller?.update(dt);detectCrossing();const date=new Date();localTime?.update(dt,date,camera?.position);tower?.update(date);
+ controller?.update(dt);detectCrossing();const date=new Date();localTime?.update(dt,date,camera?.position);tower?.update(date);if(localTime)park?.update(dt,localTime.snapshot.minutes,!!interiorRoom);
  if(camera){const goal=cameraPortalId?(camera.aspect<.85?88:74):(camera.aspect<.85?84:68);camera.fov+=(goal-camera.fov)*(1-Math.exp(-dt*5));camera.updateProjectionMatrix();}
- if(controller&&camera&&now-lastDiag>100){lastDiag=now;canvas.dataset.playerX=controller.position.x.toFixed(2);canvas.dataset.playerZ=controller.position.z.toFixed(2);canvas.dataset.currentRoom=interiorRoom?.id??'exterior';canvas.dataset.cameraDistance=camera.position.distanceTo(controller.position).toFixed(2);canvas.dataset.sceneMode='continuous';canvas.dataset.graphicsQuality=quality;canvas.dataset.pixelRatio=String(renderer?.getPixelRatio());canvas.dataset.cameraSensitivity=String(sensitivity);canvas.dataset.cameraZoom=String(zoom);canvas.dataset.volume=String(volume);if(localTime){canvas.dataset.timePhase=localTime.snapshot.phase;canvas.dataset.localTime=localTime.snapshot.time;}if(clock){canvas.dataset.towerTime=String(clock.userData.localTime??'');if(hour&&minute){canvas.dataset.towerHour=hour.rotation.z.toFixed(4);canvas.dataset.towerMinute=minute.rotation.z.toFixed(4);}}}
+ if(controller&&camera&&now-lastDiag>100){lastDiag=now;canvas.dataset.playerX=controller.position.x.toFixed(2);canvas.dataset.playerZ=controller.position.z.toFixed(2);canvas.dataset.currentRoom=interiorRoom?.id??'exterior';canvas.dataset.cameraDistance=camera.position.distanceTo(controller.position).toFixed(2);canvas.dataset.sceneMode='continuous';canvas.dataset.graphicsQuality=quality;canvas.dataset.pixelRatio=String(renderer?.getPixelRatio());canvas.dataset.cameraSensitivity=String(sensitivity);canvas.dataset.cameraZoom=String(zoom);canvas.dataset.volume=String(volume);if(park){canvas.dataset.streetlights=String(park.lampCount);canvas.dataset.streetlightLevel=park.lightLevel.toFixed(2);}if(localTime){canvas.dataset.timePhase=localTime.snapshot.phase;canvas.dataset.localTime=localTime.snapshot.time;}if(clock){canvas.dataset.towerTime=String(clock.userData.localTime??'');if(hour&&minute){canvas.dataset.towerHour=hour.rotation.z.toFixed(4);canvas.dataset.towerMinute=minute.rotation.z.toFixed(4);}}}
  if(renderer&&scene&&camera){cinema?.update(camera);renderer.render(scene,camera);}});
  canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();contextFailed=true;renderer?.setAnimationLoop(null);toggleMode(true);},{once:true});
  }catch{contextFailed=true;renderer?.setAnimationLoop(null);toggleMode(true);}finally{started=!!renderer||contextFailed;working=false;}
@@ -218,5 +221,5 @@ $('near-enter').onclick=()=>{if(near){if(interiorRoom&&near.id!=='exit'&&near.id
 $('dialog-close').onclick=closeDialog;$('dialog-done').onclick=closeDialog;dialog.addEventListener('close',()=>{if(!dialog.open){cleanPanel();controller?.stop();restoreFocus?.focus();}});dialog.addEventListener('city-member-menu-close',closeDialog);
 window.addEventListener('blur',()=>controller?.stop());window.addEventListener('focus',()=>{if(!document.hidden)void verify();});document.addEventListener('visibilitychange',()=>{if(document.hidden){controller?.stop();closeCinema();}else void verify();});
 const authTimer=window.setInterval(()=>{if(!document.hidden)void verify();},30000);
-window.addEventListener('pagehide',event=>{closeCinema();if(event.persisted)return;disposed=true;clearInterval(authTimer);cleanPanel();resizeObserver?.disconnect();controller?.destroy();renderer?.setAnimationLoop(null);localTime?.dispose();tower?.dispose();for(const inside of interiors.values())inside.dispose();world?.dispose();renderer?.dispose();});window.addEventListener('pageshow',event=>{if(event.persisted)void verify();});
+window.addEventListener('pagehide',event=>{closeCinema();if(event.persisted)return;disposed=true;clearInterval(authTimer);cleanPanel();resizeObserver?.disconnect();controller?.destroy();renderer?.setAnimationLoop(null);park?.dispose();localTime?.dispose();tower?.dispose();for(const inside of interiors.values())inside.dispose();world?.dispose();renderer?.dispose();});window.addEventListener('pageshow',event=>{if(event.persisted)void verify();});
 void verify(true);
