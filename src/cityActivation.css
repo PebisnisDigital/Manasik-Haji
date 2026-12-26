@@ -8,14 +8,14 @@
 }
 .city-activation header { margin-bottom: 12px; }
 .city-activation h2 { font-size: clamp(18px, 4.5vw, 23px); margin: 0 0 7px; font-weight: 850; line-height: 1.25; }
-.city-activation-description { margin: 0; color: #39352f; }
+.city-activation-description { margin: 0; color: #444444; }
 .city-activation-note {
   padding: 10px 12px;
-  background: #fff8d0;
-  border: 1px solid #e0cc74;
+  background: #f2f2f2;
+  border: 1px solid #bdbdbd;
   border-radius: 9px;
   margin: 0 0 10px;
-  color: #3b3319;
+  color: #333333;
   font-size: 13px;
 }
 html body .city-activation .memberThreadsContent {
@@ -29,11 +29,11 @@ html body .city-activation .memberThreadsContent {
   color: #191919;
 }
 .city-activation .autojualanContent .autoTargets { max-height: none; overflow: visible; }
-.city-activation .autojualanContent progress { accent-color: #ffd520 !important; }
+.city-activation .autojualanContent progress { accent-color: #ffea00 !important; }
 /* Keep destructive actions below normal monitoring for newer browsers. */
 .city-activation .autojualanContent .autoTargets:has(progress) { display: flex; flex-direction: column; gap: 5px; }
 .city-activation .autojualanContent .autoTargets:has(progress) .disconnect { order: 1; }
-.city-activation .autojualanContent .threadsNote { color: #40382d; font-size: 13px; line-height: 1.5; }
+.city-activation .autojualanContent .threadsNote { color: #444444; font-size: 13px; line-height: 1.5; }
 .city-activation .autojualanContent .autoCardStatus { font-size: 12px; }
 .city-activation button,
 .city-activation a.city-activation-access {
@@ -49,7 +49,7 @@ html body .city-activation .autojualanContent button.autoCodeCTA,
   width: 100%;
   min-height: 44px;
   color: #171717 !important;
-  background: #ffd520 !important;
+  background: #ffea00 !important;
   border: 1px solid #171717 !important;
   border-radius: 8px;
   padding: 10px;
@@ -75,8 +75,8 @@ html body .city-activation .autojualanContent button.autoConnect.autoDisconnect 
   display: block;
   width: 100%;
   background: #fff;
-  color: #332e25;
-  border: 1px solid #c3b9a7;
+  color: #141414;
+  border: 1px solid #bdbdbd;
   padding: 10px;
   border-radius: 8px;
   margin-top: 12px;
@@ -87,10 +87,15 @@ html body .city-activation .autojualanContent button.autoConnect.autoDisconnect 
   align-items: center;
   text-align: center;
   margin-top: 8px;
-  color: #26211b;
+  color: #141414;
   text-decoration: underline;
 }
 .city-activation button:focus-visible, .city-activation a:focus-visible {
   outline: 3px solid #171717;
   outline-offset: 2px;
 }
+
+/* Member-only neutral secondary controls, even where the older embedded component injects its style. */
+html body #city-dialog .city-activation .autojualanContent button.autoSecondary{background:#fff!important;color:#141414!important;border:1px solid #bdbdbd!important}
+html body #city-dialog .city-activation .autojualanContent .autoStepTitle{color:#141414}
+html body #city-dialog .city-activation .autojualanContent .autoCardDescription{color:#444}

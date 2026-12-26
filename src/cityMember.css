@@ -1,5 +1,46 @@
-#city-access-screen{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;text-align:center;background:#191915;color:#fff;padding:24px;overflow:auto}
+/* Brand refresh scoped to the member city. The recovered base stylesheet is
+   preserved verbatim for rollback and documented asset integrity. */
+:root{--yellow:#ffea00;--black:#0a0a0a;--ink:#141414;background:#fff}
+#city-access-screen{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;text-align:center;background:#0a0a0a;color:#fff;padding:24px;overflow:auto}
 #city-access-screen[hidden],#city-app[hidden]{display:none!important}
-#city-access-screen div{max-width:440px;width:100%}#city-access-screen img{width:min(240px,80%);height:auto}#city-access-screen h1{font-size:clamp(22px,5vw,30px);margin:20px 0 8px}#city-access-screen p{line-height:1.5;color:#f1e9d7}#city-access-screen a{display:block;color:#ffdd00;padding:12px;font-weight:750;text-decoration:underline}#city-access-screen button{width:100%;margin:8px 0}
-.city-member-profile div{margin:8px 0;padding:8px;background:#f5ead4;border-radius:8px}.city-member-profile dt{font-size:12px;font-weight:700;color:#63583e}.city-member-profile dd{margin:3px 0 0;overflow-wrap:anywhere;font-weight:750}
-.city-business-host{min-width:0}.city-business-host iframe{max-width:100%}.city-legacy-link{display:block;color:#171713;text-align:center;padding:12px;font-size:13px;font-weight:750;text-decoration:underline}.city-member-note{font-size:13px;line-height:1.4}
+#city-access-screen div{max-width:440px;width:100%}#city-access-screen img{width:min(240px,80%);height:auto}#city-access-screen h1{font-size:clamp(22px,5vw,30px);margin:20px 0 8px}#city-access-screen p{line-height:1.5;color:#e0e0e0}#city-access-screen a{display:block;color:var(--yellow);padding:12px;font-weight:750;text-decoration:underline}#city-access-screen button{width:100%;margin:8px 0}
+.city-member-profile div{margin:8px 0;padding:8px;background:#f2f2f2;border-radius:8px}.city-member-profile dt{font-size:12px;font-weight:700;color:#555}.city-member-profile dd{margin:3px 0 0;overflow-wrap:anywhere;font-weight:750}
+.city-business-host{min-width:0}.city-business-host iframe{max-width:100%}.city-legacy-link{display:block;color:#171717;text-align:center;padding:12px;font-size:13px;font-weight:750;text-decoration:underline}.city-member-note{font-size:13px;line-height:1.4}
+#city-app .city-header-single .city-nav button[data-menu="MENU"]{background:#0a0a0a;color:#fff}
+#city-app .city-header-single .city-nav button[data-menu="MENU"]:hover{background:#252525}
+#city-app .joystick{background:#171717aa;border-color:#fff;box-shadow:0 3px #14141455}
+#city-app .joy-knob{background:#fff;color:#141414;border-color:#141414;box-shadow:0 3px #14141455}
+#city-app .city-keyguide{background:#171717b5}
+#city-app .practical{background:#fff;color:#141414}
+#city-app .room-button,#city-dialog .room-button,#city-dialog .character-choice{color:#141414;background:#fff;border-color:#141414;box-shadow:0 3px #141414}
+#city-app .housing-card[data-house-state=available],#city-dialog .housing-card[data-house-state=available]{background:#fff;border-color:#141414;box-shadow:0 3px #141414}
+#city-app .housing-card[data-house-state=locked],#city-dialog .housing-card[data-house-state=locked]{background:#f0f0f0;border-color:#888;box-shadow:0 2px #888}
+#city-app .room-button .room-number,#city-dialog .room-button .room-number{color:#555}
+#city-app .room-button small,#city-dialog .room-button small{color:#444}
+#city-app .room-button .room-tag,#city-dialog .room-button .room-tag,#city-dialog .character-choice .room-tag{background:#ededed;border-color:#777;color:#141414}
+#city-app .housing-card[data-house-state=complete] .room-tag,#city-dialog .housing-card[data-house-state=complete] .room-tag,
+#city-app .housing-card[data-house-state=completed] .room-tag,#city-dialog .housing-card[data-house-state=completed] .room-tag{background:#e8f3e8;color:#174b27;border-color:#174b27}
+#city-app .room-button:hover,#city-dialog .room-button:hover,#city-dialog .character-choice:hover{background:#f5f5f5;border-color:#141414}
+#city-dialog .character-choice[aria-pressed=true]{background:#fff;border-color:#141414;box-shadow:0 3px #141414,inset 0 0 0 3px var(--yellow)}
+#city-dialog .character-choice[aria-pressed=true] .room-tag{background:var(--yellow);border-color:#141414}
+#city-app .contextual-action{background:var(--yellow);color:#141414;border-color:#141414;box-shadow:0 3px #141414}
+#city-app .contextual-action[data-house-state=locked]{background:#e5e5e5;border-color:#666;color:#333}
+#city-app .room-nameplates button{background:#fff;color:#141414;border-color:#141414;box-shadow:0 2px #1414148a}
+#city-app .room-nameplates button[data-house-state=locked]{background:#eee;color:#444;border-color:#888}
+#city-app .room-nameplates button[data-house-state=available]{box-shadow:0 2px #1414148a}
+#city-app .room-nameplates button[data-house-state=complete],#city-app .room-nameplates button[data-house-state=completed]{background:#e8f3e8;color:#174b27;border-color:#174b27}
+#city-dialog{color:#141414;background:#fff;border:3px solid #141414;box-shadow:5px 5px #141414}
+#city-dialog::backdrop{background:#0a0a0aa8}
+#city-dialog .dialog-top{color:#555}
+#city-dialog .dialog-top button{color:#141414;background:#efefef}
+#city-dialog .dialog-note{background:#f2f2f2;color:#444}
+#city-dialog .settings-actions button[data-submenu],#city-dialog .settings-actions #mode-button,#city-dialog .settings-actions select{background:#fff;color:#141414;border-color:#141414}
+#city-dialog .settings-actions button[data-submenu]:hover{background:#eee}
+#city-dialog .settings-actions input[type=range]{accent-color:#141414}
+#city-dialog .primary,#city-access-screen .primary{background:var(--yellow);color:#141414;border-color:#141414;box-shadow:0 2px #141414}
+#city-dialog .primary:hover,#city-access-screen .primary:hover{background:#fff23d}
+#city-dialog .mission-panel{background:#fff;border-color:#141414}
+#city-dialog .mission-panel small{color:#555}
+#city-dialog .mission-count{background:#141414;color:#fff;border-color:#141414}
+#city-dialog .mission-panel .primary{background:var(--yellow);color:#141414}
+#city-app button:focus-visible,#city-dialog button:focus-visible,#city-dialog select:focus-visible,#city-dialog input:focus-visible{outline:3px solid #141414;outline-offset:2px;box-shadow:0 0 0 2px #fff}
