@@ -22,12 +22,17 @@ describe('library bonus books',()=>{
   expect(references).toHaveLength(25);
   expect(new Set(references.map(book=>book.title)).size).toBe(25);
   expect(new Set(references.map(book=>book.cover)).size).toBe(25);
-  for(const book of references){
+  for(const [i,book] of references.entries()){
    const svg=readFileSync('public/lp3-media/'+book.cover,'utf8');
    expect(svg).toContain('Kurasi AUTOJUALAN');
    expect(svg).toContain('bukan sampul resmi');
    expect(svg).not.toMatch(/<(?:script|foreignObject|image)|href=/i);
-   expect(landing).toContain(book.cover);
+   const asset='lp-ebook-mockups/'+String(i+3).padStart(2,'0')+'.webp';
+   expect(landing).toContain(asset);
+   expect(landing).not.toContain(book.cover);
+   const bytes=readFileSync('public/lp3-media/'+asset);
+   expect(bytes.subarray(8,12).toString()).toBe('WEBP');
+   expect(bytes.length).toBeLessThan(60000);
   }
   expect(landing).toContain('bukan bonus unduhan');
  });

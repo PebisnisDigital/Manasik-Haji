@@ -41,8 +41,8 @@ bonusAiStyle.textContent = `#landing #fitur #fitur-judul .sorot{color:#000!impor
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.85rem,2.5vw,1.5rem);
   max-width:720px;margin:2rem auto 0;padding:0;list-style:none;
 }
-#landing .aj-bonus-ebook-grid li {min-width:0;margin:0;border:1px solid #3a381f;border-radius:1rem;overflow:hidden;background:#191917}
-#landing .aj-bonus-ebook-grid img {display:block;width:100%;height:auto;aspect-ratio:1122/1402;object-fit:contain}
+#landing .aj-bonus-ebook-grid li {min-width:0;margin:0;border:0;border-radius:0;overflow:hidden;background:transparent}
+#landing .aj-bonus-ebook-grid img {display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:contain}
 @media(max-width:470px){#landing .aj-bonus-ebook-grid{grid-template-columns:minmax(0,1fr);max-width:310px}}
 
 `
