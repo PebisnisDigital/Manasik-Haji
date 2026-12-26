@@ -12,7 +12,7 @@ export default async function handler(req,res){
  if(req.method==='POST'&&(req.headers.origin!=='https://'+req.headers.host||!String(req.headers['content-type']).startsWith('application/json')))return reply(403,{error:'Permintaan tidak diizinkan.'});
  let data={};try{data=typeof req.body==='string'?JSON.parse(req.body):req.body??{};if(!data||typeof data!=='object'||Array.isArray(data)||JSON.stringify(data).length>(op==='progress-save'?40000:4096))return reply(400,{error:'Data tidak valid.'});}catch{return reply(400,{error:'Data tidak valid.'});}
  // This short path belongs to the member area, never a new affiliate alias.
- if(op==='affiliate-save'&&String(data.code??'').trim().toLowerCase()==='member-area')return reply(400,{error:'Kode tidak valid atau dicadangkan.'});
+ if(op==='affiliate-save'&&['member-area','uji-kota'].includes(String(data.code??'').trim().toLowerCase()))return reply(400,{error:'Kode tidak valid atau dicadangkan.'});
  const key=process.env.VITE_SUPABASE_PUBLISHABLE_KEY,url=process.env.VITE_SUPABASE_URL,cap=process.env.HAJJI_TICKET_GATEWAY;
  if(!key||!url||!cap)return reply(503,{error:'Layanan pendaftaran belum dikonfigurasi.'});
  const secret=String(req.headers.cookie??'').split(';').map(s=>s.trim()).find(s=>s.startsWith('manasik_registration='))?.slice(21)??'';
