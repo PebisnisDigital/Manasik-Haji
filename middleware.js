@@ -148,7 +148,8 @@ export default async function middleware(request,event){
  // empty access shell may be public; the actual 3D page still needs approval.
  if(navigation&&memberArea&&url.searchParams.getAll('access').length===1&&url.searchParams.get('access')==='1'){
   const target=new URL(url.href);target.pathname='/akses-member.html';target.hash='';
-  return new Response(null,{headers:{...cacheHeaders,'X-Robots-Tag':'noindex, nofollow','x-middleware-rewrite':target.href}});
+  const leavingPilot=pilotMarker(request.headers.get('cookie'));
+  return new Response(null,{headers:{...cacheHeaders,'X-Robots-Tag':'noindex, nofollow','x-middleware-rewrite':target.href,...(leavingPilot?{'Set-Cookie':pilotCookie(false)}:{})}});
  }
  if(navigation&&!route.protected){
   if(legacyHosts.has(url.hostname)){
