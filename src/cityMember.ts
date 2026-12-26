@@ -6,6 +6,7 @@ import {mountCityActivation,type CityActivationPlatform} from './cityActivation.
 import {openCityBusinessMenu,type CityBusinessView} from './cityBusinessMenu.ts';
 import {openCityBonus,lessonPreviews,type CityBonusRoom} from './cityBonus.ts';
 import {loadCityEngine,type CityEngine,type CityWorld,type CityPlayer,type CityInterior} from './cityEngine.ts';
+import {applyCityPalette} from './cityPalette.ts';
 import './cityMember.css';
 
 type RoomId='office'|CityBonusRoom;
@@ -86,14 +87,14 @@ function renderRoomList(parent:HTMLElement){
   const num=document.createElement('span');num.className='room-number';num.textContent='GEDUNG '+r.number;
   const title=document.createElement('strong');title.textContent=r.title;const badge=document.createElement('span');badge.className='room-tag';
   badge.textContent=r.id==='manasik'&&!gameReady()?'Perlu aktivasi':r.id==='office'&&gameReady()?'Aktif':r.kind==='class'||r.kind==='library'?'Ruang tersedia':'Terbuka';
-  const description=document.createElement('small');description.textContent=r.kind==='class'||r.kind==='library'?'Materi belum tersedia':r.id==='manasik'&&!gameReady()?'Aktifkan Autojualan dahulu':r.short;
+  const description=document.createElement('small');description.textContent=r.kind==='class'?'Video contoh tersedia':r.kind==='library'?'Materi belum tersedia':r.id==='manasik'&&!gameReady()?'Aktifkan Autojualan dahulu':r.short;
   b.append(num,badge,title,description);b.onclick=()=>{closeDialog();if(contextFailed)openRoom(r.id);else goTo(r.id);};parent.append(b);
  }
 }
 function renderInteriorList(parent:HTMLElement){
  if(!interiorRoom)return;parent.replaceChildren();const ids=interiorRoom.kind==='office'?['wa','threads','instagram','exit']:['lesson','exit'];
  for(const id of ids){const b=document.createElement('button');b.type='button';b.className='room-button housing-card';b.dataset.desk=id;
-  const title=document.createElement('strong');title.textContent=deskLabel(id);const info=document.createElement('small');info.textContent=id==='instagram'?'Koneksi Instagram':id==='exit'?'Kembali ke luar gedung':id==='lesson'?(interiorRoom.kind==='manasik'?'Periksa akses game':'Materi belum tersedia'):'Koneksi dan jadwal promosi';
+  const title=document.createElement('strong');title.textContent=deskLabel(id);const info=document.createElement('small');info.textContent=id==='instagram'?'Koneksi Instagram':id==='exit'?'Kembali ke luar gedung':id==='lesson'?(interiorRoom.kind==='manasik'?'Periksa akses game':interiorRoom.kind==='class'?'Buka video contoh':'Materi belum tersedia'):'Koneksi dan jadwal promosi';
   b.append(title,info);b.onclick=()=>{closeDialog();if(contextFailed)interactInterior(id);else goTo(id);};parent.append(b);
  }
 }
@@ -172,6 +173,7 @@ async function startWorld(){
  world=engine.createCityWorld(scene);localTime=engine.createLocalTime(scene,{autoUpdate:false});tower=engine.createClockTower(scene);world.colliders.push(...tower.colliders);world.cameraColliders.push(...tower.colliders);
  localTime.update(0,new Date());tower.update(new Date());const clock=scene.getObjectByName('city-clock-tower'),hour=clock?.getObjectByName('hour-hand-0'),minute=clock?.getObjectByName('minute-hand-0');
  for(const portal of world.portals){const r=roomById(portal.id);if(!r)continue;const inside=engine.createCityInterior(r,portal.interiorOrigin,portal.rotationY,{width:portal.width,depth:portal.depth});interiors.set(portal.id,inside);scene.add(inside.group);world.colliders.push(...inside.colliders);world.cameraColliders.push(...inside.colliders);}
+ applyCityPalette(scene,world,tower,interiors.values(),localTime);
  camera=new engine.PerspectiveCamera(50,1,.07,110);refreshEntrances();
  controller=engine.createCityPlayer({scene,camera,canvas,spawn:world.spawn,colliders:world.colliders,cameraColliders:world.cameraColliders,entrances:activeEntrances,bounds:world.bounds,character,arrivalRadius:id=>(roomById(id)||id==='exit'||id==='arrival') ? 0.20 : 1.35,joystick:$('walk-joystick'),lookJoystick:$('look-joystick'),onNear:updateNear,onEnter:e=>{if(interiorRoom&&e.id!=='exit')interactInterior(e.id);},onRoute:id=>{destinationId=id;if(id===null&&arrivalTarget){arrivalTarget=null;refreshEntrances();}updateMission();}});
  cameraSettings();resize();updateMission();resizeObserver=new ResizeObserver(resize);resizeObserver.observe(sceneArea);
