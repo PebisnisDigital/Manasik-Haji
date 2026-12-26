@@ -1,0 +1,6 @@
+.cinema-seat-tools[hidden]{display:none!important}
+.cinema-seat-tools{position:absolute;z-index:8;left:50%;bottom:clamp(85px,13vh,102px);transform:translateX(-50%);display:flex;align-items:center;gap:5px;padding:4px;background:#151515e8;border:1px solid #ffffff70;border-radius:8px;color:#fff;max-width:calc(100% - 18px);font:600 12px system-ui,sans-serif;white-space:nowrap}
+.cinema-seat-label{display:flex;align-items:center;gap:5px;font-size:11px;padding-left:4px}
+.cinema-seat-tools select,.cinema-seat-tools button{min-height:34px;border:1px solid #333;border-radius:5px;padding:4px 8px;font:700 12px system-ui,sans-serif;max-width:120px}
+.cinema-seat-tools select{background:#fff;color:#171717}.cinema-seat-tools button{background:#ffea00;color:#0a0a0a;cursor:pointer}.cinema-seat-tools small{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:#141414e8;color:#fff;border-radius:4px;padding:3px 7px;font-size:10px;white-space:normal;min-width:max-content;max-width:230px;text-align:center}
+@media(max-width:420px){.cinema-seat-tools{bottom:clamp(96px,16vh,126px)}.cinema-seat-tools select,.cinema-seat-tools button{min-height:38px}.cinema-seat-label{font-size:0;padding-left:0}}
