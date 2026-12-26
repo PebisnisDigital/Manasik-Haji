@@ -29,8 +29,8 @@ type ScreenMesh=THREE.Mesh<THREE.PlaneGeometry>;
 export function findCinemaScreen(interior:CityInterior,portal:CityPortal):ScreenMesh|null{
  const screen=interior.group.children.find(child=>{
   const mesh=child as ScreenMesh;
-  return mesh.isMesh&&mesh.geometry?.type==='PlaneGeometry'&&Math.abs(mesh.position.x)<0.001&&Math.abs(mesh.position.y-2.25)<0.001&&
-   Math.abs(mesh.position.z-(-portal.depth/2+0.477))<0.005&&Math.abs(mesh.geometry.parameters.height-2.15)<0.001;
+  return mesh.isMesh&&mesh.geometry?.type==='PlaneGeometry'&&mesh.userData.cityCinema16x9===true&&Math.abs(mesh.position.x)<0.001&&
+   Math.abs(mesh.position.z-(-portal.depth/2+0.477))<0.005;
  });
  return (screen as ScreenMesh|undefined)??null;
 }
