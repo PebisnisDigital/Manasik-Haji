@@ -2,10 +2,17 @@ import { timeoutSignal } from './requestTimeout.ts';
 import { lobbyAccess } from './autojualanLobbyAccess.ts';
 import { loadMemberMission } from './memberMissionState.ts';
 import { STAR_BASE, uniqueStars } from './ticketProgress.ts';
+import './cityBonusVideo.css';
 
 export type CityBonusRoom = 'manasik'|'ai01'|'ai02'|'ai03'|'ai04'|'ai05'|'ai06'|'ai07'|'ai08'|'library';
 type LessonRoom = Exclude<CityBonusRoom,'manasik'|'library'>;
 type Preview = {title:string; cover:string; description?:string};
+const EXAMPLE_VIDEO_ID = '2s5dapDuZSg';
+/** A fixed, official temporary player. Never treat it as published course material. */
+export function lessonExampleVideo(roomId:string):{embed:string;watch:string}|null {
+ if(!Object.hasOwn(lessonPreviews,roomId))return null;
+ return {embed:'https://www.youtube-nocookie.com/embed/'+EXAMPLE_VIDEO_ID+'?rel=0&playsinline=1',watch:'https://www.youtube.com/watch?v='+EXAMPLE_VIDEO_ID};
+}
 /** These are existing promotional previews, not published course files. */
 export const lessonPreviews: Readonly<Record<LessonRoom,Preview>> = {
  ai01:{title:'Cara Dapat ChatGPT Plus Gratis?',cover:'kelas-ai-01-chatgpt-plus.webp',description:'Pelajari cara mengecek promo resmi dan kelayakan akun; akses gratis mengikuti ketentuan penyedia.'},
@@ -62,7 +69,35 @@ function previewCard(preview:Preview){
  card.append(el('strong','Materi belum tersedia'),el('p','Sampul ini adalah pratinjau, bukan materi yang dapat diunduh atau dinyatakan selesai.'));
  return card;
 }
-/** No localStorage, fake completion, external URLs, or data mutations. */
+function exampleVideoCard(roomId:LessonRoom,preview:Preview){
+ const card=el('article');card.className='city-class-video-card';
+ const video=lessonExampleVideo(roomId);
+ card.append(el('h3',preview.title));
+ if(!video)return card;
+ const label=el('strong','Video contoh');label.className='city-class-example-label';
+ card.append(label,el('p','Materi sementara untuk mencoba pemutar video. Video ini bukan isi kelas AI.'));
+ const theater=el('div');theater.className='city-class-theater';
+ const splash=el('div');splash.className='city-class-video-splash';
+ const cover=el('img');cover.src='/lp3-media/'+preview.cover;cover.alt='Sampul '+preview.title;cover.loading='lazy';cover.decoding='async';
+ const play=el('button','Buka pemutar YouTube');play.type='button';play.className='primary city-class-play';
+ splash.append(cover,play);theater.append(splash);
+ play.onclick=()=>{
+  if(!splash.isConnected)return;
+  const frame=el('iframe');
+  frame.src=video.embed;
+  frame.title='Video contoh — '+preview.title;
+  frame.referrerPolicy='origin'; // provider receives only the public site origin, never the member path or query
+  frame.allow='encrypted-media; picture-in-picture; fullscreen';
+  frame.allowFullscreen=true;
+  theater.replaceChildren(frame);
+  frame.focus();
+ };
+ const fallback=el('a','Buka video contoh di YouTube');fallback.href=video.watch;fallback.target='_blank';fallback.rel='noopener noreferrer';fallback.className='city-class-video-fallback';
+ card.append(theater,fallback);
+ if(preview.description)card.append(el('p',preview.description));
+ return card;
+}
+/** No localStorage, fake completion, or data mutations. The example player is loaded only on user interaction. */
 export function openCityBonus(host:HTMLElement,roomId:CityBonusRoom):()=>void{
  let active=true, seq=0;
  const panel=el('section');panel.className='city-bonus';
@@ -84,8 +119,8 @@ export function openCityBonus(host:HTMLElement,roomId:CityBonusRoom):()=>void{
   if(roomId==='library'){status.textContent='Akses member aktif. File e-book belum tersedia.';content.append(...ebookPreviews.map(previewCard));return;}
   if(roomId!=='manasik'){
    if(!Object.hasOwn(lessonPreviews,roomId)){status.textContent='Ruang bonus tidak tersedia.';return;}
-   status.textContent='Akses member aktif. Materi kelas belum tersedia.';
-   content.append(previewCard(lessonPreviews[roomId]));return;
+   status.textContent='Akses member aktif. Video contoh tersedia; materi kelas asli menyusul.';
+   content.append(exampleVideoCard(roomId,lessonPreviews[roomId]));return;
   }
   status.textContent='Memeriksa status aktivasi AUTOJUALAN…';
   const access=await getCityGameAccess();

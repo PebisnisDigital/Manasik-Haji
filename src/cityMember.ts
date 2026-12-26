@@ -86,14 +86,14 @@ function renderRoomList(parent:HTMLElement){
   const num=document.createElement('span');num.className='room-number';num.textContent='GEDUNG '+r.number;
   const title=document.createElement('strong');title.textContent=r.title;const badge=document.createElement('span');badge.className='room-tag';
   badge.textContent=r.id==='manasik'&&!gameReady()?'Perlu aktivasi':r.id==='office'&&gameReady()?'Aktif':r.kind==='class'||r.kind==='library'?'Ruang tersedia':'Terbuka';
-  const description=document.createElement('small');description.textContent=r.kind==='class'||r.kind==='library'?'Materi belum tersedia':r.id==='manasik'&&!gameReady()?'Aktifkan Autojualan dahulu':r.short;
+  const description=document.createElement('small');description.textContent=r.kind==='class'?'Video contoh tersedia':r.kind==='library'?'Materi belum tersedia':r.id==='manasik'&&!gameReady()?'Aktifkan Autojualan dahulu':r.short;
   b.append(num,badge,title,description);b.onclick=()=>{closeDialog();if(contextFailed)openRoom(r.id);else goTo(r.id);};parent.append(b);
  }
 }
 function renderInteriorList(parent:HTMLElement){
  if(!interiorRoom)return;parent.replaceChildren();const ids=interiorRoom.kind==='office'?['wa','threads','instagram','exit']:['lesson','exit'];
  for(const id of ids){const b=document.createElement('button');b.type='button';b.className='room-button housing-card';b.dataset.desk=id;
-  const title=document.createElement('strong');title.textContent=deskLabel(id);const info=document.createElement('small');info.textContent=id==='instagram'?'Koneksi Instagram':id==='exit'?'Kembali ke luar gedung':id==='lesson'?(interiorRoom.kind==='manasik'?'Periksa akses game':'Materi belum tersedia'):'Koneksi dan jadwal promosi';
+  const title=document.createElement('strong');title.textContent=deskLabel(id);const info=document.createElement('small');info.textContent=id==='instagram'?'Koneksi Instagram':id==='exit'?'Kembali ke luar gedung':id==='lesson'?(interiorRoom.kind==='manasik'?'Periksa akses game':interiorRoom.kind==='class'?'Buka video contoh':'Materi belum tersedia'):'Koneksi dan jadwal promosi';
   b.append(title,info);b.onclick=()=>{closeDialog();if(contextFailed)interactInterior(id);else goTo(id);};parent.append(b);
  }
 }
