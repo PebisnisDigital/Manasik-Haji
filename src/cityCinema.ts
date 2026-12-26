@@ -3,6 +3,7 @@ import {AddEquation,CustomBlending,ZeroFactor} from 'three';
 import type {CityEngine,CityInterior,CityPortal} from './cityEngine.ts';
 import {lessonExampleVideo} from './cityBonus.ts';
 import './cityCinema.css';
+import {cinemaEmbedURL,connectCinemaAudio,type CinemaAudioOptions} from './cityCinemaAudio.ts';
 
 export type ScreenPoint={x:number;y:number};
 type Quad=[ScreenPoint,ScreenPoint,ScreenPoint,ScreenPoint];
@@ -29,14 +30,14 @@ type ScreenMesh=THREE.Mesh<THREE.PlaneGeometry>;
 export function findCinemaScreen(interior:CityInterior,portal:CityPortal):ScreenMesh|null{
  const screen=interior.group.children.find(child=>{
   const mesh=child as ScreenMesh;
-  return mesh.isMesh&&mesh.geometry?.type==='PlaneGeometry'&&Math.abs(mesh.position.x)<0.001&&Math.abs(mesh.position.y-2.25)<0.001&&
-   Math.abs(mesh.position.z-(-portal.depth/2+0.477))<0.005&&Math.abs(mesh.geometry.parameters.height-2.15)<0.001;
+  return mesh.isMesh&&mesh.geometry?.type==='PlaneGeometry'&&mesh.userData.cityCinema16x9===true&&Math.abs(mesh.position.x)<0.001&&
+   Math.abs(mesh.position.z-(-portal.depth/2+0.477))<0.005;
  });
  return (screen as ScreenMesh|undefined)??null;
 }
 
-export type CityCinema={update(camera:THREE.PerspectiveCamera):void;dispose():void};
-export function mountCityCinema(host:HTMLElement,engine:CityEngine,interior:CityInterior,portal:CityPortal,title:string,onControlMode?:()=>void):CityCinema|null{
+export type CityCinema={update(camera:THREE.PerspectiveCamera):void;setVolume(value:number):void;dispose():void};
+export function mountCityCinema(host:HTMLElement,engine:CityEngine,interior:CityInterior,portal:CityPortal,title:string,onControlMode?:()=>void,audioOptions:CinemaAudioOptions={volume:75}):CityCinema|null{
  const found=findCinemaScreen(interior,portal),example=lessonExampleVideo(portal.id);
  if(!found||found.userData.cityCinema16x9!==true||!example)return null;
  const screen:ScreenMesh=found;
@@ -54,12 +55,14 @@ export function mountCityCinema(host:HTMLElement,engine:CityEngine,interior:City
  root.style.width=width+'px';root.style.height=height+'px';root.style.visibility='hidden';
  const iframe=document.createElement('iframe');iframe.title='Video contoh — '+title;iframe.referrerPolicy='origin';
  iframe.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';iframe.allowFullscreen=true;
- iframe.src=example.embed+'&autoplay=1&mute=1';
+ iframe.src=cinemaEmbedURL(example.embed,window.location.origin);
  const label=document.createElement('span');label.className='city-cinema-label';label.textContent='VIDEO CONTOH';
  const fallback=document.createElement('a');fallback.className='city-cinema-fallback';fallback.textContent='Buka di YouTube';fallback.href=example.watch;fallback.target='_blank';fallback.rel='noopener noreferrer';
  const toolbar=document.createElement('div');toolbar.className='city-cinema-toolbar';toolbar.hidden=true;
  const controls=document.createElement('button');controls.className='city-cinema-controls';controls.type='button';controls.textContent='Kontrol video';controls.setAttribute('aria-pressed','false');
- fallback.hidden=true;toolbar.append(controls,fallback);root.append(iframe,label);host.append(root,toolbar);
+ const sound=document.createElement('button');sound.type='button';sound.className='city-cinema-controls city-cinema-audio';sound.setAttribute('aria-live','polite');
+ fallback.hidden=true;toolbar.append(sound,controls,fallback);root.append(iframe,label);host.append(root,toolbar);
+ const audio=connectCinemaAudio(iframe,sound,audioOptions);
  const canvas=host.querySelector<HTMLCanvasElement>('#city-canvas');
  let interactive=false;
  function setInteractive(enabled:boolean,restoreFocus=false){
@@ -104,5 +107,5 @@ export function mountCityCinema(host:HTMLElement,engine:CityEngine,interior:City
   root.style.transform='matrix3d('+matrix.join(',')+')';root.style.visibility='visible';toolbar.hidden=false;
   setHole(true);
  }
- return {update,dispose(){if(disposed)return;disposed=true;setHole(false);if(interactive)setInteractive(false,true);root.remove();toolbar.remove();hole.dispose();}};
+ return {update,setVolume:audio.setVolume,dispose(){if(disposed)return;disposed=true;audio.dispose();setHole(false);if(interactive)setInteractive(false,true);root.remove();toolbar.remove();hole.dispose();}};
 }

@@ -10,7 +10,8 @@ import {applyCityPalette} from './cityPalette.ts';
 import {createCityPark,type CityPark} from './cityPark.ts';
 import './cityMember.css';
 import {mountCityCinema,type CityCinema} from './cityCinema.ts';
-import {resizeCinemaScreen} from './cityCinemaGeometry.ts';
+import {resizeCinemaScreen,getCinemaSeats,applyCinemaFloorPose} from './cityCinemaGeometry.ts';
+import {createCinemaSeats} from './citySeats.ts';
 
 type RoomId='office'|CityBonusRoom;
 type Room={id:RoomId;number:string;title:string;short:string;kind:'office'|'manasik'|'class'|'library';description:string;items:string[]};
@@ -36,12 +37,19 @@ try{const v=JSON.parse(localStorage.getItem(preferencesKey)??'{}');if(['auto','h
 function savePrefs(){try{localStorage.setItem(preferencesKey,JSON.stringify({quality,sensitivity,zoom,volume,character}));}catch{}}
 const interiors=new Map<string,CityInterior>(),activeEntrances:Entrance[]=[];
 let cinema:CityCinema|null=null,park:CityPark|null=null;
+let seating:ReturnType<typeof createCinemaSeats>|null=null;
+function syncSeatRoom(){
+ if(!member||!world||!interiorRoom||interiorRoom.kind!=='class'||contextFailed||practicalMode){seating?.setRoom(null);return;}
+ const portal=world.portals.find(p=>p.id===interiorRoom?.id),inside=interiors.get(interiorRoom.id);
+ if(portal&&inside)seating?.setRoom(portal,getCinemaSeats(inside,portal));
+}
 function closeCinema(){cinema?.dispose();cinema=null;}
 function syncCinema(){
+ syncSeatRoom();
  if(!member||!interiorRoom||interiorRoom.kind!=='class'||contextFailed||practicalMode||!engine||!world||document.hidden){closeCinema();return;}
  if(cinema)return;
  const portal=world.portals.find(p=>p.id===interiorRoom?.id),interior=interiors.get(interiorRoom.id);
- if(portal&&interior)cinema=mountCityCinema(sceneArea,engine,interior,portal,interiorRoom.title,safeStop);
+ if(portal&&interior)cinema=mountCityCinema(sceneArea,engine,interior,portal,interiorRoom.title,safeStop,{volume,onVolumeChange:v=>{volume=v;savePrefs();}});
 }
 let snapshot:MissionSnapshot={stage:'checking',codesReady:false,connected:false,campaignApproved:false,published:0,total:0},activationAccess:LobbyAccess='checking';
 const gameReady=()=>activationAccess==='active'&&snapshot.connected&&snapshot.campaignApproved&&(snapshot.stage==='active'||snapshot.stage==='complete');
@@ -50,7 +58,7 @@ function doorState(id:string):'locked'|'available'|'complete'{return !canEnter(i
 function missionCount(){return Number(snapshot.codesReady)+Number(!!snapshot.platform)+Number(snapshot.connected)+Number(snapshot.connected&&snapshot.campaignApproved)+Number(snapshot.connected&&snapshot.campaignApproved&&snapshot.published>0);}
 function missionText(){if(snapshot.stage==='unavailable')return 'Status belum tersedia · Periksa lagi';if(snapshot.stage==='checking')return 'Memeriksa status Autojualan…';if(gameReady())return 'Autojualan aktif · Manasik tersedia';if(snapshot.stage==='codes')return 'Siapkan kode affiliate & kupon';if(snapshot.stage==='choose')return 'Pilih WhatsApp, Threads, atau Instagram';if(snapshot.platform==='instagram'&&snapshot.connected)return 'Instagram terhubung · Jadwal belum tersedia';if(snapshot.stage==='connect'||snapshot.stage==='recover')return 'Periksa koneksi akun';return 'Aktifkan jadwal Autojualan';}
 function deskLabel(id:string){return id==='lesson'&&interiorRoom?.kind==='manasik'?'Game Manasik 3D':id==='lesson'&&interiorRoom?.kind==='library'?'E-book':desks[id]??id;}
-function safeStop(){controller?.stop();controller?.clearRoute();}
+function safeStop(){seating?.cancel();controller?.stop();controller?.clearRoute();}
 function refreshEntrances(){
  if(!world)return;
  if(interiorRoom){const portal=world.portals.find(p=>p.id===interiorRoom?.id),inside=interiors.get(interiorRoom.id);
@@ -66,7 +74,7 @@ function updateMission(){
  if(interiorRoom)renderInteriorList($('practical-rooms'));else renderRoomList($('practical-rooms'));
 }
 function updateNear(entry:Entrance|null){
- near=entry?.id==='arrival'?null:entry;const button=$<HTMLButtonElement>('near-enter');button.hidden=true;
+ near=entry?.id==='arrival'||entry?.id==='cinema-seat'?null:entry;const button=$<HTMLButtonElement>('near-enter');button.hidden=true;
  if(practicalMode||destinationId||!near)return;
  if(interiorRoom&&near.id!=='exit'&&!(interiorRoom.kind==='class'&&near.id==='lesson'&&!contextFailed)){button.hidden=false;button.textContent=(interiorRoom.kind==='office'?'Temui ':'Buka ')+deskLabel(near.id);button.dataset.houseState='available';}
  else if(!interiorRoom&&roomById(near.id)&&!canEnter(near.id)){button.hidden=false;button.textContent='Gedung '+roomById(near.id)!.number+' · Terkunci';button.dataset.houseState='locked';}
@@ -116,7 +124,7 @@ function openRoom(id:string){const r=roomById(id);if(!r||interiorRoom)return;if(
 function exitHouse(){if(!interiorRoom)return;if(contextFailed){closeDialog();setIndoorRoom(null);return;}goTo('exit');}
 function goTo(id:string){
  if(!member)return;if(contextFailed){if(interiorRoom)interactInterior(id);else openRoom(id);return;}if(practicalMode)toggleMode(false);
- if(!controller)return;safeStop();refreshEntrances();const entry=activeEntrances.find(e=>e.id===id);
+ if(!controller)return;seating?.stand();safeStop();refreshEntrances();const entry=activeEntrances.find(e=>e.id===id);
  if(interiorRoom&&id!=='exit'&&(controller.nearest?.id===id||(entry&&controller.position.distanceTo(entry.position)<1.35))){interactInterior(id);return;}
  if(!interiorRoom&&!canEnter(id)&&controller.nearest?.id===id){showLocked(id);return;}
  if(controller.goTo(id))updateMission();
@@ -124,7 +132,7 @@ function goTo(id:string){
 function setIndoorRoom(r:Room|null){
  if(interiorRoom?.id===r?.id)return;
  const previous=insidePortalId,wasMoving=destinationId,crossed=world?.portals.find(p=>p.id===(r?.id??previous));
- closeCinema();interiorRoom=r;insidePortalId=r?.id??null;destinationId=null;near=null;localTime?.setIndoor(!!r);controller?.clearRoute();arrivalTarget=null;
+ seating?.setRoom(null);closeCinema();interiorRoom=r;insidePortalId=r?.id??null;destinationId=null;near=null;localTime?.setIndoor(!!r);controller?.clearRoute();arrivalTarget=null;
  if(r&&crossed){cameraPortalId=crossed.id;controller?.setIndoor(true,{rotationY:crossed.rotationY,bounds:crossed.bounds});}else if(!r)controller?.setIndoor(!!cameraPortalId);
  refreshEntrances();
  if(controller&&crossed&&((r&&wasMoving===r.id)||(!r&&wasMoving==='exit'))&&engine){
@@ -167,14 +175,14 @@ function makePortraits(){
 function showCharacters(){showDialog('Pilih karakter','Ganti karakter tanpa mengulang eksplorasi.');makePortraits();const grid=document.createElement('div');grid.className='character-grid';for(const key of ['female','male'] as const){
  const b=document.createElement('button');b.type='button';b.className='character-choice';b.dataset.character=key;b.setAttribute('aria-pressed',String(character===key));const caption=key==='female'?'Perempuan':'Laki-laki',portrait=portraits.get(key);
  if(portrait){const img=document.createElement('img');img.src=portrait;img.alt='Tampilan karakter '+caption;b.append(img);}const title=document.createElement('strong');title.textContent=caption;b.append(title);const badge=document.createElement('span');badge.className='room-tag';badge.textContent=character===key?'Dipilih':'Pilih';b.append(badge);
- b.onclick=()=>{character=key;controller?.setCharacter(key);savePrefs();closeDialog();};grid.append(b);} $('dialog-body').append(grid);}
+ b.onclick=()=>{character=key;seating?.stand();controller?.setCharacter(key);savePrefs();closeDialog();};grid.append(b);} $('dialog-body').append(grid);}
 function range(host:HTMLElement,id:string,label:string,min:number,max:number,step:number,value:number,format:(v:number)=>string,onInput:(v:number)=>void){
  const text=document.createElement('label');text.htmlFor=id;text.textContent=label;text.className='setting-range-label';const out=document.createElement('output');out.setAttribute('for',id);out.textContent=format(value);text.append(out);
  const input=document.createElement('input');input.type='range';input.id=id;input.min=String(min);input.max=String(max);input.step=String(step);input.value=String(value);input.setAttribute('aria-label',label);input.oninput=()=>{const v=Number(input.value);out.textContent=format(v);onInput(v);};host.append(text,input);}
 function cameraSettings(){controller?.setCameraSettings({sensitivity,zoom});savePrefs();}
 function showCamera(){const host=panel('Kamera','Atur gerakan kamera dan jarak pandang.');range(host,'camera-sensitivity','Sensitivitas',.6,1.6,.1,sensitivity,v=>Math.round(v*100)+'%',v=>{sensitivity=v;cameraSettings();});range(host,'camera-zoom','Jarak kamera',.85,1.25,.05,zoom,v=>Math.round(v*100)+'%',v=>{zoom=v;cameraSettings();});host.append(makeButton('camera-recenter','Pusatkan kamera',()=>{controller?.recenterCamera();closeDialog();}));}
 function showGraphics(){const host=panel('Grafis','Pilih resolusi render sesuai kemampuan perangkat.');const select=document.createElement('select');select.id='graphics-quality';select.setAttribute('aria-label','Kualitas grafis');for(const [value,label] of [['auto','Otomatis'],['hemat','Hemat'],['tinggi','Tinggi']] as const){const option=document.createElement('option');option.value=value;option.textContent=label;select.append(option);}select.value=quality;select.onchange=()=>{quality=select.value as typeof quality;savePrefs();resize();};host.append(select);const b=makeButton('mode-button',contextFailed?'3D tidak tersedia':practicalMode?'Kembali ke 3D':'Mode praktis',()=>{closeDialog();toggleMode();});b.disabled=contextFailed;b.setAttribute('aria-pressed',String(practicalMode));host.append(b,legacyLink());}
-function showVolume(){const host=panel('Volume','Audio belum tersedia di kawasan ini. Pilihan volume disimpan di perangkat.');range(host,'volume-level','Volume',0,100,5,volume,v=>v+'%',v=>{volume=v;savePrefs();});}
+function showVolume(){const host=panel('Volume','Atur suara video kelas. Volume 0% membisukan.');range(host,'volume-level','Volume',0,100,5,volume,v=>v+'%',v=>{volume=v;savePrefs();cinema?.setVolume(v);});}
 function showMenu(){if(!member)return;const host=panel('MENU');
  const entries:[string,string,()=>void][]=[['menu-profil','Profil',showProfile],['menu-affiliate','Affiliate',()=>openMemberMenu('affiliate','Affiliate')],['menu-jaringan','Jaringan',()=>openMemberMenu('network','Jaringan')],['menu-komisi','Komisi',()=>openMemberMenu('commission','Komisi')],['menu-kamera','Kamera',showCamera],['menu-grafis','Grafis',showGraphics],['menu-volume','Volume',showVolume],['menu-bank-konten','Bank Konten',()=>openMemberMenu('bankkonten','Bank Konten')]];
  for(const [id,title,action] of entries){const b=makeButton(id,title,action);b.dataset.submenu=title;host.append(b);}}
@@ -191,13 +199,18 @@ async function startWorld(){
  // The park is an independent exterior adapter: the approved city engine stays unchanged.
  try{park=createCityPark(scene,world);park?.update(0,localTime.snapshot.minutes);}catch{park=null;}
  camera=new engine.PerspectiveCamera(50,1,.07,110);refreshEntrances();
- controller=engine.createCityPlayer({scene,camera,canvas,spawn:world.spawn,colliders:world.colliders,cameraColliders:world.cameraColliders,entrances:activeEntrances,bounds:world.bounds,character,arrivalRadius:id=>(roomById(id)||id==='exit'||id==='arrival') ? 0.20 : 1.35,joystick:$('walk-joystick'),lookJoystick:$('look-joystick'),onNear:updateNear,onEnter:e=>{if(interiorRoom&&e.id!=='exit')interactInterior(e.id);},onRoute:id=>{destinationId=id;if(id===null&&arrivalTarget){arrivalTarget=null;refreshEntrances();}updateMission();}});
+ controller=engine.createCityPlayer({scene,camera,canvas,spawn:world.spawn,colliders:world.colliders,cameraColliders:world.cameraColliders,entrances:activeEntrances,bounds:world.bounds,character,arrivalRadius:id=>(roomById(id)||id==='exit'||id==='arrival'||id==='cinema-seat') ? 0.20 : 1.35,joystick:$('walk-joystick'),lookJoystick:$('look-joystick'),onNear:updateNear,onEnter:e=>{if(interiorRoom&&e.id!=='exit'&&e.id!=='cinema-seat')interactInterior(e.id);},onRoute:id=>{destinationId=id;if(id===null&&arrivalTarget){arrivalTarget=null;refreshEntrances();}updateMission();}});
+ seating=createCinemaSeats({host:sceneArea,canvas,scene,camera,player:controller,route:seat=>{
+  if(!controller)return false;controller.stop();controller.clearRoute();const old=activeEntrances.findIndex(e=>e.id==='cinema-seat');if(old>=0)activeEntrances.splice(old,1);
+  activeEntrances.push({id:'cinema-seat',label:'Kursi',position:seat.approach});
+  const ok=controller.goTo('cinema-seat');if(!ok){const index=activeEntrances.findIndex(e=>e.id==='cinema-seat');if(index>=0)activeEntrances.splice(index,1);}return ok;
+ },cancelRoute:()=>{controller?.stop();controller?.clearRoute();const index=activeEntrances.findIndex(e=>e.id==='cinema-seat');if(index>=0)activeEntrances.splice(index,1);}});
  cameraSettings();resize();updateMission();resizeObserver=new ResizeObserver(resize);resizeObserver.observe(sceneArea);
  let last=performance.now(),lastDiag=0;renderer.setAnimationLoop(()=>{const now=performance.now(),dt=Math.min(.065,Math.max(0,(now-last)/1000));last=now;if(!member||document.hidden||practicalMode||dialog.open)return;
- controller?.update(dt);detectCrossing();const date=new Date();localTime?.update(dt,date,camera?.position);tower?.update(date);if(localTime)park?.update(dt,localTime.snapshot.minutes,!!interiorRoom);
+ if(!seating?.isSeated&&controller){controller.update(dt);if(world&&camera&&scene){const p=world.portals.find(p=>p.id.startsWith('ai')&&p.bounds.containsPoint(controller!.position)&&interiors.get(p.id)?.group.userData.cityCinemaTheater===true);applyCinemaFloorPose(controller,camera,scene,p,dt);}}detectCrossing();const date=new Date();localTime?.update(dt,date,camera?.position);tower?.update(date);if(localTime)park?.update(dt,localTime.snapshot.minutes,!!interiorRoom);
  if(camera){const goal=cameraPortalId?(camera.aspect<.85?88:74):(camera.aspect<.85?84:68);camera.fov+=(goal-camera.fov)*(1-Math.exp(-dt*5));camera.updateProjectionMatrix();}
  if(controller&&camera&&now-lastDiag>100){lastDiag=now;canvas.dataset.playerX=controller.position.x.toFixed(2);canvas.dataset.playerZ=controller.position.z.toFixed(2);canvas.dataset.currentRoom=interiorRoom?.id??'exterior';canvas.dataset.cameraDistance=camera.position.distanceTo(controller.position).toFixed(2);canvas.dataset.sceneMode='continuous';canvas.dataset.graphicsQuality=quality;canvas.dataset.pixelRatio=String(renderer?.getPixelRatio());canvas.dataset.cameraSensitivity=String(sensitivity);canvas.dataset.cameraZoom=String(zoom);canvas.dataset.volume=String(volume);if(park){canvas.dataset.streetlights=String(park.lampCount);canvas.dataset.streetlightLevel=park.lightLevel.toFixed(2);}if(localTime){canvas.dataset.timePhase=localTime.snapshot.phase;canvas.dataset.localTime=localTime.snapshot.time;}if(clock){canvas.dataset.towerTime=String(clock.userData.localTime??'');if(hour&&minute){canvas.dataset.towerHour=hour.rotation.z.toFixed(4);canvas.dataset.towerMinute=minute.rotation.z.toFixed(4);}}}
- if(renderer&&scene&&camera){cinema?.update(camera);renderer.render(scene,camera);}});
+ seating?.update();if(renderer&&scene&&camera){cinema?.update(camera);renderer.render(scene,camera);}});
  canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();contextFailed=true;renderer?.setAnimationLoop(null);toggleMode(true);},{once:true});
  }catch{contextFailed=true;renderer?.setAnimationLoop(null);toggleMode(true);}finally{started=!!renderer||contextFailed;working=false;}
 }
@@ -206,7 +219,7 @@ async function refreshState(force=false){
  const cache=new Map<string,Promise<Response>>();const shared:typeof fetch=async(input,init)=>{const key=String(input);let r=cache.get(key);if(!r){r=fetch(input,init);cache.set(key,r);}return (await r).clone();};
  const [access,state]=await Promise.all([lobbyAccess(shared),loadMemberMission(shared)]);if(!member||generation!==refreshGeneration)return;activationAccess=access;snapshot=state;updateMission();
 }
-function showAccessFailure(status:'denied'|'unavailable'){closeCinema();member=null;refreshGeneration++;activationAccess='checking';snapshot={stage:'checking',codesReady:false,connected:false,campaignApproved:false,published:0,total:0};lastChecked=0;safeStop();closeDialog();app.hidden=true;app.inert=true;gate.hidden=false;$('city-access-title').textContent=status==='denied'?'Akses member belum aktif':'Akses belum dapat diperiksa';$('city-access-message').textContent=status==='denied'?'Gunakan Magic Link pribadi yang masih berlaku.':'Coba lagi saat koneksi tersedia.';$('city-access-retry').hidden=false;const accessLink=$<HTMLAnchorElement>('city-access-link'),liteLink=$<HTMLAnchorElement>('city-access-lite');accessLink.href='./member-area?access=1';liteLink.href='./member-area?mode=praktis';accessLink.hidden=false;liteLink.hidden=status==='denied';}
+function showAccessFailure(status:'denied'|'unavailable'){seating?.setRoom(null);closeCinema();member=null;refreshGeneration++;activationAccess='checking';snapshot={stage:'checking',codesReady:false,connected:false,campaignApproved:false,published:0,total:0};lastChecked=0;safeStop();closeDialog();app.hidden=true;app.inert=true;gate.hidden=false;$('city-access-title').textContent=status==='denied'?'Akses member belum aktif':'Akses belum dapat diperiksa';$('city-access-message').textContent=status==='denied'?'Gunakan Magic Link pribadi yang masih berlaku.':'Coba lagi saat koneksi tersedia.';$('city-access-retry').hidden=false;const accessLink=$<HTMLAnchorElement>('city-access-link'),liteLink=$<HTMLAnchorElement>('city-access-lite');accessLink.href='./member-area?access=1';liteLink.href='./member-area?mode=praktis';accessLink.hidden=false;liteLink.hidden=status==='denied';}
 let boundMemberId:string|null=null;
 async function verify(initial=false){
  if(checkingAccess||disposed)return;checkingAccess=true;const result=await checkCityAccess();checkingAccess=false;if(disposed)return;
@@ -221,5 +234,5 @@ $('near-enter').onclick=()=>{if(near){if(interiorRoom&&near.id!=='exit'&&near.id
 $('dialog-close').onclick=closeDialog;$('dialog-done').onclick=closeDialog;dialog.addEventListener('close',()=>{if(!dialog.open){cleanPanel();controller?.stop();restoreFocus?.focus();}});dialog.addEventListener('city-member-menu-close',closeDialog);
 window.addEventListener('blur',()=>controller?.stop());window.addEventListener('focus',()=>{if(!document.hidden)void verify();});document.addEventListener('visibilitychange',()=>{if(document.hidden){controller?.stop();closeCinema();}else void verify();});
 const authTimer=window.setInterval(()=>{if(!document.hidden)void verify();},30000);
-window.addEventListener('pagehide',event=>{closeCinema();if(event.persisted)return;disposed=true;clearInterval(authTimer);cleanPanel();resizeObserver?.disconnect();controller?.destroy();renderer?.setAnimationLoop(null);park?.dispose();localTime?.dispose();tower?.dispose();for(const inside of interiors.values())inside.dispose();world?.dispose();renderer?.dispose();});window.addEventListener('pageshow',event=>{if(event.persisted)void verify();});
+window.addEventListener('pagehide',event=>{closeCinema();if(event.persisted)return;disposed=true;clearInterval(authTimer);cleanPanel();resizeObserver?.disconnect();seating?.dispose();controller?.destroy();renderer?.setAnimationLoop(null);park?.dispose();localTime?.dispose();tower?.dispose();for(const inside of interiors.values())inside.dispose();world?.dispose();renderer?.dispose();});window.addEventListener('pageshow',event=>{if(event.persisted)void verify();});
 void verify(true);

@@ -9,3 +9,8 @@
 .city-cinema-controls[aria-pressed=true]{background:#ffea00;color:#111;border-color:#111}
 .city-world.city-cinema-interactive #city-canvas{pointer-events:none}
 .city-world.city-cinema-interactive .city-cinema-screen iframe{pointer-events:auto}
+
+.city-cinema-toolbar[hidden],.city-cinema-toolbar [hidden]{display:none!important}
+.city-cinema-audio[aria-pressed=false]:not(:disabled){background:#ffea00;color:#111;border-color:#111}
+.city-cinema-audio:disabled{opacity:.8;cursor:default}
+@media(max-width:480px){.city-cinema-toolbar{gap:4px;left:8px;top:8px;max-width:calc(100% - 16px);flex-wrap:wrap}.city-cinema-toolbar button,.city-cinema-toolbar a{padding:7px 8px;font-size:11px}}
