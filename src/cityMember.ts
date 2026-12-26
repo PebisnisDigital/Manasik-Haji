@@ -136,7 +136,7 @@ function setIndoorRoom(r:Room|null){
  if(r&&crossed){cameraPortalId=crossed.id;controller?.setIndoor(true,{rotationY:crossed.rotationY,bounds:crossed.bounds});}else if(!r)controller?.setIndoor(!!cameraPortalId);
  refreshEntrances();
  if(controller&&crossed&&((r&&wasMoving===r.id)||(!r&&wasMoving==='exit'))&&engine){
-  const point=r?crossed.inside.clone().addScaledVector(new engine.Vector3(-Math.sin(crossed.rotationY),0,-Math.cos(crossed.rotationY)),.6):crossed.outside.clone();
+  const point=r?crossed.inside.clone().addScaledVector(new engine.Vector3(-Math.sin(crossed.rotationY),0,-Math.cos(crossed.rotationY)),r.kind==='class'?1.35:.6):crossed.outside.clone();
   arrivalTarget={id:'arrival',label:r?'Dalam gedung':'Luar gedung',position:point};refreshEntrances();if(!controller.goTo('arrival')||destinationId!=='arrival'){arrivalTarget=null;refreshEntrances();}
  }syncCinema();updateMission();
 }
