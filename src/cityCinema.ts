@@ -27,7 +27,7 @@ export function screenHomography(points:Quad,width:number,height:number):number[
 
 type ScreenMesh=THREE.Mesh<THREE.PlaneGeometry>;
 /** Screen is the separate plane in each approved cinema mesh, not the merged wall or door placard. */
-export export function findCinemaScreen(interior:CityInterior,portal:CityPortal):ScreenMesh|null{
+export function findCinemaScreen(interior:CityInterior,portal:CityPortal):ScreenMesh|null{
  const screen=interior.group.children.find(child=>{
   const mesh=child as ScreenMesh;
   return mesh.isMesh&&mesh.geometry?.type==='PlaneGeometry'&&mesh.userData.cityCinema16x9===true&&Math.abs(mesh.position.x)<0.001&&
