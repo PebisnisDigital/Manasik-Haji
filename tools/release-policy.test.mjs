@@ -783,30 +783,37 @@ test('compact admin hides redundant decor but retains important operational labe
 
 import {blockedPilotOperation,pilotCookie,pilotMarker,pilotRequested,pilotOwnerId} from '../server/cityOwnerPilot.js';
 import cityPilotAccess from '../api/city-test/access.js';
-test('owner city pilot is absent by default and only the exact approved dedicated ID can enter',async()=>{
+test('owner city pilot shell grants no access until exact Node owner check',async()=>{
  const keys=['VITE_SUPABASE_URL','VITE_SUPABASE_PUBLISHABLE_KEY','HAJJI_TICKET_GATEWAY','CITY_OWNER_TEST_MEMBER_ID'];
  const old=keys.map(k=>process.env[k]),originalFetch=globalThis.fetch;
  const owner='HJ-ABCDEF012345',other='HJ-FEDCBA987654',ownerCookie='manasik_registration='+'a'.repeat(64),otherCookie='manasik_registration='+'b'.repeat(64);
  const request=(path,cookie='')=>new Request('https://autojualan.biz.id'+path,{headers:{cookie}});
  try{
   process.env[keys[0]]='https://fixture.supabase.test';process.env[keys[1]]='fixture';process.env[keys[2]]='fixture';delete process.env[keys[3]];
-  let suspended=false;
-  globalThis.fetch=async(url,options)=>{assert.equal(url,'https://fixture.supabase.test/rest/v1/rpc/hajji_ticket_gateway');const data=JSON.parse(options.body);assert.equal(data.op,'get');return Response.json({registration:{id:data.secret==='a'.repeat(64)?owner:other,status:'approved',program:'hajj',access_suspended:suspended}});};
-  assert.equal((await middleware(request('/member-area?uji-kota=1',ownerCookie))).status,404);
+  let suspended=false,reads=0;
+  globalThis.fetch=async(url,options)=>{reads++;assert.equal(url,'https://fixture.supabase.test/rest/v1/rpc/hajji_ticket_gateway');const data=JSON.parse(options.body);assert.equal(data.op,'get');return Response.json({registration:{id:data.secret==='a'.repeat(64)?owner:other,status:'approved',program:'hajj',access_suspended:suspended}});};
+  const callApi=async(cookie)=>{let status,body,headers={};const res={setHeader(k,v){headers[k]=v;},status(value){status=value;return this;},json(value){body=value;return this;}};await cityPilotAccess({method:'GET',headers:{host:'autojualan.biz.id',cookie}},res);return {status,body,headers};};
+  const denied=await middleware(request('/member-area?uji-kota=1'));assert.equal(denied.status,404);assert.match(await denied.text(),/Halaman uji terbatas/);
+  assert.equal((await middleware(request('/member-area?uji-kota=1',ownerCookie+'; '+otherCookie))).status,404);
+  for(const cookie of [ownerCookie,otherCookie]){
+   const shell=await middleware(request('/member-area?uji-kota=1',cookie));
+   assert.equal(new URL(shell.headers.get('x-middleware-rewrite')).pathname,'/member-city.html');
+   assert.equal(shell.headers.get('set-cookie'),null);assert.match(shell.headers.get('cache-control'),/no-store/);
+  }
+  assert.equal(reads,0);
+  assert.equal((await callApi(ownerCookie)).status,503);
   process.env[keys[3]]=owner;
+  assert.equal((await callApi('')).status,404);
+  assert.equal((await callApi(ownerCookie+'; '+otherCookie)).status,404);
+  const wrong=await callApi(otherCookie+'; city_owner_pilot=1');assert.equal(wrong.status,404);assert.equal(wrong.headers['Set-Cookie'],undefined);
+  const allowed=await callApi(ownerCookie);assert.equal(allowed.status,200);assert.deepEqual(allowed.body,{allowed:true});assert.match(allowed.headers['Set-Cookie'],/city_owner_pilot=1; HttpOnly; Secure; SameSite=Strict/);
   const normal=await middleware(request('/member-area',ownerCookie));assert.equal(new URL(normal.headers.get('x-middleware-rewrite')).pathname,'/autojualan.html');
   const duplicate=await middleware(request('/member-area?uji-kota=1&uji-kota=1',ownerCookie));assert.equal(new URL(duplicate.headers.get('x-middleware-rewrite')).pathname,'/autojualan.html');
   const fallback=await middleware(request('/member-area?mode=praktis&uji-kota=1',ownerCookie));assert.equal(new URL(fallback.headers.get('x-middleware-rewrite')).pathname,'/autojualan.html');
-  assert.equal((await middleware(request('/member-area?uji-kota=1'))).status,404);
-  assert.equal((await middleware(request('/member-area?uji-kota=1',otherCookie))).status,404);
-  const pilot=await middleware(request('/member-area?uji-kota=1',ownerCookie));assert.equal(new URL(pilot.headers.get('x-middleware-rewrite')).pathname,'/member-city.html');assert.match(pilot.headers.get('set-cookie'),/city_owner_pilot=1; HttpOnly; Secure; SameSite=Strict/);
+  const direct=await middleware(request('/member-city.html',ownerCookie));assert.equal(direct.status,303);assert.equal(new URL(direct.headers.get('location')).pathname,'/member-area');
   const back=await middleware(request('/member-area',ownerCookie+'; city_owner_pilot=1'));assert.equal(new URL(back.headers.get('x-middleware-rewrite')).pathname,'/autojualan.html');assert.match(back.headers.get('set-cookie'),/Max-Age=0/);
   const magic=await middleware(request('/member-area?access=1&uji-kota=1'));assert.equal(new URL(magic.headers.get('x-middleware-rewrite')).pathname,'/akses-member.html');
-  const callApi=async(cookie)=>{let status,body;const res={setHeader(){},status(value){status=value;return this;},json(value){body=value;return this;}};await cityPilotAccess({method:'GET',headers:{host:'autojualan.biz.id',cookie}},res);return {status,body};};
-  assert.equal((await callApi(ownerCookie)).status,404);
-  assert.equal((await callApi(otherCookie+'; city_owner_pilot=1')).status,404);
-  assert.deepEqual(await callApi(ownerCookie+'; city_owner_pilot=1'),{status:200,body:{allowed:true}});
-  suspended=true;assert.equal((await middleware(request('/member-area?uji-kota=1',ownerCookie))).status,404);assert.equal((await callApi(ownerCookie+'; city_owner_pilot=1')).status,404);
+  suspended=true;const revoked=await callApi(ownerCookie+'; city_owner_pilot=1');assert.equal(revoked.status,404);assert.equal(revoked.headers['Set-Cookie'],undefined);
  }finally{globalThis.fetch=originalFetch;keys.forEach((k,i)=>{if(old[i]===undefined)delete process.env[k];else process.env[k]=old[i];});}
 });
 test('pilot marker blocks all write operations without changing ordinary API behavior',()=>{
