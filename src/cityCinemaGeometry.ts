@@ -105,9 +105,48 @@ export function resizeCinemaScreen(interior:CityInterior,portal:CityPortal):bool
  const Geometry=sample.geometry.constructor as new()=>THREE.BufferGeometry;
  const Attribute=sample.geometry.getAttribute('position').constructor as new(a:Float32Array,size:number)=>THREE.BufferAttribute;
  const NativeMesh=sample.constructor as new(g:THREE.BufferGeometry,m:THREE.MeshBasicMaterial)=>THREE.Mesh;
- const floor:Batch=[],trim:Batch=[];
+ // Add an inner wall finish rather than repainting shared city exterior
+ // batches. The rear shell leaves the existing doorway and exit path open.
+ const shell:Batch=[],sconces:Batch=[],ceiling:Batch=[];
+ const wx=u-.008,wz=d-.008,top=4.255;
+ quad(shell,[-wx,.03,-wz],[wx,.03,-wz],[wx,top,-wz],[-wx,top,-wz]);
+ for(const side of [-1,1]){
+  const x=side*wx;
+  quad(shell,[x,.03,-wz],[x,.03,wz],[x,top,wz],[x,top,-wz]);
+  const from=side<0?-wx:.83,to=side<0?-.83:wx;
+  quad(shell,[from,.03,wz],[to,.03,wz],[to,top,wz],[from,top,wz]);
+ }
+ quad(shell,[-.83,2.24,wz],[.83,2.24,wz],[.83,top,wz],[-.83,top,wz]);
+ quad(ceiling,[-wx,top,-wz],[-wx,top,wz],[wx,top,wz],[wx,top,-wz]);
+ // Low, unobtrusive visual sconces: no point lights or shadow passes.
+ for(const sign of [-1,1]){
+  const x=sign*(wx-.072);
+  for(const z of [-2.36,-.73,.9,2.52]){
+   quad(sconces,[x,2.74,z-.21],[x,2.74,z+.21],[x,2.785,z+.21],[x,2.785,z-.21]);
+  }
+ }
+ // The class engine paints each auditorium separately; no outside/shared
+ // palette or Manasik material is changed. Sustain readable seat edges.
+ const cinemaPaint:Record<string,string>={
+  '6c2734':'#222429','9e3f43':'#3b3d43','ffd518':'#f5d936','38313a':'#2a2d33',
+  '2b997b':'#41444a','8061c3':'#41444a','398fbe':'#41444a','c78a28':'#41444a',
+  'cd6860':'#41444a','268f94':'#41444a','b66ea5':'#41444a','799756':'#41444a',
+  'f9ac4b':'#4a4d53','cb5360':'#51545b','a73b49':'#383b42','66545c':'#60636a',
+  '92273e':'#111318','7a2336':'#34363d','6d6570':'#565960','ffd886':'#e1bf45'
+ };
+ for(const child of interior.group.children){
+  const mesh=child as THREE.Mesh;
+  if(!mesh.isMesh||mesh===screen||Array.isArray(mesh.material))continue;
+  const paint=mesh.material as THREE.MeshBasicMaterial;
+  if(paint.map||!paint.color)continue;
+  const shade=cinemaPaint[paint.color.getHexString()];
+  if(shade)paint.color.set(shade);
+ }
+ const floor:Batch=[],trim:Batch=[],nosings:Batch=[];
  for(let row=0;row<3;row++){
   prism(floor,-u,u,edges[row],edges[row+1],HEIGHTS[row]+.045,HEIGHTS[row]+.045);
+  // Bright step noses mark the full center walking lane; smaller dots guide rows.
+  prism(nosings,-.72,.72,edges[row]+.01,edges[row]+.055,HEIGHTS[row]+.054,HEIGHTS[row]+.054,HEIGHTS[row]+.045);
   // Two tiny bright aisle nosings mark the safe center aisle without dominating the scene.
   for(const side of [-1,1])prism(trim,side*.62-.035,side*.62+.035,edges[row]+.025,edges[row]+.22,HEIGHTS[row]+.055,HEIGHTS[row]+.055,HEIGHTS[row]+.045);
  }
@@ -116,8 +155,11 @@ export function resizeCinemaScreen(interior:CityInterior,portal:CityPortal):bool
  for(const side of [-1,1])prism(floor,side===1?.72:-u,side===1?u:-.72,edges[3],d,rear,rear);
  prism(floor,-.72,.72,edges[3],d,rear,.045);
  const material=screen.material.clone();material.map=null;material.color.set('#303237');material.side=2;
- const strip=material.clone();strip.color.set('#ffea00');
- for(const [batch,paint,name] of [[floor,material,'cinema-tier-platforms'],[trim,strip,'cinema-aisle-step-lights']] as const){
+ const strip=material.clone();strip.color.set('#f5d547');
+ const walls=material.clone();walls.color.set('#202227');
+ const roof=material.clone();roof.color.set('#181a1f');
+ const wallLights=material.clone();wallLights.color.set('#bca763');
+ for(const [batch,paint,name] of [[floor,material,'cinema-tier-platforms'],[trim,strip,'cinema-aisle-step-lights'],[nosings,strip,'cinema-stair-nosings'],[shell,walls,'cinema-inner-wall-finish'],[ceiling,roof,'cinema-ceiling'],[sconces,wallLights,'cinema-sconces']] as const){
   const geometry=new Geometry();geometry.setAttribute('position',new Attribute(new Float32Array(batch),3));geometry.computeVertexNormals();geometry.computeBoundingSphere();
   const mesh=new NativeMesh(geometry,paint);mesh.name=name;interior.group.add(mesh);
  }
