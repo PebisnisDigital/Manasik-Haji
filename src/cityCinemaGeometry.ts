@@ -1,14 +1,41 @@
 import type * as THREE from 'three';
 import type {CityInterior,CityPortal} from './cityEngine.ts';
 
-/** Physical 16:9 screen and matching frame within the approved auditorium.
- * The engine batches frame faces together with other furniture, so identify
- * the exact box triangles by their six original planes and endpoint vertices.
- * Never touch the original engine, walls, speakers, rows, signage or doors.
+/** Low-cost auditorium adaptation on the approved engine's native meshes.
+ * Only class furniture is changed; office, library, game and exterior remain untouched.
  */
 const EPS=.003,OUTLINE=.018,RATIO=16/9;
 type Pos=THREE.BufferAttribute|THREE.InterleavedBufferAttribute;
 type Hit={position:Pos;geometry:THREE.BufferGeometry;start:number;outline:boolean};
+export type CinemaSeat={id:string;position:THREE.Vector3;approach:THREE.Vector3;yaw:number};
+const HEIGHTS=[.10,.38,.66] as const;
+function layout(portal:CityPortal){
+ const u=portal.width/2-.25,d=portal.depth/2-.24;
+ const cols=[1.09,1.77,2.45].map(x=>x*Math.max(.8,Math.min(1.2,u/3.5)));
+ const rows=[-1.05,.35,1.75].map(z=>z*Math.max(.8,Math.min(1.27,d/3.9)));
+ const edges=[rows[0]-.76,(rows[0]+rows[1])/2,(rows[1]+rows[2])/2,rows[2]+.75,d];
+ return {u,d,cols,rows,edges};
+}
+export function getCinemaSeats(interior:CityInterior,portal:CityPortal):CinemaSeat[]{
+ const {cols,rows}=layout(portal);
+ if(!interior.group.userData.cityCinemaTheater)return [];
+ return rows.flatMap((z,row)=>[-1,1].flatMap((sign,side)=>cols.map((x,col)=>{
+  const position=portal.interiorOrigin.clone().set(sign*x,.595+HEIGHTS[row],z);
+  const approach=portal.interiorOrigin.clone().set(0,0,z);
+  return {id:`seat-${row+1}-${side===0?'L':'R'}${col+1}`,position:interior.group.localToWorld(position),approach:interior.group.localToWorld(approach),yaw:portal.rotationY};
+ })));
+}
+/** Physical walking height. World x/z route collision remains unchanged. */
+export function cinemaFloorHeight(portal:CityPortal,x:number,z:number):number {
+ const dx=x-portal.interiorOrigin.x,dz=z-portal.interiorOrigin.z;
+ const lx=dx*Math.cos(portal.rotationY)-dz*Math.sin(portal.rotationY),lz=dx*Math.sin(portal.rotationY)+dz*Math.cos(portal.rotationY);
+ const {u,d,edges}=layout(portal);
+ if(Math.abs(lx)>u||lz<edges[0]||lz>=d)return 0;
+ if(lz<edges[1])return HEIGHTS[0];
+ if(lz<edges[2])return HEIGHTS[1];
+ if(lz<edges[3]||Math.abs(lx)>.72)return HEIGHTS[2];
+ return HEIGHTS[2]*Math.max(0,Math.min(1,(d-lz)/(d-edges[3])));
+}
 function isFrameTriangle(pos:Pos,start:number,center:number[],half:number[],outset:number):boolean{
  const values=[0,1,2].map(i=>[pos.getX(start+i),pos.getY(start+i),pos.getZ(start+i)]);
  return [0,1,2].some(axis=>[-1,1].some(sign=>values.every(v=>v.every((value,k)=>{
@@ -16,45 +43,92 @@ function isFrameTriangle(pos:Pos,start:number,center:number[],half:number[],outs
   return k===axis?Math.abs(delta-sign*(half[k]+outset))<EPS:Math.abs(Math.abs(delta)-half[k])<EPS;
  }))));
 }
+type Batch=number[];
+function quad(b:Batch,a:number[],c:number[],d:number[],e:number[]){b.push(...a,...c,...d,...a,...d,...e);}
+function prism(b:Batch,x1:number,x2:number,z1:number,z2:number,y1:number,y2:number,base=.073){
+ const a=[x1,base,z1],c=[x2,base,z1],d=[x2,base,z2],e=[x1,base,z2],A=[x1,y1,z1],C=[x2,y1,z1],D=[x2,y2,z2],E=[x1,y2,z2];
+ quad(b,A,E,D,C);quad(b,a,A,C,c);quad(b,e,d,D,E);quad(b,a,e,E,A);quad(b,c,C,D,d);
+}
+/** Keep original chair collision footprints, move complete seat meshes to tiers.
+ * Match each triangle against exact approved seat extents; no walls touched.
+ */
 export function resizeCinemaScreen(interior:CityInterior,portal:CityPortal):boolean{
+ if(interior.group.userData.cityCinemaTheater)return true;
  const screen=interior.group.children.find(child=>{
   const mesh=child as THREE.Mesh<THREE.PlaneGeometry>;
   return mesh.isMesh&&mesh.geometry?.type==='PlaneGeometry'&&Math.abs(mesh.position.x)<EPS&&Math.abs(mesh.position.y-2.25)<EPS&&
    Math.abs(mesh.position.z-(-portal.depth/2+.477))<.005&&Math.abs(mesh.geometry.parameters.height-2.15)<EPS;
- }) as THREE.Mesh<THREE.PlaneGeometry>|undefined;
- if(!screen)return false;
- if(screen.userData.cityCinema16x9===true)return true;
+ }) as THREE.Mesh<THREE.PlaneGeometry,THREE.MeshBasicMaterial>|undefined;
+ if(!screen||Array.isArray(screen.material))return false;
  const oldWidth=screen.geometry.parameters.width,height=screen.geometry.parameters.height;
- const oldFrameWidth=Math.min(7.15,portal.width-.99),width=height*RATIO,newFrameWidth=width+(oldFrameWidth-oldWidth);
- if(width>=oldWidth||newFrameWidth>=oldFrameWidth||newFrameWidth<=0)return false;
+ const oldFrameWidth=Math.min(7.15,portal.width-.99);
+ const targetHeight=Math.min(3.96,(portal.width-2.27)/RATIO),width=targetHeight*RATIO,newFrameWidth=width+(oldFrameWidth-oldWidth);
+ const newCenter=2.12,newFrameHeight=targetHeight+.20;
  const center=[0,2.25,-portal.depth/2+.395],half=[oldFrameWidth/2,2.35/2,.14/2];
- const hits:Hit[]=[];
+ const hits:Hit[]=[],chairHits:{p:Pos;g:THREE.BufferGeometry;i:number;row:number}[]=[];
+ const {u,d,cols,rows,edges}=layout(portal);
+ let sample:THREE.Mesh<THREE.BufferGeometry>|undefined;
  for(const child of interior.group.children){
-  const mesh=child as THREE.Mesh;
+  const mesh=child as THREE.Mesh<THREE.BufferGeometry>;
   if(!mesh.isMesh||mesh===screen||mesh.geometry.index||mesh.geometry.type==='PlaneGeometry')continue;
-  // Merged frame geometries have baked local transforms, not object transforms.
   if(mesh.position.lengthSq()>.00001||mesh.rotation.x||mesh.rotation.y||mesh.rotation.z||mesh.scale.x!==1||mesh.scale.y!==1||mesh.scale.z!==1)continue;
-  const position=mesh.geometry.getAttribute('position');
-  if(!position)continue;
-  for(let i=0;i+2<position.count;i+=3){
-   if(isFrameTriangle(position,i,center,half,0))hits.push({geometry:mesh.geometry,position,start:i,outline:false});
-   else if(isFrameTriangle(position,i,center,half,OUTLINE))hits.push({geometry:mesh.geometry,position,start:i,outline:true});
+  const p=mesh.geometry.getAttribute('position');if(!p)continue;sample??=mesh;
+  for(let i=0;i+2<p.count;i+=3){
+   if(isFrameTriangle(p,i,center,half,0))hits.push({geometry:mesh.geometry,position:p,start:i,outline:false});
+   else if(isFrameTriangle(p,i,center,half,OUTLINE))hits.push({geometry:mesh.geometry,position:p,start:i,outline:true});
+   else {
+    const row=rows.findIndex(z=>cols.some(x=>[-1,1].some(sign=>[0,1,2].every(j=>Math.abs(p.getX(i+j)-sign*x)<.37&&Math.abs(p.getZ(i+j)-z)<.43&&p.getY(i+j)>.045&&p.getY(i+j)<1.36))));
+    if(row>=0)chairHits.push({p,g:mesh.geometry,i,row});
+   }
   }
  }
- // Each rectangular box has 12 triangles. Abort if a future engine changes
- // the geometry, rather than accidentally reshaping nearby objects.
- if(hits.filter(h=>!h.outline).length!==12||hits.filter(h=>h.outline).length!==12)return false;
+ if(!sample||hits.filter(h=>!h.outline).length!==12||hits.filter(h=>h.outline).length!==12||HEIGHTS.some((_,row)=>chairHits.filter(h=>h.row===row).length<350))return false;
  const changed=new Set<THREE.BufferGeometry>();
  for(const h of hits){
   for(let i=h.start;i<h.start+3;i++){
-   const x=h.position.getX(i),sign=x<0?-1:1;
-   const extra=h.outline&&Math.abs(Math.abs(x)-half[0]-OUTLINE)<EPS?OUTLINE:0;
-   h.position.setX(i,sign*(newFrameWidth/2+extra));
+   const x=h.position.getX(i),y=h.position.getY(i)-center[1];
+   const extraX=h.outline&&Math.abs(Math.abs(x)-half[0]-OUTLINE)<EPS?OUTLINE:0;
+   const extraY=h.outline&&Math.abs(Math.abs(y)-half[1]-OUTLINE)<EPS?OUTLINE:0;
+   h.position.setX(i,Math.sign(x)*(newFrameWidth/2+extraX));
+   h.position.setY(i,newCenter+Math.sign(y)*(newFrameHeight/2+extraY));
   }
   h.position.needsUpdate=true;changed.add(h.geometry);
  }
+ for(const hit of chairHits){
+  for(let i=hit.i;i<hit.i+3;i++)hit.p.setY(i,hit.p.getY(i)+HEIGHTS[hit.row]);
+  hit.p.needsUpdate=true;changed.add(hit.g);
+ }
  for(const geometry of changed){geometry.computeBoundingBox();geometry.computeBoundingSphere();}
- screen.scale.x*=width/oldWidth;
- screen.userData.cityCinema16x9=true;
+ screen.position.y=newCenter;screen.scale.x*=width/oldWidth;screen.scale.y*=targetHeight/height;
+ screen.userData.cityCinema16x9=true;screen.userData.cityCinemaWallWidth=width;screen.userData.cityCinemaWallHeight=targetHeight;
+ // Use the bundled Three constructors; never introduce a second renderer runtime.
+ const Geometry=sample.geometry.constructor as new()=>THREE.BufferGeometry;
+ const Attribute=sample.geometry.getAttribute('position').constructor as new(a:Float32Array,size:number)=>THREE.BufferAttribute;
+ const NativeMesh=sample.constructor as new(g:THREE.BufferGeometry,m:THREE.MeshBasicMaterial)=>THREE.Mesh;
+ const floor:Batch=[],trim:Batch=[];
+ for(let row=0;row<3;row++){
+  prism(floor,-u,u,edges[row],edges[row+1],HEIGHTS[row]+.045,HEIGHTS[row]+.045);
+  // Two tiny bright aisle nosings mark the safe center aisle without dominating the scene.
+  for(const side of [-1,1])prism(trim,side*.62-.035,side*.62+.035,edges[row]+.025,edges[row]+.22,HEIGHTS[row]+.055,HEIGHTS[row]+.055,HEIGHTS[row]+.045);
+ }
+ // Highest rear landing and sloped center entrance; level with the existing threshold.
+ const rear=HEIGHTS[2]+.045;
+ for(const side of [-1,1])prism(floor,side===1?.72:-u,side===1?u:-.72,edges[3],d,rear,rear);
+ prism(floor,-.72,.72,edges[3],d,rear,.045);
+ const material=screen.material.clone();material.map=null;material.color.set('#303237');material.side=2;
+ const strip=material.clone();strip.color.set('#ffea00');
+ for(const [batch,paint,name] of [[floor,material,'cinema-tier-platforms'],[trim,strip,'cinema-aisle-step-lights']] as const){
+  const geometry=new Geometry();geometry.setAttribute('position',new Attribute(new Float32Array(batch),3));geometry.computeVertexNormals();geometry.computeBoundingSphere();
+  const mesh=new NativeMesh(geometry,paint);mesh.name=name;interior.group.add(mesh);
+ }
+ // Existing seat blockers also represent raised chairs for camera collision only;
+ // horizontal movement remains constrained by the same x/z footprint.
+ for(const collider of interior.colliders){
+  const mid=collider.min.clone().add(collider.max).multiplyScalar(.5);
+  const local=interior.group.worldToLocal(mid);
+  const row=rows.findIndex(z=>Math.abs(local.z-z)<EPS);
+  if(row>=0)collider.max.y+=HEIGHTS[row];
+ }
+ interior.group.userData.cityCinemaTheater=true;
  return true;
 }
