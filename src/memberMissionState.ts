@@ -3,7 +3,7 @@ import { timeoutSignal } from './requestTimeout.ts';
 export type MissionStage = 'checking' | 'codes' | 'choose' | 'connect' | 'activate' | 'active' | 'complete' | 'recover' | 'unavailable';
 export type MissionSnapshot = {
   stage: MissionStage;
-  platform?: 'whatsapp' | 'threads';
+  platform?: 'whatsapp' | 'threads' | 'instagram';
   codesReady: boolean;
   connected: boolean;
   campaignApproved: boolean;
@@ -30,7 +30,7 @@ function count(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
 }
 function platformOf(value: unknown): Platform | undefined {
-  return value === 'whatsapp' || value === 'threads' ? value : undefined;
+  return value === 'whatsapp' || value === 'threads' || value === 'instagram' ? value : undefined;
 }
 function packageOf(value: unknown): Package | undefined {
   if (!object(value)) return;
@@ -70,7 +70,7 @@ export function deriveMemberMission(campaign: unknown, connection: unknown): Mis
   if (status === 'connected' && (typeof connection.accountId !== 'string' || !connection.accountId.trim())) return unavailable();
 
   const connected = status === 'connected' && connection.disconnectRequested !== true;
-  const matching = platform ? packages.filter(p => platform === 'threads'
+  const matching = platform && platform !== 'instagram' ? packages.filter(p => platform === 'threads'
     ? p.destination === 'threads' : p.destination === 'wa_status' || p.destination === 'status') : [];
   const approved = matching.filter(p => p.dispatch === 'approved' && p.total > 0 && p.cancelled < p.total);
   // Keep the currently selected destination's counts, including stopped campaigns.
@@ -89,7 +89,7 @@ export function deriveMemberMission(campaign: unknown, connection: unknown): Mis
   if (status === 'disconnected') {
     return result('recover', platform === 'whatsapp'
       ? 'WhatsApp terputus. Sambungkan kembali akun yang sama.'
-      : 'Threads terputus. Periksa koneksi akun di menu Autojualan.');
+      : platform === 'instagram' ? 'Instagram terputus. Sambungkan kembali akun yang sama.' : 'Threads terputus. Periksa koneksi akun di menu Autojualan.');
   }
 
   if (base.campaignApproved) {
@@ -107,7 +107,7 @@ export function deriveMemberMission(campaign: unknown, connection: unknown): Mis
       ? 'Koneksi sedang diperiksa. Tunggu sebentar lalu cek kembali.'
       : platform === 'whatsapp'
         ? 'Selesaikan pindai QR pada perangkat WhatsApp yang ditautkan.'
-        : 'Selesaikan pemberian izin di Threads, lalu cek kembali koneksi.');
+        : platform === 'instagram' ? 'Selesaikan pemberian izin di Instagram, lalu cek kembali koneksi.' : 'Selesaikan pemberian izin di Threads, lalu cek kembali koneksi.');
   }
   // An existing non-active package can block a new campaign. Never invite a
   // replacement activation if an existing package would make it a duplicate.
@@ -118,11 +118,12 @@ export function deriveMemberMission(campaign: unknown, connection: unknown): Mis
     return result('codes', 'Siapkan kode affiliate dan kode kupon terlebih dahulu.');
   }
   if (connected) {
+    if (platform === 'instagram') return result('recover', 'Instagram terhubung. Jadwal promosi Instagram belum tersedia.');
     if (campaign.enabled === false) return result('recover', 'Aktivasi Autojualan belum tersedia. Coba lagi nanti atau hubungi admin.');
     return result('activate', 'Akun terhubung. Periksa jadwal dan beri izin sebelum mengaktifkan Autojualan.');
   }
   if (platform) return result('connect', 'Selesaikan koneksi akun promosi.');
-  return result('choose', 'Pilih WhatsApp Status atau Threads untuk kolam Anda.');
+  return result('choose', 'Pilih WhatsApp Status, Threads, atau Instagram untuk kolam Anda.');
 }
 
 class ReadFailure extends Error {

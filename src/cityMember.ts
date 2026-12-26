@@ -36,7 +36,7 @@ const gameReady=()=>activationAccess==='active'&&snapshot.connected&&snapshot.ca
 const canEnter=(id:string)=>!!member&&!!roomById(id)&&(id!=='manasik'||gameReady());
 function doorState(id:string):'locked'|'available'|'complete'{return !canEnter(id)?'locked':id==='office'&&gameReady()?'complete':'available';}
 function missionCount(){return Number(snapshot.codesReady)+Number(!!snapshot.platform)+Number(snapshot.connected)+Number(snapshot.connected&&snapshot.campaignApproved)+Number(snapshot.connected&&snapshot.campaignApproved&&snapshot.published>0);}
-function missionText(){if(snapshot.stage==='unavailable')return 'Status belum tersedia · Periksa lagi';if(snapshot.stage==='checking')return 'Memeriksa status Autojualan…';if(gameReady())return 'Autojualan aktif · Manasik tersedia';if(snapshot.stage==='codes')return 'Siapkan kode affiliate & kupon';if(snapshot.stage==='choose')return 'Pilih WhatsApp atau Threads';if(snapshot.stage==='connect'||snapshot.stage==='recover')return 'Periksa koneksi akun';return 'Aktifkan jadwal Autojualan';}
+function missionText(){if(snapshot.stage==='unavailable')return 'Status belum tersedia · Periksa lagi';if(snapshot.stage==='checking')return 'Memeriksa status Autojualan…';if(gameReady())return 'Autojualan aktif · Manasik tersedia';if(snapshot.stage==='codes')return 'Siapkan kode affiliate & kupon';if(snapshot.stage==='choose')return 'Pilih WhatsApp, Threads, atau Instagram';if(snapshot.platform==='instagram'&&snapshot.connected)return 'Instagram terhubung · Jadwal belum tersedia';if(snapshot.stage==='connect'||snapshot.stage==='recover')return 'Periksa koneksi akun';return 'Aktifkan jadwal Autojualan';}
 function deskLabel(id:string){return id==='lesson'&&interiorRoom?.kind==='manasik'?'Game Manasik 3D':id==='lesson'&&interiorRoom?.kind==='library'?'E-book':desks[id]??id;}
 function safeStop(){controller?.stop();controller?.clearRoute();}
 function refreshEntrances(){
@@ -93,7 +93,7 @@ function renderRoomList(parent:HTMLElement){
 function renderInteriorList(parent:HTMLElement){
  if(!interiorRoom)return;parent.replaceChildren();const ids=interiorRoom.kind==='office'?['wa','threads','instagram','exit']:['lesson','exit'];
  for(const id of ids){const b=document.createElement('button');b.type='button';b.className='room-button housing-card';b.dataset.desk=id;
-  const title=document.createElement('strong');title.textContent=deskLabel(id);const info=document.createElement('small');info.textContent=id==='instagram'?'Segera hadir':id==='exit'?'Kembali ke luar gedung':id==='lesson'?(interiorRoom.kind==='manasik'?'Periksa akses game':'Materi belum tersedia'):'Koneksi dan jadwal promosi';
+  const title=document.createElement('strong');title.textContent=deskLabel(id);const info=document.createElement('small');info.textContent=id==='instagram'?'Koneksi Instagram':id==='exit'?'Kembali ke luar gedung':id==='lesson'?(interiorRoom.kind==='manasik'?'Periksa akses game':'Materi belum tersedia'):'Koneksi dan jadwal promosi';
   b.append(title,info);b.onclick=()=>{closeDialog();if(contextFailed)interactInterior(id);else goTo(id);};parent.append(b);
  }
 }
@@ -195,7 +195,7 @@ async function verify(initial=false){
  if(result.status!=='approved'){showAccessFailure(result.status);return;}if(boundMemberId&&boundMemberId!==result.member.id){location.reload();return;}
  boundMemberId=result.member.id;const first=!started&&!working;member=result.member;if(first)character=savedCharacter??result.member.avatar;
  gate.hidden=true;app.hidden=false;app.inert=false;updateMission();void refreshState(initial);if(first)await startWorld();
- if(initial){const url=new URL(location.href);if(url.searchParams.get('aktivasi')==='1'){url.searchParams.delete('aktivasi');history.replaceState(null,'',url.pathname+url.search+url.hash);openActivation('threads');}}
+ if(initial){const url=new URL(location.href);const activation=url.searchParams.get('aktivasi');if(activation==='1'||activation==='instagram'){url.searchParams.delete('aktivasi');history.replaceState(null,'',url.pathname+url.search+url.hash);openActivation(activation==='instagram'?'instagram':'threads');}}
 }
 $('city-access-retry').onclick=()=>void verify(true);
 document.querySelectorAll<HTMLButtonElement>('[data-menu="MENU"]').forEach(b=>b.onclick=showMenu);
