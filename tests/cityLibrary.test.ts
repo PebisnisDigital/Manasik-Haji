@@ -1,16 +1,35 @@
+import {readFileSync} from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {libraryBookPlacements} from '../src/cityLibrary.ts';
-import {ebookPreviews} from '../src/cityBonus.ts';
+import {ebookPreviews,libraryPreviews} from '../src/cityBonus.ts';
 
 describe('library bonus books',()=>{
- it('fills both existing shelves with copies of only the two bonus covers',()=>{
+ it('fits every unique bonus and reference within both existing shelves',()=>{
   const books=libraryBookPlacements(4.3*Math.sqrt(1.5));
-  expect(books).toHaveLength(18);
-  expect(new Set(books.map(b=>b.id))).toEqual(new Set(ebookPreviews.map(e=>e.id)));
+  expect(books).toHaveLength(27);
+  expect(new Set(books.map(b=>b.id))).toEqual(new Set(libraryPreviews.map(e=>e.id)));
   for(const x of [-1.68,1.68])for(const y of [.22,.77,1.32]){
-   expect(books.filter(b=>Math.abs(b.x-x)<.45&&Math.abs(b.y-y-.04-.462/2)<.001)).toHaveLength(3);
+   expect(books.filter(b=>Math.abs(b.x-x)<.49&&Math.abs(b.y-y-.04-.287/2)<.001).length).toBeLessThanOrEqual(5);
   }
+  expect(new Set(books.map(b=>b.id)).size).toBe(27);
+  expect(libraryPreviews.filter(b=>b.reference)).toHaveLength(25);
+  expect(libraryPreviews.every(b=>!Object.hasOwn(b,'url')&&!Object.hasOwn(b,'download'))).toBe(true);
   expect(books.every(b=>Number.isFinite(b.z))).toBe(true);
+ });
+ it('matches all reference catalog assets in the separate landing section',()=>{
+  const landing=readFileSync('landing/autojualan/src/bagian/12b-perpustakaan-referensi.html','utf8');
+  const references=libraryPreviews.filter(book=>book.reference);
+  expect(references).toHaveLength(25);
+  expect(new Set(references.map(book=>book.title)).size).toBe(25);
+  expect(new Set(references.map(book=>book.cover)).size).toBe(25);
+  for(const book of references){
+   const svg=readFileSync('public/lp3-media/'+book.cover,'utf8');
+   expect(svg).toContain('Kurasi AUTOJUALAN');
+   expect(svg).toContain('bukan sampul resmi');
+   expect(svg).not.toMatch(/<(?:script|foreignObject|image)|href=/i);
+   expect(landing).toContain(book.cover);
+  }
+  expect(landing).toContain('bukan bonus unduhan');
  });
  it('uses two authentic preview images without a fabricated download URL',()=>{
   expect(ebookPreviews.map(e=>e.cover)).toEqual(['bonus-ebook-whatsapp-sampul.png','bonus-ebook-passive-income-sampul.png']);

@@ -3,6 +3,7 @@ import { lobbyAccess } from './autojualanLobbyAccess.ts';
 import { loadMemberMission } from './memberMissionState.ts';
 import { STAR_BASE, uniqueStars } from './ticketProgress.ts';
 import './cityBonusVideo.css';
+import {referencePreviews} from './referenceCatalog.ts';
 
 export type CityBonusRoom = 'manasik'|'ai01'|'ai02'|'ai03'|'ai04'|'ai05'|'ai06'|'ai07'|'ai08'|'library';
 type LessonRoom = Exclude<CityBonusRoom,'manasik'|'library'>;
@@ -28,6 +29,7 @@ export const ebookPreviews:readonly (Preview&{id:string})[]=[
  {id:'whatsapp',title:'Trik Jualan Efektif di WhatsApp',cover:'bonus-ebook-whatsapp-sampul.png'},
  {id:'passive-income',title:'Rahasia Passive Income dari Produk Digital',cover:'bonus-ebook-passive-income-sampul.png'}
 ];
+export const libraryPreviews:readonly (Preview&{id:string;credit?:string;reference?:boolean})[]=[...ebookPreviews,...referencePreviews];
 type RecordData = Record<string,unknown>;
 const object=(x:unknown):x is RecordData=>typeof x==='object'&&x!==null&&!Array.isArray(x);
 type Member={id:string;program:'hajj'|'umrah'};
@@ -63,20 +65,23 @@ const el=<K extends keyof HTMLElementTagNameMap>(tag:K,text?:string)=>{const e=d
 function ebookImage(preview:Preview){
  const img=el('img');img.src='/lp3-media/'+preview.cover;img.alt='Sampul '+preview.title;img.loading='lazy';img.decoding='async';return img;
 }
-function ebookDetail(preview:typeof ebookPreviews[number],back:()=>void){
+function ebookDetail(preview:typeof libraryPreviews[number],back:()=>void){
  const card=el('article');card.className='city-ebook-detail';card.dataset.ebook=preview.id;
  const backButton=el('button','Lihat koleksi');backButton.type='button';backButton.className='city-ebook-back';backButton.onclick=back;
- const download=el('button','Unduh e-book');download.type='button';download.className='primary';download.disabled=true;
- card.append(backButton,ebookImage(preview),el('h3',preview.title),el('p','Link unduhan menyusul.'),download);return card;
+ const download=el('button',preview.reference?'Unduhan belum tersedia':'Unduh e-book');download.type='button';download.className='primary';download.disabled=true;
+ card.append(backButton,ebookImage(preview),el('h3',preview.title));
+ if(preview.reference){if(preview.credit)card.append(el('p','Sumber: '+preview.credit));card.append(el('p','Referensi bacaan, bukan bonus unduhan. Izin distribusi belum tersedia.'));}
+ else card.append(el('p','Link unduhan menyusul.'));
+ card.append(download);return card;
 }
 function renderEbooks(content:HTMLElement,selected?:string){
  content.replaceChildren();
- const preview=ebookPreviews.find(book=>book.id===selected);
+ const preview=libraryPreviews.find(book=>book.id===selected);
  if(preview){content.append(ebookDetail(preview,()=>renderEbooks(content)));return;}
  const list=el('div');list.className='city-ebook-grid';
- for(const book of ebookPreviews){
+ for(const book of libraryPreviews){
   const b=el('button');b.type='button';b.className='city-ebook-choice';b.dataset.ebook=book.id;
-  b.append(ebookImage(book),el('strong',book.title),el('small','Lihat bonus'));
+  b.append(ebookImage(book),el('strong',book.title),el('small',book.reference?'Referensi bacaan':'Lihat bonus'));
   b.onclick=()=>renderEbooks(content,book.id);list.append(b);
  }
  content.append(list);
@@ -128,7 +133,7 @@ export function openCityBonus(host:HTMLElement,roomId:CityBonusRoom,ebookId?:str
   }catch{if(current()){status.textContent='Akses belum dapat diperiksa. Coba lagi.';retry.hidden=false;}return;}
   if(!current())return;
   if(!member){status.textContent='Akses member aktif diperlukan. Masuk dengan Magic Link pribadi.';retry.hidden=false;return;}
-  if(roomId==='library'){status.textContent='2 judul bonus · Link unduhan menyusul.';renderEbooks(content,ebookId);return;}
+  if(roomId==='library'){status.textContent='2 bonus · 25 referensi bacaan.';renderEbooks(content,ebookId);return;}
   if(roomId!=='manasik'){
    if(!Object.hasOwn(lessonPreviews,roomId)){status.textContent='Ruang bonus tidak tersedia.';return;}
    status.textContent='Akses member aktif. Video contoh tersedia; materi kelas asli menyusul.';

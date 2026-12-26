@@ -11,6 +11,7 @@ import './steps-lp2.css'
 import './anatomy.css'
 import './visual-refine.css'
 import './performance.css'
+import './reference-catalog.css'
 import {initTheme} from './theme-switch.js'
 
 // Setiap bagian halaman dapat diedit terpisah di folder bagian.

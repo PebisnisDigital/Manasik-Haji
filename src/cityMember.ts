@@ -4,7 +4,7 @@ import {loadMemberMission,type MissionSnapshot} from './memberMissionState.ts';
 import {lobbyAccess,type LobbyAccess} from './autojualanLobbyAccess.ts';
 import {mountCityActivation,type CityActivationPlatform} from './cityActivation.ts';
 import {openCityBusinessMenu,type CityBusinessView} from './cityBusinessMenu.ts';
-import {openCityBonus,lessonPreviews,ebookPreviews,type CityBonusRoom} from './cityBonus.ts';
+import {openCityBonus,lessonPreviews,libraryPreviews,type CityBonusRoom} from './cityBonus.ts';
 import {loadCityEngine,type CityEngine,type CityWorld,type CityPlayer,type CityInterior} from './cityEngine.ts';
 import {applyCityPalette} from './cityPalette.ts';
 import {createCityPark,type CityPark} from './cityPark.ts';
@@ -98,7 +98,7 @@ function openActivation(platform?:CityActivationPlatform){
 function openBonus(r:Room){if(!member||r.id==='office')return;showDialog('Gedung '+r.number+' · '+r.title);const content=document.createElement('div');$('dialog-body').append(content);cleanupPanel=openCityBonus(content,r.id);}
 function openLibraryBook(id:string){
  if(!member||interiorRoom?.kind!=='library')return;
- const book=ebookPreviews.find(b=>b.id===id);if(!book)return;
+ const book=libraryPreviews.find(b=>b.id===id);if(!book)return;
  showDialog(book.title);const content=document.createElement('div');$('dialog-body').append(content);cleanupPanel=openCityBonus(content,'library',book.id);
 }
 function showLocked(id:string){const r=roomById(id);if(!r)return;safeStop();destinationId=null;updateMission();if(r.id==='manasik'){openBonus(r);$('dialog-body').append(makeButton('go-activation','Buka aktivasi AUTOJUALAN',()=>openActivation()));return;}showDialog('Gedung '+r.number,'Akses gedung belum tersedia.');$('dialog-done').hidden=false;}
@@ -115,7 +115,7 @@ function renderRoomList(parent:HTMLElement){
   const num=document.createElement('span');num.className='room-number';num.textContent='GEDUNG '+r.number;
   const title=document.createElement('strong');title.textContent=r.title;const badge=document.createElement('span');badge.className='room-tag';
   badge.textContent=r.id==='manasik'&&!gameReady()?'Perlu aktivasi':r.id==='office'&&gameReady()?'Aktif':r.kind==='class'||r.kind==='library'?'Ruang tersedia':'Terbuka';
-  const description=document.createElement('small');description.textContent=r.kind==='class'?'Video contoh tersedia':r.kind==='library'?'2 judul e-book bonus':r.id==='manasik'&&!gameReady()?'Aktifkan Autojualan dahulu':r.short;
+  const description=document.createElement('small');description.textContent=r.kind==='class'?'Video contoh tersedia':r.kind==='library'?'2 bonus · 25 referensi':r.id==='manasik'&&!gameReady()?'Aktifkan Autojualan dahulu':r.short;
   b.append(num,badge,title,description);b.onclick=()=>{closeDialog();if(contextFailed)openRoom(r.id);else goTo(r.id);};parent.append(b);
  }
 }

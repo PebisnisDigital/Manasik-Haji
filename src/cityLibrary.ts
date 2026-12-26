@@ -1,7 +1,7 @@
 import type * as THREE from 'three';
 import {Box3,Raycaster,Vector2,Vector3} from 'three';
 import type {CityInterior,CityPortal} from './cityEngine.ts';
-import {ebookPreviews} from './cityBonus.ts';
+import {libraryPreviews} from './cityBonus.ts';
 
 // The two source PNGs are the existing, approved AUTOJUALAN cover mockups.
 // Crop only each front cover; do not texture the books with the mockup background.
@@ -11,15 +11,13 @@ const FRONT_CROPS:Readonly<Record<string,readonly [number,number,number,number]>
 };
 const SHELVES=[-1.68,1.68] as const;
 const ROWS=[.22,.77,1.32] as const;
-const COLS=[-.40,0,.40] as const;
-const BOOK_WIDTH=.327,BOOK_HEIGHT=.462,BOOK_DEPTH=.133;
+const COLS=[-.48,-.24,0,.24,.48] as const;
+const BOOK_WIDTH=.205,BOOK_HEIGHT=.287,BOOK_DEPTH=.104;
 type Placement={id:string;x:number;y:number;z:number};
 export function libraryBookPlacements(depth:number):Placement[]{
  const z=-depth/2+.27+.065+.56;
- return SHELVES.flatMap((center,shelf)=>ROWS.flatMap((base,row)=>COLS.map((col,index)=>({
-  id:ebookPreviews[(shelf+row+index)%ebookPreviews.length].id,
-  x:center+col,y:base+.04+BOOK_HEIGHT/2,z,
- }))));
+ const slots=SHELVES.flatMap(center=>ROWS.flatMap(base=>COLS.map(col=>({x:center+col,y:base+.04+BOOK_HEIGHT/2,z}))));
+ return libraryPreviews.map((book,index)=>({id:book.id,...slots[index]}));
 }
 /** Only the exact original placeholder spine boxes/outline triangles are replaced. */
 function removeGenericBooks(interior:CityInterior,depth:number){
@@ -62,10 +60,10 @@ export function createCityLibrary(interior:CityInterior,portal:CityPortal):CityL
   for(const [a,b,c,e] of [[0,3,2,1],[4,5,6,7],[0,4,7,3],[1,2,6,5],[3,7,6,2],[0,1,5,4]])for(const i of [a,b,c,a,c,e])vertices.push(...pts[i]);
   const geometry=new Geometry();geometry.setAttribute('position',new Attr(new Float32Array(vertices),3));geometry.computeVertexNormals();geometry.computeBoundingSphere();return geometry;
  }
- const root=new Group();root.name='Perpustakaan: buku bonus AUTOJUALAN';
+ const root=new Group();root.name='Perpustakaan AUTOJUALAN';
  const materials=new Map<string,THREE.MeshBasicMaterial>(),textures:THREE.CanvasTexture[]=[],images:HTMLImageElement[]=[];
  let alive=true;
- for(const ebook of ebookPreviews){
+ for(const ebook of libraryPreviews){
   const source=document.createElement('canvas');source.width=256;source.height=362;
   const ctx=source.getContext('2d');if(!ctx)return null;
   ctx.fillStyle='#101010';ctx.fillRect(0,0,256,362);ctx.fillStyle='#ffe900';ctx.fillRect(0,310,256,52);
@@ -101,7 +99,7 @@ export function createCityLibrary(interior:CityInterior,portal:CityPortal):CityL
  const label=objects.find(m=>Math.abs(m.position.y-1.35)<.01);
  if(label?.material.map?.image instanceof HTMLCanvasElement){
   const image=label.material.map.image,ctx=image.getContext('2d');
-  if(ctx){ctx.fillStyle='#ffffff';ctx.fillRect(0,0,image.width,image.height);ctx.fillStyle='#171717';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='900 78px system-ui';ctx.fillText('BONUS E-BOOK',image.width/2,image.height*.34,image.width-40);ctx.font='700 48px system-ui';ctx.fillText('Klik buku · 2 judul',image.width/2,image.height*.69,image.width-40);label.material.map.needsUpdate=true;}
+  if(ctx){ctx.fillStyle='#ffffff';ctx.fillRect(0,0,image.width,image.height);ctx.fillStyle='#171717';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='900 78px system-ui';ctx.fillText('PERPUSTAKAAN',image.width/2,image.height*.34,image.width-40);ctx.font='700 48px system-ui';ctx.fillText('2 bonus · 25 referensi',image.width/2,image.height*.69,image.width-40);label.material.map.needsUpdate=true;}
  }
  const ray=new Raycaster(),ndc=new Vector2(),hit=new Vector3();
  return{
