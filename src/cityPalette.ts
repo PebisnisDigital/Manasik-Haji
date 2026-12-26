@@ -1,5 +1,5 @@
 import type * as THREE from 'three';
-import type { CityClockTower, CityWorld } from './cityEngine.ts';
+import type { CityClockTower, CityLocalTime, CityWorld } from './cityEngine.ts';
 
 // AUTOJUALAN canonical brand (same vivid accent as admin). Keep the recovered,
 // hash-verified renderer unchanged: only explicitly identified scene paints
@@ -84,7 +84,7 @@ function tintLabel(texture:THREE.Texture):void {
   }catch{ /* Leave any non-readable texture unchanged, never break gameplay. */ }
 }
 
-export function applyCityPalette(scene:THREE.Scene,world:CityWorld,tower:CityClockTower,interiors:Iterable<{group:THREE.Group}>):void {
+export function applyCityPalette(scene:THREE.Scene,world:CityWorld,tower:CityClockTower,interiors:Iterable<{group:THREE.Group}>,localTime:CityLocalTime):void {
   const labels=new Set<THREE.Texture>();
   const markerMaterials:PaintedMaterial[]=[];
   const apply=(root:THREE.Object3D|undefined,area:'world'|'interior'|'tower')=>{
@@ -105,6 +105,18 @@ export function applyCityPalette(scene:THREE.Scene,world:CityWorld,tower:CityClo
   const towerGroup=scene.getObjectByName('city-clock-tower');
   apply(towerGroup,'tower');
   for(const room of interiors)apply(room.group,'interior');
+
+  // Time-of-day sky, fog, shadows and light intensities remain live. A neutral
+  // light chroma prevents the monochrome architecture appearing metallic beige.
+  const rig=scene.getObjectByName('Local-clock light rig');
+  const neutralizeLight=()=>rig?.traverse(object=>{
+    const light=object as THREE.Light & {groundColor?:THREE.Color};
+    if(!light.isLight)return;
+    for(const color of [light.color,light.groundColor])if(color){const value=Math.max(color.r,color.g,color.b);color.setRGB(value,value,value);}
+  });
+  const oldTimeUpdate=localTime.update.bind(localTime);
+  localTime.update=(...args)=>{oldTimeUpdate(...args);neutralizeLight();};
+  neutralizeLight();
 
   // The original setHouseState remains authoritative for collisions and doors.
   // Its small floor marker repaints only after the exact existing state update.
