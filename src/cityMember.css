@@ -44,3 +44,18 @@
 #city-dialog .mission-count{background:#141414;color:#fff;border-color:#141414}
 #city-dialog .mission-panel .primary{background:var(--yellow);color:#141414}
 #city-app button:focus-visible,#city-dialog button:focus-visible,#city-dialog select:focus-visible,#city-dialog input:focus-visible{outline:3px solid #141414;outline-offset:2px;box-shadow:0 0 0 2px #fff}
+
+/* Library: readable, compact collection and detail cards within the existing member dialog. */
+.city-ebook-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.city-ebook-choice{display:flex;flex-direction:column;align-items:stretch;gap:7px;text-align:left;padding:8px;background:#fff;color:#141414;border:2px solid #141414;border-radius:8px;cursor:pointer;min-width:0;box-shadow:0 3px #141414}
+.city-ebook-choice img{width:100%;height:auto;display:block;border-radius:4px;aspect-ratio:4/5;object-fit:contain;background:#f2f2f2}
+.city-ebook-choice strong{font-size:13px;line-height:1.3;overflow-wrap:anywhere}
+.city-ebook-choice small{margin-top:auto;font-weight:800;font-size:12px}
+.city-ebook-detail{display:grid;gap:8px;justify-items:center;text-align:center}
+.city-ebook-detail img{width:min(100%,210px);max-height:min(42vh,265px);object-fit:contain;border-radius:5px}
+.city-ebook-detail h3,.city-ebook-detail p{margin:0;line-height:1.35;overflow-wrap:anywhere}
+.city-ebook-detail p{font-size:13px}
+.city-ebook-detail .primary{width:100%;max-width:320px;min-height:44px}
+#city-dialog .city-ebook-detail .primary:disabled{color:#484848;background:#e5e5e5;box-shadow:none;border-color:#777;cursor:not-allowed}
+.city-ebook-back{justify-self:start;background:#fff;color:#141414;padding:8px 10px;border:1px solid #141414;border-radius:5px;cursor:pointer;min-height:40px}
+@media(max-width:340px){.city-ebook-grid{grid-template-columns:1fr}.city-ebook-choice img{max-height:150px}}

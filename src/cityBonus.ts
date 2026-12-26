@@ -24,9 +24,9 @@ export const lessonPreviews: Readonly<Record<LessonRoom,Preview>> = {
  ai07:{title:'Cara Nyuruh AI Buatin Gambar Promosi',cover:'kelas-ai-07-gambar-promosi.webp',description:'Ubah foto produk dari HP jadi poster untuk Status WhatsApp dan feed Instagram.'},
  ai08:{title:'Suruh AI Ubah Artikel Jadi Carousel Instagram',cover:'kelas-ai-08-artikel-carousel.webp',description:'Ringkas satu artikel jadi satu cover dan lima slide carousel yang siap diunggah.'},
 };
-export const ebookPreviews:readonly Preview[]=[
- {title:'Trik Jualan Efektif di WhatsApp',cover:'bonus-ebook-whatsapp-sampul.png'},
- {title:'Rahasia Passive Income dari Produk Digital',cover:'bonus-ebook-passive-income-sampul.png'}
+export const ebookPreviews:readonly (Preview&{id:string})[]=[
+ {id:'whatsapp',title:'Trik Jualan Efektif di WhatsApp',cover:'bonus-ebook-whatsapp-sampul.png'},
+ {id:'passive-income',title:'Rahasia Passive Income dari Produk Digital',cover:'bonus-ebook-passive-income-sampul.png'}
 ];
 type RecordData = Record<string,unknown>;
 const object=(x:unknown):x is RecordData=>typeof x==='object'&&x!==null&&!Array.isArray(x);
@@ -60,14 +60,26 @@ export function savedGameStars(data:unknown):number|null {
  try{const stars:unknown=JSON.parse(raw);return Array.isArray(stars)?uniqueStars(stars).length:null;}catch{return null;}
 }
 const el=<K extends keyof HTMLElementTagNameMap>(tag:K,text?:string)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;};
-function previewCard(preview:Preview){
- const card=el('article'),image=el('img');
- image.src='/lp3-media/'+preview.cover;image.alt='Sampul '+preview.title;image.loading='lazy';image.decoding='async';
- image.style.width='100%';image.style.maxWidth='520px';image.style.height='auto';
- card.append(el('h3',preview.title),image);
- if(preview.description)card.append(el('p',preview.description));
- card.append(el('strong','Materi belum tersedia'),el('p','Sampul ini adalah pratinjau, bukan materi yang dapat diunduh atau dinyatakan selesai.'));
- return card;
+function ebookImage(preview:Preview){
+ const img=el('img');img.src='/lp3-media/'+preview.cover;img.alt='Sampul '+preview.title;img.loading='lazy';img.decoding='async';return img;
+}
+function ebookDetail(preview:typeof ebookPreviews[number],back:()=>void){
+ const card=el('article');card.className='city-ebook-detail';card.dataset.ebook=preview.id;
+ const backButton=el('button','Lihat koleksi');backButton.type='button';backButton.className='city-ebook-back';backButton.onclick=back;
+ const download=el('button','Unduh e-book');download.type='button';download.className='primary';download.disabled=true;
+ card.append(backButton,ebookImage(preview),el('h3',preview.title),el('p','Link unduhan menyusul.'),download);return card;
+}
+function renderEbooks(content:HTMLElement,selected?:string){
+ content.replaceChildren();
+ const preview=ebookPreviews.find(book=>book.id===selected);
+ if(preview){content.append(ebookDetail(preview,()=>renderEbooks(content)));return;}
+ const list=el('div');list.className='city-ebook-grid';
+ for(const book of ebookPreviews){
+  const b=el('button');b.type='button';b.className='city-ebook-choice';b.dataset.ebook=book.id;
+  b.append(ebookImage(book),el('strong',book.title),el('small','Lihat bonus'));
+  b.onclick=()=>renderEbooks(content,book.id);list.append(b);
+ }
+ content.append(list);
 }
 function exampleVideoCard(roomId:LessonRoom,preview:Preview){
  const card=el('article');card.className='city-class-video-card';
@@ -98,7 +110,7 @@ function exampleVideoCard(roomId:LessonRoom,preview:Preview){
  return card;
 }
 /** No localStorage, fake completion, or data mutations. The example player is loaded only on user interaction. */
-export function openCityBonus(host:HTMLElement,roomId:CityBonusRoom):()=>void{
+export function openCityBonus(host:HTMLElement,roomId:CityBonusRoom,ebookId?:string):()=>void{
  let active=true, seq=0;
  const panel=el('section');panel.className='city-bonus';
  const heading=el('h2',roomId==='manasik'?'Game Manasik 3D':roomId==='library'?'Perpustakaan E-book':'Kelas AI');
@@ -116,7 +128,7 @@ export function openCityBonus(host:HTMLElement,roomId:CityBonusRoom):()=>void{
   }catch{if(current()){status.textContent='Akses belum dapat diperiksa. Coba lagi.';retry.hidden=false;}return;}
   if(!current())return;
   if(!member){status.textContent='Akses member aktif diperlukan. Masuk dengan Magic Link pribadi.';retry.hidden=false;return;}
-  if(roomId==='library'){status.textContent='Akses member aktif. File e-book belum tersedia.';content.append(...ebookPreviews.map(previewCard));return;}
+  if(roomId==='library'){status.textContent='2 judul bonus · Link unduhan menyusul.';renderEbooks(content,ebookId);return;}
   if(roomId!=='manasik'){
    if(!Object.hasOwn(lessonPreviews,roomId)){status.textContent='Ruang bonus tidak tersedia.';return;}
    status.textContent='Akses member aktif. Video contoh tersedia; materi kelas asli menyusul.';

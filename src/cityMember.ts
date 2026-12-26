@@ -4,10 +4,11 @@ import {loadMemberMission,type MissionSnapshot} from './memberMissionState.ts';
 import {lobbyAccess,type LobbyAccess} from './autojualanLobbyAccess.ts';
 import {mountCityActivation,type CityActivationPlatform} from './cityActivation.ts';
 import {openCityBusinessMenu,type CityBusinessView} from './cityBusinessMenu.ts';
-import {openCityBonus,lessonPreviews,type CityBonusRoom} from './cityBonus.ts';
+import {openCityBonus,lessonPreviews,ebookPreviews,type CityBonusRoom} from './cityBonus.ts';
 import {loadCityEngine,type CityEngine,type CityWorld,type CityPlayer,type CityInterior} from './cityEngine.ts';
 import {applyCityPalette} from './cityPalette.ts';
 import {createCityPark,type CityPark} from './cityPark.ts';
+import {createCityLibrary,type CityLibrary} from './cityLibrary.ts';
 import './cityMember.css';
 import {mountCityCinema,type CityCinema} from './cityCinema.ts';
 import {resizeCinemaScreen,getCinemaSeats,applyCinemaFloorPose} from './cityCinemaGeometry.ts';
@@ -36,7 +37,7 @@ let quality:'auto'|'hemat'|'tinggi'='auto',sensitivity=1,zoom=1,volume=75,charac
 try{const v=JSON.parse(localStorage.getItem(preferencesKey)??'{}');if(['auto','hemat','tinggi'].includes(v.quality))quality=v.quality;if(Number.isFinite(v.sensitivity))sensitivity=Math.max(.6,Math.min(1.6,v.sensitivity));if(Number.isFinite(v.zoom))zoom=Math.max(.85,Math.min(1.25,v.zoom));if(Number.isFinite(v.volume))volume=Math.max(0,Math.min(100,v.volume));if(v.character==='male'||v.character==='female')savedCharacter=v.character;}catch{}
 function savePrefs(){try{localStorage.setItem(preferencesKey,JSON.stringify({quality,sensitivity,zoom,volume,character}));}catch{}}
 const interiors=new Map<string,CityInterior>(),activeEntrances:Entrance[]=[];
-let cinema:CityCinema|null=null,park:CityPark|null=null;
+let cinema:CityCinema|null=null,park:CityPark|null=null,library:CityLibrary|null=null;
 let seating:ReturnType<typeof createCinemaSeats>|null=null;
 function syncSeatRoom(){
  if(!member||!world||!interiorRoom||interiorRoom.kind!=='class'||contextFailed||practicalMode){seating?.setRoom(null);return;}
@@ -95,6 +96,11 @@ function openActivation(platform?:CityActivationPlatform){
  const activation=mountCityActivation(content,{onClose:closeDialog,onStateChange:()=>void refreshState(true)});cleanupPanel=()=>activation.close();void activation.open(platform);
 }
 function openBonus(r:Room){if(!member||r.id==='office')return;showDialog('Gedung '+r.number+' · '+r.title);const content=document.createElement('div');$('dialog-body').append(content);cleanupPanel=openCityBonus(content,r.id);}
+function openLibraryBook(id:string){
+ if(!member||interiorRoom?.kind!=='library')return;
+ const book=ebookPreviews.find(b=>b.id===id);if(!book)return;
+ showDialog(book.title);const content=document.createElement('div');$('dialog-body').append(content);cleanupPanel=openCityBonus(content,'library',book.id);
+}
 function showLocked(id:string){const r=roomById(id);if(!r)return;safeStop();destinationId=null;updateMission();if(r.id==='manasik'){openBonus(r);$('dialog-body').append(makeButton('go-activation','Buka aktivasi AUTOJUALAN',()=>openActivation()));return;}showDialog('Gedung '+r.number,'Akses gedung belum tersedia.');$('dialog-done').hidden=false;}
 function interactInterior(id:string){
  if(!interiorRoom||!member)return;if(id==='exit'){exitHouse();return;}safeStop();destinationId=null;
@@ -109,14 +115,14 @@ function renderRoomList(parent:HTMLElement){
   const num=document.createElement('span');num.className='room-number';num.textContent='GEDUNG '+r.number;
   const title=document.createElement('strong');title.textContent=r.title;const badge=document.createElement('span');badge.className='room-tag';
   badge.textContent=r.id==='manasik'&&!gameReady()?'Perlu aktivasi':r.id==='office'&&gameReady()?'Aktif':r.kind==='class'||r.kind==='library'?'Ruang tersedia':'Terbuka';
-  const description=document.createElement('small');description.textContent=r.kind==='class'?'Video contoh tersedia':r.kind==='library'?'Materi belum tersedia':r.id==='manasik'&&!gameReady()?'Aktifkan Autojualan dahulu':r.short;
+  const description=document.createElement('small');description.textContent=r.kind==='class'?'Video contoh tersedia':r.kind==='library'?'2 judul e-book bonus':r.id==='manasik'&&!gameReady()?'Aktifkan Autojualan dahulu':r.short;
   b.append(num,badge,title,description);b.onclick=()=>{closeDialog();if(contextFailed)openRoom(r.id);else goTo(r.id);};parent.append(b);
  }
 }
 function renderInteriorList(parent:HTMLElement){
  if(!interiorRoom)return;parent.replaceChildren();const ids=interiorRoom.kind==='office'?['wa','threads','instagram','exit']:['lesson','exit'];
  for(const id of ids){const b=document.createElement('button');b.type='button';b.className='room-button housing-card';b.dataset.desk=id;
-  const title=document.createElement('strong');title.textContent=deskLabel(id);const info=document.createElement('small');info.textContent=id==='instagram'?'Koneksi Instagram':id==='exit'?'Kembali ke luar gedung':id==='lesson'?(interiorRoom.kind==='manasik'?'Periksa akses game':interiorRoom.kind==='class'?(contextFailed?'Buka video contoh':'Video contoh di layar'):'Materi belum tersedia'):'Koneksi dan jadwal promosi';
+  const title=document.createElement('strong');title.textContent=deskLabel(id);const info=document.createElement('small');info.textContent=id==='instagram'?'Koneksi Instagram':id==='exit'?'Kembali ke luar gedung':id==='lesson'?(interiorRoom.kind==='manasik'?'Periksa akses game':interiorRoom.kind==='class'?(contextFailed?'Buka video contoh':'Video contoh di layar'):'Lihat koleksi bonus'):'Koneksi dan jadwal promosi';
   b.append(title,info);b.onclick=()=>{closeDialog();if(contextFailed)interactInterior(id);else goTo(id);};parent.append(b);
  }
 }
@@ -196,6 +202,8 @@ async function startWorld(){
  localTime.update(0,new Date());tower.update(new Date());const clock=scene.getObjectByName('city-clock-tower'),hour=clock?.getObjectByName('hour-hand-0'),minute=clock?.getObjectByName('minute-hand-0');
  for(const portal of world.portals){const r=roomById(portal.id);if(!r)continue;const inside=engine.createCityInterior(r,portal.interiorOrigin,portal.rotationY,{width:portal.width,depth:portal.depth});if(r.kind==='class')resizeCinemaScreen(inside,portal);interiors.set(portal.id,inside);scene.add(inside.group);world.colliders.push(...inside.colliders);world.cameraColliders.push(...inside.colliders);}
  applyCityPalette(scene,world,tower,interiors.values(),localTime);
+ const libraryPortal=world.portals.find(p=>p.id==='library'),libraryInterior=interiors.get('library');
+ if(libraryPortal&&libraryInterior)try{library=createCityLibrary(libraryInterior,libraryPortal);}catch{library=null;}
  // The park is an independent exterior adapter: the approved city engine stays unchanged.
  try{park=createCityPark(scene,world);park?.update(0,localTime.snapshot.minutes);}catch{park=null;}
  camera=new engine.PerspectiveCamera(50,1,.07,110);refreshEntrances();
@@ -224,11 +232,26 @@ async function verify(initial=false){
  gate.hidden=true;app.hidden=false;app.inert=false;updateMission();void refreshState(initial);if(first)await startWorld();syncCinema();
  if(initial){const url=new URL(location.href);const activation=url.searchParams.get('aktivasi');if(activation==='1'||activation==='instagram'){url.searchParams.delete('aktivasi');history.replaceState(null,'',url.pathname+url.search+url.hash);openActivation(activation==='instagram'?'instagram':'threads');}}
 }
+let bookPointer:{id:string;pointer:number;x:number;y:number}|null=null;
+function pickLibraryBook(e:PointerEvent){
+ return member&&interiorRoom?.kind==='library'&&!practicalMode&&!contextFailed&&!dialog.open&&camera&&library?library.pick(e.clientX,e.clientY,canvas,camera):null;
+}
+canvas.addEventListener('pointerdown',e=>{
+ const id=e.button===0?pickLibraryBook(e):null;
+ if(!id)return;bookPointer={id,pointer:e.pointerId,x:e.clientX,y:e.clientY};e.preventDefault();e.stopImmediatePropagation();
+},true);
+canvas.addEventListener('pointerup',e=>{
+ if(bookPointer?.pointer!==e.pointerId)return;
+ const previous=bookPointer;bookPointer=null;e.preventDefault();e.stopImmediatePropagation();
+ if(Math.hypot(e.clientX-previous.x,e.clientY-previous.y)<12&&pickLibraryBook(e)===previous.id)openLibraryBook(previous.id);
+},true);
+canvas.addEventListener('pointercancel',()=>{bookPointer=null;},true);
+canvas.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')canvas.style.cursor=pickLibraryBook(e)?'pointer':'';},true);
 $('city-access-retry').onclick=()=>void verify(true);
 document.querySelectorAll<HTMLButtonElement>('[data-menu="MENU"]').forEach(b=>b.onclick=showMenu);
 $('near-enter').onclick=()=>{if(near){if(interiorRoom&&near.id!=='exit'&&near.id!=='arrival')interactInterior(near.id);else if(!canEnter(near.id))showLocked(near.id);}};
 $('dialog-close').onclick=closeDialog;$('dialog-done').onclick=closeDialog;dialog.addEventListener('close',()=>{if(!dialog.open){cleanPanel();controller?.stop();restoreFocus?.focus();}});dialog.addEventListener('city-member-menu-close',closeDialog);
 window.addEventListener('blur',()=>controller?.stop());window.addEventListener('focus',()=>{if(!document.hidden)void verify();});document.addEventListener('visibilitychange',()=>{if(document.hidden){controller?.stop();closeCinema();}else void verify();});
 const authTimer=window.setInterval(()=>{if(!document.hidden)void verify();},30000);
-window.addEventListener('pagehide',event=>{closeCinema();if(event.persisted)return;disposed=true;clearInterval(authTimer);cleanPanel();resizeObserver?.disconnect();seating?.dispose();controller?.destroy();renderer?.setAnimationLoop(null);park?.dispose();localTime?.dispose();tower?.dispose();for(const inside of interiors.values())inside.dispose();world?.dispose();renderer?.dispose();});window.addEventListener('pageshow',event=>{if(event.persisted)void verify();});
+window.addEventListener('pagehide',event=>{closeCinema();if(event.persisted)return;disposed=true;clearInterval(authTimer);cleanPanel();resizeObserver?.disconnect();seating?.dispose();controller?.destroy();renderer?.setAnimationLoop(null);park?.dispose();library?.dispose();localTime?.dispose();tower?.dispose();for(const inside of interiors.values())inside.dispose();world?.dispose();renderer?.dispose();});window.addEventListener('pageshow',event=>{if(event.persisted)void verify();});
 void verify(true);
