@@ -22,7 +22,7 @@ export const districtAdminModules: readonly DistrictModule[] = [
   },
   {
     title: 'Loket Autojualan',
-    description: 'Bu Salma (WhatsApp) dan Pak Husen (Threads): akun, persetujuan, dan kapasitas.',
+    description: 'Bu Salma (WhatsApp), Pak Husen (Threads), dan Pak Mali (Instagram): akun, persetujuan, dan kapasitas.',
     actions: [
       { label: 'Akun member', href: '#autojualan?tab=members' },
       { label: 'Pengaturan paket', href: '#autojualan?tab=settings' },

@@ -15,7 +15,7 @@ describe('member mission progress reflects server-owned state only', () => {
   });
 
   it('resumes selected QR/authorization without claiming connection success', () => {
-    for (const platform of ['whatsapp', 'threads']) {
+    for (const platform of ['whatsapp', 'threads', 'instagram']) {
       for (const status of ['pending', 'processing']) {
         expect(deriveMemberMission(campaign(), connection(status, platform))).toMatchObject({
           stage: 'connect', platform, connected: false, campaignApproved: false,
@@ -32,6 +32,12 @@ describe('member mission progress reflects server-owned state only', () => {
       stage: 'codes', connected: true, codesReady: false,
     });
     expect(deriveMemberMission(campaign(true, [], false), connection('connected', 'threads'))).toMatchObject({ stage: 'recover' });
+  });
+
+  it('treats Instagram connection as distinct from publishing readiness', () => {
+    expect(deriveMemberMission(campaign(), connection('connected', 'instagram'))).toMatchObject({ stage: 'recover', platform: 'instagram', connected: true, campaignApproved: false, published: 0, total: 0 });
+    expect(deriveMemberMission(campaign(true, [pack('status')]), connection('connected', 'instagram'))).toMatchObject({ stage: 'recover', campaignApproved: false, published: 0, total: 0 });
+    expect(deriveMemberMission(campaign(), connection('disconnected', 'instagram')).message).toContain('Instagram terputus');
   });
 
   it('reports real publication counts for an approved matching package, including zero posts', () => {
