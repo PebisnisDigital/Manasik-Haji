@@ -1,0 +1,42 @@
+// Exact Node owner gate independent local QA, no production secrets.
+import assert from 'node:assert/strict';import path from 'node:path';import{pathToFileURL}from'node:url';import{readFile}from'node:fs/promises';
+const root=path.resolve(process.argv[2]||'.'),load=p=>import(pathToFileURL(path.join(root,p)).href);
+const {default:middleware}=await load('middleware.js'),{default:access}=await load('api/city-test/access.js'),{default:registration}=await load('api/registration/index.js'),{default:threads}=await load('api/threads.js');
+const origin='https://autojualan.biz.id',host='autojualan.biz.id',ownerId='HJ-AAAAAAAAAAAA',otherId='HJ-BBBBBBBBBBBB',ownerSecret='a'.repeat(64),otherSecret='b'.repeat(64),ownerCookie='manasik_registration='+ownerSecret,otherCookie='manasik_registration='+otherSecret,marker='city_owner_pilot=1';
+let owner={id:ownerId,status:'approved',access_suspended:false,program:'hajj',avatar:'female'},other={id:otherId,status:'approved',access_suspended:false,program:'umrah',avatar:'male'},outage=false;
+const envNames=['CITY_OWNER_TEST_MEMBER_ID','VITE_SUPABASE_URL','VITE_SUPABASE_PUBLISHABLE_KEY','HAJJI_TICKET_GATEWAY','VERCEL_ENV'];const previous=Object.fromEntries(envNames.map(k=>[k,process.env[k]]));Object.assign(process.env,{CITY_OWNER_TEST_MEMBER_ID:ownerId,VITE_SUPABASE_URL:'https://isolated-gateway.invalid',VITE_SUPABASE_PUBLISHABLE_KEY:'synthetic',HAJJI_TICKET_GATEWAY:'synthetic',VERCEL_ENV:'production'});
+const originalFetch=globalThis.fetch,calls=[],unknown=[];const json=(d,s=200)=>new Response(JSON.stringify(d),{status:s,headers:{'Content-Type':'application/json'}});
+globalThis.fetch=async(input,init)=>{
+ const url=typeof input==='string'?input:input.url;
+ if(url!=='https://isolated-gateway.invalid/rest/v1/rpc/hajji_ticket_gateway'){unknown.push(url);throw Error('Unexpected external request');}
+ const body=JSON.parse(init.body);assert.equal(body.op,'get');assert.equal(body.k,'synthetic');calls.push(body.op);if(outage)return json({},503);
+ return json({registration:body.secret===ownerSecret?owner:body.secret===otherSecret?other:null});
+};
+const api=async(h,p,cookie='',method='GET',requestHost=host)=>{let code,result;const headers=new Headers();const res={setHeader(n,v){headers.set(n,v)},status(c){code=c;return this},json(v){result=v;return this}};await h({method,url:p,headers:{host:requestHost,origin:'https://'+requestHost,'content-type':'application/json',cookie},body:{}},res);return{code,result,headers};};
+const gate=(p,cookie='',o=origin)=>middleware(new Request(o+p,{headers:{cookie}}));
+const rewrite=r=>new URL(r.headers.get('x-middleware-rewrite')).pathname;const markerSet=r=>r.headers.get('set-cookie');
+let n=0;const ok=s=>{n++;console.log('PASS',s)};
+try{
+ assert.equal(rewrite(await gate('/member-area',ownerCookie)),'/autojualan.html');assert.equal(rewrite(await gate('/member-area',otherCookie)),'/autojualan.html');assert.equal(rewrite(await gate('/member-area?mode=praktis',ownerCookie)),'/autojualan.html');ok('canonical/practical old area remains');
+ assert.equal((await gate('/autojualan',ownerCookie)).status,410);assert.equal(rewrite(await gate('/member-area?access=1')),'/akses-member.html');ok('retired old direct URL and magic shell unchanged');
+ let count=calls.length;
+ for(const cookie of ['',marker,'manasik_registration=bad',ownerCookie+'; '+otherCookie]){const r=await gate('/member-area?uji-kota=1',cookie);assert.equal(r.status,404);assert.equal(markerSet(r),null);assert.match(await r.text(),/Halaman uji terbatas/);}
+ assert.equal(calls.length,count);ok('Edge rejects absent, malformed, duplicate cookie without gateway or marker');
+ for(const cookie of [ownerCookie,otherCookie,'manasik_registration='+'c'.repeat(64)]){const r=await gate('/member-area?uji-kota=1',cookie);assert.equal(rewrite(r),'/member-city.html');assert.equal(markerSet(r),null);assert.match(r.headers.get('cache-control'),/no-store/);}
+ assert.equal(calls.length,count);ok('Edge serves only inert shell for syntactically valid cookie, no gateway/marker even nonowner');
+ for(const p of ['/member-area?uji-kota=1&uji-kota=1','/member-area?mode=praktis&uji-kota=1'])assert.equal(rewrite(await gate(p,ownerCookie)),'/autojualan.html');assert.equal(rewrite(await gate('/member-area?uji-kota=1&access=1',ownerCookie)),'/akses-member.html');assert.equal(rewrite(await gate('/member-area?uji-kota=1',ownerCookie,'https://preview.invalid')),'/autojualan.html');ok('invalid flags, legacy and preview keep established path');
+ assert.equal((await gate('/member-city.html',ownerCookie)).status,303);assert.match((await gate('/member-area',ownerCookie+'; '+marker)).headers.get('set-cookie'),/Max-Age=0/);ok('direct city cannot bypass; normal canonical clears readonly marker');
+ count=calls.length;for(const c of ['',marker,'manasik_registration=bad',ownerCookie+'; '+otherCookie]){const r=await api(access,'/api/city-test/access',c);assert.equal(r.code,404);assert.deepEqual(r.result,{allowed:false,reason:'session'});assert.equal(markerSet(r),null);}
+ assert.equal(calls.length,count);ok('Node rejects missing, malformed, duplicate cookies without gateway or marker');
+ const wrong=await api(access,'/api/city-test/access',otherCookie);assert.equal(wrong.code,404);assert.deepEqual(wrong.result,{allowed:false,reason:'restricted'});assert.equal(markerSet(wrong),null);
+ const unknownSession=await api(access,'/api/city-test/access','manasik_registration='+'c'.repeat(64));assert.equal(unknownSession.code,404);assert.equal(markerSet(unknownSession),null);ok('valid-format nonowner and nonexistent session cannot authorize or receive marker');
+ const good=await api(access,'/api/city-test/access',ownerCookie);assert.equal(good.code,200);assert.deepEqual(good.result,{allowed:true});assert.match(markerSet(good),/^city_owner_pilot=1; HttpOnly; Secure; SameSite=Strict; Path=\/; Max-Age=3600$/);assert.match(good.headers.get('cache-control'),/no-store/);ok('Node owner approved issues restrictive secure marker, only boolean response');
+ for(const [m,h]of [['POST',host],['GET','preview.invalid']]){const r=await api(access,'/api/city-test/access',ownerCookie,m,h);assert.equal(r.code,404);assert.equal(markerSet(r),null);}ok('Node exact host and method gate');
+ const orig=owner;for(const val of [{...orig,status:'pending'},{...orig,access_suspended:true},null]){owner=val;const r=await api(access,'/api/city-test/access',ownerCookie+'; '+marker);assert.equal(r.code,404);assert.equal(markerSet(r),null);}owner=orig;ok('pending/suspended/revoked owner fails recheck, marker not refreshed');
+ outage=true;let r=await api(access,'/api/city-test/access',ownerCookie);assert.equal(r.code,503);assert.deepEqual(r.result,{allowed:false,reason:'unavailable'});assert.equal(markerSet(r),null);outage=false;delete process.env.CITY_OWNER_TEST_MEMBER_ID;r=await api(access,'/api/city-test/access',ownerCookie);assert.equal(r.code,503);assert.equal(markerSet(r),null);process.env.CITY_OWNER_TEST_MEMBER_ID=ownerId;ok('gateway/config outage fails closed without marker issuance');
+ count=calls.length;for(const op of ['affiliate-save','affiliate-withdraw','progress-save','redeem','report'])assert.equal((await api(registration,'/api/registration/'+op,ownerCookie+'; '+marker,'POST')).code,403);for(const op of ['start','auto-activate','auto-stop','disconnect','auto-worker','callback'])assert.equal((await api(threads,'/api/threads?action='+op,ownerCookie+'; '+marker,op==='callback'?'GET':'POST')).code,403);assert.equal(calls.length,count);ok('readonly marker continues blocking mutations before provider');
+ const html=await readFile(path.join(root,'member-city.html'),'utf8'),src=await readFile(path.join(root,'src/cityMember.ts'),'utf8');
+ assert.match(html,/id="city-app"[^>]*hidden inert/);const verify=src.substring(src.indexOf('async function verify('));assert(verify.indexOf("fetch('/api/city-test/access'")<verify.indexOf('await checkCityAccess()'));assert(verify.indexOf('if(!allowed)')<verify.indexOf('await checkCityAccess()'));assert(verify.indexOf('if(result.status!==')<verify.indexOf('await startWorld()'));assert.match(src,/if\(!member\|\|started\|\|working\)return;working=true/);ok('real HTML inert and client gate ordering verified: Node check then registration then engine');
+ assert.deepEqual(unknown,[]);ok('no real external network or mutations');
+ console.log('NODE OWNER GATE PASS',n,'grouped checks');
+}finally{globalThis.fetch=originalFetch;for(const k of envNames)if(previous[k]===undefined)delete process.env[k];else process.env[k]=previous[k];}
