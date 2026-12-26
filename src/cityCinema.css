@@ -1,0 +1,6 @@
+/* Native YouTube player projected on the existing 3D classroom screen. */
+.city-cinema-screen{position:absolute;top:0;left:0;z-index:1;transform-origin:0 0;overflow:hidden;background:#000;pointer-events:none;display:grid;place-items:center}
+.city-cinema-screen iframe{display:block;position:absolute;left:50%;top:0;transform:translateX(-50%);height:100%;width:853.333px;border:0;pointer-events:auto;background:#000}
+.city-cinema-label{position:absolute;left:18px;top:18px;background:#fff;color:#111;font-size:18px;font-weight:750;padding:5px 8px;border-radius:3px;pointer-events:none;line-height:1.1}
+.city-joystick-row,.city-keyguide{z-index:2}
+.city-cinema-fallback{position:absolute;right:18px;bottom:18px;background:#fff;color:#111;font-size:18px;font-weight:750;padding:6px 8px;border-radius:3px;pointer-events:auto;text-decoration:underline}

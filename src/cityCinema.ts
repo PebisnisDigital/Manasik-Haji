@@ -1,0 +1,84 @@
+import type * as THREE from 'three';
+import type {CityEngine,CityInterior,CityPortal} from './cityEngine.ts';
+import {lessonExampleVideo} from './cityBonus.ts';
+import './cityCinema.css';
+
+export type ScreenPoint={x:number;y:number};
+type Quad=[ScreenPoint,ScreenPoint,ScreenPoint,ScreenPoint];
+/** CSS projective transform: logical rectangle → projected screen corners (TL, TR, BR, BL). */
+export function screenHomography(points:Quad,width:number,height:number):number[]|null{
+ if(!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0||points.some(p=>!Number.isFinite(p.x)||!Number.isFinite(p.y)))return null;
+ const [p0,p1,p2,p3]=points;
+ const dx1=p1.x-p2.x,dx2=p3.x-p2.x,dx3=p0.x-p1.x+p2.x-p3.x;
+ const dy1=p1.y-p2.y,dy2=p3.y-p2.y,dy3=p0.y-p1.y+p2.y-p3.y;
+ const determinant=dx1*dy2-dx2*dy1;
+ if(Math.abs(determinant)<0.001)return null;
+ const g=(dx3*dy2-dx2*dy3)/determinant,h=(dx1*dy3-dx3*dy1)/determinant;
+ if([1,1+g,1+h,1+g+h].some(v=>v<=0.001))return null;
+ const matrix=[
+  (p1.x-p0.x+g*p1.x)/width,(p1.y-p0.y+g*p1.y)/width,0,g/width,
+  (p3.x-p0.x+h*p3.x)/height,(p3.y-p0.y+h*p3.y)/height,0,h/height,
+  0,0,1,0,p0.x,p0.y,0,1,
+ ];
+ return matrix.every(Number.isFinite)?matrix:null;
+}
+
+type ScreenMesh=THREE.Mesh<THREE.PlaneGeometry>;
+/** Screen is the separate plane in each approved cinema mesh, not the merged wall or door placard. */
+export function findCinemaScreen(interior:CityInterior,portal:CityPortal):ScreenMesh|null{
+ const screen=interior.group.children.find(child=>{
+  const mesh=child as ScreenMesh;
+  return mesh.isMesh&&mesh.geometry?.type==='PlaneGeometry'&&Math.abs(mesh.position.x)<0.001&&Math.abs(mesh.position.y-2.25)<0.001&&
+   Math.abs(mesh.position.z-(-portal.depth/2+0.477))<0.005&&Math.abs(mesh.geometry.parameters.height-2.15)<0.001;
+ });
+ return (screen as ScreenMesh|undefined)??null;
+}
+
+export type CityCinema={update(camera:THREE.PerspectiveCamera):void;dispose():void};
+export function mountCityCinema(host:HTMLElement,engine:CityEngine,interior:CityInterior,portal:CityPortal,title:string):CityCinema|null{
+ const screen=findCinemaScreen(interior,portal),example=lessonExampleVideo(portal.id);
+ if(!screen||!example)return null;
+ const {width:worldWidth,height:worldHeight}=screen.geometry.parameters;
+ const height=480,width=height*worldWidth/worldHeight;
+ const root=document.createElement('div');root.className='city-cinema-screen';root.dataset.room=portal.id;
+ root.style.width=width+'px';root.style.height=height+'px';root.style.visibility='hidden';
+ const iframe=document.createElement('iframe');iframe.title='Video contoh — '+title;iframe.referrerPolicy='origin';
+ iframe.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';iframe.allowFullscreen=true;
+ iframe.src=example.embed+'&autoplay=1&mute=1';
+ const label=document.createElement('span');label.className='city-cinema-label';label.textContent='VIDEO CONTOH';
+ const fallback=document.createElement('a');fallback.className='city-cinema-fallback';fallback.textContent='Buka di YouTube';fallback.href=example.watch;fallback.target='_blank';fallback.rel='noopener noreferrer';
+ root.append(iframe,label,fallback);host.append(root);
+ const originalVisible=screen.visible;
+ const corners=[
+  new engine.Vector3(-worldWidth/2,worldHeight/2,0.002),
+  new engine.Vector3(worldWidth/2,worldHeight/2,0.002),
+  new engine.Vector3(worldWidth/2,-worldHeight/2,0.002),
+  new engine.Vector3(-worldWidth/2,-worldHeight/2,0.002),
+ ];
+ const cameraPosition=new engine.Vector3(),worldCorner=new engine.Vector3(),face=new engine.Vector3();
+ let disposed=false;
+ const hide=()=>{root.style.visibility='hidden';screen.visible=originalVisible;};
+ function update(camera:THREE.PerspectiveCamera){
+  if(disposed)return;
+  const W=host.clientWidth,H=host.clientHeight;
+  if(W<1||H<1){hide();return;}
+  screen.updateWorldMatrix(true,false);camera.updateMatrixWorld();
+  camera.getWorldPosition(cameraPosition);face.copy(cameraPosition);screen.worldToLocal(face);
+  if(face.z<=camera.near){hide();return;}
+  const points:ScreenPoint[]=[];
+  for(const corner of corners){
+   screen.localToWorld(worldCorner.copy(corner));
+   worldCorner.project(camera);
+   if(!Number.isFinite(worldCorner.z)||worldCorner.z<=-1||worldCorner.z>=1){hide();return;}
+   points.push({x:(worldCorner.x+1)*W/2,y:(1-worldCorner.y)*H/2});
+  }
+  const xs=points.map(p=>p.x),ys=points.map(p=>p.y);
+  if(Math.max(...xs)<0||Math.min(...xs)>W||Math.max(...ys)<0||Math.min(...ys)>H){hide();return;}
+  // Guard against degenerate or near-plane projection, then use native perspective CSS.
+  const matrix=screenHomography(points as Quad,width,height);
+  if(!matrix){hide();return;}
+  root.style.transform='matrix3d('+matrix.join(',')+')';root.style.visibility='visible';
+  screen.visible=false;
+ }
+ return {update,dispose(){if(disposed)return;disposed=true;root.remove();screen.visible=originalVisible;}};
+}
