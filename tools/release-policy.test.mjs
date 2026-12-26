@@ -393,7 +393,10 @@ test('Autojualan uses the verified member session; suspended tickets cannot ente
   globalThis.fetch=async(url,options)=>{calls++;assert.equal(url,'https://fixture.supabase.test/rest/v1/rpc/hajji_ticket_gateway');const data=JSON.parse(options.body);assert.equal(data.op,'get');assert.equal(data.secret,'a'.repeat(64));return Response.json({registration:{status:'approved',access_suspended:suspended,program:'hajj'}});};
   const request=()=>new Request(base+'/member-area?aktivasi=1',{headers:{cookie:'manasik_registration='+'a'.repeat(64)}});
   const live=await middleware(request());assert.equal(live.status,200);assert.equal(new URL(live.headers.get('x-middleware-rewrite')).pathname,'/member-city.html');assert.match(live.headers.get('cache-control'),/no-store/);
-  suspended=true;const locked=await middleware(request());assert.equal(locked.status,303);assert.equal(new URL(locked.headers.get('location')).pathname,'/member-area');assert.equal(calls,2);
+  const fallback=await middleware(new Request(base+'/member-area?mode=praktis',{headers:{cookie:'manasik_registration='+'a'.repeat(64)}}));assert.equal(new URL(fallback.headers.get('x-middleware-rewrite')).pathname,'/autojualan.html');
+  const direct=await middleware(new Request(base+'/member-city.html',{headers:{cookie:'manasik_registration='+'a'.repeat(64)}}));assert.equal(direct.status,303);assert.equal(new URL(direct.headers.get('location')).pathname,'/member-area');
+  const anonymous=await middleware(new Request(base+'/member-city.html'));assert.equal(anonymous.status,303);assert.ok(!anonymous.headers.get('x-middleware-rewrite'));
+  suspended=true;const locked=await middleware(request());assert.equal(locked.status,303);assert.equal(new URL(locked.headers.get('location')).pathname,'/member-area');assert.equal(calls,4);
  }finally{globalThis.fetch=originalFetch;env.forEach((k,i)=>{if(old[i]===undefined)delete process.env[k];else process.env[k]=old[i];});}
 });
 
