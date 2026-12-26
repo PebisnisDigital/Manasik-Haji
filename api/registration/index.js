@@ -1,4 +1,3 @@
-import {blockedPilotOperation} from '../../server/cityOwnerPilot.js';
 import {appOrigin,memberAccessUrl} from '../../server/autojualanDomain.js';
 import {handleQr,QrisError} from '../../server/buatqris.mjs';
 import {createHash} from 'node:crypto';
@@ -7,7 +6,6 @@ export default async function handler(req,res){
  const reply=(code,value)=>res.status(code).json(value);
  const path=new URL(req.url,'https://local.invalid').pathname.replace(/^\/api\/registration\/?/,'');
  const op=req.method==='GET'&&!path?'get':req.method==='POST'?(path||'create'):'';
- if(blockedPilotOperation(req.headers.cookie,'registration',op))return reply(403,{error:'Mode uji baca saja. Perubahan tidak diizinkan.'});
  if(!['get','create','report','magic-link','redeem','qris-create','qris-check','coupon','affiliate','affiliate-request','affiliate-save','affiliate-withdraw','affiliate-bank-save','affiliate-proof','affiliate-notification-read','affiliate-follow-up','affiliate-network','lookup','resume','progress-get','progress-save','support-group'].includes(op))return reply(405,{error:'Metode tidak tersedia.'});
  if(req.method==='POST'&&(req.headers.origin!=='https://'+req.headers.host||!String(req.headers['content-type']).startsWith('application/json')))return reply(403,{error:'Permintaan tidak diizinkan.'});
  let data={};try{data=typeof req.body==='string'?JSON.parse(req.body):req.body??{};if(!data||typeof data!=='object'||Array.isArray(data)||JSON.stringify(data).length>(op==='progress-save'?40000:4096))return reply(400,{error:'Data tidak valid.'});}catch{return reply(400,{error:'Data tidak valid.'});}

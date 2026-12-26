@@ -1,4 +1,4 @@
-import {pilotRequested,pilotCookie,pilotMarker} from './server/cityOwnerPilot.js';
+import {pilotCookie,pilotMarker} from './server/cityOwnerPilot.js';
 /** Server-side paid member gate. Never trust browser progress, query flags or a cookie's mere presence. */
 const publicPages=new Set(['lp1','lp2','landing-v2','lp3','landing-v3','landing-autojualan','home-jualagi','autojualan-lp','autojualan-lp2','jualagi-reference','kulwa','materikulwa','kulwa-privasi','tukangbubur','akses-member','index','checkout','affiliate','account','admin','studio','peserta','certificate-admin','voice-admin','verify','offline']);
 const arenaPages=new Set(['autojualan','member-area','uji-kota','member-city','member-lite','bankkonten','district','manasik','player','sai','umrah','hajj','explore','legacy','adventure','adventure-map','avatar-preview','oleh-oleh','hajj-adventure','tawaf-adventure','sai-adventure','tahallul-adventure','mina-adventure','arafah-adventure','muzdalifah-adventure','aqabah-adventure','ifadah-adventure','tasyrik-adventure','wada-adventure']);
@@ -9,7 +9,6 @@ const oldChapters = new Map([
  ['aqabah-adventure','aqabah'],['ifadah-adventure','ifadah'],['tasyrik-adventure','mina'],['wada-adventure','wada']
 ]);
 const cacheHeaders={'Cache-Control':'private, no-store, max-age=0','CDN-Cache-Control':'no-store','Vercel-CDN-Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff'};
-function pilotDenied(){return new Response('<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Halaman uji terbatas</title><main><h1>Halaman uji terbatas</h1><p>Buka magic link akun uji terlebih dahulu di browser ini.</p><p><a href="/member-area">Kembali ke Member Area</a></p></main></html>',{status:404,headers:{...cacheHeaders,'Content-Type':'text/html; charset=utf-8','X-Robots-Tag':'noindex, nofollow','Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'; base-uri 'none'"}});}
 function next(privatePage=false){return new Response(null,{headers:{'x-middleware-next':'1',...(privatePage?cacheHeaders:{})}});}
 function redirect(url,path){const target=new URL(path,url.origin);const tenant=url.searchParams.get('mitra');if(tenant&&/^[a-z0-9-]{1,64}$/i.test(tenant))target.searchParams.set('mitra',tenant);return new Response(null,{status:303,headers:{...cacheHeaders,Location:target.href}});}
 export function classify(url){
@@ -25,7 +24,7 @@ export function readMemberCookie(request){
  const values=(request.headers.get('cookie')??'').split(';').map(x=>x.trim()).filter(x=>x.startsWith('manasik_registration=')).map(x=>x.slice('manasik_registration='.length));
  return values.length===1&&/^[a-f0-9]{64}$/.test(values[0])?values[0]:null;
 }
-export async function verifyMember(secret,env=process.env,fetcher=fetch,requiredId=null){
+export async function verifyMember(secret,env=process.env,fetcher=fetch){
  if(!secret)return 'denied';
  const url=env.VITE_SUPABASE_URL,key=env.VITE_SUPABASE_PUBLISHABLE_KEY,cap=env.HAJJI_TICKET_GATEWAY;
  if(!url||!key||!cap)return 'unavailable';
@@ -34,7 +33,7 @@ export async function verifyMember(secret,env=process.env,fetcher=fetch,required
   if(!response.ok)return 'unavailable';
   const data=await response.json(),r=data.registration;
   if(data.error)return 'unavailable';
-  return r?.status==='approved'&&r.access_suspended===false&&['hajj','umrah'].includes(r.program)&&(!requiredId||r.id===requiredId)?'approved':'denied';
+  return r?.status==='approved'&&r.access_suspended===false&&['hajj','umrah'].includes(r.program)?'approved':'denied';
  }catch{return 'unavailable';}
 }
 export function referralSlug(url){
@@ -139,20 +138,19 @@ export default async function middleware(request,event){
  const url=new URL(request.url),route=classify(url);
  const navigation=request.method==='GET'||request.method==='HEAD';
  const memberArea=route.name==='member-area';
- const pilot=navigation&&pilotRequested(url);
- // The distinct owner route is reserved on every host and never an affiliate link.
- if(route.name==='uji-kota'&&!pilot)return pilotDenied();
  const send=(path,ref)=>{const target=new URL(url.href);target.pathname=path;target.hash='';if(ref)target.searchParams.set('ref',ref.toUpperCase());return new Response(null,{status:307,headers:{...cacheHeaders,Location:target.href}});};
+ // The separate owner preview has ended; keep its slug reserved and send it
+ // to the official member area. Do not forward any pilot-specific flags.
+ if(navigation&&route.name==='uji-kota')return redirect(url,'/member-area');
  // Retire the old business URL without treating it as an affiliate code.
  // The compiled autojualan.html file remains the private internal rewrite target.
  if(route.name==='autojualan')return new Response('Halaman lama sudah ditutup. Buka https://autojualan.biz.id/member-area atau gunakan Magic Link pribadi.',{status:410,headers:{...cacheHeaders,'Content-Type':'text/plain; charset=utf-8','X-Robots-Tag':'noindex, nofollow'}});
- if(navigation&&memberArea&&url.pathname!=='/member-area')return send('/member-area');
+ if(navigation&&memberArea&&(url.pathname!=='/member-area'||url.searchParams.has('uji-kota'))){url.searchParams.delete('uji-kota');return send('/member-area');}
  // A fragment token is intentionally absent from HTTP requests. Only the
  // empty access shell may be public; the actual 3D page still needs approval.
  if(navigation&&memberArea&&url.searchParams.getAll('access').length===1&&url.searchParams.get('access')==='1'){
   const target=new URL(url.href);target.pathname='/akses-member.html';target.hash='';
-  const leavingPilot=pilotMarker(request.headers.get('cookie'));
-  return new Response(null,{headers:{...cacheHeaders,'X-Robots-Tag':'noindex, nofollow','x-middleware-rewrite':target.href,...(leavingPilot?{'Set-Cookie':pilotCookie(false)}:{})}});
+  return new Response(null,{headers:{...cacheHeaders,'X-Robots-Tag':'noindex, nofollow','x-middleware-rewrite':target.href,...(pilotMarker(request.headers.get('cookie'))?{'Set-Cookie':pilotCookie(false)}:{})}});
  }
  if(navigation&&!route.protected){
   if(legacyHosts.has(url.hostname)){
@@ -234,14 +232,6 @@ export default async function middleware(request,event){
  if(!route.protected)return next(route.name==='akses-member');
  // Admin preview serves only the empty HTML shell; its RPC independently verifies superadmin.
  if(route.name==='bankkonten'&&url.searchParams.get('admin')==='1'&&!route.demo)return next(true);
- // The Edge layer serves only the inert shell. No owner identity, data, or
- // readonly cookie is granted here. The Node API independently checks owner
- // allowlist and live member session before the client imports the engine.
- if(pilot){
-  if(!readMemberCookie(request))return pilotDenied();
-  const target=new URL(url.href);target.pathname='/member-city.html';target.hash='';
-  return new Response(null,{headers:{...cacheHeaders,'X-Robots-Tag':'noindex, nofollow','x-middleware-rewrite':target.href}});
- }
  const verdict=await verifyMember(readMemberCookie(request));
  if(verdict==='unavailable')return new Response('Layanan verifikasi member belum tersedia. Muat ulang beberapa saat lagi.',{status:503,headers:{...cacheHeaders,'Content-Type':'text/plain; charset=utf-8','Retry-After':'15'}});
  if(verdict!=='approved')return redirect(url,memberArea?'/member-area?access=1':'/?member=required&tujuan=district');
@@ -252,9 +242,8 @@ export default async function middleware(request,event){
  }
  if(navigation&&route.name==='member-city')return redirect(url,'/member-area');
  if(memberArea){
-  const target=new URL(url.href);target.pathname='/autojualan.html';target.hash='';
-  const cookie=pilotMarker(request.headers.get('cookie'))?pilotCookie(false):null;
-  return new Response(null,{headers:{...cacheHeaders,'X-Robots-Tag':'noindex, nofollow','x-middleware-rewrite':target.href,...(cookie?{'Set-Cookie':cookie}:{})}});
+  const target=new URL(url.href);target.pathname=url.searchParams.get('mode')==='praktis'?'/autojualan.html':'/member-city.html';target.hash='';
+  return new Response(null,{headers:{...cacheHeaders,'X-Robots-Tag':'noindex, nofollow','x-middleware-rewrite':target.href,...(pilotMarker(request.headers.get('cookie'))?{'Set-Cookie':pilotCookie(false)}:{})}});
  }
  if(route.demo)return redirect(url,'/district.html?board=magic');
  if(route.name==='district'&&!url.searchParams.has('transfer')&&url.searchParams.get('board')!=='magic')return redirect(url,'/district.html?board=magic');

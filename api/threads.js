@@ -1,4 +1,3 @@
-import {blockedPilotOperation} from '../server/cityOwnerPilot.js';
 import {autoWorker} from '../server/autojualanWorker.js';
 import {adminBridge} from '../server/autojualanBridge.js';
 import {capacityAdmin,getCapacity} from '../server/autojualanCapacity.js';
@@ -57,7 +56,6 @@ function callback(res){
 export default async function handler(req,res){
  res.setHeader('Cache-Control','no-store');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Content-Type-Options','nosniff');
  const op=new URL(req.url,APP_ORIGIN).searchParams.get('action'),reply=(s,d)=>res.status(s).json(d);
- if(blockedPilotOperation(req.headers.cookie,'threads',op))return reply(403,{error:'Mode uji baca saja. Perubahan tidak diizinkan.'});
  if(op==='admin-bridge')return adminBridge(req,res);
  if(op==='admin-capacity')return capacityAdmin(req,res);
  if(op==='auto-worker')return autoWorker(req,res);
