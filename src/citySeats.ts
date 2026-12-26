@@ -85,6 +85,7 @@ export function createCinemaSeats(options:Options){
   if(!pose){button.textContent='Duduk';status('Kursi belum dapat digunakan.');return;}
   seated=seat;lastCharacter=player.character;button.textContent='Berdiri';select.disabled=true;status('');
   canvas.dataset.cinemaSeat=seat.id;
+  canvas.focus({preventScroll:true});
  }
  function setRoom(next:CityPortal|null,nextSeats:CinemaSeat[]=[]){
   if(portal?.id===next?.id)return;
@@ -96,10 +97,10 @@ export function createCinemaSeats(options:Options){
  }
  button.onclick=()=>{if(seated){stand();return;}if(pending){cancel();return;}const seat=seats.find(s=>s.id===select.value);if(seat)choose(seat);};
  function key(event:KeyboardEvent){
-  if(!portal||event.altKey||event.ctrlKey||event.metaKey||event.target instanceof Element&&event.target.closest('input,select,textarea,button,[contenteditable],dialog'))return;
+  if(!portal||event.altKey||event.ctrlKey||event.metaKey||event.target instanceof Element&&event.target.closest('input,select,textarea,[contenteditable],dialog'))return;
   if(document.querySelector('dialog[open]'))return;
   if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(event.key.toLowerCase())){cancel();stand();}
-  else if(event.key.toLowerCase()==='e'||event.key===' '){if(seated){event.preventDefault();event.stopImmediatePropagation();stand();return;}if(pending||view.contains(document.activeElement))return;if(horizontalDistance(player.position,seats.find(s=>s.id===select.value)?.approach??player.position)>.9)return;const seat=seats.find(s=>s.id===select.value);if(seat){event.preventDefault();event.stopImmediatePropagation();choose(seat);}}
+  else if(event.key.toLowerCase()==='e'||event.key===' '){if(event.target instanceof Element&&event.target.closest('button'))return;if(seated){event.preventDefault();event.stopImmediatePropagation();stand();return;}if(pending||view.contains(document.activeElement))return;if(horizontalDistance(player.position,seats.find(s=>s.id===select.value)?.approach??player.position)>.9)return;const seat=seats.find(s=>s.id===select.value);if(seat){event.preventDefault();event.stopImmediatePropagation();choose(seat);}}
  }
  function touchWalk(){if(portal){cancel();stand();}}
  function pointerDown(event:PointerEvent){if(!portal||event.button!==0)return;down=new Vector2(event.clientX,event.clientY);}
@@ -133,7 +134,7 @@ export function createCinemaSeats(options:Options){
    // Actual eye-height seating camera, slightly ahead of the face, directed at the physical screen.
    const forward=new Vector3(-Math.sin(seated.yaw),0,-Math.cos(seated.yaw));
    camera.position.copy(seated.position).addScaledVector(forward,.19);camera.position.y+=1.03;
-   const target=portal.interiorOrigin.clone().addScaledVector(forward,portal.depth/2-.28);target.y=portal.interiorOrigin.y+1.87;
+   const target=portal.interiorOrigin.clone().addScaledVector(forward,portal.depth/2-.28);target.y=portal.interiorOrigin.y+2.12;
    camera.lookAt(target);camera.updateMatrixWorld(true);
   },
   dispose(){cancel();stand();setRoom(null);window.removeEventListener('keydown',key,true);joystick?.removeEventListener('pointerdown',touchWalk,true);canvas.removeEventListener('pointerdown',pointerDown,true);canvas.removeEventListener('pointerup',pointerUp,true);canvas.removeEventListener('pointercancel',pointerCancel,true);view.remove();}
