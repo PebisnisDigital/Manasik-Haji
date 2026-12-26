@@ -1,10 +1,10 @@
-import {Box3,Matrix4,Raycaster,Vector2,Vector3} from 'three';
+import {Matrix4,Vector2,Vector3} from 'three';
 import type * as THREE from 'three';
 import type {CityPlayer,CityPortal} from './cityEngine.ts';
 import {cinemaFloorHeight,type CinemaSeat} from './cityCinemaGeometry.ts';
 import './citySeats.css';
 
-type Options={host:HTMLElement;canvas:HTMLCanvasElement;scene:THREE.Scene;camera:THREE.PerspectiveCamera;player:CityPlayer;route:(seat:CinemaSeat)=>boolean;cancelRoute:()=>void};
+type Options={host:HTMLElement;canvas:HTMLCanvasElement;scene:THREE.Scene;camera:THREE.PerspectiveCamera;player:CityPlayer};
 /** Fit the full physical 16:9 screen inside either portrait or landscape.
  * This uses the actual camera-space corners, not CSS scaling or a video overlay.
  */
@@ -24,6 +24,12 @@ export function frameCinemaView(camera:THREE.PerspectiveCamera,portal:CityPortal
 }
 const horizontalDistance=(a:THREE.Vector3,b:THREE.Vector3)=>Math.hypot(a.x-b.x,a.z-b.z);
 export function seatLabel(id:string){return 'Kursi '+id.replace(/^seat[-_:]/i,'');}
+/** Show the action only from the walkable front gap, and never select a distant chair. */
+export function nearbyCinemaSeat(seats:CinemaSeat[],position:THREE.Vector3):CinemaSeat|null{
+ let best:CinemaSeat|null=null,distance=.44;
+ for(const seat of seats){const d=horizontalDistance(position,seat.approach);if(d<=distance){best=seat;distance=d;}}
+ return best;
+}
 type Pose={root:THREE.Group;body:THREE.Group;position:THREE.Vector3;rotation:number;bodyY:number;legs:{object:THREE.Group;x:number}[];arms:{object:THREE.Group;x:number}[];shadow:{object:THREE.Object3D;visible:boolean}[];geometry:{mesh:THREE.Mesh;original:THREE.BufferGeometry;bent:THREE.BufferGeometry}[]};
 
 /** Bend the existing avatar meshes around their hip and knee pivots; no duplicate avatar or false progress. */
@@ -74,67 +80,55 @@ function restorePose(pose:Pose){
 }
 
 export function createCinemaSeats(options:Options){
- const {host,canvas,scene,camera,player,route,cancelRoute}=options;
- let seats:CinemaSeat[]=[],portal:CityPortal|null=null,pending:CinemaSeat|null=null,seated:CinemaSeat|null=null,pose:Pose|null=null;
+ const {host,canvas,scene,camera,player}=options;
+ let seats:CinemaSeat[]=[],portal:CityPortal|null=null,seated:CinemaSeat|null=null,pose:Pose|null=null;
  let lastCharacter=player.character,down:Vector2|null=null,entryFocus=false;
  const baseFov=()=>camera.aspect<.85?88:74;
  function stopEntryFocus(){if(entryFocus){entryFocus=false;camera.fov=baseFov();camera.updateProjectionMatrix();}}
  const view=document.createElement('div');view.className='cinema-seat-tools';view.hidden=true;
- const label=document.createElement('label');label.className='cinema-seat-label';label.textContent='Kursi';
- const select=document.createElement('select');select.id='cinema-seat-select';select.setAttribute('aria-label','Pilih kursi bioskop');label.append(select);
  const button=document.createElement('button');button.type='button';button.textContent='Duduk';
- const message=document.createElement('small');message.setAttribute('role','status');
- view.append(label,button,message);host.append(view);
- const ray=new Raycaster(),hit=new Vector3(),pointer=new Vector2(),box=new Box3();
- function status(text:string){message.textContent=text;message.hidden=!text;}
- function stand(){stopEntryFocus();if(pose){restorePose(pose);pose=null;}if(seated){camera.fov=baseFov();camera.updateProjectionMatrix();}seated=null;button.textContent='Duduk';select.disabled=false;canvas.dataset.cinemaSeat='';}
- function cancel(){if(pending){pending=null;cancelRoute();button.textContent='Duduk';status('');}}
- function choose(seat:CinemaSeat){
-  if(!portal||!seats.includes(seat))return false;
-  if(seated?.id===seat.id)return true;
-  stand();cancel();select.value=seat.id;pending=seat;
-  if(horizontalDistance(player.position,seat.approach)<=.26){sit(seat);return true;}
-  button.textContent='Batal';status('Menuju '+seatLabel(seat.id).toLowerCase());
-  if(!route(seat)){pending=null;button.textContent='Duduk';status('Belum dapat menuju kursi. Dekati lorong.');return false;}
-  return true;
+ view.append(button);host.append(view);
+ function refreshAction(){
+  const seat=portal?seated??nearbyCinemaSeat(seats,player.position):null;
+  if(view.hidden===!!seat)view.hidden=!seat;
+  const text=seated?'Berdiri':'Duduk',label=seated?'Berdiri':seat?'Duduk di '+seatLabel(seat.id):'Duduk';
+  if(button.textContent!==text)button.textContent=text;
+  if(button.getAttribute('aria-label')!==label)button.setAttribute('aria-label',label);
+  if(seat&&button.dataset.seat!==seat.id)button.dataset.seat=seat.id;else if(!seat&&button.dataset.seat)delete button.dataset.seat;
  }
+ function stand(){stopEntryFocus();if(pose){restorePose(pose);pose=null;}if(seated){camera.fov=baseFov();camera.updateProjectionMatrix();}seated=null;canvas.dataset.cinemaSeat='';refreshAction();}
  function sit(seat:CinemaSeat){
-  pending=null;cancelRoute();player.stop();player.clearRoute();
+  // Revalidate against the current avatar position: the button never teleports or auto-routes.
+  if(!portal||nearbyCinemaSeat(seats,player.position)?.id!==seat.id)return;
+  player.stop();player.clearRoute();
   pose=seatPose(scene,player,seat);
-  if(!pose){button.textContent='Duduk';status('Kursi belum dapat digunakan.');return;}
-  seated=seat;lastCharacter=player.character;button.textContent='Berdiri';select.disabled=true;status('');
-  canvas.dataset.cinemaSeat=seat.id;
+  if(!pose){refreshAction();return;}
+  seated=seat;lastCharacter=player.character;canvas.dataset.cinemaSeat=seat.id;refreshAction();
   canvas.focus({preventScroll:true});
  }
  function setRoom(next:CityPortal|null,nextSeats:CinemaSeat[]=[]){
   if(portal?.id===next?.id)return;
-  cancel();stand();portal=next;seats=next?nextSeats:[];entryFocus=!!next&&seats.length>0;
-  select.replaceChildren();
-  for(const seat of seats){const option=document.createElement('option');option.value=seat.id;option.textContent=seatLabel(seat.id);select.append(option);}
-  if(seats.length){const nearest=[...seats].sort((a,b)=>horizontalDistance(player.position,a.approach)-horizontalDistance(player.position,b.approach))[0];select.value=nearest.id;}
-  view.hidden=!portal||!seats.length;status('');
+  stand();portal=next;seats=next?nextSeats:[];entryFocus=!!next&&seats.length>0;refreshAction();
  }
- button.onclick=()=>{if(seated){stand();return;}if(pending){cancel();return;}const seat=seats.find(s=>s.id===select.value);if(seat)choose(seat);};
+ button.onclick=()=>{if(seated){stand();return;}const seat=nearbyCinemaSeat(seats,player.position);if(seat)sit(seat);};
  function key(event:KeyboardEvent){
   if(!portal||event.altKey||event.ctrlKey||event.metaKey||event.target instanceof Element&&event.target.closest('input,select,textarea,[contenteditable],dialog'))return;
   if(document.querySelector('dialog[open]'))return;
-  if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(event.key.toLowerCase())){cancel();stand();}
-  else if(event.key.toLowerCase()==='e'||event.key===' '){if(event.target instanceof Element&&event.target.closest('button'))return;if(seated){event.preventDefault();event.stopImmediatePropagation();stand();return;}if(pending||view.contains(document.activeElement))return;if(horizontalDistance(player.position,seats.find(s=>s.id===select.value)?.approach??player.position)>.9)return;const seat=seats.find(s=>s.id===select.value);if(seat){event.preventDefault();event.stopImmediatePropagation();choose(seat);}}
+  if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(event.key.toLowerCase()))stand();
+  else if(event.key.toLowerCase()==='e'||event.key===' '){
+   if(event.target instanceof Element&&event.target.closest('button'))return;
+   const seat=seated??nearbyCinemaSeat(seats,player.position);
+   if(!seat)return;
+   event.preventDefault();event.stopImmediatePropagation();
+   if(seated)stand();else sit(seat);
+  }
  }
- function touchWalk(){if(portal){cancel();stand();}}
+ function touchWalk(){if(portal)stand();}
  function pointerDown(event:PointerEvent){if(!portal||event.button!==0)return;down=new Vector2(event.clientX,event.clientY);}
  function pointerUp(event:PointerEvent){
   if(!portal||!down)return;const start=down;down=null;
   if(Math.hypot(event.clientX-start.x,event.clientY-start.y)>6){stopEntryFocus();return;}
-  if(seated){event.stopImmediatePropagation();event.preventDefault();return;}
-  const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;pointer.set((event.clientX-rect.left)/rect.width*2-1,-((event.clientY-rect.top)/rect.height*2-1));
-  ray.setFromCamera(pointer,camera);
-  let chosen:CinemaSeat|null=null,distance=Infinity;
-  for(const seat of seats){
-   box.min.set(seat.position.x-.31,seat.position.y-.12,seat.position.z-.31);box.max.set(seat.position.x+.31,seat.position.y+.67,seat.position.z+.31);
-   if(ray.ray.intersectBox(box,hit)){const d=ray.ray.origin.distanceTo(hit);if(d<distance){distance=d;chosen=seat;}}
-  }
-  if(chosen){event.stopImmediatePropagation();event.preventDefault();choose(chosen);}else {cancel();stopEntryFocus();}
+  if(seated){stand();}else stopEntryFocus();
  }
  function pointerCancel(){down=null;}
  window.addEventListener('keydown',key,true);
@@ -144,12 +138,12 @@ export function createCinemaSeats(options:Options){
  lookJoystick?.addEventListener('pointerdown',stopEntryFocus,true);
  canvas.addEventListener('pointerdown',pointerDown,true);canvas.addEventListener('pointerup',pointerUp,true);canvas.addEventListener('pointercancel',pointerCancel,true);
  return {
-  setRoom,stand, cancel,
+  setRoom,stand,
   get isSeated(){return !!seated;},
   /** Runs before renderer; regular route updates pause ONLY while actually sitting. */
   update(){
    if(!portal)return;
-   if(pending&&horizontalDistance(player.position,pending.approach)<=.29)sit(pending);
+   refreshAction();
    if(!seated){
     if(entryFocus){
      // As the player crosses the rear gate, look into the auditorium instead
@@ -172,6 +166,6 @@ export function createCinemaSeats(options:Options){
    camera.position.copy(seated.position).addScaledVector(forward,.19);camera.position.y+=1.03;
    frameCinemaView(camera,portal,baseFov());
   },
-  dispose(){cancel();stand();setRoom(null);window.removeEventListener('keydown',key,true);joystick?.removeEventListener('pointerdown',touchWalk,true);lookJoystick?.removeEventListener('pointerdown',stopEntryFocus,true);canvas.removeEventListener('pointerdown',pointerDown,true);canvas.removeEventListener('pointerup',pointerUp,true);canvas.removeEventListener('pointercancel',pointerCancel,true);view.remove();}
+  dispose(){stand();setRoom(null);window.removeEventListener('keydown',key,true);joystick?.removeEventListener('pointerdown',touchWalk,true);lookJoystick?.removeEventListener('pointerdown',stopEntryFocus,true);canvas.removeEventListener('pointerdown',pointerDown,true);canvas.removeEventListener('pointerup',pointerUp,true);canvas.removeEventListener('pointercancel',pointerCancel,true);view.remove();}
  };
 }

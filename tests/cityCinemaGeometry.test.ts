@@ -2,6 +2,7 @@ import {describe,expect,it} from 'vitest';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {resizeCinemaScreen,getCinemaSeats,cinemaFloorHeight} from '../src/cityCinemaGeometry.ts';
+import {nearbyCinemaSeat} from '../src/citySeats.ts';
 import type {CityInterior,CityPortal} from '../src/cityEngine.ts';
 
 /** Native auditorium geometry recipe (same dimensions, chairs and collision footprints as approved engine). */
@@ -45,17 +46,24 @@ describe('physical cinema wall-sized screen and stepped seating',()=>{
   const scale=pane.scale.clone(),count=interior.group.children.length;
   expect(resizeCinemaScreen(interior,portal)).toBe(true);expect(pane.scale).toEqual(scale);expect(interior.group.children.length).toBe(count);
  });
- for(const rotationY of [0,Math.PI])it('places all 18 independently selectable seats on 3 raised tiers, with free central aisle, yaw '+rotationY,()=>{
+ for(const rotationY of [0,Math.PI])it('places nine centered seats on three stepped tiers, with clear approach points and side aisles, yaw '+rotationY,()=>{
   const {interior,portal}=cinema(9.31,10.29,rotationY);
   expect(resizeCinemaScreen(interior,portal)).toBe(true);
   const seats=getCinemaSeats(interior,portal);
-  expect(seats.length).toBe(18);expect(new Set(seats.map(s=>s.id)).size).toBe(18);expect(new Set(seats.map(s=>s.position.y.toFixed(3))).size).toBe(3);
+  expect(seats.length).toBe(9);expect(new Set(seats.map(s=>s.id)).size).toBe(9);expect(interior.colliders).toHaveLength(9);
+  for(const row of [1,2,3]){
+   const positions=seats.filter(s=>s.id.startsWith('seat-'+row+'-')).map(s=>interior.group.worldToLocal(s.position.clone()).x);
+   expect(positions.length).toBe(3);expect(positions[0]).toBeCloseTo(-.86,6);expect(positions[1]).toBeCloseTo(0,6);expect(positions[2]).toBeCloseTo(.86,6);
+  }expect(new Set(seats.map(s=>s.position.y.toFixed(3))).size).toBe(3);
   for(const seat of seats){
    expect(seat.position.y-cinemaFloorHeight(portal,seat.position.x,seat.position.z)).toBeCloseTo(.595,6);
    expect(seat.approach.y).toBeCloseTo(0,6);expect(seat.yaw).toBe(rotationY);
    expect(interior.colliders.some(box=>seat.approach.x>box.min.x-.34&&seat.approach.x<box.max.x+.34&&seat.approach.z>box.min.z-.34&&seat.approach.z<box.max.z+.34)).toBe(false);
+   expect(nearbyCinemaSeat(seats,seat.approach)?.id).toBe(seat.id);
+   expect(nearbyCinemaSeat(seats,seat.approach.clone().add(new THREE.Vector3(4,0,0)))).toBeNull();
   }
   expect(interior.group.getObjectByName('cinema-tier-platforms')).toBeTruthy();
+  expect(interior.group.getObjectByName('cinema-stair-nosings')).toBeTruthy();
   expect(interior.group.getObjectByName('cinema-aisle-step-lights')).toBeTruthy();
  });
  it('fails closed on unrelated non-cinema geometry without modifying the room',()=>{

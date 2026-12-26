@@ -58,7 +58,7 @@ function doorState(id:string):'locked'|'available'|'complete'{return !canEnter(i
 function missionCount(){return Number(snapshot.codesReady)+Number(!!snapshot.platform)+Number(snapshot.connected)+Number(snapshot.connected&&snapshot.campaignApproved)+Number(snapshot.connected&&snapshot.campaignApproved&&snapshot.published>0);}
 function missionText(){if(snapshot.stage==='unavailable')return 'Status belum tersedia · Periksa lagi';if(snapshot.stage==='checking')return 'Memeriksa status Autojualan…';if(gameReady())return 'Autojualan aktif · Manasik tersedia';if(snapshot.stage==='codes')return 'Siapkan kode affiliate & kupon';if(snapshot.stage==='choose')return 'Pilih WhatsApp, Threads, atau Instagram';if(snapshot.platform==='instagram'&&snapshot.connected)return 'Instagram terhubung · Jadwal belum tersedia';if(snapshot.stage==='connect'||snapshot.stage==='recover')return 'Periksa koneksi akun';return 'Aktifkan jadwal Autojualan';}
 function deskLabel(id:string){return id==='lesson'&&interiorRoom?.kind==='manasik'?'Game Manasik 3D':id==='lesson'&&interiorRoom?.kind==='library'?'E-book':desks[id]??id;}
-function safeStop(){seating?.cancel();controller?.stop();controller?.clearRoute();}
+function safeStop(){controller?.stop();controller?.clearRoute();}
 function refreshEntrances(){
  if(!world)return;
  if(interiorRoom){const portal=world.portals.find(p=>p.id===interiorRoom?.id),inside=interiors.get(interiorRoom.id);
@@ -74,7 +74,7 @@ function updateMission(){
  if(interiorRoom)renderInteriorList($('practical-rooms'));else renderRoomList($('practical-rooms'));
 }
 function updateNear(entry:Entrance|null){
- near=entry?.id==='arrival'||entry?.id==='cinema-seat'?null:entry;const button=$<HTMLButtonElement>('near-enter');button.hidden=true;
+ near=entry?.id==='arrival'?null:entry;const button=$<HTMLButtonElement>('near-enter');button.hidden=true;
  if(practicalMode||destinationId||!near)return;
  if(interiorRoom&&near.id!=='exit'&&!(interiorRoom.kind==='class'&&near.id==='lesson'&&!contextFailed)){button.hidden=false;button.textContent=(interiorRoom.kind==='office'?'Temui ':'Buka ')+deskLabel(near.id);button.dataset.houseState='available';}
  else if(!interiorRoom&&roomById(near.id)&&!canEnter(near.id)){button.hidden=false;button.textContent='Gedung '+roomById(near.id)!.number+' · Terkunci';button.dataset.houseState='locked';}
@@ -199,12 +199,8 @@ async function startWorld(){
  // The park is an independent exterior adapter: the approved city engine stays unchanged.
  try{park=createCityPark(scene,world);park?.update(0,localTime.snapshot.minutes);}catch{park=null;}
  camera=new engine.PerspectiveCamera(50,1,.07,110);refreshEntrances();
- controller=engine.createCityPlayer({scene,camera,canvas,spawn:world.spawn,colliders:world.colliders,cameraColliders:world.cameraColliders,entrances:activeEntrances,bounds:world.bounds,character,arrivalRadius:id=>(roomById(id)||id==='exit'||id==='arrival'||id==='cinema-seat') ? 0.20 : 1.35,joystick:$('walk-joystick'),lookJoystick:$('look-joystick'),onNear:updateNear,onEnter:e=>{if(interiorRoom&&e.id!=='exit'&&e.id!=='cinema-seat')interactInterior(e.id);},onRoute:id=>{destinationId=id;if(id===null&&arrivalTarget){arrivalTarget=null;refreshEntrances();}updateMission();}});
- seating=createCinemaSeats({host:sceneArea,canvas,scene,camera,player:controller,route:seat=>{
-  if(!controller)return false;controller.stop();controller.clearRoute();const old=activeEntrances.findIndex(e=>e.id==='cinema-seat');if(old>=0)activeEntrances.splice(old,1);
-  activeEntrances.push({id:'cinema-seat',label:'Kursi',position:seat.approach});
-  const ok=controller.goTo('cinema-seat');if(!ok){const index=activeEntrances.findIndex(e=>e.id==='cinema-seat');if(index>=0)activeEntrances.splice(index,1);}return ok;
- },cancelRoute:()=>{controller?.stop();controller?.clearRoute();const index=activeEntrances.findIndex(e=>e.id==='cinema-seat');if(index>=0)activeEntrances.splice(index,1);}});
+ controller=engine.createCityPlayer({scene,camera,canvas,spawn:world.spawn,colliders:world.colliders,cameraColliders:world.cameraColliders,entrances:activeEntrances,bounds:world.bounds,character,arrivalRadius:id=>(roomById(id)||id==='exit'||id==='arrival') ? 0.20 : 1.35,joystick:$('walk-joystick'),lookJoystick:$('look-joystick'),onNear:updateNear,onEnter:e=>{if(interiorRoom&&e.id!=='exit')interactInterior(e.id);},onRoute:id=>{destinationId=id;if(id===null&&arrivalTarget){arrivalTarget=null;refreshEntrances();}updateMission();}});
+ seating=createCinemaSeats({host:sceneArea,canvas,scene,camera,player:controller});
  cameraSettings();resize();updateMission();resizeObserver=new ResizeObserver(resize);resizeObserver.observe(sceneArea);
  let last=performance.now(),lastDiag=0;renderer.setAnimationLoop(()=>{const now=performance.now(),dt=Math.min(.065,Math.max(0,(now-last)/1000));last=now;if(!member||document.hidden||practicalMode||dialog.open)return;
  if(!seating?.isSeated&&controller){controller.update(dt);if(world&&camera&&scene){const p=world.portals.find(p=>p.id.startsWith('ai')&&p.bounds.containsPoint(controller!.position)&&interiors.get(p.id)?.group.userData.cityCinemaTheater===true);applyCinemaFloorPose(controller,camera,scene,p,dt);}}detectCrossing();const date=new Date();localTime?.update(dt,date,camera?.position);tower?.update(date);if(localTime)park?.update(dt,localTime.snapshot.minutes,!!interiorRoom);
