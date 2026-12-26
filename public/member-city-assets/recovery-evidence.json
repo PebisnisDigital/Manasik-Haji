@@ -1,0 +1,128 @@
+{
+  "approvedSha256": "20979548057b40faa6d841f64b3ecdd7292cc84890236a7f07fb1e8d386bb4a2",
+  "engineSha256": "2c011b80e89f0472a09f4063221514d87be925b3588616e3d706202d9af62366",
+  "cssSha256": "6e61c219d7fdcc532253fa94e39f403a9df26485f4bcd145b1e9fbe630776098",
+  "sourceBytes": 656906,
+  "engineBytes": 632544,
+  "removedDemoBytes": 4452,
+  "removedDemoShellBytes": 20379,
+  "approvedDeployment": "dpl_AYP8bKTsWnKq3PN3FxoYJhzai6Vw",
+  "assets": [
+    {
+      "name": "kelas-ai-08-artikel-carousel-CaSpZHcd.webp",
+      "sha256": "ff541fc4a5fcb8defbe4ed502aba8562ecd4652f5ead2a8e4e599e4a32400138",
+      "sha1": "8faf941d03c73879a40c13ac7b64ce843f0f3abd"
+    },
+    {
+      "name": "kelas-ai-06-berita-tiap-hari-DcBNzuIJ.webp",
+      "sha256": "bf69a3a569290f44af1aa8fc1b082910328d8b16794d9d6bc836c4eb27750dbe",
+      "sha1": "b15b7ab348281dcb176510be100a50ec74b67d65"
+    },
+    {
+      "name": "favicon-Db5jpyTy.png",
+      "sha256": "39ea97806ca911d478d631bbcc3e1b5f63898a640d9ff34c31a22c7a5899be25",
+      "sha1": "9a3d75c8995a8be9a6734e4deb47d7e928bac5c1"
+    },
+    {
+      "name": "kelas-ai-05-ngonten-tiap-hari-DQLkdvy5.webp",
+      "sha256": "c98c336ced9594c764c13ae83bee56ecfb394caf28cab9f479888038b69840e6",
+      "sha1": "b940aebacebd16934072d7368e153e27bd37ad97"
+    },
+    {
+      "name": "kelas-ai-07-gambar-promosi-BeyaFCgM.webp",
+      "sha256": "44f33981404b31427958f3ec062ff0b86b06052b6fd521c198a71cc3fcb9c201",
+      "sha1": "878bdec4e61891d43988ee9c1652cb9279803023"
+    },
+    {
+      "name": "autojualan-DMdvPwJs.webp",
+      "sha256": "c886f3fb3e5c92c51884166fbdfeb293f97c63c33542d6c3ba348423944de1be",
+      "sha1": "a4ce6f21e3538f7f8e745cd08ba90da12f1e00ed"
+    },
+    {
+      "name": "kelas-ai-04-baca-bales-email-CiitoE4N.webp",
+      "sha256": "c57c438b24cab51f3170442e7565808e704146cb6cfc529bb0e168205dfd9410",
+      "sha1": "ffa8316840f9ec0d6c6be8eb0273f40aef8c89f0"
+    },
+    {
+      "name": "kelas-ai-03-web-membership-C-uzfpE4.webp",
+      "sha256": "4f839cacbb064dc85982f02eb8b3c4e1f08021ab2e4c45ce62c9c18baf3a6a00",
+      "sha1": "885332e3e6a4fcc5e17c2189a884702b5f8440de"
+    },
+    {
+      "name": "kelas-ai-02-karyawan-chatgpt-CJIXeWCE.webp",
+      "sha256": "ecdf29889c3c257caede06cb711b99b158e7bb5b5634d1075d8f53a9a6ea7fe9",
+      "sha1": "bc3126e43aae28b4fa1748ea5fea7f81c60a086a"
+    },
+    {
+      "name": "kelas-ai-01-chatgpt-plus-DuM1O5sW.webp",
+      "sha256": "48e58d115302dc3eb0c30e596afc7fb243f504c0bc2f3d427e1ff8d22d688255",
+      "sha1": "df8a67ddbe40cd59bacaabb5163193d1c663cd00"
+    },
+    {
+      "name": "city.css",
+      "sha256": "6e61c219d7fdcc532253fa94e39f403a9df26485f4bcd145b1e9fbe630776098"
+    }
+  ],
+  "substitutions": [
+    {
+      "from": "PILIH PETUGAS  •  MODE DEMO",
+      "to": "PILIH PETUGAS",
+      "count": 1
+    },
+    {
+      "from": "Pratinjau ruang`",
+      "to": "Daftar bonus`",
+      "count": 1
+    },
+    {
+      "from": "Demo Perpustakaan",
+      "to": "Perpustakaan",
+      "count": 1
+    },
+    {
+      "from": "Pratinjau gerbang",
+      "to": "Panduan pelatihan",
+      "count": 1
+    },
+    {
+      "from": "Demo Manasik 3D",
+      "to": "Manasik 3D",
+      "count": 1
+    },
+    {
+      "from": "Pratinjau ruangan",
+      "to": "Panduan belajar",
+      "count": 2
+    },
+    {
+      "from": "Materi belum terhubung",
+      "to": "Buka daftar materi",
+      "count": 1
+    },
+    {
+      "from": "Demo Rumah ",
+      "to": "Materi Rumah ",
+      "count": 1
+    },
+    {
+      "from": "PRATINJAU • MATERI BELUM TERHUBUNG",
+      "to": "BUKA DAFTAR MATERI",
+      "count": 1
+    },
+    {
+      "from": "Pratinjau akses permainan",
+      "to": "Akses permainan",
+      "count": 1
+    },
+    {
+      "from": "Mulai Game Manasik Haji (demo)",
+      "to": "Mulai Game Manasik Haji",
+      "count": 1
+    },
+    {
+      "from": "Demo Studio ",
+      "to": "Materi Studio ",
+      "count": 1
+    }
+  ]
+}

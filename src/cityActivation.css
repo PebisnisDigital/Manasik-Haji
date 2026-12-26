@@ -1,0 +1,96 @@
+.city-activation {
+  min-width: 0;
+  width: 100%;
+  color: #191919;
+  color-scheme: light;
+  font: 400 14px/1.55 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+.city-activation header { margin-bottom: 12px; }
+.city-activation h2 { font-size: clamp(18px, 4.5vw, 23px); margin: 0 0 7px; font-weight: 850; line-height: 1.25; }
+.city-activation-description { margin: 0; color: #39352f; }
+.city-activation-note {
+  padding: 10px 12px;
+  background: #fff8d0;
+  border: 1px solid #e0cc74;
+  border-radius: 9px;
+  margin: 0 0 10px;
+  color: #3b3319;
+  font-size: 13px;
+}
+html body .city-activation .memberThreadsContent {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  background: #fff;
+  padding: 0 !important;
+  overflow: visible;
+  font-size: 14px;
+  color: #191919;
+}
+.city-activation .autojualanContent .autoTargets { max-height: none; overflow: visible; }
+.city-activation .autojualanContent progress { accent-color: #ffd520 !important; }
+/* Keep destructive actions below normal monitoring for newer browsers. */
+.city-activation .autojualanContent .autoTargets:has(progress) { display: flex; flex-direction: column; gap: 5px; }
+.city-activation .autojualanContent .autoTargets:has(progress) .disconnect { order: 1; }
+.city-activation .autojualanContent .threadsNote { color: #40382d; font-size: 13px; line-height: 1.5; }
+.city-activation .autojualanContent .autoCardStatus { font-size: 12px; }
+.city-activation button,
+.city-activation a.city-activation-access {
+  box-sizing: border-box;
+  touch-action: manipulation;
+  min-height: 44px;
+  font: 750 14px/1.3 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+html body .city-activation .autojualanContent button.autoCodeCTA,
+.city-activation button.city-activation-primary {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  color: #171717 !important;
+  background: #ffd520 !important;
+  border: 1px solid #171717 !important;
+  border-radius: 8px;
+  padding: 10px;
+  font-weight: 850;
+  cursor: pointer;
+}
+html body .city-activation .autojualanContent button.autoConnect:not(.autoDisconnect) {
+  color: #fff !important;
+  background: #171717 !important;
+  border: 1px solid #171717 !important;
+  min-height: 44px !important;
+}
+html body .city-activation .autojualanContent button.autoConnect.whatsapp:not(.autoDisconnect) {
+  background: #176a40 !important;
+  border-color: #176a40 !important;
+}
+html body .city-activation .autojualanContent button.autoConnect.autoDisconnect {
+  color: #9a2921 !important;
+  background: #fff !important;
+  border: 1px solid #c9a09a !important;
+}
+.city-activation button.city-activation-secondary {
+  display: block;
+  width: 100%;
+  background: #fff;
+  color: #332e25;
+  border: 1px solid #c3b9a7;
+  padding: 10px;
+  border-radius: 8px;
+  margin-top: 12px;
+  cursor: pointer;
+}
+.city-activation a.city-activation-access {
+  display: grid;
+  align-items: center;
+  text-align: center;
+  margin-top: 8px;
+  color: #26211b;
+  text-decoration: underline;
+}
+.city-activation button:focus-visible, .city-activation a:focus-visible {
+  outline: 3px solid #171717;
+  outline-offset: 2px;
+}

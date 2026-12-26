@@ -1,0 +1,123 @@
+import { timeoutSignal } from './requestTimeout.ts';
+import { lobbyAccess } from './autojualanLobbyAccess.ts';
+import { loadMemberMission } from './memberMissionState.ts';
+import { STAR_BASE, uniqueStars } from './ticketProgress.ts';
+
+export type CityBonusRoom = 'manasik'|'ai01'|'ai02'|'ai03'|'ai04'|'ai05'|'ai06'|'ai07'|'ai08'|'library';
+type LessonRoom = Exclude<CityBonusRoom,'manasik'|'library'>;
+type Preview = {title:string; cover:string; description?:string};
+/** These are existing promotional previews, not published course files. */
+export const lessonPreviews: Readonly<Record<LessonRoom,Preview>> = {
+ ai01:{title:'Cara Dapat ChatGPT Plus Gratis?',cover:'kelas-ai-01-chatgpt-plus.webp',description:'Pelajari cara mengecek promo resmi dan kelayakan akun; akses gratis mengikuti ketentuan penyedia.'},
+ ai02:{title:'Cara Bikin Karyawan AI Pake ChatGPT',cover:'kelas-ai-02-karyawan-chatgpt.webp',description:'Bikin asisten ChatGPT untuk tugas berulang, seperti menulis caption atau menyiapkan balasan pelanggan.'},
+ ai03:{title:'Cara Bikin Web Membership dengan Pembayaran Otomatis',cover:'kelas-ai-03-web-membership.webp',description:'Bikin halaman daftar, checkout, dan akses member yang terbuka setelah pembayaran terverifikasi.'},
+ ai04:{title:'Baca & Bales Email Dikerjain AI',cover:'kelas-ai-04-baca-bales-email.webp',description:'Ringkas email masuk, pilah yang penting, dan siapkan draf balasan untuk kamu cek.'},
+ ai05:{title:'Cara Nyuruh AI Ngonten Terus Tiap Hari',cover:'kelas-ai-05-ngonten-tiap-hari.webp',description:'Belajar mengolah satu ide jadi konten seminggu untuk berbagai kanal.'},
+ ai06:{title:'Nyuruh AI Kirimin Berita Tiap Hari',cover:'kelas-ai-06-berita-tiap-hari.webp',description:'Atur ringkasan berita harian sesuai topik dan jam yang kamu pilih, lengkap dengan sumber.'},
+ ai07:{title:'Cara Nyuruh AI Buatin Gambar Promosi',cover:'kelas-ai-07-gambar-promosi.webp',description:'Ubah foto produk dari HP jadi poster untuk Status WhatsApp dan feed Instagram.'},
+ ai08:{title:'Suruh AI Ubah Artikel Jadi Carousel Instagram',cover:'kelas-ai-08-artikel-carousel.webp',description:'Ringkas satu artikel jadi satu cover dan lima slide carousel yang siap diunggah.'},
+};
+export const ebookPreviews:readonly Preview[]=[
+ {title:'Trik Jualan Efektif di WhatsApp',cover:'bonus-ebook-whatsapp-sampul.png'},
+ {title:'Rahasia Passive Income dari Produk Digital',cover:'bonus-ebook-passive-income-sampul.png'}
+];
+type RecordData = Record<string,unknown>;
+const object=(x:unknown):x is RecordData=>typeof x==='object'&&x!==null&&!Array.isArray(x);
+type Member={id:string;program:'hajj'|'umrah'};
+export function verifiedBonusMember(data:unknown):Member|null{
+ if(!object(data)||!object(data.registration))return null;
+ const r=data.registration;
+ return r.status==='approved'&&r.access_suspended===false&&typeof r.id==='string'&&/^HJ-[A-F0-9]{12}$/.test(r.id)
+  &&(r.program==='hajj'||r.program==='umrah')?{id:r.id,program:r.program}:null;
+}
+export async function getCityGameAccess(fetcher:typeof fetch=fetch):Promise<'active'|'locked'|'unavailable'>{
+ // Same read-only readiness checks as the existing AUTOJUALAN lobby. Share the
+ // responses within a refresh to avoid inconsistent snapshots and repeated requests.
+ const cache=new Map<string,Promise<Response>>();
+ const shared:typeof fetch=async(input,init)=>{
+  const key=String(input);let request=cache.get(key);
+  if(!request){request=fetcher(input,init);cache.set(key,request);}
+  return (await request).clone();
+ };
+ const [access,mission]=await Promise.all([lobbyAccess(shared),loadMemberMission(shared)]);
+ if(access==='unavailable'||mission.stage==='unavailable')return 'unavailable';
+ return access==='active'&&mission.connected&&mission.campaignApproved&&(mission.stage==='active'||mission.stage==='complete')?'active':'locked';
+}
+export function savedGameStars(data:unknown):number|null {
+ if(!object(data)||!Object.hasOwn(data,'progress'))return null;
+ if(data.progress===null)return 0;
+ if(!object(data.progress)||!object(data.progress.snapshot))return null;
+ const raw=data.progress.snapshot[STAR_BASE];
+ if(raw===undefined)return 0;
+ if(typeof raw!=='string')return null;
+ try{const stars:unknown=JSON.parse(raw);return Array.isArray(stars)?uniqueStars(stars).length:null;}catch{return null;}
+}
+const el=<K extends keyof HTMLElementTagNameMap>(tag:K,text?:string)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;};
+function previewCard(preview:Preview){
+ const card=el('article'),image=el('img');
+ image.src='/lp3-media/'+preview.cover;image.alt='Sampul '+preview.title;image.loading='lazy';image.decoding='async';
+ image.style.width='100%';image.style.maxWidth='520px';image.style.height='auto';
+ card.append(el('h3',preview.title),image);
+ if(preview.description)card.append(el('p',preview.description));
+ card.append(el('strong','Materi belum tersedia'),el('p','Sampul ini adalah pratinjau, bukan materi yang dapat diunduh atau dinyatakan selesai.'));
+ return card;
+}
+/** No localStorage, fake completion, external URLs, or data mutations. */
+export function openCityBonus(host:HTMLElement,roomId:CityBonusRoom):()=>void{
+ let active=true, seq=0;
+ const panel=el('section');panel.className='city-bonus';
+ const heading=el('h2',roomId==='manasik'?'Game Manasik 3D':roomId==='library'?'Perpustakaan E-book':'Kelas AI');
+ const status=el('p','Memeriksa akses bonus…');status.setAttribute('role','status');
+ const content=el('div'),retry=el('button','Periksa kembali');retry.type='button';retry.hidden=true;
+ panel.append(heading,status,content,retry);host.replaceChildren(panel);
+ async function refresh(){
+  const generation=++seq;const current=()=>active&&generation===seq;
+  content.replaceChildren();retry.hidden=true;status.textContent='Memeriksa akses bonus…';
+  let member:Member|null;
+  try{
+   const response=await fetch('/api/registration',{credentials:'same-origin',cache:'no-store',signal:timeoutSignal(10000)});
+   if(!response.ok)throw Error('Session unavailable');
+   member=verifiedBonusMember(await response.json());
+  }catch{if(current()){status.textContent='Akses belum dapat diperiksa. Coba lagi.';retry.hidden=false;}return;}
+  if(!current())return;
+  if(!member){status.textContent='Akses member aktif diperlukan. Masuk dengan Magic Link pribadi.';retry.hidden=false;return;}
+  if(roomId==='library'){status.textContent='Akses member aktif. File e-book belum tersedia.';content.append(...ebookPreviews.map(previewCard));return;}
+  if(roomId!=='manasik'){
+   if(!Object.hasOwn(lessonPreviews,roomId)){status.textContent='Ruang bonus tidak tersedia.';return;}
+   status.textContent='Akses member aktif. Materi kelas belum tersedia.';
+   content.append(previewCard(lessonPreviews[roomId]));return;
+  }
+  status.textContent='Memeriksa status aktivasi AUTOJUALAN…';
+  const access=await getCityGameAccess();
+  if(!current())return;
+  if(access!=='active'){
+   status.textContent=access==='locked'?'Aktifkan AUTOJUALAN di WhatsApp Status atau Threads untuk membuka bonus game.':'Status aktivasi belum dapat diperiksa.';
+   retry.hidden=false;return;
+  }
+  status.textContent='Bonus game tersedia. Lanjutkan sesi latihan manasik Anda.';
+  const launch=el('a','Masuk Game Manasik 3D');launch.href='/district.html?board=magic';
+  // Recheck server-provided activation at the point of navigation, not a
+  // possibly stale local game-ready flag. The destination retains its gate.
+  launch.onclick=async event=>{
+   event.preventDefault();if(!current()||launch.getAttribute('aria-busy')==='true')return;
+   launch.setAttribute('aria-busy','true');
+   const stillReady=await getCityGameAccess();
+   if(!current())return;
+   launch.removeAttribute('aria-busy');
+   if(stillReady==='active')location.assign('/district.html?board=magic');
+   else void refresh();
+  };
+  content.append(launch);
+  retry.hidden=false;
+  if(member.program!=='hajj')return;
+  const progress=el('p','Memeriksa bintang latihan yang tersimpan…');content.append(progress);
+  try{
+   const response=await fetch('/api/registration/progress-get',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({member_id:member.id}),signal:timeoutSignal(9000)});
+   const stars=response.ok?savedGameStars(await response.json()):null;
+   if(current())progress.textContent=stars===null?'Cadangan progres belum dapat diperiksa.':'Bintang latihan tersimpan di server: '+stars+' / 12. Lihat progres dan sertifikat di dalam game.';
+  }catch{if(current())progress.textContent='Cadangan progres belum dapat diperiksa.';}
+ }
+ retry.onclick=()=>void refresh();
+ void refresh();
+ return ()=>{active=false;seq++;panel.remove();};
+}
