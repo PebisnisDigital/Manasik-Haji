@@ -216,7 +216,7 @@ export function hajjiBrand():Plugin{
  return {name:'hajji-ivory-gold-brand',enforce:'pre',
   transform(code,id){const path=id.split('?')[0]!.replace(/\\/g,'/');if(!path.includes('/src/')||path.includes('/node_modules/'))return;
    // Member Area owns its black/white/yellow art. Leave all Haji / District legacy transformations unchanged.
-   if(/\/src\/(?:cityActivation|cityMember|cityBonusVideo)\.css$/.test(path))return;
+   if(/\/src\/(?:cityActivation|cityMember|cityBonusVideo|cityCinema)\.css$/.test(path))return;
    if(path.endsWith('.css')){
     // Keep the shared legacy CSS branded, but never recolor the explicit superadmin theme.
     const boundary=path.endsWith('/src/admin.css')?code.indexOf('/* AUTOJUALAN black, white and yellow admin theme'):-1;
