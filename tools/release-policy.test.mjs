@@ -816,6 +816,20 @@ test('owner city pilot shell grants no access until exact Node owner check',asyn
   suspended=true;const revoked=await callApi(ownerCookie+'; city_owner_pilot=1');assert.equal(revoked.status,404);assert.equal(revoked.headers['Set-Cookie'],undefined);
  }finally{globalThis.fetch=originalFetch;keys.forEach((k,i)=>{if(old[i]===undefined)delete process.env[k];else process.env[k]=old[i];});}
 });
+test('distinct owner route is reserved, inert, canonical-only and never legacy navigation',async()=>{
+ const canonical='https://autojualan.biz.id',cookie='manasik_registration='+'a'.repeat(64);
+ for(const path of ['/uji-kota','/uji-kota/','/uji-kota.html','/UJI-KOTA']){
+  const url=new URL(canonical+path);assert.equal(classify(url).protected,true);assert.equal(referralSlug(url),null);assert.equal(trafficTarget(url),null);
+ }
+ for(const url of [canonical+'/uji-kota',canonical+'/uji-kota?refresh=1',canonical+'/member-area?uji-kota=1']){
+  assert.equal(pilotRequested(new URL(url)),true);
+  const denied=await middleware(new Request(url));assert.equal(denied.status,404);
+  const result=await middleware(new Request(url,{headers:{cookie}}));assert.equal(new URL(result.headers.get('x-middleware-rewrite')).pathname,'/member-city.html');assert.equal(result.headers.get('set-cookie'),null);assert.match(result.headers.get('cache-control'),/no-store/);
+ }
+ for(const url of [canonical+'/uji-kota?access=1',canonical+'/uji-kota?mode=praktis',canonical+'/uji-kota?uji-kota=1',canonical+'/uji-kota/',canonical+'/uji-kota.html','https://hajji.digital/uji-kota']){
+  assert.equal(pilotRequested(new URL(url)),false);const response=await middleware(new Request(url,{headers:{cookie}}));assert.equal(response.status,404);
+ }
+});
 test('pilot marker blocks all write operations without changing ordinary API behavior',()=>{
  const c='manasik_registration=fixture; city_owner_pilot=1';
  assert.equal(pilotMarker(c),true);assert.match(pilotCookie(false),/Max-Age=0/);
