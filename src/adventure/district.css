@@ -181,3 +181,26 @@ html[data-hajji-game=flat] body .memberSupportContent .memberSupportRetry{backgr
  html[data-hajji-game=flat] body .districtHud .topRight.memberHudLabeled{max-width:calc(100% - 106px)!important;column-gap:5px!important;row-gap:16px!important}
  html[data-hajji-game=flat] body .districtHud .topRight.memberHudLabeled :is(#gameAffiliateButton,#gameCommissionButton,#gameThreadsButton,#gameSupportButton,#gameBankButton,#gameCharacterButton,#pauseButton,#districtFullscreen){width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important}
 }
+
+/* Keep existing action buttons discoverable without colliding tiny captions.
+   Caption aliases are visual only: button aria-label, title and actions remain. */
+html[data-hajji-game=flat] body .districtHud .topRight.memberHudLabeled{
+ column-gap:19px!important;row-gap:23px!important;padding-inline:8px;
+}
+html[data-hajji-game=flat] body .districtHud .topRight.memberHudLabeled > button[data-hud-label]::after{
+ width:64px!important;max-width:64px!important;white-space:nowrap!important;text-align:center;
+ font:650 10px/1.2 system-ui,sans-serif!important;
+}
+html[data-hajji-game=flat] body .districtHud .topRight.memberHudLabeled #gameThreadsButton[data-hud-label]::after{font-size:9px!important}
+html[data-hajji-game=flat] body .districtHud .topRight.memberHudLabeled #gameBankButton[data-hud-label]::after{content:"Konten";font-size:10px!important}
+@media(max-width:650px){
+ html[data-hajji-game=flat] body .districtHud .topRight.memberHudLabeled{
+  padding-inline:0;column-gap:9px!important;row-gap:18px!important;
+ }
+ html[data-hajji-game=flat] body .districtHud .topRight.memberHudLabeled > button[data-hud-label]::after{
+  width:50px!important;max-width:50px!important;font-size:9px!important;
+ }
+ html[data-hajji-game=flat] body .districtHud .topRight.memberHudLabeled #gameThreadsButton[data-hud-label]::after{content:"Aktivasi";font-size:9px!important}
+ html[data-hajji-game=flat] body .districtHud .topRight.memberHudLabeled #pauseButton[data-hud-label]::after{content:"Menu";font-size:9px!important}
+ html[data-hajji-game=flat] body .districtHud .topRight.memberHudLabeled #gameBankButton[data-hud-label]::after{font-size:9px!important}
+}
