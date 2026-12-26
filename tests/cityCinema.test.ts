@@ -19,10 +19,11 @@ describe('in-world cinema screen projection',()=>{
  });
  it('finds only the exact cinema plane rather than unrelated props',()=>{
   const depth=10.29;
-  const plane={isMesh:true,geometry:{type:'PlaneGeometry',parameters:{height:2.15,width:6.93}},position:{x:0,y:2.25,z:-depth/2+0.477}};
+  const plane={isMesh:true,geometry:{type:'PlaneGeometry',parameters:{height:2.15,width:6.93}},position:{x:0,y:2.12,z:-depth/2+0.477},userData:{cityCinema16x9:true}};
   const wrong={...plane,position:{x:0,y:2.54,z:depth/2-.055}};
-  const building={group:{children:[wrong,plane]}} as unknown as CityInterior;
+  const unadapted={...plane,userData:{}};
+  const building={group:{children:[wrong,unadapted,plane]}} as unknown as CityInterior;
   expect(findCinemaScreen(building,{depth} as CityPortal)).toBe(plane);
-  expect(findCinemaScreen({group:{children:[wrong]}} as unknown as CityInterior,{depth} as CityPortal)).toBeNull();
+  expect(findCinemaScreen({group:{children:[wrong,unadapted]}} as unknown as CityInterior,{depth} as CityPortal)).toBeNull();
  });
 });
