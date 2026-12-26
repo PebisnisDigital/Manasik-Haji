@@ -1,4 +1,5 @@
 import type * as THREE from 'three';
+import {AddEquation,CustomBlending,ZeroFactor} from 'three';
 import type {CityEngine,CityInterior,CityPortal} from './cityEngine.ts';
 import {lessonExampleVideo} from './cityBonus.ts';
 import './cityCinema.css';
@@ -35,12 +36,20 @@ export function findCinemaScreen(interior:CityInterior,portal:CityPortal):Screen
 }
 
 export type CityCinema={update(camera:THREE.PerspectiveCamera):void;dispose():void};
-export function mountCityCinema(host:HTMLElement,engine:CityEngine,interior:CityInterior,portal:CityPortal,title:string):CityCinema|null{
+export function mountCityCinema(host:HTMLElement,engine:CityEngine,interior:CityInterior,portal:CityPortal,title:string,onControlMode?:()=>void):CityCinema|null{
  const found=findCinemaScreen(interior,portal),example=lessonExampleVideo(portal.id);
- if(!found||!example)return null;
+ if(!found||found.userData.cityCinema16x9!==true||!example)return null;
  const screen:ScreenMesh=found;
  const {width:worldWidth,height:worldHeight}=screen.geometry.parameters;
- const height=480,width=height*worldWidth/worldHeight;
+ // The 3D frame has been resized to 16:9; use native player dimensions without sidebars.
+ const height=480,width=height*16/9;
+ const originalMaterial=screen.material,originalOrder=screen.renderOrder;
+ if(Array.isArray(originalMaterial))return null;
+ // A depth-tested clear of RGBA, drawn after opaque world/characters. The DOM video
+ // sits UNDER the WebGL canvas and is only visible through these screen pixels.
+ const hole=originalMaterial.clone();hole.transparent=true;hole.depthTest=true;hole.depthWrite=false;hole.colorWrite=true;hole.opacity=1;hole.alphaTest=0;
+ hole.blending=CustomBlending;hole.blendEquation=AddEquation;hole.blendSrc=ZeroFactor;hole.blendDst=ZeroFactor;
+ hole.blendEquationAlpha=AddEquation;hole.blendSrcAlpha=ZeroFactor;hole.blendDstAlpha=ZeroFactor;
  const root=document.createElement('div');root.className='city-cinema-screen';root.dataset.room=portal.id;
  root.style.width=width+'px';root.style.height=height+'px';root.style.visibility='hidden';
  const iframe=document.createElement('iframe');iframe.title='Video contoh — '+title;iframe.referrerPolicy='origin';
@@ -48,17 +57,31 @@ export function mountCityCinema(host:HTMLElement,engine:CityEngine,interior:City
  iframe.src=example.embed+'&autoplay=1&mute=1';
  const label=document.createElement('span');label.className='city-cinema-label';label.textContent='VIDEO CONTOH';
  const fallback=document.createElement('a');fallback.className='city-cinema-fallback';fallback.textContent='Buka di YouTube';fallback.href=example.watch;fallback.target='_blank';fallback.rel='noopener noreferrer';
- root.append(iframe,label,fallback);host.append(root);
- const originalVisible=screen.visible;
+ const toolbar=document.createElement('div');toolbar.className='city-cinema-toolbar';toolbar.hidden=true;
+ const controls=document.createElement('button');controls.className='city-cinema-controls';controls.type='button';controls.textContent='Kontrol video';controls.setAttribute('aria-pressed','false');
+ fallback.hidden=true;toolbar.append(controls,fallback);root.append(iframe,label);host.append(root,toolbar);
+ const canvas=host.querySelector<HTMLCanvasElement>('#city-canvas');
+ let interactive=false;
+ function setInteractive(enabled:boolean,restoreFocus=false){
+  interactive=enabled;host.classList.toggle('city-cinema-interactive',enabled);controls.setAttribute('aria-pressed',String(enabled));
+  controls.textContent=enabled?'Kembali bermain':'Kontrol video';fallback.hidden=!enabled;iframe.tabIndex=enabled?0:-1;
+  if(enabled){onControlMode?.();iframe.focus();}
+  else if(restoreFocus)canvas?.focus();
+ }
+ controls.onclick=()=>setInteractive(!interactive,true);
+ iframe.tabIndex=-1;
  const corners=[
-  new engine.Vector3(-worldWidth/2,worldHeight/2,0.002),
-  new engine.Vector3(worldWidth/2,worldHeight/2,0.002),
-  new engine.Vector3(worldWidth/2,-worldHeight/2,0.002),
-  new engine.Vector3(-worldWidth/2,-worldHeight/2,0.002),
+  new engine.Vector3(-worldWidth/2,worldHeight/2,0),
+  new engine.Vector3(worldWidth/2,worldHeight/2,0),
+  new engine.Vector3(worldWidth/2,-worldHeight/2,0),
+  new engine.Vector3(-worldWidth/2,-worldHeight/2,0),
  ];
  const cameraPosition=new engine.Vector3(),worldCorner=new engine.Vector3(),face=new engine.Vector3();
  let disposed=false;
- const hide=()=>{root.style.visibility='hidden';screen.visible=originalVisible;};
+ function setHole(active:boolean){
+  screen.material=active?hole:originalMaterial;screen.renderOrder=active?10000:originalOrder;
+ }
+ const hide=()=>{root.style.visibility='hidden';toolbar.hidden=true;setHole(false);if(interactive)setInteractive(false,true);};
  function update(camera:THREE.PerspectiveCamera){
   if(disposed)return;
   const W=host.clientWidth,H=host.clientHeight;
@@ -78,8 +101,8 @@ export function mountCityCinema(host:HTMLElement,engine:CityEngine,interior:City
   // Guard against degenerate or near-plane projection, then use native perspective CSS.
   const matrix=screenHomography(points as Quad,width,height);
   if(!matrix){hide();return;}
-  root.style.transform='matrix3d('+matrix.join(',')+')';root.style.visibility='visible';
-  screen.visible=false;
+  root.style.transform='matrix3d('+matrix.join(',')+')';root.style.visibility='visible';toolbar.hidden=false;
+  setHole(true);
  }
- return {update,dispose(){if(disposed)return;disposed=true;root.remove();screen.visible=originalVisible;}};
+ return {update,dispose(){if(disposed)return;disposed=true;setHole(false);if(interactive)setInteractive(false,true);root.remove();toolbar.remove();hole.dispose();}};
 }

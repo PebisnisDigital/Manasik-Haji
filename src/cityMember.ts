@@ -9,6 +9,7 @@ import {loadCityEngine,type CityEngine,type CityWorld,type CityPlayer,type CityI
 import {applyCityPalette} from './cityPalette.ts';
 import './cityMember.css';
 import {mountCityCinema,type CityCinema} from './cityCinema.ts';
+import {resizeCinemaScreen} from './cityCinemaGeometry.ts';
 
 type RoomId='office'|CityBonusRoom;
 type Room={id:RoomId;number:string;title:string;short:string;kind:'office'|'manasik'|'class'|'library';description:string;items:string[]};
@@ -39,7 +40,7 @@ function syncCinema(){
  if(!member||!interiorRoom||interiorRoom.kind!=='class'||contextFailed||practicalMode||!engine||!world||document.hidden){closeCinema();return;}
  if(cinema)return;
  const portal=world.portals.find(p=>p.id===interiorRoom?.id),interior=interiors.get(interiorRoom.id);
- if(portal&&interior)cinema=mountCityCinema(sceneArea,engine,interior,portal,interiorRoom.title);
+ if(portal&&interior)cinema=mountCityCinema(sceneArea,engine,interior,portal,interiorRoom.title,safeStop);
 }
 let snapshot:MissionSnapshot={stage:'checking',codesReady:false,connected:false,campaignApproved:false,published:0,total:0},activationAccess:LobbyAccess='checking';
 const gameReady=()=>activationAccess==='active'&&snapshot.connected&&snapshot.campaignApproved&&(snapshot.stage==='active'||snapshot.stage==='complete');
@@ -181,10 +182,10 @@ function resize(){if(!renderer||!camera||sceneArea.hidden)return;const w=Math.ma
 async function startWorld(){
  if(!member||started||working)return;working=true;
  try{engine=await loadCityEngine();if(!member||disposed)return;
- scene=new engine.Scene();renderer=new engine.WebGLRenderer({canvas,antialias:true,powerPreference:'low-power'});renderer.outputColorSpace=engine.SRGBColorSpace;renderer.toneMapping=0;
+ scene=new engine.Scene();renderer=new engine.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});renderer.outputColorSpace=engine.SRGBColorSpace;renderer.toneMapping=0;
  world=engine.createCityWorld(scene);localTime=engine.createLocalTime(scene,{autoUpdate:false});tower=engine.createClockTower(scene);world.colliders.push(...tower.colliders);world.cameraColliders.push(...tower.colliders);
  localTime.update(0,new Date());tower.update(new Date());const clock=scene.getObjectByName('city-clock-tower'),hour=clock?.getObjectByName('hour-hand-0'),minute=clock?.getObjectByName('minute-hand-0');
- for(const portal of world.portals){const r=roomById(portal.id);if(!r)continue;const inside=engine.createCityInterior(r,portal.interiorOrigin,portal.rotationY,{width:portal.width,depth:portal.depth});interiors.set(portal.id,inside);scene.add(inside.group);world.colliders.push(...inside.colliders);world.cameraColliders.push(...inside.colliders);}
+ for(const portal of world.portals){const r=roomById(portal.id);if(!r)continue;const inside=engine.createCityInterior(r,portal.interiorOrigin,portal.rotationY,{width:portal.width,depth:portal.depth});if(r.kind==='class')resizeCinemaScreen(inside,portal);interiors.set(portal.id,inside);scene.add(inside.group);world.colliders.push(...inside.colliders);world.cameraColliders.push(...inside.colliders);}
  applyCityPalette(scene,world,tower,interiors.values(),localTime);
  camera=new engine.PerspectiveCamera(50,1,.07,110);refreshEntrances();
  controller=engine.createCityPlayer({scene,camera,canvas,spawn:world.spawn,colliders:world.colliders,cameraColliders:world.cameraColliders,entrances:activeEntrances,bounds:world.bounds,character,arrivalRadius:id=>(roomById(id)||id==='exit'||id==='arrival') ? 0.20 : 1.35,joystick:$('walk-joystick'),lookJoystick:$('look-joystick'),onNear:updateNear,onEnter:e=>{if(interiorRoom&&e.id!=='exit')interactInterior(e.id);},onRoute:id=>{destinationId=id;if(id===null&&arrivalTarget){arrivalTarget=null;refreshEntrances();}updateMission();}});
