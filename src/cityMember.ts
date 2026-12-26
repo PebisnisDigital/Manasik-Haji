@@ -2,8 +2,7 @@ import type * as THREE from 'three';
 import {checkCityAccess,type CityPaidMember} from './cityMemberAccess.ts';
 import {loadMemberMission,type MissionSnapshot} from './memberMissionState.ts';
 import {lobbyAccess,type LobbyAccess} from './autojualanLobbyAccess.ts';
-import type {CityActivationPlatform} from './cityActivation.ts';
-import {timeoutSignal} from './requestTimeout.ts';
+import {mountCityActivation,type CityActivationPlatform} from './cityActivation.ts';
 import {openCityBusinessMenu,type CityBusinessView} from './cityBusinessMenu.ts';
 import {openCityBonus,lessonPreviews,type CityBonusRoom} from './cityBonus.ts';
 import {loadCityEngine,type CityEngine,type CityWorld,type CityPlayer,type CityInterior} from './cityEngine.ts';
@@ -73,9 +72,9 @@ function panel(title:string,description=''){showDialog(title,description);const 
 function legacyLink(){const a=document.createElement('a');a.className='city-legacy-link';a.href='/member-area?mode=praktis';a.textContent='Member area ringan';return a;}
 function openActivation(platform?:CityActivationPlatform){
  if(!member)return;showDialog('Aktivasi AUTOJUALAN');const content=document.createElement('div');$('dialog-body').append(content);
- const heading=document.createElement('strong');heading.textContent=platform==='instagram'?'Instagram segera hadir':platform==='whatsapp'?'Bu Salma · WhatsApp':platform==='threads'?'Pak Hasan · Threads':'Status AUTOJUALAN';const note=document.createElement('p');note.textContent='Uji pemilik · baca saja. Koneksi, izin publikasi, jadwal, pembayaran dan pengubahan data tidak tersedia.';const state=document.createElement('p');state.textContent=missionText();const b=makeButton('pilot-refresh-activation','Periksa status',()=>void refreshState(true).then(()=>{if(dialog.open&&content.isConnected)state.textContent=missionText();}));content.append(heading,note,state,b);
+ const activation=mountCityActivation(content,{onClose:closeDialog,onStateChange:()=>void refreshState(true)});cleanupPanel=()=>activation.close();void activation.open(platform);
 }
-function openBonus(r:Room){if(!member||r.id==='office')return;showDialog('Gedung '+r.number+' · '+r.title);const content=document.createElement('div');$('dialog-body').append(content);if(r.id==='manasik'){const status=document.createElement('p');status.textContent=gameReady()?'Syarat aktivasi server terpenuhi. Game asli tidak dibuka dalam uji baca saja.':'Akses game menunggu aktivasi AUTOJUALAN yang terverifikasi. Tidak ada aktivasi simulasi.';content.append(status);return;}cleanupPanel=openCityBonus(content,r.id);}
+function openBonus(r:Room){if(!member||r.id==='office')return;showDialog('Gedung '+r.number+' · '+r.title);const content=document.createElement('div');$('dialog-body').append(content);cleanupPanel=openCityBonus(content,r.id);}
 function showLocked(id:string){const r=roomById(id);if(!r)return;safeStop();destinationId=null;updateMission();if(r.id==='manasik'){openBonus(r);$('dialog-body').append(makeButton('go-activation','Buka aktivasi AUTOJUALAN',()=>openActivation()));return;}showDialog('Gedung '+r.number,'Akses gedung belum tersedia.');$('dialog-done').hidden=false;}
 function interactInterior(id:string){
  if(!interiorRoom||!member)return;if(id==='exit'){exitHouse();return;}safeStop();destinationId=null;
@@ -136,9 +135,9 @@ function showMissions(){
  const list=document.createElement('div');list.className='room-list-grid';$('dialog-body').append(list);if(interiorRoom)renderInteriorList(list);else renderRoomList(list);
 }
 function openMemberMenu(view:CityBusinessView,title:string){
- if(!member)return;showDialog(title);const host=document.createElement('div');host.className='city-business-host';$('dialog-body').append(host);cleanupPanel=openCityBusinessMenu(host,view,{readOnly:true});
+ if(!member)return;showDialog(title);const host=document.createElement('div');host.className='city-business-host';$('dialog-body').append(host);cleanupPanel=openCityBusinessMenu(host,view);
 }
-function showProfile(){if(!member)return;const host=panel('Profil');const details=document.createElement('div');host.append(details);cleanupPanel=openCityBusinessMenu(details,'profile',{readOnly:true});host.append(makeButton('character-button','Ganti karakter · '+(character==='female'?'Perempuan':'Laki-laki'),showCharacters),makeButton('missions-button','Misi & Gedung',showMissions));}
+function showProfile(){if(!member)return;const host=panel('Profil');const details=document.createElement('div');host.append(details);cleanupPanel=openCityBusinessMenu(details,'profile');host.append(makeButton('character-button','Ganti karakter · '+(character==='female'?'Perempuan':'Laki-laki'),showCharacters),makeButton('missions-button','Misi & Gedung',showMissions));}
 const portraits=new Map<Character,string>();
 function makePortraits(){
  if(!engine||contextFailed||portraits.size===2)return;let thumb:THREE.WebGLRenderer|null=null;
@@ -161,7 +160,7 @@ function cameraSettings(){controller?.setCameraSettings({sensitivity,zoom});save
 function showCamera(){const host=panel('Kamera','Atur gerakan kamera dan jarak pandang.');range(host,'camera-sensitivity','Sensitivitas',.6,1.6,.1,sensitivity,v=>Math.round(v*100)+'%',v=>{sensitivity=v;cameraSettings();});range(host,'camera-zoom','Jarak kamera',.85,1.25,.05,zoom,v=>Math.round(v*100)+'%',v=>{zoom=v;cameraSettings();});host.append(makeButton('camera-recenter','Pusatkan kamera',()=>{controller?.recenterCamera();closeDialog();}));}
 function showGraphics(){const host=panel('Grafis','Pilih resolusi render sesuai kemampuan perangkat.');const select=document.createElement('select');select.id='graphics-quality';select.setAttribute('aria-label','Kualitas grafis');for(const [value,label] of [['auto','Otomatis'],['hemat','Hemat'],['tinggi','Tinggi']] as const){const option=document.createElement('option');option.value=value;option.textContent=label;select.append(option);}select.value=quality;select.onchange=()=>{quality=select.value as typeof quality;savePrefs();resize();};host.append(select);const b=makeButton('mode-button',contextFailed?'3D tidak tersedia':practicalMode?'Kembali ke 3D':'Mode praktis',()=>{closeDialog();toggleMode();});b.disabled=contextFailed;b.setAttribute('aria-pressed',String(practicalMode));host.append(b,legacyLink());}
 function showVolume(){const host=panel('Volume','Audio belum tersedia di kawasan ini. Pilihan volume disimpan di perangkat.');range(host,'volume-level','Volume',0,100,5,volume,v=>v+'%',v=>{volume=v;savePrefs();});}
-function showMenu(){if(!member)return;const host=panel('MENU','Uji pemilik · baca saja');
+function showMenu(){if(!member)return;const host=panel('MENU');
  const entries:[string,string,()=>void][]=[['menu-profil','Profil',showProfile],['menu-affiliate','Affiliate',()=>openMemberMenu('affiliate','Affiliate')],['menu-jaringan','Jaringan',()=>openMemberMenu('network','Jaringan')],['menu-komisi','Komisi',()=>openMemberMenu('commission','Komisi')],['menu-kamera','Kamera',showCamera],['menu-grafis','Grafis',showGraphics],['menu-volume','Volume',showVolume],['menu-bank-konten','Bank Konten',()=>openMemberMenu('bankkonten','Bank Konten')]];
  for(const [id,title,action] of entries){const b=makeButton(id,title,action);b.dataset.submenu=title;host.append(b);}}
 function toggleMode(force?:boolean){practicalMode=force??!practicalMode;if(contextFailed)practicalMode=true;destinationId=null;safeStop();sceneArea.hidden=practicalMode;practical.hidden=!practicalMode;if(!practicalMode){resize();canvas.focus();}updateMission();}
@@ -192,7 +191,7 @@ async function refreshState(force=false){
 function showAccessFailure(status:'denied'|'unavailable'){member=null;refreshGeneration++;activationAccess='checking';snapshot={stage:'checking',codesReady:false,connected:false,campaignApproved:false,published:0,total:0};lastChecked=0;safeStop();closeDialog();app.hidden=true;app.inert=true;gate.hidden=false;$('city-access-title').textContent=status==='denied'?'Akses member belum aktif':'Akses belum dapat diperiksa';$('city-access-message').textContent=status==='denied'?'Gunakan Magic Link pribadi yang masih berlaku.':'Coba lagi saat koneksi tersedia.';$('city-access-retry').hidden=false;const accessLink=$<HTMLAnchorElement>('city-access-link'),liteLink=$<HTMLAnchorElement>('city-access-lite');accessLink.href='./member-area?access=1';liteLink.href='./member-area?mode=praktis';accessLink.hidden=false;liteLink.hidden=status==='denied';}
 let boundMemberId:string|null=null;
 async function verify(initial=false){
- if(checkingAccess||disposed)return;checkingAccess=true;let allowed=false;let failure:'denied'|'unavailable'='unavailable';try{const r=await fetch('/api/city-test/access',{credentials:'same-origin',cache:'no-store',signal:timeoutSignal(10000)});allowed=r.ok&&(await r.json())?.allowed===true;failure=r.status===404?'denied':'unavailable';}catch{}if(!allowed){checkingAccess=false;showAccessFailure(failure);if(failure==='denied'){$('city-access-title').textContent='Halaman uji terbatas';$('city-access-message').textContent='Sesi akun uji belum dikenali atau akun tidak diberi izin. Buka Magic Link akun uji terlebih dahulu di browser ini.';}return;}const result=await checkCityAccess();checkingAccess=false;if(disposed)return;
+ if(checkingAccess||disposed)return;checkingAccess=true;const result=await checkCityAccess();checkingAccess=false;if(disposed)return;
  if(result.status!=='approved'){showAccessFailure(result.status);return;}if(boundMemberId&&boundMemberId!==result.member.id){location.reload();return;}
  boundMemberId=result.member.id;const first=!started&&!working;member=result.member;if(first)character=savedCharacter??result.member.avatar;
  gate.hidden=true;app.hidden=false;app.inert=false;updateMission();void refreshState(initial);if(first)await startWorld();

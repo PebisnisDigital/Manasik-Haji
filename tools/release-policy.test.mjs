@@ -392,7 +392,7 @@ test('Autojualan uses the verified member session; suspended tickets cannot ente
   process.env[env[0]]='https://fixture.supabase.test';process.env[env[1]]='test-key';process.env[env[2]]='test-gate';
   globalThis.fetch=async(url,options)=>{calls++;assert.equal(url,'https://fixture.supabase.test/rest/v1/rpc/hajji_ticket_gateway');const data=JSON.parse(options.body);assert.equal(data.op,'get');assert.equal(data.secret,'a'.repeat(64));return Response.json({registration:{status:'approved',access_suspended:suspended,program:'hajj'}});};
   const request=()=>new Request(base+'/member-area?aktivasi=1',{headers:{cookie:'manasik_registration='+'a'.repeat(64)}});
-  const live=await middleware(request());assert.equal(live.status,200);assert.equal(new URL(live.headers.get('x-middleware-rewrite')).pathname,'/autojualan.html');assert.match(live.headers.get('cache-control'),/no-store/);
+  const live=await middleware(request());assert.equal(live.status,200);assert.equal(new URL(live.headers.get('x-middleware-rewrite')).pathname,'/member-city.html');assert.match(live.headers.get('cache-control'),/no-store/);
   const fallback=await middleware(new Request(base+'/member-area?mode=praktis',{headers:{cookie:'manasik_registration='+'a'.repeat(64)}}));assert.equal(new URL(fallback.headers.get('x-middleware-rewrite')).pathname,'/autojualan.html');
   const direct=await middleware(new Request(base+'/member-city.html',{headers:{cookie:'manasik_registration='+'a'.repeat(64)}}));assert.equal(direct.status,303);assert.equal(new URL(direct.headers.get('location')).pathname,'/member-area');
   const anonymous=await middleware(new Request(base+'/member-city.html'));assert.equal(anonymous.status,303);assert.ok(!anonymous.headers.get('x-middleware-rewrite'));
@@ -781,63 +781,23 @@ test('compact admin hides redundant decor but retains important operational labe
  assert.match(html,/Izin publikasi sudah diperoleh dan data sensitif sudah disamarkan/);
 });
 
-import {blockedPilotOperation,pilotCookie,pilotMarker,pilotRequested,pilotOwnerId} from '../server/cityOwnerPilot.js';
-import cityPilotAccess from '../api/city-test/access.js';
-test('owner city pilot shell grants no access until exact Node owner check',async()=>{
+test('retired owner route and legacy query return to official member area; old readonly marker clears',async()=>{
+ const canonical='https://autojualan.biz.id',cookie='manasik_registration='+'a'.repeat(64)+'; city_owner_pilot=1';
+ for(const path of ['/uji-kota','/uji-kota.html','/uji-kota/']){
+  const url=new URL(canonical+path);assert.equal(classify(url).protected,true);assert.equal(referralSlug(url),null);assert.equal(trafficTarget(url),null);
+  const response=await middleware(new Request(url));assert.equal(response.status,303);assert.equal(new URL(response.headers.get('location')).pathname,'/member-area');
+ }
+ const prior=await middleware(new Request(canonical+'/member-area?uji-kota=1&access=1'));
+ assert.equal(prior.status,307);assert.equal(new URL(prior.headers.get('location')).searchParams.get('access'),'1');assert.equal(new URL(prior.headers.get('location')).searchParams.has('uji-kota'),false);
  const keys=['VITE_SUPABASE_URL','VITE_SUPABASE_PUBLISHABLE_KEY','HAJJI_TICKET_GATEWAY','CITY_OWNER_TEST_MEMBER_ID'];
  const old=keys.map(k=>process.env[k]),originalFetch=globalThis.fetch;
- const owner='HJ-ABCDEF012345',other='HJ-FEDCBA987654',ownerCookie='manasik_registration='+'a'.repeat(64),otherCookie='manasik_registration='+'b'.repeat(64);
- const request=(path,cookie='')=>new Request('https://autojualan.biz.id'+path,{headers:{cookie}});
  try{
   process.env[keys[0]]='https://fixture.supabase.test';process.env[keys[1]]='fixture';process.env[keys[2]]='fixture';delete process.env[keys[3]];
-  let suspended=false,reads=0;
-  globalThis.fetch=async(url,options)=>{reads++;assert.equal(url,'https://fixture.supabase.test/rest/v1/rpc/hajji_ticket_gateway');const data=JSON.parse(options.body);assert.equal(data.op,'get');return Response.json({registration:{id:data.secret==='a'.repeat(64)?owner:other,status:'approved',program:'hajj',access_suspended:suspended}});};
-  const callApi=async(cookie)=>{let status,body,headers={};const res={setHeader(k,v){headers[k]=v;},status(value){status=value;return this;},json(value){body=value;return this;}};await cityPilotAccess({method:'GET',headers:{host:'autojualan.biz.id',cookie}},res);return {status,body,headers};};
-  const denied=await middleware(request('/member-area?uji-kota=1'));assert.equal(denied.status,404);assert.match(await denied.text(),/Halaman uji terbatas/);
-  assert.equal((await middleware(request('/member-area?uji-kota=1',ownerCookie+'; '+otherCookie))).status,404);
-  for(const cookie of [ownerCookie,otherCookie]){
-   const shell=await middleware(request('/member-area?uji-kota=1',cookie));
-   assert.equal(new URL(shell.headers.get('x-middleware-rewrite')).pathname,'/member-city.html');
-   assert.equal(shell.headers.get('set-cookie'),null);assert.match(shell.headers.get('cache-control'),/no-store/);
-  }
-  assert.equal(reads,0);
-  assert.equal((await callApi(ownerCookie)).status,503);
-  process.env[keys[3]]=owner;
-  assert.equal((await callApi('')).status,404);
-  assert.equal((await callApi(ownerCookie+'; '+otherCookie)).status,404);
-  const wrong=await callApi(otherCookie+'; city_owner_pilot=1');assert.equal(wrong.status,404);assert.equal(wrong.headers['Set-Cookie'],undefined);
-  const allowed=await callApi(ownerCookie);assert.equal(allowed.status,200);assert.deepEqual(allowed.body,{allowed:true});assert.match(allowed.headers['Set-Cookie'],/city_owner_pilot=1; HttpOnly; Secure; SameSite=Strict/);
-  const normal=await middleware(request('/member-area',ownerCookie));assert.equal(new URL(normal.headers.get('x-middleware-rewrite')).pathname,'/autojualan.html');
-  const duplicate=await middleware(request('/member-area?uji-kota=1&uji-kota=1',ownerCookie));assert.equal(new URL(duplicate.headers.get('x-middleware-rewrite')).pathname,'/autojualan.html');
-  const fallback=await middleware(request('/member-area?mode=praktis&uji-kota=1',ownerCookie));assert.equal(new URL(fallback.headers.get('x-middleware-rewrite')).pathname,'/autojualan.html');
-  const direct=await middleware(request('/member-city.html',ownerCookie));assert.equal(direct.status,303);assert.equal(new URL(direct.headers.get('location')).pathname,'/member-area');
-  const back=await middleware(request('/member-area',ownerCookie+'; city_owner_pilot=1'));assert.equal(new URL(back.headers.get('x-middleware-rewrite')).pathname,'/autojualan.html');assert.match(back.headers.get('set-cookie'),/Max-Age=0/);
-  const magic=await middleware(request('/member-area?access=1&uji-kota=1'));assert.equal(new URL(magic.headers.get('x-middleware-rewrite')).pathname,'/akses-member.html');
-  suspended=true;const revoked=await callApi(ownerCookie+'; city_owner_pilot=1');assert.equal(revoked.status,404);assert.equal(revoked.headers['Set-Cookie'],undefined);
+  let active=true;
+  globalThis.fetch=async(url,options)=>Response.json({registration:{id:'HJ-FEDCBA987654',status:active?'approved':'pending',program:'hajj',access_suspended:false}});
+  const city=await middleware(new Request(canonical+'/member-area',{headers:{cookie}}));assert.equal(new URL(city.headers.get('x-middleware-rewrite')).pathname,'/member-city.html');assert.match(city.headers.get('set-cookie'),/Max-Age=0/);
+  const magic=await middleware(new Request(canonical+'/member-area?access=1',{headers:{cookie}}));assert.equal(new URL(magic.headers.get('x-middleware-rewrite')).pathname,'/akses-member.html');assert.match(magic.headers.get('set-cookie'),/Max-Age=0/);
+  const fallback=await middleware(new Request(canonical+'/member-area?mode=praktis',{headers:{cookie}}));assert.equal(new URL(fallback.headers.get('x-middleware-rewrite')).pathname,'/autojualan.html');
+  active=false;const denied=await middleware(new Request(canonical+'/member-area',{headers:{cookie}}));assert.equal(denied.status,303);assert.equal(new URL(denied.headers.get('location')).searchParams.get('access'),'1');
  }finally{globalThis.fetch=originalFetch;keys.forEach((k,i)=>{if(old[i]===undefined)delete process.env[k];else process.env[k]=old[i];});}
-});
-test('distinct owner route is reserved, inert, canonical-only and never legacy navigation',async()=>{
- const canonical='https://autojualan.biz.id',cookie='manasik_registration='+'a'.repeat(64);
- for(const path of ['/uji-kota','/uji-kota/','/uji-kota.html','/UJI-KOTA']){
-  const url=new URL(canonical+path);assert.equal(classify(url).protected,true);assert.equal(referralSlug(url),null);assert.equal(trafficTarget(url),null);
- }
- for(const url of [canonical+'/uji-kota',canonical+'/uji-kota?refresh=1',canonical+'/member-area?uji-kota=1']){
-  assert.equal(pilotRequested(new URL(url)),true);
-  const denied=await middleware(new Request(url));assert.equal(denied.status,404);
-  const result=await middleware(new Request(url,{headers:{cookie}}));assert.equal(new URL(result.headers.get('x-middleware-rewrite')).pathname,'/member-city.html');assert.equal(result.headers.get('set-cookie'),null);assert.match(result.headers.get('cache-control'),/no-store/);
- }
- for(const url of [canonical+'/uji-kota?access=1',canonical+'/uji-kota?mode=praktis',canonical+'/uji-kota?uji-kota=1',canonical+'/uji-kota/',canonical+'/uji-kota.html','https://hajji.digital/uji-kota']){
-  assert.equal(pilotRequested(new URL(url)),false);const response=await middleware(new Request(url,{headers:{cookie}}));assert.equal(response.status,404);
- }
-});
-test('pilot marker blocks all write operations without changing ordinary API behavior',()=>{
- const c='manasik_registration=fixture; city_owner_pilot=1';
- assert.equal(pilotMarker(c),true);assert.match(pilotCookie(false),/Max-Age=0/);
- assert.equal(pilotOwnerId({CITY_OWNER_TEST_MEMBER_ID:'invalid'}),null);
- assert.equal(pilotRequested(new URL('https://other.example/member-area?uji-kota=1')),false);
- for(const op of ['get','affiliate','affiliate-network','progress-get'])assert.equal(blockedPilotOperation(c,'registration',op),false);
- for(const op of ['create','redeem','report','magic-link','qris-create','affiliate-save','affiliate-withdraw','affiliate-bank-save','progress-save','affiliate-notification-read','affiliate-follow-up'])assert.equal(blockedPilotOperation(c,'registration',op),true);
- for(const op of ['status','auto-status','bank-content'])assert.equal(blockedPilotOperation(c,'threads',op),false);
- for(const op of ['connect','wa-reconnect-start','auto-activate','auto-stop','callback','auto-worker'])assert.equal(blockedPilotOperation(c,'threads',op),true);
- assert.equal(blockedPilotOperation('manasik_registration=fixture','registration','affiliate-save'),false);
 });
