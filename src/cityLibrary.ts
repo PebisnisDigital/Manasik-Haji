@@ -3,6 +3,7 @@ import {Box3,Raycaster,Vector2,Vector3} from 'three';
 import type {CityInterior,CityPortal} from './cityEngine.ts';
 import {libraryPreviews} from './cityBonus.ts';
 import {libraryFrontCover} from './cityLibraryCovers.ts';
+import {nearestLibraryBook} from './cityLibraryDownload.ts';
 
 // A walk-through gallery with a wide central promenade and four display columns.
 // The entrance and existing city portal remain continuous, not a teleport.
@@ -19,6 +20,7 @@ export function libraryBookPlacements(depth=LIBRARY_GALLERY_DEPTH,width=LIBRARY_
 export interface CityLibrary{
  pick(clientX:number,clientY:number,canvas:HTMLCanvasElement,camera:THREE.PerspectiveCamera):string|null;
  colliders:THREE.Box3[];cameraColliders:THREE.Box3[];
+ nearest(position:THREE.Vector3,previous?:string|null):string|null;
  update(dt:number):void;dispose():void;
 }
 /** Native engine constructors share the existing engine's renderer. Imported three objects are pure math. */
@@ -128,6 +130,7 @@ export function createCityLibrary(interior:CityInterior,portal:CityPortal):CityL
  let elapsed=0;
  return{
   colliders,cameraColliders,
+  nearest(position,previous=null){return alive?nearestLibraryBook(position,pickable,previous):null;},
   update(dt){elapsed+=Math.min(.1,Math.max(0,dt));for(const [i,book] of floating.entries()){book.position.y=BOOK_CENTER+Math.sin(elapsed*1.25+i*.71)*.045;book.rotation.y=Math.sin(elapsed*.72+i*.35)*.075;}},
   pick(x,y,canvas,camera){
    const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height||x<rect.left||x>rect.right||y<rect.top||y>rect.bottom)return null;

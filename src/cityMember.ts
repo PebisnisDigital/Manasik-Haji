@@ -9,6 +9,7 @@ import {loadCityEngine,type CityEngine,type CityWorld,type CityPlayer,type CityI
 import {applyCityPalette} from './cityPalette.ts';
 import {createCityPark,type CityPark} from './cityPark.ts';
 import {createCityLibrary,type CityLibrary} from './cityLibrary.ts';
+import {resolveLibraryDownload,openLibraryDownload} from './cityLibraryDownload.ts';
 import './cityMember.css';
 import {mountCityCinema,type CityCinema} from './cityCinema.ts';
 import {resizeCinemaScreen,getCinemaSeats,applyCinemaFloorPose} from './cityCinemaGeometry.ts';
@@ -39,6 +40,29 @@ function savePrefs(){try{localStorage.setItem(preferencesKey,JSON.stringify({qua
 const interiors=new Map<string,CityInterior>(),activeEntrances:Entrance[]=[];
 let cinema:CityCinema|null=null,park:CityPark|null=null,library:CityLibrary|null=null;
 let seating:ReturnType<typeof createCinemaSeats>|null=null;
+const bookTools=$('library-book-tools'),bookTitle=$('library-book-title'),bookDownload=$<HTMLButtonElement>('library-book-download');
+let nearbyBookId:string|null=null;
+function currentNearbyBook(previous=nearbyBookId):string|null{
+ if(!member||!controller||!library||interiorRoom?.kind!=='library'||practicalMode||contextFailed||dialog.open||document.hidden||destinationId)return null;
+ return library.nearest(controller.position,previous);
+}
+function setNearbyBook(id:string|null){
+ if(id===nearbyBookId&&bookTools.hidden===!id)return;
+ const book=id?libraryPreviews.find(b=>b.id===id):undefined;
+ nearbyBookId=book?.id??null;bookTools.hidden=!book;
+ if(!book){delete bookTools.dataset.ebook;delete bookDownload.dataset.ebook;delete bookDownload.dataset.available;bookTitle.textContent='';updateNear(near);return;}
+ const available=!!resolveLibraryDownload(book.id);
+ bookTools.dataset.ebook=book.id;bookDownload.dataset.ebook=book.id;bookDownload.dataset.available=String(available);
+ bookTitle.textContent=book.title;bookTitle.title=book.title;bookDownload.textContent=available?'Download':'Unduh · Belum tersedia';
+ bookDownload.setAttribute('aria-label',available?'Download '+book.title:'Unduhan '+book.title+' belum tersedia, buka detail');
+ $('near-enter').hidden=true;
+}
+bookDownload.onclick=()=>{
+ const selected=nearbyBookId;const current=currentNearbyBook();
+ if(!selected||current!==selected){setNearbyBook(current);return;}
+ safeStop();
+ if(!openLibraryDownload(selected))openLibraryBook(selected);
+};
 function syncSeatRoom(){
  if(!member||!world||!interiorRoom||interiorRoom.kind!=='class'||contextFailed||practicalMode){seating?.setRoom(null);return;}
  const portal=world.portals.find(p=>p.id===interiorRoom?.id),inside=interiors.get(interiorRoom.id);
@@ -76,7 +100,7 @@ function updateMission(){
 }
 function updateNear(entry:Entrance|null){
  near=entry?.id==='arrival'?null:entry;const button=$<HTMLButtonElement>('near-enter');button.hidden=true;
- if(practicalMode||destinationId||!near)return;
+ if(practicalMode||destinationId||!near||nearbyBookId)return;
  if(interiorRoom&&near.id!=='exit'&&!(interiorRoom.kind==='class'&&near.id==='lesson'&&!contextFailed)){button.hidden=false;button.textContent=(interiorRoom.kind==='office'?'Temui ':'Buka ')+deskLabel(near.id);button.dataset.houseState='available';}
  else if(!interiorRoom&&roomById(near.id)&&!canEnter(near.id)){button.hidden=false;button.textContent='Gedung '+roomById(near.id)!.number+' · Terkunci';button.dataset.houseState='locked';}
  button.setAttribute('aria-label',button.textContent??'Interaksi');
@@ -84,7 +108,7 @@ function updateNear(entry:Entrance|null){
 function cleanPanel(){const done=cleanupPanel;cleanupPanel=null;done?.();}
 function closeDialog(){cleanPanel();if(dialog.open)dialog.close();}
 function showDialog(title:string,description=''){
- safeStop();cleanPanel();if(!dialog.open)restoreFocus=document.activeElement instanceof HTMLElement?document.activeElement:null;
+ safeStop();setNearbyBook(null);cleanPanel();if(!dialog.open)restoreFocus=document.activeElement instanceof HTMLElement?document.activeElement:null;
  $('dialog-title').textContent=title;$('dialog-info').textContent=description;$('dialog-body').replaceChildren();$('dialog-done').hidden=true;
  if(!dialog.open)dialog.showModal();$('dialog-close').focus();
 }
@@ -138,7 +162,7 @@ function goTo(id:string){
 function setIndoorRoom(r:Room|null){
  if(interiorRoom?.id===r?.id)return;
  const previous=insidePortalId,wasMoving=destinationId,crossed=world?.portals.find(p=>p.id===(r?.id??previous));
- seating?.setRoom(null);closeCinema();interiorRoom=r;insidePortalId=r?.id??null;destinationId=null;near=null;localTime?.setIndoor(!!r);controller?.clearRoute();arrivalTarget=null;
+ seating?.setRoom(null);setNearbyBook(null);closeCinema();interiorRoom=r;insidePortalId=r?.id??null;destinationId=null;near=null;localTime?.setIndoor(!!r);controller?.clearRoute();arrivalTarget=null;
  if(r&&crossed){cameraPortalId=crossed.id;controller?.setIndoor(true,{rotationY:crossed.rotationY,bounds:crossed.bounds});}else if(!r)controller?.setIndoor(!!cameraPortalId);
  refreshEntrances();
  if(controller&&crossed&&((r&&wasMoving===r.id)||(!r&&wasMoving==='exit'))&&engine){
@@ -192,7 +216,7 @@ function showVolume(){const host=panel('Volume','Atur suara video kelas. Volume 
 function showMenu(){if(!member)return;const host=panel('MENU');
  const entries:[string,string,()=>void][]=[['menu-profil','Profil',showProfile],['menu-affiliate','Affiliate',()=>openMemberMenu('affiliate','Affiliate')],['menu-jaringan','Jaringan',()=>openMemberMenu('network','Jaringan')],['menu-komisi','Komisi',()=>openMemberMenu('commission','Komisi')],['menu-kamera','Kamera',showCamera],['menu-grafis','Grafis',showGraphics],['menu-volume','Volume',showVolume],['menu-bank-konten','Bank Konten',()=>openMemberMenu('bankkonten','Bank Konten')]];
  for(const [id,title,action] of entries){const b=makeButton(id,title,action);b.dataset.submenu=title;host.append(b);}}
-function toggleMode(force?:boolean){practicalMode=force??!practicalMode;if(contextFailed)practicalMode=true;destinationId=null;safeStop();sceneArea.hidden=practicalMode;practical.hidden=!practicalMode;if(!practicalMode){resize();canvas.focus();}syncCinema();updateMission();}
+function toggleMode(force?:boolean){practicalMode=force??!practicalMode;if(contextFailed)practicalMode=true;destinationId=null;safeStop();setNearbyBook(null);sceneArea.hidden=practicalMode;practical.hidden=!practicalMode;if(!practicalMode){resize();canvas.focus();}syncCinema();updateMission();}
 function resize(){if(!renderer||!camera||sceneArea.hidden)return;const w=Math.max(1,sceneArea.clientWidth),h=Math.max(1,sceneArea.clientHeight);camera.aspect=w/h;camera.fov=w/h<.85?84:68;camera.updateProjectionMatrix();renderer.setPixelRatio(quality==='hemat'?.75:quality==='tinggi'?Math.min(Math.max(window.devicePixelRatio||1,1.5),2):Math.min(window.devicePixelRatio||1,w<600?1.25:1.5));renderer.setSize(w,h,false);}
 async function startWorld(){
  if(!member||started||working)return;working=true;
@@ -210,11 +234,11 @@ async function startWorld(){
  controller=engine.createCityPlayer({scene,camera,canvas,spawn:world.spawn,colliders:world.colliders,cameraColliders:world.cameraColliders,entrances:activeEntrances,bounds:world.bounds,character,arrivalRadius:id=>(roomById(id)||id==='exit'||id==='arrival') ? 0.20 : 1.35,joystick:$('walk-joystick'),lookJoystick:$('look-joystick'),onNear:updateNear,onEnter:e=>{if(interiorRoom&&e.id!=='exit')interactInterior(e.id);},onRoute:id=>{destinationId=id;if(id===null&&arrivalTarget){arrivalTarget=null;refreshEntrances();}updateMission();}});
  seating=createCinemaSeats({host:sceneArea,canvas,scene,camera,player:controller});
  cameraSettings();resize();updateMission();resizeObserver=new ResizeObserver(resize);resizeObserver.observe(sceneArea);
- let last=performance.now(),lastDiag=0;renderer.setAnimationLoop(()=>{const now=performance.now(),dt=Math.min(.065,Math.max(0,(now-last)/1000));last=now;if(!member||document.hidden||practicalMode||dialog.open)return;
+ let last=performance.now(),lastDiag=0;renderer.setAnimationLoop(()=>{const now=performance.now(),dt=Math.min(.065,Math.max(0,(now-last)/1000));last=now;if(!member||document.hidden||practicalMode||dialog.open){setNearbyBook(null);return;}
  if(!seating?.isSeated&&controller){controller.update(dt);if(world&&camera&&scene){const p=world.portals.find(p=>p.id.startsWith('ai')&&p.bounds.containsPoint(controller!.position)&&interiors.get(p.id)?.group.userData.cityCinemaTheater===true);applyCinemaFloorPose(controller,camera,scene,p,dt);}}detectCrossing();const date=new Date();localTime?.update(dt,date,camera?.position);tower?.update(date);if(localTime)park?.update(dt,localTime.snapshot.minutes,!!interiorRoom);
  if(camera){const goal=cameraPortalId?(camera.aspect<.85?88:74):(camera.aspect<.85?84:68);camera.fov+=(goal-camera.fov)*(1-Math.exp(-dt*5));camera.updateProjectionMatrix();}
  if(controller&&camera&&now-lastDiag>100){lastDiag=now;canvas.dataset.playerX=controller.position.x.toFixed(2);canvas.dataset.playerZ=controller.position.z.toFixed(2);canvas.dataset.currentRoom=interiorRoom?.id??'exterior';canvas.dataset.cameraDistance=camera.position.distanceTo(controller.position).toFixed(2);canvas.dataset.sceneMode='continuous';canvas.dataset.graphicsQuality=quality;canvas.dataset.pixelRatio=String(renderer?.getPixelRatio());canvas.dataset.cameraSensitivity=String(sensitivity);canvas.dataset.cameraZoom=String(zoom);canvas.dataset.volume=String(volume);if(park){canvas.dataset.streetlights=String(park.lampCount);canvas.dataset.streetlightLevel=park.lightLevel.toFixed(2);}if(localTime){canvas.dataset.timePhase=localTime.snapshot.phase;canvas.dataset.localTime=localTime.snapshot.time;}if(clock){canvas.dataset.towerTime=String(clock.userData.localTime??'');if(hour&&minute){canvas.dataset.towerHour=hour.rotation.z.toFixed(4);canvas.dataset.towerMinute=minute.rotation.z.toFixed(4);}}}
- seating?.update();if(interiorRoom?.kind==='library')library?.update(dt);if(renderer&&scene&&camera){cinema?.update(camera);renderer.render(scene,camera);}});
+ seating?.update();if(interiorRoom?.kind==='library')library?.update(dt);setNearbyBook(currentNearbyBook());if(renderer&&scene&&camera){cinema?.update(camera);renderer.render(scene,camera);}});
  canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();contextFailed=true;renderer?.setAnimationLoop(null);toggleMode(true);},{once:true});
  }catch{contextFailed=true;renderer?.setAnimationLoop(null);toggleMode(true);}finally{started=!!renderer||contextFailed;working=false;}
 }
@@ -223,7 +247,7 @@ async function refreshState(force=false){
  const cache=new Map<string,Promise<Response>>();const shared:typeof fetch=async(input,init)=>{const key=String(input);let r=cache.get(key);if(!r){r=fetch(input,init);cache.set(key,r);}return (await r).clone();};
  const [access,state]=await Promise.all([lobbyAccess(shared),loadMemberMission(shared)]);if(!member||generation!==refreshGeneration)return;activationAccess=access;snapshot=state;updateMission();
 }
-function showAccessFailure(status:'denied'|'unavailable'){seating?.setRoom(null);closeCinema();member=null;refreshGeneration++;activationAccess='checking';snapshot={stage:'checking',codesReady:false,connected:false,campaignApproved:false,published:0,total:0};lastChecked=0;safeStop();closeDialog();app.hidden=true;app.inert=true;gate.hidden=false;$('city-access-title').textContent=status==='denied'?'Akses member belum aktif':'Akses belum dapat diperiksa';$('city-access-message').textContent=status==='denied'?'Gunakan Magic Link pribadi yang masih berlaku.':'Coba lagi saat koneksi tersedia.';$('city-access-retry').hidden=false;const accessLink=$<HTMLAnchorElement>('city-access-link'),liteLink=$<HTMLAnchorElement>('city-access-lite');accessLink.href='./member-area?access=1';liteLink.href='./member-area?mode=praktis';accessLink.hidden=false;liteLink.hidden=status==='denied';}
+function showAccessFailure(status:'denied'|'unavailable'){seating?.setRoom(null);setNearbyBook(null);closeCinema();member=null;refreshGeneration++;activationAccess='checking';snapshot={stage:'checking',codesReady:false,connected:false,campaignApproved:false,published:0,total:0};lastChecked=0;safeStop();closeDialog();app.hidden=true;app.inert=true;gate.hidden=false;$('city-access-title').textContent=status==='denied'?'Akses member belum aktif':'Akses belum dapat diperiksa';$('city-access-message').textContent=status==='denied'?'Gunakan Magic Link pribadi yang masih berlaku.':'Coba lagi saat koneksi tersedia.';$('city-access-retry').hidden=false;const accessLink=$<HTMLAnchorElement>('city-access-link'),liteLink=$<HTMLAnchorElement>('city-access-lite');accessLink.href='./member-area?access=1';liteLink.href='./member-area?mode=praktis';accessLink.hidden=false;liteLink.hidden=status==='denied';}
 let boundMemberId:string|null=null;
 async function verify(initial=false){
  if(checkingAccess||disposed)return;checkingAccess=true;const result=await checkCityAccess();checkingAccess=false;if(disposed)return;
@@ -251,7 +275,7 @@ $('city-access-retry').onclick=()=>void verify(true);
 document.querySelectorAll<HTMLButtonElement>('[data-menu="MENU"]').forEach(b=>b.onclick=showMenu);
 $('near-enter').onclick=()=>{if(near){if(interiorRoom&&near.id!=='exit'&&near.id!=='arrival')interactInterior(near.id);else if(!canEnter(near.id))showLocked(near.id);}};
 $('dialog-close').onclick=closeDialog;$('dialog-done').onclick=closeDialog;dialog.addEventListener('close',()=>{if(!dialog.open){cleanPanel();controller?.stop();restoreFocus?.focus();}});dialog.addEventListener('city-member-menu-close',closeDialog);
-window.addEventListener('blur',()=>controller?.stop());window.addEventListener('focus',()=>{if(!document.hidden)void verify();});document.addEventListener('visibilitychange',()=>{if(document.hidden){controller?.stop();closeCinema();}else void verify();});
+window.addEventListener('blur',()=>controller?.stop());window.addEventListener('focus',()=>{if(!document.hidden)void verify();});document.addEventListener('visibilitychange',()=>{if(document.hidden){controller?.stop();setNearbyBook(null);closeCinema();}else void verify();});
 const authTimer=window.setInterval(()=>{if(!document.hidden)void verify();},30000);
-window.addEventListener('pagehide',event=>{closeCinema();if(event.persisted)return;disposed=true;clearInterval(authTimer);cleanPanel();resizeObserver?.disconnect();seating?.dispose();controller?.destroy();renderer?.setAnimationLoop(null);park?.dispose();library?.dispose();localTime?.dispose();tower?.dispose();for(const inside of interiors.values())inside.dispose();world?.dispose();renderer?.dispose();});window.addEventListener('pageshow',event=>{if(event.persisted)void verify();});
+window.addEventListener('pagehide',event=>{setNearbyBook(null);closeCinema();if(event.persisted)return;disposed=true;clearInterval(authTimer);cleanPanel();resizeObserver?.disconnect();seating?.dispose();controller?.destroy();renderer?.setAnimationLoop(null);park?.dispose();library?.dispose();localTime?.dispose();tower?.dispose();for(const inside of interiors.values())inside.dispose();world?.dispose();renderer?.dispose();});window.addEventListener('pageshow',event=>{if(event.persisted)void verify();});
 void verify(true);

@@ -5,6 +5,7 @@ import { STAR_BASE, uniqueStars } from './ticketProgress.ts';
 import './cityBonusVideo.css';
 import {referencePreviews} from './referenceCatalog.ts';
 import {libraryFrontCover} from './cityLibraryCovers.ts';
+import {resolveLibraryDownload,openLibraryDownload} from './cityLibraryDownload.ts';
 
 export type CityBonusRoom = 'manasik'|'ai01'|'ai02'|'ai03'|'ai04'|'ai05'|'ai06'|'ai07'|'ai08'|'library';
 type LessonRoom = Exclude<CityBonusRoom,'manasik'|'library'>;
@@ -69,10 +70,11 @@ function ebookImage(preview:typeof libraryPreviews[number]){
 function ebookDetail(preview:typeof libraryPreviews[number],back:()=>void){
  const card=el('article');card.className='city-ebook-detail';card.dataset.ebook=preview.id;
  const backButton=el('button','Lihat koleksi');backButton.type='button';backButton.className='city-ebook-back';backButton.onclick=back;
- const download=el('button',preview.reference?'Unduhan belum tersedia':'Unduh e-book');download.type='button';download.className='primary';download.disabled=true;
+ const available=!!resolveLibraryDownload(preview.id);
+ const download=el('button',available?'Download':preview.reference?'Unduhan belum tersedia':'Unduh e-book');download.type='button';download.className='primary';download.disabled=!available;if(available)download.onclick=()=>{openLibraryDownload(preview.id);};
  card.append(backButton,ebookImage(preview),el('h3',preview.title));
- if(preview.reference){if(preview.credit)card.append(el('p','Sumber: '+preview.credit));card.append(el('p','Referensi bacaan, bukan bonus unduhan. Izin distribusi belum tersedia.'));}
- else card.append(el('p','Link unduhan menyusul.'));
+ if(preview.reference){if(preview.credit)card.append(el('p','Sumber: '+preview.credit));card.append(el('p',available?'Referensi bacaan; akses melalui sumber yang telah diverifikasi.':'Referensi bacaan, bukan bonus unduhan. Izin distribusi belum tersedia.'));}
+ else if(!available)card.append(el('p','Link unduhan menyusul.'));
  card.append(download);return card;
 }
 function renderEbooks(content:HTMLElement,selected?:string){

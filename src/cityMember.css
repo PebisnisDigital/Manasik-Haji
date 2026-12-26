@@ -59,3 +59,12 @@
 #city-dialog .city-ebook-detail .primary:disabled{color:#484848;background:#e5e5e5;box-shadow:none;border-color:#777;cursor:not-allowed}
 .city-ebook-back{justify-self:start;background:#fff;color:#141414;padding:8px 10px;border:1px solid #141414;border-radius:5px;cursor:pointer;min-height:40px}
 @media(max-width:340px){.city-ebook-grid{grid-template-columns:1fr}.city-ebook-choice img{max-height:150px}}
+
+/* A single contextual book action, sharing the seat-action positioning and touch size. */
+.library-book-tools[hidden]{display:none!important}
+.library-book-tools{position:absolute;z-index:8;left:50%;bottom:clamp(88px,13vh,105px);transform:translateX(-50%);max-width:min(240px,calc(100% - 32px));display:grid;justify-items:center;gap:5px;text-align:center}
+.library-book-tools span{background:#111;color:white;border:1px solid #fff;border-radius:6px;font:650 12px/1.22 system-ui,sans-serif;padding:5px 8px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;box-sizing:border-box}
+.library-book-tools button{min-height:44px;border:2px solid #111;border-radius:8px;padding:8px 14px;background:#ffea00;color:#0a0a0a;box-shadow:0 3px #111;font:750 14px system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.library-book-tools button[data-available="false"]{background:#f4f4f4;color:#292929}
+.library-book-tools button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media(max-width:420px){.library-book-tools{bottom:clamp(96px,16vh,125px);max-width:min(200px,calc(100% - 32px))}}
