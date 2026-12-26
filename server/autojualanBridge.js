@@ -25,6 +25,7 @@ export async function adminBridge(req,res){
    if(data.confirm!==true)return reply(400,{error:'Review dan konfirmasi jadwal diperlukan.'});
    const p=await db('claim',{nonce,confirm:true,batch:data.batch===true});let attempted=false;
    try{
+    if(!['threads','whatsapp'].includes(p.platform))throw new BridgeError(409,'Platform belum mendukung publikasi otomatis. Jadwal tidak dikirim.');
     const a=await provider('/account/'+p.account_id);
     if(a.isConnected!==true||a.type!==p.platform||(a.id??a._id)!==p.account_id)throw new BridgeError(409,'Akun Repliz tidak aktif atau tidak cocok.');
     if(p.platform==='whatsapp'&&p.target_id!=='status')throw new BridgeError(409,'Grup WA tidak lagi didukung AUTOJUALAN. Jadwal tidak dikirim.');

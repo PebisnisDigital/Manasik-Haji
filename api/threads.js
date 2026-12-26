@@ -2,7 +2,7 @@ import {autoWorker} from '../server/autojualanWorker.js';
 import {adminBridge} from '../server/autojualanBridge.js';
 import {capacityAdmin,getCapacity} from '../server/autojualanCapacity.js';
 import {clearWaReconnect,readWaReconnect,saveWaReconnect} from '../server/waReconnectSession.js';
-import {randomBytes} from 'node:crypto';
+import {randomBytes,createHash} from 'node:crypto';
 import {APP_ORIGIN,appOrigin,isAppPost} from '../server/autojualanDomain.js';
 const enabled=()=>Boolean(process.env.REPLIZ_ACCESS_KEY&&process.env.REPLIZ_SECRET_KEY);
 class Err extends Error{constructor(status,message,stage){super(message);this.status=status;this.stage=stage;}}
@@ -53,6 +53,104 @@ function callback(res){
  const nonce=randomBytes(18).toString('base64');res.setHeader('Content-Type','text/html; charset=utf-8');res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'nonce-"+nonce+"'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; style-src 'unsafe-inline'");
  return res.status(200).send('<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AUTOJUALAN</title><style>body{font:16px system-ui;max-width:480px;margin:12vh auto;padding:22px;color:#25211b;background:#fffdf8}a{display:inline-block;padding:12px 16px;border-radius:8px;background:#d6b46b;color:#25211b;font-weight:700;text-decoration:none}</style><h1>AUTOJUALAN</h1><p id="note" role="status">Menyelesaikan koneksi Threads…</p><a href="/district.html?board=magic&autojualan=1">Kembali ke AUTOJUALAN</a><script nonce="'+nonce+'">(function(){var q=new URLSearchParams(location.search),code=q.get("code"),state=q.get("flow"),note=document.getElementById("note");try{history.replaceState(null,"","/api/threads?action=callback");}catch(e){}function post(action,data){return fetch("/api/threads?action="+action,{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)}).then(function(r){return r.json().then(function(d){if(!r.ok)throw Error(d.error||"Koneksi gagal.");return d;});});}var backPath="/district.html?board=magic&autojualan=1";try{if(state&&sessionStorage.getItem("hajji-lobby-threads-return")===state){sessionStorage.removeItem("hajji-lobby-threads-return");backPath="/member-area?aktivasi=1";}}catch(e){}document.querySelector("a").href=backPath;function back(){location.replace(backPath);}if(!state||!(/^[a-f0-9]{64}$/.test(state))){note.textContent="Sesi otorisasi tidak lengkap. Kembali ke game, lalu klik Coba Login Lagi.";}else if(!code||q.has("error")){post("threads-cancel-flow",{state:state}).then(function(){note.textContent="Login dibatalkan. Silakan kembali dan hubungkan ulang.";}).catch(function(e){note.textContent=e.message;});}else{post("connect",{code:code,state:state}).then(function(d){if(d.status!=="connected")throw Error("Koneksi belum terverifikasi. Periksa status dari game.");note.textContent="Threads berhasil terhubung. Membuka AUTOJUALAN…";back();}).catch(function(e){note.textContent=(e.message||"Koneksi belum terverifikasi.")+" Kembali ke AUTOJUALAN untuk memeriksa status. Jika sesi berbeda, buka Magic Link pribadi di browser yang sama.";});}})();</script></html>');
 }
+// Instagram OAuth is intentionally connection-only until a reviewed media bank
+// and separate explicit publication consent are available. Same member/one platform.
+const igState=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
+const providerId=v=>typeof v==='string'&&/^[a-f0-9]{24}$/.test(v);
+function igIdentity(a){
+ const id=a?.generatedId;
+ return typeof id==='string'&&id.length>0&&id.length<=128&&id.trim()===id?'instagram:'+createHash('sha256').update(id).digest('hex'):null;
+}
+function checkedIgAccount(a,aid){
+ if(!providerId(aid)||a?.type!=='instagram'||(a.id??a._id)!==aid||typeof a.isConnected!=='boolean'||!igIdentity(a))throw new Err(409,'Identitas akun Instagram belum dapat dipastikan. Hubungi admin.','ig-account');
+ return a;
+}
+async function igAuthorize(req,state,reconnect){
+ const redirect=appOrigin(req.headers.host)+'/api/threads?action=ig-callback&flow='+state+(reconnect?'&reconnect=1':'');
+ const auth=await repliz('/instagram/authorize?'+new URLSearchParams({redirect}));
+ let url;try{url=new URL(auth.url);}catch{throw new Err(502,'URL login Instagram tidak valid.','ig-authorize-url');}
+ if(url.protocol!=='https:'||url.port||url.username||url.password||!['instagram.com','www.instagram.com','api.instagram.com'].includes(url.hostname))throw new Err(502,'URL login Instagram tidak valid.','ig-authorize-url');
+ return url.href;
+}
+function igCallback(res){
+ const nonce=randomBytes(18).toString('base64');res.setHeader('Content-Type','text/html; charset=utf-8');res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'nonce-"+nonce+"'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; style-src 'unsafe-inline'");
+ return res.status(200).send('<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AUTOJUALAN Instagram</title><style>body{font:16px system-ui;max-width:480px;margin:12vh auto;padding:22px;color:#25211b;background:#fffdf8}a{display:inline-block;padding:12px 16px;border-radius:8px;background:#ffea00;color:#25211b;font-weight:700;text-decoration:none}</style><h1>AUTOJUALAN</h1><p id="note" role="status">Menyelesaikan koneksi Instagram…</p><a href="/member-area?aktivasi=instagram">Kembali ke AUTOJUALAN</a><script nonce="'+nonce+'">(function(){var q=new URLSearchParams(location.search),code=q.get("code"),state=q.get("flow"),reconnect=q.get("reconnect")==="1",note=document.getElementById("note");try{history.replaceState(null,"","/api/threads?action=ig-callback");}catch(e){}function post(action,data){return fetch("/api/threads?action="+action,{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)}).then(function(r){return r.json().then(function(d){if(!r.ok)throw Error(d.error||"Koneksi gagal.");return d;});});}var backPath="/member-area?aktivasi=instagram";if(!state||!(/^[a-f0-9]{64}$/.test(state))){note.textContent="Sesi otorisasi tidak lengkap. Kembali dan hubungkan ulang.";}else if(!code||q.has("error")){post(reconnect?"ig-reconnect-cancel":"ig-cancel-flow",{state:state}).then(function(){note.textContent="Login dibatalkan. Silakan kembali dan hubungkan ulang.";}).catch(function(e){note.textContent=e.message;});}else{post(reconnect?"ig-reconnect-connect":"ig-connect",{code:code,state:state}).then(function(d){if(d.status!=="connected"||d.platform!=="instagram")throw Error("Koneksi belum terverifikasi.");note.textContent="Instagram berhasil terhubung. Membuka AUTOJUALAN…";location.replace(backPath);}).catch(function(e){note.textContent=e.message+" Kembali ke AUTOJUALAN untuk memeriksa status. Jika sesi berbeda, buka Magic Link di browser yang sama.";});}})();</script></html>');
+}
+async function igFlow(req,secret,op,data){
+ if(!igState(secret))throw new Err(403,'Sesi member tidak ditemukan. Buka Magic Link di browser yang sama.','ig-session');
+ const ig=(action,payload={})=>rpc(secret,action,{...payload,platform:'instagram'});
+ if(op==='ig-cancel-flow'||op==='ig-reconnect-cancel'){
+  if(!igState(data.state))throw new Err(400,'Sesi tidak valid.');
+  await ig(op==='ig-cancel-flow'?'cancel_unstarted':'ig-reconnect-cancel',{state:data.state});
+  return {status:op==='ig-cancel-flow'?'none':'disconnected',platform:'instagram'};
+ }
+ if(op==='ig-start'){
+  if(data.consent!==true)throw new Err(400,'Persetujuan koneksi diperlukan.');
+  if((await rpc(secret,'auto-status')).affiliate_ready!==true)throw new Err(403,'Atur kode affiliate dan kupon pribadi terlebih dahulu.');
+  await requireCapacity(secret,'instagram');
+  if(data.retry===true){const prev=await rpc(secret,'status');if(prev.status==='pending'&&prev.platform==='instagram'&&prev.cancellable===true)await ig('cancel-pending',{confirm:true});else if(prev.status!=='none')throw new Err(409,'Koneksi sedang diproses atau sudah terhubung. Periksa status.');}
+  const state=randomBytes(32).toString('hex');
+  await ig('start',{state,consent:true});
+  try{return {url:await igAuthorize(req,state,false),status:'pending',platform:'instagram',lobby_flow:state};}
+  catch(e){await ig('cancel_unstarted',{state}).catch(()=>{});throw e;}
+ }
+ if(op==='ig-connect'){
+  if(typeof data.code!=='string'||data.code.length<8||data.code.length>8000||!igState(data.state))throw new Err(400,'Otorisasi tidak lengkap. Hubungkan ulang.');
+  await ig('claim',{state:data.state});
+  const existing=new Set();
+  try{
+   await requireCapacity(secret,'instagram');
+   for(let page=1;page<=10;page++){
+    const listed=await repliz('?'+new URLSearchParams({page:String(page),limit:'100'}));
+    if(!Array.isArray(listed.docs))throw new Err(502,'Daftar akun belum bisa diverifikasi.','ig-list');
+    for(const account of listed.docs){const id=account.id??account._id;if(!providerId(id))throw new Err(502,'ID akun belum bisa diverifikasi.','ig-list');existing.add(id);}
+    if(!listed.hasNextPage)break;if(page===10)throw new Err(503,'Daftar akun terlalu banyak.','ig-list');
+   }
+  }catch(e){await ig('abort').catch(()=>{});throw e;}
+  let result;try{result=await repliz('/instagram/connect','POST',{code:data.code});}
+  catch(e){
+   if(e.status===402){const full=await capacityFull(secret,'instagram');await ig('abort').catch(()=>{});throw full;}
+   if([400,401,403,404,409,422].includes(e.status)){await ig('abort').catch(()=>{});throw new Err(e.status===409?409:400,e.status===409?'Akun Instagram sudah terhubung. Pilih akun lain atau hubungi admin.':'Otorisasi Instagram ditolak atau kedaluwarsa. Gunakan akun Bisnis/Kreator dan beri izin kembali.','ig-connect');}
+   // Ambiguous provider writes remain processing for admin reconciliation.
+   throw e;
+  }
+  const aid=result.accountId??result.id??result._id;
+  if(!providerId(aid))throw new Err(502,'Koneksi perlu diperiksa admin. Jangan mencoba ulang.','ig-account-id');
+  if(existing.has(aid)){await ig('abort').catch(()=>{});throw new Err(409,'Akun Instagram sudah ada di workspace. Akun tidak diambil alih. Hubungi admin.','ig-existing-account');}
+  const a=checkedIgAccount(await repliz('/'+aid),aid);
+  if(a.isConnected!==true)throw new Err(502,'Repliz belum mengonfirmasi koneksi. Hubungi admin.','ig-verify');
+  await ig('finish',{account_id:aid,username:typeof a.username==='string'?a.username:'',identity:igIdentity(a)});
+  try{const tags=Array.isArray(a.tags)?a.tags.filter(t=>typeof t==='string'):[];if(!tags.some(t=>t.toLowerCase()==='autojualan.biz.id')&&tags.length<10)await repliz('/'+aid+'/tag','PUT',{tags:[...tags,'AUTOJUALAN.BIZ.ID']});}catch{console.warn('Instagram tag needs admin review');}
+  return {status:'connected',platform:'instagram',username:typeof a.username==='string'?a.username:''};
+ }
+ if(op==='ig-reconnect-start'){
+  if(data.consent!==true)throw new Err(400,'Persetujuan koneksi diperlukan.');
+  const d=await rpc(secret,'status');
+  if(d.platform!=='instagram'||d.status!=='connected'||d.disconnect_requested||!providerId(d.account_id)||(data.expected_account!==undefined&&data.expected_account!==d.account_id))throw new Err(409,'Akun Instagram lama tidak tersedia. Hubungi admin.','ig-reconnect-owner');
+  const a=checkedIgAccount(await repliz('/'+d.account_id),d.account_id);
+  if(igIdentity(a)!==d.provider_identity)throw new Err(409,'Identitas akun Instagram berubah. Hubungi admin.','ig-identity');
+  if(a.isConnected)return {status:'connected',platform:'instagram'};
+  const state=randomBytes(32).toString('hex');await ig('ig-reconnect-start',{state,consent:true,account_id:d.account_id,identity:igIdentity(a)});
+  try{return {url:await igAuthorize(req,state,true),status:'pending',platform:'instagram',lobby_flow:state};}
+  catch(e){await ig('ig-reconnect-cancel',{state}).catch(()=>{});throw e;}
+ }
+ if(op==='ig-reconnect-connect'){
+  if(typeof data.code!=='string'||data.code.length<8||data.code.length>8000||!igState(data.state))throw new Err(400,'Otorisasi tidak lengkap. Hubungkan ulang.');
+  const claim=await ig('ig-reconnect-claim',{state:data.state});const aid=claim.account_id;
+  if(!providerId(aid)||typeof claim.identity!=='string'||!/^instagram:[a-f0-9]{64}$/.test(claim.identity))throw new Err(409,'Akun Instagram lama tidak tersedia. Hubungi admin.','ig-reconnect-owner');
+  const check=async()=>{const a=checkedIgAccount(await repliz('/'+aid),aid);if(igIdentity(a)!==claim.identity)throw new Err(409,'Identitas akun Instagram berubah. Hubungi admin.','ig-identity');return a;};
+  let a=await check();
+  if(!a.isConnected){
+   try{await repliz('/instagram/connect/'+aid,'POST',{code:data.code});}
+   catch(e){if([400,401,403,404,409,422].includes(e.status)){await ig('ig-reconnect-finish',{state:data.state,account_id:aid,identity:claim.identity,success:false}).catch(()=>{});throw new Err(409,'Otorisasi ditolak. Masuk ke akun Instagram yang sama dan coba lagi.','ig-reconnect-provider');}throw e;}
+   a=await check();
+  }
+  if(!a.isConnected)throw new Err(503,'Repliz belum mengonfirmasi koneksi. Periksa status.','ig-reconnect-verify');
+  await ig('ig-reconnect-finish',{state:data.state,account_id:aid,identity:claim.identity,success:true,username:typeof a.username==='string'?a.username:''});
+  return {status:'connected',platform:'instagram'};
+ }
+ throw new Err(405,'Operasi Instagram tidak tersedia.');
+}
 export default async function handler(req,res){
  res.setHeader('Cache-Control','no-store');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Content-Type-Options','nosniff');
  const op=new URL(req.url,APP_ORIGIN).searchParams.get('action'),reply=(s,d)=>res.status(s).json(d);
@@ -60,30 +158,36 @@ export default async function handler(req,res){
  if(op==='admin-capacity')return capacityAdmin(req,res);
  if(op==='auto-worker')return autoWorker(req,res);
  if(req.method==='GET'&&op==='callback')return callback(res);
+ if(req.method==='GET'&&op==='ig-callback')return igCallback(res);
  if(!isAppPost(req)){if(op?.startsWith('wa-'))console.warn('AUTOJUALAN rejected request',op,'origin/method/content-type');return reply(403,{error:'Buka langsung melalui autojualan.biz.id, lalu coba lagi.'});}
- const secret=String(req.headers.cookie??'').split(';').map(s=>s.trim()).find(s=>s.startsWith('manasik_registration='))?.slice(21)??'';
+ const memberCookies=String(req.headers.cookie??'').split(';').map(s=>s.trim()).filter(s=>s.startsWith('manasik_registration='));
+ const secret=memberCookies[0]?.slice(21)??'';
  let data;try{data=typeof req.body==='string'?JSON.parse(req.body):req.body??{};if(!data||typeof data!=='object'||Array.isArray(data)||JSON.stringify(data).length>10000)throw Error();}catch{return reply(400,{error:'Data tidak valid.'});}
  try{
-  
+  if((op?.startsWith('ig-')||(['disconnect','cancel-pending'].includes(op)&&data.platform==='instagram'))&&(memberCookies.length!==1||!igState(secret)))throw new Err(403,'Sesi member tidak valid. Buka Magic Link di browser yang sama.','ig-session');
   if(op==='bank-content')return reply(200,await rpc(secret,'bank-content'));
   if(op==='status'){
-   const d=await rpc(secret,'status');let status=d.status,username=d.username,waReconnect=false;
+   const d=await rpc(secret,'status');let status=d.status,username=d.username,waReconnect=false,igReconnect=false;
+   if(d.platform==='instagram'&&(memberCookies.length!==1||!igState(secret)))throw new Err(403,'Sesi member tidak valid. Buka Magic Link di browser yang sama.','ig-session');
+   if(status==='connected'&&d.platform==='instagram'&&!enabled())status='disconnected';
    if(status==='connected'&&enabled()){
     try{
      const a=await repliz('/'+d.account_id);
+     if(d.platform==='instagram'){checkedIgAccount(a,d.account_id);if(igIdentity(a)!==d.provider_identity)throw new Err(409,'Identitas akun Instagram berbeda.');if(a.isConnected===false){status='disconnected';igReconnect=!d.disconnect_requested;} }
      if(a.isConnected===false){status='disconnected';waReconnect=d.platform==='whatsapp'&&a.type==='whatsapp'&&(a.id??a._id)===d.account_id&&Boolean(normalizeWaIdentity(a.generatedId))&&!d.disconnect_requested;}
      username=a.username??username;
-    }catch(e){if(e.status===404)status='disconnected';}
+    }catch(e){if(e.status===404||d.platform==='instagram')status='disconnected';}
    }
-   return reply(200,{enabled:enabled(),status,username,accountId:status==='connected'?d.account_id:undefined,platform:d.platform,targets:d.targets??[],resumable:d.resumable,cancellable:d.cancellable,disconnectRequested:d.disconnect_requested,disconnectNote:d.disconnect_note,waReconnect});
+   return reply(200,{enabled:enabled(),status,username,accountId:status==='connected'?d.account_id:undefined,platform:d.platform,targets:d.targets??[],resumable:d.resumable,cancellable:d.cancellable,disconnectRequested:d.disconnect_requested,disconnectNote:d.disconnect_note,waReconnect,igReconnect});
   }
   if(op==='threads-cancel-flow'){if(typeof data.state!=='string'||!/^[a-f0-9]{64}$/.test(data.state))return reply(400,{error:'Sesi tidak valid.'});await rpc(secret,'cancel_unstarted',{platform:'threads',state:data.state});return reply(200,{status:'none'});}
-  if(op==='cancel-pending'){if(data.confirm!==true||!['threads','whatsapp'].includes(data.platform))return reply(400,{error:'Konfirmasi diperlukan.'});return reply(200,await rpc(secret,op,data));}
+  if(op==='cancel-pending'){if(data.confirm!==true||!['threads','whatsapp','instagram'].includes(data.platform))return reply(400,{error:'Konfirmasi diperlukan.'});return reply(200,await rpc(secret,op,data));}
    if(['auto-status','auto-activate','auto-stop'].includes(op)){
     if(op==='auto-activate'){
      if(data.consent!==true)return reply(400,{error:'Persetujuan publikasi diperlukan.'});
      const d=await rpc(secret,'status');
      if(d.status!=='connected'||!d.account_id)throw new Err(409,'Hubungkan akun terlebih dahulu.');
+     if(d.platform==='instagram')throw new Err(409,'Publikasi otomatis Instagram belum tersedia.');
      if(data.expected_account!==undefined&&data.expected_account!==d.account_id)throw new Err(409,'Akun berubah. Muat ulang AUTOJUALAN dan konfirmasi kembali.');
      if(!Array.isArray(data.target_ids)||data.target_ids.length!==1||data.target_ids[0]!==(d.platform==='threads'?'feed':'status'))return reply(400,{error:'Hanya Threads atau Status WA yang dapat diaktifkan.'});
      if(data.allow_status===true&&(d.platform!=='whatsapp'||data.expected_account!==d.account_id))return reply(400,{error:'Konfirmasi akun WhatsApp yang sedang terhubung diperlukan.'});
@@ -100,6 +204,7 @@ export default async function handler(req,res){
     const result=await rpc(secret,op,data);return reply(200,result);
    }
   if(!enabled())return reply(503,{error:'Koneksi AUTOJUALAN belum siap. Silakan hubungi tim support.'});
+  if(['ig-start','ig-connect','ig-reconnect-start','ig-reconnect-connect','ig-cancel-flow','ig-reconnect-cancel'].includes(op))return reply(200,await igFlow(req,secret,op,data));
   if(op==='wa-reconnect-start'||op==='wa-reconnect-poll'||op==='wa-reconnect-cancel'){
    if(op==='wa-reconnect-start'&&data.consent!==true)return reply(400,{error:'Persetujuan diperlukan.'});
    // Resolve ownership from the authenticated member, never from a browser-supplied account ID.
@@ -214,7 +319,7 @@ export default async function handler(req,res){
    try{const tags=Array.isArray(account.tags)?account.tags.filter(t=>typeof t==='string'):[];if(!tags.some(t=>t.toLowerCase()==='autojualan.biz.id')&&tags.length<10)await repliz('/'+aid+'/tag','PUT',{tags:[...tags,'AUTOJUALAN.BIZ.ID']});}catch{console.warn('Threads tag needs admin review');}
    return reply(200,{status:'connected',platform:'threads',username:account.username??''});
   }
-  if(op==='disconnect'){if(data.confirm!==true||data.confirm_remove!==true||!['threads','whatsapp'].includes(data.platform))return reply(400,{error:'Konfirmasi penghapusan akun Repliz diperlukan.'});return reply(200,await rpc(secret,'disconnect_begin',{platform:data.platform,confirm_remove:true}));}
+  if(op==='disconnect'){if(data.confirm!==true||data.confirm_remove!==true||!['threads','whatsapp','instagram'].includes(data.platform))return reply(400,{error:'Konfirmasi penghapusan akun Repliz diperlukan.'});return reply(200,await rpc(secret,'disconnect_begin',{platform:data.platform,confirm_remove:true}));}
   return reply(405,{error:'Operasi tidak tersedia.'});
  }catch(e){const wa=op?.startsWith('wa-');if(wa)console.warn('AUTOJUALAN WA operation failed',op,e instanceof Err?e.stage??'validation':'network-or-runtime',e instanceof Err?e.status:503);else if(['start','connect','threads-cancel-flow'].includes(op))console.warn('AUTOJUALAN THREADS operation failed',op,e instanceof Err?e.stage??'validation':'network-or-runtime',e instanceof Err?e.status:503);return reply(e instanceof Err&&[400,402,403,409,429].includes(e.status)?e.status:503,{error:e instanceof Err?e.message:'Layanan AUTOJUALAN belum tersambung. Coba lagi atau hubungi admin.',...(wa?{stage:e instanceof Err?e.stage??op:op}:{})});}
 }

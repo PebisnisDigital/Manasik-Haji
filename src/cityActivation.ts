@@ -23,7 +23,7 @@ const officeCopy = {
   },
   instagram: {
     title: 'Pak Mali · Instagram',
-    description: 'Belum tersedia. Saat ini AUTOJUALAN mendukung Status WhatsApp dan Threads. Koneksi dan jadwal Instagram belum dapat diaktifkan.',
+    description: 'Hubungkan akun Instagram profesional (Bisnis atau Kreator) melalui halaman resmi Instagram. Jadwal promosi belum tersedia.',
   },
 } as const;
 
@@ -94,7 +94,7 @@ export function mountCityActivation(host: HTMLElement, options: CityActivationOp
     if (platform !== undefined && !isCityActivationPlatform(platform)) {
       title.textContent = 'Kantor AUTOJUALAN';
       description.textContent = '';
-      showText('Pilihan kolam tidak dikenali. Kembali ke kantor dan pilih WhatsApp atau Threads.');
+      showText('Pilihan kolam tidak dikenali. Kembali ke kantor dan pilih WhatsApp, Threads, atau Instagram.');
       return;
     }
 
@@ -102,15 +102,6 @@ export function mountCityActivation(host: HTMLElement, options: CityActivationOp
     description.textContent = platform
       ? officeCopy[platform].description
       : 'Siapkan kode jualan, pilih satu kolam promosi, hubungkan akun, lalu nyalakan jadwal setelah Kakak menyetujuinya.';
-
-    // No Instagram connect, status or scheduling endpoint is implemented in
-    // the current production backend. Do not offer a simulated action.
-    if (platform === 'instagram') {
-      const badge = paragraph('Segera hadir', 'city-activation-note');
-      badge.setAttribute('role', 'status');
-      panel.append(badge);
-      return;
-    }
 
     showText('Memeriksa akses member…');
     if (!await paidMember()) {
@@ -155,7 +146,7 @@ export function mountCityActivation(host: HTMLElement, options: CityActivationOp
   }
 
   async function refresh() {
-    if (!opened || selected === 'instagram') return;
+    if (!opened) return;
     if (!verified || !content) return open(selected);
     await content.refresh(false);
   }

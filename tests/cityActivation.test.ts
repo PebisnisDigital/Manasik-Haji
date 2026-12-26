@@ -93,16 +93,16 @@ describe('city activation office adapter', () => {
     expect(texts(host)).toContain('Kantor AUTOJUALAN');
   });
 
-  it('never tries to activate unsupported Instagram', async () => {
+  it('opens the authenticated Instagram connection UI without implicit authorization', async () => {
     const activation = mountCityActivation(host as unknown as HTMLElement);
     await activation.open('instagram');
     await activation.refresh();
     expect(texts(host)).toContain('Pak Mali · Instagram');
-    expect(texts(host)).toContain('Belum tersedia');
-    expect(texts(host)).toContain('Segera hadir');
-    expect(auth).not.toHaveBeenCalled();
-    expect(factory).not.toHaveBeenCalled();
-    expect(refresh).not.toHaveBeenCalled();
+    expect(texts(host)).toContain('Jadwal promosi belum tersedia');
+    expect(auth).toHaveBeenCalledTimes(1);
+    expect(factory).toHaveBeenCalledTimes(1);
+    expect(setPreferredPlatform).toHaveBeenCalledWith('instagram');
+    expect(refresh.mock.calls).toEqual([[false],[false]]);
   });
 
   it('keeps real controls inaccessible after an unverified session', async () => {

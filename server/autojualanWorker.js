@@ -19,7 +19,7 @@ export async function autoWorker(req,res){
   if(p.kind==='disconnect'){
    const report=(removed,note)=>db('disconnect-result',{registration_id:p.registration_id,account_id:p.account_id,nonce,removed,note});
    try{
-    if(!/^[a-f0-9]{24}$/.test(p.account_id)||!['threads','whatsapp'].includes(p.platform))throw Error('Invalid account');
+    if(!/^[a-f0-9]{24}$/.test(p.account_id)||!['threads','whatsapp','instagram'].includes(p.platform))throw Error('Invalid account');
     const path='/account/'+p.account_id;
     let a;try{a=await provider(path);}catch(e){if(e.status!==404)throw e;}
     if(a){if((a.id??a._id)!==p.account_id||a.type!==p.platform)throw Error('Account mismatch');
@@ -33,6 +33,7 @@ export async function autoWorker(req,res){
   const finish=(state,note,schedule_id)=>db('finish',{id:p.id,nonce,state,note,schedule_id});let attempted=false,knownId;
   try{
    if(p.kind==='submit'){
+    if(!['threads','whatsapp'].includes(p.platform)){await finish('cancelled','Platform belum mendukung publikasi otomatis.');count++;continue;}
     if(p.platform==='whatsapp'&&p.target_id!=='status'){await finish('cancelled','Tujuan Grup WA tidak lagi didukung AUTOJUALAN.');count++;continue;}
     let a=accounts.get(p.account_id);if(!a){a=await provider('/account/'+p.account_id);accounts.set(p.account_id,a);}
     if(a.isConnected!==true||a.type!==p.platform||(a.id??a._id)!==p.account_id)throw Error('Akun tidak aktif atau tidak cocok');
