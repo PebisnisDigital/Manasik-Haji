@@ -34,3 +34,16 @@ OWNER PILOT QA PASS 17 grouped checks; actual API handlers, middleware with synt
 ℹ duration_ms 217.750763
 
 ```
+
+## Actual Chromium iframe test
+
+Exact hash-verified candidate module `cityBusinessMenu.ts` run in Chromium 141 after stripping TypeScript types. Synthetic same-origin frame content and local registration fixture only. All four panels block click/link/form/input/keyboard events and retain URL; no external network or page errors. Existing real iframe content not loaded, nor actual owner account.
+
+```
+PASS affiliate sandbox, blocked click/link/form/keyboard events, unchanged frame URL, no network
+PASS network sandbox, blocked click/link/form/keyboard events, unchanged frame URL, no network
+PASS commission sandbox, blocked click/link/form/keyboard events, unchanged frame URL, no network
+PASS bankkonten sandbox, blocked click/link/form/keyboard events, unchanged frame URL, no network
+PILOT IFRAME BROWSER PASS 4/4 actual module, synthetic same-origin frame content.
+
+```
