@@ -41,32 +41,34 @@ export function mountSalesDashboard(){
   const p=el('section',undefined,'salesBlock');const h=el('h2',title);p.append(h);if(sub)p.append(el('p',sub,'salesNote'));return p;
  };
  function render(d:Data){
-  const {sales:s,kulwa:k,traffic:t,publication:p,affiliate:a}=d;
+  const {sales:s,traffic:t,publication:p,affiliate:a}=d;
   const fragment=document.createDocumentFragment();
   const revenue=el('section',undefined,'salesSummary');
   const headline=el('div',undefined,'salesRevenue');
   headline.append(el('span','Omzet terverifikasi'),el('strong',money(s.gross)),el('small',num(s.approvals)+' pembayaran disetujui dalam periode'));
   const metrics=el('dl',undefined,'salesStats');
-  for(const [l,v] of [['Pendaftar baru',num(s.registrations)],['Lunas dari pendaftar baru',num(s.cohort_paid)],['Konversi pendaftar baru',salesConversionText(s.registrations,s.cohort_paid)]]){
+  for(const [l,v] of [['Pendaftar baru',num(s.registrations)],['Lunas dari pendaftar baru',num(s.cohort_paid)],['Konten terpublikasi',num(p.published)]]){
    const cell=el('div');cell.append(el('dt',l),el('dd',v));metrics.append(cell);
   }
-  revenue.append(headline,metrics,el('p','Omzet berdasarkan tanggal pembayaran disetujui. Konversi mengikuti kelompok tanggal pendaftaran, dengan status lunas saat ini.','salesNote'));fragment.append(revenue);
-  const tasks=block('Tindakan prioritas','Antrean pembayaran saat ini (semua tanggal).');
+  revenue.append(headline,metrics,el('p','Omzet menurut pembayaran disetujui; pendaftar menurut tanggal daftar; konten menurut tanggal rencana publikasi yang sudah lewat.','salesNote'));fragment.append(revenue);
+  const tasks=block('Perlu ditangani');
   const list=el('div',undefined,'salesActions');
   list.append(
    action('Verifikasi transfer',num(s.reported),'#tickets?status=reported','Cek bukti sebelum menyetujui',s.reported>0),
    action('Pendaftar belum bayar',num(s.pending_recent+s.pending_older),'#tickets?status=pending',num(s.pending_recent)+' masuk ≤24 jam · '+num(s.pending_older)+' lebih lama',s.pending_recent>0),
-   action('Peserta KULWA lama belum terhubung',num(k.leads-k.linked),'#kulwa-peserta','Kelompok peserta periode ini; hanya hubungi yang mengizinkan kontak.'),
-   action('Periksa publikasi gagal',num(p.failed),'#autojualan?tab=calendar','Status gagal pada jadwal yang sudah lewat dalam periode',p.failed>0)
+   action('Kendala publikasi',num(p.failed+p.uncertain),'#autojualan?tab=calendar&issues=1',num(p.failed)+' gagal · '+num(p.uncertain)+' belum pasti (periode)',p.failed+p.uncertain>0),
+   action('Koneksi akun & kapasitas','Lihat','#autojualan?tab=members'),
+   action('Pengajuan pencairan','Lihat','#referrals?tab=payout')
   );
   tasks.append(list,el('p','Tagihan belum bayar '+money(s.pending_amount)+' (semua tanggal); bukan omzet atau jaminan pembayaran.','salesNote'));fragment.append(tasks);
+  const details=el('details',undefined,'salesDetails');
+  details.append(el('summary','Lihat detail performa'));
   const grid=el('div',undefined,'salesChannels');
-  const marketing=block('Marketing & arsip KULWA lama','Kunjungan link affiliate tercatat, bukan total pengunjung unik.');
-  marketing.append(row('Kunjungan pendaftaran',num(t.registration_visits)),row('Kunjungan jalur /kulwa',num(t.kulwa_visits)),row('Affiliate dengan kunjungan',num(t.affiliate_links)),row('Peserta KULWA lama',num(k.leads)),row('Terhubung ke pendaftaran',num(k.linked)),row('Terhubung dan lunas',num(k.linked_paid)),el('p','Belum terhubung '+num(k.leads-k.linked)+'; bukan otomatis belum membeli. Data hubungan hanya yang tercatat.','salesNote'),action('Buka arsip KULWA lama',num(k.leads),'#kulwa-peserta'));
-  const affiliate=block('Affiliate & Konten','Penjualan berdasarkan waktu pembayaran disetujui.');
-  affiliate.append(row('Affiliate aktif saat ini',num(a.active_affiliates)),row('Affiliate menghasilkan',num(s.selling_affiliates)),row('Penjualan lewat affiliate',num(s.affiliate_approvals)),row('Konten berstatus terpublikasi',num(p.published)),row('Publikasi gagal',num(p.failed)),row('Status belum pasti',num(p.uncertain)),row('Dibatalkan',num(p.cancelled)));
-  const platform=el('div',undefined,'salesPlatform');platform.append(el('strong','Threads: '+num(p.threads_published)+' terpublikasi · '+num(p.threads_failed)+' gagal'),el('strong','WhatsApp: '+num(p.whatsapp_published)+' terpublikasi · '+num(p.whatsapp_failed)+' gagal'));affiliate.append(platform,el('p','Konten berdasarkan tanggal rencana publikasi yang sudah lewat; bukan atribusi langsung ke penjualan.','salesNote'),action('Kelola affiliate',num(a.active_affiliates),'#referrals?tab=command'),action('Kelola AUTOJUALAN',num(p.published),'#autojualan'));
-  grid.append(marketing,affiliate);fragment.append(grid);
+  const marketing=block('Pendaftaran & traffic','Kunjungan tercatat, bukan pengunjung unik.');
+  marketing.append(row('Kunjungan pendaftaran',num(t.registration_visits)),row('Affiliate dengan kunjungan',num(t.affiliate_links)),row('Konversi pendaftar baru',salesConversionText(s.registrations,s.cohort_paid)));
+  const affiliate=block('Affiliate & publikasi');
+  affiliate.append(row('Affiliate aktif saat ini',num(a.active_affiliates)),row('Affiliate menghasilkan',num(s.selling_affiliates)),row('Penjualan via affiliate',num(s.affiliate_approvals)),row('Konten terpublikasi',num(p.published)),row('Publikasi gagal',num(p.failed)),row('Status belum pasti',num(p.uncertain)),row('Dibatalkan',num(p.cancelled)),el('p','Threads: '+num(p.threads_published)+' terbit · '+num(p.threads_failed)+' gagal','salesNote'),el('p','Status WA: '+num(p.whatsapp_published)+' terbit · '+num(p.whatsapp_failed)+' gagal','salesNote'),el('p','Publikasi bukan atribusi langsung penjualan.','salesNote'));
+  grid.append(marketing,affiliate);details.append(grid);fragment.append(details);
   output.replaceChildren(fragment);
  }
  async function refresh(){

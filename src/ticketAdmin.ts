@@ -112,7 +112,7 @@ export function mountTicketAdmin(onDashboard?:(loaded:boolean)=>void){
  let supportGeneration=0;
  supportLink.onclick=async()=>{
   if(!active)return;const gen=++supportGeneration,e=epoch;popup('Grup WhatsApp Member');
-  const f=document.createElement('form');const info=paragraph('Atur link undangan grup resmi yang dibuka melalui ikon WhatsApp di gameplay member aktif.');
+  const f=document.createElement('form');const info=paragraph('Atur link undangan grup resmi yang dibuka melalui menu bantuan member aktif.');
   const label=document.createElement('label');label.textContent='Link undangan grup WhatsApp';
   const input=document.createElement('input');input.type='url';input.required=true;input.placeholder='https://chat.whatsapp.com/...';input.maxLength=100;label.append(input);
   const save=document.createElement('button');save.type='submit';save.className='primary';save.textContent='Simpan Link Grup';save.disabled=true;
@@ -172,10 +172,10 @@ export function mountTicketAdmin(onDashboard?:(loaded:boolean)=>void){
 
  const queueTabs=document.createElement('nav');queueTabs.className='crmQueueTabs';queueTabs.setAttribute('aria-label','Antrian Member');
  const queueNote=paragraph('');queueNote.className='crmQueueNotice';queueNote.setAttribute('role','status');
- const queueChoices:[string,string,keyof CrmCounts|null][]=[['','Semua',null],['reported','Verifikasi','reported'],['pending_new','Baru <24 jam','pending_new'],['pending_stale','Belum bayar ≥24 jam','pending_stale'],['due','Follow up jatuh tempo','due'],['kulwa','Peserta KULWA lama','kulwa'],['approved','Member aktif',null]];
+ const queueChoices:[string,string,keyof CrmCounts|null][]=[['approved','Member aktif',null],['reported','Verifikasi','reported'],['pending_new','Baru <24 jam','pending_new'],['pending_stale','Belum bayar ≥24 jam','pending_stale'],['pending','Semua belum bayar',null],['suspended','Nonaktif',null]];
  const queueButtons=queueChoices.map(([status,title,count])=>{const b=button(title,()=>{void setRouteStatus(status);});b.dataset.crmStatus=status;const n=document.createElement('strong');n.textContent='—';if(count)b.append(n);queueTabs.append(b);return {b,n,status,count};});
  $('ticketFilter').before(queueTabs);queueTabs.after(queueNote);
- function renderQueue(data?:Snapshot){const chosen=$<HTMLSelectElement>('ticketStatus').value;for(const x of queueButtons){x.b.setAttribute('aria-pressed',String(x.status===chosen));x.b.disabled=!crmAvailable&&['pending_new','pending_stale','due'].includes(x.status);if(x.count)x.n.textContent=data?.crm_counts?String(data.crm_counts[x.count]):'—';}queueNote.textContent=crmAvailable?'Prioritas: verifikasi, follow up jatuh tempo, lalu pendaftaran baru. Catatan bayar belum berarti lunas.':'Antrian CRM belum tersedia; data member tetap dapat dikelola.';}
+ function renderQueue(data?:Snapshot){const chosen=$<HTMLSelectElement>('ticketStatus').value;$('memberPageHeading').textContent=chosen==='kulwa'?'Arsip peserta KULWA':chosen===''?'Semua pendaftaran & arsip':chosen==='due'?'Follow up jatuh tempo (termasuk arsip)':'Member';for(const x of queueButtons){x.b.setAttribute('aria-pressed',String(x.status===chosen));x.b.disabled=!crmAvailable&&['pending_new','pending_stale','due'].includes(x.status);if(x.count)x.n.textContent=data?.crm_counts?String(data.crm_counts[x.count]):'—';}queueNote.textContent=crmAvailable?'Prioritas: verifikasi, follow up jatuh tempo, lalu pendaftaran baru. Catatan bayar belum berarti lunas.':'Antrian CRM belum tersedia; data member tetap dapat dikelola.';}
  const manualButton=button('+ Tambah Member',()=>void manualCheckout(),true);
  $('ticketReload').before(manualButton);
  async function manualCheckout(){
@@ -313,7 +313,7 @@ export function mountTicketAdmin(onDashboard?:(loaded:boolean)=>void){
    card.append(index,identity,pkg,affiliation,status,actions);rows.append(card);
   }
   if(!data.rows.length)rows.append(paragraph('Belum ada pendaftaran yang sesuai.'));
-  set('ticketPage','Halaman '+(page+1)+' / '+Math.max(1,Math.ceil(total/25)));$<HTMLButtonElement>('ticketPrev').disabled=page===0;$<HTMLButtonElement>('ticketNext').disabled=(page+1)*25>=total;notice.textContent=total+' pendaftaran ditemukan · '+(data.kulwa_only??0)+' peserta KULWA lama belum checkout.';
+  set('ticketPage','Halaman '+(page+1)+' / '+Math.max(1,Math.ceil(total/25)));$<HTMLButtonElement>('ticketPrev').disabled=page===0;$<HTMLButtonElement>('ticketNext').disabled=(page+1)*25>=total;notice.textContent=total+($<HTMLSelectElement>('ticketStatus').value==='kulwa'?' peserta arsip ditemukan.':' hasil ditemukan.');
  }
  async function refresh(){if(!active)return;const e=epoch,t=++seq;const args={search:$<HTMLInputElement>('ticketSearch').value,status:$<HTMLSelectElement>('ticketStatus').value,offset:page*25};
   try{let data:Snapshot;let available=true;try{data=await crmRpc<Snapshot>('queue',args);if(!data.crm_counts||!Array.isArray(data.rows))throw Error('Data CRM belum lengkap.');}catch{available=false;
@@ -323,12 +323,12 @@ export function mountTicketAdmin(onDashboard?:(loaded:boolean)=>void){
     render(data);onDashboard?.([data.summary.total,data.summary.pending,data.summary.reported,data.summary.approved,data.summary.revenue].every(v=>Number.isFinite(v)&&v>=0));}
   }catch(err){if(active&&e===epoch&&t===seq){crmAvailable=false;renderQueue();rows.replaceChildren();notice.textContent='Data member belum tersedia: '+error(err);onDashboard?.(false);}}
  }
- const statusFilter=$<HTMLSelectElement>('ticketStatus');statusFilter.add(new Option('Peserta KULWA lama (belum checkout)','kulwa'));statusFilter.add(new Option('Pendaftaran baru <24 jam','pending_new'));statusFilter.add(new Option('Belum bayar ≥24 jam','pending_stale'));statusFilter.add(new Option('Follow up jatuh tempo','due'));
+ const statusFilter=$<HTMLSelectElement>('ticketStatus');const archiveOption=new Option('Arsip peserta KULWA','kulwa');archiveOption.hidden=true;statusFilter.add(archiveOption);statusFilter.add(new Option('Pendaftaran baru <24 jam','pending_new'));statusFilter.add(new Option('Belum bayar ≥24 jam','pending_stale'));const dueOption=new Option('Follow up jatuh tempo (termasuk arsip)','due');dueOption.hidden=true;statusFilter.add(dueOption);
  function setRouteStatus(status:string){if(![...statusFilter.options].some(o=>o.value===status))return;
   statusFilter.value=status;$<HTMLInputElement>('ticketSearch').value='';page=0;renderQueue();if(active)return refresh();
  }
  function openRouteModal(modal:string){if(!['support','pricing'].includes(modal))return;if(!active){pendingRouteModal=modal;return;}pendingRouteModal='';if(modal==='support')supportLink.click();else pricingLink.click();}
- const memberHeading=$('tickets').querySelector('h2');if(memberHeading)memberHeading.textContent='Data Member & Peserta KULWA lama';
+
  $<HTMLFormElement>('ticketFilter').onsubmit=e=>{e.preventDefault();page=0;void refresh();};statusFilter.onchange=()=>{page=0;void refresh();};$('ticketReload').onclick=()=>void refresh();$('ticketPrev').onclick=()=>{if(page>0){page--;void refresh();}};$('ticketNext').onclick=()=>{if((page+1)*25<total){page++;void refresh();}};
  form.onsubmit=async e=>{e.preventDefault();if(!active)return;const d=new FormData(form);const extras:BankOption[]=[];for(let i=1;i<=3;i++){const bank=String(d.get('bank_'+i)??'').trim(),account=String(d.get('account_'+i)??'').trim(),holder=String(d.get('holder_'+i)??'').trim();if(bank||account||holder){if(!bank||!/^\d{6,24}$/.test(account)||!holder){payment.textContent='Lengkapi rekening tambahan '+i+' atau kosongkan semua kolomnya.';return;}extras.push({id:'extra-'+i,bank,account,holder});}}if(await mutate('settings',{extra_banks:extras,bank:d.get('bank'),account:d.get('account'),holder:d.get('holder'),enabled:d.get('enabled')==='on',confirmed:d.get('confirmed')==='on'})){(form.elements.namedItem('confirmed') as HTMLInputElement).checked=false;payment.textContent='Pengaturan tersimpan.';}else payment.textContent=notice.textContent;};
  return {refresh,setRouteStatus,openRouteModal,setRouteModal:openRouteModal,start(){active=true;epoch++;settingsLoaded=false;page=0;const modal=pendingRouteModal;if(modal)openRouteModal(modal);return refresh();},stop(){active=false;epoch++;crmAvailable=false;pendingRouteModal='';onDashboard?.(false);close();rows.replaceChildren();form.reset();settingsLoaded=false;renderActiveRatio();renderQueue();for(const id of ['ticketTotal','ticketReported','ticketApproved','ticketPending','ticketRevenue','memberRevenue','memberPending','memberTotal'])set(id,'—');}};

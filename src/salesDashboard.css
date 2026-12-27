@@ -40,3 +40,10 @@ body.hajjiAdmin .salesFinance[open]>summary{margin-bottom:12px}
 /* New sections span the legacy 2-column overview grid; wide screens use a compact two-column sales summary/actions. Theme tokens prevent the legacy Vite ivory remapper from changing dark surfaces. */
 body.hajjiAdmin #overview>:is(#salesDashboard,#district-admin-host,.salesFinance){grid-column:1/-1;min-width:0}
 @media(min-width:1000px){body.hajjiAdmin #salesOutput{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}body.hajjiAdmin #salesDashboard .salesChannels{grid-column:1/-1}}
+
+body.hajjiAdmin #salesDashboard .salesDetails{grid-column:1/-1;background:var(--sales-bg);border:1px solid var(--sales-border);border-radius:12px;padding:12px}
+body.hajjiAdmin #salesDashboard .salesDetails>summary{min-height:40px;align-content:center;cursor:pointer;font-weight:750;color:var(--sales-accent)}
+body.hajjiAdmin #salesDashboard .salesDetails[open]>summary{margin-bottom:10px}
+body.hajjiAdmin #salesDashboard .salesStats{gap:12px}
+body.hajjiAdmin #salesDashboard .salesStats>div{padding:10px;border:1px solid var(--sales-border);border-radius:10px;background:var(--sales-dark)}
+@media (max-width:430px){body.hajjiAdmin #salesDashboard .salesStats{grid-template-columns:repeat(2,minmax(0,1fr))}body.hajjiAdmin #salesDashboard .salesStats>div:last-child{grid-column:1/-1}}

@@ -1,4 +1,4 @@
-import {mountDistrictAdminHub} from './districtAdminHub.ts';
+import {adminPages, resolveAdminRoute} from './adminNavigation.ts';
 import {mountSalesDashboard} from './salesDashboard.ts';
 import {mountKulwaAdmin} from './kulwaAdmin.ts';
 import {mountSocialProofAdmin} from './socialProofAdmin.ts';
@@ -9,7 +9,7 @@ import {mountTicketAdmin} from './ticketAdmin.ts';
 import {configured,session,me,signIn,logout,token} from './commercialApi.ts';import {getSummary,getRuns,getProgramSettings,setProgramOpen} from './adminApi.ts';import {complete,rate,pages,type Summary,type AdminRun,type ProgramSetting} from './adminModel.ts';import {levelNumber} from './coreProgress.ts';import {programName} from './certificateModel.ts';import type {Program} from './coreProgress.ts';
 const $=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;const btn=(id:string)=>$<HTMLButtonElement>(id);const say=(s:string)=>{const notice=$('notice');notice.textContent=s;notice.hidden=!s;};const num=(v:number)=>v.toLocaleString('id-ID');
 const proofAdmin=mountSocialProofAdmin(),kulwaAdmin=mountKulwaAdmin(),salesDashboard=mountSalesDashboard();
-mountDistrictAdminHub($('district-admin-host'));
+
 // Dashboard consumes the same authenticated snapshots already used by Member and Affiliate.
 type DashboardAffiliateSnapshot={active:number|null;earned:number|null;paid:number|null;reserved:number|null;available:number|null};
 let dashboardTicketReady=false,dashboardAffiliateReady=false,dashboardRefresh=0;
@@ -42,8 +42,7 @@ async function reloadBusiness(){
  finally{if(allowed&&request===dashboardRefresh&&e===epoch){btn('reload').disabled=false;syncDashboardStatus();}}
 }
 let allowed=false,epoch=0,tableTicket=0,overviewTicket=0,page=0,total=0,filter={search:'',program:'',status:''},settings:ProgramSetting[]=[];
-const adminPages=['overview','tickets','participants','payments','referrals','autojualan','settings','hajji-bonus','social-proof','kulwa','kulwa-peserta','materikulwa'] as const;
-type AdminPage=typeof adminPages[number];
+
 let hostKitGeneration=0,hostKitLoaded=false,hostKitLoading=false;
 function stopHostKit(){hostKitGeneration++;hostKitLoaded=false;hostKitLoading=false;const frame=$<HTMLIFrameElement>('hostKitFrame');frame.hidden=true;frame.removeAttribute('srcdoc');frame.src='about:blank';btn('hostKitReload').hidden=true;$('hostKitStatus').textContent='';}
 async function startHostKit(force=false){
@@ -61,27 +60,26 @@ async function startHostKit(force=false){
 btn('hostKitReload').onclick=()=>void startHostKit(true);
 function bonusPageVisible(){return !$('hajji-bonus').hidden||!$('participants').hidden;}
 function showAdminPage(){
- const [hash,query]=location.hash.slice(1).split('?'),page:AdminPage=adminPages.find(p=>p===hash)??'overview';
- const params=new URLSearchParams(query??'');
+ const {page,params,nav}=resolveAdminRoute(location.hash);
  for(const p of adminPages)$(p).hidden=p!==page;
  for(const link of document.querySelectorAll<HTMLAnchorElement>('[data-admin-nav]')){
-  const active=link.dataset.adminNav===(['participants','hajji-bonus','social-proof'].includes(page)?'settings':(['kulwa','kulwa-peserta','materikulwa'].includes(page)?'kulwa':page));
+  const active=link.dataset.adminNav===nav;
   if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
  }
  for(const link of document.querySelectorAll<HTMLAnchorElement>('[data-member-nav]')){
   if(link.dataset.memberNav===page)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
  }
  if(allowed&&page==='overview'){salesDashboard.start();}
- if(allowed&&page==='tickets'&&params.has('status')){const state=params.get('status')??'';if(['pending','pending_new','pending_stale','due','reported','kulwa','approved','suspended',''].includes(state))ticketAdmin.setRouteStatus(state);}
+ if(allowed&&page==='tickets'){const state=params.get('status')??'approved';if(['pending','pending_new','pending_stale','due','reported','kulwa','approved','suspended',''].includes(state))ticketAdmin.setRouteStatus(state);}
  if(allowed&&page==='settings'){const modal=params.get('modal');if(modal==='support'||modal==='pricing')ticketAdmin.openRouteModal(modal);}
- if(allowed&&page==='referrals'&&params.has('tab')){const tab=params.get('tab')??'';if(['command','members','payout','settings'].includes(tab))referralAdmin.setRouteTab(tab);}
- if(allowed&&page==='autojualan'){const tab=params.get('tab')??'';if(['members','content','campaign','calendar','settings'].includes(tab))autoAdmin.setRouteTab(tab);void autoAdmin.start();}
+ if(allowed&&page==='referrals'){const tab=params.get('tab')??'members';if(['command','members','payout','settings'].includes(tab))referralAdmin.setRouteTab(tab,params.get('type')??'',params.get('section')??'');}
+ if(allowed&&page==='autojualan'){const tab=params.get('tab')??'members';if(['members','content','campaign','calendar','settings'].includes(tab))autoAdmin.setRouteTab(tab,params.get('issues')==='1');void autoAdmin.start();}
  if(allowed&&(page==='hajji-bonus'||page==='participants'))void reload();else if(allowed){overviewTicket++;say('');}
  if(allowed&&page==='social-proof')void proofAdmin.start();
  for(const link of document.querySelectorAll<HTMLAnchorElement>('[data-kulwa-nav]')){
   if(link.dataset.kulwaNav===page)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
  }
- if(allowed&&(page==='kulwa'||page==='kulwa-peserta'))void kulwaAdmin.start();
+ if(allowed&&(page==='kulwa-archive'||page==='kulwa-peserta'))void kulwaAdmin.start();
  if(allowed&&page==='materikulwa')void startHostKit();else stopHostKit();
  if(allowed)window.scrollTo({top:0,behavior:'instant'});
 }
