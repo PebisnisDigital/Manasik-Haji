@@ -2,10 +2,12 @@ import {appOrigin,memberAccessUrl} from '../../server/autojualanDomain.js';
 import {handleQr,QrisError} from '../../server/buatqris.mjs';
 import {createHash} from 'node:crypto';
 import {affiliateSignupOperation} from '../../server/affiliate-signup.mjs';
+import {contestGroupRead} from '../../server/contest-group.mjs';
 export default async function handler(req,res){
  res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');
  const reply=(code,value)=>res.status(code).json(value);
  const path=new URL(req.url,'https://local.invalid').pathname.replace(/^\/api\/registration\/?/,'');
+ if(path==='contest-group'){if(req.method!=='GET')return reply(405,{url:null});const result=await contestGroupRead();return reply(result.status,result.body);}
  const op=req.method==='GET'&&!path?'get':req.method==='POST'?(path||'create'):'';
  if(!['get','create','report','magic-link','redeem','qris-create','qris-check','coupon','affiliate','affiliate-request','affiliate-save','affiliate-withdraw','affiliate-bank-save','affiliate-proof','affiliate-notification-read','affiliate-follow-up','affiliate-network','lookup','resume','progress-get','progress-save','support-group','affiliate-signup','affiliate-verify'].includes(op))return reply(405,{error:'Metode tidak tersedia.'});
  if(req.method==='POST'&&(req.headers.origin!=='https://'+req.headers.host||!String(req.headers['content-type']).startsWith('application/json')))return reply(403,{error:'Permintaan tidak diizinkan.'});

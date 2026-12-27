@@ -15,6 +15,8 @@ const openButton=document.querySelector<HTMLButtonElement>('#contest-open');
 const closeButton=document.querySelector<HTMLButtonElement>('#contest-close');
 const formTitle=document.querySelector<HTMLElement>('#signup-title');
 const modalScroll=document.querySelector<HTMLElement>('.contestModalScroll');
+const groupLink=document.querySelector<HTMLAnchorElement>('#contest-group-link');
+const groupStatus=document.querySelector<HTMLElement>('#contest-group-status');
 if(form&&submit&&statusEl&&phone&&success&&successTitle&&top&&successMessage&&backButton&&dialog&&openButton&&closeButton&&formTitle&&modalScroll&&typeof dialog.showModal==='function'){
  const validPhone=()=>/^628\d{7,12}$/.test(phone.value.trim().replace(/[\s()\-]/g,'').replace(/^\+/,'').replace(/^0/,'62'));
  const validatePhone=()=>phone.setCustomValidity(!phone.value||validPhone()?'':'Masukkan nomor WhatsApp Indonesia yang valid.');
@@ -22,15 +24,38 @@ if(form&&submit&&statusEl&&phone&&success&&successTitle&&top&&successMessage&&ba
  submit.disabled=false;openButton.disabled=false;if(existingButton)existingButton.disabled=false;
  let pending=false,completed=false;
  let modalTrigger:HTMLElement|null=null;
+ let groupVersion=0,groupAbort:AbortController|null=null;
+ const disableGroup=()=>{
+  if(groupLink){groupLink.removeAttribute('href');groupLink.setAttribute('aria-disabled','true');groupLink.tabIndex=-1;}
+  if(groupStatus){groupStatus.hidden=true;groupStatus.textContent='';}
+ };
+ const resetGroup=()=>{groupVersion++;groupAbort?.abort();groupAbort=null;disableGroup();};
+ if(groupLink)groupLink.addEventListener('click',ev=>{if(groupLink.getAttribute('aria-disabled')==='true'||!groupLink.hasAttribute('href'))ev.preventDefault();});
+ const refreshContestGroup=async()=>{
+  if(!groupLink||!groupStatus)return;
+  resetGroup();const version=groupVersion,controller=new AbortController();groupAbort=controller;
+  const timer=window.setTimeout(()=>controller.abort(),5000);
+  try{
+   const response=await fetch('/api/registration/contest-group',{method:'GET',credentials:'omit',cache:'no-store',headers:{Accept:'application/json'},signal:controller.signal});
+   const data:unknown=await response.json().catch(()=>null);
+   const url=response.ok&&data&&typeof data==='object'?(data as Record<string,unknown>).url:null;
+   if(version!==groupVersion)return;
+   if(typeof url==='string'&&/^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]{16,64}$/.test(url)){
+    groupLink.href=url;groupLink.removeAttribute('aria-disabled');groupLink.removeAttribute('tabindex');return;
+   }
+   groupStatus.textContent='Link grup belum tersedia. Tutup dan buka kembali untuk mencoba lagi.';groupStatus.hidden=false;
+  }catch{if(version===groupVersion){groupStatus.textContent='Link grup belum tersedia. Tutup dan buka kembali untuk mencoba lagi.';groupStatus.hidden=false;}}
+  finally{window.clearTimeout(timer);if(version===groupVersion)groupAbort=null;}
+ };
  const openModal=(trigger:HTMLElement)=>{
   modalTrigger=trigger;
   if(!dialog.open){dialog.showModal();document.documentElement.classList.add('contestModalOpen');}
   modalScroll.scrollTop=0;
  };
- const showForm=()=>{success.hidden=true;form.hidden=false;top.hidden=false;formTitle.focus();};
+ const showForm=()=>{resetGroup();success.hidden=true;form.hidden=false;top.hidden=false;formTitle.focus();};
  closeButton.addEventListener('click',()=>{if(!pending||completed)dialog.close();});
  dialog.addEventListener('cancel',event=>{if(pending&&!completed)event.preventDefault();});
- dialog.addEventListener('close',()=>{document.documentElement.classList.remove('contestModalOpen');modalTrigger?.focus();});
+ dialog.addEventListener('close',()=>{resetGroup();document.documentElement.classList.remove('contestModalOpen');modalTrigger?.focus();});
  type Mode='created'|'existing'|'help'|'preview';
  const showSuccess=(mode:Mode)=>{
   if(mode==='created'||mode==='existing'){completed=true;form.reset();closeButton.disabled=false;}
@@ -49,12 +74,12 @@ if(form&&submit&&statusEl&&phone&&success&&successTitle&&top&&successMessage&&ba
    successTitle.textContent='Ikut Kontes 50 Juta';
    successMessage.textContent='Sudah pernah daftar? Masuk ke Member Area dengan akses akun sebelumnya. Gabung grup WA kontes melalui tombol di bawah. Hubungi admin jika akses akun belum tersedia.';
   }
-  modalScroll.scrollTop=0;successTitle.focus();
+  modalScroll.scrollTop=0;successTitle.focus();void refreshContestGroup();
  };
- openButton.addEventListener('click',()=>{openModal(openButton);if(completed)successTitle.focus();else showForm();});
- if(existingButton)existingButton.addEventListener('click',()=>{openModal(existingButton);if(completed)successTitle.focus();else if(!pending)showSuccess('help');});
+ openButton.addEventListener('click',()=>{openModal(openButton);if(completed){successTitle.focus();void refreshContestGroup();}else showForm();});
+ if(existingButton)existingButton.addEventListener('click',()=>{openModal(existingButton);if(completed){successTitle.focus();void refreshContestGroup();}else if(!pending)showSuccess('help');});
  backButton.addEventListener('click',()=>{showForm();modalScroll.scrollTop=0;});
- // Review-only UI state: no request, identity, or session created. Never active on the production domain.
+ // Review-only UI state: no signup request, identity, or session created. Never active on the production domain.
  const previewHost=/^manasik-haji-[a-z0-9-]+-jualdigital\.vercel\.app$/.test(location.hostname);
  if(import.meta.env.VITE_VERCEL_ENV==='preview'&&previewHost&&new URLSearchParams(location.search).get('preview-success')==='1'){openModal(openButton);showSuccess('preview');}
  const feedback=(message:string)=>{statusEl.textContent=message;statusEl.hidden=!message;};

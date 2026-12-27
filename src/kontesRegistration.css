@@ -183,3 +183,15 @@ body.contestPage{margin:0;background:radial-gradient(ellipse 49% 35% at 50% 17%,
 .contestPage .contestDialog .contestHint{font-size:11.5px;line-height:1.25;margin-bottom:1px}
 .contestPage .contestDialog #contest-submit{min-height:46px;margin-top:8px;font-size:16px}
 @media(max-height:500px){.contestPage .contestModalScroll{padding-top:30px;padding-bottom:10px}.contestPage .contestDialog .contestFormTop h2{font-size:23px;margin-bottom:6px}.contestPage .contestDialog #contest-form{gap:3px}.contestPage .contestDialog #contest-form label{margin-top:2px}.contestPage .contestDialog #contest-form input{min-height:36px;padding:5px 9px}.contestPage .contestDialog #contest-submit{min-height:40px;margin-top:5px}}
+
+/* Only the two post-signup action panels: same size and green at every viewport. */
+.contestSuccess .contestSuccessActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch;width:100%;min-width:0;margin:0}
+.contestSuccess .contestSuccessActions .contestSuccessButton{min-width:0;max-width:100%;width:100%;min-height:60px;padding:11px 8px;display:flex;align-items:center;justify-content:center;text-align:center;gap:0;border:2px solid #238441;border-radius:7px;background:#166534;color:#fff;box-shadow:0 4px 0 #0a4725;font-size:clamp(.8rem,2.9vw,1.05rem);line-height:1.3;white-space:normal;overflow-wrap:anywhere}
+.contestSuccess .contestSuccessActions .contestSuccessButton>span{min-width:0}
+.contestSuccess .contestSuccessActions .contestStepNumber{font-size:1em}
+.contestSuccess .contestSuccessActions .contestSuccessButton:not([aria-disabled=true]):hover{background:#18763c}
+.contestSuccess .contestSuccessActions .contestSuccessButton:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.contestSuccess .contestSuccessActions .contestSuccessButton[aria-disabled=true]{cursor:not-allowed;opacity:.65;box-shadow:none;transform:none}
+.contestSuccess .contestGroupStatus{font-size:12px;color:var(--muted);line-height:1.35}
+.contestSuccess .contestGroupStatus[hidden]{display:none!important}
+@media(max-width:420px){.contestSuccess .contestSuccessActions{gap:7px}.contestSuccess .contestSuccessActions .contestSuccessButton{min-height:58px;padding:8px 5px;font-size:clamp(.77rem,3.4vw,.9rem)}}
