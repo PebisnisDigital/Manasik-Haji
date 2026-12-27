@@ -1,6 +1,6 @@
 import {APP_ORIGIN} from '../server/autojualanDomain.js';
 import {checkCityAccess} from './cityMemberAccess.ts';
-import {mountContestDashboard} from './contestDashboard.ts';
+import {isContestSection,mountContestDashboard} from './contestDashboard.ts';
 import { timeoutSignal } from './requestTimeout.ts';
 import {createPayoutInbox,type PayoutInbox} from './payoutInbox.ts';
 import {showPayoutProof} from './payoutProof.ts';
@@ -112,7 +112,7 @@ function renderBuyers(a:Referral,participants:KulwaParticipant[]=[],unconverted:
  for(const b of items){const lead=kulwaByGame.get(b.id),row=make(b.name,(affiliateFree?'AUTOJUALAN · ':lead?'KULWA → Game · ':'Game · ')+(lead?.access_suspended?'Akses nonaktif':b.status==='approved'?'Lunas':b.status==='reported'?'Menunggu verifikasi pembayaran':'Belum bayar')+' · '+money(b.amount),b.created,lead?.access_suspended?'inactive':b.status==='approved'?'paid':'unpaid');if(b.status==='approved'){const commission=document.createElement('small');commission.textContent='Komisi: '+money(b.commission);commission.style.display='block';row.append(commission);}if(!affiliateFree&&active&&b.status==='pending'&&!lead?.access_suspended){const follow=document.createElement('button');follow.type='button';follow.className='affiliateFollowUp';follow.textContent='Follow Up WhatsApp';follow.onclick=()=>void followUp(b,follow,row);row.append(follow);}}
  for(const p of participants){if(p.game_id&&existing.has(p.game_id))continue;make(p.name,!p.game_id?'Peserta KULWA · Belum checkout':'KULWA → Game · '+(p.access_suspended?'Akses nonaktif':p.status==='approved'?'Lunas':p.status==='reported'?'Menunggu verifikasi pembayaran':'Belum bayar')+(p.amount===null?'':' · '+money(p.amount)),p.created,!p.game_id?'kulwa':p.access_suspended?'inactive':p.status==='approved'?'paid':'unpaid');}
  entries.sort((x,y)=>Date.parse(y[0])-Date.parse(x[0]));
- const controls=document.createElement('div');controls.className='affBuyerControls';const search=document.createElement('input');search.type='search';search.placeholder='Cari nama';search.setAttribute('aria-label','Cari pembeli');search.value=buyerSearch;const filter=document.createElement('select');filter.setAttribute('aria-label','Filter pembeli');for(const [v,l] of affiliateFree?[['all','Semua pendaftar'],['unpaid','Belum lunas'],['paid','Lunas']]:[['all','Semua peserta'],['kulwa','KULWA belum checkout'],['unpaid','Game belum lunas'],['paid','Lunas'],['inactive','Akses nonaktif']])filter.add(new Option(l,v));filter.value=buyerFilter;controls.append(search,filter);buyers.append(controls);
+ const controls=document.createElement('div');controls.className='affBuyerControls';const search=document.createElement('input');search.type='search';search.placeholder='Cari nama';search.setAttribute('aria-label','Cari pembeli');search.value=buyerSearch;const filter=document.createElement('select');filter.setAttribute('aria-label','Filter pembeli');for(const [v,l] of affiliateFree?[['all','Semua pendaftar'],['unpaid','Belum lunas'],['paid','Lunas']]:[['all','Semua peserta'],['kulwa','KULWA belum checkout'],['unpaid','Game belum lunas'],['paid','Lunas'],['inactive','Akses nonaktif']])filter.add(new Option(l,v));filter.value=buyerFilter;controls.append(search,filter);controls.hidden=affiliateFree&&!items.length;buyers.append(controls);
  const results=document.createElement('div');buyers.append(results);function draw(){results.replaceChildren();for(const [,row,category,name] of entries){if((buyerFilter==='all'||buyerFilter===category)&&name.toLowerCase().includes(buyerSearch.trim().toLowerCase()))results.append(row);}if(!results.children.length)results.textContent=affiliateFree&&!a.referrals?'Belum ada pendaftar AUTOJUALAN.':'Tidak ada data yang sesuai.';}search.oninput=()=>{buyerSearch=search.value;draw();};filter.onchange=()=>{buyerFilter=filter.value;draw();};draw();
 }
 function renderContestInvite(a:Referral){
@@ -147,13 +147,16 @@ function render(a:Referral){const contestLink=commissionOnly?'':renderContestInv
  const freeRateUnset=affiliateFree&&a.commission_percent===null,identityVerified=!affiliateFree||a.contest_identity_verified===true;
  const active=a.eligible&&a.enabled&&!freeRateUnset,custom=!a.code.startsWith('HJ-');$('affiliateData').hidden=false;payoutInbox.render(a.payout_inbox);
  notice.textContent=freeRateUnset?'Komisi affiliate gratis belum diatur oleh admin. Kode dan link belum aktif.':active?(affiliateOnly?'':'Program affiliate aktif.'):a.eligible?'Program referral sedang dinonaktifkan admin.':affiliateFree?'Affiliate belum aktif. Hubungi admin.':'Affiliate belum aktif. Hubungi admin jika tiket sudah lunas.';
- $('affiliateEligibility').textContent=freeRateUnset?'Tunggu pengaturan komisi dari admin.':a.eligible?(affiliateFree?'Affiliate aktif · Komisi '+a.commission_percent+'% dari harga setelah diskon.':'Tiket lunas. Affiliate aktif tanpa syarat level.'):'Akses affiliate belum aktif.';
+ $('affiliateEligibility').textContent=freeRateUnset?'Tunggu pengaturan komisi dari admin.':a.eligible?(affiliateFree?'Komisi '+a.commission_percent+'% dari harga setelah diskon.':'Tiket lunas. Affiliate aktif tanpa syarat level.'):'Akses affiliate belum aktif.';
  const lockNotice=(target:HTMLFormElement)=>{if(target.querySelector('.affiliateCodeLock'))return;const note=document.createElement('p');note.className='muted affiliateCodeLock';note.textContent=affiliateFree?'Kode hanya bisa diubah sekali setiap 30 hari. Pastikan kode sudah benar sebelum menyimpan.':'Kode hanya bisa diubah sekali setiap 30 hari. Kode affiliate, link, kupon dan kupon induk dikunci sampai seluruh konten AUTOJUALAN benar-benar terbit. Pastikan kode sudah benar sebelum menyimpan.';target.append(note);};lockNotice(form);lockNotice(couponForm);
  requestButton.hidden=true;form.hidden=couponForm.hidden=!active;field.value=custom?a.code:'';const coupon=a.coupon_code??a.code;couponField.value=coupon.startsWith('HJ-')?'':coupon;$('couponCode').textContent=a.eligible?coupon:'Belum aktif';
  const url=new URL(custom?'/'+a.code.toLowerCase():'/?ref='+encodeURIComponent(a.code),APP_ORIGIN);
  $('affiliateCode').textContent=a.eligible?a.code:'Belum aktif';$('affiliateLink').textContent=a.eligible?url.href:'';
  copyCode.disabled=copyLink.disabled=!active;copyCode.onclick=()=>void copy(coupon);copyLink.onclick=()=>void copy(url.href);
  parentCoupons=a.parent_coupons??[];commissionPercent=a.commission_percent;parentField.replaceChildren(new Option('Pilih kupon induk',''));for(const p of parentCoupons)parentField.add(new Option(p.code+' · '+(p.kind==='percent'?p.value+'%':money(p.discount)),p.code));parentField.value=a.parent_coupon_code??'';previewParent();$('affiliateTerms').textContent=parentField.value?'Induk aktif: '+parentField.value+' · Potongan '+money(a.discount):'Kupon induk belum aktif. Pilih kupon induk sebelum membagikan kode.';copyCode.disabled=copyLink.disabled=!active||!parentField.value;
+ if(affiliateFree){
+  $('affiliateTerms').textContent=parentField.value?'Potongan kupon '+money(a.discount):'Pilih kupon induk di Atur kupon untuk mengaktifkan link Autojualan.';
+ }
  $('affiliateCount').textContent=a.referrals+' pendaftar · '+a.paid_referrals+' lunas';$('affiliateEarned').textContent=money(a.wallet?.earned??a.earned);
  if(affiliateOnly){setEditAvailability(active);return;}
  const w=a.wallet??{earned:a.earned,paid:0,reserved:0,available:0,shortfall:0},min=a.payout_minimum??50000;
@@ -211,7 +214,7 @@ async function bootAffiliate(){
   document.title=$('affiliateHeading').textContent+' — AUTOJUALAN';
  }
  const hash=new URLSearchParams(location.hash.slice(1)),token=hash.get('token');
- if(location.hash){window.history.replaceState(null,'',location.pathname+location.search);}
+ if(location.hash&&!(affiliateFree&&isContestSection(location.hash))){window.history.replaceState(null,'',location.pathname+location.search);}
  if(!affiliateFree&&(token!==null||new URLSearchParams(location.search).get('access')==='1')){
   if(!token||!/^[a-f0-9]{64}$/.test(token)){notice.textContent='Magic Link affiliate tidak valid. Gunakan tautan lengkap dari admin.';return;}
   if(location.origin==='https://hajji.digital'){
@@ -226,7 +229,7 @@ async function bootAffiliate(){
  if(affiliateFree){
   document.body.dataset.affiliateView='affiliate-free';document.body.classList.add('contestAffiliateDashboard');
   document.title='Affiliate AUTOJUALAN · Kontes 50 Juta';
-  $('affiliateHeading').textContent='Affiliate Saya';$('affiliateOverline').textContent='KONTES 50 JUTA';
+  $('affiliateHeading').textContent='Afiliasi saya';$('affiliateOverline').hidden=true;notice.textContent='Memeriksa akses…';
   const back=document.querySelector<HTMLAnchorElement>('header a:last-child');if(back){back.href='/50juta';back.textContent='Kontes 50 Juta';}
   const brand=document.querySelector<HTMLAnchorElement>('header .brand');if(brand)brand.href='/affiliasi';
   const bottom=document.querySelector<HTMLAnchorElement>('main>a:last-child');if(bottom)bottom.hidden=true;
@@ -234,7 +237,7 @@ async function bootAffiliate(){
   if(access.status==='approved'){location.replace('/member-area');return;}
   if(access.status!=='affiliate_only'){notice.textContent=access.status==='unavailable'?'Akses belum bisa diperiksa. Muat ulang halaman.':'Gunakan Magic Link pribadi dari admin.';return;}
   dashboard=mountContestDashboard(()=>run());
-  // A free affiliate does not get paid activation, CRM, KULWA, network or support shortcuts.
+  // The contest network uses only direct referral data from the scoped affiliate response.
  }
  if(networkOnly){const {mountMemberNetwork}=await import('./memberNetwork.ts');mountMemberNetwork($('memberNetwork'),notice);return;}
  await run();

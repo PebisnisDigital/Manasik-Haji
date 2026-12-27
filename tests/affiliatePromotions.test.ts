@@ -26,3 +26,11 @@ describe('Kontes 50 Juta promo materials',()=>{
   }
  });
 });
+
+import {isContestSection} from '../src/contestDashboard.ts';
+describe('Afiliasi bottom navigation',()=>{
+ it('keeps only known tab hashes across reloads and never retains credentials',()=>{
+  for(const page of ['link','jaringan','komisi','promosi'])expect(isContestSection('#'+page)).toBe(true);
+  for(const hash of ['','#token='+'e'.repeat(64),'#link&token=x','#member-area','#jaringan?access=1','#//example.invalid'])expect(isContestSection(hash)).toBe(false);
+ });
+});

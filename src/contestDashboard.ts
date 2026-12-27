@@ -11,26 +11,32 @@ const $=(id:string)=>document.getElementById(id)!;
 const btn=(id:string)=>$(id) as HTMLButtonElement;
 const number=(n?:number)=>typeof n==='number'&&Number.isSafeInteger(n)&&n>=0?n.toLocaleString('id-ID'):'—';
 const svg=(d:string)=>'<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>';
-const clipboard=svg('M9 7h10a2 2 0 0 1 2 2v11H9z M15 4V2H3v13h3');
-const chain=svg('M10 13a5 5 0 0 0 7 .2l4-4a5 5 0 0 0-7-7l-2 2 M14 11a5 5 0 0 0-7-.2l-4 4a5 5 0 0 0 7 7l2-2');
-const megaphone=svg('M3 9h5l13-6v16L8 14H3z M8 9v5l2 7H6l-2-7');
+const clipboard=svg('M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2zM15 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1');
+const pages=[
+ {id:'link',label:'Link',title:'Link saya',icon:'M9 15l6-6M7 10l-3 3a5 5 0 0 0 7 7l3-3M10 7l3-3a5 5 0 0 1 7 7l-3 3'},
+ {id:'jaringan',label:'Jaringan',title:'Jaringan saya',icon:'M15.5 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M5 21v-1a7 6 0 0 1 14 0v1M18 5a3 3 0 0 1 0 6M6 5a3 3 0 0 0 0 6M2 18a5 5 0 0 1 3-4M22 18a5 5 0 0 0-3-4'},
+ {id:'komisi',label:'Komisi',title:'Komisi saya',icon:'M19 7V4a1 1 0 0 0-1-1L5 5a2 2 0 0 0-2 2v11a3 3 0 0 0 3 3h13a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2H3M21 12h-5a2 2 0 0 0 0 4h5'},
+ {id:'promosi',label:'Bahan Promosi',title:'Bahan Promosi',icon:'M3 9h5l12-5v15L8 14H3z M8 9v5l2 7H6l-2-7M23 10v3'}
+] as const;
+export function isContestSection(hash:string){
+ return pages.some(page=>hash==='#'+page.id);
+}
 export function mountContestDashboard(refresh:()=>Promise<void>){
  const body=document.body;
  body.classList.add('contestAffiliateDashboard');
  document.documentElement.removeAttribute('data-hajji-office');
  document.title='Afiliasi Saya — AUTOJUALAN';
  const header=document.querySelector('header')!;
- header.innerHTML='<a class="ajWord" href="/affiliasi">AUTO<span>JUALAN</span></a><nav><a href="/50juta">Kontes 50 Juta</a><div id="ajGroup"></div></nav>';
+ header.innerHTML='<a class="ajWord" href="/50juta" aria-label="Buka Kontes 50 Juta"><img src="/brand/autojualan.webp" width="108" height="39" alt="Autojualan"></a><div id="ajGroup"></div>';
  mountContestGroupAccess($('ajGroup'));
- $('ajGroup').querySelector('a')!.textContent='Gabung Grup WA';
- header.querySelector('nav')!.append(logoutButton());
+ $('ajGroup').querySelector('a')!.textContent='Grup WA';
+ const logout=logoutButton();logout.textContent='Keluar';logout.setAttribute('aria-label','Keluar akun');header.append(logout);
  const heading=$('affiliateHeading');
- heading.textContent='Afiliasi Saya';
  $('affiliateOverline').hidden=true;
  const top=document.createElement('div');
  top.className='ajTop';
  heading.before(top);
- top.innerHTML='<div id="ajIntro"><p id="ajName"></p></div><button id="ajRefresh" type="button">'+svg('M21 10a9 9 0 1 0-2 8 M21 4v6h-6')+'Perbarui</button>';
+ top.innerHTML='<div id="ajIntro"><p id="ajName"></p></div><button id="ajRefresh" type="button" aria-label="Perbarui data" title="Perbarui data">'+svg('M21 10a9 9 0 1 0-2 8 M21 4v6h-6')+'</button>';
  $('ajIntro').append(heading);
  const data=$('affiliateData'),promotion=$('affiliatePromotion'),buyers=$('affiliateBuyers').parentElement!,wallet=$('affiliateCommission');
  const form=$('editAffiliate'),couponForm=$('editCoupon');
@@ -38,41 +44,77 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
  group.className='ajBoard';
  // Keep the same authenticated forms, wallet controls and buyer list as Member Area.
  group.innerHTML=`
- <section class="ajStats" aria-label="Hasil promosi">
-  <div><span>Pendaftar kontes</span><strong id="ajInvited">—</strong></div>
-  <div><span>Daftar AUTOJUALAN</span><strong id="ajCount">—</strong></div>
-  <div><span>Sudah bayar</span><strong id="ajPaid">—</strong></div>
- </section>
- <div class="ajSplit">
-  <section class="ajCard ajShare">
-   <h2>${chain}Link &amp; kode</h2>
-   <div class="ajLink"><h3>Link Kontes 50 Juta</h3><div id="ajContest"></div></div>
-   <div class="ajLink"><h3>Link afiliasi AUTOJUALAN</h3><div id="ajLink"></div></div>
-   <div id="ajCodes">
-    <div class="ajCode"><h3>Kode afiliasi</h3><div id="ajAffiliateRow"></div><button id="ajEdit" type="button" aria-expanded="false" aria-controls="editAffiliate">Ubah kode</button></div>
-    <div class="ajCode"><h3>Kode kupon</h3><div id="ajCouponRow"></div><button id="ajEditCoupon" type="button" aria-expanded="false" aria-controls="editCoupon">Atur kupon</button></div>
+ <section id="aj-link" class="ajScreen" aria-label="Link dan kode">
+  <div class="ajLinks">
+   <div class="ajLink"><h2>Kontes 50 Juta</h2><div id="ajContest"></div></div>
+   <div class="ajLink"><h2>Autojualan</h2><div id="ajLink"></div></div>
+  </div>
+  <div class="ajCard" id="ajCodes">
+   <div class="ajCode">
+    <div><h3>Kode afiliasi</h3><div id="ajAffiliateRow"></div></div>
+    <button id="ajEdit" type="button" aria-expanded="false" aria-controls="editAffiliate">Ubah kode</button>
    </div>
-   <div id="ajEditors"></div><div id="ajInfo"></div>
-  </section>
-  <section class="ajCard ajMaterials">
-   <h2>${megaphone}Bahan Promosi</h2>
-   <div id="ajGoals" role="group" aria-label="Tujuan promosi"><button type="button" id="ajInvite">Ajak ikut kontes</button><button type="button" id="ajSell">Jual AUTOJUALAN</button></div>
+   <div id="ajCodeEditor" class="ajEditor"></div>
+   <div class="ajCode">
+    <div><h3>Kode kupon</h3><div id="ajCouponRow"></div></div>
+    <button id="ajEditCoupon" type="button" aria-expanded="false" aria-controls="editCoupon">Atur kupon</button>
+   </div>
+   <div id="ajCouponEditor" class="ajEditor"></div>
+   <div id="ajInfo"></div>
+  </div>
+ </section>
+ <section id="aj-jaringan" class="ajScreen" aria-label="Jaringan" hidden>
+  <div class="ajStats">
+   <div><strong id="ajInvited">—</strong><span>Daftar kontes</span></div>
+   <div><strong id="ajCount">—</strong><span>Daftar Autojualan</span></div>
+   <div><strong id="ajPaid">—</strong><span>Sudah lunas</span></div>
+  </div>
+  <div id="ajList" class="ajCard"><h2>Pendaftar Autojualan</h2></div>
+ </section>
+ <section id="aj-komisi" class="ajScreen" aria-label="Komisi dan pencairan" hidden>
+  <div id="ajWallet" class="ajCard"></div>
+ </section>
+ <section id="aj-promosi" class="ajScreen" aria-label="Bahan Promosi" hidden>
+  <div class="ajCard ajMaterials">
+   <div id="ajGoals" role="group" aria-label="Tujuan promosi"><button type="button" id="ajInvite">Kontes 50 Juta</button><button type="button" id="ajSell">Autojualan</button></div>
    <div id="ajChannels" role="group" aria-label="Media promosi"></div>
    <p id="ajText" aria-live="polite"></p>
-   <a id="ajPoster" href="/kontes-media/50-juta.png" download="Kontes-50-Juta.png">Unduh poster kontes</a>
-   <div class="ajActions"><button id="ajNext" type="button">Teks lain</button><button type="button" id="ajCopy">${clipboard}Salin promosi</button></div>
-  </section>
- </div>
- <details id="ajList" class="ajCard"><summary>Data pendaftar AUTOJUALAN</summary></details>
- <details id="ajWallet" class="ajCard"><summary>Komisi &amp; pencairan</summary></details>`;
+   <div class="ajActions"><button id="ajNext" type="button">Teks lain</button><button type="button" id="ajCopy">${clipboard}Salin teks</button></div>
+   <a id="ajPoster" href="/kontes-media/50-juta.png" download="Kontes-50-Juta.png">${svg('M12 3v12M7 10l5 5 5-5M4 16v4h16v-4')}Unduh poster kontes</a>
+  </div>
+ </section>`;
  data.prepend(group);
+ const footer=document.createElement('footer');footer.id='ajFooter';
+ const nav=document.createElement('nav');nav.setAttribute('aria-label','Menu afiliasi');
+ const links=pages.map(page=>{
+  const link=document.createElement('a');link.href='#'+page.id;
+  link.setAttribute('aria-controls','aj-'+page.id);
+  link.innerHTML='<span>'+svg(page.icon)+'</span>'+page.label;
+  nav.append(link);return link;
+ });
+ footer.append(nav);data.append(footer);
+ const showPage=(scroll:boolean)=>{
+  const current=pages.find(page=>location.hash==='#'+page.id)??pages[0];
+  pages.forEach((page,i)=>{
+   const selected=page===current;
+   $('aj-'+page.id).hidden=!selected;
+   if(selected)links[i].setAttribute('aria-current','page');
+   else links[i].removeAttribute('aria-current');
+  });
+  $('ajRefresh').hidden=current.id==='komisi';
+  heading.textContent=current.title;
+  document.title=current.title+' — AUTOJUALAN';
+  if(scroll)window.scrollTo({top:0,behavior:'instant'});
+ };
+ window.addEventListener('hashchange',()=>showPage(true));
+ showPage(false);
  const feedback=document.createElement('div');feedback.id='ajToast';feedback.setAttribute('role','status');body.append(feedback);
  $('affiliateCount').hidden=true;
  buyers.querySelector('h3')!.hidden=true;
  $('ajList').append(buyers);
  $('ajWallet').append(wallet);
  $('ajInfo').append($('affiliateTerms'),$('affiliateEligibility'));
- $('ajEditors').append(form,couponForm);
+ $('ajCodeEditor').append(form);$('ajCouponEditor').append(couponForm);
  const setupRow=(host:string,value:string,button:HTMLButtonElement,label:string)=>{
   button.type='button';button.innerHTML=clipboard+'<span>Salin</span>';button.setAttribute('aria-label','Salin '+label);button.title='Salin '+label;
   $(host).append($(value),button);
@@ -84,7 +126,7 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
  setupRow('ajCouponRow','couponCode',btn('copyCode'),'kode kupon');
  promotion.hidden=true;
  if(body.classList.contains('affiliateEmbedded')){
-  $('ajInfo').append($('ajGroup'));
+  $('aj-link').append($('ajGroup'));
  }
  form.querySelector('input')!.placeholder='Kode afiliasi baru';
  couponForm.querySelector('input')!.placeholder='Kode kupon baru';
@@ -125,7 +167,7 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
   btn('ajNext').textContent=t?'Teks lain · '+(index+1)+'/'+texts.length:'Teks lain';
   btn('ajNext').disabled=texts.length<2;btn('ajCopy').disabled=!t;
   btn('ajCopy').onclick=()=>void copy(t,$('ajText'));
-  btn('ajNext').onclick=()=>{index=(index+1)%texts.length;draw();};
+  btn('ajNext').onclick=()=>{if(texts.length){index=(index+1)%texts.length;draw();}};
  }
  btn('ajInvite').onclick=()=>{goal='contest';index=0;draw();};
  btn('ajSell').onclick=()=>{goal='sales';index=0;draw();};
@@ -138,6 +180,7 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
   state=a;
   $('ajName').textContent=a.member_name||'';
   $('ajInvited').textContent=number(a.contest_invited);$('ajCount').textContent=number(a.referrals);$('ajPaid').textContent=number(a.paid_referrals);
+  $('kulwaLink').textContent=a.contestLink||'Belum aktif';
   $('affiliateLink').textContent=a.active?a.link:'Belum aktif';
   copyAffiliate.disabled=!a.active;btn('copyKulwa').disabled=!a.contestLink;
   copyAffiliate.onclick=()=>void copy(a.code,$('affiliateCode'));
@@ -146,7 +189,8 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
   btn('copyKulwa').onclick=()=>void copy(a.contestLink,$('kulwaLink'));
   for(const [target,b] of editors){b.hidden=!a.active;toggle(target,b,false);}
   if(a.active)$('affiliateNotice').textContent='';
-  $('ajWallet').querySelector('summary')!.textContent='Komisi & pencairan · '+$('affiliateEarned').textContent;
+  $('affiliateEligibility').hidden=!a.active;
+  $('affiliateTerms').hidden=!a.active;
   draw();
  };
 }
