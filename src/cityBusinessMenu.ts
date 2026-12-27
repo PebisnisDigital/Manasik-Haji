@@ -23,7 +23,7 @@ export function readCityMember(value:unknown):CityMember|null{
  return {name:nonempty(r.name),email:nonempty(r.email),id:nonempty(r.id)};
 }
 const make=<K extends keyof HTMLElementTagNameMap>(tag:K,content?:string)=>{const e=document.createElement(tag);if(content!==undefined)e.textContent=content;return e;};
-export const affiliateFreeCityPage='/affiliate.html?embedded=1&view=affiliate-free';
+export const affiliateFreeCityPage='/affiliasi?embedded=1';
 export function readFreeCityMember(value:unknown):CityMember|null{
  const access=parseCityAccess(value);
  if(access.status!=='affiliate_only')return null;

@@ -1,5 +1,5 @@
 import {describe,it,expect,vi} from 'vitest';
-import {parseCityAccess,checkCityAccess,canUseCityBusiness,canEnterCityBuilding} from '../src/cityMemberAccess.ts';
+import {parseCityAccess,checkCityAccess,canUseCityBusiness,canEnterCityBuilding,lockFreeCityWorld} from '../src/cityMemberAccess.ts';
 const r={id:'HJ-ABCDEF012345',program:'hajj',avatar:'female',status:'approved',access_suspended:false};
 describe('official city paid member gate',()=>{
  it('requires approval, valid ticket, supported program and strict suspension false',()=>{
@@ -44,4 +44,13 @@ it('recognizes a separate registered contest enrollment on a pending invoice onl
  expect(parseCityAccess(data).status).toBe('affiliate_only');
  expect(parseCityAccess({...data,contestRegistration:undefined}).status).toBe('denied');
  expect(parseCityAccess({...data,registration:{...data.registration,access_suspended:true}}).status).toBe('denied');
+});
+
+it('locks every native door and adds a private interior envelope to player and camera collisions',()=>{
+ const ids=['office','manasik','ai01','ai02','ai03','ai04','ai05','ai06','ai07','ai08','library'];
+ const boxes=ids.map(id=>({id}));
+ const world={portals:ids.map((id,i)=>({id,bounds:{clone:()=>boxes[i]}})),setHouseState:vi.fn(),colliders:[],cameraColliders:[]};
+ lockFreeCityWorld(world as unknown as Parameters<typeof lockFreeCityWorld>[0]);
+ expect(world.setHouseState.mock.calls).toEqual(ids.map(id=>[id,'locked']));
+ expect(world.colliders).toEqual(boxes);expect(world.cameraColliders).toEqual(boxes);
 });

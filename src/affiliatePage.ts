@@ -181,6 +181,8 @@ function mountContestDashboardStyle(){
  body.contestAffiliateDashboard header{background:#080808;color:#fff;border-bottom:1px solid #303030}
  body.contestAffiliateDashboard header .brand span,body.contestAffiliateDashboard #affiliateOverline{color:#ffea00}
  body.contestAffiliateDashboard main.panel.login{width:min(760px,calc(100% - 24px));max-width:none;margin:24px auto;background:#181818;color:#fff;border:1px solid #393939;box-shadow:none;border-radius:12px;padding:clamp(14px,3vw,26px)}
+ body.contestAffiliateDashboard.affiliateEmbedded header{display:none!important}
+ body.contestAffiliateDashboard.affiliateEmbedded main.panel.login{width:100%;margin:0;border:0;border-radius:0;box-shadow:none;padding:clamp(10px,3vw,20px)}
  body.contestAffiliateDashboard #affiliateHeading{font-size:clamp(29px,5vw,40px)}
  body.contestAffiliateDashboard #affiliateNotice,body.contestAffiliateDashboard .muted,body.contestAffiliateDashboard #affiliateTerms{color:#d1d1d1}
  body.contestAffiliateDashboard #affiliatePromotion>.affiliateSetting{border-color:#393939;padding:16px 0}
@@ -279,7 +281,7 @@ couponForm.onsubmit=e=>{e.preventDefault();if(couponLocked)return;const code=cou
 withdrawForm.onsubmit=async e=>{e.preventDefault();if(submitting||bankSaving||!walletState?.allowed)return;const f=new FormData(withdrawForm);const useSaved=!!bankProfile&&savedCheck.checked;const payload={amount:Number(f.get('amount')),bank:useSaved?'':String(f.get('bank')??'').trim(),holder:useSaved?'':String(f.get('holder')??'').trim(),account:useSaved?'':String(f.get('account')??'').trim(),use_saved_bank:useSaved,bank_version:useSaved?bankProfile!.updated_at:null};if(!Number.isSafeInteger(payload.amount)||payload.amount<walletState.min||payload.amount>walletState.available||!useSaved&&(payload.bank.length<2||payload.holder.length<2||!/^\d{5,30}$/.test(payload.account))){walletMessage.textContent='Periksa nominal dan rekening tujuan.';return;}const serialized=JSON.stringify(payload);if(requestId&&requestPayload!==serialized){walletMessage.textContent='Pengajuan sebelumnya belum terkonfirmasi. Gunakan data yang sama untuk mencoba lagi atau hubungi admin.';return;}if(!confirm('Ajukan '+money(payload.amount)+' ke '+(useSaved?bankProfile!.bank+' • '+bankProfile!.masked_account+' atas nama '+bankProfile!.holder:payload.bank+' • '+payload.account+' atas nama '+payload.holder)+'? Saldo akan ditahan setelah pengajuan tercatat.'))return;if(!requestId){requestId=crypto.randomUUID();requestPayload=serialized;}const submit=withdrawForm.querySelector('button.primary') as HTMLButtonElement;submitting=true;submit.disabled=true;cancel.disabled=true;refreshWallet.disabled=true;try{const result=await api('affiliate-withdraw',{...payload,request_id:requestId});requestId=null;requestPayload='';withdrawForm.reset();savedCheck.checked=!!bankProfile;withdrawForm.hidden=true;render(result);walletMessage.textContent='Pengajuan tercatat. Pantau status di riwayat pencairan.';}catch(e){walletMessage.textContent=(e instanceof Error?e.message:'Pengajuan belum terkonfirmasi.')+' Coba kembali dengan data yang sama.';}finally{submitting=false;submit.disabled=false;cancel.disabled=false;refreshWallet.disabled=false;}};
 async function bootAffiliate(){
  const params=new URLSearchParams(location.search),view=viewMode;
- if(!affiliateFree&&params.get('embedded')==='1'&&window.parent!==window){document.body.classList.add('affiliateEmbedded');}
+ if(params.get('embedded')==='1'&&window.parent!==window){document.body.classList.add('affiliateEmbedded');}
  if(view==='jaringan'){document.body.dataset.affiliateView=view;$('affiliateData').hidden=true;$('affiliateHeading').textContent='Jaringan Saya';$('affiliateOverline').hidden=true;document.title='Jaringan — AUTOJUALAN';const back=document.querySelector<HTMLAnchorElement>('header a:last-child');if(back){back.href='/member-area';back.textContent='Kembali ke Member Area';}}
  if(view==='affiliate'||view==='commission'){
   document.body.dataset.affiliateView=view;
@@ -306,12 +308,12 @@ async function bootAffiliate(){
   document.body.dataset.affiliateView='affiliate-free';document.body.classList.add('contestAffiliateDashboard');mountContestDashboardStyle();
   document.title='Affiliate AUTOJUALAN · Kontes 50 Juta';
   $('affiliateHeading').textContent='Affiliate Saya';$('affiliateOverline').textContent='KONTES 50 JUTA';
-  const back=document.querySelector<HTMLAnchorElement>('header a:last-child');if(back){back.href='/50juta';back.textContent='Kontes 50 Juta';}
+  const back=document.querySelector<HTMLAnchorElement>('header a:last-child');if(back){back.href='/member-area';back.textContent='Kembali ke Member Area';}
   const brand=document.querySelector<HTMLAnchorElement>('header .brand');if(brand)brand.href='/affiliasi';
   const bottom=document.querySelector<HTMLAnchorElement>('main>a:last-child');if(bottom)bottom.hidden=true;
   const access=await checkCityAccess();
   if(access.status==='approved'){location.replace('/member-area');return;}
-  if(access.status!=='affiliate_only'){notice.textContent=access.status==='unavailable'?'Akses belum bisa diperiksa. Muat ulang halaman.':'Buka halaman ini dari browser saat mendaftar atau hubungi admin.';return;}
+  if(access.status!=='affiliate_only'){notice.textContent=access.status==='unavailable'?'Akses belum bisa diperiksa. Muat ulang halaman.':'Gunakan Magic Link pribadi dari admin.';return;}
   const groupArea=document.createElement('section');$('affiliateNotice').after(groupArea);mountContestGroupAccess(groupArea);
   // A free affiliate does not get paid activation, CRM, KULWA, network or support shortcuts.
  }

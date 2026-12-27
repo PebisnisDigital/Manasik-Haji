@@ -1,4 +1,5 @@
 import {timeoutSignal} from './requestTimeout.ts';
+import type {CityWorld} from './cityEngine.ts';
 export type CityPaidMember={program:'hajj'|'umrah';avatar:'male'|'female';id:string};
 export type CityAffiliateMember={id:string;avatar:'male'|'female';program:'affiliate_only'};
 export type CityAccess={status:'approved';member:CityPaidMember}|{status:'affiliate_only';member:CityAffiliateMember}|{status:'denied'|'unavailable'};
@@ -6,6 +7,10 @@ export type CityMember=CityPaidMember|CityAffiliateMember;
 export function isPaidCityMember(member:CityMember|null):member is CityPaidMember{return !!member&&(member.program==='hajj'||member.program==='umrah');}
 export function canUseCityBusiness(member:CityMember|null,view:string){return !!member&&(isPaidCityMember(member)||view==='affiliate');}
 export function canEnterCityBuilding(member:CityMember|null,id:string,manasikReady:boolean){return isPaidCityMember(member)&&(id!=='manasik'||manasikReady);}
+/** Close all native doors before constructing the free city player. Native door blockers remain active; the full interior envelope also prevents crossing any unexpected gaps. */
+export function lockFreeCityWorld(world:Pick<CityWorld,'portals'|'setHouseState'|'colliders'|'cameraColliders'>):void{
+ for(const portal of world.portals){world.setHouseState(portal.id,'locked');const envelope=portal.bounds.clone();world.colliders.push(envelope);world.cameraColliders.push(envelope);}
+}
 /** Same server-backed predicate as middleware. Never infer paid status from URL or local state. */
 export function parseCityAccess(value:unknown):CityAccess{
  if(!value||typeof value!=='object'||Array.isArray(value))return {status:'unavailable'};
