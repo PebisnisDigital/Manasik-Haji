@@ -4,18 +4,22 @@
  var title=document.getElementById('accessTitle'),status=document.getElementById('accessStatus'),retry=document.getElementById('accessRetry'),back=document.getElementById('accessBack');
  var params=new URLSearchParams(location.search),hash=location.hash,token=new URLSearchParams(hash.slice(1)).get('token'),resume=params.get('access')==='resume',busy=false;
  var direct=location.pathname==='/member-area';
- var contestMagic=direct&&params.getAll('access').length===1&&params.get('access')==='1'&&params.getAll('affiliate').length===1&&params.get('affiliate')==='1'&&!params.has('verify');
- // Obsolete affiliate email links must never redeem a token. A cookie-only
- // affiliate session can still be resumed from the browser where it was created.
- if(params.get('verify')==='affiliate'){
-  hash='';token=null;params.delete('verify');
-  history.replaceState(null,'',location.pathname+(params.toString()?'?'+params.toString():''));
+ var obsoleteContest=direct&&(params.get('verify')==='affiliate'||params.get('affiliate')==='1');
+ var contestEntry=direct&&(params.get('kontes')==='1'||obsoleteContest);
+ // Contest access is session-only. Never redeem a legacy contest token or
+ // mistake it for a paid ticket Magic Link.
+ if(contestEntry){
+  var wasHash=!!hash,oldMagic=params.get('affiliate')==='1';
+  hash='';token=null;params.delete('verify');params.delete('affiliate');
+  if(oldMagic)params.set('kontes','1');
+  if(wasHash||obsoleteContest)history.replaceState(null,'',location.pathname+(params.toString()?'?'+params.toString():'')); 
  }
  var lobby=!resume&&(direct||params.get('tujuan')==='autojualan');var destination=lobby?'/member-area':'/district.html?board=magic';
  if(lobby)back.href='/?member=required&tujuan=autojualan';
+ if(contestEntry){back.href='/50juta';back.textContent='Kembali ke Kontes';}
  if(hash)history.replaceState(null,'',location.pathname+location.search);
  // Move only complete private links, never a cookie-only session or an open invoice.
- if(!contestMagic&&location.origin==='https://hajji.digital'&&token&&/^[a-f0-9]{64}$/.test(token)&&(resume||params.get('access')==='1')){
+ if(!contestEntry&&location.origin==='https://hajji.digital'&&token&&/^[a-f0-9]{64}$/.test(token)&&(resume||params.get('access')==='1')){
   var path=resume?'/akses-member.html?access=resume':lobby?'/member-area?access=1':'/akses-member.html?access=1';
   location.replace('https://autojualan.biz.id'+path+'#token='+token);
   return;
@@ -29,8 +33,7 @@
   var options={method:token?'POST':'GET',credentials:'same-origin',cache:'no-store'};
   if(token){options.headers={'Content-Type':'application/json'};options.body=JSON.stringify({token:token});}
   if(controller)options.signal=controller.signal;
-  fetch('/api/registration'+(token?(contestMagic?'/affiliate-magic-redeem':resume?'/resume':'/redeem'):''),options).then(function(r){return r.json().then(function(d){if(!r.ok||d.error)throw Error(d.error||'Akses belum tersedia.');return d;});}).then(function(d){
-   if(contestMagic&&d.ok===true&&d.next==='/member-area'){location.replace('/member-area');return;}
+  fetch('/api/registration'+(token?(resume?'/resume':'/redeem'):''),options).then(function(r){return r.json().then(function(d){if(!r.ok||d.error)throw Error(d.error||'Akses belum tersedia.');return d;});}).then(function(d){
    var r=d.registration;
    if(d.memberAreaAccess==='affiliate_only'&&r&&r.status==='affiliate_only'&&r.program==='affiliate_only'&&r.access_suspended===false){location.replace('/member-area');return;}
    if(r&&r.status==='approved'&&r.access_suspended===false&&['hajj','umrah'].indexOf(r.program)!==-1){location.replace(destination);return;}
@@ -40,13 +43,8 @@
    location.replace('https://autojualan.biz.id/akses-member.html'+(lobby?'?tujuan=autojualan':''));return;
   }
   if(resume&&r&&['pending','reported'].indexOf(r.status)!==-1&&r.access_suspended===false){location.replace('/?resume-payment=1');return;}
-   throw Error(token?'Tiket belum aktif. Gunakan magic link setelah pembayaran terverifikasi atau hubungi admin.':'Gunakan Magic Link pribadi atau browser saat mendaftar. Jika akses hilang, hubungi admin.');
+   throw Error(contestEntry?'Sesi Kontes 50 Juta belum ditemukan. Gunakan browser saat mendaftar atau hubungi admin.':token?'Tiket belum aktif. Gunakan magic link setelah pembayaran terverifikasi atau hubungi admin.':'Gunakan browser saat mendaftar. Member berbayar dapat memakai Magic Link pribadi. Hubungi admin jika akses hilang.');
   }).catch(function(e){fail(e.name==='AbortError'||e instanceof TypeError?'Koneksi terputus. Coba lagi.':e.message);}).then(function(){if(timer!==null)clearTimeout(timer);});
  }
- if(contestMagic){
-  back.href='/member-area';back.textContent='Kembali ke Member Area';
-  title.textContent='Buka Affiliate AUTOJUALAN';status.textContent='Pastikan ini Magic Link milikmu. Setelah dipakai, link dan sesi browser lama tidak berlaku.';
-  if(!token||!/^#token=[a-f0-9]{64}$/.test(hash)){fail('Magic Link tidak valid. Buka tautan lengkap milikmu.');retry.hidden=true;return;}
-  retry.textContent='Buka akses Affiliate';retry.hidden=false;back.hidden=false;retry.onclick=enter;
- }else{retry.onclick=enter;enter();}
+ retry.onclick=enter;enter();
 })();

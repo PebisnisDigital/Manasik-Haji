@@ -25,11 +25,17 @@ export async function affiliateSignupOperation({op,data,ip,secret='',env=process
    const existing=await fetcher(endpoint+'/rest/v1/rpc/hajji_ticket_gateway',{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify({k:cap,op:'get',secret,ip,data:{}}),signal:AbortSignal.timeout(7000)});
    if(!existing.ok)return failed(503,'Layanan pendaftaran belum tersedia.');
    const info=await existing.json(),r=info?.registration;
-   if(info?.error||!r||!/^HJ-[A-F0-9]{12}$/.test(r.id??'')||r.access_suspended!==false)return failed(409,collisionMessage);
-   const paid=r.status==='approved'&&['hajj','umrah'].includes(r.program);
-   const affiliate=r.status==='affiliate_only'&&r.program==='affiliate_only'&&info.memberAreaAccess==='affiliate_only';
-   if(!paid&&!affiliate)return failed(409,collisionMessage);
-   return {status:200,body:{ok:true,existing:true,next:'/member-area'}};
+   if(info?.error||r===undefined)return failed(409,collisionMessage);
+   // A stale cookie with an explicit null registration has no identity. It
+   // may start a genuinely new enrollment, but the create RPC still rejects
+   // every possible existing contact. Never use submitted contacts as login.
+   if(r!==null){
+    if(!/^HJ-[A-F0-9]{12}$/.test(r.id??'')||r.access_suspended!==false)return failed(409,collisionMessage);
+    const paid=r.status==='approved'&&['hajj','umrah'].includes(r.program);
+    const affiliate=r.status==='affiliate_only'&&r.program==='affiliate_only'&&info.memberAreaAccess==='affiliate_only';
+    if(!paid&&!affiliate)return failed(409,collisionMessage);
+    return {status:200,body:{ok:true,existing:true,next:'/member-area'}};
+   }
   }
   const input=normalizeAffiliateInput(data);
   if(!input)return failed(400,'Periksa nama, nomor WhatsApp dan email.');

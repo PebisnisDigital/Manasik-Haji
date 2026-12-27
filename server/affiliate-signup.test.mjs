@@ -33,8 +33,8 @@ test('active paid/free sessions join existing contest without mutating anything 
   assert.deepEqual(calls[0].body.data,{});assert.equal(r.cookie,undefined);
  }
 });
-test('pending/suspended/stale/forged or inconsistent free roles never create or take over an existing account',async()=>{
- for(const info of [{registration:null},{registration:{...paid.registration,status:'pending'}},{registration:{...paid.registration,status:'reported'}},{registration:{...paid.registration,access_suspended:true}},{registration:free.registration},{...free,registration:{...free.registration,access_suspended:true}}]){
+test('pending/suspended, malformed or inconsistent free roles never create or take over an existing account',async()=>{
+ for(const info of [{registration:{...paid.registration,status:'pending'}},{registration:{...paid.registration,status:'reported'}},{registration:{...paid.registration,access_suspended:true}},{registration:free.registration},{...free,registration:{...free.registration,access_suspended:true}}]){
   const calls=[];const r=await affiliateSignupOperation({op:'affiliate-signup',data,ip:'synthetic-ip',secret:cookie,env,fetcher:mock([{body:info}],calls)});
   assert.equal(r.status,409);assert.equal(calls.length,1);assert.equal(calls[0].body.op,'get');assert.equal(r.cookie,undefined);
  }
@@ -71,4 +71,11 @@ test('only acquisition code forwards through private signup RPC, not public resp
 test('already authenticated session does not change referral attribution even with new submitted code',async()=>{
  const calls=[];const r=await affiliateSignupOperation({op:'affiliate-signup',data:{...data,referral_code:'ABC-123'},ip:'synthetic-ip',secret:cookie,env,fetcher:mock([{body:paid}],calls)});
  assert.equal(r.body.existing,true);assert.equal(calls.length,1);assert.equal(calls[0].body.op,'get');assert.deepEqual(calls[0].body.data,{});assert.equal(r.cookie,undefined);
+});
+
+test('stale cookie can create a genuinely new account only via the protected duplicate-checking RPC',async()=>{
+ const calls=[];const r=await affiliateSignupOperation({op:'affiliate-signup',data,ip:'synthetic-ip',secret:cookie,env,fetcher:mock([{body:{registration:null}},{body:{status:'created',secret:'d'.repeat(64)}}],calls)});
+ assert.equal(r.status,200);assert.equal(r.cookie,'d'.repeat(64));assert.equal(calls.length,2);assert.equal(calls[0].body.op,'get');assert.equal(calls[1].url,'https://db.invalid/rest/v1/rpc/autojualan_affiliate_register');
+ const denied=await affiliateSignupOperation({op:'affiliate-signup',data,ip:'synthetic-ip',secret:cookie,env,fetcher:mock([{body:{registration:null}},{body:{status:'denied',secret:cookie}}],[])});
+ assert.equal(denied.status,409);assert.equal(denied.cookie,undefined);
 });

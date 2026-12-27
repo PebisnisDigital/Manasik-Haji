@@ -27,7 +27,7 @@ test('free role route allowlist and paid legacy behavior',async()=>{
  Object.assign(process.env,env);
  try{
   global.fetch=mock(free);
-  for(const path of ['/member-area','/member-area?mode=praktis','/member-area?view=commission','/member-area?aktivasi=1']){
+  for(const path of ['/member-area','/member-area?mode=praktis','/member-area?kontes=1','/member-area?view=commission','/member-area?aktivasi=1']){
    const r=await middleware(request(path));assert.equal(r.headers.get('x-middleware-rewrite'),'https://autojualan.biz.id/affiliate.html');
   }
   for(const path of ['/district','/bankkonten','/manasik','/hajj-adventure.html','/member-city.html','/member-lite','/member-area?demo=1','/affiliate.html','/affiliate.html?embedded=1&view=affiliate-free','/affiliate.html?view=jaringan','/affiliate.html?view=commission','/bankkonten?admin=1','/admin.html','/studio.html','/account.html','/peserta.html','/materikulwa']){
@@ -45,6 +45,7 @@ test('free role route allowlist and paid legacy behavior',async()=>{
   assert.equal((await middleware(request('/member-area'))).headers.get('x-middleware-rewrite'),'https://autojualan.biz.id/member-city.html');
   assert.equal((await middleware(request('/admin.html'))).headers.get('x-middleware-next'),'1');
   const denied=await middleware(request('/member-area',false));assert.equal(denied.headers.get('location'),'https://autojualan.biz.id/member-area?access=1');
+  const contestDenied=await middleware(request('/member-area?kontes=1',false));assert.equal(contestDenied.headers.get('location'),'https://autojualan.biz.id/member-area?access=1&kontes=1');
  }finally{
   global.fetch=previous;for(const k of Object.keys(old)){if(old[k]===undefined)delete process.env[k];else process.env[k]=old[k];}
  }

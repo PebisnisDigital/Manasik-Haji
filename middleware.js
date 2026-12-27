@@ -281,7 +281,7 @@ export default async function middleware(request,event){
   const target=new URL(url.origin);target.pathname='/affiliate.html';
   return new Response(null,{headers:{...cacheHeaders,'X-Robots-Tag':'noindex, nofollow','x-middleware-rewrite':target.href,...(pilotMarker(request.headers.get('cookie'))?{'Set-Cookie':pilotCookie(false)}:{})}});
  }
- if(verdict!=='approved')return redirect(url,memberArea?'/member-area?access=1':'/?member=required&tujuan=district');
+ if(verdict!=='approved')return redirect(url,memberArea?(url.searchParams.get('kontes')==='1'?'/member-area?access=1&kontes=1':'/member-area?access=1'):'/?member=required&tujuan=district');
  if(navigation&&oldChapters.has(route.name)){
   url.searchParams.set('campaign','hajj');
   url.searchParams.set('chapter',oldChapters.get(route.name));

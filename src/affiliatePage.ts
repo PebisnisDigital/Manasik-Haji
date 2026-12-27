@@ -1,6 +1,6 @@
 import {APP_ORIGIN} from '../server/autojualanDomain.js';
 import {checkCityAccess} from './cityMemberAccess.ts';
-import {mountContestPrivateAccess} from './contestPrivateAccess.ts';
+import {mountContestGroupAccess} from './contestPrivateAccess.ts';
 import { timeoutSignal } from './requestTimeout.ts';
 import {createPayoutInbox,type PayoutInbox} from './payoutInbox.ts';
 import {showPayoutProof} from './payoutProof.ts';
@@ -71,7 +71,7 @@ const withdrawForm=$('withdrawForm') as HTMLFormElement;let requestId:string|nul
  cancel.onclick=()=>{if(submitting)return;withdrawForm.hidden=true;openWithdraw.hidden=!walletState?.allowed;};
  refreshWallet.onclick=async()=>{if(submitting)return;refreshWallet.disabled=true;try{render(await api());walletMessage.textContent='Saldo diperbarui.';}catch(e){walletMessage.textContent=e instanceof Error?e.message:'Saldo belum dapat diperbarui.';}finally{refreshWallet.disabled=false;}};
 const statusLabel:Record<string,string>={pending:'Menunggu admin',processing:'Sedang diproses',paid:'Dibayar',rejected:'Ditolak'};
-async function api(op='affiliate',data:object={}){const res=await fetch('/api/registration/'+op,{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:timeoutSignal(12000)});const d=await res.json();if(!res.ok||!d.affiliate)throw Error(d.error||'Buka Magic Link tiket aktif Anda terlebih dahulu.');return d.affiliate as Referral;}
+async function api(op='affiliate',data:object={}){const res=await fetch('/api/registration/'+op,{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:timeoutSignal(12000)});const d=await res.json();if(!res.ok||!d.affiliate)throw Error(d.error||'Akses belum aktif. Masuk dari browser saat mendaftar atau hubungi admin.');return d.affiliate as Referral;}
 async function copy(s:string){try{await navigator.clipboard.writeText(s);notice.textContent='Disalin.';}catch{notice.textContent='Salin secara manual: '+s;}}
 async function followUp(b:Buyer,button:HTMLButtonElement,row:HTMLElement){
  if(button.disabled)return;
@@ -222,7 +222,7 @@ async function bootAffiliate(){
  }
  if(affiliateFree){
   const access=await checkCityAccess();
-  if(access.status!=='affiliate_only'){notice.textContent='Akses affiliate belum tersedia. Buka Magic Link pribadi atau hubungi admin.';return;}
+  if(access.status!=='affiliate_only'){notice.textContent='Akses affiliate belum tersedia. Masuk dari browser saat mendaftar atau hubungi admin.';return;}
   document.body.dataset.affiliateView='affiliate-free';document.body.classList.add('contestAffiliateDashboard');
   document.title='Affiliate AUTOJUALAN · Kontes 50 Juta';
   $('affiliateHeading').textContent='Affiliate Saya';$('affiliateOverline').textContent='KONTES 50 JUTA';

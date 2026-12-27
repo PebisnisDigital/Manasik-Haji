@@ -1,11 +1,6 @@
-.contestPrivatePanel{display:grid;gap:9px;border:1px solid #d6b46b;background:#fffaf0;color:#25211b;padding:14px;border-radius:12px;margin:15px 0;text-align:left;min-width:0;max-width:100%;box-sizing:border-box}
-.contestPrivatePanel[hidden],.contestPrivatePanel [hidden]{display:none!important}
-.contestPrivatePanel h2{font:800 16px/1.3 system-ui;margin:0;color:#25211b}
-.contestPrivatePanel p{font:500 12px/1.5 system-ui;margin:0;color:#5d5140}
-.contestPrivatePanel input{box-sizing:border-box;min-width:0;width:100%;max-width:100%;font:500 12px/1.3 system-ui;background:white;color:#25211b;border:1px solid #c8b98e;border-radius:8px;padding:11px}
-.contestPrivatePanel .contestPrivateButton,.contestPrivatePanel .contestPrivateGroup{width:100%;box-sizing:border-box;min-height:42px;display:flex;align-items:center;justify-content:center;text-align:center;font:750 13px/1.3 system-ui;border:1px solid #c79f42;border-radius:9px;padding:10px;background:#ffdf74;color:#25211b;text-decoration:none;cursor:pointer}
-.contestPrivatePanel .contestPrivateGroup{background:#176d3b;border-color:#176d3b;color:white}
-.contestPrivatePanel button:disabled{opacity:.55;cursor:wait}
+.contestGroupPanel{margin:14px 0;min-width:0}
+.contestGroupButton{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;min-height:44px;padding:10px;border:1px solid #176d3b;border-radius:9px;background:#176d3b;color:#fff!important;font:750 14px/1.3 system-ui;text-decoration:none;text-align:center}
+.contestGroupButton:hover{background:#14552f}.contestGroupButton:focus-visible{outline:3px solid #d6b46b;outline-offset:3px}
 body.contestAffiliateDashboard{background:#f7f4eb}
 body.contestAffiliateDashboard header{position:sticky;top:0;z-index:5;background:#171713;color:#ffdf74}
 body.contestAffiliateDashboard header a{color:#ffdf74}

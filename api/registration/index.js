@@ -2,31 +2,31 @@ import {appOrigin,memberAccessUrl} from '../../server/autojualanDomain.js';
 import {handleQr,QrisError} from '../../server/buatqris.mjs';
 import {createHash} from 'node:crypto';
 import {affiliateSignupOperation} from '../../server/affiliate-signup.mjs';
-import {contestGroupRead,contestCookie,contestAccessOperation} from '../../server/contest-group.mjs';
+import {contestGroupRead} from '../../server/contest-group.mjs';
 export default async function handler(req,res){
  res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');
  const reply=(code,value)=>res.status(code).json(value);
  const path=new URL(req.url,'https://local.invalid').pathname.replace(/^\/api\/registration\/?/,'');
  const ip=createHash('sha256').update(String(req.headers['x-vercel-forwarded-for']??req.headers['x-forwarded-for']??'unknown').split(',')[0]).digest('hex');
- if(path==='contest-group'){if(req.method!=='GET')return reply(405,{url:null});const result=await contestGroupRead({secret:contestCookie(req.headers.cookie),ip});return reply(result.status,result.body);}
+ if(path==='contest-group'||path==='contest-group-open'){
+  if(!['GET','HEAD'].includes(req.method))return reply(405,{url:null});
+  const result=await contestGroupRead();
+  if(path==='contest-group')return reply(result.status,result.body);
+  if(result.status===200&&result.body.url){res.setHeader('Location',result.body.url);return res.status(302).end();}
+  res.setHeader('Content-Type','text/plain; charset=utf-8');
+  return res.status(503).send('Link grup Kontes 50 Juta belum tersedia. Coba lagi nanti atau hubungi admin.');
+ }
  const op=req.method==='GET'&&!path?'get':req.method==='POST'?(path||'create'):'';
- if(!['get','create','report','magic-link','redeem','qris-create','qris-check','coupon','affiliate','affiliate-request','affiliate-save','affiliate-withdraw','affiliate-bank-save','affiliate-proof','affiliate-notification-read','affiliate-follow-up','affiliate-network','lookup','resume','progress-get','progress-save','support-group','affiliate-signup','affiliate-verify','affiliate-magic-issue','affiliate-magic-redeem'].includes(op))return reply(405,{error:'Metode tidak tersedia.'});
+ if(!['get','create','report','magic-link','redeem','qris-create','qris-check','coupon','affiliate','affiliate-request','affiliate-save','affiliate-withdraw','affiliate-bank-save','affiliate-proof','affiliate-notification-read','affiliate-follow-up','affiliate-network','lookup','resume','progress-get','progress-save','support-group','affiliate-signup','affiliate-verify'].includes(op))return reply(405,{error:'Metode tidak tersedia.'});
  if(req.method==='POST'&&(req.headers.origin!=='https://'+req.headers.host||!String(req.headers['content-type']).startsWith('application/json')))return reply(403,{error:'Permintaan tidak diizinkan.'});
  let data={};try{data=typeof req.body==='string'?JSON.parse(req.body):req.body??{};if(!data||typeof data!=='object'||Array.isArray(data)||JSON.stringify(data).length>(op==='progress-save'?40000:4096))return reply(400,{error:'Data tidak valid.'});}catch{return reply(400,{error:'Data tidak valid.'});}
  // This short path belongs to the member area, never a new affiliate alias.
  if(op==='affiliate-save'&&['member-area','uji-kota'].includes(String(data.code??'').trim().toLowerCase()))return reply(400,{error:'Kode tidak valid atau dicadangkan.'});
- if(op==='affiliate-magic-issue'||op==='affiliate-magic-redeem'){
-  // Avoid ambiguous cookies and never return the fresh session bearer in JSON.
-  const rawCookies=String(req.headers.cookie??'').split(';').filter(s=>s.trim().startsWith('manasik_registration='));
-  if(rawCookies.length>1)return reply(403,{error:'Sesi browser tidak valid.'});
-  const result=await contestAccessOperation({op:op==='affiliate-magic-issue'?'issue':'redeem',secret:contestCookie(req.headers.cookie),ip,data});
-  if(result.cookie)res.setHeader('Set-Cookie','manasik_registration='+result.cookie+'; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=31536000');
-  return reply(result.status,result.body);
- }
  const key=process.env.VITE_SUPABASE_PUBLISHABLE_KEY,url=process.env.VITE_SUPABASE_URL,cap=process.env.HAJJI_TICKET_GATEWAY;
  if(!key||!url||!cap)return reply(503,{error:'Layanan pendaftaran belum dikonfigurasi.'});
  const secret=String(req.headers.cookie??'').split(';').map(s=>s.trim()).find(s=>s.startsWith('manasik_registration='))?.slice(21)??'';
  if(op==='affiliate-signup'||op==='affiliate-verify'){
+  if(String(req.headers.cookie??'').split(';').filter(s=>s.trim().startsWith('manasik_registration=')).length>1)return reply(409,{error:'Sesi browser tidak valid. Gunakan browser lain atau hubungi admin.'});
   const result=await affiliateSignupOperation({op,data,ip,secret});
   if(result.cookie)res.setHeader('Set-Cookie','manasik_registration='+result.cookie+'; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=31536000');
   return reply(result.status,result.body);
