@@ -5,16 +5,20 @@
  var params=new URLSearchParams(location.search),hash=location.hash,token=new URLSearchParams(hash.slice(1)).get('token'),resume=params.get('access')==='resume',busy=false;
  var direct=location.pathname==='/member-area';
  var obsoleteContest=direct&&(params.get('verify')==='affiliate'||params.get('affiliate')==='1');
- var contestEntry=direct&&(params.get('kontes')==='1'||obsoleteContest);
+ var affiliatePage=location.pathname==='/affiliasi';
+ var contestEntry=affiliatePage||direct&&(params.get('kontes')==='1'||obsoleteContest);
  // Contest access is session-only. Never redeem a legacy contest token or
  // mistake it for a paid ticket Magic Link.
  if(contestEntry){
+  document.title='Akses Afiliasi — AUTOJUALAN';
+  document.getElementById('accessLabel').textContent='AUTOJUALAN · KONTES 50 JUTA';
   var wasHash=!!hash,oldMagic=params.get('affiliate')==='1';
   hash='';token=null;params.delete('verify');params.delete('affiliate');
   if(oldMagic)params.set('kontes','1');
-  if(wasHash||obsoleteContest)history.replaceState(null,'',location.pathname+(params.toString()?'?'+params.toString():'')); 
+  if(affiliatePage&&(wasHash||location.search))history.replaceState(null,'','/affiliasi');
+  else if(wasHash||obsoleteContest)history.replaceState(null,'',location.pathname+(params.toString()?'?'+params.toString():''));
  }
- var lobby=!resume&&(direct||params.get('tujuan')==='autojualan');var destination=lobby?'/member-area':'/district.html?board=magic';
+ var lobby=contestEntry||!resume&&(direct||params.get('tujuan')==='autojualan');var destination=lobby?'/member-area':'/district.html?board=magic';
  if(lobby)back.href='/?member=required&tujuan=autojualan';
  if(contestEntry){back.href='/50juta';back.textContent='Kembali ke Kontes';}
  if(hash)history.replaceState(null,'',location.pathname+location.search);
@@ -24,9 +28,9 @@
   location.replace('https://autojualan.biz.id'+path+'#token='+token);
   return;
  }
- function fail(message){title.textContent='Akses belum bisa dibuka';status.textContent=message;retry.hidden=false;back.hidden=false;busy=false;}
+ function fail(message){title.textContent=contestEntry?'Masuk ke Afiliasi':'Akses belum bisa dibuka';status.textContent=message;retry.hidden=false;back.hidden=false;busy=false;}
  function enter(){
-  if(busy)return;busy=true;retry.hidden=true;back.hidden=true;title.textContent=lobby?'Membuka MEMBER AREA AUTOJUALAN…':'Membuka Distrik…';status.textContent='Memeriksa akses pribadi.';
+  if(busy)return;busy=true;retry.hidden=true;back.hidden=true;title.textContent=contestEntry?'Memeriksa akses afiliasi…':lobby?'Membuka MEMBER AREA AUTOJUALAN…':'Membuka Distrik…';status.textContent='Memeriksa akses pribadi.';
   if(hash&&(!token||!(/^[a-f0-9]{64}$/.test(token))||(direct&&!/^#token=[a-f0-9]{64}$/.test(hash)))){fail('Magic link tidak valid. Gunakan tautan lengkap dari admin.');retry.hidden=true;return;}
   var controller=typeof AbortController==='function'?new AbortController():null;
   var timer=controller?setTimeout(function(){controller.abort();},12000):null;
@@ -35,15 +39,15 @@
   if(controller)options.signal=controller.signal;
   fetch('/api/registration'+(token?(resume?'/resume':'/redeem'):''),options).then(function(r){return r.json().then(function(d){if(!r.ok||d.error)throw Error(d.error||'Akses belum tersedia.');return d;});}).then(function(d){
    var r=d.registration;
-   if(d.memberAreaAccess==='affiliate_only'&&r&&r.status==='affiliate_only'&&r.program==='affiliate_only'&&r.access_suspended===false){location.replace('/member-area');return;}
+   if(d.memberAreaAccess==='affiliate_only'&&r&&r.status==='affiliate_only'&&r.program==='affiliate_only'&&r.access_suspended===false){location.replace('/affiliasi');return;}
    if(r&&r.status==='approved'&&r.access_suspended===false&&['hajj','umrah'].indexOf(r.program)!==-1){location.replace(destination);return;}
    // A top-level visit from another site can omit a Strict cookie. Check the
   // original session first, then let the new domain check its own session.
   if(!r&&!token&&!resume&&!params.has('mitra')&&location.origin==='https://hajji.digital'){
-   location.replace('https://autojualan.biz.id/akses-member.html'+(lobby?'?tujuan=autojualan':''));return;
+   location.replace(contestEntry?'https://autojualan.biz.id/affiliasi':'https://autojualan.biz.id/akses-member.html'+(lobby?'?tujuan=autojualan':''));return;
   }
-  if(resume&&r&&['pending','reported'].indexOf(r.status)!==-1&&r.access_suspended===false){location.replace('/?resume-payment=1');return;}
-   throw Error(contestEntry?'Sesi Kontes 50 Juta belum ditemukan. Gunakan browser saat mendaftar atau hubungi admin.':token?'Tiket belum aktif. Gunakan magic link setelah pembayaran terverifikasi atau hubungi admin.':'Gunakan browser saat mendaftar. Member berbayar dapat memakai Magic Link pribadi. Hubungi admin jika akses hilang.');
+  if(!contestEntry&&resume&&r&&['pending','reported'].indexOf(r.status)!==-1&&r.access_suspended===false){location.replace('/?resume-payment=1');return;}
+   throw Error(contestEntry?'Gunakan browser saat mendaftar atau hubungi admin. Kalau belum punya akun, daftar gratis di halaman kontes.':token?'Tiket belum aktif. Gunakan magic link setelah pembayaran terverifikasi atau hubungi admin.':'Gunakan browser saat mendaftar. Member berbayar dapat memakai Magic Link pribadi. Hubungi admin jika akses hilang.');
   }).catch(function(e){fail(e.name==='AbortError'||e instanceof TypeError?'Koneksi terputus. Coba lagi.':e.message);}).then(function(){if(timer!==null)clearTimeout(timer);});
  }
  retry.onclick=enter;enter();

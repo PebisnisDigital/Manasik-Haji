@@ -23,7 +23,8 @@ const formTitle=document.querySelector<HTMLElement>('#signup-title');
 const modalScroll=document.querySelector<HTMLElement>('.contestModalScroll');
 const groupLink=document.querySelector<HTMLAnchorElement>('#contest-group-link');
 if(groupLink)groupLink.href=new URL('/api/registration/contest-group-open',location.origin).href;
-for(const link of document.querySelectorAll<HTMLAnchorElement>('#contest-login,.contestSuccessPrimary'))link.href=new URL('/member-area?kontes=1',location.origin).href;
+const entry=document.querySelector<HTMLAnchorElement>('.contestSuccessPrimary');
+const entryLabel=document.querySelector<HTMLElement>('#contest-entry-label');
 if(form&&submit&&statusEl&&phone&&success&&successTitle&&top&&successMessage&&backButton&&dialog&&openButton&&closeButton&&formTitle&&modalScroll&&typeof dialog.showModal==='function'){
  const validPhone=()=>/^628\d{7,12}$/.test(phone.value.trim().replace(/[\s()\-]/g,'').replace(/^\+/,'').replace(/^0/,'62'));
  const validatePhone=()=>phone.setCustomValidity(!phone.value||validPhone()?'':'Masukkan nomor WhatsApp Indonesia yang valid.');
@@ -41,22 +42,24 @@ if(form&&submit&&statusEl&&phone&&success&&successTitle&&top&&successMessage&&ba
  dialog.addEventListener('cancel',event=>{if(pending&&!completed)event.preventDefault();});
  dialog.addEventListener('close',()=>{document.documentElement.classList.remove('contestModalOpen');modalTrigger?.focus();});
  type Mode='created'|'existing'|'help'|'preview';
- const showSuccess=(mode:Mode)=>{
+ const showSuccess=(mode:Mode,paid=false)=>{
+  if(entry)entry.href=paid?'/member-area':'/affiliasi';
+  if(entryLabel)entryLabel.textContent=paid?'Masuk Member Area':'Buka Afiliasi';
   if(mode==='created'||mode==='existing'){completed=true;form.reset();closeButton.disabled=false;}
   form.removeAttribute('aria-busy');form.hidden=true;top.hidden=true;success.hidden=false;
   backButton.hidden=mode==='created'||mode==='existing'||mode==='preview';
   if(mode==='preview'&&previewLabel){previewLabel.hidden=false;successTitle.textContent='Pratinjau setelah pendaftaran';}
   if(mode==='created'){
    successTitle.textContent='Pendaftaran berhasil!';
-   successMessage.textContent='Masuk ke Member Area dan gabung grup Kontes 50 Juta.';
+   successMessage.textContent='Ambil link afiliasi kamu dan gabung grup Kontes 50 Juta.';
   }
   if(mode==='existing'){
    successTitle.textContent='Siap ikut kontes!';
-   successMessage.textContent='Kamu bisa memakai akun yang sudah ada. Masuk ke Member Area dan gabung ke grup kontes, tanpa daftar ulang.';
+   successMessage.textContent=paid?'Masuk ke Member Area dan gabung grup Kontes 50 Juta.':'Pakai link afiliasi yang sudah ada dan gabung grup Kontes 50 Juta.';
   }
   if(mode==='help'){
    successTitle.textContent='Pendaftaran belum berhasil';
-   successMessage.textContent='Sudah pernah daftar? Klik Masuk Member Area dari browser saat mendaftar. Jika akses tidak ditemukan, hubungi admin. Grup WA tetap bisa dibuka.';
+   successMessage.textContent='Sudah pernah daftar? Buka halaman afiliasi dari browser saat mendaftar. Jika akses tidak ditemukan, hubungi admin. Grup WA tetap bisa dibuka.';
   }
   modalScroll.scrollTop=0;successTitle.focus();
  };
@@ -82,7 +85,8 @@ if(form&&submit&&statusEl&&phone&&success&&successTitle&&top&&successMessage&&ba
    const response=await fetch('/api/registration/affiliate-signup',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:controller.signal});
    const result:unknown=await response.json().catch(()=>null);
    if(response.ok&&result&&typeof result==='object'&&(result as Record<string,unknown>).ok===true){
-    accepted=true;showSuccess((result as Record<string,unknown>).existing===true?'existing':'created');return;
+    const signup=result as Record<string,unknown>;
+    accepted=true;showSuccess(signup.existing===true?'existing':'created',signup.existing===true&&signup.next==='/member-area');return;
    }
    if(response.status===409){showSuccess('help');return;}
    feedback(response.status===429?'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.':response.status===400?'Periksa kembali nama, nomor WhatsApp, dan email.':response.status===503?'Pendaftaran belum tersedia saat ini. Coba lagi nanti.':'Pendaftaran belum berhasil. Coba lagi beberapa saat.');

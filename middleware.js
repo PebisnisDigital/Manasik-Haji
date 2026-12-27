@@ -1,7 +1,7 @@
 import {pilotCookie,pilotMarker} from './server/cityOwnerPilot.js';
 /** Server-side paid member gate. Never trust browser progress, query flags or a cookie's mere presence. */
 const publicPages=new Set(['lp1','lp2','landing-v2','lp3','landing-v3','landing-autojualan','home-jualagi','autojualan-lp','autojualan-lp2','jualagi-reference','kulwa','materikulwa','kulwa-privasi','tukangbubur','akses-member','index','checkout','affiliate','account','admin','studio','50juta','kontes','daftar-affiliate','peserta','certificate-admin','voice-admin','verify','offline']);
-const arenaPages=new Set(['autojualan','member-area','uji-kota','member-city','member-lite','bankkonten','district','manasik','player','sai','umrah','hajj','explore','legacy','adventure','adventure-map','avatar-preview','oleh-oleh','hajj-adventure','tawaf-adventure','sai-adventure','tahallul-adventure','mina-adventure','arafah-adventure','muzdalifah-adventure','aqabah-adventure','ifadah-adventure','tasyrik-adventure','wada-adventure']);
+const arenaPages=new Set(['autojualan','member-area','affiliasi','uji-kota','member-city','member-lite','bankkonten','district','manasik','player','sai','umrah','hajj','explore','legacy','adventure','adventure-map','avatar-preview','oleh-oleh','hajj-adventure','tawaf-adventure','sai-adventure','tahallul-adventure','mina-adventure','arafah-adventure','muzdalifah-adventure','aqabah-adventure','ifadah-adventure','tasyrik-adventure','wada-adventure']);
 // Keep old names reserved. They must never become new affiliate codes.
 const retiredSales = new Set(['lp1','lp2','lp3','landing-v2','landing-v3','landing-autojualan','home-jualagi','jualagi-reference','index']);
 const oldChapters = new Map([
@@ -168,6 +168,9 @@ export default async function middleware(request,event){
  if(navigation&&contestAsset){
   const target=new URL(url.href);target.pathname='/'+contestAsset[1];return new Response(null,{headers:{'x-middleware-rewrite':target.href}});
  }
+ // Old contest bookmarks are session-only. Never send them through paid redemption.
+ if(navigation&&memberArea&&url.searchParams.get('kontes')==='1')return redirect(url,'/affiliasi');
+ if(navigation&&route.name==='affiliasi'&&url.pathname!=='/affiliasi')return redirect(url,'/affiliasi');
  // A verification page contains no member data or privileges.
  if(navigation&&memberArea&&url.pathname==='/member-area'&&url.searchParams.getAll('verify').length===1&&url.searchParams.get('verify')==='affiliate'){
   const target=new URL(url.href);target.pathname='/akses-member.html';target.hash='';
@@ -179,7 +182,7 @@ export default async function middleware(request,event){
  if(navigation&&contestRestrictedShell&&readMemberCookie(request)){
   const verified=await verifyMember(readMemberCookie(request));
   if(verified==='unavailable')return new Response('Layanan verifikasi member belum tersedia.',{status:503,headers:cacheHeaders});
-  if(verified==='affiliate_only')return redirect(url,'/member-area');
+  if(verified==='affiliate_only')return redirect(url,'/affiliasi');
  }
  // The separate owner preview has ended; keep its slug reserved and send it
  // to the official member area. Do not forward any pilot-specific flags.
@@ -276,12 +279,16 @@ export default async function middleware(request,event){
  if(route.name==='bankkonten'&&url.searchParams.get('admin')==='1'&&!route.demo)return next(true);
  const verdict=await verifyMember(readMemberCookie(request));
  if(verdict==='unavailable')return new Response('Layanan verifikasi member belum tersedia. Muat ulang beberapa saat lagi.',{status:503,headers:{...cacheHeaders,'Content-Type':'text/plain; charset=utf-8','Retry-After':'15'}});
- if(verdict==='affiliate_only'){
-  if(!memberArea||route.demo)return redirect(url,'/member-area');
-  const target=new URL(url.origin);target.pathname='/affiliate.html';
+ if(route.name==='affiliasi'){
+  if(verdict==='approved')return redirect(url,'/member-area');
+  // An external visit can omit a Strict cookie. Only an empty session check
+  // is served in that case. The dashboard requires a verified contest role.
+  const target=new URL(url.origin);
+  target.pathname=verdict==='affiliate_only'?'/affiliate.html':'/akses-member.html';
   return new Response(null,{headers:{...cacheHeaders,'X-Robots-Tag':'noindex, nofollow','x-middleware-rewrite':target.href,...(pilotMarker(request.headers.get('cookie'))?{'Set-Cookie':pilotCookie(false)}:{})}});
  }
- if(verdict!=='approved')return redirect(url,memberArea?(url.searchParams.get('kontes')==='1'?'/member-area?access=1&kontes=1':'/member-area?access=1'):'/?member=required&tujuan=district');
+ if(verdict==='affiliate_only')return redirect(url,'/affiliasi');
+ if(verdict!=='approved')return redirect(url,memberArea?'/member-area?access=1':'/?member=required&tujuan=district');
  if(navigation&&oldChapters.has(route.name)){
   url.searchParams.set('campaign','hajj');
   url.searchParams.set('chapter',oldChapters.get(route.name));

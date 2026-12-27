@@ -18,7 +18,7 @@ test('feature default off, obsolete email verify never sends network',async()=>{
 });
 test('new account registers only with protected RPC, no mail; raw secret stays in adapter',async()=>{
  const calls=[];const r=await affiliateSignupOperation({op:'affiliate-signup',data,ip:'synthetic-ip',env,fetcher:mock([{body:{status:'created',secret:cookie}}],calls)});
- assert.deepEqual(r,{status:200,body:{ok:true,next:'/member-area'},cookie});
+ assert.deepEqual(r,{status:200,body:{ok:true,next:'/affiliasi'},cookie});
  assert.equal(calls.length,1);assert.equal(calls[0].url,'https://db.invalid/rest/v1/rpc/autojualan_affiliate_register');
  assert.deepEqual(calls[0].body.data,{name:'Uji Saja',phone:'6281234567890',email:'uji@example.invalid'});
  assert.equal(JSON.stringify(r.body).includes(cookie),false);
@@ -28,7 +28,7 @@ const free={registration:{id:'HJ-ABCDEF123456',status:'affiliate_only',program:'
 test('active paid/free sessions join existing contest without mutating anything or creating a new cookie',async()=>{
  for(const info of [paid,free]){
   const calls=[];const r=await affiliateSignupOperation({op:'affiliate-signup',data:{},ip:'synthetic-ip',secret:cookie,env,fetcher:mock([{body:info}],calls)});
-  assert.deepEqual(r,{status:200,body:{ok:true,existing:true,next:'/member-area'}});
+  assert.deepEqual(r,{status:200,body:{ok:true,existing:true,next:info===paid?'/member-area':'/affiliasi'}});
   assert.equal(calls.length,1);assert.equal(calls[0].url,'https://db.invalid/rest/v1/rpc/hajji_ticket_gateway');assert.equal(calls[0].body.op,'get');
   assert.deepEqual(calls[0].body.data,{});assert.equal(r.cookie,undefined);
  }
@@ -66,7 +66,7 @@ test('optional acquisition ref normalizes existing affiliate aliases; invalid in
 test('only acquisition code forwards through private signup RPC, not public response or payment fields',async()=>{
  const calls=[];const r=await affiliateSignupOperation({op:'affiliate-signup',data:{...data,referral_code:'abc-123'},ip:'synthetic-ip',env,fetcher:mock([{body:{status:'created',secret:cookie}}],calls)});
  assert.equal(r.status,200);assert.equal(calls.length,1);assert.equal(calls[0].body.data.referral_code,'ABC-123');
- assert.deepEqual(r.body,{ok:true,next:'/member-area'});
+ assert.deepEqual(r.body,{ok:true,next:'/affiliasi'});
 });
 test('already authenticated session does not change referral attribution even with new submitted code',async()=>{
  const calls=[];const r=await affiliateSignupOperation({op:'affiliate-signup',data:{...data,referral_code:'ABC-123'},ip:'synthetic-ip',secret:cookie,env,fetcher:mock([{body:paid}],calls)});

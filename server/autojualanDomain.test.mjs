@@ -141,7 +141,7 @@ test('QRIS uses the production domain for app and callback with a simulated prov
 
 test('member-area cannot be claimed as an affiliate short URL or coupon through registration API',async t=>{
  mockGateway(t,async ()=>{throw Error('Reserved alias must never reach gateway');});
- for(const code of ['MEMBER-AREA',' member-area '])for(const kind of ['affiliate','coupon']){
+ for(const code of ['MEMBER-AREA',' member-area ','AFFILIASI',' affiliasi '])for(const kind of ['affiliate','coupon']){
   const res={setHeader(){},status(n){this.code=n;return this},json(d){this.body=d}};
   await registration({method:'POST',headers:headers('autojualan.biz.id'),url:'/api/registration/affiliate-save',body:{code,kind}},res);
   assert.equal(res.code,400);

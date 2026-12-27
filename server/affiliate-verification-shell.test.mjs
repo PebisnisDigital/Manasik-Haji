@@ -2,9 +2,9 @@ import test from 'node:test';import assert from 'node:assert/strict';import {rea
 const file=readFileSync(new URL('../public/lp3-media/member-access.js',import.meta.url),'utf8');
 const free={memberAreaAccess:'affiliate_only',registration:{status:'affiliate_only',program:'affiliate_only',access_suspended:false}};
 const paid={registration:{status:'approved',program:'hajj',access_suspended:false}};
-function setup(hash,payload={},search='?verify=affiliate'){
+function setup(hash,payload={},search='?verify=affiliate',pathname='/member-area'){
  const historyCalls=[],requests=[],redirects=[],elements={},events=[];
- const location={search,pathname:'/member-area',hash,origin:'https://autojualan.biz.id',replace:url=>redirects.push(url)};
+ const location={search,pathname,hash,origin:'https://autojualan.biz.id',replace:url=>redirects.push(url)};
  runInNewContext(file,{document:{getElementById:id=>elements[id]??(elements[id]={hidden:true})},URLSearchParams,location,history:{replaceState:(...x)=>{historyCalls.push(x);events.push('scrub');}},fetch:async (url,options)=>{requests.push({url,options});events.push('fetch');return {ok:true,json:async()=>payload};},AbortController,setTimeout,clearTimeout,Error,TypeError});
  return {historyCalls,requests,redirects,elements,events};
 }
@@ -15,7 +15,7 @@ test('obsolete affiliate link scrubs token and checks only existing session',asy
  assert.deepEqual(c.events,['scrub','fetch']);
  assert.equal(c.requests.length,1);assert.equal(c.requests[0].url,'/api/registration');
  assert.equal(c.requests[0].options.method,'GET');assert.equal(c.requests[0].options.body,undefined);
- assert.equal(c.requests[0].options.credentials,'same-origin');assert.deepEqual(c.redirects,['/member-area']);
+ assert.equal(c.requests[0].options.credentials,'same-origin');assert.deepEqual(c.redirects,['/affiliasi']);
 });
 test('missing or invalid stale token cannot redeem; shows safe recovery',async()=>{
  for(const hash of ['', '#affiliate_token=invalid', '#token='+'b'.repeat(64)]){
@@ -35,13 +35,30 @@ test('ordinary paid member Magic Link still redeems on the original route',async
 
 test('retired contest Magic Link scrubs token and checks only session',async()=>{
  const c=setup('#token='+'d'.repeat(64),free,'?access=1&affiliate=1');await wait();
- assert.deepEqual(c.events,['scrub','fetch']);assert.equal(c.requests[0].url,'/api/registration');assert.equal(c.requests[0].options.method,'GET');assert.equal(c.requests[0].options.body,undefined);assert.deepEqual(c.redirects,['/member-area']);
+ assert.deepEqual(c.events,['scrub','fetch']);assert.equal(c.requests[0].url,'/api/registration');assert.equal(c.requests[0].options.method,'GET');assert.equal(c.requests[0].options.body,undefined);assert.deepEqual(c.redirects,['/affiliasi']);
 });
 test('contest entry opens automatically with a verified free session without token',async()=>{
  const c=setup('',free,'?access=1&kontes=1');await wait();
- assert.deepEqual(c.events,['fetch']);assert.equal(c.requests[0].url,'/api/registration');assert.equal(c.requests[0].options.method,'GET');assert.deepEqual(c.redirects,['/member-area']);
+ assert.deepEqual(c.events,['fetch']);assert.equal(c.requests[0].url,'/api/registration');assert.equal(c.requests[0].options.method,'GET');assert.deepEqual(c.redirects,['/affiliasi']);
 });
 test('contest entry without current session never authenticates from token or contact data',async()=>{
  const c=setup('#token=bad',{},'?access=1&kontes=1');await wait();
- assert.equal(c.requests.length,1);assert.equal(c.requests[0].url,'/api/registration');assert.equal(c.requests[0].options.method,'GET');assert.equal(c.requests[0].options.body,undefined);assert.deepEqual(c.redirects,[]);assert.match(c.elements.accessStatus.textContent,/Sesi Kontes 50 Juta belum ditemukan/);assert.equal(c.elements.accessBack.href,'/50juta');
+ assert.equal(c.requests.length,1);assert.equal(c.requests[0].url,'/api/registration');assert.equal(c.requests[0].options.method,'GET');assert.equal(c.requests[0].options.body,undefined);assert.deepEqual(c.redirects,[]);assert.match(c.elements.accessStatus.textContent,/Gunakan browser saat mendaftar/);assert.equal(c.elements.accessBack.href,'/50juta');
+});
+
+test('affiliate entry rechecks a Strict session, ignores fragments and never redeems',async()=>{
+ for(const [data,expected] of [[free,['/affiliasi']],[paid,['/member-area']],[{},[]]]){
+  const c=setup('#token='+'a'.repeat(64),data,'?access=1','/affiliasi');await wait();
+  assert.deepEqual(c.events,['scrub','fetch']);
+  assert.equal(c.requests[0].url,'/api/registration');
+  assert.equal(c.requests[0].options.method,'GET');
+  assert.deepEqual(c.redirects,expected);
+  if(!expected.length)assert.equal(c.elements.accessBack.href,'/50juta');
+ }
+});
+test('standard login checks send only active paid sessions into the member area',async()=>{
+ for(const [data,expected] of [[free,['/affiliasi']],[paid,['/member-area']],[{},[]]]){
+  const c=setup('',data,'?access=1');await wait();
+  assert.deepEqual(c.redirects,expected);
+ }
 });

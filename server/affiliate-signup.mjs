@@ -9,7 +9,7 @@ export function normalizeAffiliateInput(value){
  return {name,email,phone,...(/^[A-Z0-9][A-Z0-9-]{2,29}$/.test(referral)?{referral_code:referral}:{})};
 }
 
-const collisionMessage='Pendaftaran belum dapat dibuat. Jika sudah pernah daftar, buka Member Area di browser sebelumnya atau hubungi admin.';
+const collisionMessage='Pendaftaran belum dapat dibuat. Jika sudah pernah daftar, buka halaman afiliasi di browser sebelumnya atau hubungi admin.';
 export async function affiliateSignupOperation({op,data,ip,secret='',env=process.env,fetcher=fetch}){
  // The held email-verification flow is deliberately not active.
  if(op!=='affiliate-signup')return failed(405,'Metode tidak tersedia.');
@@ -34,7 +34,7 @@ export async function affiliateSignupOperation({op,data,ip,secret='',env=process
     const paid=r.status==='approved'&&['hajj','umrah'].includes(r.program);
     const affiliate=r.status==='affiliate_only'&&r.program==='affiliate_only'&&info.memberAreaAccess==='affiliate_only';
     if(!paid&&!affiliate)return failed(409,collisionMessage);
-    return {status:200,body:{ok:true,existing:true,next:'/member-area'}};
+    return {status:200,body:{ok:true,existing:true,next:paid?'/member-area':'/affiliasi'}};
    }
   }
   const input=normalizeAffiliateInput(data);
@@ -47,6 +47,6 @@ export async function affiliateSignupOperation({op,data,ip,secret='',env=process
   if(result?.status==='denied')return failed(409,collisionMessage);
   if(result?.status!=='created'||!/^[a-f0-9]{64}$/.test(result.secret??''))return failed(503,'Pendaftaran belum tersedia.');
   // Only the adapter receives the new random bearer; the public JSON never does.
-  return {status:200,body:{ok:true,next:'/member-area'},cookie:result.secret};
+  return {status:200,body:{ok:true,next:'/affiliasi'},cookie:result.secret};
  }catch{return failed(503,'Layanan pendaftaran belum tersedia. Coba lagi nanti.');}
 }
