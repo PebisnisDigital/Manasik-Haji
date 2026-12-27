@@ -15,7 +15,10 @@ export function parseCityAccess(value:unknown):CityAccess{
  if(!r||typeof r!=='object'||Array.isArray(r))return {status:'denied'};
  const registration=r as Record<string,unknown>;
  if(data.memberAreaAccess==='affiliate_only'){
-  if(registration.status!=='affiliate_only'||registration.program!=='affiliate_only'||registration.access_suspended!==false)return {status:'denied'};
+  const enrollment=data.contestRegistration as Record<string,unknown>|undefined;
+  const free=registration.status==='affiliate_only'&&registration.program==='affiliate_only';
+  const pending=['pending','reported'].includes(String(registration.status))&&['hajj','umrah'].includes(String(registration.program))&&enrollment?.status==='registered'&&enrollment.product==='contest_50juta';
+  if(!(free||pending)||registration.access_suspended!==false)return {status:'denied'};
   if(typeof registration.id!=='string'||!/^HJ-[A-F0-9]{12}$/.test(registration.id)||!['male','female'].includes(String(registration.avatar)))return {status:'unavailable'};
   return {status:'affiliate_only',member:{id:registration.id,program:'affiliate_only',avatar:registration.avatar as CityAffiliateMember['avatar']}};
  }

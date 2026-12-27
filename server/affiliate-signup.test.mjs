@@ -25,21 +25,25 @@ test('new account registers only with protected RPC, no mail; raw secret stays i
 });
 const paid={registration:{id:'HJ-ABCDEF123456',status:'approved',program:'hajj',access_suspended:false}};
 const free={registration:{id:'HJ-ABCDEF123456',status:'affiliate_only',program:'affiliate_only',access_suspended:false},memberAreaAccess:'affiliate_only'};
-test('active paid/free sessions join existing contest without mutating anything or creating a new cookie',async()=>{
- for(const info of [paid,free]){
-  const calls=[];const r=await affiliateSignupOperation({op:'affiliate-signup',data:{},ip:'synthetic-ip',secret:cookie,env,fetcher:mock([{body:info}],calls)});
-  assert.deepEqual(r,{status:200,body:{ok:true,existing:true,next:info===paid?'/member-area':'/affiliasi'}});
-  assert.equal(calls.length,1);assert.equal(calls[0].url,'https://db.invalid/rest/v1/rpc/hajji_ticket_gateway');assert.equal(calls[0].body.op,'get');
-  assert.deepEqual(calls[0].body.data,{});assert.equal(r.cookie,undefined);
+test('paid, free and pending session holders join the separate contest product without issuing a new cookie',async()=>{
+ for(const info of [paid,free,{registration:{...paid.registration,status:'pending'}},{registration:{...paid.registration,status:'reported'}}]){
+  const next=info===paid?'/member-area':'/affiliasi';
+  const calls=[];const r=await affiliateSignupOperation({op:'affiliate-signup',data,ip:'synthetic-ip',secret:cookie,env,fetcher:mock([{body:info},{body:{status:'registered',next}}],calls)});
+  assert.deepEqual(r,{status:200,body:{ok:true,existing:true,next}});
+  assert.equal(calls.length,2);assert.equal(calls[0].body.op,'get');assert.equal(calls[1].body.op,'contest-enroll');assert.equal(calls[1].body.secret,cookie);assert.equal(calls[1].body.data.email,data.email);assert.equal(r.cookie,undefined);
  }
 });
-test('pending/suspended, malformed or inconsistent free roles never create or take over an existing account',async()=>{
- for(const info of [{registration:{...paid.registration,status:'pending'}},{registration:{...paid.registration,status:'reported'}},{registration:{...paid.registration,access_suspended:true}},{registration:free.registration},{...free,registration:{...free.registration,access_suspended:true}}]){
+test('suspended, malformed or inconsistent roles never create or take over an existing account',async()=>{
+ for(const info of [{registration:{...paid.registration,access_suspended:true}},{registration:free.registration},{...free,registration:{...free.registration,access_suspended:true}}]){
   const calls=[];const r=await affiliateSignupOperation({op:'affiliate-signup',data,ip:'synthetic-ip',secret:cookie,env,fetcher:mock([{body:info}],calls)});
   assert.equal(r.status,409);assert.equal(calls.length,1);assert.equal(calls[0].body.op,'get');assert.equal(r.cookie,undefined);
  }
  const calls=[];const r=await affiliateSignupOperation({op:'affiliate-signup',data,ip:'synthetic-ip',secret:'malformed',env,fetcher:mock([],calls)});
  assert.equal(r.status,409);assert.equal(calls.length,0);assert.equal(r.cookie,undefined);
+});
+test('pending enrollment rejects mismatching details without creating another account or bearer',async()=>{
+ const calls=[];const r=await affiliateSignupOperation({op:'affiliate-signup',data,ip:'synthetic-ip',secret:cookie,env,fetcher:mock([{body:{registration:{...paid.registration,status:'pending'}}},{body:{status:'denied'}}],calls)});
+ assert.equal(r.status,409);assert.equal(calls.length,2);assert.equal(r.cookie,undefined);
 });
 test('colliding known contact returns generic denial, never issues cookie',async()=>{
  const calls=[];const r=await affiliateSignupOperation({op:'affiliate-signup',data,ip:'synthetic-ip',env,fetcher:mock([{body:{status:'denied',secret:cookie}}],calls)});
@@ -68,11 +72,10 @@ test('only acquisition code forwards through private signup RPC, not public resp
  assert.equal(r.status,200);assert.equal(calls.length,1);assert.equal(calls[0].body.data.referral_code,'ABC-123');
  assert.deepEqual(r.body,{ok:true,next:'/affiliasi'});
 });
-test('already authenticated session does not change referral attribution even with new submitted code',async()=>{
- const calls=[];const r=await affiliateSignupOperation({op:'affiliate-signup',data:{...data,referral_code:'ABC-123'},ip:'synthetic-ip',secret:cookie,env,fetcher:mock([{body:paid}],calls)});
- assert.equal(r.body.existing,true);assert.equal(calls.length,1);assert.equal(calls[0].body.op,'get');assert.deepEqual(calls[0].body.data,{});assert.equal(r.cookie,undefined);
+test('existing session forwards contest-only attribution to the idempotent enrollment RPC',async()=>{
+ const calls=[];const r=await affiliateSignupOperation({op:'affiliate-signup',data:{...data,referral_code:'ABC-123'},ip:'synthetic-ip',secret:cookie,env,fetcher:mock([{body:paid},{body:{status:'registered',next:'/member-area'}}],calls)});
+ assert.equal(r.body.existing,true);assert.equal(calls.length,2);assert.equal(calls[1].body.op,'contest-enroll');assert.equal(calls[1].body.data.referral_code,'ABC-123');assert.equal(r.cookie,undefined);
 });
-
 test('stale cookie can create a genuinely new account only via the protected duplicate-checking RPC',async()=>{
  const calls=[];const r=await affiliateSignupOperation({op:'affiliate-signup',data,ip:'synthetic-ip',secret:cookie,env,fetcher:mock([{body:{registration:null}},{body:{status:'created',secret:'d'.repeat(64)}}],calls)});
  assert.equal(r.status,200);assert.equal(r.cookie,'d'.repeat(64));assert.equal(calls.length,2);assert.equal(calls[0].body.op,'get');assert.equal(calls[1].url,'https://db.invalid/rest/v1/rpc/autojualan_affiliate_register');

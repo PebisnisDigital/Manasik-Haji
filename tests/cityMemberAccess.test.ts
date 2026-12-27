@@ -38,3 +38,10 @@ describe('free Affiliate-only city entitlement',()=>{
   expect(canUseCityBusiness(null,'affiliate')).toBe(false);
  });
 });
+
+it('recognizes a separate registered contest enrollment on a pending invoice only',()=>{
+ const data={memberAreaAccess:'affiliate_only',registration:{...r,status:'pending'},contestRegistration:{status:'registered',product:'contest_50juta'}};
+ expect(parseCityAccess(data).status).toBe('affiliate_only');
+ expect(parseCityAccess({...data,contestRegistration:undefined}).status).toBe('denied');
+ expect(parseCityAccess({...data,registration:{...data.registration,access_suspended:true}}).status).toBe('denied');
+});

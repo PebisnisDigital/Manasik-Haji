@@ -33,7 +33,7 @@ export async function verifyMember(secret,env=process.env,fetcher=fetch){
   if(!response.ok)return 'unavailable';
   const data=await response.json(),r=data.registration;
   if(data.error)return 'unavailable';
-  if(r?.status==='affiliate_only'&&r.program==='affiliate_only'&&r.access_suspended===false&&data.memberAreaAccess==='affiliate_only')return 'affiliate_only';
+  if(r?.access_suspended===false&&data.memberAreaAccess==='affiliate_only'&&((r.status==='affiliate_only'&&r.program==='affiliate_only')||(['pending','reported'].includes(r.status)&&['hajj','umrah'].includes(r.program)&&data.contestRegistration?.status==='registered'&&data.contestRegistration?.product==='contest_50juta')))return 'affiliate_only';
   return r?.status==='approved'&&r.access_suspended===false&&['hajj','umrah'].includes(r.program)?'approved':'denied';
  }catch{return 'unavailable';}
 }

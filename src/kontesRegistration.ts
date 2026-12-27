@@ -44,7 +44,7 @@ if(form&&submit&&statusEl&&phone&&success&&successTitle&&top&&successMessage&&ba
  dialog.addEventListener('close',()=>{document.documentElement.classList.remove('contestModalOpen');modalTrigger?.focus();});
  type Mode='created'|'existing'|'help'|'preview';
  const showSuccess=(mode:Mode,paid=false)=>{
-  if(entry)entry.href=paid?'/member-area':'/affiliasi';
+  if(entry){entry.href=paid?'/member-area':'/affiliasi';entry.hidden=mode==='help';}
   if(entryLabel)entryLabel.textContent=paid?'Masuk Member Area':'Buka Afiliasi';
   if(mode==='created'||mode==='existing'){completed=true;form.reset();closeButton.disabled=false;}
   form.removeAttribute('aria-busy');form.hidden=true;top.hidden=true;success.hidden=false;
@@ -60,7 +60,7 @@ if(form&&submit&&statusEl&&phone&&success&&successTitle&&top&&successMessage&&ba
   }
   if(mode==='help'){
    successTitle.textContent='Pendaftaran belum berhasil';
-   successMessage.textContent='Sudah pernah daftar? Buka halaman afiliasi dari browser saat mendaftar. Jika akses tidak ditemukan, hubungi admin. Grup WA tetap bisa dibuka.';
+   successMessage.textContent='Data akun sudah ada, tetapi sesi browser belum dikenali. Gunakan browser pendaftaran sebelumnya atau hubungi admin untuk pemulihan akun. Grup WA tetap bisa dibuka.';
   }
   modalScroll.scrollTop=0;successTitle.focus();
  };
@@ -87,7 +87,22 @@ if(form&&submit&&statusEl&&phone&&success&&successTitle&&top&&successMessage&&ba
    const result:unknown=await response.json().catch(()=>null);
    if(response.ok&&result&&typeof result==='object'&&(result as Record<string,unknown>).ok===true){
     const signup=result as Record<string,unknown>;
-    accepted=true;showSuccess(signup.existing===true?'existing':'created',signup.existing===true&&signup.next==='/member-area');return;
+    accepted=true;
+    const paid=signup.next==='/member-area';
+    // Check the new session instead of showing success based on signup JSON alone.
+    try{
+     const check=await fetch('/api/registration',{credentials:'same-origin',cache:'no-store',signal:controller.signal});
+     const info=await check.json();
+     const r=info?.registration;
+     const allowed=check.ok&&r?.access_suspended===false&&(paid?r.status==='approved'&&['hajj','umrah'].includes(r.program):info.memberAreaAccess==='affiliate_only'&&((r.status==='affiliate_only'&&r.program==='affiliate_only')||(['pending','reported'].includes(r.status)&&['hajj','umrah'].includes(r.program)&&info.contestRegistration?.status==='registered'&&info.contestRegistration?.product==='contest_50juta')));
+     if(!allowed)throw Error('session');
+     showSuccess(signup.existing===true?'existing':'created',paid);
+    }catch{
+     showSuccess(signup.existing===true?'existing':'created',paid);
+     successTitle.textContent='Pendaftaran tercatat';
+     successMessage.textContent='Akses browser belum terkonfirmasi. Coba tombol masuk. Jika masih gagal, hubungi admin tanpa mendaftar ulang.';
+    }
+    return;
    }
    if(response.status===409){showSuccess('help');return;}
    feedback(response.status===429?'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.':response.status===400?'Periksa kembali nama, nomor WhatsApp, dan email.':response.status===503?'Pendaftaran belum tersedia saat ini. Coba lagi nanti.':'Pendaftaran belum berhasil. Coba lagi beberapa saat.');

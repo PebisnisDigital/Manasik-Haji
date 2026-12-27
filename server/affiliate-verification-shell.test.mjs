@@ -62,3 +62,9 @@ test('standard login checks send only active paid sessions into the member area'
   assert.deepEqual(c.redirects,expected);
  }
 });
+
+test('registered pending contest enters affiliate only; unregistered invoice stays locked',async()=>{
+ const registered={memberAreaAccess:'affiliate_only',registration:{status:'pending',program:'hajj',access_suspended:false},contestRegistration:{status:'registered',product:'contest_50juta'}};
+ const c=setup('',registered,'','/affiliasi');await wait();assert.deepEqual(c.redirects,['/affiliasi']);
+ const denied=setup('',{...registered,contestRegistration:undefined},'','/affiliasi');await wait();assert.deepEqual(denied.redirects,[]);
+});

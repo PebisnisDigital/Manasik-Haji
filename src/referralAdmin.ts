@@ -4,7 +4,7 @@ import {encodePayoutProof,showPayoutProof} from './payoutProof.ts';
 import {mountAffiliateCommand} from './affiliateCommand.ts';
 type Wallet={earned:number;paid:number;reserved:number;available:number;shortfall:number};
 type ParentCoupon={code:string;kind:'fixed'|'percent';value:number;enabled:boolean};
-type Member={contest_invited?:number;contest_payout_verified?:boolean;affiliate_type?:'contest'|'paid';coupon_code?:string|null;parent_coupon_code?:string|null;id:string;name:string;email:string|null;phone:string|null;code:string|null;active:boolean;requested_at:string;referrals:number;paid_referrals:number;earned:number;wallet:Wallet};
+type Member={contest_registration_status?:'registered'|null;contest_registered_at?:string|null;contest_invited?:number;contest_payout_verified?:boolean;affiliate_type?:'contest'|'paid';coupon_code?:string|null;parent_coupon_code?:string|null;id:string;name:string;email:string|null;phone:string|null;code:string|null;active:boolean;requested_at:string;referrals:number;paid_referrals:number;earned:number;wallet:Wallet};
 type Withdrawal={admin_quick_record?:boolean;has_proof?:boolean;id:string;registration_id:string;name:string;amount:number;bank:string|null;holder:string|null;account:string|null;status:string;created_at:string;reference:string|null;note:string|null;mine:boolean};
 type Traffic={game_visits:number;kulwa_visits:number};
 type Config={payout_inbox?:PayoutInbox;traffic?:Record<string,Traffic>|null;parent_coupons?:ParentCoupon[];members?:Member[];withdrawals?:Withdrawal[];enabled:boolean;discount:number;commission_percent:number;free_commission_percent?:number|null;contest_group_url?:string|null;paid_referrals:number;earned:number;payout_enabled?:boolean;payout_minimum?:number};
@@ -224,13 +224,13 @@ export function mountReferralAdmin(onDashboard?:(snapshot?:AffiliateDashboardSna
    const displayed=members.filter(m=>{
     const matches=!q||[m.name,m.code,m.coupon_code,m.email,m.phone,m.id].some(x=>String(x??'').toLowerCase().includes(q));
     const incomplete=!isReady(m);
-    return matches&&(typeFilter==='all'||m.affiliate_type===typeFilter)&&(filter==='all'||filter==='active'&&m.active||filter==='inactive'&&!m.active||filter==='setup'&&m.active&&incomplete||filter==='ready_no_referral'&&m.active&&!incomplete&&m.referrals===0||filter==='lead_no_sale'&&m.active&&m.referrals>0&&m.paid_referrals===0||filter==='selling'&&m.active&&m.paid_referrals>0||filter==='zero'&&m.paid_referrals===0);
+    return matches&&(typeFilter==='all'||(typeFilter==='contest'?(m.contest_registration_status==='registered'||m.affiliate_type==='contest'):m.affiliate_type===typeFilter))&&(filter==='all'||filter==='active'&&m.active||filter==='inactive'&&!m.active||filter==='setup'&&m.active&&incomplete||filter==='ready_no_referral'&&m.active&&!incomplete&&m.referrals===0||filter==='lead_no_sale'&&m.active&&m.referrals>0&&m.paid_referrals===0||filter==='selling'&&m.active&&m.paid_referrals>0||filter==='zero'&&m.paid_referrals===0);
    }).sort((a,b)=>sort==='name'?a.name.localeCompare(b.name,'id'):sort==='recent'?Date.parse(b.requested_at)-Date.parse(a.requested_at):sort==='paid'?b.paid_referrals-a.paid_referrals:sort==='traffic'&&c.traffic?totalTraffic(b)-totalTraffic(a):sort==='available'?(b.wallet?.available??0)-(a.wallet?.available??0):sort==='withdrawn'?(b.wallet?.paid??0)-(a.wallet?.paid??0):(b.wallet?.earned??b.earned)-(a.wallet?.earned??a.earned));
    const pages=Math.max(1,Math.ceil(displayed.length/pageSize));page=Math.min(page,pages-1);
    result.textContent=displayed.length+' dari '+members.length+' affiliate.';
    const {wrap,body}=table(['Affiliate','Status','Referral / Lunas','Total komisi','Sudah cair','Saldo tersedia','Ditahan','Detail & aksi'],[3,4,5,6]);
    for(const m of displayed.slice(page*pageSize,(page+1)*pageSize)){
-    const row=node('tr');const identity=cell(row,'');identity.append(node('strong',m.name),node('small',m.code??m.id),node('small',m.affiliate_type==='contest'?'Affiliate Kontes':m.affiliate_type==='paid'?'Affiliate Berbayar':'Jenis belum diketahui'));
+    const row=node('tr');const identity=cell(row,'');identity.append(node('strong',m.name),node('small',m.code??m.id),node('small',m.affiliate_type==='contest'?'Affiliate Kontes · Terdaftar':m.affiliate_type==='paid'?(m.contest_registration_status==='registered'?'Affiliate Berbayar · Terdaftar Kontes':'Affiliate Berbayar'):'Jenis belum diketahui'));
     cell(row,'').append(chip(m.active?'Aktif':'Nonaktif',m.active?'active':'inactive'));
     const referral=cell(row,(m.referrals??0)+' / '+m.paid_referrals);referral.append(node('small','Undangan Kontes: '+(typeof m.contest_invited==='number'&&Number.isSafeInteger(m.contest_invited)&&m.contest_invited>=0?m.contest_invited.toLocaleString('id-ID'):'—')));
     for(const key of ['earned','paid','available','reserved'] as const)cell(row,m.wallet?money(m.wallet[key]):key==='earned'?money(m.earned):'—','affMoney');

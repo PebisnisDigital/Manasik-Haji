@@ -39,7 +39,8 @@
   if(controller)options.signal=controller.signal;
   fetch('/api/registration'+(token?(resume?'/resume':'/redeem'):''),options).then(function(r){return r.json().then(function(d){if(!r.ok||d.error)throw Error(d.error||'Akses belum tersedia.');return d;});}).then(function(d){
    var r=d.registration;
-   if(d.memberAreaAccess==='affiliate_only'&&r&&r.status==='affiliate_only'&&r.program==='affiliate_only'&&r.access_suspended===false){location.replace('/affiliasi');return;}
+   if(!contestEntry&&resume&&r&&['pending','reported'].indexOf(r.status)!==-1&&r.access_suspended===false){location.replace('/?resume-payment=1');return;}
+   if(d.memberAreaAccess==='affiliate_only'&&r&&r.access_suspended===false&&((r.status==='affiliate_only'&&r.program==='affiliate_only')||(['pending','reported'].includes(r.status)&&['hajj','umrah'].includes(r.program)&&d.contestRegistration?.status==='registered'&&d.contestRegistration?.product==='contest_50juta'))){location.replace('/affiliasi');return;}
    if(r&&r.status==='approved'&&r.access_suspended===false&&['hajj','umrah'].indexOf(r.program)!==-1){location.replace(destination);return;}
    // A top-level visit from another site can omit a Strict cookie. Check the
   // original session first, then let the new domain check its own session.

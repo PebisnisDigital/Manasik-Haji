@@ -33,8 +33,18 @@ export async function affiliateSignupOperation({op,data,ip,secret='',env=process
     if(!/^HJ-[A-F0-9]{12}$/.test(r.id??'')||r.access_suspended!==false)return failed(409,collisionMessage);
     const paid=r.status==='approved'&&['hajj','umrah'].includes(r.program);
     const affiliate=r.status==='affiliate_only'&&r.program==='affiliate_only'&&info.memberAreaAccess==='affiliate_only';
-    if(!paid&&!affiliate)return failed(409,collisionMessage);
-    return {status:200,body:{ok:true,existing:true,next:paid?'/member-area':'/affiliasi'}};
+    const pending=['pending','reported'].includes(r.status)&&['hajj','umrah'].includes(r.program);
+    if(!paid&&!affiliate&&!pending)return failed(409,collisionMessage);
+    // Existing paid and pending accounts enroll in the distinct free product using
+    // their current server-issued session. Contact fields alone never log in.
+    const input=normalizeAffiliateInput(data);
+    if(!input)return failed(400,'Periksa nama, nomor WhatsApp dan email.');
+    const joined=await fetcher(endpoint+'/rest/v1/rpc/hajji_ticket_gateway',{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify({k:cap,op:'contest-enroll',secret,ip,data:input}),signal:AbortSignal.timeout(7000)});
+    if(!joined.ok)return failed(503,'Pendaftaran kontes belum tersedia.');
+    const result=await joined.json();
+    if(result?.error)return failed(429,'Terlalu banyak percobaan. Coba lagi nanti.');
+    if(result?.status!=='registered'||!['/affiliasi','/member-area'].includes(result.next))return failed(409,collisionMessage);
+    return {status:200,body:{ok:true,existing:true,next:result.next}};
    }
   }
   const input=normalizeAffiliateInput(data);

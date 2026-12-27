@@ -7,12 +7,13 @@ const request=(path,withCookie=true)=>new Request('https://autojualan.biz.id'+pa
 const payload=(status,program,memberAreaAccess,access_suspended=false)=>({registration:{status,program,access_suspended},memberAreaAccess});
 const free=payload('affiliate_only','affiliate_only','affiliate_only');
 const paid=payload('approved','hajj','paid');
+const pendingContest={...payload('pending','hajj','affiliate_only'),contestRegistration:{status:'registered',product:'contest_50juta'}};
 const env={AUTOJUALAN_CONTEST_DIRECT_SIGNUP_ENABLED:'1',VITE_SUPABASE_URL:'https://invalid.example',VITE_SUPABASE_PUBLISHABLE_KEY:'public',HAJJI_TICKET_GATEWAY:'cap'};
 const mock=(data)=>async()=>({ok:true,json:async()=>data});
 
 test('role verification rejects spoofed, pending, suspended and ambiguous identities',async()=>{
  for (const [role,body] of [
- ['affiliate_only',free],['approved',paid],['approved',payload('approved','umrah',undefined)],
+ ['affiliate_only',free],['affiliate_only',pendingContest],['denied',payload('pending','hajj','affiliate_only')],['denied',{...pendingContest,registration:{...pendingContest.registration,access_suspended:true}}],['approved',paid],['approved',payload('approved','umrah',undefined)],
  ['denied',payload('affiliate_only','affiliate_only',undefined)],['denied',payload('affiliate_only','affiliate_only','paid')],
  ['denied',payload('affiliate_only','affiliate_only','affiliate_only',true)],['denied',payload('approved','affiliate_only','paid')],
  ['denied',payload('pending','hajj','paid')],['denied',{registration:null}]]) {
@@ -54,6 +55,9 @@ test('free role route allowlist and paid legacy behavior',async()=>{
    global.fetch=mock(body);
    assert.equal((await middleware(request('/affiliasi'))).headers.get('x-middleware-rewrite'),'https://autojualan.biz.id/akses-member.html');
   }
+  global.fetch=mock(pendingContest);
+  assert.equal((await middleware(request('/affiliasi'))).headers.get('x-middleware-rewrite'),'https://autojualan.biz.id/affiliate.html');
+  for(const path of ['/member-area','/district','/bankkonten','/affiliate.html'])assert.equal((await middleware(request(path))).headers.get('location'),destination.href);
   global.fetch=mock(paid);
   assert.equal((await middleware(request('/affiliasi?view=jaringan'))).headers.get('location'),'https://autojualan.biz.id/member-area');
   const existing=await middleware(request('/member-area?mode=praktis'));
