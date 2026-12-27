@@ -33,3 +33,45 @@ html body.hajjiAdmin #tickets .crmQueueTabs button.secondary{background:#242424!
 html body.hajjiAdmin #tickets .crmQueueTabs button.secondary[aria-pressed=true]{background:#ffea00!important;color:#101010!important;border-color:#ffea00!important}
 html body.hajjiAdmin #tickets .crmQueueTabs button.secondary:not(:disabled):hover{border-color:#ffea00!important}
 html body.hajjiAdmin #tickets .crmQueueTabs button.secondary:focus-visible{outline:2px solid #ffea00;outline-offset:3px}
+
+/* Compact registration list: only one visible action per member. */
+html body.hajjiAdmin #tickets .ticketRows{gap:6px;margin:6px 0 12px}
+html body.hajjiAdmin #tickets .ticketTableHead,
+html body.hajjiAdmin #tickets .ticketTableRow{
+ display:grid;grid-template-columns:25px minmax(0,1.9fr) minmax(0,1.45fr) minmax(0,.95fr) minmax(0,1.18fr) 72px;
+ align-items:center;gap:9px;padding:9px 11px;
+}
+html body.hajjiAdmin #tickets .ticketTableHead{font-size:10px;letter-spacing:.04em;margin:0;background:#242424;color:#ffea00}
+html body.hajjiAdmin #tickets .ticketTableRow{background:#181818;border:1px solid var(--admin-border,#383838);border-radius:10px}
+html body.hajjiAdmin #tickets .ticketTableRow .ticketCell{display:grid;grid-column:auto;gap:2px;border:0;padding:0;align-content:center;line-height:1.3}
+html body.hajjiAdmin #tickets .ticketTableRow .ticketCell strong{font-size:12px;font-weight:650;line-height:1.3;color:var(--admin-text,#f7f7f7)}
+html body.hajjiAdmin #tickets .ticketTableRow .ticketCell:nth-child(2) strong{font-size:14px;font-weight:800}
+html body.hajjiAdmin #tickets .ticketTableRow .ticketCell small{font-size:11px;line-height:1.35;color:var(--admin-muted,#c8c8c8)}
+html body.hajjiAdmin #tickets .ticketTableRow .ticketCell .ticketMobileLabel{display:none!important}
+html body.hajjiAdmin #tickets .ticketTableRow .ticketState{font-size:10px;line-height:1.2;padding:4px 7px}
+html body.hajjiAdmin #tickets .ticketTableRow .crmControls{grid-column:auto;display:flex;padding:0;border:0;gap:0;min-width:0}
+html body.hajjiAdmin #tickets .ticketTableRow .crmControls > button.memberManageButton{min-height:40px;max-width:100%;width:100%;padding:7px 5px;font-size:11px;letter-spacing:.035em;background:#ffea00!important;color:#101010!important;border:1px solid #ffea00!important;border-radius:8px}
+html body.hajjiAdmin #tickets .memberManageButton:focus-visible{outline:2px solid #fff;outline-offset:3px}
+html body.hajjiAdmin .memberManageDialog{max-width:calc(100vw - 24px);width:min(420px,calc(100vw - 24px));padding:16px;border-radius:12px;max-height:calc(100dvh - 32px);overflow-y:auto}
+html body.hajjiAdmin .memberManageIdentity{display:grid;gap:2px;overflow-wrap:anywhere}
+html body.hajjiAdmin .memberManageIdentity>strong{font-size:16px}
+html body.hajjiAdmin .memberManageIdentity p{margin:0;font-size:12px;color:var(--admin-muted,#c8c8c8)}
+html body.hajjiAdmin .memberManageState{margin:10px 0;font-weight:750}
+html body.hajjiAdmin .memberManageNote{font-size:12px;color:var(--admin-muted,#c8c8c8)}
+html body.hajjiAdmin .memberManageActions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px;margin:12px 0}
+html body.hajjiAdmin .memberManageActions button{min-height:44px;padding:8px;white-space:normal;overflow-wrap:anywhere}
+html body.hajjiAdmin .memberManageActions button:disabled{opacity:.55;cursor:not-allowed}
+html body.hajjiAdmin .memberManageDialog>button{min-height:44px;width:100%}
+@media(max-width:767px){
+ html body.hajjiAdmin #tickets .ticketTableHead{display:none}
+ html body.hajjiAdmin #tickets .ticketTableRow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 82px;gap:7px;padding:9px}
+ html body.hajjiAdmin #tickets .ticketTableRow .ticketCell:first-child{display:none}
+ html body.hajjiAdmin #tickets .ticketTableRow .ticketCell:nth-child(2){grid-column:1/3}
+ html body.hajjiAdmin #tickets .ticketTableRow .ticketCell:nth-child(3){grid-column:1}
+ html body.hajjiAdmin #tickets .ticketTableRow .ticketCell:nth-child(4){grid-column:2}
+ html body.hajjiAdmin #tickets .ticketTableRow .ticketCell:nth-child(5){grid-column:3;grid-row:1}
+ html body.hajjiAdmin #tickets .ticketTableRow .crmControls{grid-column:3;grid-row:2;align-self:end}
+ html body.hajjiAdmin #tickets .ticketTableRow .ticketCell:nth-child(3) .ticketMobileLabel,
+ html body.hajjiAdmin #tickets .ticketTableRow .ticketCell:nth-child(4) .ticketMobileLabel{display:block!important;font-size:10px;font-weight:700;text-transform:uppercase}
+ html body.hajjiAdmin #tickets .ticketTableRow .crmControls > button.memberManageButton{min-height:44px}
+}
