@@ -7,6 +7,7 @@
  var obsoleteContest=direct&&(params.get('verify')==='affiliate'||params.get('affiliate')==='1');
  var affiliatePage=location.pathname==='/affiliasi';
  var contestEntry=affiliatePage||direct&&(params.get('kontes')==='1'||obsoleteContest);
+ var contestRecovery=!contestEntry&&resume&&params.get('tujuan')==='affiliasi';
  // Contest access is session-only. Never redeem a legacy contest token or
  // mistake it for a paid ticket Magic Link.
  if(contestEntry){
@@ -20,17 +21,17 @@
  }
  var lobby=contestEntry||!resume&&(direct||params.get('tujuan')==='autojualan');var destination=lobby?'/member-area':'/district.html?board=magic';
  if(lobby)back.href='/?member=required&tujuan=autojualan';
- if(contestEntry){back.href='/50juta';back.textContent='Kembali ke Kontes';}
+ if(contestEntry||contestRecovery){back.href='/50juta';back.textContent='Kembali ke Kontes';}
  if(hash)history.replaceState(null,'',location.pathname+location.search);
  // Move only complete private links, never a cookie-only session or an open invoice.
  if(!contestEntry&&location.origin==='https://hajji.digital'&&token&&/^[a-f0-9]{64}$/.test(token)&&(resume||params.get('access')==='1')){
-  var path=resume?'/akses-member.html?access=resume':lobby?'/member-area?access=1':'/akses-member.html?access=1';
+  var path=resume?'/akses-member.html?access=resume'+(contestRecovery?'&tujuan=affiliasi':''):lobby?'/member-area?access=1':'/akses-member.html?access=1';
   location.replace('https://autojualan.biz.id'+path+'#token='+token);
   return;
  }
- function fail(message){title.textContent=contestEntry?'Masuk ke Afiliasi':'Akses belum bisa dibuka';status.textContent=message;retry.hidden=false;back.hidden=false;busy=false;}
+ function fail(message){title.textContent=(contestEntry||contestRecovery)?'Masuk ke Afiliasi':'Akses belum bisa dibuka';status.textContent=message;retry.hidden=false;back.hidden=false;busy=false;}
  function enter(){
-  if(busy)return;busy=true;retry.hidden=true;back.hidden=true;title.textContent=contestEntry?'Memeriksa akses afiliasi…':lobby?'Membuka MEMBER AREA AUTOJUALAN…':'Membuka Distrik…';status.textContent='Memeriksa akses pribadi.';
+  if(busy)return;busy=true;retry.hidden=true;back.hidden=true;title.textContent=(contestEntry||contestRecovery)?'Memeriksa akses afiliasi…':lobby?'Membuka MEMBER AREA AUTOJUALAN…':'Membuka Distrik…';status.textContent='Memeriksa akses pribadi.';
   if(hash&&(!token||!(/^[a-f0-9]{64}$/.test(token))||(direct&&!/^#token=[a-f0-9]{64}$/.test(hash)))){fail('Magic link tidak valid. Gunakan tautan lengkap dari admin.');retry.hidden=true;return;}
   var controller=typeof AbortController==='function'?new AbortController():null;
   var timer=controller?setTimeout(function(){controller.abort();},12000):null;
@@ -39,8 +40,15 @@
   if(controller)options.signal=controller.signal;
   fetch('/api/registration'+(token?(resume?'/resume':'/redeem'):''),options).then(function(r){return r.json().then(function(d){if(!r.ok||d.error)throw Error(d.error||'Akses belum tersedia.');return d;});}).then(function(d){
    var r=d.registration;
+   var isContest=d.memberAreaAccess==='affiliate_only'&&r&&r.access_suspended===false&&((r.status==='affiliate_only'&&r.program==='affiliate_only')||(['pending','reported'].includes(r.status)&&['hajj','umrah'].includes(r.program)&&d.contestRegistration?.status==='registered'&&d.contestRegistration?.product==='contest_50juta'));
+   // Admin-issued one-time invoice recovery can restore the browser session
+   // for an already enrolled contest participant without changing payment.
+   if(contestRecovery){
+    if(isContest){location.replace('/affiliasi');return;}
+    throw Error('Akun ini belum terdaftar di Kontes 50 Juta. Hubungi admin.');
+   }
    if(!contestEntry&&resume&&r&&['pending','reported'].indexOf(r.status)!==-1&&r.access_suspended===false){location.replace('/?resume-payment=1');return;}
-   if(d.memberAreaAccess==='affiliate_only'&&r&&r.access_suspended===false&&((r.status==='affiliate_only'&&r.program==='affiliate_only')||(['pending','reported'].includes(r.status)&&['hajj','umrah'].includes(r.program)&&d.contestRegistration?.status==='registered'&&d.contestRegistration?.product==='contest_50juta'))){location.replace('/affiliasi');return;}
+   if(isContest){location.replace('/affiliasi');return;}
    if(r&&r.status==='approved'&&r.access_suspended===false&&['hajj','umrah'].indexOf(r.program)!==-1){location.replace(destination);return;}
    // A top-level visit from another site can omit a Strict cookie. Check the
   // original session first, then let the new domain check its own session.

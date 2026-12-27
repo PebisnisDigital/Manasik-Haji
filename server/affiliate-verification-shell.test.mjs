@@ -68,3 +68,11 @@ test('registered pending contest enters affiliate only; unregistered invoice sta
  const c=setup('',registered,'','/affiliasi');await wait();assert.deepEqual(c.redirects,['/affiliasi']);
  const denied=setup('',{...registered,contestRegistration:undefined},'','/affiliasi');await wait();assert.deepEqual(denied.redirects,[]);
 });
+
+test('admin-issued invoice recovery with affiliate destination restores registered pending contest session only',async()=>{
+ const token='e'.repeat(64),registered={memberAreaAccess:'affiliate_only',registration:{status:'pending',program:'hajj',access_suspended:false},contestRegistration:{status:'registered',product:'contest_50juta'}};
+ const c=setup('#token='+token,registered,'?access=resume&tujuan=affiliasi','/akses-member.html');await wait();
+ assert.equal(c.requests[0].url,'/api/registration/resume');assert.equal(c.requests[0].options.method,'POST');assert.deepEqual(c.redirects,['/affiliasi']);
+ const ordinary=setup('#token='+token,registered,'?access=resume','/akses-member.html');await wait();assert.deepEqual(ordinary.redirects,['/?resume-payment=1']);
+ const denied=setup('#token='+token,{registration:registered.registration},'?access=resume&tujuan=affiliasi','/akses-member.html');await wait();assert.deepEqual(denied.redirects,[]);
+});
