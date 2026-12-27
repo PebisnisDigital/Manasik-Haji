@@ -20,7 +20,7 @@ if(form&&submit&&statusEl&&phone&&success&&successTitle&&top){
  };
  // Review-only UI state: no request, identity, or session created. Never active on the production domain.
  const previewHost=/^manasik-haji-[a-z0-9-]+-jualdigital\.vercel\.app$/.test(location.hostname);
- if(previewHost&&new URLSearchParams(location.search).get('preview-success')==='1'){showSuccess(true);}
+ if(import.meta.env.VITE_VERCEL_ENV==='preview'&&previewHost&&new URLSearchParams(location.search).get('preview-success')==='1'){showSuccess(true);}
  const feedback=(message:string)=>{statusEl.textContent=message;statusEl.hidden=!message;};
  form.addEventListener('submit',async event=>{
   event.preventDefault();

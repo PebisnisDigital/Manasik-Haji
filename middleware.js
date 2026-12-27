@@ -141,16 +141,23 @@ export default async function middleware(request,event){
  const memberArea=route.name==='member-area';
  const contest=route.name==='kontes'||route.name==='daftar-affiliate';
  const send=(path,ref)=>{const target=new URL(url.href);target.pathname=path;target.hash='';if(ref)target.searchParams.set('ref',ref.toUpperCase());return new Response(null,{status:307,headers:{...cacheHeaders,Location:target.href}});};
- // Review the contest at the old KULWA entry without changing any production route.
- // Trailing-slash URLs must first become root-relative document paths so Vite's
- // relative static asset references resolve at the same origin root.
- if(navigation&&process.env.VERCEL_ENV==='preview'&&/^manasik-haji-[a-z0-9-]+-jualdigital\.vercel\.app$/.test(url.hostname)&&/^\/(?:kulwa|kula)(?:\.html)?\/?$/i.test(url.pathname)){
+ // Only the actual Vercel preview deployment may use the KULA typo or demo-success state.
+ const contestPreview=process.env.VERCEL_ENV==='preview'&&/^manasik-haji-[a-z0-9-]+-jualdigital\.vercel\.app$/.test(url.hostname);
+ const contestLive=url.hostname==='autojualan.biz.id'&&process.env.AUTOJUALAN_FREE_AFFILIATE_ENABLED==='1'
+  &&!!process.env.AUTOJUALAN_AFFILIATE_RESEND_API_KEY?.trim()&&!!process.env.AUTOJUALAN_AFFILIATE_FROM?.trim();
+ // Review/activate the contest at the old KULWA entry. Do not replace the existing
+ // live funnel while registration/email is disabled, or intercept nested KULWA links.
+ if(navigation&&((contestPreview&&/^\/(?:kulwa|kula)(?:\.html)?\/?$/i.test(url.pathname))||(contestLive&&/^\/kulwa(?:\.html)?\/?$/i.test(url.pathname)))){
+  if(!contestPreview)url.searchParams.delete('preview-success');
+  // Canonical document paths keep Vite's relative static assets at the origin root.
   if(url.pathname.endsWith('/'))return send(url.pathname.slice(0,-1));
   const target=new URL(url.href);target.pathname='/kontes.html';target.hash='';
   return new Response(null,{headers:{...cacheHeaders,'X-Robots-Tag':'noindex, nofollow','x-middleware-rewrite':target.href}});
  }
- // Contest signup is a reserved public route, not a referral alias.
+ // Contest signup is a reserved public route, not a referral alias. Preview
+ // demo flags must never reach the production-generated deployment hostname.
  if(navigation&&contest){
+  if(!contestPreview&&url.searchParams.has('preview-success')){url.searchParams.delete('preview-success');return send('/kontes');}
   if(url.pathname!=='/kontes')return redirect(url,'/kontes');
   const target=new URL(url.href);target.pathname='/kontes.html';target.hash='';
   return new Response(null,{headers:{...cacheHeaders,'x-middleware-rewrite':target.href}});
