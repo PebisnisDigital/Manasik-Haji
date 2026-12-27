@@ -14,7 +14,7 @@
  var contestRecovery=!contestEntry&&resume&&params.get('tujuan')==='affiliasi';
  // Legacy affiliate fragments stay ignored; new exact contest links use their own RPC.
  if(contestEntry){
-  document.title='Akses Afiliasi — AUTOJUALAN';
+  document.title=(affiliatePage?'Akses Afiliasi':'Akses Member')+' — AUTOJUALAN';
   document.getElementById('accessLabel').textContent='AUTOJUALAN · KONTES 50 JUTA';
   var wasHash=!!hash,oldMagic=params.get('affiliate')==='1';
   hash='';token=null;params.delete('verify');params.delete('affiliate');
@@ -33,7 +33,7 @@
   location.replace('https://autojualan.biz.id'+path+'#token='+token);
   return;
  }
- function fail(message){title.textContent=(contestEntry||contestRecovery)?'Masuk ke Afiliasi':'Akses belum bisa dibuka';status.textContent=message;retry.hidden=false;back.hidden=false;if(contestEntry||contestRecovery)help.hidden=false;busy=false;}
+ function fail(message){title.textContent=(contestEntry||contestRecovery)?(affiliatePage?'Masuk ke Afiliasi':'Masuk ke Member Area'):'Akses belum bisa dibuka';status.textContent=message;retry.hidden=false;back.hidden=false;if(contestEntry||contestRecovery)help.hidden=false;busy=false;}
  function enter(){
   if(busy)return;busy=true;retry.hidden=true;back.hidden=true;help.hidden=true;title.textContent=(contestEntry||contestRecovery)?'Memeriksa akses afiliasi…':lobby?'Membuka MEMBER AREA AUTOJUALAN…':'Membuka Distrik…';status.textContent='Memeriksa akses pribadi.';
   if(invalidContestLink){fail('Magic Link Kontes tidak valid. Hubungi admin untuk mendapatkan link baru.');retry.hidden=true;return;}
@@ -45,22 +45,22 @@
   if(redeemToken){options.headers={'Content-Type':'application/json'};options.body=JSON.stringify({token:redeemToken});}
   if(controller)options.signal=controller.signal;
   fetch('/api/registration'+(contestToken?'/contest-redeem':token?(resume?'/resume':'/redeem'):''),options).then(function(r){return r.json().then(function(d){if(!r.ok||d.error)throw Error(d.error||'Akses belum tersedia.');return d;});}).then(function(d){
-   if(contestToken){if(d.ok===true&&d.next==='/affiliasi'){location.replace('/affiliasi');return;}throw Error('Magic Link Kontes tidak aktif. Hubungi admin untuk mendapatkan link baru.');}
+   if(contestToken){if(d.ok===true&&d.next==='/member-area'&&d.memberAreaAccess==='affiliate_only'){location.replace('/member-area');return;}throw Error('Magic Link Kontes tidak aktif. Hubungi admin untuk mendapatkan link baru.');}
    var r=d.registration;
    var isContest=d.memberAreaAccess==='affiliate_only'&&r&&r.access_suspended===false&&((r.status==='affiliate_only'&&r.program==='affiliate_only')||(['pending','reported'].includes(r.status)&&['hajj','umrah'].includes(r.program)&&d.contestRegistration?.status==='registered'&&d.contestRegistration?.product==='contest_50juta'));
    // Admin-issued one-time invoice recovery can restore the browser session
    // for an already enrolled contest participant without changing payment.
    if(contestRecovery){
-    if(isContest){location.replace('/affiliasi');return;}
+    if(isContest){location.replace('/member-area');return;}
     throw Error('Akun ini belum terdaftar di Kontes 50 Juta. Hubungi admin.');
    }
    if(!contestEntry&&resume&&r&&['pending','reported'].indexOf(r.status)!==-1&&r.access_suspended===false){location.replace('/?resume-payment=1');return;}
-   if(isContest){location.replace('/affiliasi');return;}
+   if(isContest){location.replace(affiliatePage?'/affiliasi':'/member-area');return;}
    if(r&&r.status==='approved'&&r.access_suspended===false&&['hajj','umrah'].indexOf(r.program)!==-1){location.replace(destination);return;}
    // A top-level visit from another site can omit a Strict cookie. Check the
   // original session first, then let the new domain check its own session.
   if(!r&&!token&&!resume&&!params.has('mitra')&&location.origin==='https://hajji.digital'){
-   location.replace(contestEntry?'https://autojualan.biz.id/affiliasi':'https://autojualan.biz.id/akses-member.html'+(lobby?'?tujuan=autojualan':''));return;
+   location.replace(contestEntry?(affiliatePage?'https://autojualan.biz.id/affiliasi':'https://autojualan.biz.id/member-area?verify=affiliate'):'https://autojualan.biz.id/akses-member.html'+(lobby?'?tujuan=autojualan':''));return;
   }
   if(!contestEntry&&resume&&r&&['pending','reported'].indexOf(r.status)!==-1&&r.access_suspended===false){location.replace('/?resume-payment=1');return;}
    throw Error(contestEntry?'Gunakan Magic Link pribadi yang dikirim admin. Jika link belum ada atau hilang, hubungi admin. Kalau belum punya akun, daftar gratis di halaman kontes.':token?'Tiket belum aktif. Gunakan magic link setelah pembayaran terverifikasi atau hubungi admin.':'Gunakan browser saat mendaftar. Member berbayar dapat memakai Magic Link pribadi. Hubungi admin jika akses hilang.');

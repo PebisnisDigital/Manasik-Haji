@@ -22,6 +22,7 @@ async function openLogin(){
   const controller=typeof AbortController==='function'?new AbortController():null;
   const timer=controller?setTimeout(()=>controller.abort(),8000):null;
   try{const response=await fetch('/api/registration',{credentials:'same-origin',cache:'no-store',...(controller?{signal:controller.signal}:{})});const data=await response.json(),r=data.registration;
+   if(dialog.open&&run===generation&&response.ok&&data.memberAreaAccess==='affiliate_only'&&r?.access_suspended===false&&((r.status==='affiliate_only'&&r.program==='affiliate_only')||(['pending','reported'].includes(r.status)&&['hajj','umrah'].includes(r.program)&&data.contestRegistration?.status==='registered'&&data.contestRegistration?.product==='contest_50juta'))){redirecting=true;location.assign('/member-area');return;}
    if(dialog.open&&run===generation&&response.ok&&r?.status==='approved'&&r.access_suspended===false){redirecting=true;location.assign(memberDestination);return;}
   }finally{if(timer!==null)clearTimeout(timer);}
  }catch{/* Let a new visitor use the existing identity form. */}
