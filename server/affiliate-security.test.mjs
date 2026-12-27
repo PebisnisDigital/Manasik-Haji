@@ -7,7 +7,7 @@ const request=(path,withCookie=true)=>new Request('https://autojualan.biz.id'+pa
 const payload=(status,program,memberAreaAccess,access_suspended=false)=>({registration:{status,program,access_suspended},memberAreaAccess});
 const free=payload('affiliate_only','affiliate_only','affiliate_only');
 const paid=payload('approved','hajj','paid');
-const env={VITE_SUPABASE_URL:'https://invalid.example',VITE_SUPABASE_PUBLISHABLE_KEY:'public',HAJJI_TICKET_GATEWAY:'cap'};
+const env={AUTOJUALAN_CONTEST_DIRECT_SIGNUP_ENABLED:'1',VITE_SUPABASE_URL:'https://invalid.example',VITE_SUPABASE_PUBLISHABLE_KEY:'public',HAJJI_TICKET_GATEWAY:'cap'};
 const mock=(data)=>async()=>({ok:true,json:async()=>data});
 
 test('role verification rejects spoofed, pending, suspended and ambiguous identities',async()=>{
@@ -27,22 +27,23 @@ test('free role route allowlist and paid legacy behavior',async()=>{
  Object.assign(process.env,env);
  try{
   global.fetch=mock(free);
-  for(const path of ['/member-area','/member-area?mode=praktis']){
-   const r=await middleware(request(path));assert.equal(r.headers.get('x-middleware-rewrite'),'https://autojualan.biz.id/member-city.html');
+  for(const path of ['/member-area','/member-area?mode=praktis','/member-area?view=commission','/member-area?aktivasi=1']){
+   const r=await middleware(request(path));assert.equal(r.headers.get('x-middleware-rewrite'),'https://autojualan.biz.id/affiliate.html');
   }
-  for(const path of ['/district','/bankkonten','/manasik','/hajj-adventure.html','/member-city.html','/member-lite','/member-area?demo=1']){
+  for(const path of ['/district','/bankkonten','/manasik','/hajj-adventure.html','/member-city.html','/member-lite','/member-area?demo=1','/affiliate.html','/affiliate.html?embedded=1&view=affiliate-free','/affiliate.html?view=jaringan','/affiliate.html?view=commission','/bankkonten?admin=1','/admin.html','/studio.html','/account.html','/peserta.html','/materikulwa']){
    const r=await middleware(request(path));assert.equal(r.status,303);assert.equal(r.headers.get('location'),'https://autojualan.biz.id/member-area');
   }
-  const aff=await middleware(request('/affiliate.html'));assert.equal(aff.headers.get('location'),'https://autojualan.biz.id/affiliate.html?embedded=1&view=affiliate-free');
-  const frame=await middleware(request('/affiliate.html?embedded=1&view=affiliate-free'));assert.equal(frame.headers.get('x-middleware-next'),'1');
-  const contest=await middleware(request('/kontes',false));assert.equal(contest.headers.get('x-middleware-rewrite'),'https://autojualan.biz.id/kontes.html');
-  const alias=await middleware(request('/daftar-affiliate',false));assert.equal(alias.headers.get('location'),'https://autojualan.biz.id/kontes');
+  const contest=await middleware(request('/50juta',false));assert.equal(contest.headers.get('x-middleware-rewrite'),'https://autojualan.biz.id/kontes.html');
+  for(const path of ['/kontes','/daftar-affiliate'])assert.equal((await middleware(request(path,false))).headers.get('location'),'https://autojualan.biz.id/50juta');
+  const magic=await middleware(request('/member-area?access=1&affiliate=1',false));assert.ok(magic.headers.get('x-middleware-rewrite').includes('/akses-member.html'));
   const waiting=await middleware(request('/member-area?verify=affiliate',false));assert.ok(waiting.headers.get('x-middleware-rewrite').includes('/akses-member.html'));
   assert.equal(referralSlug(new URL('https://autojualan.biz.id/kontes')),null);
   assert.equal(referralSlug(new URL('https://autojualan.biz.id/daftar-affiliate')),null);
   global.fetch=mock(paid);const existing=await middleware(request('/member-area?mode=praktis'));
   assert.equal(existing.headers.get('x-middleware-rewrite'),'https://autojualan.biz.id/autojualan.html?mode=praktis');
   assert.equal((await middleware(request('/bankkonten'))).headers.get('x-middleware-next'),'1');
+  assert.equal((await middleware(request('/member-area'))).headers.get('x-middleware-rewrite'),'https://autojualan.biz.id/member-city.html');
+  assert.equal((await middleware(request('/admin.html'))).headers.get('x-middleware-next'),'1');
   const denied=await middleware(request('/member-area',false));assert.equal(denied.headers.get('location'),'https://autojualan.biz.id/member-area?access=1');
  }finally{
   global.fetch=previous;for(const k of Object.keys(old)){if(old[k]===undefined)delete process.env[k];else process.env[k]=old[k];}

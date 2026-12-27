@@ -173,13 +173,13 @@ export default async function middleware(request,event){
   const target=new URL(url.href);target.pathname='/akses-member.html';target.hash='';
   return new Response(null,{headers:{...cacheHeaders,'X-Robots-Tag':'noindex, nofollow','x-middleware-rewrite':target.href}});
  }
- // Restricted affiliate shell must never open paid menu variants.
- if(navigation&&route.name==='affiliate'&&readMemberCookie(request)){
+ // A contest session cannot open other member or legacy login shells; admin and
+ // studio still have independent authentication for their own sessions.
+ const contestRestrictedShell=['affiliate','admin','studio','account','peserta','certificate-admin','voice-admin','materikulwa'].includes(route.name)||(route.name==='bankkonten'&&url.searchParams.get('admin')==='1');
+ if(navigation&&contestRestrictedShell&&readMemberCookie(request)){
   const verified=await verifyMember(readMemberCookie(request));
   if(verified==='unavailable')return new Response('Layanan verifikasi member belum tersedia.',{status:503,headers:cacheHeaders});
-  if(verified==='affiliate_only'&&(url.pathname!=='/affiliate.html'||url.searchParams.get('view')!=='affiliate-free'||url.searchParams.getAll('view').length!==1||url.searchParams.get('embedded')!=='1')){
-   return redirect(url,'/affiliate.html?embedded=1&view=affiliate-free');
-  }
+  if(verified==='affiliate_only')return redirect(url,'/member-area');
  }
  // The separate owner preview has ended; keep its slug reserved and send it
  // to the official member area. Do not forward any pilot-specific flags.
@@ -278,7 +278,7 @@ export default async function middleware(request,event){
  if(verdict==='unavailable')return new Response('Layanan verifikasi member belum tersedia. Muat ulang beberapa saat lagi.',{status:503,headers:{...cacheHeaders,'Content-Type':'text/plain; charset=utf-8','Retry-After':'15'}});
  if(verdict==='affiliate_only'){
   if(!memberArea||route.demo)return redirect(url,'/member-area');
-  const target=new URL(url.origin);target.pathname='/member-city.html';
+  const target=new URL(url.origin);target.pathname='/affiliate.html';
   return new Response(null,{headers:{...cacheHeaders,'X-Robots-Tag':'noindex, nofollow','x-middleware-rewrite':target.href,...(pilotMarker(request.headers.get('cookie'))?{'Set-Cookie':pilotCookie(false)}:{})}});
  }
  if(verdict!=='approved')return redirect(url,memberArea?'/member-area?access=1':'/?member=required&tujuan=district');

@@ -22,7 +22,7 @@ test('missing or invalid stale token cannot redeem; shows safe recovery',async()
   const c=setup(hash);await wait();
   assert.equal(c.requests.length,1);assert.equal(c.requests[0].url,'/api/registration');assert.equal(c.requests[0].options.method,'GET');
   assert.equal(c.requests[0].options.body,undefined);assert.deepEqual(c.redirects,[]);
-  assert.match(c.elements.accessStatus.textContent,/browser saat mendaftar atau hubungi admin untuk pemulihan/);
+  assert.match(c.elements.accessStatus.textContent,/Magic Link pribadi atau browser saat mendaftar/);
   assert.equal(c.elements.accessRetry.hidden,false);assert.equal(c.elements.accessBack.hidden,false);
  }
 });
@@ -31,4 +31,13 @@ test('ordinary paid member Magic Link still redeems on the original route',async
  assert.deepEqual(c.events,['scrub','fetch']);assert.equal(c.requests.length,1);
  assert.equal(c.requests[0].url,'/api/registration/redeem');assert.equal(c.requests[0].options.method,'POST');
  assert.equal(c.requests[0].options.body,JSON.stringify({token}));assert.deepEqual(c.redirects,['/member-area']);
+});
+
+test('new contest magic link is scrubbed before explicit redemption and uses its own endpoint',async()=>{
+ const token='d'.repeat(64),c=setup('#token='+token,{ok:true,next:'/member-area'},'?access=1&affiliate=1');await wait();
+ assert.deepEqual(c.events,['scrub']);assert.equal(c.requests.length,0);assert.equal(c.elements.accessRetry.hidden,false);
+ c.elements.accessRetry.onclick();await wait();assert.equal(c.requests[0].url,'/api/registration/affiliate-magic-redeem');assert.equal(c.requests[0].options.body,JSON.stringify({token}));assert.deepEqual(c.redirects,['/member-area']);
+});
+test('invalid contest link never makes a network request',async()=>{
+ const c=setup('#token=bad',{},'?access=1&affiliate=1');await wait();assert.equal(c.requests.length,0);assert.equal(c.elements.accessRetry.hidden,true);
 });

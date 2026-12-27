@@ -1,3 +1,5 @@
+import {mountContestPrivateAccess} from './contestPrivateAccess.ts';
+import {checkCityAccess} from './cityMemberAccess.ts';
 export {};
 // Only the contest route establishes acquisition attribution. Path takes priority.
 const contestReferral=(()=>{
@@ -24,6 +26,8 @@ const formTitle=document.querySelector<HTMLElement>('#signup-title');
 const modalScroll=document.querySelector<HTMLElement>('.contestModalScroll');
 const groupLink=document.querySelector<HTMLAnchorElement>('#contest-group-link');
 const groupStatus=document.querySelector<HTMLElement>('#contest-group-status');
+const privatePanel=document.querySelector<HTMLElement>('#contest-private-access');
+let privateMounted=false,privateVersion=0;
 if(form&&submit&&statusEl&&phone&&success&&successTitle&&top&&successMessage&&backButton&&dialog&&openButton&&closeButton&&formTitle&&modalScroll&&typeof dialog.showModal==='function'){
  const validPhone=()=>/^628\d{7,12}$/.test(phone.value.trim().replace(/[\s()\-]/g,'').replace(/^\+/,'').replace(/^0/,'62'));
  const validatePhone=()=>phone.setCustomValidity(!phone.value||validPhone()?'':'Masukkan nomor WhatsApp Indonesia yang valid.');
@@ -43,14 +47,14 @@ if(form&&submit&&statusEl&&phone&&success&&successTitle&&top&&successMessage&&ba
   resetGroup();const version=groupVersion,controller=new AbortController();groupAbort=controller;
   const timer=window.setTimeout(()=>controller.abort(),5000);
   try{
-   const response=await fetch('/api/registration/contest-group',{method:'GET',credentials:'omit',cache:'no-store',headers:{Accept:'application/json'},signal:controller.signal});
+   const response=await fetch('/api/registration/contest-group',{method:'GET',credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'},signal:controller.signal});
    const data:unknown=await response.json().catch(()=>null);
    const url=response.ok&&data&&typeof data==='object'?(data as Record<string,unknown>).url:null;
    if(version!==groupVersion)return;
    if(typeof url==='string'&&/^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]{16,64}$/.test(url)){
     groupLink.href=url;groupLink.removeAttribute('aria-disabled');groupLink.removeAttribute('tabindex');return;
    }
-   groupStatus.textContent='Link grup belum tersedia. Tutup dan buka kembali untuk mencoba lagi.';groupStatus.hidden=false;
+   groupStatus.textContent=response.status===401||response.status===403?'Masuk sebagai peserta untuk membuka grup.':'Link grup belum tersedia. Tutup dan buka kembali untuk mencoba lagi.';groupStatus.hidden=false;
   }catch{if(version===groupVersion){groupStatus.textContent='Link grup belum tersedia. Tutup dan buka kembali untuk mencoba lagi.';groupStatus.hidden=false;}}
   finally{window.clearTimeout(timer);if(version===groupVersion)groupAbort=null;}
  };
@@ -59,7 +63,7 @@ if(form&&submit&&statusEl&&phone&&success&&successTitle&&top&&successMessage&&ba
   if(!dialog.open){dialog.showModal();document.documentElement.classList.add('contestModalOpen');}
   modalScroll.scrollTop=0;
  };
- const showForm=()=>{resetGroup();success.hidden=true;form.hidden=false;top.hidden=false;formTitle.focus();};
+ const showForm=()=>{privateVersion++;if(privatePanel)privatePanel.hidden=true;resetGroup();success.hidden=true;form.hidden=false;top.hidden=false;formTitle.focus();};
  closeButton.addEventListener('click',()=>{if(!pending||completed)dialog.close();});
  dialog.addEventListener('cancel',event=>{if(pending&&!completed)event.preventDefault();});
  dialog.addEventListener('close',()=>{resetGroup();document.documentElement.classList.remove('contestModalOpen');modalTrigger?.focus();});
@@ -71,7 +75,7 @@ if(form&&submit&&statusEl&&phone&&success&&successTitle&&top&&successMessage&&ba
   if(mode==='preview'&&previewLabel){previewLabel.hidden=false;successTitle.textContent='Pratinjau setelah pendaftaran';}
   if(mode==='created'){
    successTitle.textContent='Pendaftaran berhasil!';
-   successMessage.textContent='Masuk ke Member Area dan gabung ke grup kontes. Gunakan browser ini untuk masuk lagi. Jika pindah HP atau browser, hubungi admin.';
+   successMessage.textContent='Masuk ke dashboard Affiliate, gabung grup kontes, dan simpan Magic Link pribadi untuk pindah perangkat.';
   }
   if(mode==='existing'){
    successTitle.textContent='Siap ikut kontes!';
@@ -79,9 +83,13 @@ if(form&&submit&&statusEl&&phone&&success&&successTitle&&top&&successMessage&&ba
   }
   if(mode==='help'){
    successTitle.textContent='Ikut Kontes 50 Juta';
-   successMessage.textContent='Sudah pernah daftar? Masuk ke Member Area dengan akses akun sebelumnya. Gabung grup WA kontes melalui tombol di bawah. Hubungi admin jika akses akun belum tersedia.';
+   successMessage.textContent='Sudah pernah daftar? Buka Member Area dari browser sebelumnya atau gunakan Magic Link pribadi. Hubungi admin jika akses hilang.';
   }
-  modalScroll.scrollTop=0;successTitle.focus();void refreshContestGroup();
+  modalScroll.scrollTop=0;successTitle.focus();
+  const version=++privateVersion;
+  if(mode==='preview'){resetGroup();if(privatePanel)privatePanel.hidden=true;return;}
+  void refreshContestGroup();
+  if(privatePanel){privatePanel.hidden=true;void checkCityAccess().then(access=>{if(version!==privateVersion||access.status!=='affiliate_only')return;if(!privateMounted){mountContestPrivateAccess(privatePanel,{autoIssue:mode==='created'});privateMounted=true;}privatePanel.hidden=false;});}
  };
  openButton.addEventListener('click',()=>{openModal(openButton);if(completed){successTitle.focus();void refreshContestGroup();}else showForm();});
  if(existingButton)existingButton.addEventListener('click',()=>{openModal(existingButton);if(completed){successTitle.focus();void refreshContestGroup();}else if(!pending)showSuccess('help');});

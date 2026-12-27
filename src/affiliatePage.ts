@@ -1,5 +1,6 @@
 import {APP_ORIGIN} from '../server/autojualanDomain.js';
 import {checkCityAccess} from './cityMemberAccess.ts';
+import {mountContestPrivateAccess} from './contestPrivateAccess.ts';
 import { timeoutSignal } from './requestTimeout.ts';
 import {createPayoutInbox,type PayoutInbox} from './payoutInbox.ts';
 import {showPayoutProof} from './payoutProof.ts';
@@ -16,7 +17,7 @@ type Wallet={earned:number;paid:number;reserved:number;available:number;shortfal
 type Buyer={id:string;name:string;program:string;status:string;amount:number;commission:number;created:string};
 type ParentCoupon={code:string;kind:'fixed'|'percent';value:number;discount:number};
 type Referral={contest_enabled?:boolean;contest_code?:string;contest_invited?:number;contest_identity_verified?:boolean;payout_inbox?:PayoutInbox;bank_profile?:BankProfile|null;parent_coupon_code?:string|null;parent_coupons?:ParentCoupon[];coupon_code?:string;member_id?:string;member_name?:string;buyers?:Buyer[];wallet?:Wallet;payout_enabled?:boolean;payout_minimum?:number;can_withdraw?:boolean;withdrawals?:Withdrawal[];code:string;requested:boolean;eligible:boolean;enabled:boolean;discount:number;commission_percent:number|null;referrals:number;paid_referrals:number;earned:number};
-const viewMode=new URLSearchParams(location.search).get('view'),affiliateOnly=viewMode==='affiliate',affiliateFree=viewMode==='affiliate-free',commissionOnly=viewMode==='commission',networkOnly=viewMode==='jaringan',fullView=!affiliateOnly&&!affiliateFree&&!commissionOnly&&!networkOnly;
+const viewMode=location.pathname==='/member-area'?'affiliate-free':new URLSearchParams(location.search).get('view'),affiliateOnly=viewMode==='affiliate',affiliateFree=viewMode==='affiliate-free',commissionOnly=viewMode==='commission',networkOnly=viewMode==='jaringan',fullView=!affiliateOnly&&!affiliateFree&&!commissionOnly&&!networkOnly;
 const $=(id:string)=>document.getElementById(id)!;const money=(n:number)=>'Rp'+n.toLocaleString('id-ID');
 const notice=$('affiliateNotice'),form=$('editAffiliate') as HTMLFormElement,field=$('customCode') as HTMLInputElement,requestButton=$('requestAffiliate') as HTMLButtonElement,copyCode=$('copyCode') as HTMLButtonElement,copyLink=$('copyLink') as HTMLButtonElement;
 const couponForm=$('editCoupon') as HTMLFormElement,couponField=$('customCoupon') as HTMLInputElement,wa=$('withdrawWhatsApp') as HTMLAnchorElement;
@@ -195,8 +196,8 @@ form.onsubmit=e=>{e.preventDefault();if(codeLocked)return;const code=field.value
 couponForm.onsubmit=e=>{e.preventDefault();if(couponLocked)return;const code=couponField.value.trim().toUpperCase();if(code==='MEMBER-AREA'){notice.textContent='Kode dicadangkan. Pilih kode lain.';return;}if(!/^[A-Z0-9][A-Z0-9-]{2,29}$/.test(code)){notice.textContent='Kode 3–30 karakter: huruf, angka, atau tanda hubung.';return;}if(!parentField.value){notice.textContent='Pilih kupon induk aktif terlebih dahulu.';return;}if(confirm('Simpan kode kupon ini? Setelah perubahan, kode dan kupon induk dikunci selama 30 hari.'))void run('affiliate-save',{code,kind:'coupon',parent_coupon_code:parentField.value});};
 withdrawForm.onsubmit=async e=>{e.preventDefault();if(submitting||bankSaving||!walletState?.allowed)return;const f=new FormData(withdrawForm);const useSaved=!!bankProfile&&savedCheck.checked;const payload={amount:Number(f.get('amount')),bank:useSaved?'':String(f.get('bank')??'').trim(),holder:useSaved?'':String(f.get('holder')??'').trim(),account:useSaved?'':String(f.get('account')??'').trim(),use_saved_bank:useSaved,bank_version:useSaved?bankProfile!.updated_at:null};if(!Number.isSafeInteger(payload.amount)||payload.amount<walletState.min||payload.amount>walletState.available||!useSaved&&(payload.bank.length<2||payload.holder.length<2||!/^\d{5,30}$/.test(payload.account))){walletMessage.textContent='Periksa nominal dan rekening tujuan.';return;}const serialized=JSON.stringify(payload);if(requestId&&requestPayload!==serialized){walletMessage.textContent='Pengajuan sebelumnya belum terkonfirmasi. Gunakan data yang sama untuk mencoba lagi atau hubungi admin.';return;}if(!confirm('Ajukan '+money(payload.amount)+' ke '+(useSaved?bankProfile!.bank+' • '+bankProfile!.masked_account+' atas nama '+bankProfile!.holder:payload.bank+' • '+payload.account+' atas nama '+payload.holder)+'? Saldo akan ditahan setelah pengajuan tercatat.'))return;if(!requestId){requestId=crypto.randomUUID();requestPayload=serialized;}const submit=withdrawForm.querySelector('button.primary') as HTMLButtonElement;submitting=true;submit.disabled=true;cancel.disabled=true;refreshWallet.disabled=true;try{const result=await api('affiliate-withdraw',{...payload,request_id:requestId});requestId=null;requestPayload='';withdrawForm.reset();savedCheck.checked=!!bankProfile;withdrawForm.hidden=true;render(result);walletMessage.textContent='Pengajuan tercatat. Pantau status di riwayat pencairan.';}catch(e){walletMessage.textContent=(e instanceof Error?e.message:'Pengajuan belum terkonfirmasi.')+' Coba kembali dengan data yang sama.';}finally{submitting=false;submit.disabled=false;cancel.disabled=false;refreshWallet.disabled=false;}};
 async function bootAffiliate(){
- const params=new URLSearchParams(location.search),view=params.get('view');
- if(params.get('embedded')==='1'&&window.parent!==window){document.body.classList.add('affiliateEmbedded');}
+ const params=new URLSearchParams(location.search),view=viewMode;
+ if(!affiliateFree&&params.get('embedded')==='1'&&window.parent!==window){document.body.classList.add('affiliateEmbedded');}
  if(view==='jaringan'){document.body.dataset.affiliateView=view;$('affiliateData').hidden=true;$('affiliateHeading').textContent='Jaringan Saya';$('affiliateOverline').hidden=true;document.title='Jaringan — AUTOJUALAN';const back=document.querySelector<HTMLAnchorElement>('header a:last-child');if(back){back.href='/member-area';back.textContent='Kembali ke Member Area';}}
  if(view==='affiliate'||view==='commission'){
   document.body.dataset.affiliateView=view;
@@ -208,7 +209,7 @@ async function bootAffiliate(){
  }
  const hash=new URLSearchParams(location.hash.slice(1)),token=hash.get('token');
  if(location.hash){window.history.replaceState(null,'',location.pathname+location.search);}
- if(token!==null||new URLSearchParams(location.search).get('access')==='1'){
+ if(!affiliateFree&&(token!==null||new URLSearchParams(location.search).get('access')==='1')){
   if(!token||!/^[a-f0-9]{64}$/.test(token)){notice.textContent='Magic Link affiliate tidak valid. Gunakan tautan lengkap dari admin.';return;}
   if(location.origin==='https://hajji.digital'){
    const dest=new URL('/affiliate.html?access=1',APP_ORIGIN);
@@ -221,10 +222,14 @@ async function bootAffiliate(){
  }
  if(affiliateFree){
   const access=await checkCityAccess();
-  if(access.status!=='affiliate_only'){notice.textContent='Akses affiliate belum tersedia. Gunakan browser saat mendaftar atau hubungi admin untuk pemulihan.';return;}
-  document.body.dataset.affiliateView='affiliate-free';
-  $('affiliateHeading').textContent='Affiliate Saya';$('affiliateOverline').hidden=true;
-  const back=document.querySelector<HTMLAnchorElement>('header a:last-child');if(back){back.href='/member-area';back.textContent='Kembali ke Member Area';}
+  if(access.status!=='affiliate_only'){notice.textContent='Akses affiliate belum tersedia. Buka Magic Link pribadi atau hubungi admin.';return;}
+  document.body.dataset.affiliateView='affiliate-free';document.body.classList.add('contestAffiliateDashboard');
+  document.title='Affiliate AUTOJUALAN · Kontes 50 Juta';
+  $('affiliateHeading').textContent='Affiliate Saya';$('affiliateOverline').textContent='KONTES 50 JUTA';
+  const back=document.querySelector<HTMLAnchorElement>('header a:last-child');if(back){back.href='/50juta';back.textContent='Kontes 50 Juta';}
+  const brand=document.querySelector<HTMLAnchorElement>('header .brand');if(brand)brand.href='/member-area';
+  const bottom=document.querySelector<HTMLAnchorElement>('main>a:last-child');if(bottom)bottom.hidden=true;
+  const privateArea=document.createElement('section');$('affiliateNotice').after(privateArea);mountContestPrivateAccess(privateArea,{showGroup:true});
   // A free affiliate does not get paid activation, CRM, KULWA, network or support shortcuts.
  }
  if(networkOnly){const {mountMemberNetwork}=await import('./memberNetwork.ts');mountMemberNetwork($('memberNetwork'),notice);return;}
