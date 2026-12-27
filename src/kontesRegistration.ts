@@ -25,6 +25,7 @@ const groupLink=document.querySelector<HTMLAnchorElement>('#contest-group-link')
 if(groupLink)groupLink.href=new URL('/api/registration/contest-group-open',location.origin).href;
 const entry=document.querySelector<HTMLAnchorElement>('.contestSuccessPrimary');
 const entryLabel=document.querySelector<HTMLElement>('#contest-entry-label');
+for(const link of document.querySelectorAll<HTMLAnchorElement>('#contest-login,.contestSuccessPrimary'))link.href='/affiliasi';
 if(form&&submit&&statusEl&&phone&&success&&successTitle&&top&&successMessage&&backButton&&dialog&&openButton&&closeButton&&formTitle&&modalScroll&&typeof dialog.showModal==='function'){
  const validPhone=()=>/^628\d{7,12}$/.test(phone.value.trim().replace(/[\s()\-]/g,'').replace(/^\+/,'').replace(/^0/,'62'));
  const validatePhone=()=>phone.setCustomValidity(!phone.value||validPhone()?'':'Masukkan nomor WhatsApp Indonesia yang valid.');
