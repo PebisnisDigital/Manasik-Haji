@@ -44,6 +44,7 @@
   }).catch(function(e){fail(e.name==='AbortError'||e instanceof TypeError?'Koneksi terputus. Coba lagi.':e.message);}).then(function(){if(timer!==null)clearTimeout(timer);});
  }
  if(contestMagic){
+  back.href='/member-area';back.textContent='Kembali ke Member Area';
   title.textContent='Buka Affiliate AUTOJUALAN';status.textContent='Pastikan ini Magic Link milikmu. Setelah dipakai, link dan sesi browser lama tidak berlaku.';
   if(!token||!/^#token=[a-f0-9]{64}$/.test(hash)){fail('Magic Link tidak valid. Buka tautan lengkap milikmu.');retry.hidden=true;return;}
   retry.textContent='Buka akses Affiliate';retry.hidden=false;back.hidden=false;retry.onclick=enter;
