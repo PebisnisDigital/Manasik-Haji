@@ -255,3 +255,9 @@ body.contestPage{background:var(--black)}
 /* Direct session entry: no registration modal or token step. */
 .contestPage .contestChallenge .contestActions .contestLogin{display:flex;align-items:center;justify-content:center;width:100%;min-height:49px;padding:10px 18px;border:2px solid #fff;border-radius:5px;background:#101010;color:#fff;text-decoration:none;font:800 1.05rem/1.25 contestTeks,system-ui,sans-serif;box-sizing:border-box;margin-top:8px;transition:background-color .15s,color .15s}
 .contestPage .contestChallenge .contestActions .contestLogin:hover{background:#fff;color:#101010}.contestPage .contestChallenge .contestActions .contestLogin:focus-visible{outline:3px solid var(--yellow);outline-offset:4px}
+
+/* Registration completes with a deliberate admin WhatsApp handoff, never public access credentials. */
+.contestSuccess .contestReportAdmin{background:#166534;color:#fff;border-color:#238441;box-shadow:0 4px 0 #0a4725}
+.contestSuccess .contestReportAdmin:not([hidden]):hover{background:#18763c}
+.contestSuccess .contestReportAdmin[hidden]{display:none!important}
+.contestSuccess .contestReportHint{font-size:13px;line-height:1.4}
