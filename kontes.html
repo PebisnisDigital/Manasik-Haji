@@ -24,7 +24,7 @@
    <p class="contestTarget"><strong>Rp50 juta adalah target bersama.</strong> Komisi bergantung pada penjualan yang memenuhi ketentuan dan terverifikasi, bukan jaminan hadiah atau penghasilan.</p>
   </section>
   <section class="contestSignup" aria-labelledby="signup-title">
-   <div class="contestFormTop">
+   <div class="contestFormTop" id="contest-form-top">
     <h2 id="signup-title">Daftar sekarang</h2>
     <p>Isi 3 data saja. Gratis, tanpa pembayaran.</p>
    </div>
@@ -36,10 +36,17 @@
     <span class="contestHint" id="contest-phone-hint">Masukkan nomor WhatsApp yang aktif.</span>
     <label for="contest-email">Email aktif</label>
     <input id="contest-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="150" required placeholder="nama@email.com" aria-describedby="contest-email-hint">
-    <span class="contestHint" id="contest-email-hint">Magic Link untuk masuk dikirim melalui email.</span>
+    <span class="contestHint" id="contest-email-hint">Verifikasi email diperlukan untuk mengaktifkan akun.</span>
     <button id="contest-submit" type="submit" class="contestSubmit" disabled>Daftar gratis</button>
     <p id="contest-status" class="contestStatus" role="status" aria-live="polite" hidden></p>
    </form>
+   <section id="contest-success" class="contestSuccess" aria-labelledby="contest-success-title" hidden>
+    <p id="contest-preview-label" class="contestPreviewLabel" hidden>PRATINJAU · Tidak ada pendaftaran yang dibuat.</p>
+    <h2 id="contest-success-title" tabindex="-1">Permintaan diterima!</h2>
+    <p id="contest-success-message">Cek email untuk verifikasi. Setelah akun terverifikasi, masuk ke Member Area menggunakan tombol di bawah ini. Jika belum ada email, cek folder spam.</p>
+    <a class="contestSuccessButton contestSuccessPrimary" href="/member-area">Masuk Member Area</a>
+    <a class="contestSuccessButton contestSuccessWhatsapp" href="https://chat.whatsapp.com/CtouosYgmMXJp8kB7ODjEY" target="_blank" rel="noopener noreferrer">Gabung Grup WA Kontes</a>
+   </section>
    <noscript><p>Aktifkan JavaScript untuk mendaftar dengan aman.</p></noscript>
    <div class="contestAccess">
     <strong>Yang kamu dapatkan</strong>

@@ -141,6 +141,14 @@ export default async function middleware(request,event){
  const memberArea=route.name==='member-area';
  const contest=route.name==='kontes'||route.name==='daftar-affiliate';
  const send=(path,ref)=>{const target=new URL(url.href);target.pathname=path;target.hash='';if(ref)target.searchParams.set('ref',ref.toUpperCase());return new Response(null,{status:307,headers:{...cacheHeaders,Location:target.href}});};
+ // Review the contest at the old KULWA entry without changing any production route.
+ // Trailing-slash URLs must first become root-relative document paths so Vite's
+ // relative static asset references resolve at the same origin root.
+ if(navigation&&process.env.VERCEL_ENV==='preview'&&/^manasik-haji-[a-z0-9-]+-jualdigital\.vercel\.app$/.test(url.hostname)&&/^\/(?:kulwa|kula)(?:\.html)?\/?$/i.test(url.pathname)){
+  if(url.pathname.endsWith('/'))return send(url.pathname.slice(0,-1));
+  const target=new URL(url.href);target.pathname='/kontes.html';target.hash='';
+  return new Response(null,{headers:{...cacheHeaders,'X-Robots-Tag':'noindex, nofollow','x-middleware-rewrite':target.href}});
+ }
  // Contest signup is a reserved public route, not a referral alias.
  if(navigation&&contest){
   if(url.pathname!=='/kontes')return redirect(url,'/kontes');

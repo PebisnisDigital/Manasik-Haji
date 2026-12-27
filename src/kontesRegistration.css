@@ -50,3 +50,16 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
  .contestSignup{box-shadow:4px 4px 0 var(--yellow);padding:20px 17px}
 }
 @media(prefers-reduced-motion:reduce){.contestSubmit:active:not(:disabled){transform:none}}
+
+/* Post-signup next steps, no auto-redirect. */
+#contest-form[hidden],#contest-form-top[hidden],.contestSuccess[hidden],.contestPreviewLabel[hidden]{display:none!important}
+.contestSuccess{display:grid;gap:12px}
+.contestSuccess h2{font-size:clamp(26px,3vw,34px);letter-spacing:-.035em;line-height:1.15;margin:0;font-weight:850}
+.contestSuccess h2:focus{outline:none}
+.contestSuccess p{margin:0;color:var(--muted);line-height:1.55}
+.contestSuccess .contestPreviewLabel{font-size:12px;font-weight:800;color:var(--yellow)}
+.contestSuccessButton{display:flex;align-items:center;justify-content:center;text-align:center;min-height:54px;padding:12px 10px;font-size:16px;font-weight:800;line-height:1.25;border-radius:7px;border:2px solid transparent}
+.contestSuccessPrimary{background:var(--yellow);color:#101010;box-shadow:0 4px 0 #a49a00;margin-top:8px}
+.contestSuccessWhatsapp{background:#111;color:#fff;border-color:#25d366}
+.contestSuccessButton:active{transform:translateY(2px)}
+@media(prefers-reduced-motion:reduce){.contestSuccessButton:active{transform:none}}

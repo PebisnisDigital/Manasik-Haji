@@ -801,3 +801,38 @@ test('retired owner route and legacy query return to official member area; old r
   active=false;const denied=await middleware(new Request(canonical+'/member-area',{headers:{cookie}}));assert.equal(denied.status,303);assert.equal(new URL(denied.headers.get('location')).searchParams.get('access'),'1');
  }finally{globalThis.fetch=originalFetch;keys.forEach((k,i)=>{if(old[i]===undefined)delete process.env[k];else process.env[k]=old[i];});}
 });
+
+test('preview-only KULWA root and KULA typo show contest without changing legacy affiliate links',async()=>{
+ const old=process.env.VERCEL_ENV;
+ const preview='https://manasik-haji-test123-jualdigital.vercel.app';
+ const variants=['/kulwa','/kulwa.html','/kula','/kula.html','/KULWA'];
+ const restore=()=>{if(old===undefined)delete process.env.VERCEL_ENV;else process.env.VERCEL_ENV=old;};
+ try{
+  process.env.VERCEL_ENV='preview';
+  for(const method of ['GET','HEAD'])for(const p of variants){
+   const r=await middleware(new Request(preview+p+'?ref=VINI&utm_source=test',{method}));
+   assert.equal(new URL(r.headers.get('x-middleware-rewrite')).pathname,'/kontes.html');
+   assert.match(r.headers.get('Cache-Control'),/no-store/);
+   assert.equal(r.headers.get('X-Robots-Tag'),'noindex, nofollow');
+   const slash=await middleware(new Request(preview+p+'/',{method}));
+   assert.equal(slash.status,307);
+   assert.equal(new URL(slash.headers.get('location')).pathname,p);
+  }
+  for(const p of ['/kulwa/VINI','/kulwa/VINI/']){
+   const r=await middleware(new Request(preview+p,{method:'HEAD'}));
+   assert.equal(new URL(r.headers.get('x-middleware-rewrite')).pathname,'/kulwa.html');
+  }
+  const post=await middleware(new Request(preview+'/kulwa',{method:'POST'}));assert.notEqual(post.headers.get('x-middleware-rewrite'),preview+'/kontes.html');
+  for(const host of ['https://autojualan.biz.id','https://evil.example','https://manasik-haji-test123-jualdigital.vercel.app.evil.example']){
+   const r=await middleware(new Request(host+'/kulwa',{method:'HEAD'}));
+   assert.equal(new URL(r.headers.get('x-middleware-rewrite')).pathname,'/kulwa.html');
+   const typo=await middleware(new Request(host+'/kula',{method:'HEAD'}));
+   assert.notEqual(typo.headers.get('x-middleware-rewrite'),host+'/kontes.html');
+  }
+  process.env.VERCEL_ENV='production';
+  const r=await middleware(new Request(preview+'/kulwa',{method:'HEAD'}));
+  assert.equal(new URL(r.headers.get('x-middleware-rewrite')).pathname,'/kulwa.html');
+  const r2=await middleware(new Request(preview+'/kulwa.html',{method:'HEAD'}));
+  assert.equal(r2.headers.get('x-middleware-next'),'1');
+ }finally{restore();}
+});
