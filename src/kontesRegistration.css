@@ -160,3 +160,10 @@ body.contestPage{margin:0;background:radial-gradient(ellipse 49% 35% at 50% 17%,
  .contestPage .contestArtFrame{border-width:3px;border-radius:3px;box-shadow:5px 5px 0 #fff}
 }
 @media(prefers-reduced-motion:reduce){.contestPage .contestActions .contestHeroSubmit{transition:none}.contestPage .contestActions .contestHeroSubmit:is(:hover,:active){transform:none}}
+
+/* Compact hero benefits; keep the original registration button and modal. */
+.contestPage .contestBenefits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,460px);gap:10px 16px;padding:0;margin:1.15rem auto 1.35rem;list-style:none;text-align:left}
+.contestPage .contestBenefits li{display:flex;align-items:flex-start;gap:9px;min-width:0;color:#faf9f6;font:800 clamp(.9rem,2.6vw,1.05rem)/1.4 contestTeks,system-ui,sans-serif}
+.contestPage .contestBenefits li::before{content:'✓';flex:none;color:#ffea00;font-weight:900}
+.contestPage .contestBenefits .contestBenefitFree{color:#ffea00;font-weight:900}
+@media(max-width:360px){.contestPage .contestBenefits{gap:9px 12px}.contestPage .contestBenefits li{font-size:.9rem}}
