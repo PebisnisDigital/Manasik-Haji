@@ -25,6 +25,8 @@ const closeButton=document.querySelector<HTMLButtonElement>('#contest-close');
 const formTitle=document.querySelector<HTMLElement>('#signup-title');
 const modalScroll=document.querySelector<HTMLElement>('.contestModalScroll');
 const groupLink=document.querySelector<HTMLAnchorElement>('#contest-group-link');
+const memberLink=document.querySelector<HTMLAnchorElement>('.contestSuccessPrimary');
+if(memberLink)memberLink.href=new URL('/member-area',location.origin).href;
 const groupStatus=document.querySelector<HTMLElement>('#contest-group-status');
 const privatePanel=document.querySelector<HTMLElement>('#contest-private-access');
 let privateMounted=false,privateVersion=0;
