@@ -83,6 +83,15 @@ test('admin-issued contest link uses dedicated redemption before existing sessio
  assert.equal(c.requests[0].url,'/api/registration/contest-redeem');assert.equal(c.requests[0].options.method,'POST');assert.equal(c.requests[0].options.body,JSON.stringify({token}));
  assert.deepEqual(c.redirects,['/affiliasi']);
 });
+test('approved contest link and legacy paid link open member area',async()=>{
+ const token='b'.repeat(64);
+ const c=setup('#token='+token,{ok:true,next:'/member-area',memberAreaAccess:'paid'},'?access=contest','/akses-member.html');
+ const legacy=setup('#token='+token,paid,'?access=1','/akses-member.html');
+ await wait();
+ assert.equal(c.requests[0].url,'/api/registration/contest-redeem');
+ assert.equal(legacy.requests[0].url,'/api/registration/redeem');
+ for(const x of [c,legacy]){assert.deepEqual(x.events,['scrub','fetch']);assert.deepEqual(x.redirects,['/member-area']);}
+});
 test('invalid contest link cannot redeem or open a paid route',async()=>{
  const c=setup('#token='+'a'.repeat(64),{ok:true,next:'/affiliasi',memberAreaAccess:'paid'},'?access=contest','/akses-member.html');await wait();
  assert.deepEqual(c.redirects,[]);assert.match(c.elements.accessStatus.textContent,/Magic Link Kontes tidak aktif/);assert.equal(c.elements.accessHelp.hidden,false);

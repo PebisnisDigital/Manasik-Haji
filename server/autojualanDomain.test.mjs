@@ -101,7 +101,7 @@ test('legacy token crosses once by fragment only, redeems once and never creates
   ['?access=resume','pending','resume','/?resume-payment=1'],
   ['?access=resume','reported','resume','/?resume-payment=1'],
   ['?access=1&tujuan=autojualan','approved','redeem','/member-area'],
-  ['?access=1','approved','redeem','/district.html?board=magic']
+  ['?access=1','approved','redeem','/member-area']
  ]){
   const old=await openLink(oldOrigin+'/akses-member.html'+query+fragment,status);
   assert.deepEqual(old.calls,[]);assert.deepEqual(old.moves,[query.includes('tujuan=autojualan')?memberCanonical+'?access=1'+fragment:canonical+query+fragment]);

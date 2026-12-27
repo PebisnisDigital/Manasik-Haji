@@ -14,7 +14,7 @@
  var contestRecovery=!contestEntry&&resume&&params.get('tujuan')==='affiliasi';
  // Legacy affiliate fragments stay ignored; new exact contest links use their own RPC.
  if(contestEntry){
-  document.title=(affiliatePage?'Akses Afiliasi':'Akses Member')+' — AUTOJUALAN';
+  document.title=(affiliatePage?'Akses Afiliasi':'Akses Kontes')+' — AUTOJUALAN';
   document.getElementById('accessLabel').textContent='AUTOJUALAN · KONTES 50 JUTA';
   var wasHash=!!hash,oldMagic=params.get('affiliate')==='1';
   hash='';token=null;params.delete('verify');params.delete('affiliate');
@@ -23,7 +23,7 @@
   else if(contestLinkRoute&&wasHash)history.replaceState(null,'',location.pathname+location.search);
   else if(wasHash||obsoleteContest)history.replaceState(null,'',location.pathname+(params.toString()?'?'+params.toString():''));
  }
- var lobby=contestEntry||!resume&&(direct||params.get('tujuan')==='autojualan');var destination=lobby?'/member-area':'/district.html?board=magic';
+ var lobby=contestEntry||!resume&&(direct||params.get('tujuan')==='autojualan');var destination=token&&!resume?'/member-area':lobby?'/member-area':'/district.html?board=magic';
  if(lobby)back.href='/?member=required&tujuan=autojualan';
  if(contestEntry||contestRecovery){back.href='/50juta';back.textContent='Kembali ke Kontes';help.href='https://wa.me/62881022445869?text='+encodeURIComponent('Assalamualaikum Admin AUTOJUALAN, mohon bantuan Magic Link pribadi Kontes 50 Juta.');help.textContent='Hubungi admin';}
  if(hash)history.replaceState(null,'',location.pathname+location.search);
@@ -33,9 +33,9 @@
   location.replace('https://autojualan.biz.id'+path+'#token='+token);
   return;
  }
- function fail(message){title.textContent=(contestEntry||contestRecovery)?(affiliatePage?'Masuk ke Afiliasi':'Masuk ke Member Area'):'Akses belum bisa dibuka';status.textContent=message;retry.hidden=false;back.hidden=false;if(contestEntry||contestRecovery)help.hidden=false;busy=false;}
+ function fail(message){title.textContent=(contestEntry||contestRecovery)?(affiliatePage?'Masuk ke Afiliasi':'Masuk ke Kontes'):'Akses belum bisa dibuka';status.textContent=message;retry.hidden=false;back.hidden=false;if(contestEntry||contestRecovery)help.hidden=false;busy=false;}
  function enter(){
-  if(busy)return;busy=true;retry.hidden=true;back.hidden=true;help.hidden=true;title.textContent=(contestEntry||contestRecovery)?'Memeriksa akses afiliasi…':lobby?'Membuka MEMBER AREA AUTOJUALAN…':'Membuka Distrik…';status.textContent='Memeriksa akses pribadi.';
+  if(busy)return;busy=true;retry.hidden=true;back.hidden=true;help.hidden=true;title.textContent=(contestEntry||contestRecovery)?'Memeriksa akses…':lobby?'Membuka MEMBER AREA AUTOJUALAN…':'Membuka Distrik…';status.textContent='Memeriksa akses pribadi.';
   if(invalidContestLink){fail('Magic Link Kontes tidak valid. Hubungi admin untuk mendapatkan link baru.');retry.hidden=true;return;}
   if(hash&&(!token||!(/^[a-f0-9]{64}$/.test(token))||(direct&&!/^#token=[a-f0-9]{64}$/.test(hash)))){fail('Magic link tidak valid. Gunakan tautan lengkap dari admin.');retry.hidden=true;return;}
   var controller=typeof AbortController==='function'?new AbortController():null;
@@ -45,7 +45,11 @@
   if(redeemToken){options.headers={'Content-Type':'application/json'};options.body=JSON.stringify({token:redeemToken});}
   if(controller)options.signal=controller.signal;
   fetch('/api/registration'+(contestToken?'/contest-redeem':token?(resume?'/resume':'/redeem'):''),options).then(function(r){return r.json().then(function(d){if(!r.ok||d.error)throw Error(d.error||'Akses belum tersedia.');return d;});}).then(function(d){
-   if(contestToken){if(d.ok===true&&d.next==='/affiliasi'&&d.memberAreaAccess==='affiliate_only'){location.replace('/affiliasi');return;}throw Error('Magic Link Kontes tidak aktif. Hubungi admin untuk mendapatkan link baru.');}
+   if(contestToken){
+    if(d.ok===true&&d.next==='/affiliasi'&&d.memberAreaAccess==='affiliate_only'){location.replace('/affiliasi');return;}
+    if(d.ok===true&&d.next==='/member-area'&&d.memberAreaAccess==='paid'){location.replace('/member-area');return;}
+    throw Error('Magic Link Kontes tidak aktif. Hubungi admin untuk mendapatkan link baru.');
+   }
    var r=d.registration;
    var isContest=d.memberAreaAccess==='affiliate_only'&&r&&r.access_suspended===false&&((r.status==='affiliate_only'&&r.program==='affiliate_only')||(['pending','reported'].includes(r.status)&&['hajj','umrah'].includes(r.program)&&d.contestRegistration?.status==='registered'&&d.contestRegistration?.product==='contest_50juta'));
    // Admin-issued one-time invoice recovery can restore the browser session

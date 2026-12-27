@@ -195,7 +195,7 @@ export function mountReferralAdmin(onDashboard?:(snapshot?:AffiliateDashboardSna
     if(!active||epoch!==ep||!panel.isConnected)return;
     if(result.ok!==true||typeof result.href!=='string'||!/^https:\/\/autojualan\.biz\.id\/akses-member\.html\?access=contest#token=[a-f0-9]{64}$/.test(result.href))throw Error('Magic Link belum tersedia.');
     const group=typeof result.group_url==='string'&&/^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]{16,64}$/.test(result.group_url)?result.group_url:null;
-    message.value=['Assalamualaikum '+m.name+',','Pendaftaran Kontes 50 Juta kamu sudah tercatat.','','Magic Link pribadi: '+result.href,...(group?['','Grup WhatsApp Kontes: '+group]:[]),'','Simpan Magic Link ini dan jangan bagikan ke orang lain.'].join('\n');
+    message.value=['Assalamualaikum '+m.name+',','Kamu sudah terdaftar di Kontes 50 Juta. Buka link ini untuk masuk ke halaman Afiliasi. Setelah pembayaran AUTOJUALAN disetujui, link ini akan membuka Member Area.','','Magic Link pribadi: '+result.href,...(group?['','Grup WhatsApp Kontes: '+group]:[]),'','Simpan Magic Link ini dan jangan bagikan ke orang lain.'].join('\n');
     message.hidden=copy.hidden=false;
     let phone=(m.phone??'').trim().replace(/[\s()+.-]/g,'').replace(/^0/,'62');
     if(/^628\d{7,12}$/.test(phone)){wa.href='https://wa.me/'+phone;wa.hidden=false;}

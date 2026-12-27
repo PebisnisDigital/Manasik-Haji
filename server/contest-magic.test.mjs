@@ -23,7 +23,19 @@ test('admin-issued valid contest redeem returns only scoped route and HttpOnly c
  assert.match(r.headers['Set-Cookie'],/^manasik_registration=[a-f0-9]{64}; HttpOnly; Secure; SameSite=Strict; Path=\/; Max-Age=31536000$/);
  assert.equal(r.calls[0].body.op,'contest-redeem');
 });
-test('expired, revoked, malformed or paid redeem response fails closed',async()=>{
+test('the same contest link follows current verified payment, independently of an older cookie',async()=>{
+ for(const status of ['pending','reported','approved']){
+  const paid=status==='approved',memberAreaAccess=paid?'paid':'affiliate_only',next=paid?'/member-area':'/affiliasi';
+  const data={...role,registration:{...role.registration,program:'umrah',status},memberAreaAccess,ok:true,next,secret};
+  const r=await request('contest-redeem',{token},[data],{cookie:'manasik_registration='+'d'.repeat(64)});
+  assert.equal(r.status,200);assert.deepEqual(r.body,{ok:true,next,memberAreaAccess});
+  assert.ok(r.headers['Set-Cookie'].startsWith('manasik_registration='+secret+'; HttpOnly; Secure;'));
+  for(const invalid of [{...data,registration:{...data.registration,access_suspended:true}},{...data,contestRegistration:null},{...data,next:'https://invalid.example'},{...data,registration:role.registration,memberAreaAccess:'paid',next:'/member-area'}]){
+   const denied=await request('contest-redeem',{token},[invalid]);assert.equal(denied.status,403);assert.equal(denied.headers['Set-Cookie'],undefined);
+  }
+ }
+});
+test('expired, revoked, malformed or mismatched redeem response fails closed',async()=>{
  for(const rr of [{status:'denied'},{...role,ok:true,next:'/member-area',secret},{...role,ok:true,next:'/affiliasi',secret:'bad'},{...role,ok:true,next:'/affiliasi',secret,memberAreaAccess:'paid'}]){
   const r=await request('contest-redeem',{token},[rr]);assert.equal(r.status,403);assert.equal(r.headers['Set-Cookie'],undefined);
  }

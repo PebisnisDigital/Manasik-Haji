@@ -51,7 +51,16 @@ export default async function handler(req,res){
  }
  if(result.error)return reply(429,{error:result.error});
  if(op==='contest-redeem'){
-  if(result.ok!==true||result.next!=='/affiliasi'||!/^[a-f0-9]{64}$/.test(String(result.secret??''))||result.memberAreaAccess!=='affiliate_only')return reply(403,{error:'Magic Link Kontes tidak aktif. Hubungi admin.'});
+  // Accept a new, scoped session only from the gateway. Never route by the
+  // incoming cookie, URL flags, or a client-provided destination.
+  const r=result.registration,registered=result.contestRegistration?.status==='registered'&&result.contestRegistration?.product==='contest_50juta';
+  const membership=['hajj','umrah'].includes(r?.program);
+  const paid=membership&&r.status==='approved'&&result.memberAreaAccess==='paid'&&result.next==='/member-area';
+  const free=result.memberAreaAccess==='affiliate_only'&&result.next==='/affiliasi'&&
+   ((r?.program==='affiliate_only'&&r.status==='affiliate_only')||(membership&&['pending','reported'].includes(r.status)));
+  if(result.ok!==true||!registered||r?.access_suspended!==false||!(paid||free)||typeof result.secret!=='string'||!/^[a-f0-9]{64}$/.test(result.secret))return reply(403,{error:'Magic Link Kontes tidak aktif. Hubungi admin.'});
+  res.setHeader('Set-Cookie','manasik_registration='+result.secret+'; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=31536000');
+  return reply(200,{ok:true,next:result.next,memberAreaAccess:result.memberAreaAccess});
  }
  if((op==='magic-link'||op==='lookup')&&typeof result.href==='string'&&appOrigin(req.headers.host)){
   result.href=memberAccessUrl(result.href).href;

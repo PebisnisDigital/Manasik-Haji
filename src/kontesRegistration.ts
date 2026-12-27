@@ -56,7 +56,7 @@ if(form&&submit&&statusEl&&phone&&success&&successTitle&&top&&successMessage&&ba
   if(mode==='preview'&&previewLabel){previewLabel.hidden=false;successTitle.textContent='Pratinjau setelah pendaftaran';successMessage.textContent='Lapor ke admin untuk mendapatkan Magic Link pribadi dan link grup.';}
   if(mode==='created'||mode==='existing'){
    successTitle.textContent='Pendaftaran berhasil!';
-   successMessage.textContent='Satu langkah lagi! Lapor ke admin untuk mendapatkan Magic Link pribadi dan link grup Kontes 50 Juta.';
+   successMessage.textContent='Minta Magic Link pribadi dan link grup ke admin. Buka Magic Link untuk masuk ke halaman Afiliasi.';
   }
   if(mode==='help'){
    successTitle.textContent='Perlu konfirmasi admin';
@@ -88,6 +88,7 @@ if(form&&submit&&statusEl&&phone&&success&&successTitle&&top&&successMessage&&ba
    if(response.ok&&result&&typeof result==='object'&&(result as Record<string,unknown>).ok===true){
     const signup=result as Record<string,unknown>;
     accepted=true;
+    if(signup.existing===true&&signup.next==='/member-area'){location.replace('/member-area');return;}
     // Signup records registration only; admin issues private access after contact verification.
     showSuccess(signup.existing===true?'existing':'created',payload,signup.id??signup.registration_id);
     return;

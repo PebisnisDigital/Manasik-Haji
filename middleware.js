@@ -169,20 +169,15 @@ export default async function middleware(request,event){
   const target=new URL(url.href);target.pathname='/'+contestAsset[1];return new Response(null,{headers:{'x-middleware-rewrite':target.href}});
  }
  // Old contest bookmarks are session-only. Never send them through paid redemption.
- if(navigation&&memberArea&&url.searchParams.get('kontes')==='1')return redirect(url,'/member-area?verify=affiliate');
+ if(navigation&&memberArea&&(url.searchParams.get('kontes')==='1'||url.searchParams.get('verify')==='affiliate'||url.searchParams.get('affiliate')==='1'))return redirect(url,'/affiliasi');
  if(navigation&&route.name==='affiliasi'&&url.pathname!=='/affiliasi')return redirect(url,'/affiliasi');
- // A verification page contains no member data or privileges.
- if(navigation&&memberArea&&url.pathname==='/member-area'&&url.searchParams.getAll('verify').length===1&&url.searchParams.get('verify')==='affiliate'){
-  const target=new URL(url.href);target.pathname='/akses-member.html';target.hash='';
-  return new Response(null,{headers:{...cacheHeaders,'X-Robots-Tag':'noindex, nofollow','x-middleware-rewrite':target.href}});
- }
  // A contest session cannot open other member or legacy login shells; admin and
  // studio still have independent authentication for their own sessions.
  const contestRestrictedShell=['affiliate','admin','studio','account','peserta','certificate-admin','voice-admin','materikulwa'].includes(route.name)||(route.name==='bankkonten'&&url.searchParams.get('admin')==='1');
  if(navigation&&contestRestrictedShell&&readMemberCookie(request)){
   const verified=await verifyMember(readMemberCookie(request));
   if(verified==='unavailable')return new Response('Layanan verifikasi member belum tersedia.',{status:503,headers:cacheHeaders});
-  if(verified==='affiliate_only')return redirect(url,'/member-area');
+  if(verified==='affiliate_only')return redirect(url,'/affiliasi');
  }
  // The separate owner preview has ended; keep its slug reserved and send it
  // to the official member area. Do not forward any pilot-specific flags.
@@ -288,15 +283,8 @@ export default async function middleware(request,event){
   if(verdict==='affiliate_only'&&[...url.searchParams].length===1&&url.searchParams.get('embedded')==='1')target.searchParams.set('embedded','1');
   return new Response(null,{headers:{...cacheHeaders,'X-Robots-Tag':'noindex, nofollow','x-middleware-rewrite':target.href,...(pilotMarker(request.headers.get('cookie'))?{'Set-Cookie':pilotCookie(false)}:{})}});
  }
- // Free participants can enter only the canonical city shell and the scoped
- // affiliate dashboard above. Paid fallback, demo, and query-selected
- // modes never reach a game screen under a contest session.
- if(verdict==='affiliate_only'){
-  if(!memberArea||!navigation||url.pathname!=='/member-area')return redirect(url,'/member-area');
-  if(url.search){const clean=new URL('/member-area',url.origin);return redirect(clean,'/member-area');}
-  const target=new URL('/member-city.html',url.origin);
-  return new Response(null,{headers:{...cacheHeaders,'X-Robots-Tag':'noindex, nofollow','x-middleware-rewrite':target.href,...(pilotMarker(request.headers.get('cookie'))?{'Set-Cookie':pilotCookie(false)}:{})}});
- }
+ // A contest-only session must never load the city, including via a saved URL.
+ if(verdict==='affiliate_only')return redirect(new URL(url.origin),'/affiliasi');
  if(verdict!=='approved')return redirect(url,memberArea?'/member-area?access=1':'/?member=required&tujuan=district');
  if(navigation&&oldChapters.has(route.name)){
   url.searchParams.set('campaign','hajj');
