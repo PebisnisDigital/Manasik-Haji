@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="id">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="theme-color" content="#0a0a0a">
+ <meta name="description" content="Daftar gratis sebagai affiliate AUTOJUALAN dan ikuti target bersama Kontes 50 Juta.">
+ <meta name="referrer" content="no-referrer">
+ <link rel="canonical" href="https://autojualan.biz.id/kontes">
+ <title>Kontes 50 Juta · AUTOJUALAN</title>
+ <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png">
+ <link rel="stylesheet" href="./src/kontesRegistration.css">
+</head>
+<body class="contestPage">
+ <header class="contestHeader">
+  <a href="./" class="contestBrand" aria-label="Kembali ke AUTOJUALAN"><img src="./brand/autojualan.webp" width="700" height="250" alt="AUTOJUALAN"></a>
+  <a href="https://autojualan.biz.id/member-area" class="contestMember">Sudah punya akun? Masuk</a>
+ </header>
+ <main class="contestMain">
+  <section class="contestIntro" aria-labelledby="contestTitle">
+   <h1 id="contestTitle">KONTES <span>50 JUTA</span></h1>
+   <p class="contestLead">Mulai jadi affiliate AUTOJUALAN secara gratis.</p>
+   <img class="contestArtwork" src="./kontes-media/50-juta.png" alt="Logo Kontes Affiliasi 50 Juta AUTOJUALAN" width="1254" height="1254" fetchpriority="high">
+   <p class="contestTarget"><strong>Rp50 juta adalah target bersama.</strong> Komisi bergantung pada penjualan yang memenuhi ketentuan dan terverifikasi, bukan jaminan hadiah atau penghasilan.</p>
+  </section>
+  <section class="contestSignup" aria-labelledby="signup-title">
+   <div class="contestFormTop">
+    <h2 id="signup-title">Daftar sekarang</h2>
+    <p>Isi 3 data saja. Gratis, tanpa pembayaran.</p>
+   </div>
+   <form id="contest-form" method="post" autocomplete="on">
+    <label for="contest-name">Nama lengkap</label>
+    <input id="contest-name" name="name" autocomplete="name" maxlength="60" minlength="2" required placeholder="Nama kamu">
+    <label for="contest-phone">Nomor WhatsApp</label>
+    <input id="contest-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" required placeholder="08xxxxxxxxxx" aria-describedby="contest-phone-hint">
+    <span class="contestHint" id="contest-phone-hint">Masukkan nomor WhatsApp yang aktif.</span>
+    <label for="contest-email">Email aktif</label>
+    <input id="contest-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="150" required placeholder="nama@email.com" aria-describedby="contest-email-hint">
+    <span class="contestHint" id="contest-email-hint">Magic Link untuk masuk dikirim melalui email.</span>
+    <button id="contest-submit" type="submit" class="contestSubmit" disabled>Daftar gratis</button>
+    <p id="contest-status" class="contestStatus" role="status" aria-live="polite" hidden></p>
+   </form>
+   <noscript><p>Aktifkan JavaScript untuk mendaftar dengan aman.</p></noscript>
+   <div class="contestAccess">
+    <strong>Yang kamu dapatkan</strong>
+    <ul><li>Akses menu Affiliate setelah verifikasi.</li><li>Link afiliasi pribadi setelah program diaktifkan admin.</li></ul>
+    <p>Gedung, kelas, dan fasilitas AUTOJUALAN lainnya tersedia khusus member berbayar yang sudah terverifikasi.</p>
+   </div>
+  </section>
+ </main>
+ <footer class="contestFooter"><span>© AUTOJUALAN</span><a href="./">Kenali AUTOJUALAN</a></footer>
+ <script type="module" src="./src/kontesRegistration.ts"></script>
+</body>
+</html>

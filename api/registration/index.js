@@ -1,12 +1,13 @@
 import {appOrigin,memberAccessUrl} from '../../server/autojualanDomain.js';
 import {handleQr,QrisError} from '../../server/buatqris.mjs';
 import {createHash} from 'node:crypto';
+import {affiliateSignupOperation} from '../../server/affiliate-signup.mjs';
 export default async function handler(req,res){
  res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');
  const reply=(code,value)=>res.status(code).json(value);
  const path=new URL(req.url,'https://local.invalid').pathname.replace(/^\/api\/registration\/?/,'');
  const op=req.method==='GET'&&!path?'get':req.method==='POST'?(path||'create'):'';
- if(!['get','create','report','magic-link','redeem','qris-create','qris-check','coupon','affiliate','affiliate-request','affiliate-save','affiliate-withdraw','affiliate-bank-save','affiliate-proof','affiliate-notification-read','affiliate-follow-up','affiliate-network','lookup','resume','progress-get','progress-save','support-group'].includes(op))return reply(405,{error:'Metode tidak tersedia.'});
+ if(!['get','create','report','magic-link','redeem','qris-create','qris-check','coupon','affiliate','affiliate-request','affiliate-save','affiliate-withdraw','affiliate-bank-save','affiliate-proof','affiliate-notification-read','affiliate-follow-up','affiliate-network','lookup','resume','progress-get','progress-save','support-group','affiliate-signup','affiliate-verify'].includes(op))return reply(405,{error:'Metode tidak tersedia.'});
  if(req.method==='POST'&&(req.headers.origin!=='https://'+req.headers.host||!String(req.headers['content-type']).startsWith('application/json')))return reply(403,{error:'Permintaan tidak diizinkan.'});
  let data={};try{data=typeof req.body==='string'?JSON.parse(req.body):req.body??{};if(!data||typeof data!=='object'||Array.isArray(data)||JSON.stringify(data).length>(op==='progress-save'?40000:4096))return reply(400,{error:'Data tidak valid.'});}catch{return reply(400,{error:'Data tidak valid.'});}
  // This short path belongs to the member area, never a new affiliate alias.
@@ -15,11 +16,19 @@ export default async function handler(req,res){
  if(!key||!url||!cap)return reply(503,{error:'Layanan pendaftaran belum dikonfigurasi.'});
  const secret=String(req.headers.cookie??'').split(';').map(s=>s.trim()).find(s=>s.startsWith('manasik_registration='))?.slice(21)??'';
  const ip=createHash('sha256').update(String(req.headers['x-vercel-forwarded-for']??req.headers['x-forwarded-for']??'unknown').split(',')[0]).digest('hex');
+ if(op==='affiliate-signup'||op==='affiliate-verify'){
+  const result=await affiliateSignupOperation({op,data,ip});
+  if(result.cookie)res.setHeader('Set-Cookie','manasik_registration='+result.cookie+'; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=31536000');
+  return reply(result.status,result.body);
+ }
  try{
  const qrisOp=op==='qris-create'||op==='qris-check';const qris=qrisOp?await handleQr(op,secret):null;
  const response=await fetch(url+'/rest/v1/rpc/hajji_ticket_gateway',{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify({k:cap,op:qrisOp?'get':op,secret,ip,data}),signal:AbortSignal.timeout(7000)});
  const result=await response.json();
- if(!response.ok)return reply(response.status===403?503:400,{error:response.status>=500||response.status===403?'Layanan belum tersedia.':String(result.message??'Permintaan gagal.').slice(0,180)});
+ if(!response.ok){
+  if(response.status===403&&['Menu ini khusus member berbayar.','Akses affiliate tidak aktif.'].includes(result.message))return reply(403,{error:result.message});
+  return reply(response.status===403?503:400,{error:response.status>=500||response.status===403?'Layanan belum tersedia.':String(result.message??'Permintaan gagal.').slice(0,180)});
+ }
  if(result.error)return reply(429,{error:result.error});
  if((op==='magic-link'||op==='lookup')&&typeof result.href==='string'&&appOrigin(req.headers.host)){
   result.href=memberAccessUrl(result.href).href;

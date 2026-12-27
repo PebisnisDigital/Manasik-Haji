@@ -1,3 +1,4 @@
+import {parseCityAccess} from './cityMemberAccess.ts';
 /** Same-origin, paid-member menu bridge for the city shell. The original
  * Affiliate and Bank Konten pages retain all their own authorization checks,
  * business operations, forms and validation. Never forward URL/session tokens. */
@@ -17,11 +18,20 @@ export function readCityMember(value:unknown):CityMember|null{
  const data=value as Record<string,unknown>;
  if(data.error||!data.registration||typeof data.registration!=='object'||Array.isArray(data.registration))return null;
  const r=data.registration as Record<string,unknown>;
+ if('memberAreaAccess' in data&&data.memberAreaAccess!=='paid')return null;
  if(r.status!=='approved'||r.access_suspended!==false||(r.program!=='hajj'&&r.program!=='umrah'))return null;
  return {name:nonempty(r.name),email:nonempty(r.email),id:nonempty(r.id)};
 }
 const make=<K extends keyof HTMLElementTagNameMap>(tag:K,content?:string)=>{const e=document.createElement(tag);if(content!==undefined)e.textContent=content;return e;};
-export function openCityBusinessMenu(root:HTMLElement,view:CityBusinessView):()=>void {
+export const affiliateFreeCityPage='/affiliate.html?embedded=1&view=affiliate-free';
+export function readFreeCityMember(value:unknown):CityMember|null{
+ const access=parseCityAccess(value);
+ if(access.status!=='affiliate_only')return null;
+ const r=(value as {registration:Record<string,unknown>}).registration;
+ return {name:nonempty(r.name),email:nonempty(r.email),id:access.member.id};
+}
+export function openCityBusinessMenu(root:HTMLElement,view:CityBusinessView,access:'paid'|'affiliate_only'='paid'):()=>void {
+ if(access==='affiliate_only'&&view!=='affiliate'){root.textContent='Akses ini tidak tersedia.';return ()=>root.replaceChildren();}
  const content=make('section');content.className='city-business-content';
  const status=make('p','Memeriksa akses member…');status.setAttribute('role','status');
  const retry=make('button','Coba lagi');retry.type='button';retry.hidden=true;
@@ -33,7 +43,7 @@ export function openCityBusinessMenu(root:HTMLElement,view:CityBusinessView):()=
   status.hidden=false;status.textContent='Memeriksa akses member…';retry.hidden=true;
   try{
    const r=await fetch('/api/registration',{credentials:'same-origin',cache:'no-store',signal:signalController.signal});
-   const member=r.ok?readCityMember(await r.json()):null;
+   const member=r.ok?(access==='affiliate_only'?readFreeCityMember(await r.json()):readCityMember(await r.json())):null;
    if(!active||id!==run)return;
    if(!member)throw Error('Akses member belum dapat diverifikasi. Masuk kembali melalui Magic Link pribadi.');
    if(view==='profile'){
@@ -46,7 +56,7 @@ export function openCityBusinessMenu(root:HTMLElement,view:CityBusinessView):()=
     const feature=cityBusinessPages[view];const frame=make('iframe');
     frame.title=feature.title;frame.referrerPolicy='no-referrer';frame.allow='clipboard-write; web-share';
     frame.className='city-business-frame';frame.style.cssText='display:block;width:100%;height:min(62vh,680px);min-height:230px;border:0;background:#fff;border-radius:8px';
-    frame.src=feature.path;
+    frame.src=access==='affiliate_only'?affiliateFreeCityPage:feature.path;
     // Native embedded panels may trigger a close via Escape; the shell owns
     // the actual dialog visibility and keyboard/focus recovery.
     frame.addEventListener('load',()=>{if(!active)return;try{frame.contentDocument?.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();root.dispatchEvent(new CustomEvent('city-member-menu-close',{bubbles:true}));}});}catch{/* Parent close button remains available. */}});

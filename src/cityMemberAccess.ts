@@ -1,6 +1,11 @@
 import {timeoutSignal} from './requestTimeout.ts';
 export type CityPaidMember={program:'hajj'|'umrah';avatar:'male'|'female';id:string};
-export type CityAccess={status:'approved';member:CityPaidMember}|{status:'denied'|'unavailable'};
+export type CityAffiliateMember={id:string;avatar:'male'|'female';program:'affiliate_only'};
+export type CityAccess={status:'approved';member:CityPaidMember}|{status:'affiliate_only';member:CityAffiliateMember}|{status:'denied'|'unavailable'};
+export type CityMember=CityPaidMember|CityAffiliateMember;
+export function isPaidCityMember(member:CityMember|null):member is CityPaidMember{return !!member&&(member.program==='hajj'||member.program==='umrah');}
+export function canUseCityBusiness(member:CityMember|null,view:string){return !!member&&(isPaidCityMember(member)||view==='affiliate');}
+export function canEnterCityBuilding(member:CityMember|null,id:string,manasikReady:boolean){return isPaidCityMember(member)&&(id!=='manasik'||manasikReady);}
 /** Same server-backed predicate as middleware. Never infer paid status from URL or local state. */
 export function parseCityAccess(value:unknown):CityAccess{
  if(!value||typeof value!=='object'||Array.isArray(value))return {status:'unavailable'};
@@ -9,6 +14,12 @@ export function parseCityAccess(value:unknown):CityAccess{
  const r=data.registration;
  if(!r||typeof r!=='object'||Array.isArray(r))return {status:'denied'};
  const registration=r as Record<string,unknown>;
+ if(data.memberAreaAccess==='affiliate_only'){
+  if(registration.status!=='affiliate_only'||registration.program!=='affiliate_only'||registration.access_suspended!==false)return {status:'denied'};
+  if(typeof registration.id!=='string'||!/^HJ-[A-F0-9]{12}$/.test(registration.id)||!['male','female'].includes(String(registration.avatar)))return {status:'unavailable'};
+  return {status:'affiliate_only',member:{id:registration.id,program:'affiliate_only',avatar:registration.avatar as CityAffiliateMember['avatar']}};
+ }
+ if('memberAreaAccess' in data&&data.memberAreaAccess!=='paid')return {status:'denied'};
  if(registration.status!=='approved'||registration.access_suspended!==false||!['hajj','umrah'].includes(String(registration.program)))return {status:'denied'};
  if(typeof registration.id!=='string'||!/^HJ-[A-F0-9]{12}$/.test(registration.id)||!['male','female'].includes(String(registration.avatar)))return {status:'unavailable'};
  return {status:'approved',member:{id:registration.id,program:registration.program as CityPaidMember['program'],avatar:registration.avatar as CityPaidMember['avatar']}};

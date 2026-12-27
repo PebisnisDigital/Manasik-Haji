@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {cityBusinessPages,readCityMember} from '../src/cityBusinessMenu.ts';
+import {cityBusinessPages,readCityMember,readFreeCityMember,affiliateFreeCityPage} from '../src/cityBusinessMenu.ts';
 describe('city business menu strict session scoping',()=>{
  const good={status:'approved',access_suspended:false,program:'hajj',name:'Member uji',email:'member@example.test',id:'TEST-1'};
  it('accepts only supported approved sessions and only returns allowed profile fields',()=>{
@@ -11,5 +11,16 @@ describe('city business menu strict session scoping',()=>{
  });
  it('uses only fixed, existing same-origin member menu routes with no identity or token parameters',()=>{
   expect(cityBusinessPages).toEqual({affiliate:{title:'Affiliate Saya',path:'/affiliate.html?embedded=1&view=affiliate'},network:{title:'Jaringan Saya',path:'/affiliate.html?embedded=1&view=jaringan'},commission:{title:'Komisi Saya',path:'/affiliate.html?embedded=1&view=commission'},bankkonten:{title:'Bank Konten',path:'/bankkonten?embedded=1'}});
+ });
+});
+
+describe('free affiliate embedded menu',()=>{
+ const free={id:'HJ-ABCDEF012345',avatar:'female',program:'affiliate_only',status:'affiliate_only',access_suspended:false,name:'A',email:'a@example.test'};
+ it('requires canonical role and keeps paid menu separate',()=>{
+  expect(readFreeCityMember({memberAreaAccess:'affiliate_only',registration:free})).toEqual({id:free.id,name:'A',email:'a@example.test'});
+  expect(readFreeCityMember({registration:free})).toBeNull();
+  expect(readFreeCityMember({memberAreaAccess:'affiliate_only',registration:{...free,access_suspended:true}})).toBeNull();
+  expect(readCityMember({memberAreaAccess:'affiliate_only',registration:free})).toBeNull();
+  expect(affiliateFreeCityPage).toBe('/affiliate.html?embedded=1&view=affiliate-free');
  });
 });

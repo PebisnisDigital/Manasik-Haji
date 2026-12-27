@@ -1,5 +1,5 @@
 import {describe,it,expect,vi} from 'vitest';
-import {parseCityAccess,checkCityAccess} from '../src/cityMemberAccess.ts';
+import {parseCityAccess,checkCityAccess,canUseCityBusiness,canEnterCityBuilding} from '../src/cityMemberAccess.ts';
 const r={id:'HJ-ABCDEF012345',program:'hajj',avatar:'female',status:'approved',access_suspended:false};
 describe('official city paid member gate',()=>{
  it('requires approval, valid ticket, supported program and strict suspension false',()=>{
@@ -16,5 +16,25 @@ describe('official city paid member gate',()=>{
   expect((await checkCityAccess(async()=>new Response('{}',{status:503}))).status).toBe('unavailable');
   expect((await checkCityAccess(async()=>new Response('{}',{status:403}))).status).toBe('denied');
   expect((await checkCityAccess(async()=>{throw Error('offline')})).status).toBe('unavailable');
+ });
+});
+
+const free={...r,program:'affiliate_only',status:'affiliate_only'};
+describe('free Affiliate-only city entitlement',()=>{
+ it('requires the exact server entitlement and unsuspended nonpayment identity',()=>{
+  expect(parseCityAccess({memberAreaAccess:'affiliate_only',registration:free})).toEqual({status:'affiliate_only',member:{id:free.id,avatar:'female',program:'affiliate_only'}});
+  for(const value of [{registration:free},{memberAreaAccess:'paid',registration:free},{memberAreaAccess:'affiliate_only',registration:{...free,status:'pending'}},{memberAreaAccess:'affiliate_only',registration:{...free,access_suspended:true}},{memberAreaAccess:'affiliate_only',registration:r},{memberAreaAccess:'unknown',registration:r}])expect(parseCityAccess(value).status).toBe('denied');
+ });
+ it('locks every building and exposes only Affiliate, while retaining paid gates',()=>{
+  const member={id:free.id,avatar:'female',program:'affiliate_only'} as const;
+  for(const id of ['office','manasik','ai01','ai02','ai03','ai04','ai05','ai06','ai07','ai08','library'])expect(canEnterCityBuilding(member,id,true)).toBe(false);
+  for(const view of ['profile','network','commission','bankkonten','camera','graphics','volume'])expect(canUseCityBusiness(member,view)).toBe(false);
+  expect(canUseCityBusiness(member,'affiliate')).toBe(true);
+  const paid={id:r.id,avatar:'female',program:'hajj'} as const;
+  expect(canEnterCityBuilding(paid,'office',false)).toBe(true);
+  expect(canEnterCityBuilding(paid,'manasik',false)).toBe(false);
+  expect(canEnterCityBuilding(paid,'manasik',true)).toBe(true);
+  expect(canUseCityBusiness(paid,'commission')).toBe(true);
+  expect(canUseCityBusiness(null,'affiliate')).toBe(false);
  });
 });
