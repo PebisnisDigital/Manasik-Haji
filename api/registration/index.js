@@ -44,7 +44,12 @@ export default async function handler(req,res){
   return reply(response.status===403?503:400,{error:response.status>=500||response.status===403?'Layanan belum tersedia.':String(result.message??'Permintaan gagal.').slice(0,180)});
  }
  if(result.error)return reply(429,{error:result.error});
- if(op==='contest-redeem'&&(result.ok!==true||result.next!=='/affiliasi'||!/^[a-f0-9]{64}$/.test(String(result.secret??''))||result.memberAreaAccess!=='affiliate_only'))return reply(403,{error:'Magic Link Kontes tidak aktif. Hubungi admin.'});
+ if(op==='contest-redeem'){
+  // The DB contract remains scoped to affiliate_only. Only the verified
+  // browser destination changes; no paid entitlement or migration is added.
+  if(result.ok!==true||result.next!=='/affiliasi'||!/^[a-f0-9]{64}$/.test(String(result.secret??''))||result.memberAreaAccess!=='affiliate_only')return reply(403,{error:'Magic Link Kontes tidak aktif. Hubungi admin.'});
+  result.next='/member-area';
+ }
  if((op==='magic-link'||op==='lookup')&&typeof result.href==='string'&&appOrigin(req.headers.host)){
   result.href=memberAccessUrl(result.href).href;
  }

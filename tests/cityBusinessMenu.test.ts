@@ -21,6 +21,6 @@ describe('free affiliate embedded menu',()=>{
   expect(readFreeCityMember({registration:free})).toBeNull();
   expect(readFreeCityMember({memberAreaAccess:'affiliate_only',registration:{...free,access_suspended:true}})).toBeNull();
   expect(readCityMember({memberAreaAccess:'affiliate_only',registration:free})).toBeNull();
-  expect(affiliateFreeCityPage).toBe('/affiliate.html?embedded=1&view=affiliate-free');
+  expect(affiliateFreeCityPage).toBe('/affiliasi?embedded=1');
  });
 });
