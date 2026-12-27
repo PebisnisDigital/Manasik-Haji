@@ -82,11 +82,6 @@ body.contestAffiliateDashboard .ajEditor form{display:grid;gap:10px;padding:14px
 .ajStats>div+div{border-left:1px solid #474947}
 .ajStats span{font-size:clamp(13px,2.6vw,15px);line-height:1.35;font-weight:600}
 .ajStats strong{color:var(--sun);font-size:clamp(28px,6vw,38px);line-height:1.15;letter-spacing:-.04em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-#ajList .affiliateSetting{padding:0}
-#ajList .affBuyerControls{grid-template-columns:1fr 1.1fr;margin:0 0 16px}
-#ajList .affiliateBuyer{padding:14px 0;border:0;border-top:1px solid var(--rim);background:none;color:var(--ink);overflow-wrap:anywhere}
-#ajList .affiliateBuyer p{font-size:14px;margin:4px 0}
-#ajList .affiliateBuyer small{color:var(--quiet)}
 #ajWallet #affiliateCommission{margin:0}
 #ajWallet #affiliateCommission>h2{display:none}
 #ajWallet #affiliateCommission .commissionSummary article{background:#f5f6f5;border:0;color:var(--ink);gap:5px;border-radius:16px}
@@ -131,7 +126,6 @@ body.contestAffiliateDashboard .ajEditor form{display:grid;gap:10px;padding:14px
  .ajLink button svg{display:none}
  .ajLink{gap:4px 9px}
  .ajBoard button{padding:9px 12px}
- #ajList .affBuyerControls select{font-size:14px;padding-inline:6px}
 }
 @media(max-width:355px){
  body.contestAffiliateDashboard>header{gap:6px;padding-inline:10px}
@@ -139,8 +133,32 @@ body.contestAffiliateDashboard .ajEditor form{display:grid;gap:10px;padding:14px
  .ajStats>div{padding:0 3px}
  #ajChannels button,#ajGoals button,.ajActions button{font-size:13px}
  #ajCopy svg{display:none}
- #ajList .affBuyerControls{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){#ajRefresh[aria-busy=true] svg{animation:none}}
 body.contestAffiliateDashboard.affiliateEmbedded main.panel.login{width:100%;margin:0;padding:8px}
 body.contestAffiliateDashboard.affiliateEmbedded #ajGroup{margin:12px 0 0}
+
+/* Shared direct referrals on the contest dashboard and the member panel. */
+body.affiliateDashboard .drBox{display:grid;gap:12px;min-width:0;color:#181a19;text-align:left}
+.drBox .drTools{display:grid;grid-template-columns:minmax(0,1fr) minmax(145px,42%);gap:8px}
+.drBox .drTools[hidden]{display:none!important}
+body.affiliateDashboard .drBox .drTools :is(input,select){
+ box-sizing:border-box;min-width:0;width:100%;margin:0;padding:9px 10px;min-height:46px;font:500 16px/1.35 system-ui,sans-serif;
+ color:#181a19;background:white;border:1px solid #cfd3cf;border-radius:12px;color-scheme:light
+}
+body.affiliateDashboard .drBox .drCount,.drRow small{color:#565c59;font-size:14px;line-height:1.45;margin:0}
+.drRow{display:grid;gap:9px;border-top:1px solid #e3e5e2;padding:15px 0;overflow-wrap:anywhere}
+.drRow:last-child{padding-bottom:0}
+.drName{font-size:17px;line-height:1.35}
+.drProduct,.drInfo{display:flex;align-items:center;gap:3px 10px;flex-wrap:wrap}
+.drProduct{justify-content:space-between;gap:6px;font-size:15px;font-weight:600}
+.drInfo small{font-weight:400;font-variant-numeric:tabular-nums}
+.drBadge{display:inline-block;padding:5px 10px;border-radius:20px;font-size:13px;line-height:1.3;background:#eeefee;color:#363a37}
+.drBadge.approved{background:#e1f7e9;color:#116135}
+.drBadge.contest{background:#eaf0ff;color:#234f99}
+.drBadge.pending,.drBadge.reported{background:#fff3c7;color:#764500}
+body.affiliateDashboard .drBox button.drMore{width:100%;background:#ffea26;color:#171717;min-height:44px;border-radius:22px;border:0;font-weight:700;cursor:pointer}
+.drOnward{border-top:1px solid #dadeda;margin-top:12px;min-width:0}
+.drOnward summary{font-weight:700;padding:16px 0;cursor:pointer}
+.drOnward .network-output{margin-top:10px}
+@media(max-width:380px){.drBox .drTools{grid-template-columns:minmax(0,1fr)}}

@@ -1,3 +1,4 @@
+import {mountDirectReferrals} from './directReferrals.ts';
 import {logoutButton} from './memberLogout.ts';
 import {promoChannels,promoTexts,type PromoChannel,type PromoGoal} from './affiliatePromotions.ts';
 import {mountContestGroupAccess} from './contestPrivateAccess.ts';
@@ -38,11 +39,11 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
  heading.before(top);
  top.innerHTML='<div id="ajIntro"><p id="ajName"></p></div><button id="ajRefresh" type="button" aria-label="Perbarui data" title="Perbarui data">'+svg('M21 10a9 9 0 1 0-2 8 M21 4v6h-6')+'</button>';
  $('ajIntro').append(heading);
- const data=$('affiliateData'),promotion=$('affiliatePromotion'),buyers=$('affiliateBuyers').parentElement!,wallet=$('affiliateCommission');
+ const data=$('affiliateData'),promotion=$('affiliatePromotion'),wallet=$('affiliateCommission');
  const form=$('editAffiliate'),couponForm=$('editCoupon');
  const group=document.createElement('div');
  group.className='ajBoard';
- // Keep the same authenticated forms, wallet controls and buyer list as Member Area.
+ // Keep the same authenticated forms and wallet controls as Member Area.
  group.innerHTML=`
  <section id="aj-link" class="ajScreen" aria-label="Link dan kode">
   <div class="ajLinks">
@@ -69,7 +70,7 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
    <div><strong id="ajCount">—</strong><span>Daftar Autojualan</span></div>
    <div><strong id="ajPaid">—</strong><span>Sudah lunas</span></div>
   </div>
-  <div id="ajList" class="ajCard"><h2>Pendaftar Autojualan</h2></div>
+  <div id="ajList" class="ajCard"><h2>Pendaftar dari link saya</h2></div>
  </section>
  <section id="aj-komisi" class="ajScreen" aria-label="Komisi dan pencairan" hidden>
   <div id="ajWallet" class="ajCard"></div>
@@ -93,6 +94,10 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
   nav.append(link);return link;
  });
  footer.append(nav);data.append(footer);
+ const network=mountDirectReferrals($('ajList'),(contest,sales,paid)=>{
+  $('ajInvited').textContent=number(contest);$('ajCount').textContent=number(sales);$('ajPaid').textContent=number(paid);
+ });
+ let ready=false,dirty=true;
  const showPage=(scroll:boolean)=>{
   const current=pages.find(page=>location.hash==='#'+page.id)??pages[0];
   pages.forEach((page,i)=>{
@@ -102,6 +107,7 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
    else links[i].removeAttribute('aria-current');
   });
   $('ajRefresh').hidden=current.id==='komisi';
+  if(ready&&current.id==='jaringan'){void network(dirty);dirty=false;}
   heading.textContent=current.title;
   document.title=current.title+' — AUTOJUALAN';
   if(scroll)window.scrollTo({top:0,behavior:'instant'});
@@ -110,8 +116,7 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
  showPage(false);
  const feedback=document.createElement('div');feedback.id='ajToast';feedback.setAttribute('role','status');body.append(feedback);
  $('affiliateCount').hidden=true;
- buyers.querySelector('h3')!.hidden=true;
- $('ajList').append(buyers);
+
  $('ajWallet').append(wallet);
  $('ajInfo').append($('affiliateTerms'),$('affiliateEligibility'));
  $('ajCodeEditor').append(form);$('ajCouponEditor').append(couponForm);
@@ -173,11 +178,13 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
  btn('ajSell').onclick=()=>{goal='sales';index=0;draw();};
  btn('ajRefresh').onclick=async()=>{
   const b=btn('ajRefresh');b.disabled=true;b.setAttribute('aria-busy','true');
-  try{await refresh();}finally{b.disabled=false;b.removeAttribute('aria-busy');}
+  try{if(!$('aj-jaringan').hidden)await network(true);else await refresh();}finally{b.disabled=false;b.removeAttribute('aria-busy');}
  };
  return (a:Summary)=>{
   if(!state&&!a.contestLink&&a.ready)goal='sales';
-  state=a;
+  state=a;ready=true;
+  dirty=$('aj-jaringan').hidden;
+  if(!dirty)void network(true);
   $('ajName').textContent=a.member_name||'';
   $('ajInvited').textContent=number(a.contest_invited);$('ajCount').textContent=number(a.referrals);$('ajPaid').textContent=number(a.paid_referrals);
   $('kulwaLink').textContent=a.contestLink||'Belum aktif';

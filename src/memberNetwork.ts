@@ -1,3 +1,4 @@
+import {mountDirectReferrals} from './directReferrals.ts';
 import {timeoutSignal} from './requestTimeout.ts';
 import './memberNetwork.css';
 
@@ -19,11 +20,19 @@ const button=(text:string,run:()=>void)=>{const b=el('button',text);b.type='butt
 const date=(s:string)=>new Intl.DateTimeFormat('id-ID',{dateStyle:'medium',timeZone:'Asia/Jakarta'}).format(new Date(s+'T00:00:00+07:00'));
 
 export function mountMemberNetwork(host:HTMLElement,notice:HTMLElement){
- host.hidden=false;host.className='member-network';
+ notice.textContent='';host.hidden=false;host.className='member-network';
  const heading=el('div',undefined,'network-heading');
  heading.append(el('h2','Pendaftar dari link saya'),el('p','Lihat rujukan yang tercatat dari link atau kupon affiliate terakhir yang digunakan saat pendaftaran.'));
- const reload=button('Muat ulang',()=>void refresh(0));heading.append(reload);
- const output=el('div',undefined,'network-output');host.replaceChildren(heading,output);
+ const totals=el('p'),direct=el('div'),more=el('details',undefined,'drOnward');
+ const loadDirect=mountDirectReferrals(direct,(contest,sales,paid)=>{
+  totals.textContent=num(contest)+' ikut kontes · '+num(sales)+' daftar Autojualan · '+num(paid)+' lunas';
+ });
+ const reload=button('Muat ulang',()=>void refresh(0));
+ const update=button('Muat ulang',()=>{totals.textContent='';void loadDirect(true);});
+ heading.append(totals,update);
+ const output=el('div',undefined,'network-output');
+ more.append(el('summary','Rujukan lanjutan Autojualan'),reload,output);
+ host.replaceChildren(heading,direct,more);
  let seq=0,offset=0,busy=false;
  function render(n:Network){
   const summary=el('section',undefined,'network-stat');
@@ -60,5 +69,7 @@ export function mountMemberNetwork(host:HTMLElement,notice:HTMLElement){
   }catch(e){if(id===seq)notice.textContent=e instanceof Error?e.message:'Jaringan belum tersedia. Coba lagi.';}
   finally{if(id===seq){busy=false;reload.disabled=false;}}
  }
- void refresh(0);
+ let started=false;
+ more.ontoggle=()=>{if(more.open&&!started){started=true;void refresh(0);}};
+ void loadDirect();
 }

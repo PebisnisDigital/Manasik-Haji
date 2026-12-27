@@ -8,3 +8,32 @@ describe('Jaringan member',()=>{
  it('isolates network root to authenticated member session and never sends a root identifier',()=>{const sql=readFileSync('server/autojualan-affiliate-network.sql','utf8');const network=sql.slice(0,sql.indexOf('CREATE OR REPLACE FUNCTION hajji_ticket_private.gateway'));expect(network).toMatch(/WHERE r\.referrer_id=p_owner/);expect(network).toMatch(/NOT \(r\.id=ANY\(t\.seen\)\)/);expect(network).toMatch(/REVOKE ALL ON FUNCTION hajji_ticket_private.affiliate_network/);expect(network).not.toMatch(/\b(?:email|phone|secret_hash)\b/);expect(sql).toMatch(/if op='affiliate-network' then\s+if r.id is null or r.status is distinct from 'approved' or r.access_suspended/);expect(sql).toMatch(/affiliate_network\(r.id,coalesce/);const ts=readFileSync('src/memberNetwork.ts','utf8');expect(ts).toMatch(/JSON.stringify\(\{offset:requested\}\)/);});
  it('adds Jaringan to both official member views, with the existing protected affiliate page',()=>{expect(readFileSync('autojualan.html','utf8')).toMatch(/data-menu="network"[^>]*>Jaringan/);expect(readFileSync('src/autojualanMenus.ts','utf8')).toMatch(/network:\{title:'Jaringan',path:'.*view=jaringan'/);expect(readFileSync('member-lite.html','utf8')).toContain('view=jaringan');expect(readFileSync('api/registration/index.js','utf8')).toContain("'affiliate-network'");});
 });
+
+import {filterReferrals,validReferrals} from '../src/directReferrals.ts';
+describe('Combined direct referrals',()=>{
+ const date='2026-12-26';
+ const sale={date,state:'approved' as const,amount:100000,commission:30000};
+ const rows=[{name:'Ayu',contest:date,sale:null},{name:'Ayu',contest:date,sale},{name:'Dina',contest:null,sale:{...sale,state:'reported' as const,commission:0}}];
+ it('shows both registrations together and keeps different people with the same name',()=>{
+  expect(validReferrals(rows)).toBe(true);
+  expect(filterReferrals(rows,'all')).toHaveLength(3);
+  expect(filterReferrals(rows,'all',' aYU ')).toHaveLength(2);
+  expect(filterReferrals(rows,'contest')).toEqual(rows.slice(0,2));
+  expect(filterReferrals(rows,'sale')).toEqual(rows.slice(1));
+  expect(filterReferrals(rows,'paid')).toEqual([rows[1]]);
+  expect(filterReferrals(rows,'waiting')).toEqual([rows[2]]);
+ });
+ it('rejects incomplete entries without treating contest signups as unpaid orders',()=>{
+  expect(validReferrals([])).toBe(true);
+  expect(validReferrals([{name:'A',sale:null,contest:null}])).toBe(false);
+  expect(validReferrals([{name:'A',contest:date,sale:{...sale,state:'unknown'}}])).toBe(false);
+ });
+ it('derives both referral sources independently from the active session',()=>{
+  const sql=readFileSync('server/autojualan-direct-referrals.sql','utf8');
+  expect(sql).toContain('i.inviter_id=p_owner');
+  expect(sql).toContain('CASE WHEN r.referrer_id=p_owner');
+  expect(sql).toContain('direct_referrals(r.id)');
+  expect(sql).toContain('FROM PUBLIC,anon,authenticated');
+  expect(sql).not.toMatch(/\b(?:phone|email|secret_hash)\b/);
+ });
+});
