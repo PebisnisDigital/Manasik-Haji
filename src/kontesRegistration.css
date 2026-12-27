@@ -167,3 +167,8 @@ body.contestPage{margin:0;background:radial-gradient(ellipse 49% 35% at 50% 17%,
 .contestPage .contestBenefits li::before{content:'✓';flex:none;color:#ffea00;font-weight:900}
 .contestPage .contestBenefits .contestBenefitFree{color:#ffea00;font-weight:900}
 @media(max-width:360px){.contestPage .contestBenefits{gap:9px 12px}.contestPage .contestBenefits li{font-size:.9rem}}
+
+/* Registration dialog: remove poster column and keep only the form. */
+.contestPage .contestDialog{width:min(520px,calc(100% - 32px))}
+.contestPage .contestModalScroll{grid-template-columns:minmax(0,1fr);gap:0;padding:52px clamp(16px,4vw,30px) 24px;align-items:start}
+@media(max-width:760px){.contestPage .contestDialog{width:calc(100% - 24px);max-width:520px}.contestPage .contestModalScroll{padding:48px 16px 20px}}
