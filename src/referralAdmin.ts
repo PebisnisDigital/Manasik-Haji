@@ -141,7 +141,7 @@ export function mountReferralAdmin(onDashboard?:(snapshot?:AffiliateDashboardSna
   wa.target='_blank';wa.rel='noopener noreferrer';
   feedback.setAttribute('role','status');
   const clear=()=>{message.value='';message.hidden=copy.hidden=wa.hidden=true;};
-  issue.disabled=revoke.disabled=!m.active;
+  issue.disabled=!m.active;revoke.disabled=false;
   issue.onclick=async()=>{
    if(!active||!m.active||!confirm('Pastikan pemilik '+m.name+' sudah menghubungi admin dan identitasnya cocok. Link ini khusus akun tersebut. Buat Magic Link?'))return;
    clear();const ep=epoch;issue.disabled=revoke.disabled=true;feedback.textContent='Menyiapkan link pribadi…';
@@ -156,15 +156,15 @@ export function mountReferralAdmin(onDashboard?:(snapshot?:AffiliateDashboardSna
     if(/^628\d{7,12}$/.test(phone)){wa.href='https://wa.me/'+phone;wa.hidden=false;}
     feedback.textContent=group?'Salin pesan lalu buka WhatsApp peserta dan kirim manual.':'Link grup belum diatur; pesan hanya berisi Magic Link pribadi.';
    }catch{if(active&&epoch===ep)feedback.textContent='Magic Link belum bisa dibuat. Periksa status peserta dan coba lagi.';}
-   finally{if(active&&epoch===ep){issue.disabled=revoke.disabled=false;}}
+   finally{if(active&&epoch===ep){issue.disabled=!m.active;revoke.disabled=false;}}
   };
   copy.onclick=async()=>{if(!message.value)return;try{await navigator.clipboard.writeText(message.value);feedback.textContent='Pesan disalin. Buka WA peserta, tempel, lalu kirim.';}catch{message.focus();message.select();feedback.textContent='Pesan dipilih. Salin secara manual.';}};
   revoke.onclick=async()=>{
-   if(!active||!m.active||!confirm('Cabut Magic Link Kontes milik '+m.name+'? Peserta harus meminta link baru.'))return;
+   if(!active||!confirm('Cabut Magic Link Kontes milik '+m.name+'? Peserta harus meminta link baru.'))return;
    const ep=epoch;clear();issue.disabled=revoke.disabled=true;feedback.textContent='Mencabut Magic Link…';
    try{const result=await rest<{ok?:boolean}>('rpc/autojualan_contest_magic_admin',{auth:true,method:'POST',body:{op:'revoke',data:{id:m.id,confirmed:true}}});if(active&&epoch===ep)feedback.textContent=result.ok===true?'Magic Link dicabut.':'Magic Link belum berhasil dicabut.';}
    catch{if(active&&epoch===ep)feedback.textContent='Magic Link belum berhasil dicabut.';}
-   finally{if(active&&epoch===ep)issue.disabled=revoke.disabled=false;}
+   finally{if(active&&epoch===ep)issue.disabled=!m.active;revoke.disabled=false;}
   };
   panel.append(issue,revoke,message,copy,wa,feedback);return panel;
  }

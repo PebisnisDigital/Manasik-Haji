@@ -100,11 +100,11 @@ begin
    RETURN jsonb_build_object('status','denied');
   END IF;
   SELECT rr.* INTO r FROM hajji_ticket_private.registrations rr JOIN hajji_ticket_private.contest_magic_links l ON l.registration_id=rr.id
-   WHERE l.token_hash=hajji_ticket_private.hash(data->>'token') AND NOT l.revoked AND hajji_ticket_private.contest_free_access(rr.id);
+   WHERE l.token_hash=hajji_ticket_private.hash(data->>'token') AND NOT l.revoked AND hajji_ticket_private.contest_free_access(rr.id) AND EXISTS(SELECT 1 FROM hajji_ticket_private.affiliate_members m WHERE m.registration_id=rr.id AND m.active AND m.approved_at IS NOT NULL);
   IF r.id IS NULL THEN RETURN jsonb_build_object('status','denied'); END IF;
   -- Registration lock serializes issuance/revocation and redemption.
   SELECT * INTO r FROM hajji_ticket_private.registrations WHERE id=r.id FOR UPDATE;
-  IF NOT hajji_ticket_private.contest_free_access(r.id) OR NOT EXISTS(
+  IF NOT hajji_ticket_private.contest_free_access(r.id) OR NOT EXISTS(SELECT 1 FROM hajji_ticket_private.affiliate_members m WHERE m.registration_id=r.id AND m.active AND m.approved_at IS NOT NULL) OR NOT EXISTS(
    SELECT 1 FROM hajji_ticket_private.contest_magic_links l WHERE l.registration_id=r.id AND l.token_hash=hajji_ticket_private.hash(data->>'token') AND NOT l.revoked)
    THEN RETURN jsonb_build_object('status','denied'); END IF;
   newsecret=hajji_ticket_private.random_token();
@@ -116,7 +116,7 @@ begin
   SELECT rr.* INTO r FROM hajji_ticket_private.registrations rr
    JOIN hajji_ticket_private.contest_magic_links l ON l.registration_id=rr.id
    JOIN hajji_ticket_private.contest_magic_sessions s ON s.link_hash=l.token_hash
-   WHERE s.secret_hash=hajji_ticket_private.hash(secret) AND s.expires_at>now() AND NOT l.revoked AND hajji_ticket_private.contest_free_access(rr.id);
+   WHERE s.secret_hash=hajji_ticket_private.hash(secret) AND s.expires_at>now() AND NOT l.revoked AND hajji_ticket_private.contest_free_access(rr.id) AND EXISTS(SELECT 1 FROM hajji_ticket_private.affiliate_members m WHERE m.registration_id=rr.id AND m.active AND m.approved_at IS NOT NULL);
   contest_session:=r.id IS NOT NULL;
   if not contest_session then select * into r from hajji_ticket_private.registrations where secret_hash=hajji_ticket_private.hash(secret); end if;
   if r.id is null then select rr.* into r from hajji_ticket_private.registrations rr join hajji_ticket_private.links l on l.registration_id=rr.id join hajji_ticket_private.sessions s on s.link_hash=l.token_hash where s.secret_hash=hajji_ticket_private.hash(secret) and not l.revoked and rr.status='approved' and not rr.access_suspended; end if;
