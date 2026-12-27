@@ -572,7 +572,7 @@ test('KULWA nested speculative loads resolve the same local stylesheet and scrip
 });
 
 test('old KULWA and checkout links move before attribution and keep the exact campaign',async()=>{
- const oldEnabled=process.env.AUTOJUALAN_FREE_AFFILIATE_ENABLED;delete process.env.AUTOJUALAN_FREE_AFFILIATE_ENABLED;
+ const oldEnabled=process.env.AUTOJUALAN_CONTEST_DIRECT_SIGNUP_ENABLED;delete process.env.AUTOJUALAN_CONTEST_DIRECT_SIGNUP_ENABLED;
  try{
  for(const path of ['/kulwa/Teh-01/','/kulwa?ref=TEH-01','/kulwa.html?ref=TEH-01','/checkout.html?ref=TEH-01','/checkout?ref=TEH-01']){
   const url=new URL(path,'https://hajji.digital');
@@ -597,7 +597,7 @@ test('old KULWA and checkout links move before attribution and keep the exact ca
   const response=await middleware(new Request('https://hajji.digital'+path));
   assert.equal(response.headers.get('location'),'https://autojualan.biz.id'+path);
  }
- }finally{if(oldEnabled===undefined)delete process.env.AUTOJUALAN_FREE_AFFILIATE_ENABLED;else process.env.AUTOJUALAN_FREE_AFFILIATE_ENABLED=oldEnabled;}
+ }finally{if(oldEnabled===undefined)delete process.env.AUTOJUALAN_CONTEST_DIRECT_SIGNUP_ENABLED;else process.env.AUTOJUALAN_CONTEST_DIRECT_SIGNUP_ENABLED=oldEnabled;}
 });
 
 test('permanent public migration uses one canonical hop with no stale referral or private query',async()=>{
@@ -807,7 +807,7 @@ test('retired owner route and legacy query return to official member area; old r
 
 
 test('KULWA root shows contest only on preview or enabled live funnel, preserves nested legacy links',async()=>{
- const envKeys=['VERCEL_ENV','AUTOJUALAN_FREE_AFFILIATE_ENABLED','AUTOJUALAN_AFFILIATE_RESEND_API_KEY','AUTOJUALAN_AFFILIATE_FROM'];
+ const envKeys=['VERCEL_ENV','AUTOJUALAN_CONTEST_DIRECT_SIGNUP_ENABLED','AUTOJUALAN_FREE_AFFILIATE_ENABLED','AUTOJUALAN_AFFILIATE_RESEND_API_KEY','AUTOJUALAN_AFFILIATE_FROM'];
  const old=Object.fromEntries(envKeys.map(key=>[key,process.env[key]]));
  const preview='https://manasik-haji-test123-jualdigital.vercel.app',live='https://autojualan.biz.id';
  const variants=['/kulwa','/kulwa.html','/kula','/kula.html','/KULWA'];
@@ -821,12 +821,12 @@ test('KULWA root shows contest only on preview or enabled live funnel, preserves
  try{
   for(const key of envKeys)delete process.env[key];process.env.VERCEL_ENV='preview';
   for(const method of ['GET','HEAD'])for(const p of variants)await contest(preview,p,method,true);
-  for(const config of [[],[['AUTOJUALAN_FREE_AFFILIATE_ENABLED','1']],[['AUTOJUALAN_FREE_AFFILIATE_ENABLED','1'],['AUTOJUALAN_AFFILIATE_RESEND_API_KEY','test-key']],[['AUTOJUALAN_FREE_AFFILIATE_ENABLED','1'],['AUTOJUALAN_AFFILIATE_FROM','test@example.invalid']],[['AUTOJUALAN_FREE_AFFILIATE_ENABLED','0'],['AUTOJUALAN_AFFILIATE_RESEND_API_KEY','test-key'],['AUTOJUALAN_AFFILIATE_FROM','test@example.invalid']]]){
+  for(const config of [[],[['AUTOJUALAN_FREE_AFFILIATE_ENABLED','1'],['AUTOJUALAN_AFFILIATE_RESEND_API_KEY','test-key'],['AUTOJUALAN_AFFILIATE_FROM','test@example.invalid']],[['AUTOJUALAN_CONTEST_DIRECT_SIGNUP_ENABLED','0']],[['AUTOJUALAN_CONTEST_DIRECT_SIGNUP_ENABLED','true']],[['AUTOJUALAN_CONTEST_DIRECT_SIGNUP_ENABLED',' 1']]]){
    for(const key of envKeys.slice(1))delete process.env[key];for(const [key,value] of config)process.env[key]=value;
    const r=await middleware(new Request(live+'/kulwa',{method:'HEAD'}));assert.equal(new URL(r.headers.get('x-middleware-rewrite')).pathname,'/kulwa.html');
    const raw=await middleware(new Request(live+'/kulwa.html',{method:'HEAD'}));assert.equal(raw.headers.get('x-middleware-next'),'1');
   }
-  process.env.AUTOJUALAN_FREE_AFFILIATE_ENABLED='1';process.env.AUTOJUALAN_AFFILIATE_RESEND_API_KEY='test-key';process.env.AUTOJUALAN_AFFILIATE_FROM='test@example.invalid';process.env.VERCEL_ENV='production';
+  for(const key of envKeys.slice(1))delete process.env[key];process.env.AUTOJUALAN_CONTEST_DIRECT_SIGNUP_ENABLED='1';process.env.VERCEL_ENV='production';
   for(const method of ['GET','HEAD'])for(const p of ['/kulwa','/kulwa.html','/KULWA'])await contest(live,p,method,false);
   for(const host of [live,preview,'https://evil.example','https://manasik-haji-test123-jualdigital.vercel.app.evil.example']){
    const typo=await middleware(new Request(host+'/kula',{method:'HEAD'}));assert.notEqual(typo.headers.get('x-middleware-rewrite'),host+'/kontes.html');

@@ -143,10 +143,9 @@ export default async function middleware(request,event){
  const send=(path,ref)=>{const target=new URL(url.href);target.pathname=path;target.hash='';if(ref)target.searchParams.set('ref',ref.toUpperCase());return new Response(null,{status:307,headers:{...cacheHeaders,Location:target.href}});};
  // Only the actual Vercel preview deployment may use the KULA typo or demo-success state.
  const contestPreview=process.env.VERCEL_ENV==='preview'&&/^manasik-haji-[a-z0-9-]+-jualdigital\.vercel\.app$/.test(url.hostname);
- const contestLive=url.hostname==='autojualan.biz.id'&&process.env.AUTOJUALAN_FREE_AFFILIATE_ENABLED==='1'
-  &&!!process.env.AUTOJUALAN_AFFILIATE_RESEND_API_KEY?.trim()&&!!process.env.AUTOJUALAN_AFFILIATE_FROM?.trim();
+ const contestLive=url.hostname==='autojualan.biz.id'&&process.env.AUTOJUALAN_CONTEST_DIRECT_SIGNUP_ENABLED==='1';
  // Review/activate the contest at the old KULWA entry. Do not replace the existing
- // live funnel while registration/email is disabled, or intercept nested KULWA links.
+ // live funnel while direct registration is disabled, or intercept nested KULWA links.
  if(navigation&&((contestPreview&&/^\/(?:kulwa|kula)(?:\.html)?\/?$/i.test(url.pathname))||(contestLive&&/^\/kulwa(?:\.html)?\/?$/i.test(url.pathname)))){
   if(!contestPreview)url.searchParams.delete('preview-success');
   // Canonical document paths keep Vite's relative static assets at the origin root.

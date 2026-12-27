@@ -39,7 +39,7 @@ if(form&&submit&&statusEl&&phone&&success&&successTitle&&top){
    if(response.ok&&result&&typeof result==='object'&&(result as Record<string,unknown>).ok===true){
     accepted=true;showSuccess();return;
    }
-   feedback(response.status===429?'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.':response.status===400?'Periksa kembali nama, nomor WhatsApp, dan email.':response.status===503?'Pendaftaran belum tersedia saat ini. Coba lagi nanti.':'Pendaftaran belum berhasil. Coba lagi beberapa saat.');
+   feedback(response.status===429?'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.':response.status===400?'Periksa kembali nama, nomor WhatsApp, dan email.':response.status===409?'Pendaftaran belum dapat dibuat. Jika sudah pernah daftar, buka Member Area di browser sebelumnya atau hubungi admin.':response.status===503?'Pendaftaran belum tersedia saat ini. Coba lagi nanti.':'Pendaftaran belum berhasil. Coba lagi beberapa saat.');
   }catch{feedback('Koneksi belum berhasil. Coba lagi beberapa saat.');}
   finally{window.clearTimeout(timer);if(!accepted){pending=false;submit.disabled=false;submit.textContent='Daftar gratis';form.removeAttribute('aria-busy');}}
  });

@@ -17,7 +17,7 @@ export default async function handler(req,res){
  const secret=String(req.headers.cookie??'').split(';').map(s=>s.trim()).find(s=>s.startsWith('manasik_registration='))?.slice(21)??'';
  const ip=createHash('sha256').update(String(req.headers['x-vercel-forwarded-for']??req.headers['x-forwarded-for']??'unknown').split(',')[0]).digest('hex');
  if(op==='affiliate-signup'||op==='affiliate-verify'){
-  const result=await affiliateSignupOperation({op,data,ip});
+  const result=await affiliateSignupOperation({op,data,ip,secret});
   if(result.cookie)res.setHeader('Set-Cookie','manasik_registration='+result.cookie+'; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=31536000');
   return reply(result.status,result.body);
  }
