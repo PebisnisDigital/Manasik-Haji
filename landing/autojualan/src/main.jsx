@@ -80,7 +80,7 @@ document.head.append(galleryStyle)
 const dailyGalleryPart='./bagian/07-gaya-terbaru.html'
 files[dailyGalleryPart]=files[dailyGalleryPart]
  .replace(/<button aria-label="Geser ke (?:kiri|kanan)" class="gt-panah gt-(?:kiri|kanan)" type="button">[^<]*<\/button>\s*/g,'')
- // Poster-only examples are loaded near the opened rail, not at page startup.
+ // Poster-only examples are loaded near the rail, not at page startup.
  .replace(/<video\b[^>]*>/g,tag=>tag.replace(/\sposter=/,' data-aj-poster=').replace(/\ssrc=/,' data-local='))
 const dailyGalleryStyle=document.createElement('style')
 dailyGalleryStyle.textContent=`
@@ -96,13 +96,13 @@ dailyGalleryStyle.textContent=`
  }
 `
 document.head.append(dailyGalleryStyle)
-// Stage 1: one narrative, with optional examples still available on demand.
+// Stage 1: one narrative, with examples visible as part of the page.
 const part=name=>files['./bagian/'+name+'.html']
 const deferred=new Set(['07-gaya-terbaru','08-tumbuh','09-hasil','10-gaya','19-topik','20-krem','21-penutup'])
 const sections=Object.keys(files).sort().filter(k=>!deferred.has(k.split('/').at(-1).replace('.html',''))).map(k=>{
   if(k.endsWith('/05-sudah-dibuat.html'))return files[k]+part('09-hasil')+
-    '<details class="wadah aj-secondary-details aj-gallery-details" id="tumbuh"><summary>Lihat lebih banyak contoh konten promosi</summary>'+
-    part('07-gaya-terbaru')+part('10-gaya')+'</details>'
+    '<div class="wadah aj-secondary-details aj-gallery-details" id="tumbuh"><h3 class="aj-secondary-heading">Lihat lebih banyak contoh konten promosi</h3>'+
+    part('07-gaya-terbaru')+part('10-gaya')+'</div>'
   if(k.endsWith('/18-harga.html'))return part('20-krem')+files[k]
   return files[k]
 })
@@ -473,7 +473,7 @@ if(formats){
   const speed=Number(formats.dataset.pixelsPerSecond)||500
   let inView=false
   function syncFormats(){
-    formats.toggleAttribute('data-running',inView&&visualActive()&&motionEnabled()&&Boolean(formats.closest('details')?.open))
+    formats.toggleAttribute('data-running',inView&&visualActive()&&motionEnabled()&&(formats.closest('details')?.open??true))
   }
   for(const rail of all('.pawai .jalur',formats)){
     const originals=[...rail.children]
@@ -553,7 +553,7 @@ function initDailyGallery(wrap,items){
  const dwell=1500
  function sync(){
   if(!animation)return
-  if(!visible||document.hidden||!motionEnabled()||!wrap.closest('details')?.open||one('.gt-lapis')||list.matches(':has(:focus-visible)'))animation.pause()
+  if(!visible||document.hidden||!motionEnabled()||(wrap.closest('details')?.open===false)||one('.gt-lapis')||list.matches(':has(:focus-visible)'))animation.pause()
   else animation.play()
  }
  function rebuild(){

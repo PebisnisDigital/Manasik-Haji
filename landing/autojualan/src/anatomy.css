@@ -7,13 +7,10 @@
   background:var(--kartu);
   color:var(--tinta);
 }
-#landing .aj-secondary-details > summary {
+#landing .aj-secondary-details > .aj-secondary-heading {
   min-height:44px; padding:1rem 1.25rem;
   font-weight:800; line-height:1.35;
-  cursor:pointer; color:var(--tinta);
-}
-#landing .aj-secondary-details > summary:focus-visible {
-  outline:3px solid #ffea00; outline-offset:3px;
+  margin:0; font-size:inherit; color:var(--tinta);
 }
 #landing .aj-gallery-details > section {
   max-width:100%; padding-block:1.5rem;
