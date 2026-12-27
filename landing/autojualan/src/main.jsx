@@ -26,7 +26,7 @@ bonusAiStyle.textContent = `#landing #fitur #fitur-judul .sorot{color:#000!impor
 }
 #landing .aj-bonus-ai-section.is-reversed{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);grid-template-areas:"copy media"}
 #landing .aj-bonus-ai-media{grid-area:media;min-width:0;overflow:hidden;border:1px solid #65591d;border-radius:.85rem;background:#0b0b0b}
-#landing .aj-bonus-ai-media img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain}
+#landing .aj-bonus-ai-media img{display:block;width:100%;height:auto;aspect-ratio:2/3;object-fit:contain}
 #landing .aj-bonus-ai-copy{grid-area:copy;min-width:0}
 #landing .aj-bonus-ai-copy h3{font-size:clamp(1.35rem,3.1vw,2.5rem);color:#fff;line-height:1.12;margin:.45rem 0 .65rem;overflow-wrap:anywhere;text-align:left}
 #landing .aj-bonus-ai-copy p{font-size:clamp(.88rem,1.5vw,1.05rem);color:#ddd;line-height:1.5;margin:0;text-align:left}

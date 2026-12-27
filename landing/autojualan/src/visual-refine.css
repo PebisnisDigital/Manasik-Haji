@@ -99,7 +99,7 @@ html[data-aj-theme="day"] #landing{--aj-rule:#d0cfc5}
 }
 html[data-aj-theme="day"] #landing #fitur .aj-bonus-ai-section{background:transparent!important}
 #landing #fitur .aj-bonus-ai-media{border-radius:var(--aj-ui-radius);border:1px solid var(--aj-rule);background:#111;overflow:hidden}
-#landing #fitur .aj-bonus-ai-media img{display:block;aspect-ratio:16/9;object-fit:contain}
+#landing #fitur .aj-bonus-ai-media img{display:block;width:100%;height:auto;aspect-ratio:2/3;object-fit:contain}
 #landing #fitur .aj-bonus-ai-copy{display:flex;flex:1 1 auto;flex-direction:column;align-items:flex-start;padding:.1rem 0 0}
 #landing #fitur .aj-bonus-ai-copy h3{margin:0 0 .5rem;color:var(--tinta)!important}
 #landing #fitur .aj-bonus-ai-copy p{margin:0 0 1rem;color:var(--tinta)!important}
