@@ -15,11 +15,11 @@ const openButton=document.querySelector<HTMLButtonElement>('#contest-open');
 const closeButton=document.querySelector<HTMLButtonElement>('#contest-close');
 const formTitle=document.querySelector<HTMLElement>('#signup-title');
 const modalScroll=document.querySelector<HTMLElement>('.contestModalScroll');
-if(form&&submit&&statusEl&&phone&&success&&successTitle&&top&&successMessage&&existingButton&&backButton&&dialog&&openButton&&closeButton&&formTitle&&modalScroll&&typeof dialog.showModal==='function'){
+if(form&&submit&&statusEl&&phone&&success&&successTitle&&top&&successMessage&&backButton&&dialog&&openButton&&closeButton&&formTitle&&modalScroll&&typeof dialog.showModal==='function'){
  const validPhone=()=>/^628\d{7,12}$/.test(phone.value.trim().replace(/[\s()\-]/g,'').replace(/^\+/,'').replace(/^0/,'62'));
  const validatePhone=()=>phone.setCustomValidity(!phone.value||validPhone()?'':'Masukkan nomor WhatsApp Indonesia yang valid.');
  phone.addEventListener('input',validatePhone);
- submit.disabled=false;openButton.disabled=false;existingButton.disabled=false;
+ submit.disabled=false;openButton.disabled=false;if(existingButton)existingButton.disabled=false;
  let pending=false,completed=false;
  let modalTrigger:HTMLElement|null=null;
  const openModal=(trigger:HTMLElement)=>{
@@ -52,7 +52,7 @@ if(form&&submit&&statusEl&&phone&&success&&successTitle&&top&&successMessage&&ex
   modalScroll.scrollTop=0;successTitle.focus();
  };
  openButton.addEventListener('click',()=>{openModal(openButton);if(completed)successTitle.focus();else showForm();});
- existingButton.addEventListener('click',()=>{openModal(existingButton);if(completed)successTitle.focus();else if(!pending)showSuccess('help');});
+ if(existingButton)existingButton.addEventListener('click',()=>{openModal(existingButton);if(completed)successTitle.focus();else if(!pending)showSuccess('help');});
  backButton.addEventListener('click',()=>{showForm();modalScroll.scrollTop=0;});
  // Review-only UI state: no request, identity, or session created. Never active on the production domain.
  const previewHost=/^manasik-haji-[a-z0-9-]+-jualdigital\.vercel\.app$/.test(location.hostname);
