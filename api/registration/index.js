@@ -17,7 +17,7 @@ export default async function handler(req,res){
   return res.status(503).send('Link grup Kontes 50 Juta belum tersedia. Coba lagi nanti atau hubungi admin.');
  }
  const op=req.method==='GET'&&!path?'get':req.method==='POST'?(path||'create'):'';
- if(!['get','create','report','magic-link','redeem','qris-create','qris-check','coupon','affiliate','affiliate-request','affiliate-save','affiliate-withdraw','affiliate-bank-save','affiliate-proof','affiliate-notification-read','affiliate-follow-up','affiliate-network','lookup','resume','progress-get','progress-save','support-group','affiliate-signup','affiliate-verify'].includes(op))return reply(405,{error:'Metode tidak tersedia.'});
+ if(!['get','create','report','magic-link','redeem','qris-create','qris-check','coupon','affiliate','affiliate-request','affiliate-save','affiliate-withdraw','affiliate-bank-save','affiliate-proof','affiliate-notification-read','affiliate-follow-up','affiliate-network','lookup','resume','progress-get','progress-save','support-group','affiliate-signup','affiliate-verify','contest-redeem'].includes(op))return reply(405,{error:'Metode tidak tersedia.'});
  if(req.method==='POST'&&(req.headers.origin!=='https://'+req.headers.host||!String(req.headers['content-type']).startsWith('application/json')))return reply(403,{error:'Permintaan tidak diizinkan.'});
  let data={};try{data=typeof req.body==='string'?JSON.parse(req.body):req.body??{};if(!data||typeof data!=='object'||Array.isArray(data)||JSON.stringify(data).length>(op==='progress-save'?40000:4096))return reply(400,{error:'Data tidak valid.'});}catch{return reply(400,{error:'Data tidak valid.'});}
  // Keep private routes out of the referral namespace.
@@ -28,7 +28,11 @@ export default async function handler(req,res){
  if(op==='affiliate-signup'||op==='affiliate-verify'){
   if(String(req.headers.cookie??'').split(';').filter(s=>s.trim().startsWith('manasik_registration=')).length>1)return reply(409,{error:'Sesi browser tidak valid. Gunakan browser lain atau hubungi admin.'});
   const result=await affiliateSignupOperation({op,data,ip,secret});
-  if(result.cookie)res.setHeader('Set-Cookie','manasik_registration='+result.cookie+'; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=31536000');
+  // New free registration records are complete, but only admin-delivered
+  // private contest links establish a browser session. Never expose result.cookie.
+  if(result.status===200&&result.body?.ok===true&&result.body.next==='/affiliasi'){
+   return reply(result.status,{ok:true,adminDelivery:true,...(result.body.existing?{existing:true}:{})});
+  }
   return reply(result.status,result.body);
  }
  try{
@@ -40,6 +44,7 @@ export default async function handler(req,res){
   return reply(response.status===403?503:400,{error:response.status>=500||response.status===403?'Layanan belum tersedia.':String(result.message??'Permintaan gagal.').slice(0,180)});
  }
  if(result.error)return reply(429,{error:result.error});
+ if(op==='contest-redeem'&&(result.ok!==true||result.next!=='/affiliasi'||!/^[a-f0-9]{64}$/.test(String(result.secret??''))||result.memberAreaAccess!=='affiliate_only'))return reply(403,{error:'Magic Link Kontes tidak aktif. Hubungi admin.'});
  if((op==='magic-link'||op==='lookup')&&typeof result.href==='string'&&appOrigin(req.headers.host)){
   result.href=memberAccessUrl(result.href).href;
  }
