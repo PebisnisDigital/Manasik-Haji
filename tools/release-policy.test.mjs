@@ -143,13 +143,13 @@ test('manual invoice has selectable account and clipboard fallback',()=>{
 
 
 import vm from 'node:vm';
-test('KULWA referral landing is public, separate from the paid game and linked inside affiliate dashboard',async()=>{
+test('Legacy KULWA form is archived and contest referral is linked inside affiliate dashboard',async()=>{
  const html=fs.readFileSync(new URL('../public/kulwa.html',import.meta.url),'utf8');
  const aff=fs.readFileSync(new URL('../affiliate.html',import.meta.url),'utf8');
  const js=fs.readFileSync(new URL('../src/affiliatePage.ts',import.meta.url),'utf8');
  const admin=fs.readFileSync(new URL('../admin.html',import.meta.url),'utf8');
  assert.ok(html.includes('id="kulwaForm"'));assert.ok(html.includes('name="consent"'));
- assert.ok(aff.includes('id="copyKulwa"'));assert.ok(js.includes("APP_ORIGIN+'/kulwa/'"));
+ assert.ok(aff.includes('id="copyKulwa"'));assert.ok(js.includes("APP_ORIGIN+'/50juta/'"));assert.ok(js.includes('contest_enabled'));assert.ok(js.includes('contest_code'));
  assert.ok(admin.includes('id="kulwaAdminForm"'));
 });
 
