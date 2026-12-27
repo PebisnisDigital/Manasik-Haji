@@ -9,7 +9,7 @@ export function resolveAdminRoute(raw:string):{page:AdminPage;params:URLSearchPa
  const page=adminPages.find(p=>p===hash)??(Object.hasOwn(aliases,hash)?aliases[hash]:'overview');
  const params=new URLSearchParams(query??'');
  let nav:AdminNav='overview';
- if(page==='referrals'&&((params.get('tab')==='settings'&&params.get('section')==='contest')||(params.get('tab')==='members'&&params.get('type')==='contest')))nav='kulwa';
+ if(page==='referrals'&&((params.get('tab')==='settings'&&params.get('section')==='contest')||((params.get('tab')??'members')==='members'&&params.get('type')==='contest')))nav='kulwa';
  else if(page==='tickets'&&params.get('status')==='kulwa')nav='settings';
  else if(['participants','hajji-bonus','social-proof','kulwa-archive','kulwa-peserta','materikulwa'].includes(page))nav='settings';
  else nav=adminNav.find(p=>p===page)??'overview';

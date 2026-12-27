@@ -14,7 +14,7 @@ describe('AUTOJUALAN admin navigation',()=>{
  it('keeps legacy deep links, separates archive, contest and financial routes',()=>{
   for(const [hash,page,nav] of [
    ['#finance','payments','payments'],['#kulwa','kulwa','kulwa'],['#kontes','kulwa','kulwa'],
-   ['#referrals?tab=members&type=contest','referrals','kulwa'],
+   ['#referrals?tab=members&type=contest','referrals','kulwa'],['#referrals?type=contest','referrals','kulwa'],
    ['#referrals?tab=settings&section=contest','referrals','kulwa'],
    ['#referrals?tab=payout','referrals','referrals'],
    ['#referrals?tab=settings','referrals','referrals'],['#referrals?tab=transactions','referrals','referrals'],
