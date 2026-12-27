@@ -172,3 +172,14 @@ body.contestPage{margin:0;background:radial-gradient(ellipse 49% 35% at 50% 17%,
 .contestPage .contestDialog{width:min(520px,calc(100% - 32px))}
 .contestPage .contestModalScroll{grid-template-columns:minmax(0,1fr);gap:0;padding:52px clamp(16px,4vw,30px) 24px;align-items:start}
 @media(max-width:760px){.contestPage .contestDialog{width:calc(100% - 24px);max-width:520px}.contestPage .contestModalScroll{padding:48px 16px 20px}}
+
+/* Compact single-window signup. Allow keyboard/small-height access without a visible scrollbar. */
+.contestPage .contestModalScroll{padding:38px clamp(16px,4vw,26px) 18px;scrollbar-width:none;scrollbar-gutter:auto;gap:0}
+.contestPage .contestModalScroll::-webkit-scrollbar{display:none}
+.contestPage .contestDialog .contestFormTop h2{font-size:clamp(23px,3vw,29px);margin:0 36px 10px 0}
+.contestPage .contestDialog #contest-form{gap:4px}
+.contestPage .contestDialog #contest-form label{font-size:14px;line-height:1.25;margin-top:4px}
+.contestPage .contestDialog #contest-form input{min-height:40px;padding:7px 10px;font-size:16px}
+.contestPage .contestDialog .contestHint{font-size:11.5px;line-height:1.25;margin-bottom:1px}
+.contestPage .contestDialog #contest-submit{min-height:46px;margin-top:8px;font-size:16px}
+@media(max-height:500px){.contestPage .contestModalScroll{padding-top:30px;padding-bottom:10px}.contestPage .contestDialog .contestFormTop h2{font-size:23px;margin-bottom:6px}.contestPage .contestDialog #contest-form{gap:3px}.contestPage .contestDialog #contest-form label{margin-top:2px}.contestPage .contestDialog #contest-form input{min-height:36px;padding:5px 9px}.contestPage .contestDialog #contest-submit{min-height:40px;margin-top:5px}}
