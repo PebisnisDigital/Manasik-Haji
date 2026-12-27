@@ -229,7 +229,7 @@ async function bootAffiliate(){
   const back=document.querySelector<HTMLAnchorElement>('header a:last-child');if(back){back.href='/50juta';back.textContent='Kontes 50 Juta';}
   const brand=document.querySelector<HTMLAnchorElement>('header .brand');if(brand)brand.href='/member-area';
   const bottom=document.querySelector<HTMLAnchorElement>('main>a:last-child');if(bottom)bottom.hidden=true;
-  const privateArea=document.createElement('section');$('affiliateNotice').after(privateArea);mountContestPrivateAccess(privateArea,{showGroup:true});
+  const groupArea=document.createElement('section');$('affiliateNotice').after(groupArea);mountContestGroupAccess(groupArea);
   // A free affiliate does not get paid activation, CRM, KULWA, network or support shortcuts.
  }
  if(networkOnly){const {mountMemberNetwork}=await import('./memberNetwork.ts');mountMemberNetwork($('memberNetwork'),notice);return;}
