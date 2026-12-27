@@ -329,13 +329,17 @@ test('host kit API denies anonymous and non-admin requests and returns private m
  finally{globalThis.fetch=orig;if(oldUrl===undefined)delete process.env.VITE_SUPABASE_URL;else process.env.VITE_SUPABASE_URL=oldUrl;if(oldKey===undefined)delete process.env.VITE_SUPABASE_PUBLISHABLE_KEY;else process.env.VITE_SUPABASE_PUBLISHABLE_KEY=oldKey;}
 });
 
-test('KULWA has its own primary admin menu, not a duplicate in Lainnya',()=>{
+test('Kontes is primary and legacy KULWA is retained only in the archive',()=>{
  const html=fs.readFileSync(new URL('../admin.html',import.meta.url),'utf8');
  const nav=html.match(/<nav class="adminBottomNav"[\s\S]*?<\/nav>/)?.[0]||'';
  assert.match(nav,/href="#kulwa" data-admin-nav="kulwa"/);
- for(const id of ['kulwa','kulwa-peserta','materikulwa']){assert.match(html,new RegExp('id="'+id+'"'));assert.match(html,new RegExp('data-kulwa-nav="'+id+'"'));}
+ for(const id of ['kulwa','kulwa-archive','kulwa-peserta','materikulwa'])assert.match(html,new RegExp('id="'+id+'"'));
+ for(const id of ['kulwa-archive','kulwa-peserta','materikulwa'])assert.match(html,new RegExp('data-kulwa-nav="'+id+'"'));
+ assert.doesNotMatch(nav,/data-admin-nav="(?:kulwa-archive|kulwa-peserta|materikulwa)"/);
+ const contest=html.match(/<section id="kulwa"[^>]*>[\s\S]*?<\/section>/)?.[0]||'';
+ assert.match(contest,/Kontes 50 Juta/);assert.match(contest,/type=contest/);assert.doesNotMatch(contest,/kulwaAdminForm|materikulwa|kulwa-peserta/);
  const other=html.match(/<section id="settings"[\s\S]*?<\/section>/)?.[0]||'';
- assert.ok(!other.includes('href="#kulwa"'));assert.ok(!other.includes('href="#materikulwa"'));
+ assert.ok(!other.includes('href="#kulwa"'));assert.ok(!other.includes('href="#materikulwa"'));assert.ok(other.includes('href="#kulwa-archive"'));
  for(const id of ['kulwaAdminForm','kulwaAdminLeads','hostKitFrame'])assert.equal(html.split('id="'+id+'"').length,2);
 });
 
@@ -362,7 +366,7 @@ test('KULWA opens directly in focus view and navigates each of the 21 bubbles wi
  assert.equal(controls.position.textContent,'1 / 21');assert.equal(controls.prev.disabled,true);
  for(let i=0;i<21;i++){assert.equal(nodes.filter(n=>!n.hidden).length,1);assert.equal(nodes[i].hidden,false);assert.equal(groups.filter(g=>!g.hidden).length,1);if(i<20)controls.next.click();}
  assert.equal(controls.next.disabled,true);assert.equal(controls.position.textContent,'21 / 21');controls.prev.click();assert.equal(controls.position.textContent,'20 / 21');
- const html=fs.readFileSync(new URL('../admin.html',import.meta.url),'utf8');assert.match(html,/id="materikulwa" class="panel kulwaFocus"/);assert.match(html,/id="materikulwa"[\s\S]*?aria-label="Menu Kontes 50 Juta dan arsip KULWA lama"/);const css=fs.readFileSync(new URL('../src/admin.css',import.meta.url),'utf8');assert.doesNotMatch(css,/#materikulwa\.kulwaFocus[^\n]*position:fixed/);
+ const html=fs.readFileSync(new URL('../admin.html',import.meta.url),'utf8');assert.match(html,/id="materikulwa" class="panel kulwaFocus"/);assert.match(html,/id="materikulwa"[\s\S]*?aria-label="Arsip KULWA"/);const css=fs.readFileSync(new URL('../src/admin.css',import.meta.url),'utf8');assert.doesNotMatch(css,/#materikulwa\.kulwaFocus[^\n]*position:fixed/);
 });
 
 test('Autojualan is not available to signed-out visitors at any page alias',async()=>{
@@ -859,3 +863,4 @@ test('50juta canonical contest preserves legacy referral codes and activation fl
   assert.equal(classify(new URL(live+'/member-area')).protected,true);
  }finally{for(const k of keys)if(old[k]===undefined)delete process.env[k];else process.env[k]=old[k];}
 });
+

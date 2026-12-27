@@ -134,8 +134,8 @@ export function mountTicketAdmin(onDashboard?:(loaded:boolean)=>void){
    priceForm.onsubmit=async ev=>{ev.preventDefault();const b=priceForm.querySelector('button')!;if(s.schedule?.enabled&&!confirm('Simpan harga manual dan hentikan jadwal kenaikan otomatis?'))return;b.disabled=true;await run('pricing-save',{price:Number(price.value)});b.disabled=false;};dialog.append(priceForm);
    const schedule=s.schedule;
    if(schedule){
-    const box=document.createElement('section');box.className='priceScheduleAdmin';
-    const title=document.createElement('h3');title.textContent='Kenaikan harga otomatis';box.append(title);
+    const box=document.createElement('details');box.className='priceScheduleAdmin';box.open=!!schedule.enabled;
+    const title=document.createElement('summary');title.textContent='Kenaikan harga otomatis';box.append(title);
     const when=(v:string)=>new Intl.DateTimeFormat('id-ID',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Jakarta'}).format(new Date(v))+' WIB';
     const summary=paragraph(schedule.enabled?(schedule.next_at&&schedule.next_price!==null?'Aktif · '+money(schedule.next_price)+' pada '+when(schedule.next_at):'Batas harga tercapai.'):'Nonaktif');summary.className='priceScheduleSummary';box.append(summary);
     const schedForm=document.createElement('form');schedForm.className='priceScheduleForm';
