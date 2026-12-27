@@ -126,6 +126,88 @@ function renderContestInvite(a:Referral){
  count.hidden=!(typeof invited==='number'&&Number.isSafeInteger(invited)&&invited>=0);
  count.textContent=count.hidden?'':'Pendaftar melalui link kontes: '+invited;
 }
+
+/** Free contest participants receive only public promotional assets and their own
+ * server-issued links, never the paid members' Bank Konten or automation APIs. */
+function renderContestPromotion(a:Referral,active:boolean,paidLink:string,paidReady:boolean){
+ if(!affiliateFree)return;
+ const parent=$('affiliatePromotion');
+ let section=document.getElementById('contestPromoMaterials');
+ if(!section){
+  section=document.createElement('section');section.id='contestPromoMaterials';section.className='affiliateSetting';
+  crmAnchor.before(section);
+ }
+ section.replaceChildren();
+ const make=<K extends keyof HTMLElementTagNameMap>(tag:K,value='')=>{const n=document.createElement(tag);n.textContent=value;return n;};
+ const title=make('h2','Bahan Promosi');section.append(title,make('p','Pilih konten, salin, lalu posting ke Status WA, grup atau Threads.'));
+ const status=make('p');status.className='contestCopyStatus';status.setAttribute('role','status');status.setAttribute('aria-live','polite');section.append(status);
+ const promoCode=typeof a.contest_code==='string'?a.contest_code:'';
+ const contestReady=active&&a.contest_enabled===true&&/^[a-z0-9][a-z0-9-]{2,29}$/i.test(promoCode);
+ const contestLink=contestReady?APP_ORIGIN+'/50juta/'+encodeURIComponent(promoCode.toUpperCase()):'';
+ const groups=[
+  {heading:'Ajak ikut Kontes 50 Juta',link:contestLink,ready:contestReady,items:[
+   ['Status WA','Pengen mulai belajar bisnis online tapi bingung mau jual apa? Yuk ikut Kontes 50 Juta. Belajar affiliate dari nol, langsung praktek. Daftarnya gratis.'],
+   ['Threads','Kalau ada tempat belajar jualan online tanpa harus punya produk sendiri, kamu mau coba nggak? Ada Kontes 50 Juta, belajar promosi bareng. Gratis ikut.'],
+   ['Grup WhatsApp','Buat yang lagi cari kesibukan produktif dari HP, yuk belajar affiliate bareng di Kontes 50 Juta. Kita praktek promosi AUTOJUALAN dan belajar cara mendapatkan komisi dari penjualan.']
+  ]},
+  {heading:'Promosikan AUTOJUALAN',link:paidLink,ready:active&&paidReady,items:[
+   ['Status WA','Punya WhatsApp tapi belum tahu cara memanfaatkannya buat bisnis? AUTOJUALAN adalah program affiliate dengan bantuan tim dalam menyiapkan konten dan penjualan. Cek cara kerjanya.'],
+   ['Threads','Banyak orang pengen mulai affiliate, tapi mentok di waktu buat konten. Di AUTOJUALAN, tim membantu proses konten dan closing. Penasaran cara kerjanya?'],
+   ['Grup WhatsApp','Kalau ingin mulai mengenal bisnis affiliate, ada AUTOJUALAN. Siapkan akun yang didukung, tim bantu konten dan penjualan. Komisi mengikuti penjualan yang terverifikasi. Lihat programnya di sini.']
+  ]}
+ ];
+ for(const g of groups){
+  const group=make('div');group.className='contestPromoGroup';group.append(make('h3',g.heading));
+  if(!g.ready)group.append(make('p',g===groups[0]?'Link kontes belum aktif. Hubungi admin.':'Aktifkan kupon induk sebelum membagikan promosi AUTOJUALAN.'));
+  for(const [channel,body] of g.items){
+   const card=make('article');card.className='contestPromoCard';card.append(make('strong',channel));
+   const caption=body+(g.ready?'\n\n'+g.link+'\n(Link affiliate saya)':'');
+   const preview=make('p',caption);preview.className='contestPromoCaption';
+   const button=make('button','Salin bahan promosi');button.type='button';button.className='primary';button.disabled=!g.ready;
+   button.onclick=async()=>{
+    try{await navigator.clipboard.writeText(caption);status.textContent='Bahan promosi disalin beserta link kamu.';button.textContent='Disalin!';window.setTimeout(()=>{if(button.isConnected)button.textContent='Salin bahan promosi';},1600);}
+    catch{const sel=window.getSelection();const range=document.createRange();range.selectNodeContents(preview);sel?.removeAllRanges();sel?.addRange(range);status.textContent='Teks dipilih. Salin secara manual.';}
+   };
+   card.append(preview,button);group.append(card);
+  }
+  if(g===groups[0]){
+   const poster=make('a','Unduh poster Kontes 50 Juta');poster.href='/kontes-media/50-juta.png';poster.download='Kontes-50-Juta.png';poster.className='contestPosterDownload';group.append(poster);
+  }
+  section.append(group);
+ }
+}
+function mountContestDashboardStyle(){
+ const s=document.createElement('style');s.textContent=`
+ body.contestAffiliateDashboard{background:#101010;color:#f7f7f7;min-height:100dvh}
+ body.contestAffiliateDashboard header{background:#080808;color:#fff;border-bottom:1px solid #303030}
+ body.contestAffiliateDashboard header .brand span,body.contestAffiliateDashboard #affiliateOverline{color:#ffea00}
+ body.contestAffiliateDashboard main.panel.login{width:min(760px,calc(100% - 24px));max-width:none;margin:24px auto;background:#181818;color:#fff;border:1px solid #393939;box-shadow:none;border-radius:12px;padding:clamp(14px,3vw,26px)}
+ body.contestAffiliateDashboard #affiliateHeading{font-size:clamp(29px,5vw,40px)}
+ body.contestAffiliateDashboard #affiliateNotice,body.contestAffiliateDashboard .muted,body.contestAffiliateDashboard #affiliateTerms{color:#d1d1d1}
+ body.contestAffiliateDashboard #affiliatePromotion>.affiliateSetting{border-color:#393939;padding:16px 0}
+ body.contestAffiliateDashboard #affiliatePromotion :is(label,h3),body.contestAffiliateDashboard .affiliateCount,body.contestAffiliateDashboard .affiliateCodeValue{color:#fff}
+ body.contestAffiliateDashboard #affiliatePromotion .affiliateLinkValue{color:#ffea00;background:#111;border-color:#454545;font-size:14px}
+ body.contestAffiliateDashboard #affiliatePromotion :is(input,select){background:#fff;border:1px solid #b5b5b5;color:#111;font-size:16px}
+ body.contestAffiliateDashboard #affiliatePromotion button{min-height:44px;font-size:14px;border-color:#ffea00}
+ body.contestAffiliateDashboard #affiliatePromotion button.primary{background:#ffea00;color:#111;font-weight:800}
+ body.contestAffiliateDashboard #affiliatePromotion button.secondary{color:#fff;background:#252525;border-color:#555}
+ body.contestAffiliateDashboard #affiliatePromotion button:disabled{opacity:.55}
+ body.contestAffiliateDashboard #contestPromoMaterials{display:grid;gap:12px}
+ body.contestAffiliateDashboard #contestPromoMaterials h2{margin:0;font-size:24px}
+ body.contestAffiliateDashboard .contestPromoGroup{display:grid;gap:10px;margin-top:8px}
+ body.contestAffiliateDashboard .contestPromoGroup>h3{font-size:17px!important}
+ body.contestAffiliateDashboard .contestPromoCard{display:grid;gap:10px;border:1px solid #424242;padding:14px;border-radius:8px;background:#202020;min-width:0}
+ body.contestAffiliateDashboard .contestPromoCard strong{color:#ffea00;font-size:14px}
+ body.contestAffiliateDashboard .contestPromoCaption{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.55;user-select:text}
+ body.contestAffiliateDashboard .contestPosterDownload{padding:12px;border:1px solid #555;border-radius:7px;color:#ffea00;font-weight:700;text-align:center;text-decoration:none}
+ body.contestAffiliateDashboard .contestCopyStatus:empty{display:none}
+ body.contestAffiliateDashboard #affiliateCommission .commissionSummary article{background:#202020;border-color:#444}
+ body.contestAffiliateDashboard #affiliateCommission .commissionSummary :is(span,small){color:#ccc}
+ body.contestAffiliateDashboard #affiliateCommission .commissionSummary strong{color:#ffea00}
+ body.contestAffiliateDashboard :is(a,button,input,select):focus-visible{outline:2px solid #ffea00;outline-offset:3px}
+ `;document.head.append(s);
+}
+
 let kulwaGeneration=0;
 // Historical KULWA records stay tied to their original source, not registrations in the new contest.
 async function loadLegacyKulwaStats(a:Referral){
@@ -152,6 +234,7 @@ function render(a:Referral){if(!commissionOnly)renderContestInvite(a);if(fullVie
  $('affiliateCode').textContent=a.eligible?a.code:'Belum aktif';$('affiliateLink').textContent=a.eligible?url.href:'';
  copyCode.disabled=copyLink.disabled=!active;copyCode.onclick=()=>void copy(coupon);copyLink.onclick=()=>void copy(url.href);
  parentCoupons=a.parent_coupons??[];commissionPercent=a.commission_percent;parentField.replaceChildren(new Option('Pilih kupon induk',''));for(const p of parentCoupons)parentField.add(new Option(p.code+' · '+(p.kind==='percent'?p.value+'%':money(p.discount)),p.code));parentField.value=a.parent_coupon_code??'';previewParent();$('affiliateTerms').textContent=parentField.value?'Induk aktif: '+parentField.value+' · Potongan '+money(a.discount):'Kupon induk belum aktif. Pilih kupon induk sebelum membagikan kode.';copyCode.disabled=copyLink.disabled=!active||!parentField.value;
+ if(affiliateFree)renderContestPromotion(a,active,url.href,Boolean(parentField.value));
  $('affiliateCount').textContent=a.referrals+' pendaftar · '+a.paid_referrals+' lunas';$('affiliateEarned').textContent=money(a.wallet?.earned??a.earned);
  if(affiliateOnly){setEditAvailability(active);return;}
  const w=a.wallet??{earned:a.earned,paid:0,reserved:0,available:0,shortfall:0},min=a.payout_minimum??50000;
@@ -221,7 +304,7 @@ async function bootAffiliate(){
   catch(e){notice.textContent=e instanceof Error?e.message:'Akses affiliate gagal. Buka kembali Magic Link dari admin.';return;}
  }
  if(affiliateFree){
-  document.body.dataset.affiliateView='affiliate-free';document.body.classList.add('contestAffiliateDashboard');
+  document.body.dataset.affiliateView='affiliate-free';document.body.classList.add('contestAffiliateDashboard');mountContestDashboardStyle();
   document.title='Affiliate AUTOJUALAN · Kontes 50 Juta';
   $('affiliateHeading').textContent='Affiliate Saya';$('affiliateOverline').textContent='KONTES 50 JUTA';
   const back=document.querySelector<HTMLAnchorElement>('header a:last-child');if(back){back.href='/50juta';back.textContent='Kontes 50 Juta';}
