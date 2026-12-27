@@ -20,9 +20,19 @@ function node<K extends keyof HTMLElementTagNameMap>(tag:K,text=''){const el=doc
 export type AffiliateDashboardSnapshot={active:number|null;earned:number|null;paid:number|null;reserved:number|null;available:number|null};
 export function mountReferralAdmin(onDashboard?:(snapshot?:AffiliateDashboardSnapshot)=>void){
  const f=document.getElementById('referralSettings') as HTMLFormElement,n=document.getElementById('referralNotice')!,t=document.getElementById('referralTotals')!;
- const settings=document.createElement('fieldset');settings.innerHTML='<legend>Pengaturan pencairan</legend><label><input type="checkbox" name="payout_enabled"> Buka pengajuan pencairan</label><label>Minimum pencairan (Rp)<input type="number" name="payout_minimum" min="1000" max="100000000" step="1" required value="50000"></label><p class="muted">Transfer manual. Saldo ditahan sampai selesai atau ditolak.</p>';f.insertBefore(settings,f.querySelector('button'));
- const paidRate=f.elements.namedItem('commission_percent') as HTMLInputElement;const paidLabel=paidRate.closest('label');if(paidLabel?.firstChild?.nodeType===Node.TEXT_NODE)paidLabel.firstChild.textContent='Komisi Affiliate Berbayar (%)';const freeRate=node('label','Komisi Affiliate Kontes (%)');const input=node('input');input.type='number';input.name='free_commission_percent';input.min='0';input.max='50';input.step='1';input.placeholder='Belum diatur';freeRate.append(input);f.insertBefore(freeRate,settings);const freeHelp=node('small','Kosong: pendaftaran/link Affiliate Kontes belum aktif. Isi 0–50% untuk penjualan terverifikasi.');f.insertBefore(freeHelp,settings);
- const contestGroup=node('label','Link Grup Kontes 50 Juta');const groupInput=node('input');groupInput.type='url';groupInput.name='contest_group_url';groupInput.placeholder='https://chat.whatsapp.com/...';groupInput.autocomplete='off';groupInput.spellcheck=false;contestGroup.append(groupInput);f.insertBefore(contestGroup,settings);
+ const paidRate=f.elements.namedItem('commission_percent') as HTMLInputElement;
+ const paidLabel=paidRate.closest('label')!;paidLabel.firstChild!.textContent='Affiliate Berbayar (%)';
+ const enabled=f.elements.namedItem('enabled') as HTMLInputElement,enabledLabel=enabled.closest('label')!;
+ const saveButton=f.querySelector('button')!;saveButton.textContent='Simpan pengaturan';
+ const freeRate=node('label','Affiliate Gratis / Kontes (%)');const input=node('input');input.type='number';input.name='free_commission_percent';input.min='0';input.max='50';input.step='1';input.placeholder='Belum diatur';freeRate.append(input);
+ const freeHelp=node('small','Kosong = komisi penjualan affiliate gratis nonaktif.');freeHelp.id='freeCommissionHelp';input.setAttribute('aria-describedby',freeHelp.id);freeRate.append(freeHelp);
+ const rates=node('div');rates.className='affiliateSettingsGrid';rates.append(paidLabel,freeRate);
+ const commission=node('section');commission.className='affiliateSettingsSection';commission.append(node('h3','Komisi Affiliate'),rates,enabledLabel);
+ const contestGroup=node('label','Link Grup WhatsApp');const groupInput=node('input');groupInput.type='url';groupInput.name='contest_group_url';groupInput.placeholder='https://chat.whatsapp.com/...';groupInput.autocomplete='off';groupInput.spellcheck=false;contestGroup.append(groupInput);
+ const contest=node('section');contest.className='affiliateSettingsSection';contest.append(node('h3','Kontes 50 Juta'),contestGroup);
+ const settings=node('section');settings.className='affiliateSettingsSection';settings.innerHTML='<h3>Pencairan Komisi</h3><div class="affiliateSettingsGrid"><label class="check"><input type="checkbox" name="payout_enabled"> Buka pengajuan pencairan</label><label>Minimum pencairan (Rp)<input type="number" name="payout_minimum" min="1000" max="100000000" step="1" required value="50000"></label></div>';
+ const actions=node('div');actions.className='affiliateSettingsActions';actions.append(saveButton);
+ f.classList.remove('bankSettings');f.classList.add('affiliateSettingsForm');f.replaceChildren(commission,contest,settings,actions);
  const list=node('div'),payout=node('div'),overview=node('div'),tabs=node('nav'),settingsPanel=node('div'),commandPanel=node('div');
  list.className=payout.className=settingsPanel.className=commandPanel.className='affiliateWorkspace';overview.className='affiliateOverview';tabs.className='affiliateTabs';tabs.setAttribute('aria-label','Menu pengelolaan affiliate');
  const root=f.closest('#referrals')!;const title=root.querySelector('h2');if(title)title.textContent='Affiliate AUTOJUALAN';const intro=title?.nextElementSibling;if(intro)intro.textContent='Komisi mengikuti kupon terakhir, dari harga setelah diskon dan pembayaran terverifikasi.';
@@ -30,6 +40,20 @@ export function mountReferralAdmin(onDashboard?:(snapshot?:AffiliateDashboardSna
  f.before(tabs,list,payout,commandPanel,settingsPanel);tabs.before(n);payout.append(overview);
  const styles=node('style');styles.textContent=`
  #referrals{min-width:0}#referrals .affiliateWorkspace[hidden],#referrals .affiliateOverview[hidden]{display:none!important}
+ #referrals .affiliateSettingsForm{display:grid;gap:0;max-width:820px;margin:0;min-width:0}
+ #referrals .affiliateSettingsSection{display:grid;gap:12px;min-width:0;padding:16px 0;border-bottom:1px solid var(--admin-border)}
+ #referrals .affiliateSettingsSection:first-child{padding-top:0}
+ #referrals .affiliateSettingsSection h3{margin:0;font-size:16px;line-height:1.25;font-weight:750;color:var(--admin-text)}
+ #referrals .affiliateSettingsGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+ #referrals .affiliateSettingsForm label{display:grid;gap:5px;font-size:13px;font-weight:650;min-width:0;line-height:1.4;color:var(--admin-text)}
+ #referrals .affiliateSettingsForm input:not([type=checkbox]){box-sizing:border-box;width:100%;min-width:0;min-height:42px;padding:8px 11px;font-size:15px}
+ #referrals .affiliateSettingsForm input[type=number]{font-variant-numeric:tabular-nums}
+ #referrals .affiliateSettingsForm label.check{display:flex;gap:8px;align-items:center;min-height:32px}
+ #referrals .affiliateSettingsForm .check input{width:18px;height:18px;min-height:0;flex:0 0 18px;margin:0}
+ #referrals .affiliateSettingsForm small{font-size:11px;font-weight:400;color:var(--admin-muted);line-height:1.35}
+ #referrals .affiliateSettingsActions{display:flex;justify-content:flex-start;padding-top:14px}
+ #referrals .affiliateSettingsActions button{padding:10px 22px;min-height:42px}
+ @media(max-width:640px){#referrals .affiliateSettingsGrid{grid-template-columns:minmax(0,1fr);gap:10px}#referrals .affiliateSettingsForm input:not([type=checkbox]){font-size:16px}#referrals .affiliateSettingsActions button{width:100%}}
  #referrals .affiliateOverview{margin:20px 0}#referrals .affiliateFinanceGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
  #referrals .affiliateMetric{min-width:0;padding:15px;border:1px solid #b99a5444;border-radius:12px;background:#b99a5408}
  #referrals .affiliatePriorities{margin:14px 0}#referrals button.affiliatePriority{display:block;text-align:left;color:inherit;cursor:pointer;white-space:normal}#referrals button.affiliatePriority[aria-pressed=true]{border-color:#d6b66c;background:#b99a5420}#referrals button.affiliatePriority small:last-child{display:block;margin-top:6px;line-height:1.4}
@@ -98,7 +122,7 @@ export function mountReferralAdmin(onDashboard?:(snapshot?:AffiliateDashboardSna
  function cell(row:HTMLTableRowElement,value:string,cls=''){const td=node('td',value);td.className=cls;td.setAttribute('role','cell');row.setAttribute('role','row');row.append(td);return td;}
  function labelTableRows(body:HTMLTableSectionElement){const headers=JSON.parse(body.dataset.headers??'[]') as string[];for(const row of Array.from(body.rows))for(const [index,td] of Array.from(row.cells).entries())td.dataset.label=headers[index]??'';}
  function chip(label:string,state:string){const badge=node('span',label);badge.className='affStatus';badge.dataset.state=state;return badge;}
- let active=false,epoch=0,commandLoaded=false;let search='',filter='all',typeFilter='all',sort='earned';let currentConfig:Config|null=null;let page=0;const pageSize=20;const commandAnchor=node('span');commandAnchor.hidden=true;commandPanel.append(commandAnchor);const command=mountAffiliateCommand(commandAnchor,id=>{search=id;filter='all';typeFilter='all';page=0;showView('members');if(currentConfig)render(currentConfig);list.scrollIntoView({block:'start'});});settingsPanel.append(f,t);const help=node('p','Pencairan dilakukan melalui transfer manual dan dicatat setelah berhasil.');help.className='muted';settingsPanel.append(help);const field=(name:string)=>f.elements.namedItem(name) as HTMLInputElement;
+ let active=false,epoch=0,commandLoaded=false;let search='',filter='all',typeFilter='all',sort='earned';let currentConfig:Config|null=null;let page=0;const pageSize=20;const commandAnchor=node('span');commandAnchor.hidden=true;commandPanel.append(commandAnchor);const command=mountAffiliateCommand(commandAnchor,id=>{search=id;filter='all';typeFilter='all';page=0;showView('members');if(currentConfig)render(currentConfig);list.scrollIntoView({block:'start'});});settingsPanel.append(f);t.remove();const field=(name:string)=>f.elements.namedItem(name) as HTMLInputElement;
  showView(selected);
  const payoutInbox=createPayoutInbox(true,async id=>{if(!active)throw Error('Sesi admin tidak aktif.');const ep=epoch;const c=await rpc('payout-notification-read',{through_id:id});if(!active||ep!==epoch)return;if(currentConfig)currentConfig.payout_inbox=c.payout_inbox;tabButtons[2].textContent='Pencairan'+(c.payout_inbox?.unread?' ('+c.payout_inbox.unread+')':'');return c.payout_inbox;},async()=>{if(!active)throw Error('Sesi admin tidak aktif.');const ep=epoch;const c=await rpc('get');if(!active||ep!==epoch)return;if(currentConfig)currentConfig.payout_inbox=c.payout_inbox;tabButtons[2].textContent='Pencairan'+(c.payout_inbox?.unread?' ('+c.payout_inbox.unread+')':'');return c.payout_inbox;},()=>{showView('payout');void load();});
  function financeHeader(label='Ringkasan komisi'){const head=node('div');head.className='affiliateSectionHeader';const title=node('h3',label);const reload=node('button','Muat ulang');reload.type='button';reload.className='secondary';reload.onclick=()=>void load();head.append(title,reload);return head;}
