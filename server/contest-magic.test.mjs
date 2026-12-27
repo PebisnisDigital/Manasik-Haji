@@ -34,9 +34,9 @@ test('cross-origin redeem is rejected before RPC',async()=>{
 test('migration fences free links from paid sessions and contact-only recovery',()=>{
  const sql=readFileSync(new URL('./autojualan-contest-magic.sql',import.meta.url),'utf8');
  assert.match(sql,/auth\.uid\(\).*?/);assert.match(sql,/raw_app_meta_data->>'manasik_superadmin'='true'/);
- assert.match(sql,/UPDATE hajji_ticket_private\.contest_magic_links SET revoked=true/);
- assert.match(sql,/JOIN hajji_ticket_private\.contest_magic_sessions s ON s\.link_hash=l\.token_hash/);
+ assert.match(sql,/UPDATE hajji_ticket_private\.contest_admin_magic_links SET revoked=true/);
+ assert.match(sql,/JOIN hajji_ticket_private\.contest_admin_magic_sessions s ON s\.link_hash=l\.token_hash/);
  assert.match(sql,/s\.expires_at>now\(\) AND NOT l\.revoked AND hajji_ticket_private\.contest_free_access\(rr\.id\)/);
  assert.match(sql,/IF contest_session THEN[\s\S]*?IF op NOT IN \('coupon','affiliate'/);
- assert.match(sql,/Contacts alone do not recover a contest account/);assert.match(sql,/REVOKE ALL ON hajji_ticket_private\.contest_magic_links/);
+ assert.match(sql,/Contacts alone do not recover a contest account/);assert.match(sql,/REVOKE ALL ON hajji_ticket_private\.contest_admin_magic_links/);
 });

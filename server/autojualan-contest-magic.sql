@@ -1,38 +1,38 @@
 -- Admin-issued reusable private Magic Link for Kontes 50 Juta.
 -- No paid link mutation, payment status change, email or contact-only login.
-CREATE TABLE IF NOT EXISTS hajji_ticket_private.contest_magic_links(
+CREATE TABLE IF NOT EXISTS hajji_ticket_private.contest_admin_magic_links(
  token_hash text PRIMARY KEY CHECK(token_hash ~ '^[a-f0-9]{64}$'),
  registration_id text NOT NULL REFERENCES hajji_ticket_private.registrations(id) ON DELETE CASCADE,
  issued_by uuid NOT NULL,
  created_at timestamptz NOT NULL DEFAULT now(),
  revoked boolean NOT NULL DEFAULT false
 );
-CREATE UNIQUE INDEX IF NOT EXISTS contest_magic_one_active ON hajji_ticket_private.contest_magic_links(registration_id) WHERE NOT revoked;
-CREATE TABLE IF NOT EXISTS hajji_ticket_private.contest_magic_sessions(
+CREATE UNIQUE INDEX IF NOT EXISTS contest_admin_magic_one_active ON hajji_ticket_private.contest_admin_magic_links(registration_id) WHERE NOT revoked;
+CREATE TABLE IF NOT EXISTS hajji_ticket_private.contest_admin_magic_sessions(
  secret_hash text PRIMARY KEY CHECK(secret_hash ~ '^[a-f0-9]{64}$'),
- link_hash text NOT NULL REFERENCES hajji_ticket_private.contest_magic_links(token_hash) ON DELETE CASCADE,
+ link_hash text NOT NULL REFERENCES hajji_ticket_private.contest_admin_magic_links(token_hash) ON DELETE CASCADE,
  created_at timestamptz NOT NULL DEFAULT now(),
  expires_at timestamptz NOT NULL DEFAULT now()+interval '365 days'
 );
-CREATE INDEX IF NOT EXISTS contest_magic_session_link ON hajji_ticket_private.contest_magic_sessions(link_hash);
-CREATE TABLE IF NOT EXISTS hajji_ticket_private.contest_magic_required(
+CREATE INDEX IF NOT EXISTS contest_admin_magic_session_link ON hajji_ticket_private.contest_admin_magic_sessions(link_hash);
+CREATE TABLE IF NOT EXISTS hajji_ticket_private.contest_admin_magic_required(
  registration_id text PRIMARY KEY REFERENCES hajji_ticket_private.registrations(id) ON DELETE CASCADE,
  created_at timestamptz NOT NULL DEFAULT now()
 );
-ALTER TABLE hajji_ticket_private.contest_magic_links ENABLE ROW LEVEL SECURITY;
-ALTER TABLE hajji_ticket_private.contest_magic_sessions ENABLE ROW LEVEL SECURITY;
-ALTER TABLE hajji_ticket_private.contest_magic_required ENABLE ROW LEVEL SECURITY;
-REVOKE ALL ON hajji_ticket_private.contest_magic_links,hajji_ticket_private.contest_magic_sessions,hajji_ticket_private.contest_magic_required FROM PUBLIC,anon,authenticated;
-CREATE OR REPLACE FUNCTION hajji_ticket_private.mark_new_contest_magic_required()
+ALTER TABLE hajji_ticket_private.contest_admin_magic_links ENABLE ROW LEVEL SECURITY;
+ALTER TABLE hajji_ticket_private.contest_admin_magic_sessions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE hajji_ticket_private.contest_admin_magic_required ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON hajji_ticket_private.contest_admin_magic_links,hajji_ticket_private.contest_admin_magic_sessions,hajji_ticket_private.contest_admin_magic_required FROM PUBLIC,anon,authenticated;
+CREATE OR REPLACE FUNCTION hajji_ticket_private.mark_new_contest_admin_magic_required()
  RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $fn$
  BEGIN
-  INSERT INTO hajji_ticket_private.contest_magic_required(registration_id) VALUES(NEW.registration_id) ON CONFLICT DO NOTHING;
+  INSERT INTO hajji_ticket_private.contest_admin_magic_required(registration_id) VALUES(NEW.registration_id) ON CONFLICT DO NOTHING;
   RETURN NEW;
  END $fn$;
-REVOKE ALL ON FUNCTION hajji_ticket_private.mark_new_contest_magic_required() FROM PUBLIC,anon,authenticated;
-DROP TRIGGER IF EXISTS contest_magic_required_on_enrollment ON hajji_ticket_private.contest_enrollments;
-CREATE TRIGGER contest_magic_required_on_enrollment AFTER INSERT ON hajji_ticket_private.contest_enrollments
- FOR EACH ROW EXECUTE FUNCTION hajji_ticket_private.mark_new_contest_magic_required();
+REVOKE ALL ON FUNCTION hajji_ticket_private.mark_new_contest_admin_magic_required() FROM PUBLIC,anon,authenticated;
+DROP TRIGGER IF EXISTS contest_admin_magic_required_on_enrollment ON hajji_ticket_private.contest_enrollments;
+CREATE TRIGGER contest_admin_magic_required_on_enrollment AFTER INSERT ON hajji_ticket_private.contest_enrollments
+ FOR EACH ROW EXECUTE FUNCTION hajji_ticket_private.mark_new_contest_admin_magic_required();
 CREATE OR REPLACE FUNCTION hajji_ticket_private.contest_magic_role(r hajji_ticket_private.registrations)
  RETURNS jsonb LANGUAGE sql STABLE SET search_path='' AS $fn$
  SELECT jsonb_build_object('registration',jsonb_build_object('id',(r).id,'name',(r).name,'program',(r).program,'avatar',(r).avatar,'status',(r).status,'access_suspended',false),
@@ -60,12 +60,12 @@ CREATE OR REPLACE FUNCTION hajji_ticket_private.contest_magic_admin(op text,data
   END IF;
   -- Explicit admin issuance/revocation also fences any older browser-only
   -- access for this registration. No global revocation or change of invoice.
-  INSERT INTO hajji_ticket_private.contest_magic_required(registration_id) VALUES(r.id) ON CONFLICT DO NOTHING;
-  UPDATE hajji_ticket_private.contest_magic_links SET revoked=true WHERE registration_id=r.id AND NOT revoked;
+  INSERT INTO hajji_ticket_private.contest_admin_magic_required(registration_id) VALUES(r.id) ON CONFLICT DO NOTHING;
+  UPDATE hajji_ticket_private.contest_admin_magic_links SET revoked=true WHERE registration_id=r.id AND NOT revoked;
   INSERT INTO hajji_ticket_private.audit(actor,action,registration_id) VALUES(u,'contest-magic-'||op,r.id);
   IF op='revoke' THEN RETURN jsonb_build_object('ok',true); END IF;
   tok:=hajji_ticket_private.random_token();
-  INSERT INTO hajji_ticket_private.contest_magic_links(token_hash,registration_id,issued_by) VALUES(hajji_ticket_private.hash(tok),r.id,u);
+  INSERT INTO hajji_ticket_private.contest_admin_magic_links(token_hash,registration_id,issued_by) VALUES(hajji_ticket_private.hash(tok),r.id,u);
   SELECT contest_group_url INTO grp FROM hajji_ticket_private.referral_settings WHERE id;
   RETURN jsonb_build_object('ok',true,'href','https://autojualan.biz.id/akses-member.html?access=contest#token='||tok,
     'group_url',CASE WHEN grp ~ '^https://chat[.]whatsapp[.]com/[A-Za-z0-9]{16,64}$' THEN grp ELSE NULL END);
@@ -99,23 +99,23 @@ begin
   IF jsonb_typeof(data) IS DISTINCT FROM 'object' OR coalesce(data->>'token','') !~ '^[a-f0-9]{64}$' THEN
    RETURN jsonb_build_object('status','denied');
   END IF;
-  SELECT rr.* INTO r FROM hajji_ticket_private.registrations rr JOIN hajji_ticket_private.contest_magic_links l ON l.registration_id=rr.id
+  SELECT rr.* INTO r FROM hajji_ticket_private.registrations rr JOIN hajji_ticket_private.contest_admin_magic_links l ON l.registration_id=rr.id
    WHERE l.token_hash=hajji_ticket_private.hash(data->>'token') AND NOT l.revoked AND hajji_ticket_private.contest_free_access(rr.id) AND EXISTS(SELECT 1 FROM hajji_ticket_private.affiliate_members m WHERE m.registration_id=rr.id AND m.active AND m.approved_at IS NOT NULL);
   IF r.id IS NULL THEN RETURN jsonb_build_object('status','denied'); END IF;
   -- Registration lock serializes issuance/revocation and redemption.
   SELECT * INTO r FROM hajji_ticket_private.registrations WHERE id=r.id FOR UPDATE;
   IF NOT hajji_ticket_private.contest_free_access(r.id) OR NOT EXISTS(SELECT 1 FROM hajji_ticket_private.affiliate_members m WHERE m.registration_id=r.id AND m.active AND m.approved_at IS NOT NULL) OR NOT EXISTS(
-   SELECT 1 FROM hajji_ticket_private.contest_magic_links l WHERE l.registration_id=r.id AND l.token_hash=hajji_ticket_private.hash(data->>'token') AND NOT l.revoked)
+   SELECT 1 FROM hajji_ticket_private.contest_admin_magic_links l WHERE l.registration_id=r.id AND l.token_hash=hajji_ticket_private.hash(data->>'token') AND NOT l.revoked)
    THEN RETURN jsonb_build_object('status','denied'); END IF;
   newsecret=hajji_ticket_private.random_token();
-  INSERT INTO hajji_ticket_private.contest_magic_sessions(secret_hash,link_hash)
+  INSERT INTO hajji_ticket_private.contest_admin_magic_sessions(secret_hash,link_hash)
    VALUES(hajji_ticket_private.hash(newsecret),hajji_ticket_private.hash(data->>'token'));
   RETURN hajji_ticket_private.contest_magic_role(r)||jsonb_build_object('ok',true,'next','/affiliasi','secret',newsecret);
  END IF;
  if secret~'^[a-f0-9]{64}$' then
   SELECT rr.* INTO r FROM hajji_ticket_private.registrations rr
-   JOIN hajji_ticket_private.contest_magic_links l ON l.registration_id=rr.id
-   JOIN hajji_ticket_private.contest_magic_sessions s ON s.link_hash=l.token_hash
+   JOIN hajji_ticket_private.contest_admin_magic_links l ON l.registration_id=rr.id
+   JOIN hajji_ticket_private.contest_admin_magic_sessions s ON s.link_hash=l.token_hash
    WHERE s.secret_hash=hajji_ticket_private.hash(secret) AND s.expires_at>now() AND NOT l.revoked AND hajji_ticket_private.contest_free_access(rr.id) AND EXISTS(SELECT 1 FROM hajji_ticket_private.affiliate_members m WHERE m.registration_id=rr.id AND m.active AND m.approved_at IS NOT NULL);
   contest_session:=r.id IS NOT NULL;
   if not contest_session then select * into r from hajji_ticket_private.registrations where secret_hash=hajji_ticket_private.hash(secret); end if;
@@ -128,7 +128,7 @@ begin
    RAISE EXCEPTION 'Menu ini khusus member berbayar.' USING errcode='42501';
   END IF;
  END IF;
- magic_required:=r.id IS NOT NULL AND EXISTS(SELECT 1 FROM hajji_ticket_private.contest_magic_required mr WHERE mr.registration_id=r.id);
+ magic_required:=r.id IS NOT NULL AND EXISTS(SELECT 1 FROM hajji_ticket_private.contest_admin_magic_required mr WHERE mr.registration_id=r.id);
  -- New enrollments require admin delivery. Legacy cookie sessions stay intact
  -- until an admin explicitly issues/revokes a link for that registration.
  IF magic_required AND NOT contest_session AND hajji_ticket_private.contest_free_access(r.id) THEN
@@ -357,7 +357,7 @@ begin
   insert into hajji_ticket_private.sessions(secret_hash,link_hash) values(hajji_ticket_private.hash(newsecret),hajji_ticket_private.hash(data->>'token'));
  end if;
  result=jsonb_build_object('ticket',jsonb_build_object('amount',cfg.ticket_price,'bank',coalesce(r.transfer_destination->>'bank',cfg.bank),'account',coalesce(r.transfer_destination->>'account',cfg.account),'holder',coalesce(r.transfer_destination->>'holder',cfg.holder),'bank_options',banks,'manual_enabled',cfg.enabled or r.transfer_destination is not null,'qris_enabled',(select enabled from hajji_ticket_private.qris_config where id),'qris_test',(select test_mode from hajji_ticket_private.qris_config where id),'enabled',cfg.enabled or (select enabled from hajji_ticket_private.qris_config where id)),'registration',hajji_ticket_private.public_row(r));
- if r.status='approved' and not r.access_suspended and r.program in ('hajj','umrah') then result=result||jsonb_build_object('memberAreaAccess','paid'); elsif hajji_ticket_private.contest_free_access(r.id) AND (NOT magic_required OR contest_session) AND NOT EXISTS(SELECT 1 FROM hajji_ticket_private.contest_magic_required mr WHERE mr.registration_id=r.id AND NOT contest_session) then result=result||jsonb_build_object('memberAreaAccess','affiliate_only','contestRegistration',jsonb_build_object('status','registered','product','contest_50juta')); end if;
+ if r.status='approved' and not r.access_suspended and r.program in ('hajj','umrah') then result=result||jsonb_build_object('memberAreaAccess','paid'); elsif hajji_ticket_private.contest_free_access(r.id) AND (NOT magic_required OR contest_session) AND NOT EXISTS(SELECT 1 FROM hajji_ticket_private.contest_admin_magic_required mr WHERE mr.registration_id=r.id AND NOT contest_session) then result=result||jsonb_build_object('memberAreaAccess','affiliate_only','contestRegistration',jsonb_build_object('status','registered','product','contest_50juta')); end if;
  if lookup_state is not null then result=result||jsonb_build_object('lookup',lookup_state);end if;
  if t is not null then result=result||jsonb_build_object('href',t); end if;
  if newsecret is not null then result=result||jsonb_build_object('secret',newsecret); end if;
