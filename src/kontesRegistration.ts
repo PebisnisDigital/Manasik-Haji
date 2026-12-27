@@ -10,15 +10,30 @@ const previewLabel=document.querySelector<HTMLElement>('#contest-preview-label')
 const successMessage=document.querySelector<HTMLElement>('#contest-success-message');
 const existingButton=document.querySelector<HTMLButtonElement>('#contest-existing');
 const backButton=document.querySelector<HTMLButtonElement>('#contest-back');
-if(form&&submit&&statusEl&&phone&&success&&successTitle&&top&&successMessage&&existingButton&&backButton){
+const dialog=document.querySelector<HTMLDialogElement>('#contest-dialog');
+const openButton=document.querySelector<HTMLButtonElement>('#contest-open');
+const closeButton=document.querySelector<HTMLButtonElement>('#contest-close');
+const formTitle=document.querySelector<HTMLElement>('#signup-title');
+const modalScroll=document.querySelector<HTMLElement>('.contestModalScroll');
+if(form&&submit&&statusEl&&phone&&success&&successTitle&&top&&successMessage&&existingButton&&backButton&&dialog&&openButton&&closeButton&&formTitle&&modalScroll&&typeof dialog.showModal==='function'){
  const validPhone=()=>/^628\d{7,12}$/.test(phone.value.trim().replace(/[\s()\-]/g,'').replace(/^\+/,'').replace(/^0/,'62'));
  const validatePhone=()=>phone.setCustomValidity(!phone.value||validPhone()?'':'Masukkan nomor WhatsApp Indonesia yang valid.');
  phone.addEventListener('input',validatePhone);
- submit.disabled=false;
- let pending=false;
+ submit.disabled=false;openButton.disabled=false;existingButton.disabled=false;
+ let pending=false,completed=false;
+ let modalTrigger:HTMLElement|null=null;
+ const openModal=(trigger:HTMLElement)=>{
+  modalTrigger=trigger;
+  if(!dialog.open){dialog.showModal();document.documentElement.classList.add('contestModalOpen');}
+  modalScroll.scrollTop=0;
+ };
+ const showForm=()=>{success.hidden=true;form.hidden=false;top.hidden=false;formTitle.focus();};
+ closeButton.addEventListener('click',()=>{if(!pending||completed)dialog.close();});
+ dialog.addEventListener('cancel',event=>{if(pending&&!completed)event.preventDefault();});
+ dialog.addEventListener('close',()=>{document.documentElement.classList.remove('contestModalOpen');modalTrigger?.focus();});
  type Mode='created'|'existing'|'help'|'preview';
  const showSuccess=(mode:Mode)=>{
-  if(mode==='created'||mode==='existing')form.reset();
+  if(mode==='created'||mode==='existing'){completed=true;form.reset();closeButton.disabled=false;}
   form.removeAttribute('aria-busy');form.hidden=true;top.hidden=true;success.hidden=false;
   backButton.hidden=mode==='created'||mode==='existing'||mode==='preview';
   if(mode==='preview'&&previewLabel){previewLabel.hidden=false;successTitle.textContent='Pratinjau setelah pendaftaran';}
@@ -34,13 +49,14 @@ if(form&&submit&&statusEl&&phone&&success&&successTitle&&top&&successMessage&&ex
    successTitle.textContent='Ikut Kontes 50 Juta';
    successMessage.textContent='Sudah pernah daftar? Masuk ke Member Area dengan akses akun sebelumnya. Gabung grup WA kontes melalui tombol di bawah. Hubungi admin jika akses akun belum tersedia.';
   }
-  successTitle.focus();
+  modalScroll.scrollTop=0;successTitle.focus();
  };
- existingButton.addEventListener('click',()=>{if(!pending)showSuccess('help');});
- backButton.addEventListener('click',()=>{success.hidden=true;form.hidden=false;top.hidden=false;existingButton.focus();});
+ openButton.addEventListener('click',()=>{openModal(openButton);if(completed)successTitle.focus();else showForm();});
+ existingButton.addEventListener('click',()=>{openModal(existingButton);if(completed)successTitle.focus();else if(!pending)showSuccess('help');});
+ backButton.addEventListener('click',()=>{showForm();modalScroll.scrollTop=0;});
  // Review-only UI state: no request, identity, or session created. Never active on the production domain.
  const previewHost=/^manasik-haji-[a-z0-9-]+-jualdigital\.vercel\.app$/.test(location.hostname);
- if(import.meta.env.VITE_VERCEL_ENV==='preview'&&previewHost&&new URLSearchParams(location.search).get('preview-success')==='1'){showSuccess('preview');}
+ if(import.meta.env.VITE_VERCEL_ENV==='preview'&&previewHost&&new URLSearchParams(location.search).get('preview-success')==='1'){openModal(openButton);showSuccess('preview');}
  const feedback=(message:string)=>{statusEl.textContent=message;statusEl.hidden=!message;};
  form.addEventListener('submit',async event=>{
   event.preventDefault();
@@ -50,7 +66,7 @@ if(form&&submit&&statusEl&&phone&&success&&successTitle&&top&&successMessage&&ex
   const values=new FormData(form);
   const payload={name:String(values.get('name')??'').trim(),phone:String(values.get('phone')??'').trim(),email:String(values.get('email')??'').trim()};
   if(payload.name.length<2){feedback('Isi nama lengkap terlebih dahulu.');return;}
-  pending=true;submit.disabled=true;form.setAttribute('aria-busy','true');submit.textContent='Memproses…';feedback('');
+  pending=true;submit.disabled=true;closeButton.disabled=true;form.setAttribute('aria-busy','true');submit.textContent='Memproses…';feedback('');
   const controller=new AbortController(),timer=window.setTimeout(()=>controller.abort(),15000);
   let accepted=false;
   try{
@@ -62,6 +78,6 @@ if(form&&submit&&statusEl&&phone&&success&&successTitle&&top&&successMessage&&ex
    if(response.status===409){showSuccess('help');return;}
    feedback(response.status===429?'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.':response.status===400?'Periksa kembali nama, nomor WhatsApp, dan email.':response.status===409?'Pendaftaran belum dapat dibuat. Jika sudah pernah daftar, buka Member Area di browser sebelumnya atau hubungi admin.':response.status===503?'Pendaftaran belum tersedia saat ini. Coba lagi nanti.':'Pendaftaran belum berhasil. Coba lagi beberapa saat.');
   }catch{feedback('Koneksi belum berhasil. Coba lagi beberapa saat.');}
-  finally{window.clearTimeout(timer);if(!accepted){pending=false;submit.disabled=false;submit.textContent='Daftar gratis';form.removeAttribute('aria-busy');}}
+  finally{window.clearTimeout(timer);if(!accepted){pending=false;submit.disabled=false;closeButton.disabled=false;submit.textContent='Daftar gratis';form.removeAttribute('aria-busy');}}
  });
 }

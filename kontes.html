@@ -17,18 +17,39 @@
   <a href="https://autojualan.biz.id/member-area" class="contestMember">Sudah punya akun? Masuk</a>
  </header>
  <main class="contestMain">
-  <section class="contestIntro" aria-labelledby="contestTitle">
-   <h1 id="contestTitle">KONTES <span>50 JUTA</span></h1>
-   <p class="contestLead">Mulai jadi affiliate AUTOJUALAN secara gratis.</p>
-   <img class="contestArtwork" src="./kontes-media/50-juta.png" alt="Logo Kontes Affiliasi 50 Juta AUTOJUALAN" width="1254" height="1254" fetchpriority="high">
-   <p class="contestTarget"><strong>Rp50 juta adalah target bersama.</strong> Komisi bergantung pada penjualan yang memenuhi ketentuan dan terverifikasi, bukan jaminan hadiah atau penghasilan.</p>
-  </section>
-  <section class="contestSignup" aria-labelledby="signup-title">
-   <div class="contestFormTop" id="contest-form-top">
-    <h2 id="signup-title">Daftar sekarang</h2>
-    <p>Isi 3 data saja. Gratis, tanpa pembayaran.</p>
-    <button id="contest-existing" class="contestExisting" type="button">Sudah jadi member? Ikut Kontes</button>
+  <section class="contestHero" aria-labelledby="contestTitle">
+   <div class="contestVisual">
+    <img class="contestArtwork" src="./kontes-media/50-juta.png" alt="Logo Kontes Affiliasi 50 Juta AUTOJUALAN" width="1254" height="1254" fetchpriority="high">
    </div>
+   <div class="contestIntro">
+    <h1 id="contestTitle">KONTES <span>50 JUTA</span></h1>
+    <p class="contestLead">Mulai jadi affiliate AUTOJUALAN secara gratis.</p>
+    <p class="contestTarget"><strong>Rp50 juta adalah target bersama.</strong> Komisi bergantung pada penjualan yang memenuhi ketentuan dan terverifikasi, bukan jaminan hadiah atau penghasilan.</p>
+    <div class="contestActions">
+     <button id="contest-open" class="contestSubmit contestHeroSubmit" type="button" aria-haspopup="dialog" aria-controls="contest-dialog" disabled>Daftar sekarang</button>
+     <button id="contest-existing" class="contestExisting" type="button" aria-haspopup="dialog" aria-controls="contest-dialog" disabled>Sudah jadi member? Ikut Kontes</button>
+    </div>
+    <noscript><p>Aktifkan JavaScript untuk mendaftar dengan aman.</p></noscript>
+   <div class="contestAccess">
+    <strong>Yang kamu dapatkan</strong>
+    <ul><li>Akses menu Affiliate langsung setelah daftar.</li><li>Link afiliasi pribadi mengikuti ketentuan program.</li></ul>
+    <p>Gedung, kelas, dan fasilitas AUTOJUALAN lainnya tersedia khusus member berbayar yang sudah terverifikasi.</p>
+   </div>
+ 
+   </div>
+  </section>
+ </main>
+ <dialog id="contest-dialog" class="contestDialog" aria-label="Pendaftaran Kontes 50 Juta">
+  <button id="contest-close" class="contestClose" type="button" aria-label="Tutup pendaftaran">×</button>
+  <div class="contestModalScroll">
+   <div class="contestModalVisual" aria-hidden="true">
+    <img src="./kontes-media/50-juta.png" alt="" width="1254" height="1254">
+   </div>
+   <div class="contestSignup">
+    <div class="contestFormTop" id="contest-form-top">
+     <h2 id="signup-title" tabindex="-1">Daftar sekarang</h2>
+     <p>Isi 3 data saja. Gratis, tanpa pembayaran.</p>
+    </div>
    <form id="contest-form" method="post" autocomplete="on">
     <label for="contest-name">Nama lengkap</label>
     <input id="contest-name" name="name" autocomplete="name" maxlength="60" minlength="2" required placeholder="Nama kamu">
@@ -50,14 +71,10 @@
     <a class="contestSuccessButton contestSuccessPrimary" href="https://autojualan.biz.id/member-area" target="_blank" rel="noopener noreferrer"><span class="contestStepNumber">2.</span> Masuk Member Area</a>
     <button id="contest-back" class="contestBack" type="button" hidden>Kembali ke pendaftaran</button>
    </section>
-   <noscript><p>Aktifkan JavaScript untuk mendaftar dengan aman.</p></noscript>
-   <div class="contestAccess">
-    <strong>Yang kamu dapatkan</strong>
-    <ul><li>Akses menu Affiliate langsung setelah daftar.</li><li>Link afiliasi pribadi mengikuti ketentuan program.</li></ul>
-    <p>Gedung, kelas, dan fasilitas AUTOJUALAN lainnya tersedia khusus member berbayar yang sudah terverifikasi.</p>
+ 
    </div>
-  </section>
- </main>
+  </div>
+ </dialog>
  <footer class="contestFooter"><span>© AUTOJUALAN</span><a href="./">Kenali AUTOJUALAN</a></footer>
  <script type="module" src="./src/kontesRegistration.ts"></script>
 </body>
