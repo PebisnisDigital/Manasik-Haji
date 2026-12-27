@@ -131,7 +131,6 @@ function renderContestInvite(a:Referral){
  * server-issued links, never the paid members' Bank Konten or automation APIs. */
 function renderContestPromotion(a:Referral,active:boolean,paidLink:string,paidReady:boolean){
  if(!affiliateFree)return;
- const parent=$('affiliatePromotion');
  let section=document.getElementById('contestPromoMaterials');
  if(!section){
   section=document.createElement('section');section.id='contestPromoMaterials';section.className='affiliateSetting';
