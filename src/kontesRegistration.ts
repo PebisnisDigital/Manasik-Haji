@@ -1,4 +1,11 @@
 export {};
+// Only the contest route establishes acquisition attribution. Path takes priority.
+const contestReferral=(()=>{
+ const path=location.pathname.match(/^\/50juta\/([^/]+)\/?$/i);
+ const candidate=path?path[1]:/^\/50juta\/?$/i.test(location.pathname)?new URLSearchParams(location.search).get('ref')??'':'';
+ const code=candidate.trim().toUpperCase();
+ return /^[A-Z0-9][A-Z0-9-]{2,29}$/.test(code)?code:'';
+})();
 const form=document.querySelector<HTMLFormElement>('#contest-form');
 const submit=document.querySelector<HTMLButtonElement>('#contest-submit');
 const statusEl=document.querySelector<HTMLElement>('#contest-status');
@@ -89,7 +96,7 @@ if(form&&submit&&statusEl&&phone&&success&&successTitle&&top&&successMessage&&ba
   validatePhone();
   if(!form.reportValidity())return;
   const values=new FormData(form);
-  const payload={name:String(values.get('name')??'').trim(),phone:String(values.get('phone')??'').trim(),email:String(values.get('email')??'').trim()};
+  const payload={name:String(values.get('name')??'').trim(),phone:String(values.get('phone')??'').trim(),email:String(values.get('email')??'').trim(),...(contestReferral?{referral_code:contestReferral}:{})};
   if(payload.name.length<2){feedback('Isi nama lengkap terlebih dahulu.');return;}
   pending=true;submit.disabled=true;closeButton.disabled=true;form.setAttribute('aria-busy','true');submit.textContent='Memproses…';feedback('');
   const controller=new AbortController(),timer=window.setTimeout(()=>controller.abort(),15000);

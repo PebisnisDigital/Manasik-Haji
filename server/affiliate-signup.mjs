@@ -1,11 +1,12 @@
 const failed=(status,error)=>({status,body:{error}});
 export function normalizeAffiliateInput(value){
- if(!value||Object.keys(value).some(k=>!['name','phone','email'].includes(k)))return null;
+ if(!value||Object.keys(value).some(k=>!['name','phone','email','referral_code'].includes(k)))return null;
  if(!['name','phone','email'].every(k=>typeof value[k]==='string'))return null;
  const name=value.name.trim().replace(/\s+/g,' '),email=value.email.trim().toLowerCase();
  const phone=value.phone.trim().replace(/[\s()-]/g,'').replace(/^\+/,'').replace(/^0/,'62');
  if(name.length<2||name.length>60||/[\u0000-\u001f]/.test(name)||email.length>150||!/^([^\s@]+)@([^\s@]+)\.([^\s@]+)$/.test(email)||!/^628[0-9]{7,12}$/.test(phone))return null;
- return {name,email,phone};
+ const referral=typeof value.referral_code==='string'?value.referral_code.trim().toUpperCase():'';
+ return {name,email,phone,...(/^[A-Z0-9][A-Z0-9-]{2,29}$/.test(referral)?{referral_code:referral}:{})};
 }
 
 const collisionMessage='Pendaftaran belum dapat dibuat. Jika sudah pernah daftar, buka Member Area di browser sebelumnya atau hubungi admin.';

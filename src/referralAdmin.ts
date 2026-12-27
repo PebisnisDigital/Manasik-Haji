@@ -4,7 +4,7 @@ import {encodePayoutProof,showPayoutProof} from './payoutProof.ts';
 import {mountAffiliateCommand} from './affiliateCommand.ts';
 type Wallet={earned:number;paid:number;reserved:number;available:number;shortfall:number};
 type ParentCoupon={code:string;kind:'fixed'|'percent';value:number;enabled:boolean};
-type Member={contest_payout_verified?:boolean;affiliate_type?:'contest'|'paid';coupon_code?:string|null;parent_coupon_code?:string|null;id:string;name:string;email:string|null;phone:string|null;code:string|null;active:boolean;requested_at:string;referrals:number;paid_referrals:number;earned:number;wallet:Wallet};
+type Member={contest_invited?:number;contest_payout_verified?:boolean;affiliate_type?:'contest'|'paid';coupon_code?:string|null;parent_coupon_code?:string|null;id:string;name:string;email:string|null;phone:string|null;code:string|null;active:boolean;requested_at:string;referrals:number;paid_referrals:number;earned:number;wallet:Wallet};
 type Withdrawal={admin_quick_record?:boolean;has_proof?:boolean;id:string;registration_id:string;name:string;amount:number;bank:string|null;holder:string|null;account:string|null;status:string;created_at:string;reference:string|null;note:string|null;mine:boolean};
 type Traffic={game_visits:number;kulwa_visits:number};
 type Config={payout_inbox?:PayoutInbox;traffic?:Record<string,Traffic>|null;parent_coupons?:ParentCoupon[];members?:Member[];withdrawals?:Withdrawal[];enabled:boolean;discount:number;commission_percent:number;free_commission_percent?:number|null;contest_group_url?:string|null;paid_referrals:number;earned:number;payout_enabled?:boolean;payout_minimum?:number};
@@ -206,7 +206,7 @@ export function mountReferralAdmin(onDashboard?:(snapshot?:AffiliateDashboardSna
    for(const m of displayed.slice(page*pageSize,(page+1)*pageSize)){
     const row=node('tr');const identity=cell(row,'');identity.append(node('strong',m.name),node('small',m.code??m.id),node('small',m.affiliate_type==='contest'?'Affiliate Kontes':m.affiliate_type==='paid'?'Affiliate Berbayar':'Jenis belum diketahui'));
     cell(row,'').append(chip(m.active?'Aktif':'Nonaktif',m.active?'active':'inactive'));
-    cell(row,(m.referrals??0)+' / '+m.paid_referrals);
+    const referral=cell(row,(m.referrals??0)+' / '+m.paid_referrals);referral.append(node('small','Undangan Kontes: '+(typeof m.contest_invited==='number'&&Number.isSafeInteger(m.contest_invited)&&m.contest_invited>=0?m.contest_invited.toLocaleString('id-ID'):'—')));
     for(const key of ['earned','paid','available','reserved'] as const)cell(row,m.wallet?money(m.wallet[key]):key==='earned'?money(m.earned):'—','affMoney');
     const detail=cell(row,''),d=node('details');d.append(node('summary','Lihat detail'));
     d.append(node('small',[m.email,m.phone].filter(Boolean).join(' · ')),node('small','Kupon: '+(m.coupon_code??m.code??m.id)),node('small','Induk: '+(m.parent_coupon_code??'Belum dipilih')));

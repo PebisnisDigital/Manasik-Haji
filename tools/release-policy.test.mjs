@@ -451,6 +451,8 @@ test('AUTOJUALAN shares one homepage for both link formats and counts only the f
  }
 });
 test('Affiliate routing leaves KULWA, checkout and member access on their own routes', async()=>{
+ const previousDirect=process.env.AUTOJUALAN_CONTEST_DIRECT_SIGNUP_ENABLED;delete process.env.AUTOJUALAN_CONTEST_DIRECT_SIGNUP_ENABLED;
+ try{
  for(const origin of ['https://autojualan.biz.id','https://hajji.digital']){
   const request=path=>middleware(new Request(origin+path,{method:'HEAD'}));
   const invitation=await request('/kulwa/viniju');
@@ -463,6 +465,7 @@ test('Affiliate routing leaves KULWA, checkout and member access on their own ro
   assert.equal(legacy.origin,'https://autojualan.biz.id');
   const old=await request('/autojualan?ref=viniju');assert.equal(old.status,410);assert.equal(old.headers.get('location'),null);
  }
+ }finally{if(previousDirect===undefined)delete process.env.AUTOJUALAN_CONTEST_DIRECT_SIGNUP_ENABLED;else process.env.AUTOJUALAN_CONTEST_DIRECT_SIGNUP_ENABLED=previousDirect;}
 });
 
 import { paymentOptions, checkoutSnapshot, renderPayments } from '../src/inlinePayments.js';
@@ -601,6 +604,8 @@ test('old KULWA and checkout links move before attribution and keep the exact ca
 });
 
 test('permanent public migration uses one canonical hop with no stale referral or private query',async()=>{
+ const previousDirect=process.env.AUTOJUALAN_CONTEST_DIRECT_SIGNUP_ENABLED;delete process.env.AUTOJUALAN_CONTEST_DIRECT_SIGNUP_ENABLED;
+ try{
  const origin='https://autojualan.biz.id';
  for(const [from,to] of [
   ['/','/'],['/index.html?ref=lp2','/'],['/autojualan-lp.html','/'],
@@ -625,6 +630,7 @@ test('permanent public migration uses one canonical hop with no stale referral o
    assert.equal(last.headers.get('location'),null,to);
   }
  }
+ }finally{if(previousDirect===undefined)delete process.env.AUTOJUALAN_CONTEST_DIRECT_SIGNUP_ENABLED;else process.env.AUTOJUALAN_CONTEST_DIRECT_SIGNUP_ENABLED=previousDirect;}
 });
 test('the public migration never redirects API requests, POST bodies or active private workflows across hosts',async()=>{
  const origin='https://hajji.digital';
@@ -806,45 +812,50 @@ test('retired owner route and legacy query return to official member area; old r
 });
 
 
-test('KULWA root shows contest only on preview or enabled live funnel, preserves nested legacy links',async()=>{
- const envKeys=['VERCEL_ENV','AUTOJUALAN_CONTEST_DIRECT_SIGNUP_ENABLED','AUTOJUALAN_FREE_AFFILIATE_ENABLED','AUTOJUALAN_AFFILIATE_RESEND_API_KEY','AUTOJUALAN_AFFILIATE_FROM'];
- const old=Object.fromEntries(envKeys.map(key=>[key,process.env[key]]));
- const preview='https://manasik-haji-test123-jualdigital.vercel.app',live='https://autojualan.biz.id';
- const variants=['/kulwa','/kulwa.html','/kula','/kula.html','/KULWA'];
- const restore=()=>{for(const key of envKeys)if(old[key]===undefined)delete process.env[key];else process.env[key]=old[key];};
- const contest=async(origin,p,method='GET',isPreview=false)=>{
-  const r=await middleware(new Request(origin+p+'?ref=VINI&utm_source=test&preview-success=1',{method}),{waitUntil(){assert.fail('contest must not count legacy KULWA traffic')}});
-  const dest=new URL(r.headers.get('x-middleware-rewrite'));assert.equal(dest.pathname,'/kontes.html');assert.equal(dest.searchParams.get('ref'),'VINI');assert.equal(dest.searchParams.get('utm_source'),'test');assert.equal(dest.searchParams.has('preview-success'),isPreview);
-  assert.match(r.headers.get('Cache-Control'),/no-store/);assert.equal(r.headers.get('X-Robots-Tag'),'noindex, nofollow');
-  const slash=await middleware(new Request(origin+p+'/',{method}));assert.equal(slash.status,307);assert.equal(new URL(slash.headers.get('location')).pathname,p);
+
+test('50juta canonical contest preserves legacy referral codes and activation flag',async()=>{
+ const keys=['VERCEL_ENV','AUTOJUALAN_CONTEST_DIRECT_SIGNUP_ENABLED'];
+ const old=Object.fromEntries(keys.map(k=>[k,process.env[k]]));
+ const live='https://autojualan.biz.id',preview='https://manasik-haji-test123-jualdigital.vercel.app';
+ const get=(host,p,method='HEAD')=>middleware(new Request(host+p,{method}),{waitUntil(){assert.fail('contest must not count legacy KULWA traffic')}});
+ const rewrite=async(host,p,method='HEAD')=>{
+  const r=await get(host,p,method);assert.equal(r.status,200);assert.equal(new URL(r.headers.get('x-middleware-rewrite')).pathname,'/kontes.html');
+  assert.match(r.headers.get('Cache-Control'),/no-store/);assert.equal(r.headers.get('X-Robots-Tag'),'noindex, nofollow');return new URL(r.headers.get('x-middleware-rewrite'));
  };
+ const move=async(host,from,to,method='HEAD',code=307)=>{const r=await get(host,from,method);assert.equal(r.status,code,from);assert.equal(r.headers.get('location'),to,from);};
  try{
-  for(const key of envKeys)delete process.env[key];process.env.VERCEL_ENV='preview';
-  for(const method of ['GET','HEAD'])for(const p of variants)await contest(preview,p,method,true);
-  for(const config of [[],[['AUTOJUALAN_FREE_AFFILIATE_ENABLED','1'],['AUTOJUALAN_AFFILIATE_RESEND_API_KEY','test-key'],['AUTOJUALAN_AFFILIATE_FROM','test@example.invalid']],[['AUTOJUALAN_CONTEST_DIRECT_SIGNUP_ENABLED','0']],[['AUTOJUALAN_CONTEST_DIRECT_SIGNUP_ENABLED','true']],[['AUTOJUALAN_CONTEST_DIRECT_SIGNUP_ENABLED',' 1']]]){
-   for(const key of envKeys.slice(1))delete process.env[key];for(const [key,value] of config)process.env[key]=value;
-   const r=await middleware(new Request(live+'/kulwa',{method:'HEAD'}));assert.equal(new URL(r.headers.get('x-middleware-rewrite')).pathname,'/kulwa.html');
-   const raw=await middleware(new Request(live+'/kulwa.html',{method:'HEAD'}));assert.equal(raw.headers.get('x-middleware-next'),'1');
+  process.env.VERCEL_ENV='production';delete process.env.AUTOJUALAN_CONTEST_DIRECT_SIGNUP_ENABLED;
+  assert.equal(referralSlug(new URL(live+'/50juta')),null);assert.equal(referralSlug(new URL(live+'/50juta/Teh-01')),null);
+  assert.equal(trafficTarget(new URL(live+'/50juta?ref=TEH-01')),null);assert.equal(trafficTarget(new URL(live+'/50juta/Teh-01')),null);
+  for(const method of ['GET','HEAD'])for(const p of ['/50juta','/50juta/Teh-01','/50juta/HJ-123456789ABC'])await rewrite(live,p,method);
+  for(const p of ['/kontes','/kontes.html','/daftar-affiliate','/50juta.html','/50juta/'])await move(live,p,live+'/50juta');
+  await move(live,'/50juta/Teh-01/?ref=OTHER&utm_source=wa',live+'/50juta/Teh-01?ref=OTHER&utm_source=wa');
+  await move(live,'/50juta?preview-success=1&ref=VINI',live+'/50juta?ref=VINI');
+  await move(preview,'/kontes?preview-success=1&ref=VINI',preview+'/50juta?ref=VINI');
+  for(const p of ['/kulwa','/kulwa/Teh-01']){
+   const r=await get(live,p);assert.equal(new URL(r.headers.get('x-middleware-rewrite')).pathname,'/kulwa.html');
   }
-  for(const key of envKeys.slice(1))delete process.env[key];process.env.AUTOJUALAN_CONTEST_DIRECT_SIGNUP_ENABLED='1';process.env.VERCEL_ENV='production';
-  for(const method of ['GET','HEAD'])for(const p of ['/kulwa','/kulwa.html','/KULWA'])await contest(live,p,method,false);
+  process.env.AUTOJUALAN_CONTEST_DIRECT_SIGNUP_ENABLED='1';
+  for(const method of ['GET','HEAD']){
+   for(const p of ['/kulwa','/kulwa.html','/kulwa/','/KULWA'])await move(live,p+'?ref=VINI&utm_source=wa',live+'/50juta?ref=VINI&utm_source=wa',method);
+   for(const p of ['/kulwa/Teh-01','/kulwa/Teh-01/'])await move(live,p+'?ref=OTHER&utm_source=wa',live+'/50juta/Teh-01?ref=OTHER&utm_source=wa',method);
+   const r=await rewrite(live,'/50juta/Teh-01?ref=OTHER&utm_source=wa',method);assert.equal(r.searchParams.get('ref'),'OTHER');assert.equal(r.searchParams.get('utm_source'),'wa');
+   await move('https://hajji.digital','/kulwa/Teh-01?utm_source=wa&token=private',live+'/50juta/Teh-01?utm_source=wa',method,308);
+   await move('https://hajji.digital','/50juta/Teh-01?ref=OTHER&email=private',live+'/50juta/Teh-01?ref=OTHER',method,308);
+  }
   for(const host of [live,preview,'https://evil.example','https://manasik-haji-test123-jualdigital.vercel.app.evil.example']){
-   const typo=await middleware(new Request(host+'/kula',{method:'HEAD'}));assert.notEqual(typo.headers.get('x-middleware-rewrite'),host+'/kontes.html');
-   for(const p of ['/kulwa/VINI','/kulwa/VINI/']){
-    const r=await middleware(new Request(host+p,{method:'HEAD'}));assert.equal(new URL(r.headers.get('x-middleware-rewrite')).pathname,'/kulwa.html');
-   }
+   const post=await get(host,'/kulwa/Teh-01','POST');assert.equal(post.headers.get('location'),null);
+   const typo=await get(host,'/kula');assert.notEqual(typo.headers.get('location'),host+'/50juta');
   }
-  for(const host of [preview,'https://evil.example','https://manasik-haji-test123-jualdigital.vercel.app.evil.example']){
-   const r=await middleware(new Request(host+'/kulwa',{method:'HEAD'}));assert.equal(new URL(r.headers.get('x-middleware-rewrite')).pathname,'/kulwa.html');
+  const prodPreviewHost=await get(preview,'/kulwa');assert.equal(new URL(prodPreviewHost.headers.get('x-middleware-rewrite')).pathname,'/kulwa.html');
+  process.env.VERCEL_ENV='preview';delete process.env.AUTOJUALAN_CONTEST_DIRECT_SIGNUP_ENABLED;
+  await move(preview,'/kula?preview-success=1',preview+'/50juta?preview-success=1');
+  await move(preview,'/kulwa/Teh-01?utm_source=test',preview+'/50juta/Teh-01?utm_source=test');
+  const demo=await rewrite(preview,'/50juta?preview-success=1');assert.equal(demo.searchParams.get('preview-success'),'1');
+  for(const p of ['assets/kontes-abc123.js','assets/kontes-abc123.css','brand/autojualan.webp','kontes-media/50-juta.png','favicon.png']){
+   const r=await get(live,'/50juta/'+p);assert.equal(new URL(r.headers.get('x-middleware-rewrite')).pathname,'/'+p);
   }
-  for(const host of [preview,live]){
-   const post=await middleware(new Request(host+'/kulwa',{method:'POST'}));assert.notEqual(post.headers.get('x-middleware-rewrite'),host+'/kontes.html');
-   for(const p of ['/kontes','/kontes.html','/daftar-affiliate']){
-    const r=await middleware(new Request(host+p+'?preview-success=1&ref=VINI',{method:'HEAD'}));
-    assert.equal(r.status,307);const dest=new URL(r.headers.get('location'));assert.equal(dest.pathname,'/kontes');assert.equal(dest.searchParams.has('preview-success'),false);assert.equal(dest.searchParams.get('ref'),'VINI');
-   }
-  }
-  process.env.VERCEL_ENV='preview';
-  const demo=await middleware(new Request(preview+'/kontes?preview-success=1',{method:'HEAD'}));assert.equal(new URL(demo.headers.get('x-middleware-rewrite')).searchParams.get('preview-success'),'1');
- }finally{restore();}
+  const legacyPrivacy=await get(live,'/kulwa-privasi.html');assert.equal(legacyPrivacy.headers.get('x-middleware-next'),'1');
+  assert.equal(classify(new URL(live+'/member-area')).protected,true);
+ }finally{for(const k of keys)if(old[k]===undefined)delete process.env[k];else process.env[k]=old[k];}
 });

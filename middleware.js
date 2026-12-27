@@ -1,6 +1,6 @@
 import {pilotCookie,pilotMarker} from './server/cityOwnerPilot.js';
 /** Server-side paid member gate. Never trust browser progress, query flags or a cookie's mere presence. */
-const publicPages=new Set(['lp1','lp2','landing-v2','lp3','landing-v3','landing-autojualan','home-jualagi','autojualan-lp','autojualan-lp2','jualagi-reference','kulwa','materikulwa','kulwa-privasi','tukangbubur','akses-member','index','checkout','affiliate','account','admin','studio','kontes','daftar-affiliate','peserta','certificate-admin','voice-admin','verify','offline']);
+const publicPages=new Set(['lp1','lp2','landing-v2','lp3','landing-v3','landing-autojualan','home-jualagi','autojualan-lp','autojualan-lp2','jualagi-reference','kulwa','materikulwa','kulwa-privasi','tukangbubur','akses-member','index','checkout','affiliate','account','admin','studio','50juta','kontes','daftar-affiliate','peserta','certificate-admin','voice-admin','verify','offline']);
 const arenaPages=new Set(['autojualan','member-area','uji-kota','member-city','member-lite','bankkonten','district','manasik','player','sai','umrah','hajj','explore','legacy','adventure','adventure-map','avatar-preview','oleh-oleh','hajj-adventure','tawaf-adventure','sai-adventure','tahallul-adventure','mina-adventure','arafah-adventure','muzdalifah-adventure','aqabah-adventure','ifadah-adventure','tasyrik-adventure','wada-adventure']);
 // Keep old names reserved. They must never become new affiliate codes.
 const retiredSales = new Set(['lp1','lp2','lp3','landing-v2','landing-v3','landing-autojualan','home-jualagi','jualagi-reference','index']);
@@ -139,27 +139,34 @@ export default async function middleware(request,event){
  const url=new URL(request.url),route=classify(url);
  const navigation=request.method==='GET'||request.method==='HEAD';
  const memberArea=route.name==='member-area';
- const contest=route.name==='kontes'||route.name==='daftar-affiliate';
  const send=(path,ref)=>{const target=new URL(url.href);target.pathname=path;target.hash='';if(ref)target.searchParams.set('ref',ref.toUpperCase());return new Response(null,{status:307,headers:{...cacheHeaders,Location:target.href}});};
- // Only the actual Vercel preview deployment may use the KULA typo or demo-success state.
+ // 50juta is a separate public signup funnel, not a normal paid referral slug.
  const contestPreview=process.env.VERCEL_ENV==='preview'&&/^manasik-haji-[a-z0-9-]+-jualdigital\.vercel\.app$/.test(url.hostname);
- const contestLive=url.hostname==='autojualan.biz.id'&&process.env.AUTOJUALAN_CONTEST_DIRECT_SIGNUP_ENABLED==='1';
- // Review/activate the contest at the old KULWA entry. Do not replace the existing
- // live funnel while direct registration is disabled, or intercept nested KULWA links.
- if(navigation&&((contestPreview&&/^\/(?:kulwa|kula)(?:\.html)?\/?$/i.test(url.pathname))||(contestLive&&/^\/kulwa(?:\.html)?\/?$/i.test(url.pathname)))){
-  if(!contestPreview)url.searchParams.delete('preview-success');
-  // Canonical document paths keep Vite's relative static assets at the origin root.
-  if(url.pathname.endsWith('/'))return send(url.pathname.slice(0,-1));
-  const target=new URL(url.href);target.pathname='/kontes.html';target.hash='';
+ const contestLive=process.env.AUTOJUALAN_CONTEST_DIRECT_SIGNUP_ENABLED==='1'&&(url.hostname==='autojualan.biz.id'||legacyHosts.has(url.hostname));
+ const nextContest=url.pathname.match(/^\/50juta(?:\.html|\/([a-z0-9][a-z0-9-]{2,29}))?\/?$/i);
+ const previousKulwa=url.pathname.match(/^\/kulwa(?:\.html|\/([a-z0-9][a-z0-9-]{2,29}))?\/?$/i);
+ const contestAlias=/^\/(?:kontes|daftar-affiliate)(?:\.html)?\/?$/i.test(url.pathname);
+ const previewTypo=contestPreview&&/^\/kula(?:\.html)?\/?$/i.test(url.pathname);
+ // Root and old campaign codes retain their exact attribution. Keep the old
+ // KULWA funnel available when the new direct-signup flag is disabled.
+ if(navigation&&(nextContest||contestAlias||previewTypo||((contestLive||contestPreview)&&previousKulwa))){
+  const code=nextContest?.[1]??previousKulwa?.[1];
+  const canonicalPath='/50juta'+(code?'/'+code:'');
+  const moveHost=legacyHosts.has(url.hostname);
+  const target=new URL(canonicalPath,moveHost?canonicalOrigin:url.origin);
+  for(const [key,value] of url.searchParams)if(marketingKey(key)||(contestPreview&&key==='preview-success'))target.searchParams.append(key,value);
+  // Reject demo/private query strings at the document boundary, not just in the rewrite URL.
+  if(moveHost||url.pathname!==canonicalPath||(!contestPreview&&url.searchParams.has('preview-success'))){
+   return new Response(null,{status:moveHost?308:307,headers:{...cacheHeaders,Location:target.href}});
+  }
+  target.pathname='/kontes.html';
   return new Response(null,{headers:{...cacheHeaders,'X-Robots-Tag':'noindex, nofollow','x-middleware-rewrite':target.href}});
  }
- // Contest signup is a reserved public route, not a referral alias. Preview
- // demo flags must never reach the production-generated deployment hostname.
- if(navigation&&contest){
-  if(!contestPreview&&url.searchParams.has('preview-success')){url.searchParams.delete('preview-success');return send('/kontes');}
-  if(url.pathname!=='/kontes')return redirect(url,'/kontes');
-  const target=new URL(url.href);target.pathname='/kontes.html';target.hash='';
-  return new Response(null,{headers:{...cacheHeaders,'x-middleware-rewrite':target.href}});
+ // The nested campaign document sets its HTML base before assets. Repair only
+ // public asset preloads that a browser may have speculatively resolved earlier.
+ const contestAsset=url.pathname.match(/^\/50juta\/(assets\/[A-Za-z0-9._-]+\.(?:js|css|woff2|png|webp|svg|jpg|jpeg)|brand\/autojualan\.webp|kontes-media\/50-juta\.png|favicon\.png)$/i);
+ if(navigation&&contestAsset){
+  const target=new URL(url.href);target.pathname='/'+contestAsset[1];return new Response(null,{headers:{'x-middleware-rewrite':target.href}});
  }
  // A verification page contains no member data or privileges.
  if(navigation&&memberArea&&url.pathname==='/member-area'&&url.searchParams.getAll('verify').length===1&&url.searchParams.get('verify')==='affiliate'){

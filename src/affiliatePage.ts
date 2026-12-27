@@ -15,7 +15,7 @@ type BankProfile={bank:string;holder:string;masked_account:string;updated_at:str
 type Wallet={earned:number;paid:number;reserved:number;available:number;shortfall:number};
 type Buyer={id:string;name:string;program:string;status:string;amount:number;commission:number;created:string};
 type ParentCoupon={code:string;kind:'fixed'|'percent';value:number;discount:number};
-type Referral={contest_identity_verified?:boolean;payout_inbox?:PayoutInbox;bank_profile?:BankProfile|null;parent_coupon_code?:string|null;parent_coupons?:ParentCoupon[];coupon_code?:string;member_id?:string;member_name?:string;buyers?:Buyer[];wallet?:Wallet;payout_enabled?:boolean;payout_minimum?:number;can_withdraw?:boolean;withdrawals?:Withdrawal[];code:string;requested:boolean;eligible:boolean;enabled:boolean;discount:number;commission_percent:number|null;referrals:number;paid_referrals:number;earned:number};
+type Referral={contest_enabled?:boolean;contest_code?:string;contest_invited?:number;contest_identity_verified?:boolean;payout_inbox?:PayoutInbox;bank_profile?:BankProfile|null;parent_coupon_code?:string|null;parent_coupons?:ParentCoupon[];coupon_code?:string;member_id?:string;member_name?:string;buyers?:Buyer[];wallet?:Wallet;payout_enabled?:boolean;payout_minimum?:number;can_withdraw?:boolean;withdrawals?:Withdrawal[];code:string;requested:boolean;eligible:boolean;enabled:boolean;discount:number;commission_percent:number|null;referrals:number;paid_referrals:number;earned:number};
 const viewMode=new URLSearchParams(location.search).get('view'),affiliateOnly=viewMode==='affiliate',affiliateFree=viewMode==='affiliate-free',commissionOnly=viewMode==='commission',networkOnly=viewMode==='jaringan',fullView=!affiliateOnly&&!affiliateFree&&!commissionOnly&&!networkOnly;
 const $=(id:string)=>document.getElementById(id)!;const money=(n:number)=>'Rp'+n.toLocaleString('id-ID');
 const notice=$('affiliateNotice'),form=$('editAffiliate') as HTMLFormElement,field=$('customCode') as HTMLInputElement,requestButton=$('requestAffiliate') as HTMLButtonElement,copyCode=$('copyCode') as HTMLButtonElement,copyLink=$('copyLink') as HTMLButtonElement;
@@ -113,27 +113,34 @@ function renderBuyers(a:Referral,participants:KulwaParticipant[]=[],unconverted:
  const controls=document.createElement('div');controls.className='affBuyerControls';const search=document.createElement('input');search.type='search';search.placeholder='Cari nama';search.setAttribute('aria-label','Cari pembeli');search.value=buyerSearch;const filter=document.createElement('select');filter.setAttribute('aria-label','Filter pembeli');for(const [v,l] of [['all','Semua peserta'],['kulwa','KULWA belum checkout'],['unpaid','Game belum lunas'],['paid','Lunas'],['inactive','Akses nonaktif']])filter.add(new Option(l,v));filter.value=buyerFilter;controls.append(search,filter);buyers.append(controls);
  const results=document.createElement('div');buyers.append(results);function draw(){results.replaceChildren();for(const [,row,category,name] of entries){if((buyerFilter==='all'||buyerFilter===category)&&name.toLowerCase().includes(buyerSearch.trim().toLowerCase()))results.append(row);}if(!results.children.length)results.textContent='Tidak ada data yang sesuai.';}search.oninput=()=>{buyerSearch=search.value;draw();};filter.onchange=()=>{buyerFilter=filter.value;draw();};draw();
 }
+function renderContestInvite(a:Referral){
+ const button=$('copyKulwa') as HTMLButtonElement;
+ const code=typeof a.contest_code==='string'?a.contest_code:'';
+ const valid=a.contest_enabled===true&&/^[a-z0-9][a-z0-9-]{2,29}$/i.test(code);
+ const url=valid?APP_ORIGIN+'/50juta/'+encodeURIComponent(code.toUpperCase()):'';
+ $('kulwaLink').textContent=valid?url:'Belum aktif';button.disabled=!valid;
+ button.onclick=()=>{if(valid)void copy(url);};
+ const count=$('contestInvited');
+ const invited=a.contest_invited;
+ count.hidden=!(typeof invited==='number'&&Number.isSafeInteger(invited)&&invited>=0);
+ count.textContent=count.hidden?'':'Pendaftar melalui link kontes: '+invited;
+}
 let kulwaGeneration=0;
-async function renderKulwa(a:Referral){
- const g=++kulwaGeneration,button=$('copyKulwa') as HTMLButtonElement;
- const url=APP_ORIGIN+'/kulwa/'+encodeURIComponent(a.code.toLowerCase());
- $('kulwaLink').textContent=a.eligible?url:'Belum aktif';button.disabled=true;
- button.onclick=()=>void copy(url);
- if(!a.eligible||!a.enabled){$('kulwaStats').textContent='Program affiliate belum aktif.';return;}
- $('kulwaStats').textContent='Memuat statistik KULWA…';
- // The authenticated affiliate already owns this link; a statistics outage must not block copying it.
- button.disabled=false;if(!fullView)return;
- try{const r=await fetch('/api/kulwa',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'stats'}),signal:timeoutSignal(9000)});const d=await r.json();if(g!==kulwaGeneration)return;if(!r.ok)throw Error(d.error||'Data belum tersedia.');if(Array.isArray(d.participants))renderBuyers(a,d.participants,Number(d.unconverted)||0);$('kulwaStats').textContent=(d.open?'Pendaftaran dibuka. ':'Pendaftaran belum dibuka. ')+d.leads+' peserta KULWA · '+d.checkout+' checkout · '+d.paid+' lunas';}catch{
-  if(g!==kulwaGeneration)return;
-  $('kulwaStats').textContent='Statistik belum dapat dimuat. Link tetap dapat disalin.';
-  try{const r=await fetch('/api/kulwa?code='+encodeURIComponent(a.code),{cache:'no-store',signal:timeoutSignal(7000)});const d=await r.json();if(g===kulwaGeneration&&r.ok&&typeof d.open==='boolean')$('kulwaStats').textContent=(d.open?'Pendaftaran dibuka. ':'Pendaftaran belum dibuka. ')+'Statistik belum dapat dimuat.';}catch{/* Do not fabricate a registration status or participant count. */}
+// Historical KULWA records stay tied to their original source, not registrations in the new contest.
+async function loadLegacyKulwaStats(a:Referral){
+ const g=++kulwaGeneration;
+ if(!fullView||!a.eligible||!a.enabled)return;
+ const stats=$('kulwaStats');
+ stats.textContent='Memuat riwayat KULWA lama…';stats.hidden=false;
+ try{const r=await fetch('/api/kulwa',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'stats'}),signal:timeoutSignal(9000)});const d=await r.json();if(g!==kulwaGeneration)return;if(!r.ok)throw Error(d.error||'Data belum tersedia.');if(Array.isArray(d.participants))renderBuyers(a,d.participants,Number(d.unconverted)||0);stats.textContent='Riwayat KULWA lama: '+d.leads+' peserta · '+d.checkout+' checkout · '+d.paid+' lunas';}catch{
+  if(g===kulwaGeneration)stats.textContent='Riwayat KULWA lama belum dapat dimuat.';
  }
 }
 async function loadPersonalTraffic(a:Referral){
  const g=++trafficEpoch;personalTraffic=null;if(!a.eligible||!a.enabled)return;
  try{const res=await fetch('/api/kulwa',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'traffic'}),signal:timeoutSignal(9000)});const d=await res.json();if(!res.ok||typeof d.game_visits!=='number'||typeof d.kulwa_visits!=='number')return;if(g!==trafficEpoch)return;personalTraffic=d;renderOverview(a,latestUnconverted);}catch{/* Leave traffic unknown; never invent zero. */}
 }
-function render(a:Referral){if(!commissionOnly&&!affiliateFree)void renderKulwa(a);if(fullView){void loadPersonalTraffic(a);crm?.refresh(a.eligible&&a.enabled);missions?.refresh(a.eligible&&a.enabled);activation?.refresh(a.eligible&&a.enabled);recovery?.refresh(a.eligible&&a.enabled);}
+function render(a:Referral){if(!commissionOnly)renderContestInvite(a);if(fullView){void loadLegacyKulwaStats(a);void loadPersonalTraffic(a);crm?.refresh(a.eligible&&a.enabled);missions?.refresh(a.eligible&&a.enabled);activation?.refresh(a.eligible&&a.enabled);recovery?.refresh(a.eligible&&a.enabled);}
  const freeRateUnset=affiliateFree&&a.commission_percent===null,identityVerified=!affiliateFree||a.contest_identity_verified===true;
  const active=a.eligible&&a.enabled&&!freeRateUnset,custom=!a.code.startsWith('HJ-');$('affiliateData').hidden=false;payoutInbox.render(a.payout_inbox);
  notice.textContent=freeRateUnset?'Komisi affiliate gratis belum diatur oleh admin. Kode dan link belum aktif.':active?(affiliateOnly?'':'Program affiliate aktif.'):a.eligible?'Program referral sedang dinonaktifkan admin.':affiliateFree?'Affiliate belum aktif. Hubungi admin.':'Affiliate belum aktif. Hubungi admin jika tiket sudah lunas.';
@@ -216,7 +223,7 @@ async function bootAffiliate(){
   const access=await checkCityAccess();
   if(access.status!=='affiliate_only'){notice.textContent='Akses affiliate belum tersedia. Gunakan browser saat mendaftar atau hubungi admin untuk pemulihan.';return;}
   document.body.dataset.affiliateView='affiliate-free';
-  $('affiliateHeading').textContent='Affiliate Saya';$('affiliateOverline').hidden=true;$('kulwaAffiliate').hidden=true;
+  $('affiliateHeading').textContent='Affiliate Saya';$('affiliateOverline').hidden=true;
   const back=document.querySelector<HTMLAnchorElement>('header a:last-child');if(back){back.href='/member-area';back.textContent='Kembali ke Member Area';}
   // A free affiliate does not get paid activation, CRM, KULWA, network or support shortcuts.
  }

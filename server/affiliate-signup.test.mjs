@@ -55,3 +55,20 @@ test('malformed RPC secret or error is fail-closed',async()=>{
   assert.equal(r.status,503);assert.equal(r.cookie,undefined);
  }
 });
+
+test('optional acquisition ref normalizes existing affiliate aliases; invalid input ignored',()=>{
+ assert.deepEqual(normalizeAffiliateInput({...data,referral_code:' abc-123 '}),{name:'Uji Saja',phone:'6281234567890',email:'uji@example.invalid',referral_code:'ABC-123'});
+ for(const referral_code of ['x','https://invalid.example',{},'A'.repeat(31),'../test']){
+  assert.deepEqual(normalizeAffiliateInput({...data,referral_code}),{name:'Uji Saja',phone:'6281234567890',email:'uji@example.invalid'});
+ }
+ assert.equal(normalizeAffiliateInput({...data,referral_commission:2000}),null);
+});
+test('only acquisition code forwards through private signup RPC, not public response or payment fields',async()=>{
+ const calls=[];const r=await affiliateSignupOperation({op:'affiliate-signup',data:{...data,referral_code:'abc-123'},ip:'synthetic-ip',env,fetcher:mock([{body:{status:'created',secret:cookie}}],calls)});
+ assert.equal(r.status,200);assert.equal(calls.length,1);assert.equal(calls[0].body.data.referral_code,'ABC-123');
+ assert.deepEqual(r.body,{ok:true,next:'/member-area'});
+});
+test('already authenticated session does not change referral attribution even with new submitted code',async()=>{
+ const calls=[];const r=await affiliateSignupOperation({op:'affiliate-signup',data:{...data,referral_code:'ABC-123'},ip:'synthetic-ip',secret:cookie,env,fetcher:mock([{body:paid}],calls)});
+ assert.equal(r.body.existing,true);assert.equal(calls.length,1);assert.equal(calls[0].body.op,'get');assert.deepEqual(calls[0].body.data,{});assert.equal(r.cookie,undefined);
+});
