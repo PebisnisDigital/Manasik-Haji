@@ -30,11 +30,11 @@ export const districtAdminModules: readonly DistrictModule[] = [
   },
   {
     title: 'Affiliate Saya',
-    description: 'Status affiliate, kode, penjualan dan pembinaan member. Kelola juga prospek KULWA.',
+    description: 'Status affiliate, kode, penjualan dan pembinaan member. Kelola Affiliate Kontes 50 Juta dan arsip prospek KULWA lama.',
     actions: [
       { label: 'Data affiliate', href: '#referrals?tab=members' },
       { label: 'Pembinaan', href: '#referrals?tab=command' },
-      { label: 'Pengaturan KULWA', href: '#kulwa' },
+      { label: 'Kontes 50 Juta', href: '#kulwa' },
     ],
   },
   {

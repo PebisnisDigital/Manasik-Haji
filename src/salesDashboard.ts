@@ -56,13 +56,13 @@ export function mountSalesDashboard(){
   list.append(
    action('Verifikasi transfer',num(s.reported),'#tickets?status=reported','Cek bukti sebelum menyetujui',s.reported>0),
    action('Pendaftar belum bayar',num(s.pending_recent+s.pending_older),'#tickets?status=pending',num(s.pending_recent)+' masuk ≤24 jam · '+num(s.pending_older)+' lebih lama',s.pending_recent>0),
-   action('Peserta KULWA belum terhubung',num(k.leads-k.linked),'#kulwa-peserta','Kelompok peserta periode ini; hanya hubungi yang mengizinkan kontak.'),
+   action('Peserta KULWA lama belum terhubung',num(k.leads-k.linked),'#kulwa-peserta','Kelompok peserta periode ini; hanya hubungi yang mengizinkan kontak.'),
    action('Periksa publikasi gagal',num(p.failed),'#autojualan?tab=calendar','Status gagal pada jadwal yang sudah lewat dalam periode',p.failed>0)
   );
   tasks.append(list,el('p','Tagihan belum bayar '+money(s.pending_amount)+' (semua tanggal); bukan omzet atau jaminan pembayaran.','salesNote'));fragment.append(tasks);
   const grid=el('div',undefined,'salesChannels');
-  const marketing=block('Marketing & KULWA','Kunjungan link affiliate tercatat, bukan total pengunjung unik.');
-  marketing.append(row('Kunjungan pendaftaran',num(t.registration_visits)),row('Kunjungan KULWA',num(t.kulwa_visits)),row('Affiliate dengan kunjungan',num(t.affiliate_links)),row('Peserta KULWA',num(k.leads)),row('Terhubung ke pendaftaran',num(k.linked)),row('Terhubung dan lunas',num(k.linked_paid)),el('p','Belum terhubung '+num(k.leads-k.linked)+'; bukan otomatis belum membeli. Data hubungan hanya yang tercatat.','salesNote'),action('Buka KULWA',num(k.leads),'#kulwa-peserta'));
+  const marketing=block('Marketing & arsip KULWA lama','Kunjungan link affiliate tercatat, bukan total pengunjung unik.');
+  marketing.append(row('Kunjungan pendaftaran',num(t.registration_visits)),row('Kunjungan jalur /kulwa',num(t.kulwa_visits)),row('Affiliate dengan kunjungan',num(t.affiliate_links)),row('Peserta KULWA lama',num(k.leads)),row('Terhubung ke pendaftaran',num(k.linked)),row('Terhubung dan lunas',num(k.linked_paid)),el('p','Belum terhubung '+num(k.leads-k.linked)+'; bukan otomatis belum membeli. Data hubungan hanya yang tercatat.','salesNote'),action('Buka arsip KULWA lama',num(k.leads),'#kulwa-peserta'));
   const affiliate=block('Affiliate & Konten','Penjualan berdasarkan waktu pembayaran disetujui.');
   affiliate.append(row('Affiliate aktif saat ini',num(a.active_affiliates)),row('Affiliate menghasilkan',num(s.selling_affiliates)),row('Penjualan lewat affiliate',num(s.affiliate_approvals)),row('Konten berstatus terpublikasi',num(p.published)),row('Publikasi gagal',num(p.failed)),row('Status belum pasti',num(p.uncertain)),row('Dibatalkan',num(p.cancelled)));
   const platform=el('div',undefined,'salesPlatform');platform.append(el('strong','Threads: '+num(p.threads_published)+' terpublikasi · '+num(p.threads_failed)+' gagal'),el('strong','WhatsApp: '+num(p.whatsapp_published)+' terpublikasi · '+num(p.whatsapp_failed)+' gagal'));affiliate.append(platform,el('p','Konten berdasarkan tanggal rencana publikasi yang sudah lewat; bukan atribusi langsung ke penjualan.','salesNote'),action('Kelola affiliate',num(a.active_affiliates),'#referrals?tab=command'),action('Kelola AUTOJUALAN',num(p.published),'#autojualan'));
