@@ -80,7 +80,7 @@ AS $function$
    RETURN jsonb_build_object('ok',true,'id',r.id,'existing',existing_identity,'already_registered',already_registered,
     'affiliate_type',affiliate_kind,'active',coalesce(affiliate_active,false),'contest_registration_status','registered');
   END IF;
-  IF op IS NULL OR op NOT IN ('issue','revoke','status') OR jsonb_typeof(data) IS DISTINCT FROM 'object' OR
+  IF op IS NULL OR op NOT IN ('issue','revoke','status','set-active') OR jsonb_typeof(data) IS DISTINCT FROM 'object' OR
      (op<>'status' AND data->'confirmed' IS DISTINCT FROM 'true'::jsonb) OR coalesce(data->>'id','') !~ '^HJ-[A-F0-9]{12}$' THEN
    RAISE EXCEPTION 'Konfirmasi admin diperlukan.';
   END IF;
@@ -88,6 +88,28 @@ AS $function$
   ELSE SELECT * INTO r FROM hajji_ticket_private.registrations WHERE id=data->>'id' FOR UPDATE; END IF;
   IF r.id IS NULL OR NOT EXISTS(SELECT 1 FROM hajji_ticket_private.contest_enrollments ce WHERE ce.registration_id=r.id) THEN
    RAISE EXCEPTION 'Peserta Kontes tidak ditemukan.';
+  END IF;
+  IF op='set-active' THEN
+   IF jsonb_typeof(data->'active') IS DISTINCT FROM 'boolean' OR
+    EXISTS(SELECT 1 FROM jsonb_object_keys(data) AS x(key) WHERE x.key NOT IN ('id','active','confirmed')) THEN
+    RAISE EXCEPTION 'Pilih status aktif peserta Kontes yang valid.';
+   END IF;
+   -- r was locked FOR UPDATE before this branch. Recheck the current row and
+   -- live free entitlement: a participant upgraded to paid cannot be toggled here.
+   IF r.access_suspended IS DISTINCT FROM false OR NOT
+      ((r.program='affiliate_only' AND r.status='affiliate_only' AND r.amount=0) OR
+       (r.program IN ('hajj','umrah') AND r.status IN ('pending','reported')))
+      OR NOT hajji_ticket_private.contest_free_access(r.id) THEN
+    RAISE EXCEPTION 'Akses peserta Kontes berubah atau tidak aktif. Muat ulang data.' USING errcode='42501';
+   END IF;
+   UPDATE hajji_ticket_private.affiliate_members
+    SET active=(data->>'active')::boolean,
+        approved_at=CASE WHEN (data->>'active')::boolean THEN coalesce(approved_at,now()) ELSE approved_at END
+    WHERE registration_id=r.id RETURNING active INTO affiliate_active;
+   IF NOT FOUND THEN RAISE EXCEPTION 'Profil Affiliate Kontes tidak ditemukan.'; END IF;
+   INSERT INTO hajji_ticket_private.audit(actor,action,registration_id)
+    VALUES(u,CASE WHEN affiliate_active THEN 'affiliate_approve' ELSE 'affiliate_disable' END,r.id);
+   RETURN jsonb_build_object('ok',true,'id',r.id,'active',affiliate_active);
   END IF;
   IF op='status' THEN
    SELECT coalesce(m.active,false) INTO affiliate_active FROM hajji_ticket_private.affiliate_members m WHERE m.registration_id=r.id;

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 
 const migration=readFileSync(new URL('./autojualan-contest-manual-admin.sql',import.meta.url),'utf8');
-const branch=migration.split("IF op='manual-register' THEN")[1].split("IF op IS NULL OR op NOT IN ('issue','revoke','status')")[0];
+const branch=migration.split("IF op='manual-register' THEN")[1].split("IF op IS NULL OR op NOT IN ('issue','revoke','status','set-active')")[0];
 test('manual contest enrollment is superadmin-only, requires explicit confirmation and accepts only identity fields',()=>{
  assert.match(migration,/auth\.uid\(\)/);assert.match(migration,/raw_app_meta_data->>'manasik_superadmin'='true'/);
  assert.match(branch,/data->'confirmed' IS DISTINCT FROM 'true'::jsonb/);
@@ -36,4 +36,19 @@ test('admin status returns only state and the existing Magic Link issue/revoke f
  assert.doesNotMatch(status,/'secret'|'token'|'href'|INSERT INTO|UPDATE hajji_ticket_private/);
  assert.match(migration,/IF op='issue' THEN[\s\S]*?contest_free_access\(r.id\)/);
  assert.match(migration,/UPDATE hajji_ticket_private\.contest_admin_magic_links SET revoked=true/);
+});
+test('free active toggle has explicit live role recheck under registration row lock, never updates a paid account',()=>{
+ const toggle=migration.split("IF op='set-active' THEN")[1].split("IF op='status' THEN\n   SELECT coalesce")[0];
+ assert.match(migration,/op<>'status' AND data->'confirmed' IS DISTINCT FROM 'true'::jsonb/);
+ assert.match(migration,/WHERE id=data->>'id' FOR UPDATE/);
+ assert.match(toggle,/jsonb_typeof\(data->'active'\) IS DISTINCT FROM 'boolean'/);
+ assert.match(toggle,/NOT IN \('id','active','confirmed'\)/);
+ assert.match(toggle,/r.access_suspended IS DISTINCT FROM false/);
+ assert.match(toggle,/\(r.program IN \('hajj','umrah'\) AND r.status IN \('pending','reported'\)\)/);
+ assert.match(toggle,/NOT hajji_ticket_private\.contest_free_access\(r.id\)/);
+ assert.match(toggle,/UPDATE hajji_ticket_private\.affiliate_members/);
+ assert.match(toggle,/approved_at=CASE WHEN \(data->>'active'\)::boolean THEN coalesce\(approved_at,now\(\)\) ELSE approved_at END/);
+ assert.match(toggle,/WHERE registration_id=r.id RETURNING active/);
+ assert.match(toggle,/affiliate_approve.*affiliate_disable/);
+ assert.doesNotMatch(toggle,/UPDATE hajji_ticket_private\.registrations|UPDATE .*magic|r.status='approved'|INSERT INTO hajji_ticket_private\.contest_admin_magic_links/);
 });
