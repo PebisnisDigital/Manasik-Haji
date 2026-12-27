@@ -68,3 +68,16 @@
 .library-book-tools button[data-available="false"]{background:#f4f4f4;color:#292929}
 .library-book-tools button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media(max-width:420px){.library-book-tools{bottom:clamp(96px,16vh,125px);max-width:min(200px,calc(100% - 32px))}}
+
+/* Keep menu navigation visible in short landscape viewports. */
+#city-dialog .dialog-top{position:sticky;top:-18px;background:#fff;z-index:4;padding:4px 0;gap:12px}
+#city-dialog #dialog-back{border:0;background:transparent;border-radius:8px;font-size:16px;font-weight:750;padding:0 9px;min-height:44px}
+#city-dialog #dialog-back[hidden],#city-dialog .dialog-top small[hidden]{display:none}
+#city-dialog .cityMenuGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
+#city-dialog .cityMenuGrid :is(button[data-submenu],a,.memberLogout){display:flex;align-items:center;justify-content:center;min-height:48px;margin:0;padding:10px 6px;line-height:1.25;font-size:15px;color:#161616;background:white;border:1px solid #d8d8d8;box-shadow:none;border-radius:10px;font-weight:700;text-decoration:none;text-align:center}
+#city-dialog .cityMenuGrid #menu-affiliate{background:var(--yellow);border-color:var(--yellow)}
+#city-dialog .cityMenuGrid .memberLogout{color:#a02222;background:#fff5f5;border-color:#edcaca;grid-column:1/-1}
+#city-dialog .cityMenuGrid .cityLiteLink{grid-column:1/-1;background:#f5f5f3}
+#city-dialog .cityMenuGrid :is(button,a):hover{filter:brightness(.95)}
+#city-dialog .cityMenuGrid :focus-visible,#city-dialog .dialog-top button:focus-visible{outline:3px solid #365abb;outline-offset:2px}
+@media(max-height:520px){#city-dialog .cityMenuGrid{gap:6px}#city-dialog .cityMenuGrid :is(button[data-submenu],a,.memberLogout){min-height:42px;padding:7px 4px}}

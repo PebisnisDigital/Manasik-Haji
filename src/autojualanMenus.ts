@@ -1,3 +1,4 @@
+import {logoutButton} from './memberLogout.ts';
 import {gearIcon,mountGameplaySettings} from './gameplaySettings.ts';
 import {mountCharacterMenu} from './characterMenu.ts';
 import {threadsContent,paidMember} from './memberThreads.ts';
@@ -34,7 +35,7 @@ export function mountLobbyMenus(h:Hooks){
  const actions=node('div');actions.className='menu-links';
  const camera=node('button','Balik kamera');camera.type='button';camera.onclick=()=>{h.resetCamera();panel.close();};
  const run=node('button','Lari');run.type='button';run.onclick=()=>{run.textContent=h.toggleSprint()?'Matikan lari':'Lari';panel.close();};
- actions.append(camera,run);options.append(actions);
+ actions.append(camera,run,logoutButton());options.append(actions);
  fullscreen.innerHTML=svg('<path d="M8 4H6a2 2 0 0 0-2 2v2m12-4h2a2 2 0 0 1 2 2v2M4 16v2a2 2 0 0 0 2 2h2m12-4v2a2 2 0 0 1-2 2h-2"/>');
  function syncFullscreen(){
   const on=!!document.fullscreenElement,label=on?'Keluar layar penuh':'Layar penuh';

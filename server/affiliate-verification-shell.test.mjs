@@ -15,7 +15,7 @@ test('obsolete affiliate link scrubs token and checks only existing session',asy
  assert.deepEqual(c.events,['scrub','fetch']);
  assert.equal(c.requests.length,1);assert.equal(c.requests[0].url,'/api/registration');
  assert.equal(c.requests[0].options.method,'GET');assert.equal(c.requests[0].options.body,undefined);
- assert.equal(c.requests[0].options.credentials,'same-origin');assert.deepEqual(c.redirects,['/member-area']);
+ assert.equal(c.requests[0].options.credentials,'same-origin');assert.deepEqual(c.redirects,['/affiliasi']);
 });
 test('missing or invalid stale token cannot redeem; shows safe recovery',async()=>{
  for(const hash of ['', '#affiliate_token=invalid', '#token='+'b'.repeat(64)]){
@@ -35,11 +35,11 @@ test('ordinary paid member Magic Link still redeems on the original route',async
 
 test('retired contest Magic Link scrubs token and checks only session',async()=>{
  const c=setup('#token='+'d'.repeat(64),free,'?access=1&affiliate=1');await wait();
- assert.deepEqual(c.events,['scrub','fetch']);assert.equal(c.requests[0].url,'/api/registration');assert.equal(c.requests[0].options.method,'GET');assert.equal(c.requests[0].options.body,undefined);assert.deepEqual(c.redirects,['/member-area']);
+ assert.deepEqual(c.events,['scrub','fetch']);assert.equal(c.requests[0].url,'/api/registration');assert.equal(c.requests[0].options.method,'GET');assert.equal(c.requests[0].options.body,undefined);assert.deepEqual(c.redirects,['/affiliasi']);
 });
 test('contest entry opens automatically with a verified free session without token',async()=>{
  const c=setup('',free,'?access=1&kontes=1');await wait();
- assert.deepEqual(c.events,['fetch']);assert.equal(c.requests[0].url,'/api/registration');assert.equal(c.requests[0].options.method,'GET');assert.deepEqual(c.redirects,['/member-area']);
+ assert.deepEqual(c.events,['fetch']);assert.equal(c.requests[0].url,'/api/registration');assert.equal(c.requests[0].options.method,'GET');assert.deepEqual(c.redirects,['/affiliasi']);
 });
 test('contest entry without current session never authenticates from token or contact data',async()=>{
  const c=setup('#token=bad',{},'?access=1&kontes=1');await wait();
@@ -56,8 +56,8 @@ test('affiliate entry rechecks a Strict session, ignores fragments and never red
   if(!expected.length)assert.equal(c.elements.accessBack.href,'/50juta');
  }
 });
-test('standard login sends verified free and paid sessions into member city',async()=>{
- for(const [data,expected] of [[free,['/member-area']],[paid,['/member-area']],[{},[]]]){
+test('standard login routes free sessions to affiliate and paid to the city',async()=>{
+ for(const [data,expected] of [[free,['/affiliasi']],[paid,['/member-area']],[{},[]]]){
   const c=setup('',data,'?access=1');await wait();
   assert.deepEqual(c.redirects,expected);
  }
@@ -72,19 +72,19 @@ test('registered pending contest enters affiliate only; unregistered invoice sta
 test('admin-issued invoice recovery with affiliate destination restores registered pending contest session only',async()=>{
  const token='e'.repeat(64),registered={memberAreaAccess:'affiliate_only',registration:{status:'pending',program:'hajj',access_suspended:false},contestRegistration:{status:'registered',product:'contest_50juta'}};
  const c=setup('#token='+token,registered,'?access=resume&tujuan=affiliasi','/akses-member.html');await wait();
- assert.equal(c.requests[0].url,'/api/registration/resume');assert.equal(c.requests[0].options.method,'POST');assert.deepEqual(c.redirects,['/member-area']);
+ assert.equal(c.requests[0].url,'/api/registration/resume');assert.equal(c.requests[0].options.method,'POST');assert.deepEqual(c.redirects,['/affiliasi']);
  const ordinary=setup('#token='+token,registered,'?access=resume','/akses-member.html');await wait();assert.deepEqual(ordinary.redirects,['/?resume-payment=1']);
  const denied=setup('#token='+token,{registration:registered.registration},'?access=resume&tujuan=affiliasi','/akses-member.html');await wait();assert.deepEqual(denied.redirects,[]);
 });
 
 test('admin-issued contest link uses dedicated redemption before existing session',async()=>{
- const token='a'.repeat(64),c=setup('#token='+token,{ok:true,next:'/member-area',memberAreaAccess:'affiliate_only'},'?access=contest','/akses-member.html');await wait();
+ const token='a'.repeat(64),c=setup('#token='+token,{ok:true,next:'/affiliasi',memberAreaAccess:'affiliate_only'},'?access=contest','/akses-member.html');await wait();
  assert.deepEqual(c.events,['scrub','fetch']);assert.equal(c.historyCalls[0][2],'/akses-member.html?access=contest');
  assert.equal(c.requests[0].url,'/api/registration/contest-redeem');assert.equal(c.requests[0].options.method,'POST');assert.equal(c.requests[0].options.body,JSON.stringify({token}));
- assert.deepEqual(c.redirects,['/member-area']);
+ assert.deepEqual(c.redirects,['/affiliasi']);
 });
 test('invalid contest link cannot redeem or open a paid route',async()=>{
- const c=setup('#token='+'a'.repeat(64),{ok:true,next:'/member-area',memberAreaAccess:'paid'},'?access=contest','/akses-member.html');await wait();
+ const c=setup('#token='+'a'.repeat(64),{ok:true,next:'/affiliasi',memberAreaAccess:'paid'},'?access=contest','/akses-member.html');await wait();
  assert.deepEqual(c.redirects,[]);assert.match(c.elements.accessStatus.textContent,/Magic Link Kontes tidak aktif/);assert.equal(c.elements.accessHelp.hidden,false);
  const bad=setup('#token=bad',{},'?access=contest','/akses-member.html');await wait();
  assert.equal(bad.requests.length,0);assert.deepEqual(bad.redirects,[]);assert.match(bad.elements.accessStatus.textContent,/tidak valid/);

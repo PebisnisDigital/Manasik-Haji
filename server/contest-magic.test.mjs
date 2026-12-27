@@ -19,7 +19,7 @@ test('new free signup registers but never returns cookie or magic link',async()=
 });
 test('admin-issued valid contest redeem returns only scoped route and HttpOnly cookie',async()=>{
  const r=await request('contest-redeem',{token},[{...role,ok:true,next:'/affiliasi',secret}]);
- assert.equal(r.status,200);assert.equal(r.body.next,'/member-area');assert.equal(r.body.secret,undefined);
+ assert.equal(r.status,200);assert.equal(r.body.next,'/affiliasi');assert.equal(r.body.secret,undefined);
  assert.match(r.headers['Set-Cookie'],/^manasik_registration=[a-f0-9]{64}; HttpOnly; Secure; SameSite=Strict; Path=\/; Max-Age=31536000$/);
  assert.equal(r.calls[0].body.op,'contest-redeem');
 });

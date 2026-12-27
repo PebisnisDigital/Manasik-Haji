@@ -17,8 +17,14 @@ export default async function handler(req,res){
   return res.status(503).send('Link grup Kontes 50 Juta belum tersedia. Coba lagi nanti atau hubungi admin.');
  }
  const op=req.method==='GET'&&!path?'get':req.method==='POST'?(path||'create'):'';
- if(!['get','create','report','magic-link','redeem','qris-create','qris-check','coupon','affiliate','affiliate-request','affiliate-save','affiliate-withdraw','affiliate-bank-save','affiliate-proof','affiliate-notification-read','affiliate-follow-up','affiliate-network','lookup','resume','progress-get','progress-save','support-group','affiliate-signup','affiliate-verify','contest-redeem'].includes(op))return reply(405,{error:'Metode tidak tersedia.'});
+ if(!['get','create','report','magic-link','redeem','qris-create','qris-check','coupon','affiliate','affiliate-request','affiliate-save','affiliate-withdraw','affiliate-bank-save','affiliate-proof','affiliate-notification-read','affiliate-follow-up','affiliate-network','lookup','resume','progress-get','progress-save','support-group','affiliate-signup','affiliate-verify','contest-redeem','logout'].includes(op))return reply(405,{error:'Metode tidak tersedia.'});
  if(req.method==='POST'&&(req.headers.origin!=='https://'+req.headers.host||!String(req.headers['content-type']).startsWith('application/json')))return reply(403,{error:'Permintaan tidak diizinkan.'});
+ // The member cookie is HttpOnly. End this browser session independently
+ // of the registration service, including when its database is offline.
+ if(op==='logout'){
+  res.setHeader('Set-Cookie','manasik_registration=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT');
+  return reply(200,{signedOut:true});
+ }
  let data={};try{data=typeof req.body==='string'?JSON.parse(req.body):req.body??{};if(!data||typeof data!=='object'||Array.isArray(data)||JSON.stringify(data).length>(op==='progress-save'?40000:4096))return reply(400,{error:'Data tidak valid.'});}catch{return reply(400,{error:'Data tidak valid.'});}
  // Keep private routes out of the referral namespace.
  if(op==='affiliate-save'&&['member-area','uji-kota','affiliasi'].includes(String(data.code??'').trim().toLowerCase()))return reply(400,{error:'Kode tidak valid atau dicadangkan.'});
@@ -45,10 +51,7 @@ export default async function handler(req,res){
  }
  if(result.error)return reply(429,{error:result.error});
  if(op==='contest-redeem'){
-  // The DB contract remains scoped to affiliate_only. Only the verified
-  // browser destination changes; no paid entitlement or migration is added.
   if(result.ok!==true||result.next!=='/affiliasi'||!/^[a-f0-9]{64}$/.test(String(result.secret??''))||result.memberAreaAccess!=='affiliate_only')return reply(403,{error:'Magic Link Kontes tidak aktif. Hubungi admin.'});
-  result.next='/member-area';
  }
  if((op==='magic-link'||op==='lookup')&&typeof result.href==='string'&&appOrigin(req.headers.host)){
   result.href=memberAccessUrl(result.href).href;

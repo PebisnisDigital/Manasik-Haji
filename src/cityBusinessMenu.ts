@@ -59,7 +59,7 @@ export function openCityBusinessMenu(root:HTMLElement,view:CityBusinessView,acce
     frame.src=access==='affiliate_only'?affiliateFreeCityPage:feature.path;
     // Native embedded panels may trigger a close via Escape; the shell owns
     // the actual dialog visibility and keyboard/focus recovery.
-    frame.addEventListener('load',()=>{if(!active)return;try{frame.contentDocument?.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();root.dispatchEvent(new CustomEvent('city-member-menu-close',{bubbles:true}));}});}catch{/* Parent close button remains available. */}});
+    frame.addEventListener('load',()=>{if(!active)return;try{frame.contentDocument?.addEventListener('keydown',e=>{if(active&&id===run&&e.key==='Escape'&&!e.defaultPrevented&&!e.repeat){e.preventDefault();root.dispatchEvent(new CustomEvent('city-member-menu-close',{bubbles:true}));}});}catch{/* Parent close button remains available. */}});
     content.replaceChildren(frame);
    }
   }catch(err){if(!active||id!==run)return;status.textContent=err instanceof Error&&err.message.startsWith('Akses member')?err.message:'Layanan member belum tersedia. Coba lagi.';retry.hidden=false;}
