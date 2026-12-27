@@ -110,58 +110,53 @@ html.contestModalOpen,html.contestModalOpen body{overflow:hidden;overscroll-beha
 }
 
 
-/* Immersive landing shell: the game occupies the entire viewport.
-   Only the compact registration invitation sits above the street. */
-body.contestPage{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;position:relative;isolation:isolate}
-.contestPage .contestHeader,.contestPage .contestFooter{position:relative;z-index:2;width:100%;margin:0;padding:12px clamp(16px,3vw,36px);border:0}
-.contestPage .contestHeader{flex:0 0 auto;align-items:flex-start}
-.contestPage .contestBrand{width:142px;border-radius:9px;background:#0a0a0a;padding:8px 10px;box-shadow:0 3px 12px #0006}
-.contestPage .contestMember{background:#0a0a0a;color:var(--yellow);padding:11px 13px;border:1px solid #fff5;border-radius:8px;max-width:54%;line-height:1.25}
-.contestPage .contestMain{position:static;display:flex;flex:1 0 auto;align-items:center;justify-content:center;width:100%;margin:0;padding:clamp(18px,3vw,38px) 16px}
-.contestPage .contestHero{display:grid;grid-template-columns:minmax(0,1fr);align-items:center;justify-items:center;gap:0;isolation:auto;width:100%}
-.contestPage .contestGameVisual{position:fixed;z-index:0;inset:0;display:block;min-width:0;width:100%;height:100%;aspect-ratio:auto;overflow:hidden;border:0;border-radius:0;box-shadow:none;background:#101010;pointer-events:none}
-.contestPage .contestGameVisual>#contest-game-scene{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;min-width:0;min-height:0;pointer-events:none;overflow:hidden;isolation:isolate;border:0;border-radius:0;box-shadow:none}
-.contestPage .contestGameVisual>#contest-game-scene canvas,
-.contestPage .contestGameVisual>#contest-game-scene .kontes-town{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
-.contestPage .contestGameVisual>.contestPoster{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:contain;margin:0;padding:clamp(16px,5vw,56px);background:#101010;pointer-events:none}
-.contestPage .contestGameVisual>#contest-game-scene[data-game-ready="true"]+.contestPoster{display:none}
-.contestPage .contestMain{align-items:stretch}
-.contestPage .contestHero{display:flex;flex-direction:column;align-items:stretch}
- .contestPage .contestIntro{position:relative;z-index:1;display:grid;flex:1 0 auto;grid-template-columns:minmax(0,1fr);max-width:100%;grid-template-rows:auto minmax(40px,1fr) auto minmax(13px,.2fr) auto;justify-items:center;align-items:start;width:100%;min-width:0;text-align:center;padding:0;background:none;border:0;box-shadow:none;pointer-events:none}
-.contestPage .contestHeadline{grid-row:1;min-width:0;max-width:min(100%,450px);padding:5px 14px;text-shadow:0 2px 3px #000,0 0 8px #000,0 0 16px #000}
-.contestPage .contestIntro h1{font-size:clamp(28px,4vw,46px);line-height:1;letter-spacing:-.04em;margin:0}
-.contestPage .contestIntro h1 span{display:inline;color:var(--yellow);font-size:1em}
-.contestPage .contestIntro .contestLead{font-size:15px;line-height:1.3;margin:6px auto 0;max-width:43ch;color:var(--white);font-weight:750}
-.contestPage .contestActions{grid-row:3;min-width:0;max-width:290px;width:min(100%,290px);margin:0 auto;gap:7px;pointer-events:auto}
-.contestPage .contestActions .contestHeroSubmit{min-height:60px;font-size:25px;letter-spacing:.025em;border:2px solid #101010;border-radius:8px;box-shadow:0 5px 0 #a49a00}
-.contestPage .contestActions .contestExisting{min-height:42px;background:rgba(10,10,10,.9);border:1px solid #ffffff66;color:var(--white);margin:0;padding:8px 10px;font-size:13px}
-.contestPage .contestDisclosure{grid-row:5;max-width:100%;min-width:0;width:min(100%,730px);overflow-wrap:anywhere;padding:7px 12px;background:rgba(10,10,10,.9);border-radius:7px;text-align:center}
-.contestPage .contestIntro .contestTarget,.contestPage .contestIntro .contestAccess{border:0;margin:0 auto;padding:0;color:#eee;font-size:11.5px;line-height:1.35;max-width:none;text-align:center}
-.contestPage .contestIntro .contestAccess{color:#d1d1d1;margin-top:3px}
-.contestPage .contestIntro noscript{grid-row:6;pointer-events:auto;background:#101010;padding:4px 8px}
-.contestPage .contestFooter{position:relative;margin-top:auto;flex:0 0 auto;justify-content:space-between;align-items:center;font-size:12px;line-height:1.3;color:#fff}
-.contestPage .contestFooter>span,.contestPage .contestFooter>a{display:inline-block;background:#0a0a0a;color:#fff;border-radius:6px;padding:6px 9px}
-.contestPage .contestFooter>a{color:var(--yellow)}
-@media(max-width:480px){
- .contestPage .contestHeader,.contestPage .contestFooter{padding:10px 12px}
- .contestPage .contestBrand{width:111px;padding:6px 8px}
- .contestPage .contestMember{font-size:12px;padding:9px 10px}
- .contestPage .contestMain{padding:10px 12px}
- .contestPage .contestIntro{grid-template-rows:auto minmax(18px,.43fr) auto minmax(72px,1.25fr) auto}
- .contestPage .contestHeadline{padding:3px 6px}
- .contestPage .contestIntro h1{font-size:clamp(27px,8vw,34px);line-height:1.02}
- .contestPage .contestIntro .contestLead{font-size:13px;max-width:29ch;margin-top:5px}
- .contestPage .contestActions{width:min(100%,226px);max-width:none;gap:6px}
- .contestPage .contestActions .contestHeroSubmit{min-height:53px;font-size:22px}
- .contestPage .contestActions .contestExisting{min-height:44px;font-size:12px}
- .contestPage .contestDisclosure{padding:6px 8px}
- .contestPage .contestIntro .contestTarget,.contestPage .contestIntro .contestAccess{font-size:11px}
+/* Homepage hero design (01-hero, hero-lp2, visual-refine, branding):
+   same local heading/body fonts, centered editorial stack, night palette,
+   pill header, solid yellow enrollment button and white offset media frame. */
+@font-face{font-family:contestJudul;src:url('../landing/autojualan/public/_next/static/media/6902221284effb1f-s.p.woff2') format('woff2');font-display:swap;font-weight:400;font-style:normal}
+@font-face{font-family:contestTeks;src:url('../landing/autojualan/public/_next/static/media/be6419ffe34f1ed7-s.p.woff2') format('woff2');font-display:swap;font-weight:400 800;font-style:normal}
+body.contestPage{margin:0;background:radial-gradient(ellipse 49% 35% at 50% 17%,#ffea0014,transparent 100%),#090909;color:#faf9f6;min-height:100vh}
+.contestPage .contestHeader,.contestPage .contestMain,.contestPage .contestFooter{width:100%;max-width:1120px;margin-inline:auto;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));font-family:contestTeks,system-ui,sans-serif}
+.contestPage .contestHeader{position:sticky;top:12px;z-index:3;max-width:min(1088px,calc(100% - 32px));width:auto;margin:12px auto 0;padding:.45rem .85rem .45rem 1.1rem;gap:1.25rem;background:#0a0a0a;color:#fff;border:1px solid #756d14;border-radius:999px;box-shadow:0 5px 25px #0004}
+.contestPage .contestBrand{width:140px;max-width:43%;flex:0 1 140px}
+.contestPage .contestBrand img{display:block;width:100%;height:auto}
+.contestPage .contestMember{min-height:44px;display:flex;align-items:center;justify-content:flex-end;max-width:52%;color:#faf9f6;font-weight:700;font-size:.87rem;line-height:1.25}
+.contestPage .contestMember:hover{color:#ffea00}
+.contestPage .contestMain{display:block;padding-block:0}
+.contestPage .contestHero{display:block;max-width:100%;padding:clamp(1.1rem,3vw,2.35rem) 0 clamp(2.5rem,5vw,4rem);text-align:center}
+.contestPage .contestIntro{display:block;width:100%;min-width:0;text-align:center}
+.contestPage .contestEyebrow{font-size:.85rem;letter-spacing:0;color:#c9c7c0;font-weight:800}
+.contestPage .contestIntro h1{font:400 clamp(2.4rem,6vw,4.6rem)/1.04 contestJudul,system-ui,sans-serif;color:#faf9f6;letter-spacing:0;margin:.65rem auto .55rem;max-width:1080px;text-wrap:balance}
+.contestPage .contestIntro h1 .contestHeadlineTop{display:block;color:#faf9f6;font-size:clamp(1.5rem,3.65vw,3.2rem);margin:0 0 .16rem;line-height:1.08;opacity:.92}
+.contestPage .contestIntro h1 .contestHighlight{display:inline;color:#ffea00;font-size:clamp(2rem,5.55vw,4.75rem);line-height:1.08}
+.contestPage .contestIntro .contestLead{max-width:66ch;margin:.65rem auto;font-size:clamp(.95rem,1.45vw,1.08rem);line-height:1.52;color:#deddd8}
+.contestPage .contestIntro .contestLead b{color:#fff;font-weight:800}
+.contestPage .contestIntro .contestTarget{border:0;margin:.75rem auto .7rem;padding:0;color:#c9c7c0;max-width:64ch;text-align:center;font-size:.875rem;line-height:1.45}
+.contestPage .contestIntro .contestTarget strong{color:#faf9f6}
+.contestPage .contestActions{display:flex;flex-direction:column;align-items:center;gap:.6rem;max-width:100%;width:min(100%,28rem);margin:.55rem auto 0}
+.contestPage .contestActions .contestHeroSubmit{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.8em;box-sizing:border-box;width:auto;max-width:calc(100% - 10px);min-height:72px;margin:0;padding:.75rem 2rem;background:#ffea00;color:#101010;border:3px solid #101010;border-radius:9px;box-shadow:0 0 0 1px #ffea00,8px 8px 0 1px #fff;font:900 clamp(1.2rem,4vw,1.4rem)/1.2 contestTeks,system-ui,sans-serif;letter-spacing:-.02em;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .15s cubic-bezier(.2,1.65,.4,1),box-shadow .13s ease,background-color .12s ease}
+.contestPage .contestActions .contestHeroSubmit:active:not(:disabled){transform:translate(8px,8px);box-shadow:0 0 0 1px #ffea00;transition-duration:55ms}
+.contestPage .contestActions .contestHeroSubmit:focus-visible{outline:3px solid #fff;outline-offset:5px}
+.contestPage .contestCtaArrow{position:relative;display:block;width:1.35em;height:.2em;background:currentColor;flex:none}
+.contestPage .contestCtaArrow:after{content:'';position:absolute;right:0;top:50%;width:.56em;height:.56em;box-sizing:content-box;border:solid currentColor;border-width:.2em .2em 0 0;transform:translateY(-50%) rotate(45deg)}
+.contestPage .contestActions .contestExisting{border:0;background:transparent;color:#faf9f6;width:auto;max-width:100%;padding:8px 12px;min-height:44px;margin:7px auto 0;font:700 .875rem/1.3 contestTeks,system-ui,sans-serif;text-decoration:underline;text-underline-offset:.23em}
+.contestPage .contestIntro .contestVisual{display:block;width:min(calc(100% - 10px),380px);margin:1.3rem auto 0;min-width:0}
+.contestPage .contestArtFrame{border:4px solid #ffea00;border-radius:4px;background:#111;box-shadow:8px 8px 0 #fff;overflow:hidden}
+.contestPage .contestArtFrame .contestArtwork{display:block;width:100%;max-width:none;height:auto;margin:0}
+.contestPage .contestDisclosure .contestAccess{color:#c9c7c0;font-size:.85rem;line-height:1.45;max-width:66ch;margin:.9rem auto 0;text-align:center;padding:0;border:0}
+.contestPage .contestFooter{display:flex;align-items:center;justify-content:space-between;padding-block:16px 22px;border-top:1px solid #3b3a2b;color:#c9c7c0}
+.contestPage .contestFooter a{color:#ffea00}
+@media(hover:hover) and (pointer:fine){.contestPage .contestActions .contestHeroSubmit:hover:not(:disabled){background:#fff453;transform:translate(-2px,-3px);box-shadow:0 0 0 1px #ffea00,10px 11px 0 1px #fff}}
+@media(max-width:640px){
+ .contestPage .contestHeader{top:8px;gap:.5rem;padding:.4rem .65rem;border-radius:999px;margin-top:8px}
+ .contestPage .contestBrand{width:120px;flex-basis:120px}
+ .contestPage .contestMember{font-size:.76rem}
 }
-
-/* Keep the clock face and walking character clear on wide desktop screens.
-   The action is still centered horizontally; narrower/mobile layout is untouched. */
-@media(min-width:1000px) and (min-height:700px){
- .contestPage .contestHeadline{position:fixed;top:clamp(26px,5vh,45px);left:50%;transform:translateX(-50%);width:max-content;max-width:48vw}
- .contestPage .contestActions{position:fixed;top:min(72vh,calc(100vh - 215px));left:50%;transform:translateX(-50%);width:min(290px,32vw);max-width:290px}
- .contestPage .contestDisclosure{position:fixed;bottom:46px;left:50%;transform:translateX(-50%);max-width:min(730px,80vw)}
+@media(max-width:540px){
+ .contestPage .contestIntro .contestLead{font-size:.95rem}
+ .contestPage .contestIntro .contestTarget{font-size:.8rem}
+ .contestPage .contestActions .contestHeroSubmit{width:min(100%,28rem);font-size:clamp(1.05rem,5.2vw,1.3rem);padding-inline:.55rem;min-height:64px}
+ .contestPage .contestIntro .contestVisual{width:min(calc(100% - 6px),320px);margin-top:1rem}
+ .contestPage .contestArtFrame{border-width:3px;border-radius:3px;box-shadow:5px 5px 0 #fff}
 }
+@media(prefers-reduced-motion:reduce){.contestPage .contestActions .contestHeroSubmit{transition:none}.contestPage .contestActions .contestHeroSubmit:is(:hover,:active){transform:none}}
