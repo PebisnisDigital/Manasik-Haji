@@ -1,3 +1,4 @@
+import {ADMIN_WHATSAPP} from './registrationHandoff.ts';
 export {};
 // Only the contest route establishes acquisition attribution. Path takes priority.
 const contestReferral=(()=>{
@@ -21,12 +22,9 @@ const openButton=document.querySelector<HTMLButtonElement>('#contest-open');
 const closeButton=document.querySelector<HTMLButtonElement>('#contest-close');
 const formTitle=document.querySelector<HTMLElement>('#signup-title');
 const modalScroll=document.querySelector<HTMLElement>('.contestModalScroll');
-const groupLink=document.querySelector<HTMLAnchorElement>('#contest-group-link');
-if(groupLink)groupLink.href=new URL('/api/registration/contest-group-open',location.origin).href;
-const entry=document.querySelector<HTMLAnchorElement>('.contestSuccessPrimary');
-const entryLabel=document.querySelector<HTMLElement>('#contest-entry-label');
-for(const link of document.querySelectorAll<HTMLAnchorElement>('#contest-login,.contestSuccessPrimary'))link.href='/affiliasi';
-if(form&&submit&&statusEl&&phone&&success&&successTitle&&top&&successMessage&&backButton&&dialog&&openButton&&closeButton&&formTitle&&modalScroll&&typeof dialog.showModal==='function'){
+const reportAdmin=document.querySelector<HTMLAnchorElement>('#contest-report-admin');
+const loginLink=document.querySelector<HTMLAnchorElement>('#contest-login');if(loginLink)loginLink.href='/affiliasi';
+if(form&&submit&&statusEl&&phone&&success&&successTitle&&top&&successMessage&&backButton&&reportAdmin&&dialog&&openButton&&closeButton&&formTitle&&modalScroll&&typeof dialog.showModal==='function'){
  const validPhone=()=>/^628\d{7,12}$/.test(phone.value.trim().replace(/[\s()\-]/g,'').replace(/^\+/,'').replace(/^0/,'62'));
  const validatePhone=()=>phone.setCustomValidity(!phone.value||validPhone()?'':'Masukkan nomor WhatsApp Indonesia yang valid.');
  phone.addEventListener('input',validatePhone);
@@ -43,24 +41,26 @@ if(form&&submit&&statusEl&&phone&&success&&successTitle&&top&&successMessage&&ba
  dialog.addEventListener('cancel',event=>{if(pending&&!completed)event.preventDefault();});
  dialog.addEventListener('close',()=>{document.documentElement.classList.remove('contestModalOpen');modalTrigger?.focus();});
  type Mode='created'|'existing'|'help'|'preview';
- const showSuccess=(mode:Mode,paid=false)=>{
-  if(entry){entry.href=paid?'/member-area':'/affiliasi';entry.hidden=mode==='help';}
-  if(entryLabel)entryLabel.textContent=paid?'Masuk Member Area':'Buka Afiliasi';
+ const showSuccess=(mode:Mode,contact?:{name:string;phone:string;email:string},id?:unknown)=>{
+  reportAdmin.removeAttribute('href');reportAdmin.hidden=true;
+  if(contact&&mode!=='preview'){
+   const lines=['Assalamualaikum Admin AUTOJUALAN,',mode==='help'?'Mohon periksa data pendaftaran Kontes 50 Juta saya.':'Saya sudah mendaftar Kontes 50 Juta.','','Nama: '+contact.name,'Nomor WA: '+contact.phone,'Email: '+contact.email];
+   if(typeof id==='string'&&/^HJ-[A-F0-9]{12}$/.test(id))lines.push('ID: '+id);
+   lines.push('','Mohon bantu kirim Magic Link pribadi dan link grup Kontes 50 Juta. Terima kasih.');
+   reportAdmin.href='https://wa.me/'+ADMIN_WHATSAPP+'?text='+encodeURIComponent(lines.join('\n'));
+   reportAdmin.hidden=false;
+  }
   if(mode==='created'||mode==='existing'){completed=true;form.reset();closeButton.disabled=false;}
   form.removeAttribute('aria-busy');form.hidden=true;top.hidden=true;success.hidden=false;
   backButton.hidden=mode==='created'||mode==='existing'||mode==='preview';
-  if(mode==='preview'&&previewLabel){previewLabel.hidden=false;successTitle.textContent='Pratinjau setelah pendaftaran';}
-  if(mode==='created'){
+  if(mode==='preview'&&previewLabel){previewLabel.hidden=false;successTitle.textContent='Pratinjau setelah pendaftaran';successMessage.textContent='Lapor ke admin untuk mendapatkan Magic Link pribadi dan link grup.';}
+  if(mode==='created'||mode==='existing'){
    successTitle.textContent='Pendaftaran berhasil!';
-   successMessage.textContent='Ambil link afiliasi kamu dan gabung grup Kontes 50 Juta.';
-  }
-  if(mode==='existing'){
-   successTitle.textContent='Siap ikut kontes!';
-   successMessage.textContent=paid?'Masuk ke Member Area dan gabung grup Kontes 50 Juta.':'Pakai link afiliasi yang sudah ada dan gabung grup Kontes 50 Juta.';
+   successMessage.textContent='Satu langkah lagi! Lapor ke admin untuk mendapatkan Magic Link pribadi dan link grup Kontes 50 Juta.';
   }
   if(mode==='help'){
-   successTitle.textContent='Pendaftaran belum berhasil';
-   successMessage.textContent='Data akun sudah ada, tetapi sesi browser belum dikenali. Gunakan browser pendaftaran sebelumnya atau hubungi admin untuk pemulihan akun. Grup WA tetap bisa dibuka.';
+   successTitle.textContent='Perlu konfirmasi admin';
+   successMessage.textContent='Hubungi admin untuk memeriksa pendaftaran yang sudah ada. Tidak perlu daftar ulang.';
   }
   modalScroll.scrollTop=0;successTitle.focus();
  };
@@ -88,23 +88,11 @@ if(form&&submit&&statusEl&&phone&&success&&successTitle&&top&&successMessage&&ba
    if(response.ok&&result&&typeof result==='object'&&(result as Record<string,unknown>).ok===true){
     const signup=result as Record<string,unknown>;
     accepted=true;
-    const paid=signup.next==='/member-area';
-    // Check the new session instead of showing success based on signup JSON alone.
-    try{
-     const check=await fetch('/api/registration',{credentials:'same-origin',cache:'no-store',signal:controller.signal});
-     const info=await check.json();
-     const r=info?.registration;
-     const allowed=check.ok&&r?.access_suspended===false&&(paid?r.status==='approved'&&['hajj','umrah'].includes(r.program):info.memberAreaAccess==='affiliate_only'&&((r.status==='affiliate_only'&&r.program==='affiliate_only')||(['pending','reported'].includes(r.status)&&['hajj','umrah'].includes(r.program)&&info.contestRegistration?.status==='registered'&&info.contestRegistration?.product==='contest_50juta')));
-     if(!allowed)throw Error('session');
-     showSuccess(signup.existing===true?'existing':'created',paid);
-    }catch{
-     showSuccess(signup.existing===true?'existing':'created',paid);
-     successTitle.textContent='Pendaftaran tercatat';
-     successMessage.textContent='Akses browser belum terkonfirmasi. Coba tombol masuk. Jika masih gagal, hubungi admin tanpa mendaftar ulang.';
-    }
+    // Signup records registration only; admin issues private access after contact verification.
+    showSuccess(signup.existing===true?'existing':'created',payload,signup.id??signup.registration_id);
     return;
    }
-   if(response.status===409){showSuccess('help');return;}
+   if(response.status===409){showSuccess('help',payload);return;}
    feedback(response.status===429?'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.':response.status===400?'Periksa kembali nama, nomor WhatsApp, dan email.':response.status===503?'Pendaftaran belum tersedia saat ini. Coba lagi nanti.':'Pendaftaran belum berhasil. Coba lagi beberapa saat.');
   }catch{feedback('Koneksi belum berhasil. Coba lagi beberapa saat.');}
   finally{window.clearTimeout(timer);if(!accepted){pending=false;submit.disabled=false;closeButton.disabled=false;submit.textContent='Daftar gratis';form.removeAttribute('aria-busy');}}

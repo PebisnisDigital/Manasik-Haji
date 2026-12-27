@@ -22,7 +22,7 @@ test('missing or invalid stale token cannot redeem; shows safe recovery',async()
   const c=setup(hash);await wait();
   assert.equal(c.requests.length,1);assert.equal(c.requests[0].url,'/api/registration');assert.equal(c.requests[0].options.method,'GET');
   assert.equal(c.requests[0].options.body,undefined);assert.deepEqual(c.redirects,[]);
-  assert.match(c.elements.accessStatus.textContent,/Gunakan browser saat mendaftar atau hubungi admin/);
+  assert.match(c.elements.accessStatus.textContent,/Gunakan Magic Link pribadi yang dikirim admin/);
   assert.equal(c.elements.accessRetry.hidden,false);assert.equal(c.elements.accessBack.hidden,false);
  }
 });
@@ -43,7 +43,7 @@ test('contest entry opens automatically with a verified free session without tok
 });
 test('contest entry without current session never authenticates from token or contact data',async()=>{
  const c=setup('#token=bad',{},'?access=1&kontes=1');await wait();
- assert.equal(c.requests.length,1);assert.equal(c.requests[0].url,'/api/registration');assert.equal(c.requests[0].options.method,'GET');assert.equal(c.requests[0].options.body,undefined);assert.deepEqual(c.redirects,[]);assert.match(c.elements.accessStatus.textContent,/Gunakan browser saat mendaftar/);assert.equal(c.elements.accessBack.href,'/50juta');
+ assert.equal(c.requests.length,1);assert.equal(c.requests[0].url,'/api/registration');assert.equal(c.requests[0].options.method,'GET');assert.equal(c.requests[0].options.body,undefined);assert.deepEqual(c.redirects,[]);assert.match(c.elements.accessStatus.textContent,/Gunakan Magic Link pribadi/);assert.equal(c.elements.accessBack.href,'/50juta');
 });
 
 test('affiliate entry rechecks a Strict session, ignores fragments and never redeems',async()=>{
@@ -75,4 +75,23 @@ test('admin-issued invoice recovery with affiliate destination restores register
  assert.equal(c.requests[0].url,'/api/registration/resume');assert.equal(c.requests[0].options.method,'POST');assert.deepEqual(c.redirects,['/affiliasi']);
  const ordinary=setup('#token='+token,registered,'?access=resume','/akses-member.html');await wait();assert.deepEqual(ordinary.redirects,['/?resume-payment=1']);
  const denied=setup('#token='+token,{registration:registered.registration},'?access=resume&tujuan=affiliasi','/akses-member.html');await wait();assert.deepEqual(denied.redirects,[]);
+});
+
+test('admin-issued contest link uses dedicated redemption before existing session',async()=>{
+ const token='a'.repeat(64),c=setup('#token='+token,{ok:true,next:'/affiliasi'},'?access=contest','/akses-member.html');await wait();
+ assert.deepEqual(c.events,['scrub','fetch']);assert.equal(c.historyCalls[0][2],'/akses-member.html?access=contest');
+ assert.equal(c.requests[0].url,'/api/registration/contest-redeem');assert.equal(c.requests[0].options.method,'POST');assert.equal(c.requests[0].options.body,JSON.stringify({token}));
+ assert.deepEqual(c.redirects,['/affiliasi']);
+});
+test('invalid contest link cannot redeem or open a paid route',async()=>{
+ const c=setup('#token='+'a'.repeat(64),{ok:true,next:'/member-area'},'?access=contest','/akses-member.html');await wait();
+ assert.deepEqual(c.redirects,[]);assert.match(c.elements.accessStatus.textContent,/Magic Link Kontes tidak aktif/);assert.equal(c.elements.accessHelp.hidden,false);
+ const bad=setup('#token=bad',{},'?access=contest','/akses-member.html');await wait();
+ assert.equal(bad.requests.length,0);assert.deepEqual(bad.redirects,[]);assert.match(bad.elements.accessStatus.textContent,/tidak valid/);
+});
+test('contest signup is admin handoff only, never shows a direct access link',()=>{
+ const html=readFileSync(new URL('../kontes.html',import.meta.url),'utf8'),script=readFileSync(new URL('../src/kontesRegistration.ts',import.meta.url),'utf8');
+ assert.match(html,/id="contest-report-admin"/);assert.doesNotMatch(html,/id="contest-group-link"|id="contest-entry-label"/);
+ assert.match(script,/https:\/\/wa\.me\//);assert.match(script,/showSuccess\(signup.existing===true\?'existing':'created',payload/);
+ assert.doesNotMatch(script,/contest-group-open|contest-magic-link/);
 });

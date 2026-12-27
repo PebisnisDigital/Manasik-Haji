@@ -1,0 +1,42 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import handler from '../api/registration/index.js';
+const origin='https://autojualan.biz.id', secret='e'.repeat(64), token='a'.repeat(64);
+const synthetic={name:'Uji Internal',phone:'081234567890',email:'uji@example.invalid'};
+const role={registration:{id:'HJ-ABCDEF123456',name:'Uji Internal',program:'affiliate_only',status:'affiliate_only',access_suspended:false},memberAreaAccess:'affiliate_only',contestRegistration:{status:'registered',product:'contest_50juta'}};
+async function request(path,body,responses,opts={}){
+ const previous=globalThis.fetch,env={...process.env};Object.assign(process.env,{AUTOJUALAN_CONTEST_DIRECT_SIGNUP_ENABLED:'1',VITE_SUPABASE_URL:'https://db.invalid',VITE_SUPABASE_PUBLISHABLE_KEY:'synthetic',HAJJI_TICKET_GATEWAY:'c'.repeat(64)});
+ const calls=[];globalThis.fetch=async(url,req)=>{calls.push({url,body:JSON.parse(req.body)});const value=responses.shift();assert.ok(value,'Unexpected network');return {ok:true,status:200,json:async()=>value};};
+ let result={headers:{}};const res={setHeader:(k,v)=>result.headers[k]=v,status:n=>{result.status=n;return res;},json:d=>{result.body=d;return res;}};
+ try{await handler({url:'/api/registration/'+path,method:'POST',headers:{host:'autojualan.biz.id',origin,'content-type':'application/json',...opts},body},res);assert.equal(responses.length,0);return {...result,calls};}
+ finally{globalThis.fetch=previous;for(const k of Object.keys(process.env))if(!(k in env))delete process.env[k];Object.assign(process.env,env);}
+}
+test('new free signup registers but never returns cookie or magic link',async()=>{
+ const r=await request('affiliate-signup',synthetic,[{status:'created',secret}]);
+ assert.equal(r.status,200);assert.deepEqual(r.body,{ok:true,adminDelivery:true});
+ assert.equal(r.headers['Set-Cookie'],undefined);assert.equal(JSON.stringify(r.body).includes(secret),false);
+});
+test('admin-issued valid contest redeem returns only scoped route and HttpOnly cookie',async()=>{
+ const r=await request('contest-redeem',{token},[{...role,ok:true,next:'/affiliasi',secret}]);
+ assert.equal(r.status,200);assert.equal(r.body.next,'/affiliasi');assert.equal(r.body.secret,undefined);
+ assert.match(r.headers['Set-Cookie'],/^manasik_registration=[a-f0-9]{64}; HttpOnly; Secure; SameSite=Strict; Path=\/; Max-Age=31536000$/);
+ assert.equal(r.calls[0].body.op,'contest-redeem');
+});
+test('expired, revoked, malformed or paid redeem response fails closed',async()=>{
+ for(const rr of [{status:'denied'},{...role,ok:true,next:'/member-area',secret},{...role,ok:true,next:'/affiliasi',secret:'bad'},{...role,ok:true,next:'/affiliasi',secret,memberAreaAccess:'paid'}]){
+  const r=await request('contest-redeem',{token},[rr]);assert.equal(r.status,403);assert.equal(r.headers['Set-Cookie'],undefined);
+ }
+});
+test('cross-origin redeem is rejected before RPC',async()=>{
+ const r=await request('contest-redeem',{token},[],{origin:'https://attacker.invalid'});assert.equal(r.status,403);assert.equal(r.calls.length,0);
+});
+test('migration fences free links from paid sessions and contact-only recovery',()=>{
+ const sql=readFileSync(new URL('./autojualan-contest-magic.sql',import.meta.url),'utf8');
+ assert.match(sql,/auth\.uid\(\).*?/);assert.match(sql,/raw_app_meta_data->>'manasik_superadmin'='true'/);
+ assert.match(sql,/UPDATE hajji_ticket_private\.contest_magic_links SET revoked=true/);
+ assert.match(sql,/JOIN hajji_ticket_private\.contest_magic_sessions s ON s\.link_hash=l\.token_hash/);
+ assert.match(sql,/s\.expires_at>now\(\) AND NOT l\.revoked AND hajji_ticket_private\.contest_free_access\(rr\.id\)/);
+ assert.match(sql,/IF contest_session THEN[\s\S]*?IF op NOT IN \('coupon','affiliate'/);
+ assert.match(sql,/Contacts alone do not recover a contest account/);assert.match(sql,/REVOKE ALL ON hajji_ticket_private\.contest_magic_links/);
+});

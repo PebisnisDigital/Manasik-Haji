@@ -69,6 +69,10 @@ export function mountReferralAdmin(onDashboard?:(snapshot?:AffiliateDashboardSna
  #referrals .affiliateCommand .commandGrid{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
  #referrals .affiliateCommand .commandHint{margin:12px 0}
  #referrals .affiliateTable td:last-child button{margin:4px 0;padding:7px 10px}
+ #referrals .contestMagicControls{display:grid;gap:6px;max-width:440px;margin:8px 0;border:1px solid var(--admin-border);padding:10px;border-radius:8px}
+ #referrals .contestMagicControls textarea{width:100%;min-width:0;resize:vertical;font:inherit;overflow-wrap:anywhere}
+ #referrals .contestMagicControls a{font-weight:700;color:var(--admin-gold)}
+ #referrals .contestMagicControls [hidden]{display:none!important}
  @media(max-width:1000px){#referrals .affiliateFinanceGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
  #referrals .affiliateWorkspace h3{margin:0 0 12px}#referrals .affiliateWorkspace .panel{margin:0}
  #referrals .affiliateTableWrap{overflow-x:auto;max-width:100%;border:1px solid #b99a5440;border-radius:10px}
@@ -130,6 +134,40 @@ export function mountReferralAdmin(onDashboard?:(snapshot?:AffiliateDashboardSna
  function financeHeader(label='Ringkasan komisi'){const head=node('div');head.className='affiliateSectionHeader';const title=node('h3',label);const reload=node('button','Muat ulang');reload.type='button';reload.className='secondary';reload.onclick=()=>void load();head.append(title,reload);return head;}
  function loading(){overview.replaceChildren(financeHeader());const grid=node('div');grid.className='affiliateFinanceGrid';for(const label of ['Total komisi tercatat','Sudah dicairkan','Saldo siap dicairkan','Dalam proses / ditahan'])grid.append(metric(label,'—'));overview.append(grid);list.replaceChildren(financeHeader('Kelola affiliate'),node('p','Memuat data affiliate…'));payout.replaceChildren(overview,node('p','Memuat data pencairan…'));}
  async function load(){if(!active)return;const ep=++epoch;n.textContent='Memuat data affiliate…';try{const c=await rpc('get');if(active&&ep===epoch)render(c);}catch(e){if(active&&ep===epoch){n.textContent=e instanceof Error?e.message:'Data affiliate belum tersedia.';onDashboard?.();if(!currentConfig){list.replaceChildren(financeHeader('Kelola affiliate'),node('p','Data belum tersedia. Gunakan Muat ulang.'));payout.replaceChildren(financeHeader(),node('p','Data belum tersedia. Gunakan Muat ulang.'));}}}}
+ function contestMagicControls(m:Member){
+  const panel=node('div'),issue=node('button','Buat pesan akses Kontes'),revoke=node('button','Cabut Magic Link Kontes'),copy=node('button','Salin pesan akses'),wa=node('a','Buka WA peserta'),message=node('textarea'),feedback=node('small');
+  panel.className='contestMagicControls';for(const button of [issue,revoke,copy])button.type='button';
+  message.readOnly=true;message.rows=6;message.setAttribute('aria-label','Pesan pribadi untuk peserta');message.hidden=true;copy.hidden=true;wa.hidden=true;
+  wa.target='_blank';wa.rel='noopener noreferrer';
+  feedback.setAttribute('role','status');
+  const clear=()=>{message.value='';message.hidden=copy.hidden=wa.hidden=true;};
+  issue.disabled=revoke.disabled=!m.active;
+  issue.onclick=async()=>{
+   if(!active||!m.active||!confirm('Pastikan pemilik '+m.name+' sudah menghubungi admin dan identitasnya cocok. Link ini khusus akun tersebut. Buat Magic Link?'))return;
+   clear();const ep=epoch;issue.disabled=revoke.disabled=true;feedback.textContent='Menyiapkan link pribadi…';
+   try{
+    const result=await rest<{ok?:boolean;href?:string;group_url?:string}>('rpc/autojualan_contest_magic_admin',{auth:true,method:'POST',body:{op:'issue',data:{id:m.id,confirmed:true}}});
+    if(!active||epoch!==ep||!panel.isConnected)return;
+    if(result.ok!==true||typeof result.href!=='string'||!/^https:\/\/autojualan\.biz\.id\/akses-member\.html\?access=contest#token=[a-f0-9]{64}$/.test(result.href))throw Error('Magic Link belum tersedia.');
+    const group=typeof result.group_url==='string'&&/^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]{16,64}$/.test(result.group_url)?result.group_url:null;
+    message.value=['Assalamualaikum '+m.name+',','Pendaftaran Kontes 50 Juta kamu sudah tercatat.','','Magic Link pribadi: '+result.href,...(group?['','Grup WhatsApp Kontes: '+group]:[]),'','Simpan Magic Link ini dan jangan bagikan ke orang lain.'].join('\n');
+    message.hidden=copy.hidden=false;
+    let phone=(m.phone??'').trim().replace(/[\s()+.-]/g,'').replace(/^0/,'62');
+    if(/^628\d{7,12}$/.test(phone)){wa.href='https://wa.me/'+phone;wa.hidden=false;}
+    feedback.textContent=group?'Salin pesan lalu buka WhatsApp peserta dan kirim manual.':'Link grup belum diatur; pesan hanya berisi Magic Link pribadi.';
+   }catch{if(active&&epoch===ep)feedback.textContent='Magic Link belum bisa dibuat. Periksa status peserta dan coba lagi.';}
+   finally{if(active&&epoch===ep){issue.disabled=revoke.disabled=false;}}
+  };
+  copy.onclick=async()=>{if(!message.value)return;try{await navigator.clipboard.writeText(message.value);feedback.textContent='Pesan disalin. Buka WA peserta, tempel, lalu kirim.';}catch{message.focus();message.select();feedback.textContent='Pesan dipilih. Salin secara manual.';}};
+  revoke.onclick=async()=>{
+   if(!active||!m.active||!confirm('Cabut Magic Link Kontes milik '+m.name+'? Peserta harus meminta link baru.'))return;
+   const ep=epoch;clear();issue.disabled=revoke.disabled=true;feedback.textContent='Mencabut Magic Link…';
+   try{const result=await rest<{ok?:boolean}>('rpc/autojualan_contest_magic_admin',{auth:true,method:'POST',body:{op:'revoke',data:{id:m.id,confirmed:true}}});if(active&&epoch===ep)feedback.textContent=result.ok===true?'Magic Link dicabut.':'Magic Link belum berhasil dicabut.';}
+   catch{if(active&&epoch===ep)feedback.textContent='Magic Link belum berhasil dicabut.';}
+   finally{if(active&&epoch===ep)issue.disabled=revoke.disabled=false;}
+  };
+  panel.append(issue,revoke,message,copy,wa,feedback);return panel;
+ }
  function action(label:string,op:string,data:()=>object|null){const b=node('button',label);b.type='button';b.onclick=async()=>{if(!active)return;const value=data();if(!value)return;const ep=epoch;b.disabled=true;try{const next=await rpc(op,value);if(active&&ep===epoch)render(next);}catch(e){if(active&&ep===epoch)n.textContent=e instanceof Error?e.message:'Gagal menyimpan.';b.disabled=false;}};return b;}
 
 
@@ -239,7 +277,7 @@ export function mountReferralAdmin(onDashboard?:(snapshot?:AffiliateDashboardSna
     d.append(node('small',(!personal(m.code)||!personal(m.coupon_code)||!parents.some(p=>p.enabled&&p.code===m.parent_coupon_code)?'Kode belum lengkap':'Kode siap digunakan')+' · Konversi '+(m.referrals?(100*m.paid_referrals/m.referrals).toFixed(1)+'%':'—')));
     d.append(node('small',c.traffic?'30 hari: '+visits(m).game_visits+' kunjungan pendaftaran · '+visits(m).kulwa_visits+' kunjungan jalur /kulwa':'Kunjungan belum tersedia'));
     if(m.wallet&&m.wallet.shortfall>0)d.append(node('small','Perlu rekonsiliasi '+money(m.wallet.shortfall)));
-    if(m.affiliate_type==='contest'){detail.append(node('small',m.contest_payout_verified?'Identitas pencairan terverifikasi':'Pencairan menunggu verifikasi identitas'));if(!m.contest_payout_verified)detail.append(action('Verifikasi identitas','verify-contest-payout',()=>confirm('Pastikan identitas pemilik akun sudah diperiksa secara sah oleh admin. Ini membuka akses pengajuan pencairan, bukan menyetujui rekening atau transfer. Periksa pemilik rekening tujuan pada setiap pencairan.')?{id:m.id,confirmed:true}:null));}
+    if(m.affiliate_type==='contest'){detail.append(contestMagicControls(m));detail.append(node('small',m.contest_payout_verified?'Identitas pencairan terverifikasi':'Pencairan menunggu verifikasi identitas'));if(!m.contest_payout_verified)detail.append(action('Verifikasi identitas','verify-contest-payout',()=>confirm('Pastikan identitas pemilik akun sudah diperiksa secara sah oleh admin. Ini membuka akses pengajuan pencairan, bukan menyetujui rekening atau transfer. Periksa pemilik rekening tujuan pada setiap pencairan.')?{id:m.id,confirmed:true}:null));}
     detail.append(manualPayout(m));
     d.append(action(m.active?'Nonaktifkan':'Aktifkan',m.active?'disable':'approve',()=>confirm(m.active?'Nonaktifkan affiliate ini?':'Aktifkan kembali affiliate ini?')?{id:m.id}:null));detail.append(d);body.append(row);
    }
