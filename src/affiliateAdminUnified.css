@@ -1,0 +1,59 @@
+/* Consolidated Affiliate workspace. Scope all new layout to this admin section. */
+#referrals.affiliateUnifiedMode>.affiliateTabs{display:flex;margin:10px 0 12px;gap:7px;padding:0 0 12px;overflow:visible}
+#referrals.affiliateUnifiedMode>.affiliateTabs button{min-height:44px;padding:11px 14px;background:#242424;color:#fff;border:1px solid #4a4a4a;border-radius:10px;font-weight:750;flex:0 1 auto}
+#referrals.affiliateUnifiedMode>.affiliateTabs button[aria-pressed=true]{background:#ffea00;color:#111;border-color:#ffea00}
+#referrals.affiliateUnifiedMode>.affiliateTabs button[hidden]{display:none!important}
+#referrals.affiliateUnifiedMode .affiliateWorkspace{padding:0}
+#referrals.affiliateUnifiedMode #referralNotice:not(:empty){font-size:13px}
+#referrals .affUnifiedHead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0 12px}
+#referrals .affUnifiedHead h3{font-size:22px;font-weight:800;letter-spacing:-.03em;margin:0}
+#referrals .affUnifiedHead button{min-height:42px}
+#referrals .affUnifiedSummary{margin-bottom:10px}
+#referrals .affUnifiedFilters{display:grid;grid-template-columns:minmax(0,2fr) minmax(125px,1fr) minmax(125px,1fr) auto;align-items:end;gap:8px;margin:12px 0}
+#referrals .affUnifiedDirectoryFilters{grid-template-columns:minmax(0,1.7fr) repeat(3,minmax(116px,1fr))}
+#referrals .affUnifiedFilters label{display:grid;gap:5px;min-width:0;font-size:13px;font-weight:700}
+#referrals .affUnifiedFilters :is(input,select,button){width:100%;min-width:0;min-height:43px;color:var(--admin-text)}
+#referrals .affUnifiedFilters button.primary{color:#111}
+#referrals .affUnifiedRows{display:grid;gap:7px}
+#referrals :is(.affUnifiedTableHead,.affUnifiedTableRow){display:grid;align-items:start;gap:10px;padding:12px;border:1px solid var(--admin-border);border-radius:11px;background:var(--admin-field);min-width:0}
+#referrals .affUnifiedDirectoryGrid{grid-template-columns:30px minmax(0,1.45fr) minmax(0,2.25fr) minmax(0,.95fr) minmax(0,.8fr) minmax(80px,.7fr)}
+#referrals .affUnifiedTxGrid{grid-template-columns:30px minmax(0,1.6fr) minmax(0,1.35fr) minmax(0,.95fr) minmax(0,.9fr) minmax(0,1fr)}
+#referrals .affUnifiedTableHead{align-items:center;padding:10px 12px;min-height:38px;color:#ffea00;text-transform:uppercase;font-size:11px;font-weight:800}
+#referrals .affUnifiedCell{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere;font-size:13px;line-height:1.4;color:var(--admin-text)}
+#referrals .affUnifiedCell strong{font-size:13px;font-weight:750}
+#referrals .affUnifiedCell[data-label=Affiliate] strong:first-child,#referrals .affUnifiedCell[data-label=Member] strong:first-child{font-size:15px}
+#referrals .affUnifiedCell small{color:var(--admin-muted);font-size:12px;line-height:1.3}
+#referrals .affUnifiedChip{justify-self:start;padding:4px 8px;border-radius:20px;color:#e1e1e1;background:#353535;font-size:11px;font-weight:800}
+#referrals .affUnifiedChip[data-state=active]{background:#1a3b2b;color:#9ae3b5}
+#referrals .affUnifiedChip[data-state=reported]{background:#3d3517;color:#fce49d}
+#referrals .affUnifiedChip[data-state=pending]{background:#352724;color:#ffc6ad}
+#referrals .affUnifiedLinks{display:grid;gap:8px}
+#referrals .affUnifiedLinkItem,.affUnifiedManageDialog .affUnifiedLinkItem{display:grid;gap:3px;min-width:0;border:1px solid #424242;border-radius:8px;padding:7px;background:#141414}
+#referrals .affUnifiedLinkItem a,.affUnifiedManageDialog .affUnifiedLinkItem a{color:#ffea00;overflow-wrap:anywhere;font-size:12px;text-decoration:none;line-height:1.35}
+#referrals .affUnifiedLinkItem :is(button,small),.affUnifiedManageDialog .affUnifiedLinkItem :is(button,small){font-size:11px}
+#referrals .affCompactButton,.affUnifiedManageDialog .affCompactButton{justify-self:start;padding:6px 9px;min-height:36px;font-size:12px}
+#referrals .affManageButton{min-height:42px;color:#111!important;background:#ffea00!important;border-color:#ffea00!important;border-radius:9px;font-weight:800;font-size:12px;width:100%}
+#referrals .affUnifiedScope{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px;border:1px solid #555;border-radius:8px;font-size:13px}#referrals .affUnifiedScope[hidden]{display:none!important}
+#referrals .affAdvancedDetails{border:1px solid var(--admin-border);border-radius:9px;margin:12px 0 0;padding:9px;font-size:13px}
+#referrals .affAdvancedDetails>summary{cursor:pointer;color:var(--admin-text);font-weight:700;padding:3px}
+.affUnifiedManageDialog .affUnifiedLinks{display:grid;gap:7px}
+@media(max-width:1160px){
+ #referrals .affUnifiedTableHead{display:none}
+ #referrals .affUnifiedTableRow{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;align-items:start}
+ #referrals .affUnifiedCell[data-label=No]{display:none}
+ #referrals .affUnifiedDirectoryGrid .affUnifiedCell[data-label=Affiliate],#referrals .affUnifiedDirectoryGrid .affUnifiedCell[data-label=Kode dan link],#referrals .affUnifiedDirectoryGrid .affUnifiedCell[data-label=Aksi],#referrals .affUnifiedTxGrid .affUnifiedCell[data-label=Member]{grid-column:1/-1}
+ #referrals .affUnifiedCell:not([data-label=No]):not([data-label=Member]):not([data-label=Aksi])::before{content:attr(data-label);color:var(--admin-muted);font-size:11px;font-weight:700}
+ #referrals .affManageButton{max-width:150px}
+ #referrals .affUnifiedDirectoryFilters{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:640px){
+ #referrals.affiliateUnifiedMode>.affiliateTabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #referrals.affiliateUnifiedMode>.affiliateTabs button{font-size:13px;min-width:0;white-space:normal}
+ #referrals .affUnifiedFilters,#referrals .affUnifiedDirectoryFilters{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #referrals .affUnifiedFilters label:first-child{grid-column:1/-1}
+ #referrals .affUnifiedFilters :is(input,select){font-size:16px}
+ #referrals .affUnifiedFilters button.primary{grid-column:1/-1}
+ #referrals .affManageButton{max-width:none}
+ #referrals .affUnifiedDirectoryFilters label:last-child{grid-column:1/-1}
+}
+#referrals .affUnifiedCodeBlock,.affUnifiedManageDialog .affUnifiedCodeBlock{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}

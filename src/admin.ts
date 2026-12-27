@@ -72,7 +72,8 @@ function showAdminPage(){
  if(allowed&&page==='overview'){salesDashboard.start();}
  if(allowed&&page==='tickets'){const state=params.get('status')??'approved';if(['pending','pending_new','pending_stale','due','reported','kulwa','approved','suspended',''].includes(state))ticketAdmin.setRouteStatus(state);}
  if(allowed&&page==='settings'){const modal=params.get('modal');if(modal==='support'||modal==='pricing')ticketAdmin.openRouteModal(modal);}
- if(allowed&&page==='referrals'){const tab=params.get('tab')??'members';if(['command','members','payout','settings'].includes(tab))referralAdmin.setRouteTab(tab,params.get('type')??'',params.get('section')??'');}
+ if(allowed&&page!=='referrals')referralAdmin.hide();
+ if(allowed&&page==='referrals'){const tab=params.get('tab')??'members';if(['command','members','payout','settings','transactions'].includes(tab))referralAdmin.setRouteTab(tab,params.get('type')??'',params.get('section')??'',params.get('affiliate')??'');}
  if(allowed&&page==='autojualan'){const tab=params.get('tab')??'members';if(['members','content','campaign','calendar','settings'].includes(tab))autoAdmin.setRouteTab(tab,params.get('issues')==='1');void autoAdmin.start();}
  if(allowed&&(page==='hajji-bonus'||page==='participants'))void reload();else if(allowed){overviewTicket++;say('');}
  if(allowed&&page==='social-proof')void proofAdmin.start();
