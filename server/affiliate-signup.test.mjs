@@ -23,8 +23,22 @@ test('new account registers only with protected RPC, no mail; raw secret stays i
  assert.deepEqual(calls[0].body.data,{name:'Uji Saja',phone:'6281234567890',email:'uji@example.invalid'});
  assert.equal(JSON.stringify(r.body).includes(cookie),false);
 });
-test('already logged-in paid or free browser never replaces session or calls registration RPC',async()=>{
- const calls=[];const r=await affiliateSignupOperation({op:'affiliate-signup',data,ip:'synthetic-ip',secret:cookie,env,fetcher:mock([],calls)});
+const paid={registration:{id:'HJ-ABCDEF123456',status:'approved',program:'hajj',access_suspended:false}};
+const free={registration:{id:'HJ-ABCDEF123456',status:'affiliate_only',program:'affiliate_only',access_suspended:false},memberAreaAccess:'affiliate_only'};
+test('active paid/free sessions join existing contest without mutating anything or creating a new cookie',async()=>{
+ for(const info of [paid,free]){
+  const calls=[];const r=await affiliateSignupOperation({op:'affiliate-signup',data:{},ip:'synthetic-ip',secret:cookie,env,fetcher:mock([{body:info}],calls)});
+  assert.deepEqual(r,{status:200,body:{ok:true,existing:true,next:'/member-area'}});
+  assert.equal(calls.length,1);assert.equal(calls[0].url,'https://db.invalid/rest/v1/rpc/hajji_ticket_gateway');assert.equal(calls[0].body.op,'get');
+  assert.deepEqual(calls[0].body.data,{});assert.equal(r.cookie,undefined);
+ }
+});
+test('pending/suspended/stale/forged or inconsistent free roles never create or take over an existing account',async()=>{
+ for(const info of [{registration:null},{registration:{...paid.registration,status:'pending'}},{registration:{...paid.registration,status:'reported'}},{registration:{...paid.registration,access_suspended:true}},{registration:free.registration},{...free,registration:{...free.registration,access_suspended:true}}]){
+  const calls=[];const r=await affiliateSignupOperation({op:'affiliate-signup',data,ip:'synthetic-ip',secret:cookie,env,fetcher:mock([{body:info}],calls)});
+  assert.equal(r.status,409);assert.equal(calls.length,1);assert.equal(calls[0].body.op,'get');assert.equal(r.cookie,undefined);
+ }
+ const calls=[];const r=await affiliateSignupOperation({op:'affiliate-signup',data,ip:'synthetic-ip',secret:'malformed',env,fetcher:mock([],calls)});
  assert.equal(r.status,409);assert.equal(calls.length,0);assert.equal(r.cookie,undefined);
 });
 test('colliding known contact returns generic denial, never issues cookie',async()=>{

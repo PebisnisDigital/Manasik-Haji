@@ -63,3 +63,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .contestSuccessWhatsapp{background:#111;color:#fff;border-color:#25d366}
 .contestSuccessButton:active{transform:translateY(2px)}
 @media(prefers-reduced-motion:reduce){.contestSuccessButton:active{transform:none}}
+
+.contestExisting,.contestBack{width:100%;min-height:44px;border:1px solid var(--line);border-radius:7px;background:#101010;color:var(--yellow);font:700 14px/1.3 system-ui,sans-serif;cursor:pointer;padding:10px;margin-bottom:10px}
+.contestBack{color:var(--white);margin:2px 0 0}
+.contestBack[hidden]{display:none!important}
