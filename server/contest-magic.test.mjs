@@ -77,3 +77,9 @@ test('auto entry wraps collision-protected new signup and reuses revocable scope
  assert.match(sql,/INSERT INTO hajji_ticket_private\.contest_admin_magic_sessions/);
  assert.match(sql,/RETURN jsonb_build_object\('status','created','secret',session_key\)/);
 });
+
+test('valid existing contest browser gets direct entry, not admin recovery, without rotating its cookie',async()=>{
+ const r=await request('affiliate-signup',synthetic,[role],{cookie:'manasik_registration='+secret});
+ assert.equal(r.status,200);assert.deepEqual(r.body,{ok:true,existing:true,next:'/affiliasi',alreadySignedIn:true});
+ assert.equal(r.headers['Set-Cookie'],undefined);assert.equal(r.calls.length,1);assert.equal(r.calls[0].body.op,'get');
+});

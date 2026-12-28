@@ -102,6 +102,6 @@ test('new contest signup offers direct entry and the admin-configured group, col
  const html=readFileSync(new URL('../kontes.html',import.meta.url),'utf8'),script=readFileSync(new URL('../src/kontesRegistration.ts',import.meta.url),'utf8');
  assert.match(html,/id="contest-entry"[^>]+href="https:\/\/autojualan\.biz\.id\/affiliasi"/);assert.match(html,/id="contest-group-link"[^>]+href="https:\/\/autojualan\.biz\.id\/api\/registration\/contest-group-open"/);
  assert.match(script,/signup.next==='\/affiliasi'&&signup.existing!==true/);
- assert.match(script,/showSuccess\('created'\)/);assert.match(script,/showSuccess\('help',payload\)/);
+ assert.match(script,/showSuccess\('created'\)/);assert.match(script,/signup.alreadySignedIn===true/);assert.match(script,/showSuccess\('existing'\)/);assert.match(script,/access.status==='affiliate_only'/);assert.match(script,/showSuccess\('help',payload\)/);
  assert.match(script,/mode==='admin'\|\|mode==='help'/);
 });

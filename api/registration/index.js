@@ -43,6 +43,7 @@ export default async function handler(req,res){
     // Existing authenticated paid members retain their existing session. An existing
     // pending profile may still require admin recovery, not a contact-only login.
     if(result.body.next==='/member-area')return reply(200,{ok:true,existing:true,next:'/member-area'});
+    if(result.body.next==='/affiliasi'&&result.body.alreadySignedIn===true)return reply(200,{ok:true,existing:true,next:'/affiliasi',alreadySignedIn:true});
     return reply(200,{ok:true,existing:true,adminDelivery:true});
    }
    if(result.body.next!=='/affiliasi'||typeof result.cookie!=='string'||!/^[a-f0-9]{64}$/.test(result.cookie))return reply(503,{error:'Akses pendaftaran belum tersedia.'});

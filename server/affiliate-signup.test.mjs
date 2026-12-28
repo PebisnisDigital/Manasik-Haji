@@ -26,7 +26,7 @@ test('new account registers only with protected RPC, no mail; raw secret stays i
 const paid={registration:{id:'HJ-ABCDEF123456',status:'approved',program:'hajj',access_suspended:false}};
 const free={registration:{id:'HJ-ABCDEF123456',status:'affiliate_only',program:'affiliate_only',access_suspended:false},memberAreaAccess:'affiliate_only'};
 test('paid, free and pending session holders join the separate contest product without issuing a new cookie',async()=>{
- for(const info of [paid,free,{registration:{...paid.registration,status:'pending'}},{registration:{...paid.registration,status:'reported'}}]){
+ for(const info of [paid,{registration:{...paid.registration,status:'pending'}},{registration:{...paid.registration,status:'reported'}}]){
   const next=info===paid?'/member-area':'/affiliasi';
   const calls=[];const r=await affiliateSignupOperation({op:'affiliate-signup',data,ip:'synthetic-ip',secret:cookie,env,fetcher:mock([{body:info},{body:{status:'registered',next}}],calls)});
   assert.deepEqual(r,{status:200,body:{ok:true,existing:true,next}});
@@ -81,4 +81,13 @@ test('stale cookie can create a genuinely new account only via the protected dup
  assert.equal(r.status,200);assert.equal(r.cookie,'d'.repeat(64));assert.equal(calls.length,2);assert.equal(calls[0].body.op,'get');assert.equal(calls[1].url,'https://db.invalid/rest/v1/rpc/autojualan_affiliate_register_auto');
  const denied=await affiliateSignupOperation({op:'affiliate-signup',data,ip:'synthetic-ip',secret:cookie,env,fetcher:mock([{body:{registration:null}},{body:{status:'denied',secret:cookie}}],[])});
  assert.equal(denied.status,409);assert.equal(denied.cookie,undefined);
+});
+
+test('existing authenticated contest session is idempotent, never calls enrollment or issues a cookie',async()=>{
+ const scopedPending={...free,registration:{...free.registration,status:'pending',program:'hajj'},contestRegistration:{status:'registered',product:'contest_50juta'}};
+ for(const info of [free,scopedPending]){
+  const calls=[];const r=await affiliateSignupOperation({op:'affiliate-signup',data,ip:'synthetic-ip',secret:cookie,env,fetcher:mock([{body:info}],calls)});
+  assert.deepEqual(r,{status:200,body:{ok:true,existing:true,next:'/affiliasi',alreadySignedIn:true}});
+  assert.equal(calls.length,1);assert.equal(calls[0].body.op,'get');assert.equal(r.cookie,undefined);
+ }
 });

@@ -1,4 +1,5 @@
 import {ADMIN_WHATSAPP} from './registrationHandoff.ts';
+import {checkCityAccess} from './cityMemberAccess.ts';
 export {};
 // Only the contest route establishes acquisition attribution. Path takes priority.
 const contestReferral=(()=>{
@@ -47,7 +48,7 @@ if(form&&submit&&statusEl&&phone&&success&&successTitle&&top&&successMessage&&ba
  type Mode='created'|'existing'|'help'|'preview'|'admin';
  const showSuccess=(mode:Mode,contact?:{name:string;phone:string;email:string},id?:unknown)=>{
   reportAdmin.removeAttribute('href');reportAdmin.hidden=true;
-  successActions.hidden=mode!=='created'&&mode!=='preview';
+  successActions.hidden=mode!=='created'&&mode!=='existing'&&mode!=='preview';
   entry.href='/affiliasi';
   if(contact&&(mode==='admin'||mode==='help')){
    const lines=['Assalamualaikum Admin AUTOJUALAN,',mode==='help'?'Mohon periksa data pendaftaran Kontes 50 Juta saya.':'Saya sudah mendaftar Kontes 50 Juta.','','Nama: '+contact.name,'Nomor WA: '+contact.phone,'Email: '+contact.email];
@@ -61,12 +62,12 @@ if(form&&submit&&statusEl&&phone&&success&&successTitle&&top&&successMessage&&ba
   backButton.hidden=mode==='created'||mode==='existing'||mode==='admin'||mode==='preview';
   if(mode==='preview'&&previewLabel){previewLabel.hidden=false;successTitle.textContent='Pratinjau setelah pendaftaran';successMessage.textContent='Klik MASUK untuk mengakses halaman Afiliasi.';}
   if(mode==='created'||mode==='existing'||mode==='admin'){
-   successTitle.textContent='Pendaftaran berhasil!';
-   successMessage.textContent=mode==='admin'?'Hubungi admin untuk memulihkan akses pendaftaran yang sudah ada.':'Klik MASUK untuk mengakses halaman Afiliasi.';
+   successTitle.textContent=mode==='existing'?'Akun sudah terhubung':mode==='admin'?'Akses perlu dipulihkan':'Pendaftaran berhasil!';
+   successMessage.textContent=mode==='admin'?'Hubungi admin untuk memulihkan akses pendaftaran yang sudah ada.':mode==='existing'?'Browser ini sudah terhubung ke akun Afiliasi. Klik MASUK untuk melanjutkan.':'Klik MASUK untuk mengakses halaman Afiliasi.';
   }
   if(mode==='help'){
-   successTitle.textContent='Perlu konfirmasi admin';
-   successMessage.textContent='Hubungi admin untuk memeriksa pendaftaran yang sudah ada. Tidak perlu daftar ulang.';
+   successTitle.textContent='Akses perlu dipulihkan';
+   successMessage.textContent='Kalau sudah pernah daftar, gunakan browser saat mendaftar. Jika akses hilang, hubungi admin untuk Magic Link pribadi.';
   }
   modalScroll.scrollTop=0;successTitle.focus();
  };
@@ -96,11 +97,16 @@ if(form&&submit&&statusEl&&phone&&success&&successTitle&&top&&successMessage&&ba
     accepted=true;
     if(signup.existing===true&&signup.next==='/member-area'){location.replace('/member-area');return;}
     if(signup.next==='/affiliasi'&&signup.existing!==true){showSuccess('created');return;}
+    if(signup.next==='/affiliasi'&&signup.existing===true&&signup.alreadySignedIn===true){showSuccess('existing');return;}
     // Existing contact recovery remains admin-only.
     showSuccess('admin',payload);
     return;
    }
-   if(response.status===409){showSuccess('help',payload);return;}
+   if(response.status===409){
+    const access=await checkCityAccess();
+    if(access.status==='affiliate_only'){accepted=true;showSuccess('existing');return;}
+    showSuccess('help',payload);return;
+   }
    feedback(response.status===429?'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.':response.status===400?'Periksa kembali nama, nomor WhatsApp, dan email.':response.status===503?'Pendaftaran belum tersedia saat ini. Coba lagi nanti.':'Pendaftaran belum berhasil. Coba lagi beberapa saat.');
   }catch{feedback('Koneksi belum berhasil. Coba lagi beberapa saat.');}
   finally{window.clearTimeout(timer);if(!accepted){pending=false;submit.disabled=false;closeButton.disabled=false;submit.textContent='Daftar gratis';form.removeAttribute('aria-busy');}}
