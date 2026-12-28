@@ -236,15 +236,11 @@ function showEnrollment(){
   const offset=syncEnrollmentOffset()
   const field=one('#full-name',enrollmentForm)
   const showName=field?.getClientRects().length && !one('#checkout-status',enrollmentForm)?.textContent.trim()
-  // Keep the price in view when it fits, but leave room for the first input on short screens.
+  // Lead with the actual price summary, even when the first input is below the fold.
   const headingTop=enrollmentTitle.getBoundingClientRect().top-offset
-  const minScroll=showName?field.getBoundingClientRect().bottom+28-innerHeight:headingTop
-  const compact=minScroll>headingTop
-  const delta=compact?Math.max(minScroll,one('.kartu-harga',enrollment).getBoundingClientRect().top-offset):headingTop
-  const focusTarget=compact?one('#dialog-title',enrollmentForm):enrollmentTitle
-  // Jump immediately; the nearby focus cue supplies feedback without delaying checkout.
-  window.scrollTo({top:scrollY+delta,behavior:'instant'})
-  focusTarget?.focus({preventScroll:true})
+  // Jump immediately without skipping the summary to focus the personal-data form.
+  window.scrollTo({top:scrollY+headingTop,behavior:'instant'})
+  enrollmentTitle?.focus({preventScroll:true})
   if(!motionEnabled()||typeof enrollment.animate!=='function')return
   enrollmentFlash?.cancel()
   if(showName)enrollmentFlash=field.animate([

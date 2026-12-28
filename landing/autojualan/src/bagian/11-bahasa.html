@@ -3,6 +3,12 @@
     <h2 id="aj-platforms-title">Di Mana Kolam <span class="sorot">Affiliate Kamu?</span></h2>
     <p class="aj-platforms-intro">Aktifkan Status WhatsApp atau Threads. AUTOJUALAN bantu jadwalkan dan posting konten promosi afiliasi di akun kamu.</p>
   </div>
+  <div class="aj-platforms-copy aj-platforms-available">
+    <ul class="aj-platforms-active" aria-label="Platform untuk posting otomatis yang sudah tersedia">
+      <li><span class="aj-platforms-icon" aria-hidden="true">WA</span><div><h3>Status WhatsApp</h3><p>Hubungkan WhatsApp untuk menjadwalkan konten afiliasi ke Status.</p></div><span class="aj-platforms-ready">Tersedia</span></li>
+      <li><span class="aj-platforms-icon" aria-hidden="true">@</span><div><h3>Threads</h3><p>Hubungkan akun Threads untuk menjadwalkan dan memposting konten afiliasi.</p></div><span class="aj-platforms-ready">Tersedia</span></li>
+    </ul>
+  </div>
   <div class="aj-platforms-visual aj-orbit">
     <input class="aj-orbit-toggle" id="aj-orbit-pause" type="checkbox" aria-label="Jeda animasi orbit ikon media sosial">
     <div class="aj-orbit-stage" aria-hidden="true">
@@ -23,13 +29,10 @@
     <label class="aj-orbit-control" for="aj-orbit-pause"><span class="aj-orbit-pause-text">⏸ Jeda animasi</span><span class="aj-orbit-play-text">▶ Lanjutkan animasi</span></label>
   </div>
   <div class="aj-platforms-copy">
-    <ul class="aj-platforms-active" aria-label="Platform yang sudah tersedia">
-      <li><span class="aj-platforms-icon" aria-hidden="true">WA</span><div><h3>WhatsApp</h3><p>Hubungkan WhatsApp untuk menjadwalkan konten afiliasi ke Status.</p></div><span class="aj-platforms-ready">Tersedia</span></li>
-      <li><span class="aj-platforms-icon" aria-hidden="true">@</span><div><h3>Threads</h3><p>Hubungkan akun Threads untuk menjadwalkan dan memposting konten afiliasi.</p></div><span class="aj-platforms-ready">Tersedia</span></li>
-    </ul>
+    <h3 class="aj-platforms-coming-title">Platform lain: posting otomatis belum tersedia</h3>
     <ul class="aj-platforms-soon" aria-label="Platform yang belum tersedia">
       <li><span class="aj-platforms-icon" aria-hidden="true">f</span><span><strong>Facebook</strong><small>Coming soon</small></span></li>
-      <li><span class="aj-platforms-icon" aria-hidden="true">IG</span><span><strong>Instagram</strong><small>Coming soon</small></span></li>
+      <li><span class="aj-platforms-icon" aria-hidden="true">IG</span><span><strong>Instagram</strong><small>Koneksi saja; posting coming soon</small></span></li>
       <li><span class="aj-platforms-icon" aria-hidden="true">♪</span><span><strong>TikTok</strong><small>Coming soon</small></span></li>
       <li><span class="aj-platforms-icon" aria-hidden="true">▶</span><span><strong>YouTube</strong><small>Coming soon</small></span></li>
       <li><span class="aj-platforms-icon" aria-hidden="true">in</span><span><strong>LinkedIn</strong><small>Coming soon</small></span></li>
@@ -103,4 +106,7 @@
 #landing .aj-platforms-centered .aj-platforms-cta{margin-inline:auto}
 @media(max-width:560px){#landing .aj-platforms-centered .aj-platforms-soon{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:370px){#landing .aj-platforms-centered .aj-platforms-active{grid-template-columns:1fr}}
+#landing .aj-platforms-centered .aj-platforms-available{max-width:740px}
+#landing .aj-platforms-centered .aj-platforms-coming-title{font-family:var(--f-teks);font-size:1rem;font-weight:800;line-height:1.4;margin:0 0 .75rem;color:var(--tinta)}
+#landing .aj-platforms-centered .aj-platforms-soon li{border-style:dashed}
 </style>
