@@ -15,34 +15,40 @@ export const officeDepth=12;
 const deskX=2.08,stopX=.95;
 type Batch=THREE.Mesh<THREE.BufferGeometry,THREE.MeshBasicMaterial>;
 
-// The city batches its static walls by paint. Move only the office's rear
+// The city batches its static walls by paint. Move only each office's rear
 // edge, keeping the original glass frontage, threshold and street unchanged.
-export function extendOffice(scene:THREE.Scene,world:CityWorld){
- const p=world.portals.find(v=>v.id==='office');
+export function extendOffices(scene:THREE.Scene,world:CityWorld){
+ extendBuilding(scene,world,'office',officeDepth);
+ extendBuilding(scene,world,'manasik',8.4);
+}
+function extendBuilding(scene:THREE.Scene,world:CityWorld,id:'office'|'manasik',depth:number){
+ const p=world.portals.find(v=>v.id===id);
  const city=scene.getObjectByName('Kawasan Pelatihan AUTOJUALAN');
- if(!p||!city||Math.abs(p.rotationY-Math.PI/2)>.001||Math.abs(p.depth-8.4)>.001)return;
- const rear=p.interiorOrigin.x-p.depth/2,extra=officeDepth-p.depth;
+ const side=id==='office'?-1:1;
+ if(!p||!city||Math.abs(p.rotationY+side*Math.PI/2)>.001||p.depth>=depth)return;
+ const rear=p.interiorOrigin.x+side*p.depth/2,shift=side*(depth-p.depth);
  const atRear=(x:number,z:number)=>Math.abs(x-rear)<.43&&Math.abs(z-p.interiorOrigin.z)<p.width/2+.45;
  const walls=new Set(['fff8e7','f6efdc','211e1c']);
  city.traverse(object=>{
   const mesh=object as Batch;
   if(!mesh.isMesh||Array.isArray(mesh.material))return;
-  const cover=mesh.parent?.name==='house-cover-office'&&!mesh.material.map;
+  const cover=mesh.parent?.name==='house-cover-'+id&&!mesh.material.map;
   if(!cover&&(mesh.parent!==city||!walls.has(mesh.material.color.getHexString())))return;
   const g=mesh.geometry,pos=g.getAttribute('position');
   let changed=false;
   for(let i=0;i<pos.count;i++){
    if(!atRear(pos.getX(i),pos.getZ(i)))continue;
-   pos.setX(i,pos.getX(i)-extra);changed=true;
+   pos.setX(i,pos.getX(i)+shift);changed=true;
   }
   if(changed){pos.needsUpdate=true;g.computeBoundingBox();g.computeBoundingSphere();}
  });
  // Both collision lists share the same wall boxes.
+ const edge=side===1?'max':'min',opposite=side===1?'min':'max';
  for(const b of new Set([...world.colliders,...world.cameraColliders])){
-  if(!atRear(b.min.x,b.min.z)||!atRear(b.min.x,b.max.z))continue;
-  b.min.x-=extra;if(Math.abs(b.max.x-rear)<.43)b.max.x-=extra;
+  if(!atRear(b[edge].x,b.min.z)||!atRear(b[edge].x,b.max.z))continue;
+  b[edge].x+=shift;if(Math.abs(b[opposite].x-rear)<.43)b[opposite].x+=shift;
  }
- p.bounds.min.x-=extra;p.interiorOrigin.x-=extra/2;p.depth=officeDepth;
+ p.bounds[edge].x+=shift;p.interiorOrigin.x+=shift/2;p.depth=depth;
 }
 
 // Reuse the approved engine's seated employees, desks, chairs, laptops and

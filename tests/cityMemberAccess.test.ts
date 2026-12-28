@@ -27,13 +27,14 @@ describe('free Affiliate-only city entitlement',()=>{
  });
  it('locks every building and exposes only Affiliate, while retaining paid gates',()=>{
   const member={id:free.id,avatar:'female',program:'affiliate_only'} as const;
-  for(const id of ['office','manasik','ai01','ai02','ai03','ai04','ai05','ai06','ai07','ai08','library'])expect(canEnterCityBuilding(member,id,true)).toBe(false);
+  for(const id of ['office','manasik','ai01','ai02','ai03','ai04','ai05','ai06','ai07','ai08','library'])expect(canEnterCityBuilding(member,id)).toBe(false);
   for(const view of ['profile','promosi','network','commission','bankkonten','camera','graphics','volume'])expect(canUseCityBusiness(member,view)).toBe(false);
   expect(canUseCityBusiness(member,'affiliate')).toBe(true);
   const paid={id:r.id,avatar:'female',program:'hajj'} as const;
-  expect(canEnterCityBuilding(paid,'office',false)).toBe(true);
-  expect(canEnterCityBuilding(paid,'manasik',false)).toBe(false);
-  expect(canEnterCityBuilding(paid,'manasik',true)).toBe(true);
+  expect(canEnterCityBuilding(paid,'office')).toBe(true);
+  expect(canEnterCityBuilding(null,'manasik')).toBe(false);
+  expect(canEnterCityBuilding(paid,'manasik')).toBe(true);
+  expect(canEnterCityBuilding({...paid,program:'umrah'},'manasik')).toBe(true);
   expect(canUseCityBusiness(paid,'commission')).toBe(true);
   expect(canUseCityBusiness(null,'affiliate')).toBe(false);
  });
@@ -60,7 +61,8 @@ describe('superadmin city scope',()=>{
   const access=parseCityAccess({memberAreaAccess:'admin',registration:null});
   expect(access.status).toBe('admin');
   if(access.status==='admin'){
-   expect(canEnterCityBuilding(access.member,'office',false)).toBe(true);
+   expect(canEnterCityBuilding(access.member,'office')).toBe(true);
+   expect(canEnterCityBuilding(access.member,'manasik')).toBe(true);
    expect(canUseCityBusiness(access.member,'commission')).toBe(false);
    expect(canUseCityBusiness(access.member,'affiliate')).toBe(false);
   }

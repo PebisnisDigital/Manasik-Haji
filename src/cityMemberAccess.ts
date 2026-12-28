@@ -7,7 +7,7 @@ export type CityAccess={status:'admin';member:CityAdmin}|{status:'approved';memb
 export type CityMember=CityPaidMember|CityAffiliateMember|CityAdmin;
 export function isPaidCityMember(member:CityMember|null):member is CityPaidMember{return !!member&&(member.program==='hajj'||member.program==='umrah');}
 export function canUseCityBusiness(member:CityMember|null,view:string){return !!member&&(isPaidCityMember(member)||(member.program==='affiliate_only'&&view==='affiliate'));}
-export function canEnterCityBuilding(member:CityMember|null,id:string,manasikReady:boolean){return member?.program==='admin'||(isPaidCityMember(member)&&(id!=='manasik'||manasikReady));}
+export function canEnterCityBuilding(member:CityMember|null,id:string){return /^(office|manasik|ai0[1-8]|library)$/.test(id)&&(member?.program==='admin'||isPaidCityMember(member));}
 /** Close all native doors before constructing the free city player. Native door blockers remain active; the full interior envelope also prevents crossing any unexpected gaps. */
 export function lockFreeCityWorld(world:Pick<CityWorld,'portals'|'setHouseState'|'colliders'|'cameraColliders'>):void{
  for(const portal of world.portals){world.setHouseState(portal.id,'locked');const envelope=portal.bounds.clone();world.colliders.push(envelope);world.cameraColliders.push(envelope);}

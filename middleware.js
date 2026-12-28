@@ -287,6 +287,8 @@ export default async function middleware(request,event){
  // A contest-only session must never load the city, including via a saved URL.
  if(verdict==='affiliate_only')return redirect(new URL(url.origin),'/affiliasi');
  if(verdict==='admin'){
+  // Superadmins without a personal ticket may visit the read-only District.
+  if(url.pathname==='/district.html'&&url.search==='?board=preview')return next(true);
   if(!memberArea||route.demo)return redirect(url,'/member-area');
   const target=new URL('/member-city.html',url.origin);
   return new Response(null,{headers:{...cacheHeaders,'X-Robots-Tag':'noindex, nofollow','x-middleware-rewrite':target.href}});
