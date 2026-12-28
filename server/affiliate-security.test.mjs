@@ -78,3 +78,26 @@ test('free role route allowlist and paid legacy behavior',async()=>{
   global.fetch=previous;for(const k of Object.keys(old)){if(old[k]===undefined)delete process.env[k];else process.env[k]=old[k];}
  }
 });
+
+test('Pak Haji routes verified members to Distrik and limits ticketless admins to preview',async()=>{
+ const previous=global.fetch,old=Object.fromEntries(Object.keys(env).map(k=>[k,process.env[k]]));
+ Object.assign(process.env,env);
+ const preview='/district.html?board=preview',game='/district.html?board=magic';
+ try{
+  global.fetch=mock(paid);
+  assert.equal((await middleware(request(game))).headers.get('x-middleware-next'),'1');
+  global.fetch=mock({memberAreaAccess:'admin',registration:null});
+  assert.equal((await middleware(request(preview))).headers.get('x-middleware-next'),'1');
+  for(const path of [game,preview+'&transfer=1','/hajj-adventure.html']){
+   assert.equal((await middleware(request(path))).headers.get('location'),'https://autojualan.biz.id/member-area');
+  }
+  global.fetch=mock(free);
+  for(const path of [game,preview]){
+   assert.equal((await middleware(request(path))).headers.get('location'),'https://autojualan.biz.id/affiliasi');
+   assert.notEqual((await middleware(request(path,false))).headers.get('x-middleware-next'),'1');
+  }
+ }finally{
+  global.fetch=previous;
+  for(const [key,value] of Object.entries(old))if(value===undefined)delete process.env[key];else process.env[key]=value;
+ }
+});

@@ -92,7 +92,14 @@
 :is(#city-app,#city-dialog) .officeDirectory button[data-desk="exit"]{min-height:44px;grid-column:1/-1;background:#ededed}
 :is(#city-app,#city-dialog) .officeDirectory button.primary:hover{border-color:#171717;background:#fff8ab}
 
+#city-dialog[data-guide=haji]{width:min(380px,100vw - 30px);margin:auto auto max(16px,env(safe-area-inset-bottom));padding:18px;border-color:#073f38;box-shadow:0 4px #073f38}
+#city-dialog[data-guide=haji]::backdrop{background:linear-gradient(transparent 20%,#082d2740)}
+#city-dialog[data-guide=haji] .dialog-top{position:absolute;top:8px;right:10px}
+#city-dialog[data-guide=haji] small{display:none}
+#city-dialog[data-guide=haji] h2{color:#075446;font-size:22px;margin:0 0 12px}
+#city-dialog[data-guide=haji] p{font-size:17px;font-weight:600}
 #city-dialog .haji-actions{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0 6px}
-#city-dialog .haji-actions button{min-height:50px;font-weight:800;border:2px solid #141414;border-radius:14px;box-shadow:0 3px #141414;color:#141414;background:var(--yellow)}
+#city-dialog .haji-actions button{min-height:50px;margin:0;font-weight:800;border:2px solid #141414;border-radius:14px;box-shadow:0 3px #141414;color:#141414;background:var(--yellow)}
 #city-dialog #haji-no{background:white}
 #city-dialog .haji-actions button:active{transform:translateY(2px);box-shadow:none}
+@media(max-height:480px){#city-dialog[data-guide=haji]{margin-bottom:10px;padding:12px 16px}#city-dialog[data-guide=haji] .haji-actions{margin:8px 0 3px}#city-dialog[data-guide=haji] button.primary{min-height:44px}}

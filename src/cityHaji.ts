@@ -45,6 +45,34 @@ function shapes(sample:Mesh,batch:Mesh){
    for(let i=0;i<12;i++)quad(at(i,0),at(i+1,0),at(i+1,thickness),at(i,thickness),paint);
   }
  }
+ // Bake the stationary avatar once. Preserve the reversed faces used
+ // for its cartoon outlines without drawing every body part separately.
+ function guide(root:THREE.Group,parent:THREE.Group){
+  const indices:number[]=[];
+  const point=root.position.clone();
+  root.updateMatrixWorld(true);
+  root.traverseVisible(o=>{
+   const m=o as Mesh;
+   if(!m.isMesh||m.material.transparent)return;
+   const g=m.geometry,pos=g.getAttribute('position'),idx=g.index,start=vertices.length/3;
+   const color=m.material.color.clone(),shade=color.getHexString();
+   if(shade==='292629')color.set(ivory);
+   if(shade==='211f22')color.set('#cdded4');
+   if(shade==='ffd500')color.set(green);
+   for(let i=0;i<pos.count;i++){
+    point.fromBufferAttribute(pos,i).applyMatrix4(m.matrixWorld);
+    vertices.push(point.x,point.y,point.z);colors.push(color.r,color.g,color.b);
+   }
+   const at=(i:number)=>start+(idx?idx.getX(i):i);
+   for(let i=0;i<(idx??pos).count;i+=3){
+    const a=at(i),b=at(i+1),c=at(i+2);
+    if(m.material.side!==1)indices.push(a,b,c);
+    if(m.material.side!==0)indices.push(c,b,a);
+   }
+  });
+  const mesh=finish(parent,'PAK HAJI');
+  mesh.geometry.setIndex(indices);mesh.material.side=0;
+ }
  function finish(parent:THREE.Group,name:string){
   const Geometry=batch.geometry.constructor as new()=>THREE.BufferGeometry;
   const Attribute=batch.geometry.getAttribute('position').constructor as new(a:Float32Array,n:number)=>THREE.BufferAttribute;
@@ -54,9 +82,9 @@ function shapes(sample:Mesh,batch:Mesh){
   const m=sample.clone();m.geometry=geometry;m.material=sample.material.clone();
   m.material.map=null;m.material.vertexColors=true;m.material.color.set('#ffffff');
   m.material.side=2;m.material.transparent=false;m.material.depthWrite=true;
-  m.visible=true;m.position.set(0,0,0);m.rotation.set(0,0,0);m.scale.setScalar(1);m.name=name;parent.add(m);
+  m.visible=true;m.position.set(0,0,0);m.rotation.set(0,0,0);m.scale.setScalar(1);m.name=name;parent.add(m);return m;
  }
- return {box,turn,arch,quad,finish};
+ return {box,turn,arch,quad,finish,guide};
 }
 
 function mosque(s:ReturnType<typeof shapes>,front:number,half:number){
@@ -87,8 +115,8 @@ function mosque(s:ReturnType<typeof shapes>,front:number,half:number){
  }
  box(0,4.08,front+.38,6.08,1.06,.29,pine);
  box(0,3.02,front+1.3,3.37,.16,.16,gold);
- arch(0,front+1.4,2.6,2.22,1.16,pine,.19);
- arch(0,front+1.41,2.62,2.22,1.16,gold,.06);
+ arch(0,front+1.4,2.6,2.22,1.08,pine,.19);
+ arch(0,front+1.41,2.62,2.22,1.08,gold,.06);
  for(const side of [-1,1])box(side*1.4,1.34,front+1.39,.19,1.78,.09,pine);
 }
 
@@ -127,17 +155,14 @@ export function furnishHaji(scene:THREE.Scene,room:CityInterior,p:CityPortal,eng
  for(const m of signs)if(Math.abs(m.position.x)<.1)m.visible=false;
  const back=-p.depth/2+.24,inside=shapes(sample,batch);
  sign(group,'MANASIK HAJI',2.74,back+.26,5.84,.68);
- sign(group,'HAJI DIGITAL',1.49,back+.31,4.59,1);
+ inside.box(0,1.49,back+.31,4.59,1,.04,pine);
+ for(const x of [-1.78,-.91,.91,1.78]){
+  inside.arch(x,back+.34,.68,1.39,.46,gold,.033);
+  for(const side of [-1,1])inside.box(x+side*.355,1.23,back+.34,.033,.33,.02,gold);
+ }
  const guide=engine.makeAvatar('male').root;
- guide.name='PAK HAJI';guide.position.set(0,.06,-1.22);guide.rotation.y=Math.PI;group.add(guide);
- guide.traverse(o=>{
-  const m=o as Mesh;
-  if(!m.isMesh)return;
-  const shade=m.material.color.getHexString();
-  if(shade==='292629')m.material.color.set(ivory);
-  if(shade==='211f22')m.material.color.set('#cdded4');
-  if(shade==='ffd500')m.material.color.set(green);
- });
+ guide.position.set(0,.06,-1.22);guide.rotation.y=Math.PI;
+ shapes(sample,batch).guide(guide,group);
  inside.turn(0,-1.22,[[1.8,.15],[1.95,.14],[1.975,0]],pine);
  inside.turn(0,-1.22,[[1.82,.151],[1.836,.151]],gold);
  inside.box(0,.53,-.57,1.91,.96,.72,green);

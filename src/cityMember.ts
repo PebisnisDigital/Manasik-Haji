@@ -122,6 +122,7 @@ function backOrClose(){
  document.getElementById(origin)?.focus();
 }
 function showDialog(title:string,description=''){
+ delete dialog.dataset.guide;dialog.removeAttribute('aria-describedby');
  safeStop();setNearbyBook(null);cleanPanel();if(!dialog.open)restoreFocus=document.activeElement instanceof HTMLElement?document.activeElement:null;
  $('dialog-title').textContent=title;$('dialog-info').textContent=description;$('dialog-body').replaceChildren();$('dialog-done').hidden=true;
  const back=menuNavigation.inSubmenu();
@@ -151,6 +152,7 @@ function talkToPakHaji(){
  if(!cityAccess()||interiorRoom?.kind!=='manasik'||dialog.open)return;
  greetedByHaji=true;
  showDialog('Pak Haji','Mau belajar Manasik Haji?');
+ dialog.dataset.guide='haji';dialog.setAttribute('aria-describedby','dialog-info');
  const actions=document.createElement('div');actions.className='haji-actions';
  const yes=makeButton('haji-yes','Ya',()=>{
   if(cityAccess()&&interiorRoom?.kind==='manasik')location.assign(adminOnly()?'/district.html?board=preview':'/district.html?board=magic');
