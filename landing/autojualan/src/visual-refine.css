@@ -121,3 +121,45 @@ html[data-aj-theme="day"] #landing #bonus-max-pro .aj-max-card{background:transp
 #landing #bonus-max-pro .aj-max-note{font-size:.85rem;line-height:1.5}
 @media(max-width:900px){#landing #bonus-max-pro .aj-max-group:not(:nth-child(2)) .aj-max-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){#landing #bonus-max-pro .aj-max-group:not(:nth-child(2)) .aj-max-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Main landing page only. Double the heading scale without enlarging cards,
+   checkout fields, modal titles, or the animated distribution count. */
+#landing main#atas {
+  --section-headline: clamp(2rem, 10vw, 3rem);
+  --hero-headline: clamp(2.5rem, 12vw, 5rem);
+}
+#landing main#atas :is(h2:not(#dv-judul, #member-login-title), #am-judul),
+#landing main#atas .h2-hero h1 .h1-atas {
+  font-size: var(--section-headline) !important;
+  font-weight: 800 !important;
+  line-height: 1.12 !important;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+#landing main#atas h2 :is(.sorot, .kotak) {
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  line-height: inherit;
+  white-space: normal;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+#landing main#atas .h2-hero h1,
+#landing main#atas .h2-hero h1 .sorot {
+  font-size: var(--hero-headline) !important;
+  line-height: 1.08 !important;
+  text-wrap: balance;
+  white-space: normal;
+}
+#landing main#atas #dv-judul .dv-sub {
+  font-size: clamp(1.75rem, 8.5vw, 3.7rem);
+  font-weight: 800 !important;
+  line-height: 1.12;
+  white-space: normal;
+  text-wrap: balance;
+}
+@media (max-width: 540px) {
+  #landing main#atas :is(#am-judul, #seri-judul, #bukti h2, #gaya h2) {
+    font-size: clamp(1.75rem, 9vw, 3rem) !important;
+  }
+}

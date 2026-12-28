@@ -98,10 +98,10 @@ dailyGalleryStyle.textContent=`
 document.head.append(dailyGalleryStyle)
 // Stage 1: one narrative, with examples visible as part of the page.
 const part=name=>files['./bagian/'+name+'.html']
-const deferred=new Set(['07-gaya-terbaru','08-tumbuh','09-hasil','10-gaya','19-topik','20-krem','21-penutup'])
+const deferred=new Set(['07-gaya-terbaru','08-tumbuh','10-gaya','19-topik','20-krem','21-penutup'])
 const sections=Object.keys(files).sort().filter(k=>!deferred.has(k.split('/').at(-1).replace('.html',''))).map(k=>{
-  if(k.endsWith('/05-sudah-dibuat.html'))return files[k]+part('09-hasil')+
-    '<div class="wadah aj-secondary-details aj-gallery-details" id="tumbuh"><h3 class="aj-secondary-heading">Lihat lebih banyak contoh konten promosi</h3>'+
+  if(k.endsWith('/05-sudah-dibuat.html'))return files[k]+
+    '<div class="wadah aj-secondary-details aj-gallery-details" id="tumbuh">'+
     part('07-gaya-terbaru')+part('10-gaya')+'</div>'
   if(k.endsWith('/18-harga.html'))return part('20-krem')+files[k]
   return files[k]
