@@ -61,6 +61,7 @@ let ticket,
   offer,
   quote,
   manualCoupon = null,
+  contestBuyer = null,
   activeId,
   loading,
   busy = false,
@@ -105,11 +106,11 @@ if(priceCountdown){
   document.addEventListener('visibilitychange',updatePriceCountdown);
 }
 
-async function request(action, body) {
+async function request(action, body, credentials = 'same-origin') {
   const version = revision;
   const response = await fetch('/api/registration' + action, {
     method: body ? 'POST' : 'GET',
-    credentials: 'same-origin',
+    credentials,
     cache: 'no-store',
     headers: body ? { 'Content-Type': 'application/json' } : {},
     body: body ? JSON.stringify(body) : undefined,
@@ -153,12 +154,25 @@ async function loadSettings(code = manualCoupon) {
     request(''),
     request('/coupon', code === null ? { reward_ref: ref } : { code }),
   ]);
-  if (!Number.isInteger(data.ticket?.amount) || data.ticket.amount <= 0)
+  // Contest sessions intentionally return a limited profile. Read public
+  // payment options without changing the authenticated browser session.
+  const buyer = data.memberAreaAccess === 'affiliate_only' &&
+    data.registration?.program === 'affiliate_only' && data.registration.status === 'affiliate_only' &&
+    data.registration.access_suspended === false ? data.registration.id : null;
+  const own = Boolean(data.registration?.id && quoted.coupon?.referrer_id === data.registration.id);
+  const [prices, selected] = await Promise.all([
+    data.ticket ? data : request('', undefined, 'omit'),
+    own ? request('/coupon', {code:'MAUCUAN'}) : quoted,
+  ]);
+  if (!Number.isInteger(prices.ticket?.amount) || prices.ticket.amount <= 0)
     throw Error('Harga belum tersedia.');
-  const next = checkedQuote(quoted);
-  if (data.ticket.amount !== next.amount + next.discount || (code !== null && next.code !== code))
+  const next = checkedQuote(selected);
+  if (prices.ticket.amount !== next.amount + next.discount ||
+      (own ? next.code !== 'MAUCUAN' || next.referrer_id != null || next.commission !== 0 : code !== null && next.code !== code))
     throw Error('Harga atau kode kupon berubah. Muat ulang penawaran.');
-  ticket = data.ticket;
+  if (own) next.notice = 'Ini link atau kupon afiliasimu sendiri. Kupon MAUCUAN otomatis dipakai tanpa komisi untuk pembelian ini.';
+  ticket = prices.ticket;
+  contestBuyer = buyer;
   offer = next;
   manualCoupon = code;
   displayOffer();
@@ -192,7 +206,7 @@ function prepare() {
     note.textContent='Setelah daftar, selesaikan pembayaran dalam '+ticket.checkout_minutes+' menit. Jika waktu habis, daftar ulang.';
   }
   coupon.value = offer.code;
-  showCouponFeedback('');
+  showCouponFeedback(offer.notice || '');
   total();
   renderPayments(ticket, method.value, value => {method.value = value;});
   form.hidden = false;
@@ -291,7 +305,7 @@ async function setup() {
   const version = revision;
   await settings();
   if (version !== revision) return;
-  status.textContent = offer.notice || '';
+  status.textContent = couponFeedback ? '' : offer.notice || '';
   prepare();
 }
 el('retry-settings').onclick = () => run(resuming ? resumeInvoice : setup);
@@ -689,9 +703,10 @@ form.onsubmit = async (e) => {
     );
   if (!consent || busy || form.querySelector('button[type="submit"]').disabled) return;
   void run(async () => {
-    const found = await request('/lookup', identity);
+    const buyer = contestBuyer;
+    const found = buyer ? null : await request('/lookup', identity);
     let renewal={};
-    if (found.lookup === 'verified' && found.registration) {
+    if (found?.lookup === 'verified' && found.registration) {
       const previous=found.registration;
       if(!previous.checkout_expired||previous.status!=='pending'){paint(found);return;}
       if(previous.payment_method==='qris'&&found.qris?.status==='pending'){
@@ -700,7 +715,7 @@ form.onsubmit = async (e) => {
         if(!checked.registration.checkout_expired||checked.qris?.status==='pending'){paint(checked);return;}
       }
       renewal={renew_id:previous.id,renew_until:previous.checkout_expires_at};
-    } else if (found.lookup !== 'new')
+    } else if (!buyer && found.lookup !== 'new')
       throw Error(
         'Identitas perlu diperiksa. Gunakan data terdaftar atau hubungi admin sebelum membayar.',
       );
@@ -712,13 +727,14 @@ form.onsubmit = async (e) => {
     await settings();
     prepare();
     const after = checkoutSnapshot(ticket, quote, method.value);
-    if (!ticket.enabled || !method.value || before !== after) {
+    if (buyer !== contestBuyer || !ticket.enabled || !method.value || before !== after) {
       status.textContent = 'Pengaturan berubah. Periksa kembali kupon, total, dan rekening sebelum mendaftar.';
       status.scrollIntoView({block:'center'});
       return;
     }
     const qr = method.value === 'qris';
-    const created = await request('', {
+    const created = await request(buyer ? '/contest-checkout' : '', {
+      ...(buyer ? {contest_id:buyer} : {}),
       ...identity,
       ...renewal,
       program: 'hajj',

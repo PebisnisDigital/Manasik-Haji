@@ -120,3 +120,23 @@ test('valid existing contest browser gets direct entry, not admin recovery, with
  assert.equal(r.status,200);assert.deepEqual(r.body,{ok:true,existing:true,next:'/affiliasi',alreadySignedIn:true});
  assert.equal(r.headers['Set-Cookie'],undefined);assert.equal(r.calls.length,1);assert.equal(r.calls[0].body.op,'get');
 });
+
+test('contest purchase issues a fresh invoice cookie only after a matching pending invoice',async()=>{
+ const data={...synthetic,contest_id:role.registration.id,consent:true,method:'transfer',coupon:'MAUCUAN',expected_amount:106000,program:'hajj'};
+ const registration={...role.registration,program:'hajj',status:'pending',payment_method:'transfer',amount:data.expected_amount};
+ const cookie='manasik_registration='+secret;
+ const result={registration,memberAreaAccess:'affiliate_only',ticket:{amount:506000},secret:token};
+ const r=await request('contest-checkout',data,[result],{cookie});
+ assert.equal(r.status,200);assert.equal(r.body.registration.id,data.contest_id);
+ assert.match(r.calls[0].url,/autojualan_contest_checkout$/);assert.equal(r.calls[0].body.secret,secret);
+ assert.ok(r.headers['Set-Cookie'].startsWith('manasik_registration='+token+'; HttpOnly; Secure; SameSite=Strict;'));
+ assert.equal(JSON.stringify(r.body).includes(token),false);
+ for(const invalid of [{failure:'identity'},{failure:'session'},{failure:'price'},{...result,secret},{...result,memberAreaAccess:'paid'},{...result,registration:{...registration,status:'approved'}},{...result,registration:{...registration,amount:1000}}]){
+  const denied=await request('contest-checkout',data,[invalid],{cookie});
+  assert.ok(denied.status>=400);assert.equal(denied.headers['Set-Cookie'],undefined);
+ }
+ for(const headers of [{},{cookie:cookie+'; '+cookie},{cookie,origin:'https://example.invalid'}]){
+  const denied=await request('contest-checkout',data,[],headers);
+  assert.ok(denied.status>=400);assert.equal(denied.headers['Set-Cookie'],undefined);
+ }
+});

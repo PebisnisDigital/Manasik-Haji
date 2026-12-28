@@ -18,7 +18,7 @@ export default async function handler(req,res){
   return res.status(503).send('Link grup Kontes 50 Juta belum tersedia. Coba lagi nanti atau hubungi admin.');
  }
  const op=req.method==='GET'&&!path?'get':req.method==='POST'?(path||'create'):'';
- if(!['get','create','report','magic-link','redeem','qris-create','qris-check','coupon','affiliate','affiliate-request','affiliate-save','affiliate-withdraw','affiliate-bank-save','affiliate-proof','affiliate-notification-read','affiliate-follow-up','affiliate-network','lookup','resume','progress-get','progress-save','support-group','affiliate-signup','affiliate-verify','contest-redeem','admin-entry','admin-exit','logout'].includes(op))return reply(405,{error:'Metode tidak tersedia.'});
+ if(!['get','create','report','magic-link','redeem','qris-create','qris-check','coupon','affiliate','affiliate-request','affiliate-save','affiliate-withdraw','affiliate-bank-save','affiliate-proof','affiliate-notification-read','affiliate-follow-up','affiliate-network','lookup','resume','progress-get','progress-save','support-group','affiliate-signup','affiliate-verify','contest-checkout','contest-redeem','admin-entry','admin-exit','logout'].includes(op))return reply(405,{error:'Metode tidak tersedia.'});
  if(req.method==='POST'&&(req.headers.origin!=='https://'+req.headers.host||!String(req.headers['content-type']).startsWith('application/json')))return reply(403,{error:'Permintaan tidak diizinkan.'});
  if(op==='admin-entry'||op==='admin-exit')return adminMemberEntry(req,res,op);
  // The member cookie is HttpOnly. End this browser session independently
@@ -33,6 +33,31 @@ export default async function handler(req,res){
  const key=process.env.VITE_SUPABASE_PUBLISHABLE_KEY,url=process.env.VITE_SUPABASE_URL,cap=process.env.HAJJI_TICKET_GATEWAY;
  if(!key||!url||!cap)return reply(503,{error:'Layanan pendaftaran belum dikonfigurasi.'});
  const secret=String(req.headers.cookie??'').split(';').map(s=>s.trim()).find(s=>s.startsWith('manasik_registration='))?.slice(21)??'';
+ if(op==='contest-checkout'){
+  if(!/^[a-f0-9]{64}$/.test(secret)||String(req.headers.cookie).split(';').filter(s=>s.trim().startsWith('manasik_registration=')).length!==1)
+   return reply(409,{error:'Sesi berubah. Muat ulang halaman.'});
+  if(!/^HJ-[A-F0-9]{12}$/.test(data.contest_id)||data.consent!==true||!Number.isInteger(data.expected_amount))
+   return reply(400,{error:'Periksa data pendaftaran.'});
+  try{
+   const response=await fetch(url+'/rest/v1/rpc/autojualan_contest_checkout',{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify({k:cap,secret,ip,data}),signal:AbortSignal.timeout(9000)});
+   const result=await response.json();
+   if(!response.ok)return reply(503,{error:'Tagihan belum dapat dimuat. Periksa status pembayaran sebelum mencoba lagi.'});
+   const errors={
+    identity:'Gunakan nama, email, dan WhatsApp yang sama dengan akun afiliasi aktif.',
+    session:'Sesi atau tagihan berubah. Muat ulang halaman sebelum melanjutkan.',
+    price:'Harga atau kupon berubah. Muat ulang penawaran.',
+    payment:'Metode pembayaran tidak tersedia. Pilih kembali metode pembayaran.',
+    limited:'Terlalu banyak percobaan. Coba lagi nanti.'
+   };
+   if(Object.hasOwn(errors,result?.failure))return reply(result.failure==='limited'?429:409,{error:errors[result.failure]});
+   const r=result?.registration;
+   if(!/^[a-f0-9]{64}$/.test(result?.secret)||result.secret===secret||r?.id!==data.contest_id||r.status!=='pending'||
+      r.program!=='hajj'||r.access_suspended!==false||r.amount!==data.expected_amount||r.payment_method!==data.method||!result.ticket||result.memberAreaAccess==='paid')
+    return reply(503,{error:'Periksa status tagihan sebelum mencoba lagi.'});
+   res.setHeader('Set-Cookie','manasik_registration='+result.secret+'; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=31536000');
+   return reply(200,{registration:r,ticket:result.ticket,server_now:result.server_now});
+  }catch{return reply(503,{error:'Periksa status tagihan sebelum mencoba lagi.'});}
+ }
  if(op==='affiliate-signup'||op==='affiliate-verify'){
   if(String(req.headers.cookie??'').split(';').filter(s=>s.trim().startsWith('manasik_registration=')).length>1)return reply(409,{error:'Sesi browser tidak valid. Gunakan browser lain atau hubungi admin.'});
   const result=await affiliateSignupOperation({op,data,ip,secret});
