@@ -1,3 +1,5 @@
+import {checkoutSeconds,drawClock} from './checkoutClock.js';
+import './checkoutClock.css';
 import {memberAccessUrl} from '../server/autojualanDomain.js';
 import { timeoutSignal } from './requestTimeout.ts';
 import { renderPayments, checkoutSnapshot } from './inlinePayments.js';
@@ -85,9 +87,7 @@ function syncPriceCountdown() {
 function updatePriceCountdown() {
   if (!priceCountdown || priceDeadline === null || activeId) return;
   const seconds=Math.max(0,Math.ceil((priceDeadline-performance.now())/1000));
-  const days=Math.floor(seconds/86400),hours=Math.floor(seconds/3600)%24,minutes=Math.floor(seconds/60)%60;
-  const pad=n=>String(n).padStart(2,'0');
-  el('price-countdown-time').textContent=(days?days+' hari ':'')+pad(hours)+':'+pad(minutes)+':'+pad(seconds%60);
+  drawClock(el('price-countdown-time'),seconds);
   if(seconds>0||busy||document.hidden||form.hidden||performance.now()<refreshAfter)return;
   priceReady=false;syncCouponControls();
   refreshAfter=performance.now()+20000;
@@ -185,6 +185,12 @@ function total() {
 }
 function prepare() {
   quote = offer;
+  const notice=el('registration-data-notice');
+  if(notice&&Number.isInteger(ticket.checkout_minutes)){
+    let note=el('aj-deadline-note');
+    if(!note){note=node('p','');note.id='aj-deadline-note';note.className='aj-deadline-note';notice.before(note);}
+    note.textContent='Setelah daftar, selesaikan pembayaran dalam '+ticket.checkout_minutes+' menit. Jika waktu habis, daftar ulang.';
+  }
   coupon.value = offer.code;
   showCouponFeedback('');
   total();
@@ -292,6 +298,7 @@ el('retry-settings').onclick = () => run(resuming ? resumeInvoice : setup);
 function resetCheckout() {
   revision++;
   clearInterval(timer);
+  stopInvoiceClock();
   activeId = null;
   manualCoupon = null;
   form.reset();
@@ -415,6 +422,57 @@ function bankAccountCard(bank) {
   card.append(copy, feedback);
   return card;
 }
+let clockTimer,checkClock;
+function stopInvoiceClock(){
+  clearInterval(clockTimer);checkClock=null;
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkClock?.();});
+window.addEventListener('pageshow',()=>checkClock?.());
+function expiredView(r,checking=false){
+  stopInvoiceClock();clearInterval(timer);
+  invoice.replaceChildren();
+  status.textContent='';
+  if(popupTitle)popupTitle.textContent=checking?'Memeriksa pembayaran':'Waktu pendaftaran habis';
+  if(reopenPayment)reopenPayment.textContent='Lihat status pendaftaran';
+  const panel=node('div','');panel.className='aj-expired';panel.setAttribute('role','status');
+  const qr=r.payment_method==='qris';
+  panel.append(node('strong',checking?'Tunggu sebentar…':'Pendaftaran dibatalkan'),
+    node('p',checking?'Sedang memeriksa status terakhir. Jangan transfer lagi.':'Jangan bayar tagihan ini. Jika sudah membayar, hubungi admin dengan bukti pembayaran dan ID '+r.id+'.'));
+  invoice.append(panel);
+  if(checking)return;
+  const again=node('button','Daftar ulang');
+  again.type='button';again.className='btn primary';again.onclick=()=>el('reset-order').click();
+  invoice.append(again);
+  if(qr)button('Periksa status QRIS',()=>refresh(true));
+  link('Hubungi admin','https://wa.me/'+ADMIN_WHATSAPP+'?text='+encodeURIComponent('Mohon cek pembayaran AUTOJUALAN '+r.id+'.'),true);
+}
+function startInvoiceClock(data){
+  const r=data.registration;
+  const start=performance.now(),wall=Date.now();
+  const wrap=node('div',''),time=node('time','');
+  wrap.className='aj-deadline';
+  const transfer=r.payment_method==='transfer';
+  const end=new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',dateStyle:'medium',timeStyle:'medium'}).format(new Date(r.checkout_expires_at));
+  wrap.append(node('strong','Sisa waktu pembayaran'),time,node('small','Batas bayar '+end+' WIB'));
+  invoice.append(wrap);
+  const version=revision;
+  checkClock=()=>{
+    const seconds=checkoutSeconds(r.checkout_expires_at,data.server_now,Math.max(performance.now()-start,Date.now()-wall));
+    drawClock(time,seconds??0);
+    if(seconds>0||busy)return;
+    expiredView(r,true);
+    void run(async()=>{
+      try{await refresh(!transfer&&data.qris?.status==='pending');}
+      catch(error){
+        if(revision===version&&activeId===r.id){
+          button('Periksa status',()=>refresh(!transfer));
+          status.textContent='Status belum tersedia. Periksa lagi sebelum membayar.';
+        }
+      }
+    });
+  };
+  clockTimer=setInterval(checkClock,1000);checkClock();
+}
 function paint(data) {
   const r = data.registration,
     bank = data.ticket,
@@ -430,6 +488,7 @@ function paint(data) {
   invoice.classList.toggle('manual-invoice', r.payment_method !== 'qris' && r.status !== 'approved');
   el('retry-settings').hidden = true;
   clearInterval(timer);
+  stopInvoiceClock();
   status.textContent = '';
   el('dialog-title').textContent = 'Tagihan AUTOJUALAN';
   el('reset-order').hidden = false;
@@ -453,6 +512,11 @@ function paint(data) {
     status.textContent = 'Akses ini dinonaktifkan. Hubungi admin.';
     return;
   }
+  if(r.status==='pending'&&r.checkout_expired){
+    expiredView(r);
+    return;
+  }
+  if(r.status==='pending'&&r.checkout_expires_at&&data.server_now)startInvoiceClock(data);
   if (r.status === 'approved') {
     const id = r.id, version = revision;
     const current = () => revision === version && activeId === id;
@@ -547,9 +611,16 @@ function paint(data) {
         price.append(normal);
       }
       message.append(price, node('p', 'Transfer tepat sesuai nominal tagihan ke rekening ini:'), bankAccountCard(bank));
-      message.append(node('p', 'Setelah transfer, kirim bukti pembayaran ke admin. Akses member diberikan setelah pembayaran terverifikasi.'));
+      message.append(node('p', r.checkout_expires_at?'Setelah transfer, klik “Saya sudah transfer” sebelum waktu habis. Lalu kirim bukti ke admin lewat WhatsApp.':'Setelah transfer, kirim bukti pembayaran ke admin. Akses member diberikan setelah pembayaran terverifikasi.'));
     }
     invoice.append(message);
+    if(r.status==='pending'&&r.checkout_expires_at){
+      button('Saya sudah transfer',async()=>{
+        if(!window.confirm('Sudah transfer '+money(r.amount)+' ke '+bank.bank+'? Lanjutkan hanya jika sudah membayar.'))return;
+        paint(sameTicket(await request('/report',{invoice_id:r.id,invoice_until:r.checkout_expires_at,reference:'Transfer dilaporkan peserta. Cek bukti WhatsApp dan mutasi.'})));
+      });
+      invoice.lastElementChild.className='btn primary full';
+    }else{
     link('Kirim bukti transfer ke admin', manualConfirmationUrl(r, bank, true), true);
     const cta = invoice.lastElementChild;
     cta.classList.add('full');
@@ -557,6 +628,7 @@ function paint(data) {
     arrow.setAttribute('aria-hidden', 'true');
     arrow.textContent = ' →';
     cta.append(arrow);
+    }
   }
   timer = setInterval(async () => {
     if (busy || document.hidden) return;
@@ -575,6 +647,8 @@ function paint(data) {
         next.registration?.id === id &&
         (next.registration.status !== r.status ||
           next.registration.access_suspended ||
+          next.registration.checkout_expired ||
+          next.registration.checkout_expires_at !== r.checkout_expires_at ||
           next.qris?.status !== q?.status)
       )
         paint(next);
@@ -614,11 +688,17 @@ form.onsubmit = async (e) => {
   if (!consent || busy || form.querySelector('button[type="submit"]').disabled) return;
   void run(async () => {
     const found = await request('/lookup', identity);
+    let renewal={};
     if (found.lookup === 'verified' && found.registration) {
-      paint(found);
-      return;
-    }
-    if (found.lookup !== 'new')
+      const previous=found.registration;
+      if(!previous.checkout_expired||previous.status!=='pending'){paint(found);return;}
+      if(previous.payment_method==='qris'&&found.qris?.status==='pending'){
+        const checked=await request('/qris-check',{});
+        if(checked.registration?.id!==previous.id)throw Error('Sesi berubah. Periksa pendaftaran kembali.');
+        if(!checked.registration.checkout_expired||checked.qris?.status==='pending'){paint(checked);return;}
+      }
+      renewal={renew_id:previous.id,renew_until:previous.checkout_expires_at};
+    } else if (found.lookup !== 'new')
       throw Error(
         'Identitas perlu diperiksa. Gunakan data terdaftar atau hubungi admin sebelum membayar.',
       );
@@ -638,6 +718,7 @@ form.onsubmit = async (e) => {
     const qr = method.value === 'qris';
     const created = await request('', {
       ...identity,
+      ...renewal,
       program: 'hajj',
       avatar: 'male', // Legacy registration API requires a starter avatar; members choose their character in-game.
       method: qr ? 'qris' : 'transfer',

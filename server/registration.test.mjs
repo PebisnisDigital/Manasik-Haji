@@ -42,3 +42,14 @@ test('API isolates cookies, persists approval across restart, rejects cross-orig
   assert.equal((await fetch(new URL('/private-data/registration.sqlite',url))).status,404);
  }finally{if(server?.listening)await close();assert.equal(path.dirname(dir),os.tmpdir());assert(path.basename(dir).startsWith('manasik-registration-'));fs.rmSync(dir,{recursive:true,force:true});}
 });
+
+test('checkout clocks keep three groups across midnight, delayed ticks and expiry',async()=>{
+ const {checkoutSeconds,clockParts}=await import('../src/checkoutClock.js');
+ const start='2026-12-28T23:50:00+07:00',until='2026-12-29T00:20:00+07:00';
+ assert.deepEqual(clockParts(checkoutSeconds(until,start)),['00','30','00']);
+ assert.deepEqual(clockParts(checkoutSeconds(until,start,1799999)),['00','00','01']);
+ assert.equal(checkoutSeconds(until,start,1800000),0);
+ assert.equal(checkoutSeconds(until,start,3600000),0);
+ assert.equal(checkoutSeconds(until,undefined),null);
+ assert.deepEqual(clockParts(86400+62),['24','01','02']);
+});

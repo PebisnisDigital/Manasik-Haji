@@ -4,7 +4,7 @@ import {adminFollowUpMessage,adminFollowUpUrl,canAdminFollowUp,followUpPhone,crm
 import './adminCrm.css';
 import {rest} from './commercialApi.ts';
 type Status='pending'|'reported'|'approved';
-type Row={kind?:'game';crm?:CrmMeta;kulwa_registered?:boolean;manual_registration?:boolean;delete_block_reason?:'paid'|'real_qris'|'referrals'|null;access_suspended:boolean;updated_at:string;referrer_name?:string;id:string;name:string;phone:string;email?:string;discount?:number;referrer_id?:string;referral_commission?:number;payment_method?:string;transfer_destination?:BankOption|null;program:string;avatar:string;status:Status;amount:number;reference:string|null;bank_reference:string|null;created:string;approved:string|null};
+type Row={kind?:'game';checkout_expired?:boolean;checkout_expires_at?:string;crm?:CrmMeta;kulwa_registered?:boolean;manual_registration?:boolean;delete_block_reason?:'paid'|'real_qris'|'referrals'|null;access_suspended:boolean;updated_at:string;referrer_name?:string;id:string;name:string;phone:string;email?:string;discount?:number;referrer_id?:string;referral_commission?:number;payment_method?:string;transfer_destination?:BankOption|null;program:string;avatar:string;status:Status;amount:number;reference:string|null;bank_reference:string|null;created:string;approved:string|null};
 type BankOption={id:string;bank:string;account:string;holder:string};
 type Settings={enabled:boolean;bank:string;account:string;holder:string;extra_banks?:BankOption[]};
 type LeadRow={kind:'kulwa';crm?:CrmMeta;id:string;name:string;phone:string;email:string;created:string;referrer_id:string|null;referrer_name:string|null;source_code:string;status:'lead'};
@@ -107,7 +107,7 @@ export function mountTicketAdmin(onDashboard?:(loaded:boolean)=>void){
  function actionArea(){const a=document.createElement('div');a.className='ticketActions';return a;}
  type Promo={code:string;kind:'fixed'|'percent';value:number;enabled:boolean};
  type PriceSchedule={enabled:boolean;step_amount:number;cadence:'day'|'week'|'month'|'year';first_at:string|null;ceiling:number;next_at:string|null;next_price:number|null};
- type Pricing={price:number;coupons:Promo[];schedule?:PriceSchedule};
+ type Pricing={checkout_minutes?:number;price:number;coupons:Promo[];schedule?:PriceSchedule};
  const pricingLink=document.createElement('button');pricingLink.type='button';pricingLink.className='secondary';pricingLink.style.cssText='width:100%;margin:12px 0;text-align:left;padding:16px';pricingLink.textContent='Harga & Kode Kupon AUTOJUALAN  ›';$('settings').querySelector('.payment')?.before(pricingLink);
  const supportLink=document.createElement('button');supportLink.type='button';supportLink.className='secondary';supportLink.style.cssText=pricingLink.style.cssText;supportLink.textContent='Grup WhatsApp Member  ›';pricingLink.after(supportLink);
  let supportGeneration=0;
@@ -131,6 +131,17 @@ export function mountTicketAdmin(onDashboard?:(loaded:boolean)=>void){
   function renderPricing(s:Pricing){
    if(!valid())return;dialog.replaceChildren();const heading=document.createElement('h2');heading.textContent='Harga & Kode Kupon AUTOJUALAN';dialog.append(heading,paragraph('Berlaku untuk pendaftaran baru AUTOJUALAN, termasuk pilihan bonus game. Tagihan lama tetap menggunakan nominal sebelumnya.'));
    const msg=paragraph('Harga aktif: '+money(s.price));msg.dataset.pricingNotice='';msg.setAttribute('role','status');dialog.append(msg);
+   if(s.checkout_minutes){
+    const duration=document.createElement('form');duration.className='priceScheduleForm';
+    duration.innerHTML='<label>Batas pembayaran (menit)<input type="number" name="minutes" min="1" max="1440" step="1" required></label><button type="submit" class="primary">Simpan durasi</button>';
+    const input=duration.querySelector('input')!,save=duration.querySelector('button')!;
+    input.value=String(s.checkout_minutes);
+    duration.onsubmit=async e=>{
+     e.preventDefault();if(!valid()||save.disabled)return;
+     save.disabled=true;await run('checkout-time-save',{minutes:input.valueAsNumber});save.disabled=false;
+    };
+    dialog.append(duration,paragraph('Berlaku setiap hari untuk pendaftaran online baru. Setelah '+s.checkout_minutes+' menit, tagihan otomatis batal jika pembayaran belum diterima dan belum dilaporkan. Durasi tagihan lama tetap.'));
+   }
    const priceForm=document.createElement('form');priceForm.innerHTML='<label>Harga pendaftaran (Rp)<input name="price" type="number" min="10000" max="999999" step="1" required></label><button class="primary">Simpan harga</button>';const price=priceForm.elements.namedItem('price') as HTMLInputElement;price.value=String(s.price);
    priceForm.onsubmit=async ev=>{ev.preventDefault();const b=priceForm.querySelector('button')!;if(s.schedule?.enabled&&!confirm('Simpan harga manual dan hentikan jadwal kenaikan otomatis?'))return;b.disabled=true;await run('pricing-save',{price:Number(price.value)});b.disabled=false;};dialog.append(priceForm);
    const schedule=s.schedule;
@@ -163,7 +174,7 @@ export function mountTicketAdmin(onDashboard?:(loaded:boolean)=>void){
    const code=f.elements.namedItem('code') as HTMLInputElement,kind=f.elements.namedItem('kind') as HTMLSelectElement,value=f.elements.namedItem('value') as HTMLInputElement,enabled=f.elements.namedItem('enabled') as HTMLInputElement;
    const calc=()=>{value.max=kind.value==='percent'?'90':'998999';const d=kind.value==='percent'?Math.floor(s.price*Number(value.value)/100):Number(value.value);f.querySelector('[data-preview]')!.textContent='Total setelah diskon: '+money(s.price-d)+(s.price-d<1000?' · minimal Rp1.000':'');};f.oninput=calc;calc();
    f.onsubmit=async ev=>{ev.preventDefault();const b=f.querySelector('button')!;b.disabled=true;await run('coupon-save',{code:code.value.trim().toUpperCase(),kind:kind.value,value:Number(value.value),enabled:enabled.checked});b.disabled=false;};
-   const list=document.createElement('div');list.className='settingsGrid';for(const p of s.coupons){const item=document.createElement('article');const info=document.createElement('div'),name=document.createElement('strong');name.textContent=p.code;const d=p.kind==='percent'?Math.floor(s.price*p.value/100):p.value;info.append(name,paragraph((p.kind==='percent'?p.value+'%':money(p.value))+' · '+(p.enabled?'Aktif':'Nonaktif')+' · Total '+money(s.price-d)));const actions=actionArea();actions.append(button('Edit',()=>{code.value=p.code;code.readOnly=true;kind.value=p.kind;value.value=String(p.value);enabled.checked=p.enabled;calc();code.scrollIntoView({block:'center'});}),button(p.enabled?'Nonaktifkan':'Aktifkan',()=>void run('coupon-save',{...p,enabled:!p.enabled})));if(p.code!=='MAUHAJJI')actions.append(button('Hapus',()=>{if(confirm('Hapus kupon '+p.code+'? Tagihan lama tetap utuh.'))void run('coupon-remove',{code:p.code});}));item.append(info,actions);list.append(item);}
+   const list=document.createElement('div');list.className='settingsGrid';for(const p of s.coupons){const item=document.createElement('article');const info=document.createElement('div'),name=document.createElement('strong');name.textContent=p.code;const d=p.kind==='percent'?Math.floor(s.price*p.value/100):p.value;info.append(name,paragraph((p.kind==='percent'?p.value+'%':money(p.value))+' · '+(p.enabled?'Aktif':'Nonaktif')+' · Total '+money(s.price-d)));const actions=actionArea();actions.append(button('Edit',()=>{code.value=p.code;code.readOnly=true;kind.value=p.kind;value.value=String(p.value);enabled.checked=p.enabled;calc();code.scrollIntoView({block:'center'});}),button(p.enabled?'Nonaktifkan':'Aktifkan',()=>void run('coupon-save',{...p,enabled:!p.enabled})));if(p.code!=='MAUCUAN')actions.append(button('Hapus',()=>{if(confirm('Hapus kupon '+p.code+'? Tagihan lama tetap utuh.'))void run('coupon-remove',{code:p.code});}));item.append(info,actions);list.append(item);}
    dialog.append(list,f,button('Kupon baru',()=>{f.reset();code.readOnly=false;calc();code.focus();}),button('Tutup',close));
   }
   await run('pricing-get');
@@ -273,6 +284,9 @@ export function mountTicketAdmin(onDashboard?:(loaded:boolean)=>void){
    const record=button(crmStopContact(r.crm?.outcome)?'Lihat Riwayat':'Catat Interaksi',()=>openFollowUp(r),true);record.disabled=!crmAvailable;actions.append(record);
   }else{
    identity.append(paragraph('ID: '+r.id),paragraph('Afiliasi: '+(r.referrer_name||r.referrer_id||'Langsung')));if(r.kulwa_registered)identity.append(paragraph('Pernah daftar KULWA lama'));
+   if(r.checkout_expired){
+    dialog.append(paragraph('Pendaftaran dibatalkan karena waktu habis. Minta peserta daftar ulang. Jika sudah membayar, periksa mutasi sebelum meminta transfer lagi.'),button('Tutup',close));return;
+   }
    const current=paragraph((r.status==='approved'?'Lunas':r.status==='pending'?'Pending':'Perlu verifikasi')+(r.access_suspended?' · Akses nonaktif':'')+' · '+money(r.amount));current.className='memberManageState';dialog.append(current);
    const manualACC=r.payment_method==='transfer'||!!r.manual_registration;
    const paid=button(r.status==='approved'?'Lunas · Kelola akses':'Lunas / ACC pembayaran',()=>edit(r,no,r.status!=='approved'),r.status!=='approved');paid.disabled=r.status!=='approved'&&!manualACC;
@@ -311,7 +325,7 @@ export function mountTicketAdmin(onDashboard?:(loaded:boolean)=>void){
    }
    const index=cell('No',String(page*25+i+1)),identity=cell('Member',r.name,r.email??'Email belum diisi');const phone=document.createElement('small');phone.textContent=r.phone;identity.append(phone);
    const pkg=cell('Paket',r.program==='hajj'?'AUTOJUALAN · Bonus Haji':'AUTOJUALAN · Bonus Umroh',money(r.amount));const method=document.createElement('small');method.textContent=r.transfer_destination?.bank??r.payment_method?.toUpperCase()??'—';pkg.append(method);const affiliation=cell('Afiliasi',r.referrer_name??(r.referrer_id?'Affiliate':'Langsung')),status=cell('Status','');
-   const badge=document.createElement('span');badge.className='ticketState '+(r.access_suspended?'suspended':r.status);badge.textContent=r.access_suspended?'NONAKTIF':r.status==='approved'?'LUNAS':r.status==='pending'?'PENDING':label[r.status];status.append(badge);const sub=document.createElement('small');sub.className='crmAge';sub.textContent=r.status==='approved'?'Pembayaran lunas':crmQueueAge(r.created)+' · '+displayDate(r.created);status.append(sub);appendCrmMeta(status,r);
+   const badge=document.createElement('span');badge.className='ticketState '+(r.access_suspended?'suspended':r.status);badge.textContent=r.checkout_expired?'KEDALUWARSA':r.access_suspended?'NONAKTIF':r.status==='approved'?'LUNAS':r.status==='pending'?'PENDING':label[r.status];status.append(badge);const sub=document.createElement('small');sub.className='crmAge';sub.textContent=r.checkout_expired?'Daftar ulang':r.status==='approved'?'Pembayaran lunas':crmQueueAge(r.created)+' · '+displayDate(r.created);status.append(sub);appendCrmMeta(status,r);
    card.append(index,identity,pkg,affiliation,status,actions);rows.append(card);
   }
   if(!data.rows.length)rows.append(paragraph('Belum ada pendaftaran yang sesuai.'));
@@ -327,7 +341,7 @@ export function mountTicketAdmin(onDashboard?:(loaded:boolean)=>void){
     render(data);onDashboard?.([data.summary.total,data.summary.pending,data.summary.reported,data.summary.approved,data.summary.revenue].every(v=>Number.isFinite(v)&&v>=0));}
   }catch(err){if(active&&e===epoch&&t===seq){crmAvailable=false;updateHeading();rows.replaceChildren();notice.textContent='Data member belum tersedia: '+error(err);onDashboard?.(false);}}
  }
- const statusFilter=$<HTMLSelectElement>('ticketStatus');const archiveOption=new Option('Arsip peserta KULWA','kulwa');archiveOption.hidden=true;statusFilter.add(archiveOption);statusFilter.add(new Option('Pendaftaran baru <24 jam','pending_new'));statusFilter.add(new Option('Belum bayar ≥24 jam','pending_stale'));const dueOption=new Option('Follow up jatuh tempo (termasuk arsip)','due');dueOption.hidden=true;statusFilter.add(dueOption);
+ const statusFilter=$<HTMLSelectElement>('ticketStatus');const archiveOption=new Option('Arsip peserta KULWA','kulwa');archiveOption.hidden=true;statusFilter.add(archiveOption);statusFilter.add(new Option('Kedaluwarsa','expired'));statusFilter.add(new Option('Pendaftaran baru <24 jam','pending_new'));statusFilter.add(new Option('Belum bayar ≥24 jam','pending_stale'));const dueOption=new Option('Follow up jatuh tempo (termasuk arsip)','due');dueOption.hidden=true;statusFilter.add(dueOption);
  function setRouteStatus(status:string){if(![...statusFilter.options].some(o=>o.value===status))status='';
   statusFilter.value=status;$<HTMLInputElement>('ticketSearch').value='';page=0;updateHeading();if(active)return refresh();
  }

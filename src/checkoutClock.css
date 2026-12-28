@@ -1,0 +1,13 @@
+#landing #harga #price-countdown:not([hidden]){display:grid;justify-items:center;gap:12px;padding:16px 10px;background:#ffe300!important;color:#161616!important;text-align:center;line-height:1.3}
+#landing #harga #price-countdown :is(#price-next-label,#price-next-date){color:#161616!important;-webkit-text-fill-color:#161616}
+#landing #harga #price-next-label{font-size:clamp(1.04rem,4vw,1.25rem);font-weight:850}
+#landing #harga #price-next-date{font-size:.86rem}
+#checkout time.aj-clock,#landing #harga #checkout time.aj-clock{display:grid!important;width:min(100%,320px);margin:0 auto;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,2vw,12px);font-variant-numeric:tabular-nums;letter-spacing:0;line-height:1}
+#checkout time.aj-clock>span,#landing #harga #checkout time.aj-clock>span{display:grid;align-content:center;justify-items:center;gap:6px;background:#bc111b!important;border:1px solid #940612;border-radius:12px;box-shadow:0 3px 0 #810b13;padding:11px 1px 10px;margin:0}
+#checkout time.aj-clock :is(b,small),#landing #harga #checkout time.aj-clock :is(b,small){color:#ffed39!important;-webkit-text-fill-color:#ffed39!important;font-family:system-ui,sans-serif;font-weight:900;line-height:1.05;font-size:clamp(1.5rem,7vw,2.05rem);letter-spacing:-.025em}
+#checkout time.aj-clock small,#landing #harga #checkout time.aj-clock small{font-size:.72rem;text-transform:uppercase;letter-spacing:.055em}
+#checkout #invoice .aj-deadline{display:grid;justify-items:center;text-align:center;gap:9px;color:#171717;background:#fff7d3;border-radius:13px;padding:12px 8px;line-height:1.35}
+#checkout #invoice .aj-deadline small{font-size:.83rem}
+#checkout #invoice .aj-expired{background:#fff4f2;color:#8d1418;padding:15px;border-radius:12px}
+#checkout #invoice .aj-expired strong{display:block;font-size:1.18rem;margin-bottom:6px}
+#checkout #order-form .aj-deadline-note{grid-column:1/-1;font-size:.91rem;font-weight:650;line-height:1.4;margin:0}
