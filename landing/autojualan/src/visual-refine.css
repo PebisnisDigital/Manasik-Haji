@@ -163,3 +163,8 @@ html[data-aj-theme="day"] #landing #bonus-max-pro .aj-max-card{background:transp
     font-size: clamp(1.75rem, 9vw, 3rem) !important;
   }
 }
+
+/* Keep the full word “Menghubungkan” in the second column on tablets. */
+@media (min-width:901px) and (max-width:1050px) {
+  #landing #monet .am {grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+}
