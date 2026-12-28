@@ -193,9 +193,16 @@ body.lobby-playing #memberMissionHost{position:relative;height:0}
  .world .movement-label{font-size:.68rem;padding:2px 6px}
 }
 @media(max-height:500px) and (orientation:landscape){
- html body .lobby-menu{grid-template-columns:repeat(9,minmax(0,1fr));left:104px;right:8px;max-width:none}
+ html body .lobby-menu{grid-template-columns:repeat(10,minmax(0,1fr));left:104px;right:8px;max-width:none}
  html body .lobby-menu button{height:44px!important;min-height:44px!important}
  html body .world button.lobby-map{top:8px;left:8px}
  html body button.lobby-mode{top:58px}
  .world-status:not([data-route]){font-size:.65rem}
+}
+@media(min-width:901px) and (max-width:1000px){
+ html body .lobby-menu button{width:64px!important;min-width:64px!important}
+}
+@media(max-height:500px) and (orientation:landscape) and (max-width:900px){
+ html body .lobby-menu{grid-template-columns:repeat(5,minmax(0,1fr))}
+ html body button.lobby-mode{top:106px}
 }

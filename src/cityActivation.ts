@@ -5,6 +5,7 @@ import './cityActivation.css';
 export type CityActivationPlatform = 'whatsapp' | 'threads' | 'instagram';
 export type CityActivationOptions = {
   onClose?: () => void;
+  backLabel?: string;
   onStateChange?: () => void;
 };
 
@@ -69,7 +70,7 @@ export function mountCityActivation(host: HTMLElement, options: CityActivationOp
   // The caller owns the surrounding modal; close() only clears the content.
   // An explicit "Kembali" action may ask the caller to dismiss that modal.
   if (options.onClose) {
-    const back = button('Kembali ke kota', 'city-activation-secondary', () => options.onClose?.());
+    const back = button(options.backLabel ?? 'Kembali ke kota', 'city-activation-secondary', () => options.onClose?.());
     root.append(back);
   }
 

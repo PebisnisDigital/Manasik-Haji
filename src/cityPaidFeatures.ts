@@ -9,3 +9,4 @@ export {resolveLibraryDownload,openLibraryDownload} from './cityLibraryDownload.
 export {mountCityCinema} from './cityCinema.ts';
 export {resizeCinemaScreen,getCinemaSeats,applyCinemaFloorPose} from './cityCinemaGeometry.ts';
 export {createCinemaSeats} from './citySeats.ts';
+export {supportContent} from './memberSupport.ts';

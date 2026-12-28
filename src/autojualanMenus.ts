@@ -127,6 +127,9 @@ export function mountLobbyMenus(h:Hooks){
   if(!Object.hasOwn(features,id))return;
   showAccount(features[id as keyof typeof features],b);
  };}
+ const signOut=logoutButton();signOut.setAttribute('aria-label','Keluar akun');
+ signOut.innerHTML=svg('<path d="M10 4H5v16h5M9 12h12m-5-5 5 5-5 5"/>')+'<span class="hud-label">Keluar</span>';
+ menu.append(signOut);
  menu.hidden=false;
  const url=new URL(location.href);if(url.searchParams.get('aktivasi')==='1'){url.searchParams.delete('aktivasi');history.replaceState(null,'',url.href);queueMicrotask(()=>openActivation('threads'));}
  return {openActivation,openFeature:(name:keyof typeof features|'support')=>menu.querySelector<HTMLButtonElement>('[data-menu='+name+']')?.click(),openSettings:()=>gear.click(),isOpen:()=>!!document.querySelector('dialog[open]')};

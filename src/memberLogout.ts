@@ -21,6 +21,7 @@ export function logoutButton(){
  button.type='button';button.className='memberLogout';button.textContent='Keluar akun';
  button.onclick=async()=>{
   if(signingOut||!window.confirm('Keluar dari akun di browser ini? Pastikan kamu punya akses untuk masuk kembali.'))return;
+  const original=Array.from(button.childNodes);
   signingOut=true;button.disabled=true;button.textContent='Keluar…';
   try{
    const response=await fetch('/api/registration/logout',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:'{}',signal:timeoutSignal(10000)});
@@ -28,7 +29,7 @@ export function logoutButton(){
    try{localStorage.setItem(eventKey,String(Date.now()));}catch{/* Cookie expiry still applies across tabs. */}
    leaveMemberPage();
   }catch{
-   button.textContent='Keluar akun';button.disabled=false;signingOut=false;
+   button.replaceChildren(...original);button.disabled=false;signingOut=false;
    window.alert('Belum bisa keluar. Periksa koneksi dan coba lagi.');
   }
  };

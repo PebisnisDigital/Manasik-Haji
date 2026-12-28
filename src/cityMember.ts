@@ -1,5 +1,5 @@
 import {logoutButton} from './memberLogout.ts';
-import {cityMenuNavigation} from './cityMenuNavigation.ts';
+import {cityMenuNavigation,paidMenuItems} from './cityMenuNavigation.ts';
 import type * as THREE from 'three';
 import {checkCityAccess,type CityMember,isPaidCityMember,canUseCityBusiness,canEnterCityBuilding,lockFreeCityWorld} from './cityMemberAccess.ts';
 import type {MissionSnapshot} from './memberMissionState.ts';
@@ -115,7 +115,7 @@ function backOrClose(){
  const origin=menuNavigation.takeParent();
  if(!origin||!member){closeDialog();return;}
  showMenu();
- document.getElementById(origin)?.focus({preventScroll:true});
+ document.getElementById(origin)?.focus();
 }
 function showDialog(title:string,description=''){
  safeStop();setNearbyBook(null);cleanPanel();if(!dialog.open)restoreFocus=document.activeElement instanceof HTMLElement?document.activeElement:null;
@@ -133,7 +133,7 @@ function panel(title:string,description=''){showDialog(title,description);const 
 function legacyLink(){const a=document.createElement('a');a.className='city-legacy-link';a.href='/member-area?mode=praktis';a.textContent='Member area ringan';return a;}
 function openActivation(platform?:CityActivationPlatform){
  if(!paid()||!paidFeatures)return;showDialog('Aktivasi AUTOJUALAN');const content=document.createElement('div');$('dialog-body').append(content);
- const activation=paidFeatures.mountCityActivation(content,{onClose:closeDialog,onStateChange:()=>void refreshState(true)});cleanupPanel=()=>activation.close();void activation.open(platform);
+ const activation=paidFeatures.mountCityActivation(content,{onClose:backOrClose,backLabel:menuNavigation.inSubmenu()?'Kembali ke menu':'Kembali ke kota',onStateChange:()=>void refreshState(true)});cleanupPanel=()=>activation.close();void activation.open(platform);
 }
 function openBonus(r:Room){if(!paid()||!paidFeatures||r.id==='office')return;showDialog('Gedung '+r.number+' · '+r.title);const content=document.createElement('div');$('dialog-body').append(content);cleanupPanel=paidFeatures.openCityBonus(content,r.id);}
 function openLibraryBook(id:string){
@@ -230,6 +230,14 @@ function cameraSettings(){controller?.setCameraSettings({sensitivity,zoom});save
 function showCamera(){if(!paid())return;const host=panel('Kamera','Atur gerakan kamera dan jarak pandang.');range(host,'camera-sensitivity','Sensitivitas',.6,1.6,.1,sensitivity,v=>Math.round(v*100)+'%',v=>{sensitivity=v;cameraSettings();});range(host,'camera-zoom','Jarak kamera',.85,1.25,.05,zoom,v=>Math.round(v*100)+'%',v=>{zoom=v;cameraSettings();});host.append(makeButton('camera-recenter','Pusatkan kamera',()=>{controller?.recenterCamera();closeDialog();}));}
 function showGraphics(){if(!paid())return;const host=panel('Grafis','Pilih resolusi render sesuai kemampuan perangkat.');const select=document.createElement('select');select.id='graphics-quality';select.setAttribute('aria-label','Kualitas grafis');for(const [value,label] of [['auto','Otomatis'],['hemat','Hemat'],['tinggi','Tinggi']] as const){const option=document.createElement('option');option.value=value;option.textContent=label;select.append(option);}select.value=quality;select.onchange=()=>{quality=select.value as typeof quality;savePrefs();resize();};host.append(select);const b=makeButton('mode-button',contextFailed?'3D tidak tersedia':practicalMode?'Kembali ke 3D':'Mode praktis',()=>{closeDialog();toggleMode();});b.disabled=contextFailed;b.setAttribute('aria-pressed',String(practicalMode));host.append(b,legacyLink());}
 function showVolume(){if(!paid())return;const host=panel('Volume','Atur suara video kelas. Volume 0% membisukan.');range(host,'volume-level','Volume',0,100,5,volume,v=>v+'%',v=>{volume=v;savePrefs();cinema?.setVolume(v);});}
+function showSupport(){
+ if(!paid()||!paidFeatures)return;
+ showDialog('Grup WhatsApp Member');
+ const support=paidFeatures.supportContent();
+ $('dialog-body').append(support.body);
+ cleanupPanel=support.clear;
+ void support.refresh();
+}
 function showMenu(){
  if(!member)return;
  menuNavigation.clear();
@@ -238,20 +246,25 @@ function showMenu(){
   const b=makeButton(id,title,()=>{menuNavigation.enter(id);action();});
   b.dataset.submenu=title;host.append(b);
  };
- add('menu-affiliate','Affiliate',()=>openMemberMenu('affiliate','Affiliate'));
+ const footer=document.createElement('div');footer.className='cityMenuFooter';
+ const affiliate=()=>openMemberMenu('affiliate','Affiliate');
  if(paid()){
-  add('menu-komisi','Komisi',()=>openMemberMenu('commission','Komisi'));
-  add('menu-jaringan','Jaringan',()=>openMemberMenu('network','Jaringan'));
-  add('menu-bank-konten','Bank Konten',()=>openMemberMenu('bankkonten','Bank Konten'));
-  add('menu-profil','Profil',showProfile);
-  add('menu-kamera','Kamera',showCamera);
-  add('menu-grafis','Grafis',showGraphics);
-  add('menu-volume','Volume',showVolume);
-  const lite=document.createElement('a');lite.href='/member-lite';lite.textContent='Buka tanpa 3D';lite.className='cityLiteLink';host.append(lite);
+  const actions={
+   'menu-profil':showProfile,'menu-affiliate':affiliate,
+   'menu-jaringan':()=>openMemberMenu('network','Jaringan'),
+   'menu-komisi':()=>openMemberMenu('commission','Komisi'),
+   'menu-kamera':showCamera,'menu-grafis':showGraphics,'menu-volume':showVolume,
+   'menu-bank-konten':()=>openMemberMenu('bankkonten','Bank Konten'),
+   'menu-autojualan':()=>openActivation(),'menu-support':showSupport,
+   'menu-misi':showMissions,'menu-karakter':showCharacters
+  };
+  for(const [id,title] of paidMenuItems)add(id,title,actions[id]);
+  const lite=document.createElement('a');lite.href='/member-lite';lite.textContent='Buka tanpa 3D';lite.className='cityLiteLink';footer.append(lite);
  }else{
+  add('menu-affiliate','Affiliate',affiliate);
   const contest=document.createElement('a');contest.href='/50juta';contest.textContent='Kontes 50 Juta';host.append(contest);
  }
- host.append(logoutButton());
+ footer.append(logoutButton());host.append(footer);
 }
 function toggleMode(force?:boolean){practicalMode=force??!practicalMode;if(contextFailed)practicalMode=true;destinationId=null;safeStop();setNearbyBook(null);sceneArea.hidden=practicalMode;practical.hidden=!practicalMode;if(!practicalMode){resize();canvas.focus();}syncCinema();updateMission();}
 function resize(){if(!renderer||!camera||sceneArea.hidden)return;const w=Math.max(1,sceneArea.clientWidth),h=Math.max(1,sceneArea.clientHeight);camera.aspect=w/h;camera.fov=w/h<.85?84:68;camera.updateProjectionMatrix();renderer.setPixelRatio(quality==='hemat'?.75:quality==='tinggi'?Math.min(Math.max(window.devicePixelRatio||1,1.5),2):Math.min(window.devicePixelRatio||1,w<600?1.25:1.5));renderer.setSize(w,h,false);}
