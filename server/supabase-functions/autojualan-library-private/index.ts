@@ -13,7 +13,9 @@ Deno.serve(async(req:Request)=>{
   if(!body||typeof body!=='object'||JSON.stringify(body).length>4096)return reply(400,{error:'Invalid request'});
   if(body.action==='download'){
    if(typeof body.book!=='string'||!Object.hasOwn(BOOKS,body.book)||typeof body.k!=='string'||!(/^[a-f0-9]{64}$/).test(body.secret??'')||typeof body.ip!=='string'||body.ip.length>128)return reply(403,{error:'Access denied'});
-   const gate=await client.rpc('hajji_ticket_gateway',{k:body.k,op:'get',secret:body.secret,ip:body.ip,data:{}});
+   const anon=Deno.env.get('SUPABASE_ANON_KEY');if(!anon)return reply(503,{error:'Service unavailable'});
+   const gateway=createClient(url,anon,{auth:{persistSession:false,autoRefreshToken:false}});
+   const gate=await gateway.rpc('hajji_ticket_gateway',{k:body.k,op:'get',secret:body.secret,ip:body.ip,data:{}});
    const r=gate.data?.registration;
    if(gate.error||gate.data?.memberAreaAccess!=='paid'||r?.status!=='approved'||r?.access_suspended!==false||!['hajj','umrah'].includes(r?.program))return reply(403,{error:'Access denied'});
    const book=BOOKS[body.book as keyof typeof BOOKS];
