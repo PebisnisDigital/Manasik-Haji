@@ -262,3 +262,12 @@ html body.hajjiAdmin #tickets .ticketTableRow .crmControls > button.memberManage
   body.hajjiAdmin #console > .adminBottomNav > a svg {display:none}
   body.hajjiAdmin #console > .adminBottomNav > a {justify-content:center}
 }
+/* Allow for the longer Dashboard and Pengaturan labels at 320px. */
+@media(max-width:400px) {
+  body.hajjiAdmin #console > .adminBottomNav {
+    grid-template-columns:1.06fr .99fr 1.14fr .81fr;
+    padding-inline:4px;
+    gap:2px;
+  }
+  body.hajjiAdmin #console > .adminBottomNav > a {padding-inline:0}
+}
