@@ -1,0 +1,264 @@
+/* Shared by the two landing pages, app screens and static access gates.
+   Atkinson Hyperlegible Next, SIL OFL 1.1 (fonts/Atkinson-OFL.txt). */
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("./AtkinsonNext.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 200 800;
+}
+:root {
+  --aj-font: "Atkinson Hyperlegible Next", system-ui, Arial, sans-serif;
+  --aj-body: 1.125rem;
+  --aj-title: clamp(2rem, 5vw, 2.5rem);
+  --aj-section: 1.5rem;
+}
+html, body, #landing {
+  --f-judul: var(--aj-font);
+  --f-teks: var(--aj-font);
+  --hajji-font: var(--aj-font);
+  --aj-title-size: var(--aj-title);
+  --aj-reading-size: var(--aj-body);
+}
+/* Old screen styles use the font shorthand on individual controls and cards.
+   Keep the game's canvas, icon fonts, pseudo-elements and code samples intact. */
+html, html body,
+body :where(main,header,footer,nav,section,article,aside,dialog,form,div,ul,ol,li,
+  h1,h2,h3,h4,h5,h6,p,blockquote,figcaption,details,summary,label,fieldset,legend,
+  a,span,em,b,strong,small,s,time,output,mark,table,td,th,dt,dd,input,textarea,
+  select,option,button):not([class~="material-icons"],[class~="fa"],[class~="icon"]),
+#landing #harga #checkout time.aj-clock :is(b,small) {
+  font-family: var(--aj-font) !important;
+}
+
+/* Reading scale. Limit sizing to content screens, preserving game geometry. */
+body:is(.hajjiAdmin,.contestPage,.affiliateDashboard,.bankPage),
+#landing, #checkout, #city-dialog, #city-access-screen, #practical,
+#accessStatus, #accessBack, #accessHelp, #accessRetry, body > a.action {
+  font-size: var(--aj-body);
+  line-height: 1.5;
+}
+#landing :is(p,.lead,.h2-steps li,.h2-problem-grid li),
+#city-dialog :is(p,li), #city-access-screen p, .contestPage .contestLead,
+.affiliateDashboard .ajBoard p, .affiliateDashboard #ajText,
+.hajjiAdmin :is(.login p,.notice,.panel > p) {
+  font-size: var(--aj-body) !important;
+  line-height: 1.5 !important;
+  font-weight: 400;
+}
+#landing h1, #landing .h2-hero h1 .sorot, #accessTitle, #city-access-title,
+body.hajjiAdmin .panel > h1, body.affiliateDashboard #affiliateHeading {
+  font-size: var(--aj-title) !important;
+  font-weight: 800 !important;
+  line-height: 1.14 !important;
+  letter-spacing: normal !important;
+  overflow-wrap: anywhere;
+}
+#landing .h2-hero h1 .h1-atas, #landing h2, #landing #monet .am-kepala h3,
+#city-dialog #dialog-title, .hajjiAdmin .panel h2, .affiliateDashboard .ajBoard h2,
+.contestPage .contestDialog h2 {
+  font-size: var(--aj-section) !important;
+  line-height: 1.22 !important;
+  font-weight: 700 !important;
+  letter-spacing: normal !important;
+}
+#landing :is(h3,h4), #landing h2 :is(span,strong), .contestPage #contestTitle {
+  font-weight: 700 !important;
+  letter-spacing: normal;
+}
+#landing :is(p,li) :is(b,strong), #city-dialog p strong, .ajBoard p strong {
+  font-weight: 700;
+}
+:is(#landing,#city-dialog,.hajjiAdmin,.affiliateDashboard,.contestPage,.bankPage)
+  :is(input:not([type=radio],[type=checkbox],[type=range],[type=color]),select,textarea) {
+  min-width: 0;
+  max-width: 100%;
+  font-size: var(--aj-body) !important;
+  font-weight: 400;
+  line-height: 1.35;
+}
+:is(#landing,#city-dialog,.hajjiAdmin,.affiliateDashboard,.contestPage,.bankPage)
+  :is(label,legend,summary) {
+  font-size: 1rem !important;
+  font-weight: 600;
+  line-height: 1.4;
+}
+#landing :is(.btn,.aj-bonus-ai-cta,button[type=submit]), #member-login button[type=submit],
+#accessRetry, #accessBack, #accessHelp, #city-access-screen :is(button,a),
+#city-dialog :is(.primary,#dialog-done,.haji-actions button), #near-enter,
+.contestPage :is(.contestSubmit,.contestLogin,.contestSuccessButton),
+.affiliateDashboard .ajBoard button:not(#ajRefresh), .hajjiAdmin button.primary,
+body > a.action {
+  font-size: var(--aj-body) !important;
+  font-weight: 700 !important;
+  line-height: 1.25 !important;
+  min-height: 44px;
+  white-space: normal;
+  text-transform: none;
+}
+
+/* Landing and payment */
+#landing .h2-hero-price strong, #landing #harga .puncak .angka, #landing #checkout #total,
+#landing #checkout #invoice .aj-invoice-amount {
+  font-size: 2rem !important;
+  line-height: 1.2;
+  font-weight: 800 !important;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: normal;
+}
+#landing #checkout .beli-kupon-row {
+  flex-wrap: wrap;
+  font-size: 1rem;
+  line-height: 1.4;
+  row-gap: 2px;
+}
+#landing #checkout .beli-kupon-row > :last-child {margin-inline-start:auto}
+#landing #checkout #total {max-width:100%}
+#landing #checkout :is(.aj-registration-data-notice,.aj-note,.aj-consent,.aj-deadline-note,
+  .aj-deadline small,#coupon-feedback,.aj-bank span,.beli-kupon-head,.beli-coupon-edit button),
+#landing :is(.h2-eyebrow,.h2-hero-price small,.h2-disclaimer,.aj-max-note,.aj-evidence-note),
+#landing #harga :is(#price-next-date,.puncak small), #accessLabel,
+.contestPage :is(.contestReportHint,.contestStatus,.contestGroupStatus) {
+  font-size: 1rem !important;
+  line-height: 1.45 !important;
+}
+#landing #harga #checkout time.aj-clock small {
+  font-size: clamp(.875rem,3.6vw,1rem);
+  letter-spacing: normal;
+  font-weight: 600;
+}
+#landing #harga #checkout time.aj-clock b {font-weight:800;font-variant-numeric:tabular-nums}
+#landing .nav .kanan a.btn {font-size:1rem !important}
+@media(max-width: 400px) {
+  #landing #checkout .beli-coupon-edit {grid-template-columns:minmax(0,1fr);flex-wrap:wrap}
+  #landing #checkout .beli-coupon-edit button {width:100%}
+  #landing .nav .kanan a.btn {padding-inline:8px}
+}
+
+/* Member area and employee dialogues */
+#city-app #city-menu, #city-app #office-directory, #city-dialog #dialog-back,
+#city-dialog .cityMenuGrid :is(button[data-submenu],a,.memberLogout),
+:is(#city-app,#city-dialog) .officeDirectory button.primary {
+  font-size: var(--aj-body) !important;
+  font-weight: 600 !important;
+  line-height: 1.25;
+  min-height: 48px;
+  height: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#city-dialog {overflow-y:auto}
+#city-dialog .dialog-top small {min-width:0;letter-spacing:normal;font-size:1rem}
+#city-dialog .dialog-top button {flex-shrink:0}
+#city-dialog :is(.city-member-note,.city-member-profile dt,.city-legacy-link,.city-ebook-choice strong,
+  .city-ebook-choice small), :is(#city-app,#city-dialog) .officeDirectory :is(h3,button small) {
+  font-size:1rem;
+  line-height:1.4;
+  overflow-wrap:anywhere;
+}
+@media(max-width:360px) {
+  #city-app #office-directory {max-width:51vw;padding-inline:6px}
+  #city-dialog .officeDirectory, #city-app #practical-rooms.officeDirectory {grid-template-columns:1fr}
+}
+
+/* The fixed affiliate dock allows "Bahan Promosi" to occupy two lines. */
+body.contestAffiliateDashboard {--dock:calc(6.25rem + env(safe-area-inset-bottom,0px))}
+#ajFooter nav {grid-template-columns:.78fr 1.05fr 1fr 1.17fr}
+#ajFooter nav a {
+  justify-content:flex-start;
+  white-space:normal;
+  text-align:center;
+  overflow-wrap:anywhere;
+  font-size:clamp(.875rem,4vw,1rem);
+  letter-spacing:normal;
+  line-height:1.2;
+}
+#ajName, .ajBoard h3, #ajGroup a, #ajPoster, .contestAffiliateDashboard header button.memberLogout,
+.ajBoard :is(.affiliateLinkValue,.affiliateCodeLock,.drInfo small,.drCount,.drBadge,.drRow small),
+#ajInfo :is(#affiliateTerms,#affiliateEligibility), #ajChannels button, #ajGoals button {
+  font-size:1rem !important;
+  line-height:1.4;
+}
+#ajChannels, #ajGoals, .ajActions {flex-wrap:wrap}
+#ajChannels button {flex:1 1 5rem}
+.ajBoard .ajStats {grid-template-columns:repeat(3,minmax(0,1fr))}
+.ajBoard .ajStats span {font-size:1rem;overflow-wrap:anywhere}
+.ajBoard .ajStats strong {letter-spacing:normal}
+@media(max-width:420px) {
+  .ajBoard .ajStats {grid-template-columns:1fr;padding:8px 16px}
+  .ajBoard .ajStats > div {display:flex;align-items:center;gap:14px;padding:6px 0;border:none;text-align:left}
+  .ajBoard .ajStats > div + div {border-left:none}
+  .ajBoard .ajStats > div strong {min-width:2ch;font-size:1.5rem}
+  .ajBoard .ajLink {grid-template-columns:minmax(0,1fr)}
+  body.contestAffiliateDashboard .ajBoard .ajLink button {grid-area:3/1;justify-self:stretch}
+}
+
+/* Admin lists and controls */
+body.hajjiAdmin .adminTop .headActions {flex-wrap:wrap}
+body.hajjiAdmin .adminTop .headActions :is(a,button),
+.hajjiAdmin :is(.adminBack,.adminActionGrid>a strong,.memberManageIdentity p,.memberManageNote,button:not(.primary),.adminSegment a,.autoTabs a,.autoTabs button,.affiliateTabs a,.adminActionGrid button,
+  .filters button,.pagination button,.memberSummary span,.stats span,table,td,th,.muted,small),
+html body.hajjiAdmin #console .memberProductNav a {
+  font-size:1rem !important;
+  line-height:1.35;
+  letter-spacing:normal;
+  white-space:normal;
+  text-transform:none;
+}
+body.hajjiAdmin #console .adminBottomNav a span,
+body.hajjiAdmin .adminServices a strong {font-size:1.125rem;font-weight:600;line-height:1.3;white-space:normal}
+body.hajjiAdmin #console .adminBottomNav a[aria-current=page] span {font-weight:800}
+html body.hajjiAdmin #tickets :is(.ticketTableHead,.ticketTableRow) {
+  grid-template-columns:2rem minmax(0,1.9fr) minmax(0,1.35fr) minmax(0,1fr) minmax(0,1.15fr) 5rem;
+  font-size:1rem;
+  line-height:1.4;
+  font-weight:500;
+  letter-spacing:normal;
+  text-transform:none;
+}
+html body.hajjiAdmin #tickets .ticketTableHead {font-weight:700}
+html body.hajjiAdmin #tickets .ticketTableRow .ticketCell {min-width:0;overflow-wrap:anywhere}
+html body.hajjiAdmin #tickets .ticketTableRow .ticketCell :is(strong,small,.ticketState),
+html body.hajjiAdmin #tickets .ticketTableRow .crmControls > button.memberManageButton {
+  font-size:1rem !important;
+  line-height:1.35;
+  font-weight:600;
+  letter-spacing:normal;
+  text-transform:none;
+  white-space:normal;
+}
+html body.hajjiAdmin #tickets .ticketTableRow .ticketCell small {font-weight:400}
+html body.hajjiAdmin #tickets .ticketTableRow .ticketCell:nth-child(2) strong {font-size:1.125rem !important;font-weight:700}
+html body.hajjiAdmin #tickets .ticketTableRow .crmControls > button.memberManageButton {min-height:44px;font-weight:700}
+@media(max-width:1100px) {
+  html body.hajjiAdmin #tickets .ticketTableHead {display:none}
+  html body.hajjiAdmin #tickets .ticketTableRow {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    padding:14px;
+    gap:12px;
+  }
+  html body.hajjiAdmin #tickets .ticketTableRow .ticketCell:first-child {display:none}
+  html body.hajjiAdmin #tickets .ticketTableRow .ticketCell:nth-child(2) {grid-area:1/1/2/-1}
+  html body.hajjiAdmin #tickets .ticketTableRow .ticketCell:nth-child(3) {grid-area:2/1}
+  html body.hajjiAdmin #tickets .ticketTableRow .ticketCell:nth-child(4) {grid-area:2/2}
+  html body.hajjiAdmin #tickets .ticketTableRow .ticketCell:nth-child(5) {grid-area:3/1}
+  html body.hajjiAdmin #tickets .ticketTableRow .crmControls {grid-area:3/2;align-self:center}
+  html body.hajjiAdmin #tickets .ticketTableRow .ticketCell:is(:nth-child(3),:nth-child(4)) .ticketMobileLabel {
+    display:block !important;
+    font-size:1rem;
+    text-transform:none;
+    font-weight:700;
+  }
+}
+@media(max-width:767px) {
+  body.hajjiAdmin #console:not([hidden]) {padding-bottom:calc(10.75rem + env(safe-area-inset-bottom,0px))}
+  body.hajjiAdmin #console > .adminBottomNav > a span {
+    font-size:clamp(.875rem,3.6vw,1rem);
+    line-height:1.2;
+    overflow-wrap:anywhere;
+  }
+  body.hajjiAdmin #console > .adminBottomNav > a {min-width:0;justify-content:flex-start}
+}
+@media(max-width:360px) {
+  body.hajjiAdmin #console > .adminBottomNav > a svg {display:none}
+  body.hajjiAdmin #console > .adminBottomNav > a {justify-content:center}
+}

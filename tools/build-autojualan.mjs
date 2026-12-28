@@ -1,3 +1,4 @@
+import {applyTypography} from './build-typography.mjs';
 import {build} from 'vite';
 import {cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
@@ -56,3 +57,5 @@ try {
 } finally {
   rmSync(lp2Temp,{recursive:true,force:true});
 }
+
+applyTypography(dest);
