@@ -780,3 +780,10 @@ body.hajjiAdmin{font-size:13px;line-height:1.45}
  .hajjiAdmin .adminActionGrid>a{padding:13px;min-height:62px}
  .hajjiAdmin .archiveNav a{font-size:12px}
 }
+
+.hajjiAdmin .adminTop #enterMemberArea{color:#121212;background:var(--admin-gold,#ffea00);font-weight:750}
+.hajjiAdmin .adminTop #enterMemberArea[hidden]{display:none!important}
+.hajjiAdmin .adminTop #enterMemberArea:disabled{opacity:.68;cursor:wait}
+@media(max-width:540px){
+ .hajjiAdmin .adminTop #enterMemberArea{order:-1;flex-basis:100%;min-height:42px;padding:8px 6px;font-size:14px}
+}

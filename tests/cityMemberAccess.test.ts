@@ -54,3 +54,17 @@ it('locks every native door and adds a private interior envelope to player and c
  expect(world.setHouseState.mock.calls).toEqual(ids.map(id=>[id,'locked']));
  expect(world.colliders).toEqual(boxes);expect(world.cameraColliders).toEqual(boxes);
 });
+
+describe('superadmin city scope',()=>{
+ it('does not fabricate a transaction account or accept a mixed session',()=>{
+  const access=parseCityAccess({memberAreaAccess:'admin',registration:null});
+  expect(access.status).toBe('admin');
+  if(access.status==='admin'){
+   expect(canEnterCityBuilding(access.member,'office',false)).toBe(true);
+   expect(canUseCityBusiness(access.member,'commission')).toBe(false);
+   expect(canUseCityBusiness(access.member,'affiliate')).toBe(false);
+  }
+  expect(parseCityAccess({memberAreaAccess:'admin',registration:r}).status).toBe('denied');
+  expect(parseCityAccess({registration:null,admin:true}).status).toBe('denied');
+ });
+});

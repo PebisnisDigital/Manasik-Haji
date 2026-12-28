@@ -2,11 +2,12 @@ import {timeoutSignal} from './requestTimeout.ts';
 import type {CityWorld} from './cityEngine.ts';
 export type CityPaidMember={program:'hajj'|'umrah';avatar:'male'|'female';id:string};
 export type CityAffiliateMember={id:string;avatar:'male'|'female';program:'affiliate_only'};
-export type CityAccess={status:'approved';member:CityPaidMember}|{status:'affiliate_only';member:CityAffiliateMember}|{status:'denied'|'unavailable'};
-export type CityMember=CityPaidMember|CityAffiliateMember;
+type CityAdmin={id:'admin';avatar:'female';program:'admin'};
+export type CityAccess={status:'admin';member:CityAdmin}|{status:'approved';member:CityPaidMember}|{status:'affiliate_only';member:CityAffiliateMember}|{status:'denied'|'unavailable'};
+export type CityMember=CityPaidMember|CityAffiliateMember|CityAdmin;
 export function isPaidCityMember(member:CityMember|null):member is CityPaidMember{return !!member&&(member.program==='hajj'||member.program==='umrah');}
-export function canUseCityBusiness(member:CityMember|null,view:string){return !!member&&(isPaidCityMember(member)||view==='affiliate');}
-export function canEnterCityBuilding(member:CityMember|null,id:string,manasikReady:boolean){return isPaidCityMember(member)&&(id!=='manasik'||manasikReady);}
+export function canUseCityBusiness(member:CityMember|null,view:string){return !!member&&(isPaidCityMember(member)||(member.program==='affiliate_only'&&view==='affiliate'));}
+export function canEnterCityBuilding(member:CityMember|null,id:string,manasikReady:boolean){return member?.program==='admin'||(isPaidCityMember(member)&&(id!=='manasik'||manasikReady));}
 /** Close all native doors before constructing the free city player. Native door blockers remain active; the full interior envelope also prevents crossing any unexpected gaps. */
 export function lockFreeCityWorld(world:Pick<CityWorld,'portals'|'setHouseState'|'colliders'|'cameraColliders'>):void{
  for(const portal of world.portals){world.setHouseState(portal.id,'locked');const envelope=portal.bounds.clone();world.colliders.push(envelope);world.cameraColliders.push(envelope);}
@@ -17,6 +18,7 @@ export function parseCityAccess(value:unknown):CityAccess{
  const data=value as Record<string,unknown>;
  if(data.error)return {status:'unavailable'};
  const r=data.registration;
+ if(data.memberAreaAccess==='admin'&&r===null)return {status:'admin',member:{id:'admin',avatar:'female',program:'admin'}};
  if(!r||typeof r!=='object'||Array.isArray(r))return {status:'denied'};
  const registration=r as Record<string,unknown>;
  if(data.memberAreaAccess==='affiliate_only'){

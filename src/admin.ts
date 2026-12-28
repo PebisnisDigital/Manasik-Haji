@@ -1,3 +1,4 @@
+import {timeoutSignal} from './requestTimeout.ts';
 import {adminPages, resolveAdminRoute} from './adminNavigation.ts';
 import {mountSalesDashboard} from './salesDashboard.ts';
 import {mountKulwaAdmin} from './kulwaAdmin.ts';
@@ -92,6 +93,27 @@ async function refreshTable(){if(!allowed)return;const key=++tableTicket,session
 function renderSettings(){for(const p of ['umrah','hajj'] as const){const suffix=p==='umrah'?'Umrah':'Hajj',row=settings.find(v=>v.program===p),b=btn('toggle'+suffix);text('setting'+suffix,row?(row.new_sessions_open?'Sesi baru dibuka':'Sesi baru dijeda'):'Belum tersedia');b.textContent=row?(row.new_sessions_open?'Jeda sesi baru':'Buka sesi baru'):'—';b.disabled=!row;b.onclick=()=>void change(p);}}
 async function change(program:Program){const s=settings.find(v=>v.program===program);if(!allowed||!s)return;const open=!s.new_sessions_open;if(!confirm((open?'Buka':'Jeda')+' sesi baru '+programName(program)+'? Latihan lama tidak berubah.'))return;for(const id of ['toggleUmrah','toggleHajj'])btn(id).disabled=true;const e=epoch;try{const rows=await setProgramOpen(program,open);if(!allowed||e!==epoch)return;if(!rows.length)throw Error('Tidak ada perubahan.');settings=settings.map(v=>v.program===program?rows[0]:v);say('Pengaturan tersimpan.');}catch(err){if(e===epoch)say(err instanceof Error?err.message:'Gagal menyimpan.');}finally{if(allowed&&e===epoch)renderSettings();}}
 async function reload(){if(!allowed)return;const t=++overviewTicket,e=epoch;btn('bonusReload').disabled=true;try{const [s,c]=await Promise.all([getSummary(),getProgramSettings()]);if(!allowed||t!==overviewTicket||e!==epoch)return;renderSummary(s);settings=c;renderSettings();say('');}catch{if(e===epoch&&t===overviewTicket&&bonusPageVisible())say('Data bonus game belum dapat dimuat. Coba muat ulang.');}finally{if(e===epoch&&t===overviewTicket)btn('bonusReload').disabled=false;}if(allowed&&e===epoch&&t===overviewTicket&&bonusPageVisible())void refreshTable();}
-async function load(){salesDashboard.stop();ticketAdmin.stop();qrisAdmin.stop();referralAdmin.stop();autoAdmin.stop();proofAdmin.stop();kulwaAdmin.stop();stopHostKit();allowed=false;epoch++;$('console').hidden=true;$('loginPanel').hidden=false;btn('logout').hidden=!session();if(!configured){say('Database belum dikonfigurasi.');return;}if(!session()){say('Masuk dengan akun superadmin.');return;}try{const u=await me();if(u.app_metadata?.manasik_superadmin!==true){say('Akses ditolak. Hanya superadmin.');return;}allowed=true;$('loginPanel').hidden=true;$('console').hidden=false;btn('logout').hidden=false;void ticketAdmin.start();void qrisAdmin.start();void referralAdmin.start();showAdminPage();}catch{say('Sesi tidak dapat diverifikasi. Masuk kembali.');}}
+const memberEntry=btn('enterMemberArea');
+async function memberAccess(action:'entry'|'exit'){
+ const res=await fetch('/api/registration/admin-'+action,{
+  method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await token()},body:'{}',signal:timeoutSignal(10000)
+ });
+ const data=await res.json();
+ if(!res.ok||(action==='entry'?data.ok!==true:data.closed!==true))throw Error(data.error||'Akses belum tersedia.');
+}
+memberEntry.onclick=async()=>{
+ if(!allowed||memberEntry.disabled)return;
+ const current=epoch;
+ memberEntry.disabled=true;memberEntry.textContent='Membuka…';btn('logout').disabled=true;
+ try{
+  await memberAccess('entry');
+  if(allowed&&current===epoch)location.assign('/member-area');
+ }catch(e){
+  if(current===epoch)say(e instanceof Error?e.message:'Gagal membuka Member Area. Coba lagi.');
+ }finally{
+  memberEntry.disabled=false;memberEntry.textContent='Masuk Member Area';btn('logout').disabled=false;
+ }
+};
+async function load(){memberEntry.hidden=true;salesDashboard.stop();ticketAdmin.stop();qrisAdmin.stop();referralAdmin.stop();autoAdmin.stop();proofAdmin.stop();kulwaAdmin.stop();stopHostKit();allowed=false;epoch++;$('console').hidden=true;$('loginPanel').hidden=false;btn('logout').hidden=!session();if(!configured){say('Database belum dikonfigurasi.');return;}if(!session()){say('Masuk dengan akun superadmin.');return;}try{const u=await me();if(u.app_metadata?.manasik_superadmin!==true){say('Akses ditolak. Hanya superadmin.');return;}allowed=true;memberEntry.hidden=false;$('loginPanel').hidden=true;$('console').hidden=false;btn('logout').hidden=false;void ticketAdmin.start();void qrisAdmin.start();void referralAdmin.start();showAdminPage();}catch{say('Sesi tidak dapat diverifikasi. Masuk kembali.');}}
 $<HTMLFormElement>('login').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget as HTMLFormElement,d=new FormData(f);try{await signIn(String(d.get('email')),String(d.get('password')));f.reset();await load();}catch(err){say(err instanceof Error?err.message:'Login gagal.');}};
-btn('logout').onclick=async()=>{salesDashboard.stop();ticketAdmin.stop();qrisAdmin.stop();referralAdmin.stop();autoAdmin.stop();proofAdmin.stop();kulwaAdmin.stop();stopHostKit();allowed=false;epoch++;$('console').hidden=true;$('rows').replaceChildren();sessionStorage.removeItem('umroh-admin-cert-draft');await logout();await load();};btn('reload').onclick=()=>void reloadBusiness();btn('bonusReload').onclick=()=>void reload();$<HTMLFormElement>('filter').onsubmit=e=>{e.preventDefault();filter={search:$<HTMLInputElement>('search').value,program:$<HTMLSelectElement>('program').value,status:$<HTMLSelectElement>('filterStatus').value};page=0;void refreshTable();};btn('prev').onclick=()=>{if(page>0){page--;void refreshTable();}};btn('next').onclick=()=>{if(page+1<pages(total)){page++;void refreshTable();}};void load();
+btn('logout').onclick=async()=>{const wasAdmin=allowed;memberEntry.hidden=true;salesDashboard.stop();ticketAdmin.stop();qrisAdmin.stop();referralAdmin.stop();autoAdmin.stop();proofAdmin.stop();kulwaAdmin.stop();stopHostKit();allowed=false;epoch++;$('console').hidden=true;$('rows').replaceChildren();sessionStorage.removeItem('umroh-admin-cert-draft');if(wasAdmin)await memberAccess('exit').catch(()=>{});await logout();await load();};btn('reload').onclick=()=>void reloadBusiness();btn('bonusReload').onclick=()=>void reload();$<HTMLFormElement>('filter').onsubmit=e=>{e.preventDefault();filter={search:$<HTMLInputElement>('search').value,program:$<HTMLSelectElement>('program').value,status:$<HTMLSelectElement>('filterStatus').value};page=0;void refreshTable();};btn('prev').onclick=()=>{if(page>0){page--;void refreshTable();}};btn('next').onclick=()=>{if(page+1<pages(total)){page++;void refreshTable();}};void load();

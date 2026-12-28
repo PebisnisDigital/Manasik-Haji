@@ -33,6 +33,7 @@ export async function verifyMember(secret,env=process.env,fetcher=fetch){
   if(!response.ok)return 'unavailable';
   const data=await response.json(),r=data.registration;
   if(data.error)return 'unavailable';
+  if(data.memberAreaAccess==='admin'&&r===null)return 'admin';
   if(r?.access_suspended===false&&data.memberAreaAccess==='affiliate_only'&&((r.status==='affiliate_only'&&r.program==='affiliate_only')||(['pending','reported'].includes(r.status)&&['hajj','umrah'].includes(r.program)&&data.contestRegistration?.status==='registered'&&data.contestRegistration?.product==='contest_50juta')))return 'affiliate_only';
   return r?.status==='approved'&&r.access_suspended===false&&['hajj','umrah'].includes(r.program)?'approved':'denied';
  }catch{return 'unavailable';}
@@ -285,6 +286,11 @@ export default async function middleware(request,event){
  }
  // A contest-only session must never load the city, including via a saved URL.
  if(verdict==='affiliate_only')return redirect(new URL(url.origin),'/affiliasi');
+ if(verdict==='admin'){
+  if(!memberArea||route.demo)return redirect(url,'/member-area');
+  const target=new URL('/member-city.html',url.origin);
+  return new Response(null,{headers:{...cacheHeaders,'X-Robots-Tag':'noindex, nofollow','x-middleware-rewrite':target.href}});
+ }
  if(verdict!=='approved')return redirect(url,memberArea?'/member-area?access=1':'/?member=required&tujuan=district');
  if(navigation&&oldChapters.has(route.name)){
   url.searchParams.set('campaign','hajj');
