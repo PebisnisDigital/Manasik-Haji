@@ -160,9 +160,9 @@ function talkToPakHaji(){
  actions.append(yes,makeButton('haji-no','Tidak',closeDialog));$('dialog-body').append(actions);
 }
 function greetOnArrival(){
- if(greetedByHaji||interiorRoom?.kind!=='manasik'||destinationId==='exit'||!controller)return;
+ if(greetedByHaji||interiorRoom?.kind!=='manasik'||destinationId==='exit'||destinationId==='arrival'||!controller)return;
  const marker=interiors.get('manasik')?.entrances.find(e=>e.id==='lesson');
- if(marker&&controller.position.distanceToSquared(marker.position)<6.25)talkToPakHaji();
+ if(marker&&controller.position.distanceToSquared(marker.position)<1.55**2)talkToPakHaji();
 }
 function interactInterior(id:string){
  if(!interiorRoom||!cityAccess())return;if(id==='exit'){exitHouse();return;}safeStop();destinationId=null;
@@ -219,7 +219,10 @@ function goTo(id:string){
  if(!controller)return;seating?.stand();safeStop();refreshEntrances();const entry=activeEntrances.find(e=>e.id===id);
  if(interiorRoom&&id!=='exit'&&(controller.nearest?.id===id||(entry&&controller.position.distanceTo(entry.position)<(interiorRoom.kind==='office' ? .45 : 1.35)))){interactInterior(id);return;}
  if(!interiorRoom&&!canEnter(id)&&controller.nearest?.id===id){showLocked(id);return;}
- if(controller.goTo(id))updateMission();
+ if(controller.goTo(id)){
+  if(id==='lesson'&&interiorRoom?.kind==='manasik')greetedByHaji=false;
+  updateMission();
+ }
 }
 function setIndoorRoom(r:Room|null){
  if(r&&!canEnter(r.id))return;
@@ -231,6 +234,11 @@ function setIndoorRoom(r:Room|null){
  refreshEntrances();
  if(controller&&crossed&&((r&&wasMoving===r.id)||(!r&&wasMoving==='exit'))&&engine){
   const point=r?crossed.inside.clone().addScaledVector(new engine.Vector3(-Math.sin(crossed.rotationY),0,-Math.cos(crossed.rotationY)),r.kind==='class'?1.35:.6):crossed.outside.clone();
+  // Stop beside the aisle so the player's character doesn't hide the guide.
+  if(r?.kind==='manasik'){
+   const marker=interiors.get(r.id)?.entrances.find(e=>e.id==='lesson');
+   if(marker)point.copy(marker.position).add(new engine.Vector3(-.72,0,.82).applyAxisAngle(new engine.Vector3(0,1,0),crossed.rotationY));
+  }
   arrivalTarget={id:'arrival',label:r?'Dalam gedung':'Luar gedung',position:point};refreshEntrances();if(!controller.goTo('arrival')||destinationId!=='arrival'){arrivalTarget=null;refreshEntrances();}
  }syncCinema();updateMission();
  if(contextFailed&&r?.kind==='manasik')talkToPakHaji();
