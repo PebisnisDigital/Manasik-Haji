@@ -10,7 +10,7 @@ describe('city business menu strict session scoping',()=>{
   for(const r of [undefined,null,[],{}, {registration:{...good,access_suspended:true}}, {registration:{...good,access_suspended:undefined}}, {registration:{...good,status:'pending'}}, {registration:{...good,program:'other'}}, {error:'offline',registration:good}])expect(readCityMember(r)).toBeNull();
  });
  it('uses only fixed, existing same-origin member menu routes with no identity or token parameters',()=>{
-  expect(cityBusinessPages).toEqual({affiliate:{title:'Affiliate Saya',path:'/affiliate.html?embedded=1&view=affiliate'},network:{title:'Jaringan Saya',path:'/affiliate.html?embedded=1&view=jaringan'},commission:{title:'Komisi Saya',path:'/affiliate.html?embedded=1&view=commission'},bankkonten:{title:'Bank Konten',path:'/bankkonten?embedded=1'}});
+  expect(cityBusinessPages).toEqual({affiliate:{title:'Affiliate Saya',path:'/affiliate.html?embedded=1&view=affiliate'},promosi:{title:'Bahan Promosi',path:'/affiliate.html?embedded=1&view=promosi'},network:{title:'Jaringan Saya',path:'/affiliate.html?embedded=1&view=jaringan'},commission:{title:'Komisi Saya',path:'/affiliate.html?embedded=1&view=commission'},bankkonten:{title:'Bank Konten',path:'/bankkonten?embedded=1'}});
  });
 });
 

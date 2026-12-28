@@ -9,13 +9,8 @@ export function cityMenuNavigation(){
  };
 }
 
-// Preserve the original member shortcuts and order, then add direct access
-// to the actions that previously required entering a building or profile.
 export const paidMenuItems=[
- ['menu-profil','Profil'],['menu-affiliate','Affiliate'],
- ['menu-jaringan','Jaringan'],['menu-komisi','Komisi'],
- ['menu-kamera','Kamera'],['menu-grafis','Grafis'],
- ['menu-volume','Volume'],['menu-bank-konten','Bank Konten'],
- ['menu-autojualan','Autojualan'],['menu-support','Grup WA'],
- ['menu-misi','Misi & Gedung'],['menu-karakter','Karakter']
+ ['menu-profil','Profile'],['menu-karakter','Karakter'],
+ ['menu-grafis','Grafis'],['menu-kamera','Kamera'],
+ ['menu-volume','Volume'],['menu-logout','Logout']
 ] as const;

@@ -2,10 +2,11 @@ import {parseCityAccess} from './cityMemberAccess.ts';
 /** Same-origin, paid-member menu bridge for the city shell. The original
  * Affiliate and Bank Konten pages retain all their own authorization checks,
  * business operations, forms and validation. Never forward URL/session tokens. */
-export type CityBusinessView='profile'|'affiliate'|'network'|'commission'|'bankkonten';
+export type CityBusinessView='profile'|'affiliate'|'promosi'|'network'|'commission'|'bankkonten';
 export type CityMember={name:string|null;email:string|null;id:string|null};
 export const cityBusinessPages={
  affiliate:{title:'Affiliate Saya',path:'/affiliate.html?embedded=1&view=affiliate'},
+ promosi:{title:'Bahan Promosi',path:'/affiliate.html?embedded=1&view=promosi'},
  network:{title:'Jaringan Saya',path:'/affiliate.html?embedded=1&view=jaringan'},
  commission:{title:'Komisi Saya',path:'/affiliate.html?embedded=1&view=commission'},
  bankkonten:{title:'Bank Konten',path:'/bankkonten?embedded=1'}

@@ -1,3 +1,4 @@
+import {promoChannels,promoTexts,type PromoChannel} from './affiliatePromotions.ts';
 import {APP_ORIGIN} from '../server/autojualanDomain.js';
 import {checkCityAccess} from './cityMemberAccess.ts';
 import {isContestSection,mountContestDashboard} from './contestDashboard.ts';
@@ -18,7 +19,7 @@ type Wallet={earned:number;paid:number;reserved:number;available:number;shortfal
 type Buyer={id:string;name:string;program:string;status:string;amount:number;commission:number;created:string};
 type ParentCoupon={code:string;kind:'fixed'|'percent';value:number;discount:number};
 type Referral={contest_enabled?:boolean;contest_code?:string;contest_invited?:number;contest_identity_verified?:boolean;payout_inbox?:PayoutInbox;bank_profile?:BankProfile|null;parent_coupon_code?:string|null;parent_coupons?:ParentCoupon[];coupon_code?:string;member_id?:string;member_name?:string;buyers?:Buyer[];wallet?:Wallet;payout_enabled?:boolean;payout_minimum?:number;can_withdraw?:boolean;withdrawals?:Withdrawal[];code:string;requested:boolean;eligible:boolean;enabled:boolean;discount:number;commission_percent:number|null;referrals:number;paid_referrals:number;earned:number};
-const viewMode=location.pathname==='/affiliasi'?'affiliate-free':new URLSearchParams(location.search).get('view'),affiliateOnly=viewMode==='affiliate',affiliateFree=viewMode==='affiliate-free',commissionOnly=viewMode==='commission',networkOnly=viewMode==='jaringan',fullView=!affiliateOnly&&!affiliateFree&&!commissionOnly&&!networkOnly;
+const viewMode=location.pathname==='/affiliasi'?'affiliate-free':new URLSearchParams(location.search).get('view'),affiliateOnly=viewMode==='affiliate',affiliateFree=viewMode==='affiliate-free',commissionOnly=viewMode==='commission',networkOnly=viewMode==='jaringan',promoOnly=viewMode==='promosi',fullView=!promoOnly&&!affiliateOnly&&!affiliateFree&&!commissionOnly&&!networkOnly;
 const $=(id:string)=>document.getElementById(id)!;const money=(n:number)=>'Rp'+n.toLocaleString('id-ID');
 const notice=$('affiliateNotice'),form=$('editAffiliate') as HTMLFormElement,field=$('customCode') as HTMLInputElement,requestButton=$('requestAffiliate') as HTMLButtonElement,copyCode=$('copyCode') as HTMLButtonElement,copyLink=$('copyLink') as HTMLButtonElement;
 const couponForm=$('editCoupon') as HTMLFormElement,couponField=$('customCoupon') as HTMLInputElement,wa=$('withdrawWhatsApp') as HTMLAnchorElement;
@@ -201,6 +202,47 @@ requestButton.onclick=()=>void run('affiliate-request');
 form.onsubmit=e=>{e.preventDefault();if(codeLocked)return;const code=field.value.trim().toUpperCase();if(['MEMBER-AREA','AFFILIASI','UJI-KOTA'].includes(code)){notice.textContent='Kode dicadangkan. Pilih kode lain.';return;}if(!/^[A-Z0-9][A-Z0-9-]{2,29}$/.test(code)){notice.textContent='Kode 3–30 karakter: huruf, angka, atau tanda hubung.';return;}if(confirm('Simpan kode affiliate ini? Setelah perubahan, kode dikunci selama 30 hari.'))void run('affiliate-save',{code,kind:'affiliate'});};
 couponForm.onsubmit=e=>{e.preventDefault();if(couponLocked)return;const code=couponField.value.trim().toUpperCase();if(['MEMBER-AREA','AFFILIASI','UJI-KOTA'].includes(code)){notice.textContent='Kode dicadangkan. Pilih kode lain.';return;}if(!/^[A-Z0-9][A-Z0-9-]{2,29}$/.test(code)){notice.textContent='Kode 3–30 karakter: huruf, angka, atau tanda hubung.';return;}if(!parentField.value){notice.textContent='Pilih kupon induk aktif terlebih dahulu.';return;}if(confirm('Simpan kode kupon ini? Setelah perubahan, kode dan kupon induk dikunci selama 30 hari.'))void run('affiliate-save',{code,kind:'coupon',parent_coupon_code:parentField.value});};
 withdrawForm.onsubmit=async e=>{e.preventDefault();if(submitting||bankSaving||!walletState?.allowed)return;const f=new FormData(withdrawForm);const useSaved=!!bankProfile&&savedCheck.checked;const payload={amount:Number(f.get('amount')),bank:useSaved?'':String(f.get('bank')??'').trim(),holder:useSaved?'':String(f.get('holder')??'').trim(),account:useSaved?'':String(f.get('account')??'').trim(),use_saved_bank:useSaved,bank_version:useSaved?bankProfile!.updated_at:null};if(!Number.isSafeInteger(payload.amount)||payload.amount<walletState.min||payload.amount>walletState.available||!useSaved&&(payload.bank.length<2||payload.holder.length<2||!/^\d{5,30}$/.test(payload.account))){walletMessage.textContent='Periksa nominal dan rekening tujuan.';return;}const serialized=JSON.stringify(payload);if(requestId&&requestPayload!==serialized){walletMessage.textContent='Pengajuan sebelumnya belum terkonfirmasi. Gunakan data yang sama untuk mencoba lagi atau hubungi admin.';return;}if(!confirm('Ajukan '+money(payload.amount)+' ke '+(useSaved?bankProfile!.bank+' • '+bankProfile!.masked_account+' atas nama '+bankProfile!.holder:payload.bank+' • '+payload.account+' atas nama '+payload.holder)+'? Saldo akan ditahan setelah pengajuan tercatat.'))return;if(!requestId){requestId=crypto.randomUUID();requestPayload=serialized;}const submit=withdrawForm.querySelector('button.primary') as HTMLButtonElement;submitting=true;submit.disabled=true;cancel.disabled=true;refreshWallet.disabled=true;try{const result=await api('affiliate-withdraw',{...payload,request_id:requestId});requestId=null;requestPayload='';withdrawForm.reset();savedCheck.checked=!!bankProfile;withdrawForm.hidden=true;render(result);walletMessage.textContent='Pengajuan tercatat. Pantau status di riwayat pencairan.';}catch(e){walletMessage.textContent=(e instanceof Error?e.message:'Pengajuan belum terkonfirmasi.')+' Coba kembali dengan data yang sama.';}finally{submitting=false;submit.disabled=false;cancel.disabled=false;refreshWallet.disabled=false;}};
+async function showOfficePromotions(){
+ document.body.dataset.affiliateView='promosi';
+ document.title='Bahan Promosi — AUTOJUALAN';
+ $('affiliateHeading').textContent='Bahan Promosi';$('affiliateOverline').hidden=true;
+ $('affiliateData').hidden=true;
+ notice.textContent='Menyiapkan bahan promosi…';
+ try{
+  const a=await api();
+  if(!a.enabled||!a.eligible){notice.textContent='Afiliasi belum aktif. Hubungi admin.';return;}
+  const contest=renderContestInvite(a);
+  const sales=a.parent_coupons?.some(p=>p.code===a.parent_coupon_code)
+   ?new URL(a.code.startsWith('HJ-')?'/?ref='+encodeURIComponent(a.code):'/'+a.code.toLowerCase(),APP_ORIGIN).href:'';
+  const host=document.createElement('section');host.id='officePromo';
+  const product=document.createElement('select'),channel=document.createElement('select');
+  product.setAttribute('aria-label','Program');channel.setAttribute('aria-label','Media promosi');
+  product.add(new Option('Kontes 50 Juta','contest'));product.add(new Option('Autojualan','sales'));
+  product.value=contest?'contest':'sales';
+  for(const name of promoChannels)channel.add(new Option(name,name));
+  channel.value=promoChannels[0];
+  const message=document.createElement('p');message.setAttribute('aria-live','polite');
+  const next=document.createElement('button'),save=document.createElement('button');
+  next.type=save.type='button';save.textContent='Salin teks';
+  const poster=document.createElement('a');poster.href='/kontes-media/50-juta.png';
+  poster.download='Kontes-50-Juta.png';poster.textContent='Unduh poster kontes';
+  let index=0;
+  function draw(){
+   notice.textContent='';
+   const goal=product.value==='contest'?'contest':'sales';
+   const texts=promoTexts(goal,channel.value as PromoChannel,goal==='contest'?contest:sales,a.coupon_code??a.code);
+   const text=texts[index];
+   message.textContent=text||(goal==='contest'?'Link kontes belum aktif.':'Atur kupon Autojualan di meja LINK terlebih dahulu.');
+   poster.hidden=goal!=='contest';next.disabled=save.disabled=!text;
+   next.textContent=text?'Teks lain · '+(index+1)+'/'+texts.length:'Teks lain';
+   next.onclick=()=>{if(text){index=(index+1)%texts.length;draw();}};
+   save.onclick=()=>{if(text)void copy(text);};
+  }
+  product.onchange=channel.onchange=()=>{index=0;draw();};
+  host.append(product,channel,message,next,save,poster);notice.after(host);draw();
+ }catch{notice.textContent='Bahan promosi belum bisa dibuka. Tutup lalu coba lagi.';}
+}
+
 async function bootAffiliate(){
  const params=new URLSearchParams(location.search),view=viewMode;
  if(params.get('embedded')==='1'&&window.parent!==window){document.body.classList.add('affiliateEmbedded');}
@@ -239,7 +281,8 @@ async function bootAffiliate(){
   dashboard=mountContestDashboard(()=>run());
   // The contest network uses only direct referral data from the scoped affiliate response.
  }
+ if(promoOnly){await showOfficePromotions();return;}
  if(networkOnly){const {mountMemberNetwork}=await import('./memberNetwork.ts');mountMemberNetwork($('memberNetwork'),notice);return;}
  await run();
 }
-void bootAffiliate().then(()=>{if(!affiliateOnly&&!affiliateFree&&!networkOnly)mountMemberSupportShortcut();});
+void bootAffiliate().then(()=>{if(!affiliateOnly&&!affiliateFree&&!networkOnly&&!promoOnly)mountMemberSupportShortcut();});

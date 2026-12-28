@@ -76,12 +76,18 @@
 #city-dialog .cityMenuGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
 #city-dialog .cityMenuGrid :is(button[data-submenu],a,.memberLogout){display:flex;align-items:center;justify-content:center;min-height:48px;margin:0;padding:10px 6px;line-height:1.25;font-size:15px;color:#161616;background:white;border:1px solid #d8d8d8;box-shadow:none;border-radius:10px;font-weight:700;text-decoration:none;text-align:center}
 #city-dialog .cityMenuGrid>button{min-width:0;scroll-margin-block:68px 78px;overflow-wrap:anywhere}
-#city-dialog .cityMenuFooter{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;position:sticky;bottom:-18px;z-index:2;background:white;padding:10px 0 12px;border-top:1px solid #dedede}
-#city-dialog .cityMenuFooter>:only-child{grid-column:1/-1}
-#city-dialog .cityMenuGrid #menu-autojualan{background:var(--yellow);border-color:var(--yellow)}
-@media(max-height:300px){#city-dialog .cityMenuFooter{position:static}}
 #city-dialog .cityMenuGrid .memberLogout{color:#a02222;background:#fff5f5;border-color:#edcaca}
-#city-dialog .cityMenuGrid .cityLiteLink{background:#f5f5f3}
+
 #city-dialog .cityMenuGrid :is(button,a):hover{filter:brightness(.95)}
 #city-dialog .cityMenuGrid :focus-visible,#city-dialog .dialog-top button:focus-visible{outline:3px solid #365abb;outline-offset:2px}
 @media(max-height:520px){#city-dialog .cityMenuGrid{gap:6px}#city-dialog .cityMenuGrid :is(button[data-submenu],a,.memberLogout){min-height:42px;padding:7px 4px}}
+
+#office-directory{position:absolute;top:max(16px,env(safe-area-inset-top));left:14px;z-index:3;min-height:44px;padding:10px 14px;border:2px solid var(--ink);background:var(--yellow);color:var(--ink);border-radius:12px;box-shadow:0 2px var(--ink);font-size:14px}
+#city-app #practical-rooms.officeDirectory,#city-dialog .officeDirectory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.officeDirectory>div{min-width:0;display:grid;gap:8px;align-content:start}
+.officeDirectory h3{background:#141414;color:#fff;margin:0;text-align:center;padding:10px 2px;font-size:15px;border-radius:10px}
+.officeDirectory>div+div h3{background:#ffea00;color:#141414}
+:is(#city-app,#city-dialog) .officeDirectory button.primary{display:grid;align-content:center;min-height:70px;padding:8px 4px;margin:0;width:100%;background:white;color:#161616;border:1px solid #ccc;box-shadow:none;border-radius:10px;font-size:14px;overflow-wrap:anywhere}
+.officeDirectory button small{font-size:13px;color:#555;font-weight:500;margin-top:4px}
+:is(#city-app,#city-dialog) .officeDirectory button[data-desk="exit"]{min-height:44px;grid-column:1/-1;background:#ededed}
+:is(#city-app,#city-dialog) .officeDirectory button.primary:hover{border-color:#171717;background:#fff8ab}

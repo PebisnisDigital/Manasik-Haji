@@ -1,3 +1,4 @@
+import {officeDesks,extendOffice,furnishOffice} from './cityOffice.ts';
 import {logoutButton} from './memberLogout.ts';
 import {cityMenuNavigation,paidMenuItems} from './cityMenuNavigation.ts';
 import type * as THREE from 'three';
@@ -18,13 +19,13 @@ let paidFeatures:typeof import('./cityPaidFeatures.ts')|null=null;
 type RoomId='office'|CityBonusRoom;
 type Room={id:RoomId;number:string;title:string;short:string;kind:'office'|'manasik'|'class'|'library';description:string;items:string[]};
 const room=(id:RoomId,number:string,title:string,short:string,kind:Room['kind']):Room=>({id,number,title,short,kind,description:'',items:[]});
-const rooms:Room[]=[room('office','01','Kantor AUTOJUALAN','Aktivasi','office'),room('manasik','02','Kantor Pelatihan Manasik Haji','Manasik','manasik'),
+const rooms:Room[]=[room('office','01','Kantor AUTOJUALAN','Autojualan dan Affiliate','office'),room('manasik','02','Kantor Pelatihan Manasik Haji','Manasik','manasik'),
  ...Array.from({length:8},(_,i)=>room(('ai'+String(i+1).padStart(2,'0')) as CityBonusRoom,String(i+3).padStart(2,'0'),'Kelas AI '+(i+1),'Kelas AI '+(i+1),'class')),
  room('library','11','Perpustakaan Digital','E-book','library')];
 const roomById=(id:string)=>rooms.find(r=>r.id===id);
 type Entrance={id:string;label:string;position:THREE.Vector3};
 type Character='female'|'male';
-const desks:Record<string,string>={wa:'Bu Salma · WhatsApp',threads:'Pak Hasan · Threads',instagram:'Pak Mali · Instagram',lesson:'Materi',exit:'Pintu keluar',arrival:'Dalam gedung'};
+const desks:Record<string,string>={...Object.fromEntries(officeDesks.map(d=>[d.id,d.name+' · '+d.label])),lesson:'Materi',exit:'Pintu keluar',arrival:'Dalam gedung'};
 const $=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
 const canvas=$<HTMLCanvasElement>('city-canvas'),sceneArea=$('city-world'),practical=$('practical'),dialog=$<HTMLDialogElement>('city-dialog'),app=$('city-app'),gate=$('city-access-screen');
 const preferencesKey='autojualan:city-member:preferences:v1';
@@ -97,6 +98,7 @@ function updateMission(){
  for(const r of rooms)world?.setHouseState(r.id,paid()&&r.id===insidePortalId&&r.id==='manasik'?'available':doorState(r.id));
  if(world&&!interiorRoom)refreshEntrances();updateNear(near);
  if(member&&!paid()){$('practical-title').textContent='Member Affiliate';$('practical-info').textContent='Gedung hanya tersedia untuk member AUTOJUALAN berbayar.';$('practical-rooms').replaceChildren();return;}
+ $('office-directory').hidden=practicalMode||interiorRoom?.kind!=='office';
  $('practical-title').textContent=interiorRoom?'Gedung '+interiorRoom.number+' · '+interiorRoom.title:'Jelajahi Gedung AUTOJUALAN';
  $('practical-info').textContent=contextFailed?'Mode praktis tanpa 3D. Pilih tujuan.':interiorRoom?'Pilih tujuan dalam gedung.':'Pilih gedung untuk berjalan otomatis.';
  if(interiorRoom)renderInteriorList($('practical-rooms'));else renderRoomList($('practical-rooms'));
@@ -144,7 +146,12 @@ function openLibraryBook(id:string){
 function showLocked(id:string){const r=roomById(id);if(!r)return;safeStop();destinationId=null;updateMission();if(!paid()){showDialog('Gedung '+r.number,'Akses ini khusus member AUTOJUALAN berbayar.');$('dialog-done').hidden=false;return;}if(r.id==='manasik'){openBonus(r);$('dialog-body').append(makeButton('go-activation','Buka aktivasi AUTOJUALAN',()=>openActivation()));return;}showDialog('Gedung '+r.number,'Akses gedung belum tersedia.');$('dialog-done').hidden=false;}
 function interactInterior(id:string){
  if(!interiorRoom||!paid())return;if(id==='exit'){exitHouse();return;}safeStop();destinationId=null;
- if(interiorRoom.kind==='office'){if(id==='wa'||id==='threads'||id==='instagram')openActivation(id==='wa'?'whatsapp':id);}else if(id==='lesson'){
+ if(interiorRoom.kind==='office'){
+  const desk=officeDesks.find(d=>d.id===id);
+  if(!desk)return;
+  if(desk.side===-1)openActivation(desk.id==='wa'?'whatsapp':desk.id);
+  else openMemberMenu(desk.id,desk.label);
+ }else if(id==='lesson'){
   if(interiorRoom.kind==='class'&&!contextFailed){syncCinema();return;}
   openBonus(interiorRoom);
  }
@@ -160,9 +167,27 @@ function renderRoomList(parent:HTMLElement){
  }
 }
 function renderInteriorList(parent:HTMLElement){
- if(!interiorRoom)return;parent.replaceChildren();const ids=interiorRoom.kind==='office'?['wa','threads','instagram','exit']:['lesson','exit'];
+ if(!interiorRoom)return;
+ parent.replaceChildren();parent.classList.toggle('officeDirectory',interiorRoom.kind==='office');
+ if(interiorRoom.kind==='office'){
+  for(const side of [-1,1]){
+   const column=document.createElement('div'),heading=document.createElement('h3');
+   heading.textContent=side===-1?'Autojualan':'Affiliate';
+   column.append(heading);
+   for(const d of officeDesks.filter(d=>d.side===side)){
+    const b=makeButton(parent.id==='practical-rooms'?'practical-'+d.id:'desk-'+d.id,'',()=>{closeDialog();interactInterior(d.id);});
+    b.dataset.desk=d.id;
+    const title=document.createElement('strong'),name=document.createElement('small');
+    title.textContent=d.label;name.textContent=d.name;b.append(title,name);column.append(b);
+   }
+   parent.append(column);
+  }
+  const leave=makeButton(parent.id==='practical-rooms'?'practical-exit':'desk-exit','Keluar kantor',()=>{closeDialog();exitHouse();});
+  leave.dataset.desk='exit';parent.append(leave);return;
+ }
+ const ids=['lesson','exit'];
  for(const id of ids){const b=document.createElement('button');b.type='button';b.className='room-button housing-card';b.dataset.desk=id;
-  const title=document.createElement('strong');title.textContent=deskLabel(id);const info=document.createElement('small');info.textContent=id==='instagram'?'Koneksi Instagram':id==='exit'?'Kembali ke luar gedung':id==='lesson'?(interiorRoom.kind==='manasik'?'Periksa akses game':interiorRoom.kind==='class'?(contextFailed?'Buka video contoh':'Video contoh di layar'):'Lihat koleksi bonus'):'Koneksi dan jadwal promosi';
+  const title=document.createElement('strong');title.textContent=deskLabel(id);const info=document.createElement('small');info.textContent=id==='exit'?'Kembali ke luar gedung':id==='lesson'?(interiorRoom.kind==='manasik'?'Periksa akses game':interiorRoom.kind==='class'?(contextFailed?'Buka video contoh':'Video contoh di layar'):'Lihat koleksi bonus'):'Koneksi dan jadwal promosi';
   b.append(title,info);b.onclick=()=>{closeDialog();if(contextFailed)interactInterior(id);else goTo(id);};parent.append(b);
  }
 }
@@ -171,7 +196,7 @@ function exitHouse(){if(!interiorRoom)return;if(contextFailed){closeDialog();set
 function goTo(id:string){
  if(!paid())return;if(contextFailed){if(interiorRoom)interactInterior(id);else openRoom(id);return;}if(practicalMode)toggleMode(false);
  if(!controller)return;seating?.stand();safeStop();refreshEntrances();const entry=activeEntrances.find(e=>e.id===id);
- if(interiorRoom&&id!=='exit'&&(controller.nearest?.id===id||(entry&&controller.position.distanceTo(entry.position)<1.35))){interactInterior(id);return;}
+ if(interiorRoom&&id!=='exit'&&(controller.nearest?.id===id||(entry&&controller.position.distanceTo(entry.position)<(interiorRoom.kind==='office' ? .45 : 1.35)))){interactInterior(id);return;}
  if(!interiorRoom&&!canEnter(id)&&controller.nearest?.id===id){showLocked(id);return;}
  if(controller.goTo(id))updateMission();
 }
@@ -207,7 +232,15 @@ function showMissions(){if(!paid())return;
 function openMemberMenu(view:CityBusinessView,title:string){
  if(!canUseCityBusiness(member,view))return;showDialog(title);const host=document.createElement('div');host.className='city-business-host';$('dialog-body').append(host);cleanupPanel=openCityBusinessMenu(host,view,paid()?'paid':'affiliate_only');
 }
-function showProfile(){if(!paid())return;const host=panel('Profil');const details=document.createElement('div');host.append(details);cleanupPanel=openCityBusinessMenu(details,'profile');host.append(makeButton('character-button','Ganti karakter · '+(character==='female'?'Perempuan':'Laki-laki'),showCharacters),makeButton('missions-button','Misi & Gedung',showMissions));}
+function showProfile(){
+ if(!paid())return;
+ const host=panel('Profile'),details=document.createElement('div');
+ host.append(details);cleanupPanel=openCityBusinessMenu(details,'profile');
+ host.append(makeButton('missions-button','Misi & Gedung',showMissions),
+  makeButton('profile-bank','Bank Konten',()=>openMemberMenu('bankkonten','Bank Konten')),
+  makeButton('profile-support','Grup WA',showSupport));
+ const lite=document.createElement('a');lite.href='/member-lite';lite.textContent='Buka tanpa 3D';lite.className='city-legacy-link';host.append(lite);
+}
 const portraits=new Map<Character,string>();
 function makePortraits(){
  if(!engine||contextFailed||portraits.size===2)return;let thumb:THREE.WebGLRenderer|null=null;
@@ -239,32 +272,20 @@ function showSupport(){
  void support.refresh();
 }
 function showMenu(){
- if(!member)return;
+ if(!paid())return;
  menuNavigation.clear();
  const host=panel('MENU');host.classList.add('cityMenuGrid');
- const add=(id:string,title:string,action:()=>void)=>{
-  const b=makeButton(id,title,()=>{menuNavigation.enter(id);action();});
-  b.dataset.submenu=title;host.append(b);
+ const actions={
+  'menu-profil':showProfile,'menu-karakter':showCharacters,
+  'menu-grafis':showGraphics,'menu-kamera':showCamera,'menu-volume':showVolume
  };
- const footer=document.createElement('div');footer.className='cityMenuFooter';
- const affiliate=()=>openMemberMenu('affiliate','Affiliate');
- if(paid()){
-  const actions={
-   'menu-profil':showProfile,'menu-affiliate':affiliate,
-   'menu-jaringan':()=>openMemberMenu('network','Jaringan'),
-   'menu-komisi':()=>openMemberMenu('commission','Komisi'),
-   'menu-kamera':showCamera,'menu-grafis':showGraphics,'menu-volume':showVolume,
-   'menu-bank-konten':()=>openMemberMenu('bankkonten','Bank Konten'),
-   'menu-autojualan':()=>openActivation(),'menu-support':showSupport,
-   'menu-misi':showMissions,'menu-karakter':showCharacters
-  };
-  for(const [id,title] of paidMenuItems)add(id,title,actions[id]);
-  const lite=document.createElement('a');lite.href='/member-lite';lite.textContent='Buka tanpa 3D';lite.className='cityLiteLink';footer.append(lite);
- }else{
-  add('menu-affiliate','Affiliate',affiliate);
-  const contest=document.createElement('a');contest.href='/50juta';contest.textContent='Kontes 50 Juta';host.append(contest);
+ for(const [id,title] of paidMenuItems){
+  if(id==='menu-logout'){
+   const logout=logoutButton();logout.id=id;logout.textContent=title;host.append(logout);continue;
+  }
+  const b=makeButton(id,title,()=>{menuNavigation.enter(id);actions[id]();});
+  b.dataset.submenu=title;host.append(b);
  }
- footer.append(logoutButton());host.append(footer);
 }
 function toggleMode(force?:boolean){practicalMode=force??!practicalMode;if(contextFailed)practicalMode=true;destinationId=null;safeStop();setNearbyBook(null);sceneArea.hidden=practicalMode;practical.hidden=!practicalMode;if(!practicalMode){resize();canvas.focus();}syncCinema();updateMission();}
 function resize(){if(!renderer||!camera||sceneArea.hidden)return;const w=Math.max(1,sceneArea.clientWidth),h=Math.max(1,sceneArea.clientHeight);camera.aspect=w/h;camera.fov=w/h<.85?84:68;camera.updateProjectionMatrix();renderer.setPixelRatio(quality==='hemat'?.75:quality==='tinggi'?Math.min(Math.max(window.devicePixelRatio||1,1.5),2):Math.min(window.devicePixelRatio||1,w<600?1.25:1.5));renderer.setSize(w,h,false);}
@@ -272,17 +293,17 @@ async function startWorld(){
  if(!member||started||working)return;working=true;
  try{engine=await loadCityEngine();if(!member||disposed)return;
  scene=new engine.Scene();renderer=new engine.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});renderer.outputColorSpace=engine.SRGBColorSpace;renderer.toneMapping=0;
- world=engine.createCityWorld(scene);if(!paid())lockFreeCityWorld(world);localTime=engine.createLocalTime(scene,{autoUpdate:false});tower=engine.createClockTower(scene);world.colliders.push(...tower.colliders);world.cameraColliders.push(...tower.colliders);
+ world=engine.createCityWorld(scene);if(paid())extendOffice(scene,world);if(!paid())lockFreeCityWorld(world);localTime=engine.createLocalTime(scene,{autoUpdate:false});tower=engine.createClockTower(scene);world.colliders.push(...tower.colliders);world.cameraColliders.push(...tower.colliders);
  localTime.update(0,new Date());tower.update(new Date());const clock=scene.getObjectByName('city-clock-tower'),hour=clock?.getObjectByName('hour-hand-0'),minute=clock?.getObjectByName('minute-hand-0');
  // Affiliate-only sessions never instantiate private interiors, bonus books or cinema resources.
- for(const portal of paid()?world.portals:[]){const r=roomById(portal.id);if(!r)continue;const inside=engine.createCityInterior(r,portal.interiorOrigin,portal.rotationY,{width:portal.width,depth:portal.depth});if(r.kind==='class')paidFeatures?.resizeCinemaScreen(inside,portal);interiors.set(portal.id,inside);scene.add(inside.group);world.colliders.push(...inside.colliders);world.cameraColliders.push(...inside.colliders);}
+ for(const portal of paid()?world.portals:[]){const r=roomById(portal.id);if(!r)continue;const inside=engine.createCityInterior(r,portal.interiorOrigin,portal.rotationY,{width:portal.width,depth:portal.depth});if(r.kind==='office')furnishOffice(inside,portal);if(r.kind==='class')paidFeatures?.resizeCinemaScreen(inside,portal);interiors.set(portal.id,inside);scene.add(inside.group);world.colliders.push(...inside.colliders);world.cameraColliders.push(...inside.colliders);}
  applyCityPalette(scene,world,tower,interiors.values(),localTime);
  const libraryPortal=world.portals.find(p=>p.id==='library'),libraryInterior=interiors.get('library');
  if(paid()&&paidFeatures&&libraryPortal&&libraryInterior)try{library=paidFeatures.createCityLibrary(libraryInterior,libraryPortal);if(library){world.colliders.push(...library.colliders);world.cameraColliders.push(...library.cameraColliders);}}catch{library=null;}
  // The park is an independent exterior adapter: the approved city engine stays unchanged.
  try{park=createCityPark(scene,world);park?.update(0,localTime.snapshot.minutes);}catch{park=null;}
  camera=new engine.PerspectiveCamera(50,1,.07,110);refreshEntrances();
- controller=engine.createCityPlayer({scene,camera,canvas,spawn:world.spawn,colliders:world.colliders,cameraColliders:world.cameraColliders,entrances:activeEntrances,bounds:world.bounds,character,arrivalRadius:id=>(roomById(id)||id==='exit'||id==='arrival') ? 0.20 : 1.35,joystick:$('walk-joystick'),lookJoystick:$('look-joystick'),onNear:updateNear,onEnter:e=>{if(interiorRoom&&e.id!=='exit')interactInterior(e.id);},onRoute:id=>{destinationId=id;if(id===null&&arrivalTarget){arrivalTarget=null;refreshEntrances();}updateMission();}});
+ controller=engine.createCityPlayer({scene,camera,canvas,spawn:world.spawn,colliders:world.colliders,cameraColliders:world.cameraColliders,entrances:activeEntrances,bounds:world.bounds,character,arrivalRadius:id=>(roomById(id)||id==='exit'||id==='arrival') ? 0.20 : officeDesks.some(d=>d.id===id) ? .4 : 1.35,joystick:$('walk-joystick'),lookJoystick:$('look-joystick'),onNear:updateNear,onEnter:e=>{if(interiorRoom&&e.id!=='exit')interactInterior(e.id);},onRoute:id=>{destinationId=id;if(id===null&&arrivalTarget){arrivalTarget=null;refreshEntrances();}updateMission();}});
  if(paid()&&paidFeatures)seating=paidFeatures.createCinemaSeats({host:sceneArea,canvas,scene,camera,player:controller});
  cameraSettings();resize();updateMission();resizeObserver=new ResizeObserver(resize);resizeObserver.observe(sceneArea);
  let last=performance.now(),lastDiag=0;renderer.setAnimationLoop(()=>{const now=performance.now(),dt=Math.min(.065,Math.max(0,(now-last)/1000));last=now;if(!member||document.hidden||practicalMode||dialog.open){setNearbyBook(null);return;}
@@ -326,6 +347,11 @@ canvas.addEventListener('pointerup',e=>{
 },true);
 canvas.addEventListener('pointercancel',()=>{bookPointer=null;},true);
 canvas.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')canvas.style.cursor=pickLibraryBook(e)?'pointer':'';},true);
+$('office-directory').onclick=()=>{
+ if(!paid()||interiorRoom?.kind!=='office')return;
+ showDialog('Kantor AUTOJUALAN','Pilih pegawai yang ingin ditemui.');
+ const list=document.createElement('div');$('dialog-body').append(list);renderInteriorList(list);
+};
 $('city-access-retry').onclick=()=>void verify(true);
 document.querySelectorAll<HTMLButtonElement>('[data-menu="MENU"]').forEach(b=>b.onclick=showMenu);
 $('near-enter').onclick=()=>{if(near){if(interiorRoom&&near.id!=='exit'&&near.id!=='arrival')interactInterior(near.id);else if(!canEnter(near.id))showLocked(near.id);}};
