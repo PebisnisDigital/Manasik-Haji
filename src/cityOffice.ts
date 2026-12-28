@@ -53,6 +53,7 @@ export function furnishOffice(room:CityInterior,p:CityPortal){
  const sample=signs[0];
  const back=-p.depth/2+.27,deskZ=back+1.92;
  const groups=[0,1,2].map(model=>officeDesks.filter(d=>d.model===model));
+ const accents=new Set(['16a567','3c3940','c54992']);
  const scale=Math.min(1,(p.depth-1.8)/10.2);
  for(const node of group.children){
   const mesh=node as Batch;
@@ -60,7 +61,11 @@ export function furnishOffice(room:CityInterior,p:CityPortal){
   const g=mesh.geometry,pos=g.getAttribute('position'),norm=g.getAttribute('normal');
   g.computeBoundingBox();
   if(g.boundingBox!.max.y<.04)continue; // native tiled floor
-  const points:number[]=[],normals:number[]=[];
+  // Keep platform colors on the left. Use a shared yellow trim on the
+  // affiliate desks and matching floor markers without adding draw calls.
+  const paint=mesh.material.color;
+  const trim=accents.has(paint.getHexString())?paint.clone().set('#ffea00'):null;
+  const points:number[]=[],normals:number[]=[],colors:number[]=[];
   for(let i=0;i<pos.count;i+=3){
    const x=(pos.getX(i)+pos.getX(i+1)+pos.getX(i+2))/3;
    const z=(pos.getZ(i)+pos.getZ(i+1)+pos.getZ(i+2))/3;
@@ -70,6 +75,9 @@ export function furnishOffice(room:CityInterior,p:CityPortal){
    for(const d of fromDesk?groups[source]:[null]){
     for(let j=i;j<i+3;j++){
      const px=pos.getX(j),pz=pos.getZ(j),nx=norm?.getX(j)??0,nz=norm?.getZ(j)??0;
+     if(trim){
+      const c=d?.side===1?trim:paint;colors.push(c.r,c.g,c.b);
+     }
      if(d){
       const localZ=pz-deskZ;
       const pad=localZ>.84?deskX-stopX-1.45:0;
@@ -83,6 +91,10 @@ export function furnishOffice(room:CityInterior,p:CityPortal){
   }
   if(!points.length){mesh.visible=false;continue;}
   const Attribute=pos.constructor as new(a:Float32Array,n:number)=>THREE.BufferAttribute;
+  if(trim){
+   g.setAttribute('color',new Attribute(new Float32Array(colors),3));
+   paint.set('#ffffff');mesh.material.vertexColors=true;
+  }
   g.setAttribute('position',new Attribute(new Float32Array(points),3));
   if(norm)g.setAttribute('normal',new Attribute(new Float32Array(normals),3));
   g.computeBoundingBox();g.computeBoundingSphere();
@@ -120,7 +132,7 @@ export function furnishOffice(room:CityInterior,p:CityPortal){
  for(const d of officeDesks){
   const z=d.z*scale,x=d.side*deskX;
   const left=d.side===-1;
-  sign([d.label,d.name],d.side*2.56,2.08,z,-d.side*1.04,1.94,.74,left?yellow:ink,left?ink:yellow);
+  sign([d.label,d.name],d.side*2.56,2.36-z*.097,z,-d.side*.9,1.88,.72,left?yellow:ink,left?ink:yellow);
   sign([d.name],d.side*(deskX-.41),.53,z,-d.side*Math.PI/2,1.35,.35,ink,'#ffffff');
   block(x,z,.94,1.78,1.28);block(x+d.side*.92,z,.78,.78,1.51);
   entrances.push({id:d.id,label:d.name+' · '+d.label,position:point(d.side*stopX,z)});
