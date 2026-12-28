@@ -24,13 +24,26 @@ grant execute on function hajji_ticket_private.checkout_expired(text,timestamptz
 -- Move the parent reference before retiring the old code. Preserve historical
 -- invoice text and amounts. Fail atomically on a collision or missing parent.
 do $coupon$
+declare snapshot jsonb;
 begin
  perform pg_catalog.pg_advisory_xact_lock(940622);
  if exists(select 1 from hajji_ticket_private.affiliate_aliases where code='MAUCUAN') then raise exception 'Kupon sudah dipakai'; end if;
  insert into hajji_ticket_private.promo_coupons(code,kind,value,enabled)
  select 'MAUCUAN',kind,value,enabled from hajji_ticket_private.promo_coupons where code='MAUHAJJI' for update;
  if not found then raise exception 'Kupon induk tidak ditemukan'; end if;
+ -- The personal-edit trigger also treats a parent FK rename as a new
+ -- personal coupon and consumes the member's 30-day allowance. Isolate
+ -- this one metadata move. No concurrent edit can run under this lock.
+ lock table hajji_ticket_private.affiliate_members in access exclusive mode;
+ select jsonb_object_agg(registration_id,jsonb_build_array(code,coupon_code,code_changed_at,coupon_changed_at))
+ into snapshot from hajji_ticket_private.affiliate_members where parent_coupon_code='MAUHAJJI';
+ alter table hajji_ticket_private.affiliate_members disable trigger affiliate_code_change_guard;
  update hajji_ticket_private.affiliate_members set parent_coupon_code='MAUCUAN' where parent_coupon_code='MAUHAJJI';
+ alter table hajji_ticket_private.affiliate_members enable trigger affiliate_code_change_guard;
+ if snapshot is distinct from (select jsonb_object_agg(registration_id,jsonb_build_array(code,coupon_code,code_changed_at,coupon_changed_at))
+      from hajji_ticket_private.affiliate_members where parent_coupon_code='MAUCUAN') then
+  raise exception 'Perubahan kode pribadi atau waktu kunci affiliate tidak diizinkan.';
+ end if;
  alter table hajji_ticket_private.affiliate_members alter column parent_coupon_code set default 'MAUCUAN';
  delete from hajji_ticket_private.promo_coupons where code='MAUHAJJI';
 end $coupon$;
