@@ -62,10 +62,10 @@ export const referencePreviews = [
   },
   {
     "id": "ref-10",
-    "title": "ChatGPT dari Nol ke Prompt Lanjutan",
+    "title": "Teknik Prompting dan Responsible AI",
     "cover": "reference-covers/10.svg",
     "reference": true,
-    "credit": "Edney Souza · terjemahan ScribdTranslations"
+    "credit": "Onno W. Purbo · CC BY 4.0"
   },
   {
     "id": "ref-11",

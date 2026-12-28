@@ -5,8 +5,9 @@ const SYNTHETIC='https://drive.google.com/file/d/SYNTHETIC_TEST_FILE/view';
 const records:LibraryDownloadManifest={whatsapp:{driveUrl:SYNTHETIC,verified:true,authorized:true}};
 describe('exact per-book verified Google Drive access',()=>{
  it('ships zero guessed or unverified file links',()=>{
-  expect(Object.keys(LIBRARY_DOWNLOADS)).toEqual([]);
-  expect(libraryBookPlacements().every(b=>resolveLibraryDownload(b.id)===null)).toBe(true);
+  expect(Object.keys(LIBRARY_DOWNLOADS)).toEqual(['passive-income','ref-10']);
+  expect(libraryBookPlacements().filter(b=>resolveLibraryDownload(b.id)).map(b=>b.id)).toEqual(['passive-income','ref-10']);
+  expect(resolveLibraryDownload('ref-10')).toBe('/api/registration/library-download?book=ref-10');
   const open=vi.fn();expect(openLibraryDownload('whatsapp',open)).toBe(false);expect(open).not.toHaveBeenCalled();
  });
  it('opens only a correctly mapped verified and authorized exact file using opener-safe navigation',()=>{

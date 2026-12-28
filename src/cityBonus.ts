@@ -73,8 +73,9 @@ function ebookDetail(preview:typeof libraryPreviews[number],back:()=>void){
  const available=!!resolveLibraryDownload(preview.id);
  const download=el('button',available?'Download':preview.reference?'Unduhan belum tersedia':'Unduh e-book');download.type='button';download.className='primary';download.disabled=!available;if(available)download.onclick=()=>{openLibraryDownload(preview.id);};
  card.append(backButton,ebookImage(preview),el('h3',preview.title));
- if(preview.reference){if(preview.credit)card.append(el('p','Sumber: '+preview.credit));card.append(el('p',available?'Referensi bacaan; akses melalui sumber yang telah diverifikasi.':'Referensi bacaan, bukan bonus unduhan. Izin distribusi belum tersedia.'));}
+ if(preview.reference){if(preview.credit)card.append(el('p','Sumber: '+preview.credit));card.append(el('p',available?'Unduhan PDF berlisensi terbuka. Pertahankan atribusi penulis.':'Referensi bacaan, bukan bonus unduhan. Izin distribusi belum tersedia.'));}
  else if(!available)card.append(el('p','Link unduhan menyusul.'));
+ else if(preview.id==='passive-income')card.append(el('p','Penulis: Tim Ratakan.'));
  card.append(download);return card;
 }
 function renderEbooks(content:HTMLElement,selected?:string){
@@ -136,7 +137,7 @@ export function openCityBonus(host:HTMLElement,roomId:CityBonusRoom,ebookId?:str
   }catch{if(current()){status.textContent='Akses belum dapat diperiksa. Coba lagi.';retry.hidden=false;}return;}
   if(!current())return;
   if(!member){status.textContent='Akses member aktif diperlukan. Masuk dengan Magic Link pribadi.';retry.hidden=false;return;}
-  if(roomId==='library'){status.textContent='Satu ide baru bisa membuka peluang cuan baru. Jelajahi 2 bonus e-book dan 25 rekomendasi bacaan pilihan. File unduhan belum tersedia.';renderEbooks(content,ebookId);return;}
+  if(roomId==='library'){status.textContent='Jelajahi koleksi 27 e-book. Dua PDF sudah bisa diunduh; koleksi lainnya menyusul.';renderEbooks(content,ebookId);return;}
   if(roomId!=='manasik'){
    if(!Object.hasOwn(lessonPreviews,roomId)){status.textContent='Ruang bonus tidak tersedia.';return;}
    status.textContent='Akses member aktif. Video contoh tersedia; materi kelas asli menyusul.';

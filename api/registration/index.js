@@ -1,3 +1,4 @@
+import {libraryDownload} from '../../server/library-download.mjs';
 import {adminMemberEntry} from '../../server/admin-member-entry.mjs';
 import {appOrigin,memberAccessUrl} from '../../server/autojualanDomain.js';
 import {handleQr,QrisError} from '../../server/buatqris.mjs';
@@ -9,6 +10,7 @@ export default async function handler(req,res){
  const reply=(code,value)=>res.status(code).json(value);
  const path=new URL(req.url,'https://local.invalid').pathname.replace(/^\/api\/registration\/?/,'');
  const ip=createHash('sha256').update(String(req.headers['x-vercel-forwarded-for']??req.headers['x-forwarded-for']??'unknown').split(',')[0]).digest('hex');
+ if(path==='library-download')return libraryDownload(req,res,{ip});
  if(path==='contest-group'||path==='contest-group-open'){
   if(!['GET','HEAD'].includes(req.method))return reply(405,{url:null});
   const result=await contestGroupRead();

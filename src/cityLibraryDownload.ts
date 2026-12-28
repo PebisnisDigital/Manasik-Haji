@@ -1,13 +1,16 @@
 /** Only populate this reviewed manifest for exact titles whose file and distribution authorization are verified.
  * No guessed links, generic folders, user-entered URLs, hidden test overrides, or remote lookup. */
-export type LibraryDownloadRecord=Readonly<{driveUrl:string;verified:boolean;authorized:boolean}>;
+export type LibraryDownloadRecord=Readonly<{driveUrl?:string;privatePath?:string;verified:boolean;authorized:boolean}>;
 export type LibraryDownloadManifest=Readonly<Record<string,LibraryDownloadRecord|undefined>>;
-export const LIBRARY_DOWNLOADS:LibraryDownloadManifest=Object.freeze({});
+export const LIBRARY_DOWNLOADS:LibraryDownloadManifest=Object.freeze({'passive-income':{privatePath:'/api/registration/library-download?book=passive-income',verified:true,authorized:true},'ref-10':{privatePath:'/api/registration/library-download?book=ref-10',verified:true,authorized:true}});
 const isKnownBook=(id:string)=>/^(?:whatsapp|passive-income|ref-(?:0[1-9]|1\d|2[0-5]))$/.test(id);
 export function resolveLibraryDownload(id:string,records:LibraryDownloadManifest=LIBRARY_DOWNLOADS):string|null{
  if(!isKnownBook(id)||!Object.hasOwn(records,id))return null;
  const record=records[id];
- if(!record||record.verified!==true||record.authorized!==true||typeof record.driveUrl!=='string')return null;
+ if(!record||record.verified!==true||record.authorized!==true )return null;
+ const expected='/api/registration/library-download?book='+id;
+ if(record.privatePath!==undefined)return record.privatePath===expected?expected:null;
+ if(typeof record.driveUrl!=='string')return null;
  try{
   const url=new URL(record.driveUrl);
   if(url.protocol!=='https:'||url.hostname!=='drive.google.com'||url.port||url.username||url.password||url.hash)return null;
