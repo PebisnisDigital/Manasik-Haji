@@ -49,7 +49,7 @@ export async function affiliateSignupOperation({op,data,ip,secret='',env=process
   }
   const input=normalizeAffiliateInput(data);
   if(!input)return failed(400,'Periksa nama, nomor WhatsApp dan email.');
-  const response=await fetcher(endpoint+'/rest/v1/rpc/autojualan_affiliate_register',{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify({k:cap,ip,data:input}),signal:AbortSignal.timeout(7000)});
+  const response=await fetcher(endpoint+'/rest/v1/rpc/autojualan_affiliate_register_auto',{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify({k:cap,ip,data:input}),signal:AbortSignal.timeout(7000)});
   if(!response.ok)return failed(503,'Layanan pendaftaran belum tersedia.');
   const result=await response.json();
   if(result?.status==='limited')return failed(429,'Terlalu banyak percobaan. Coba lagi nanti.');

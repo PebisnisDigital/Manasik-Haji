@@ -19,7 +19,7 @@ test('feature default off, obsolete email verify never sends network',async()=>{
 test('new account registers only with protected RPC, no mail; raw secret stays in adapter',async()=>{
  const calls=[];const r=await affiliateSignupOperation({op:'affiliate-signup',data,ip:'synthetic-ip',env,fetcher:mock([{body:{status:'created',secret:cookie}}],calls)});
  assert.deepEqual(r,{status:200,body:{ok:true,next:'/affiliasi'},cookie});
- assert.equal(calls.length,1);assert.equal(calls[0].url,'https://db.invalid/rest/v1/rpc/autojualan_affiliate_register');
+ assert.equal(calls.length,1);assert.equal(calls[0].url,'https://db.invalid/rest/v1/rpc/autojualan_affiliate_register_auto');
  assert.deepEqual(calls[0].body.data,{name:'Uji Saja',phone:'6281234567890',email:'uji@example.invalid'});
  assert.equal(JSON.stringify(r.body).includes(cookie),false);
 });
@@ -78,7 +78,7 @@ test('existing session forwards contest-only attribution to the idempotent enrol
 });
 test('stale cookie can create a genuinely new account only via the protected duplicate-checking RPC',async()=>{
  const calls=[];const r=await affiliateSignupOperation({op:'affiliate-signup',data,ip:'synthetic-ip',secret:cookie,env,fetcher:mock([{body:{registration:null}},{body:{status:'created',secret:'d'.repeat(64)}}],calls)});
- assert.equal(r.status,200);assert.equal(r.cookie,'d'.repeat(64));assert.equal(calls.length,2);assert.equal(calls[0].body.op,'get');assert.equal(calls[1].url,'https://db.invalid/rest/v1/rpc/autojualan_affiliate_register');
+ assert.equal(r.status,200);assert.equal(r.cookie,'d'.repeat(64));assert.equal(calls.length,2);assert.equal(calls[0].body.op,'get');assert.equal(calls[1].url,'https://db.invalid/rest/v1/rpc/autojualan_affiliate_register_auto');
  const denied=await affiliateSignupOperation({op:'affiliate-signup',data,ip:'synthetic-ip',secret:cookie,env,fetcher:mock([{body:{registration:null}},{body:{status:'denied',secret:cookie}}],[])});
  assert.equal(denied.status,409);assert.equal(denied.cookie,undefined);
 });

@@ -23,8 +23,12 @@ const closeButton=document.querySelector<HTMLButtonElement>('#contest-close');
 const formTitle=document.querySelector<HTMLElement>('#signup-title');
 const modalScroll=document.querySelector<HTMLElement>('.contestModalScroll');
 const reportAdmin=document.querySelector<HTMLAnchorElement>('#contest-report-admin');
+const successActions=document.querySelector<HTMLElement>('#contest-success-actions');
+const entry=document.querySelector<HTMLAnchorElement>('#contest-entry');
+const groupLink=document.querySelector<HTMLAnchorElement>('#contest-group-link');
+if(groupLink)groupLink.href='/api/registration/contest-group-open';
 const loginLink=document.querySelector<HTMLAnchorElement>('#contest-login');if(loginLink)loginLink.href='/affiliasi';
-if(form&&submit&&statusEl&&phone&&success&&successTitle&&top&&successMessage&&backButton&&reportAdmin&&dialog&&openButton&&closeButton&&formTitle&&modalScroll&&typeof dialog.showModal==='function'){
+if(form&&submit&&statusEl&&phone&&success&&successTitle&&top&&successMessage&&backButton&&reportAdmin&&successActions&&entry&&dialog&&openButton&&closeButton&&formTitle&&modalScroll&&typeof dialog.showModal==='function'){
  const validPhone=()=>/^628\d{7,12}$/.test(phone.value.trim().replace(/[\s()\-]/g,'').replace(/^\+/,'').replace(/^0/,'62'));
  const validatePhone=()=>phone.setCustomValidity(!phone.value||validPhone()?'':'Masukkan nomor WhatsApp Indonesia yang valid.');
  phone.addEventListener('input',validatePhone);
@@ -40,23 +44,25 @@ if(form&&submit&&statusEl&&phone&&success&&successTitle&&top&&successMessage&&ba
  closeButton.addEventListener('click',()=>{if(!pending||completed)dialog.close();});
  dialog.addEventListener('cancel',event=>{if(pending&&!completed)event.preventDefault();});
  dialog.addEventListener('close',()=>{document.documentElement.classList.remove('contestModalOpen');modalTrigger?.focus();});
- type Mode='created'|'existing'|'help'|'preview';
+ type Mode='created'|'existing'|'help'|'preview'|'admin';
  const showSuccess=(mode:Mode,contact?:{name:string;phone:string;email:string},id?:unknown)=>{
   reportAdmin.removeAttribute('href');reportAdmin.hidden=true;
-  if(contact&&mode!=='preview'){
+  successActions.hidden=mode!=='created'&&mode!=='preview';
+  entry.href='/affiliasi';
+  if(contact&&(mode==='admin'||mode==='help')){
    const lines=['Assalamualaikum Admin AUTOJUALAN,',mode==='help'?'Mohon periksa data pendaftaran Kontes 50 Juta saya.':'Saya sudah mendaftar Kontes 50 Juta.','','Nama: '+contact.name,'Nomor WA: '+contact.phone,'Email: '+contact.email];
    if(typeof id==='string'&&/^HJ-[A-F0-9]{12}$/.test(id))lines.push('ID: '+id);
    lines.push('','Mohon bantu kirim Magic Link pribadi dan link grup Kontes 50 Juta. Terima kasih.');
    reportAdmin.href='https://wa.me/'+ADMIN_WHATSAPP+'?text='+encodeURIComponent(lines.join('\n'));
    reportAdmin.hidden=false;
   }
-  if(mode==='created'||mode==='existing'){completed=true;form.reset();closeButton.disabled=false;}
+  if(mode==='created'||mode==='existing'||mode==='admin'){completed=true;form.reset();closeButton.disabled=false;}
   form.removeAttribute('aria-busy');form.hidden=true;top.hidden=true;success.hidden=false;
-  backButton.hidden=mode==='created'||mode==='existing'||mode==='preview';
-  if(mode==='preview'&&previewLabel){previewLabel.hidden=false;successTitle.textContent='Pratinjau setelah pendaftaran';successMessage.textContent='Lapor ke admin untuk mendapatkan Magic Link pribadi dan link grup.';}
-  if(mode==='created'||mode==='existing'){
+  backButton.hidden=mode==='created'||mode==='existing'||mode==='admin'||mode==='preview';
+  if(mode==='preview'&&previewLabel){previewLabel.hidden=false;successTitle.textContent='Pratinjau setelah pendaftaran';successMessage.textContent='Klik MASUK untuk mengakses halaman Afiliasi.';}
+  if(mode==='created'||mode==='existing'||mode==='admin'){
    successTitle.textContent='Pendaftaran berhasil!';
-   successMessage.textContent='Minta Magic Link pribadi dan link grup ke admin. Buka Magic Link untuk masuk ke halaman Afiliasi.';
+   successMessage.textContent=mode==='admin'?'Hubungi admin untuk memulihkan akses pendaftaran yang sudah ada.':'Klik MASUK untuk mengakses halaman Afiliasi.';
   }
   if(mode==='help'){
    successTitle.textContent='Perlu konfirmasi admin';
@@ -89,8 +95,9 @@ if(form&&submit&&statusEl&&phone&&success&&successTitle&&top&&successMessage&&ba
     const signup=result as Record<string,unknown>;
     accepted=true;
     if(signup.existing===true&&signup.next==='/member-area'){location.replace('/member-area');return;}
-    // Signup records registration only; admin issues private access after contact verification.
-    showSuccess(signup.existing===true?'existing':'created',payload,signup.id??signup.registration_id);
+    if(signup.next==='/affiliasi'&&signup.existing!==true){showSuccess('created');return;}
+    // Existing contact recovery remains admin-only.
+    showSuccess('admin',payload);
     return;
    }
    if(response.status===409){showSuccess('help',payload);return;}

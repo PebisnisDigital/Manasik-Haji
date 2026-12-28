@@ -36,10 +36,18 @@ export default async function handler(req,res){
  if(op==='affiliate-signup'||op==='affiliate-verify'){
   if(String(req.headers.cookie??'').split(';').filter(s=>s.trim().startsWith('manasik_registration=')).length>1)return reply(409,{error:'Sesi browser tidak valid. Gunakan browser lain atau hubungi admin.'});
   const result=await affiliateSignupOperation({op,data,ip,secret});
-  // New free registration records are complete, but only admin-delivered
-  // private contest links establish a browser session. Never expose result.cookie.
-  if(result.status===200&&result.body?.ok===true&&result.body.next==='/affiliasi'){
-   return reply(result.status,{ok:true,adminDelivery:true,...(result.body.existing?{existing:true}:{})});
+  // Only a fresh registration can return a scoped, server-issued session.
+  // Neither the original registration bearer nor a Magic Link is exposed in JSON.
+  if(result.status===200&&result.body?.ok===true){
+   if(result.body.existing===true){
+    // Existing authenticated paid members retain their existing session. An existing
+    // pending profile may still require admin recovery, not a contact-only login.
+    if(result.body.next==='/member-area')return reply(200,{ok:true,existing:true,next:'/member-area'});
+    return reply(200,{ok:true,existing:true,adminDelivery:true});
+   }
+   if(result.body.next!=='/affiliasi'||typeof result.cookie!=='string'||!/^[a-f0-9]{64}$/.test(result.cookie))return reply(503,{error:'Akses pendaftaran belum tersedia.'});
+   res.setHeader('Set-Cookie','manasik_registration='+result.cookie+'; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=31536000');
+   return reply(200,{ok:true,next:'/affiliasi'});
   }
   return reply(result.status,result.body);
  }

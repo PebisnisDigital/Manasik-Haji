@@ -12,10 +12,11 @@ async function request(path,body,responses,opts={}){
  try{await handler({url:'/api/registration/'+path,method:'POST',headers:{host:'autojualan.biz.id',origin,'content-type':'application/json',...opts},body},res);assert.equal(responses.length,0);return {...result,calls};}
  finally{globalThis.fetch=previous;for(const k of Object.keys(process.env))if(!(k in env))delete process.env[k];Object.assign(process.env,env);}
 }
-test('new free signup registers but never returns cookie or magic link',async()=>{
+test('new free signup sets a scoped HttpOnly cookie but never exposes magic token in JSON',async()=>{
  const r=await request('affiliate-signup',synthetic,[{status:'created',secret}]);
- assert.equal(r.status,200);assert.deepEqual(r.body,{ok:true,adminDelivery:true});
- assert.equal(r.headers['Set-Cookie'],undefined);assert.equal(JSON.stringify(r.body).includes(secret),false);
+ assert.equal(r.status,200);assert.deepEqual(r.body,{ok:true,next:'/affiliasi'});
+ assert.match(r.headers['Set-Cookie'],/^manasik_registration=[a-f0-9]{64}; HttpOnly; Secure; SameSite=Strict; Path=\/; Max-Age=31536000$/);
+ assert.match(r.calls[0].url,/autojualan_affiliate_register_auto$/);assert.equal(JSON.stringify(r.body).includes(secret),false);
 });
 test('admin-issued valid contest redeem returns only scoped route and HttpOnly cookie',async()=>{
  const r=await request('contest-redeem',{token},[{...role,ok:true,next:'/affiliasi',secret}]);
@@ -51,4 +52,28 @@ test('migration fences free links from paid sessions and contact-only recovery',
  assert.match(sql,/s\.expires_at>now\(\) AND NOT l\.revoked AND hajji_ticket_private\.contest_free_access\(rr\.id\)/);
  assert.match(sql,/IF contest_session THEN[\s\S]*?IF op NOT IN \('coupon','affiliate'/);
  assert.match(sql,/Contacts alone do not recover a contest account/);assert.match(sql,/REVOKE ALL ON hajji_ticket_private\.contest_admin_magic_links/);
+});
+
+test('duplicate, limited, malformed and cross-origin signup cannot set session',async()=>{
+ for(const [body,status] of [[{status:'denied',secret},409],[{status:'limited',secret},429],[{status:'created',secret:'invalid'},503]]){
+  const r=await request('affiliate-signup',synthetic,[body]);assert.equal(r.status,status);assert.equal(r.headers['Set-Cookie'],undefined);assert.equal(JSON.stringify(r.body).includes(secret),false);
+ }
+ const x=await request('affiliate-signup',synthetic,[],{origin:'https://attacker.invalid'});assert.equal(x.status,403);assert.equal(x.headers['Set-Cookie'],undefined);
+});
+test('existing pending/paid enrollment does not issue a fresh session',async()=>{
+ const registration={id:'HJ-ABCDEF123456',program:'hajj',access_suspended:false};
+ for(const [status,next] of [['pending','/affiliasi'],['approved','/member-area']]){
+  const r=await request('affiliate-signup',synthetic,[{registration:{...registration,status}},{status:'registered',next}],{cookie:'manasik_registration='+secret});
+  assert.equal(r.headers['Set-Cookie'],undefined);assert.equal(r.body.ok,true);
+  if(status==='pending')assert.deepEqual(r.body,{ok:true,existing:true,adminDelivery:true});else assert.equal(r.body.next,'/member-area');
+ }
+});
+test('auto entry wraps collision-protected new signup and reuses revocable scoped sessions',()=>{
+ const sql=readFileSync(new URL('./autojualan-contest-auto-entry.sql',import.meta.url),'utf8');
+ assert.match(sql,/result:=hajji_ticket_private\.affiliate_register\(k,ip,data\)/);
+ assert.match(sql,/status' IS DISTINCT FROM 'created'/);
+ assert.match(sql,/r\.program IS DISTINCT FROM 'affiliate_only'/);
+ assert.match(sql,/signup_browser/);assert.match(sql,/contest_admin_magic_required/);
+ assert.match(sql,/INSERT INTO hajji_ticket_private\.contest_admin_magic_sessions/);
+ assert.match(sql,/RETURN jsonb_build_object\('status','created','secret',session_key\)/);
 });

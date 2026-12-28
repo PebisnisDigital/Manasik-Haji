@@ -261,3 +261,5 @@ body.contestPage{background:var(--black)}
 .contestSuccess .contestReportAdmin:not([hidden]):hover{background:#18763c}
 .contestSuccess .contestReportAdmin[hidden]{display:none!important}
 .contestSuccess .contestReportHint{font-size:13px;line-height:1.4}
+
+.contestSuccess .contestSuccessActions[hidden]{display:none!important}

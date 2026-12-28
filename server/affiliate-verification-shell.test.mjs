@@ -98,9 +98,10 @@ test('invalid contest link cannot redeem or open a paid route',async()=>{
  const bad=setup('#token=bad',{},'?access=contest','/akses-member.html');await wait();
  assert.equal(bad.requests.length,0);assert.deepEqual(bad.redirects,[]);assert.match(bad.elements.accessStatus.textContent,/tidak valid/);
 });
-test('contest signup is admin handoff only, never shows a direct access link',()=>{
+test('new contest signup offers direct entry and the admin-configured group, collision recovery remains admin-only',()=>{
  const html=readFileSync(new URL('../kontes.html',import.meta.url),'utf8'),script=readFileSync(new URL('../src/kontesRegistration.ts',import.meta.url),'utf8');
- assert.match(html,/id="contest-report-admin"/);assert.doesNotMatch(html,/id="contest-group-link"|id="contest-entry-label"/);
- assert.match(script,/https:\/\/wa\.me\//);assert.match(script,/showSuccess\(signup.existing===true\?'existing':'created',payload/);
- assert.doesNotMatch(script,/contest-group-open|contest-magic-link/);
+ assert.match(html,/id="contest-entry"[^>]+href="https:\/\/autojualan\.biz\.id\/affiliasi"/);assert.match(html,/id="contest-group-link"[^>]+href="https:\/\/autojualan\.biz\.id\/api\/registration\/contest-group-open"/);
+ assert.match(script,/signup.next==='\/affiliasi'&&signup.existing!==true/);
+ assert.match(script,/showSuccess\('created'\)/);assert.match(script,/showSuccess\('help',payload\)/);
+ assert.match(script,/mode==='admin'\|\|mode==='help'/);
 });
