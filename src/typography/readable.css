@@ -54,6 +54,7 @@ body.hajjiAdmin .panel > h1, body.affiliateDashboard #affiliateHeading {
   overflow-wrap: anywhere;
 }
 #landing .h2-hero h1 .h1-atas, #landing h2, #landing #monet .am-kepala h3,
+#landing #harga #checkout #dialog-title,
 #city-dialog #dialog-title, .hajjiAdmin .panel h2, .affiliateDashboard .ajBoard h2,
 .contestPage .contestDialog h2 {
   font-size: var(--aj-section) !important;
@@ -113,6 +114,7 @@ body > a.action {
 }
 #landing #checkout .beli-kupon-row > :last-child {margin-inline-start:auto}
 #landing #checkout #total {max-width:100%}
+#landing #harga #checkout small.aj-pay-once,
 #landing #checkout :is(.aj-registration-data-notice,.aj-note,.aj-consent,.aj-deadline-note,
   .aj-deadline small,#coupon-feedback,.aj-bank span,.beli-kupon-head,.beli-coupon-edit button),
 #landing :is(.h2-eyebrow,.h2-hero-price small,.h2-disclaimer,.aj-max-note,.aj-evidence-note),
@@ -122,11 +124,11 @@ body > a.action {
   line-height: 1.45 !important;
 }
 #landing #harga #checkout time.aj-clock small {
-  font-size: clamp(.875rem,3.6vw,1rem);
-  letter-spacing: normal;
-  font-weight: 600;
+  font-size: clamp(.875rem,4vw,1rem) !important;
+  letter-spacing: normal !important;
+  font-weight: 600 !important;
 }
-#landing #harga #checkout time.aj-clock b {font-weight:800;font-variant-numeric:tabular-nums}
+#landing #harga #checkout time.aj-clock b {font-weight:800 !important;font-variant-numeric:tabular-nums}
 #landing .nav .kanan a.btn {font-size:1rem !important}
 @media(max-width: 400px) {
   #landing #checkout .beli-coupon-edit {grid-template-columns:minmax(0,1fr);flex-wrap:wrap}
