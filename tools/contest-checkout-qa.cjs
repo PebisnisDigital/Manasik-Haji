@@ -50,13 +50,13 @@ const role={registration:{id,program:'affiliate_only',status:'affiliate_only',ac
     await page.fill('#coupon','OWN');await page.click('#apply-coupon');
     await page.waitForSelector('#submit-order:enabled');
    }
-   assert.equal(await page.inputValue('#coupon'),scenario==='other'?'OTHER':'MAUCUAN');
+   assert.equal(await page.inputValue('#coupon'),scenario==='other'?'OTHER':['own','manual'].includes(scenario)?'OWN':'MAUCUAN');
    assert.equal(await page.textContent('#total'),'Rp106.000');
    assert.equal(await page.isVisible('#payment-methods'),true);
    assert.ok(publicReads>0);
    if(['own','manual'].includes(scenario)){
     assert.equal(await page.isVisible('#coupon-feedback'),true);
-    assert.match(await page.textContent('#coupon-feedback'),/MAUCUAN.*tanpa komisi/);
+    assert.match(await page.textContent('#coupon-feedback'),/Komisi pembelian sendiri Rp31\.800.*setelah lunas/);
    }
    if(scenario!=='public'){
     await page.fill('#full-name','Test User');await page.fill('#email','test@example.invalid');await page.fill('#whatsapp','08123456789');
@@ -67,7 +67,7 @@ const role={registration:{id,program:'affiliate_only',status:'affiliate_only',ac
     }else{
      await page.waitForSelector('#invoice:visible');
      assert.equal(orders.length,1);
-     assert.equal(orders[0].coupon,scenario==='other'?'OTHER':'MAUCUAN');
+     assert.equal(orders[0].coupon,scenario==='other'?'OTHER':['own','manual'].includes(scenario)?'OWN':'MAUCUAN');
      assert.equal(orders[0].contest_id,id);assert.equal(orders[0].expected_amount,106000);
     }
    }

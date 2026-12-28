@@ -9,7 +9,7 @@ type ParentCoupon={code:string;kind:'fixed'|'percent';value:number;enabled:boole
 type Member={contest_registration_status?:'registered'|null;contest_registered_at?:string|null;contest_invited?:number;contest_payout_verified?:boolean;affiliate_type?:'contest'|'paid';coupon_code?:string|null;parent_coupon_code?:string|null;id:string;name:string;email:string|null;phone:string|null;code:string|null;active:boolean;requested_at:string;referrals:number;paid_referrals:number;earned:number;wallet:Wallet};
 type Withdrawal={admin_quick_record?:boolean;has_proof?:boolean;id:string;registration_id:string;name:string;amount:number;bank:string|null;holder:string|null;account:string|null;status:string;created_at:string;reference:string|null;note:string|null;mine:boolean};
 type Traffic={game_visits:number;kulwa_visits:number};
-type Config={payout_inbox?:PayoutInbox;traffic?:Record<string,Traffic>|null;parent_coupons?:ParentCoupon[];members?:Member[];withdrawals?:Withdrawal[];enabled:boolean;discount:number;commission_percent:number;free_commission_percent?:number|null;contest_group_url?:string|null;paid_referrals:number;earned:number;payout_enabled?:boolean;payout_minimum?:number};
+type Config={self_purchase_earned?:number;payout_inbox?:PayoutInbox;traffic?:Record<string,Traffic>|null;parent_coupons?:ParentCoupon[];members?:Member[];withdrawals?:Withdrawal[];enabled:boolean;discount:number;commission_percent:number;free_commission_percent?:number|null;contest_group_url?:string|null;paid_referrals:number;earned:number;payout_enabled?:boolean;payout_minimum?:number};
 async function rpc(op:string,data:object={}){
  const base=await rest<Config>('rpc/hajji_referral_admin',{auth:true,method:'POST',body:{op,data}});
  let timer:ReturnType<typeof setTimeout>|undefined;
@@ -37,7 +37,7 @@ export function mountReferralAdmin(onDashboard?:(snapshot?:AffiliateDashboardSna
  f.classList.remove('bankSettings');f.classList.add('affiliateSettingsForm');f.replaceChildren(commission,contest,settings,actions);
  const list=node('div'),payout=node('div'),overview=node('div'),tabs=node('nav'),settingsPanel=node('div'),commandPanel=node('div');
  list.className=payout.className=settingsPanel.className=commandPanel.className='affiliateWorkspace';overview.className='affiliateOverview';tabs.className='affiliateTabs';tabs.setAttribute('aria-label','Menu pengelolaan affiliate');
- const root=f.closest('#referrals')!;const title=root.querySelector('h2');if(title)title.textContent='Affiliate AUTOJUALAN';const intro=title?.nextElementSibling;if(intro)intro.textContent='Komisi mengikuti kupon terakhir, dari harga setelah diskon dan pembayaran terverifikasi.';
+ const root=f.closest('#referrals')!;const title=root.querySelector('h2');if(title)title.textContent='Affiliate AUTOJUALAN';const intro=title?.nextElementSibling;if(intro)intro.textContent='Komisi upgrade mengikuti referral pertama. Komisi pembelian sendiri 30% tercatat terpisah setelah lunas; transaksi lain tetap mengikuti kupon.';
  const oldHelp=t.nextElementSibling;if(oldHelp?.classList.contains('muted'))oldHelp.remove();
  f.before(tabs,list,payout,commandPanel,settingsPanel);tabs.before(n);payout.append(overview);
  const styles=node('style');styles.textContent=`
@@ -372,7 +372,7 @@ export function mountReferralAdmin(onDashboard?:(snapshot?:AffiliateDashboardSna
   const walletMoney=(key:keyof Wallet)=>completeWallets?money(sumWallet(key)):'—';
   overview.replaceChildren(financeHeader());
   const finance=node('div');finance.className='affiliateFinanceGrid';
-  finance.append(metric('Total komisi tercatat',money(c.earned)),metric('Sudah dicairkan',walletMoney('paid')),metric('Saldo siap dicairkan',walletMoney('available')),metric('Dalam proses / ditahan',walletMoney('reserved')));overview.append(finance);payoutInbox.render(c.payout_inbox);overview.append(payoutInbox.panel);tabButtons[2].textContent='Pencairan'+(c.payout_inbox?.unread?' ('+c.payout_inbox.unread+')':'');
+  finance.append(metric('Total komisi tercatat',money(c.earned)),...(typeof c.self_purchase_earned==='number'?[metric('Komisi Pembelian Sendiri',money(c.self_purchase_earned))]:[]),metric('Sudah dicairkan',walletMoney('paid')),metric('Saldo siap dicairkan',walletMoney('available')),metric('Dalam proses / ditahan',walletMoney('reserved')));overview.append(finance);payoutInbox.render(c.payout_inbox);overview.append(payoutInbox.panel);tabButtons[2].textContent='Pencairan'+(c.payout_inbox?.unread?' ('+c.payout_inbox.unread+')':'');
   if(!completeWallets)overview.append(node('p','Sebagian data dompet belum tersedia.'));
   if(sumWallet('shortfall')>0)overview.append(node('p','Perlu rekonsiliasi: '+money(sumWallet('shortfall'))));
   if(contestMode&&selected==='members'){renderContestList(c);}else{

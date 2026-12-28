@@ -160,17 +160,19 @@ async function loadSettings(code = manualCoupon) {
     data.registration?.program === 'affiliate_only' && data.registration.status === 'affiliate_only' &&
     data.registration.access_suspended === false ? data.registration.id : null;
   const own = Boolean(data.registration?.id && quoted.coupon?.referrer_id === data.registration.id);
+  const ownUpgrade = own && Boolean(buyer || data.contestUpgradeCommission === true);
   const [prices, selected] = await Promise.all([
     data.ticket ? data : request('', undefined, 'omit'),
-    own ? request('/coupon', {code:'MAUCUAN'}) : quoted,
+    own && !ownUpgrade ? request('/coupon', {code:'MAUCUAN'}) : quoted,
   ]);
   if (!Number.isInteger(prices.ticket?.amount) || prices.ticket.amount <= 0)
     throw Error('Harga belum tersedia.');
   const next = checkedQuote(selected);
   if (prices.ticket.amount !== next.amount + next.discount ||
-      (own ? next.code !== 'MAUCUAN' || next.referrer_id != null || next.commission !== 0 : code !== null && next.code !== code))
+      (own && !ownUpgrade ? next.code !== 'MAUCUAN' || next.referrer_id != null || next.commission !== 0 : code !== null && next.code !== code))
     throw Error('Harga atau kode kupon berubah. Muat ulang penawaran.');
-  if (own) next.notice = 'Ini link atau kupon afiliasimu sendiri. Kupon MAUCUAN otomatis dipakai tanpa komisi untuk pembelian ini.';
+  if (ownUpgrade) next.notice = 'Komisi pembelian sendiri '+money(Math.floor(next.amount*30/100))+' masuk ke saldo komisi setelah lunas.';
+  else if (own) next.notice = 'Kupon MAUCUAN digunakan. Komisi pembelian sendiri hanya untuk upgrade pertama dari Kontes.';
   ticket = prices.ticket;
   contestBuyer = buyer;
   offer = next;

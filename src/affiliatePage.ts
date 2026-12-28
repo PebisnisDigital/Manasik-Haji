@@ -15,7 +15,7 @@ import {ADMIN_WHATSAPP} from './registrationHandoff.ts';
 let dashboard:ReturnType<typeof mountContestDashboard>|undefined;
 type Withdrawal={has_proof?:boolean;id:string;amount:number;status:string;created_at:string;reference:string|null;note:string|null};
 type BankProfile={bank:string;holder:string;masked_account:string;updated_at:string};
-type Wallet={earned:number;paid:number;reserved:number;available:number;shortfall:number};
+type Wallet={earned:number;paid:number;reserved:number;available:number;shortfall:number;referral_earned?:number;self_purchase_earned?:number};
 type Buyer={id:string;name:string;program:string;status:string;amount:number;commission:number;created:string};
 type ParentCoupon={code:string;kind:'fixed'|'percent';value:number;discount:number};
 type Referral={contest_enabled?:boolean;contest_code?:string;contest_invited?:number;contest_identity_verified?:boolean;payout_inbox?:PayoutInbox;bank_profile?:BankProfile|null;parent_coupon_code?:string|null;parent_coupons?:ParentCoupon[];coupon_code?:string;member_id?:string;member_name?:string;buyers?:Buyer[];wallet?:Wallet;payout_enabled?:boolean;payout_minimum?:number;can_withdraw?:boolean;withdrawals?:Withdrawal[];code:string;requested:boolean;eligible:boolean;enabled:boolean;discount:number;commission_percent:number|null;referrals:number;paid_referrals:number;earned:number};
@@ -29,6 +29,7 @@ parentField.onchange=previewParent;
 const withdrawForm=$('withdrawForm') as HTMLFormElement;let requestId:string|null=null;let requestPayload='';let walletState:{available:number;min:number;allowed:boolean}|null=null;let submitting=false;
  const commission=$('affiliateCommission');const summary=commission.querySelector('.commissionSummary')!;
  const walletTitle=document.createElement('h2');walletTitle.textContent='Dompet komisi';commission.prepend(walletTitle);
+ const earningsBreakdown=document.createElement('div');earningsBreakdown.className='walletPreview';earningsBreakdown.hidden=true;summary.after(earningsBreakdown);
  const openWithdraw=document.createElement('button');openWithdraw.type='button';openWithdraw.className='primary';openWithdraw.textContent='Cairkan komisi';openWithdraw.hidden=true;wa.before(openWithdraw);
  const refreshWallet=document.createElement('button');refreshWallet.type='button';refreshWallet.className='secondary';refreshWallet.textContent='Muat ulang saldo';wa.before(refreshWallet);
  const oldHelp=wa.nextElementSibling;if(oldHelp?.classList.contains('muted'))oldHelp.textContent='Butuh bantuan? Hubungi admin. Jangan kirim PIN atau OTP.';
@@ -161,6 +162,9 @@ function render(a:Referral){const contestLink=commissionOnly?'':renderContestInv
  $('affiliateCount').textContent=a.referrals+' pendaftar · '+a.paid_referrals+' lunas';$('affiliateEarned').textContent=money(a.wallet?.earned??a.earned);
  if(affiliateOnly){setEditAvailability(active);return;}
  const w=a.wallet??{earned:a.earned,paid:0,reserved:0,available:0,shortfall:0},min=a.payout_minimum??50000;
+ const selfEarned=a.wallet?.self_purchase_earned;
+ earningsBreakdown.hidden=typeof selfEarned!=='number'||selfEarned<=0;
+ if(!earningsBreakdown.hidden){earningsBreakdown.replaceChildren();for(const [label,amount] of [['Komisi Penjualan Affiliate',a.wallet?.referral_earned??w.earned-(selfEarned??0)],['Komisi Pembelian Sendiri',selfEarned??0]] as const){const row=document.createElement('p');row.textContent=label+': '+money(amount);earningsBreakdown.append(row);}}
  walletState={available:w.available,min,allowed:Boolean(identityVerified&&a.wallet&&a.can_withdraw&&a.payout_enabled&&w.available>=min&&w.shortfall===0)};
  const prior=bankProfile?.updated_at;bankProfile=identityVerified?a.bank_profile??null:null;profilePanel.hidden=!identityVerified||!a.can_withdraw;profileInfo.textContent=bankProfile?bankProfile.bank+' · '+bankProfile.holder+' · '+bankProfile.masked_account:'Belum ada rekening tersimpan.';profileEdit.textContent=bankProfile?'Ubah rekening':'Simpan rekening';if(!bankProfile||prior!==bankProfile.updated_at)savedCheck.checked=!!bankProfile;syncBankChoice();
  $('walletUnpaid').textContent=a.wallet?money(w.available):'—';const availableLabel=$('walletUnpaid').parentElement?.querySelector('span');if(availableLabel)availableLabel.textContent='Saldo tersedia';
