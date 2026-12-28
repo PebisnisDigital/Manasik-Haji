@@ -611,23 +611,25 @@ function paint(data) {
         price.append(normal);
       }
       message.append(price, node('p', 'Transfer tepat sesuai nominal tagihan ke rekening ini:'), bankAccountCard(bank));
-      message.append(node('p', r.checkout_expires_at?'Setelah transfer, klik “Saya sudah transfer” sebelum waktu habis. Lalu kirim bukti ke admin lewat WhatsApp.':'Setelah transfer, kirim bukti pembayaran ke admin. Akses member diberikan setelah pembayaran terverifikasi.'));
+      message.append(node('p', r.checkout_expires_at?'Setelah transfer, tekan tombol di bawah sebelum waktu habis. Konfirmasi pembayaran lalu kirim bukti lewat WhatsApp.':'Setelah transfer, kirim bukti pembayaran ke admin. Akses member diberikan setelah pembayaran terverifikasi.'));
     }
     invoice.append(message);
     if(r.status==='pending'&&r.checkout_expires_at){
-      button('Saya sudah transfer',async()=>{
+      button('Kirim bukti transfer ke admin',async()=>{
         if(!window.confirm('Sudah transfer '+money(r.amount)+' ke '+bank.bank+'? Lanjutkan hanya jika sudah membayar.'))return;
-        paint(sameTicket(await request('/report',{invoice_id:r.id,invoice_until:r.checkout_expires_at,reference:'Transfer dilaporkan peserta. Cek bukti WhatsApp dan mutasi.'})));
+        const reported=sameTicket(await request('/report',{invoice_id:r.id,invoice_until:r.checkout_expires_at,reference:'Transfer dilaporkan peserta. Cek bukti WhatsApp dan mutasi.'}));
+        paint(reported);
+        if(reported.registration.status==='reported')location.assign(manualConfirmationUrl(reported.registration,bank,true));
       });
       invoice.lastElementChild.className='btn primary full';
     }else{
-    link('Kirim bukti transfer ke admin', manualConfirmationUrl(r, bank, true), true);
-    const cta = invoice.lastElementChild;
-    cta.classList.add('full');
-    const arrow = document.createElement('span');
-    arrow.setAttribute('aria-hidden', 'true');
-    arrow.textContent = ' →';
-    cta.append(arrow);
+      link('Kirim bukti transfer ke admin', manualConfirmationUrl(r, bank, true), true);
+      const cta = invoice.lastElementChild;
+      cta.classList.add('full');
+      const arrow = document.createElement('span');
+      arrow.setAttribute('aria-hidden', 'true');
+      arrow.textContent = ' →';
+      cta.append(arrow);
     }
   }
   timer = setInterval(async () => {
