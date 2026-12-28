@@ -30,8 +30,8 @@ export async function affiliateSignupOperation({op,data,ip,secret='',env=process
    const info=await existing.json(),r=info?.registration;
    if(info?.error||r===undefined)return failed(409,collisionMessage);
    // A stale cookie with an explicit null registration has no identity. It
-   // may start a genuinely new enrollment, but the create RPC still rejects
-   // every possible existing contact. Never use submitted contacts as login.
+   // may start a genuinely new enrollment, including the one-time activation
+   // of an unissued kulwa record. Existing sessions require normal login.
    if(r!==null){
     if(!/^HJ-[A-F0-9]{12}$/.test(r.id??'')||r.access_suspended!==false)return failed(409,collisionMessage);
     const paid=r.status==='approved'&&['hajj','umrah'].includes(r.program);

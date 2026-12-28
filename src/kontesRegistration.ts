@@ -130,6 +130,7 @@ if(form&&submit&&statusEl&&phone&&success&&successTitle&&top&&successMessage&&ba
      const access=await checkCityAccess();
      if(access.status==='affiliate_only'){location.replace('/affiliasi');return;}
     }
+    recoveryTitle.textContent=intent==='submit'?'Cek data pendaftaran':'Masuk ke kontes';
     display(recovery,recoveryTitle);
     if(credential)feedback(recoveryStatus,'Akses belum aktif. Coba tautan terbaru atau browser sebelumnya.');
     return;
