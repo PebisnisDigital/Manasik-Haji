@@ -23,6 +23,7 @@
      <button id="contest-open" class="contestSubmit contestHeroSubmit" type="button" aria-haspopup="dialog" aria-controls="contest-dialog" disabled>DAFTAR GRATIS SEKARANG <span class="contestCtaArrow" aria-hidden="true"></span></button>
      <a id="contest-login" class="contestLogin" href="https://autojualan.biz.id/affiliasi">MASUK</a>
     </div>
+    <p class="contestHint">Sudah membeli produk? Klik MASUK untuk ikut kontes dengan akunmu.</p>
     <noscript><p>Aktifkan JavaScript untuk mendaftar dengan aman.</p></noscript>
    </div>
    <aside class="contestJourney" aria-labelledby="contestJourneyTitle">
@@ -57,16 +58,25 @@
     <button id="contest-submit" type="submit" class="contestSubmit" disabled>Daftar gratis</button>
     <p id="contest-status" class="contestStatus" role="status" aria-live="polite" hidden></p>
    </form>
+   <form id="contest-recovery" class="contestSuccess" hidden>
+    <h2 id="recovery-title" tabindex="-1">Masuk dengan akun lama</h2>
+    <p>Sudah membeli produk? Masuk dengan akun pembelianmu untuk melanjutkan pendaftaran kontes.</p>
+    <a id="contest-member" class="contestSuccessButton" href="https://autojualan.biz.id/?member=required&amp;tujuan=autojualan&amp;kontes=1">Masuk sebagai pembeli</a>
+    <p>Atau gunakan browser sebelumnya atau Magic Link pribadi yang kamu miliki.</p>
+    <label for="contest-link">Magic Link pribadi</label>
+    <input type="password" id="contest-link" required autocomplete="off" spellcheck="false" maxlength="512">
+    <p id="recovery-status" role="alert" hidden></p>
+    <button type="submit" class="contestSubmit">Masuk dan ikut kontes</button>
+    <button id="contest-back" class="contestBack" type="button">Daftar gratis atau perbaiki data</button>
+   </form>
    <section id="contest-success" class="contestSuccess" aria-labelledby="contest-success-title" hidden>
     <p id="contest-preview-label" class="contestPreviewLabel" hidden>PRATINJAU · Tidak ada pendaftaran yang dibuat.</p>
     <h2 id="contest-success-title" tabindex="-1">Pendaftaran berhasil!</h2>
     <p id="contest-success-message">Klik MASUK untuk mengakses halaman Afiliasi.</p>
-    <a id="contest-report-admin" class="contestSuccessButton contestReportAdmin" target="_blank" rel="noopener noreferrer" hidden>Konfirmasi ke Admin via WhatsApp</a>
-    <div id="contest-success-actions" class="contestSuccessActions" hidden>
+    <div id="contest-success-actions" class="contestSuccessActions">
      <a id="contest-entry" class="contestSuccessButton" href="https://autojualan.biz.id/affiliasi">MASUK</a>
      <a id="contest-group-link" class="contestSuccessButton" href="https://autojualan.biz.id/api/registration/contest-group-open" target="_blank" rel="noopener noreferrer">GRUP 50 JUTA</a>
     </div>
-    <button id="contest-back" class="contestBack" type="button" hidden>Kembali ke pendaftaran</button>
    </section>
  
    </div>

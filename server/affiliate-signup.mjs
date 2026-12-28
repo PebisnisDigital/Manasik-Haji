@@ -9,13 +9,16 @@ export function normalizeAffiliateInput(value){
  return {name,email,phone,...(/^[A-Z0-9][A-Z0-9-]{2,29}$/.test(referral)?{referral_code:referral}:{})};
 }
 
-const collisionMessage='Pendaftaran belum dapat dibuat. Jika sudah pernah daftar, buka halaman afiliasi di browser sebelumnya atau hubungi admin.';
+const collisionMessage='Gunakan browser tempat kamu masuk atau buka tautan pribadi yang sudah kamu miliki.';
 export async function affiliateSignupOperation({op,data,ip,secret='',env=process.env,fetcher=fetch}){
  // The held email-verification flow is deliberately not active.
  if(op!=='affiliate-signup')return failed(405,'Metode tidak tersedia.');
  if(env.AUTOJUALAN_CONTEST_DIRECT_SIGNUP_ENABLED!=='1')return failed(503,'Pendaftaran afiliasi gratis belum dibuka.');
  const endpoint=env.VITE_SUPABASE_URL,key=env.VITE_SUPABASE_PUBLISHABLE_KEY,cap=env.HAJJI_TICKET_GATEWAY;
  if(!endpoint||!key||!cap)return failed(503,'Pendaftaran afiliasi belum tersedia.');
+ const useSession=data?.use_session===true;
+ if(useSession&&Object.keys(data).some(key=>!['use_session','referral_code'].includes(key)))return failed(400,'Data tidak valid.');
+ if(useSession&&!secret)return failed(409,collisionMessage);
  try{
   // Existing members may join the contest without creating a registration,
   // changing payment status, or replacing their session. The submitted contact
@@ -32,25 +35,29 @@ export async function affiliateSignupOperation({op,data,ip,secret='',env=process
    if(r!==null){
     if(!/^HJ-[A-F0-9]{12}$/.test(r.id??'')||r.access_suspended!==false)return failed(409,collisionMessage);
     const paid=r.status==='approved'&&['hajj','umrah'].includes(r.program);
-    const affiliate=info.memberAreaAccess==='affiliate_only'&&((r.status==='affiliate_only'&&r.program==='affiliate_only')||(['pending','reported'].includes(r.status)&&['hajj','umrah'].includes(r.program)&&info.contestRegistration?.status==='registered'&&info.contestRegistration?.product==='contest_50juta'));
+    const affiliate=r.status==='affiliate_only'&&r.program==='affiliate_only'&&info.memberAreaAccess==='affiliate_only';
     const pending=['pending','reported'].includes(r.status)&&['hajj','umrah'].includes(r.program);
     if(!paid&&!affiliate&&!pending)return failed(409,collisionMessage);
-    // Existing paid and pending accounts enroll in the distinct free product using
-    // their current server-issued session. Contact fields alone never log in.
-    const input=normalizeAffiliateInput(data);
+    // A verified contest session cannot call contest-enroll and does not need it.
+    const enrolled=info.contestRegistration?.product==='contest_50juta'&&info.contestRegistration.status==='registered';
+    if(affiliate||(pending&&info.memberAreaAccess==='affiliate_only'&&enrolled)){
+     if(!useSession&&!normalizeAffiliateInput(data))return failed(400,'Periksa nama, nomor WhatsApp dan email.');
+     return {status:200,body:{ok:true,existing:true,next:'/affiliasi',alreadySignedIn:true}};
+    }
+    const input=normalizeAffiliateInput(useSession?
+     {name:r.name,email:r.email,phone:r.phone,referral_code:data.referral_code}:data);
     if(!input)return failed(400,'Periksa nama, nomor WhatsApp dan email.');
-    // An already authenticated affiliate has no need to enroll again. The
-    // gateway has verified this browser's existing role; submitted contacts do
-    // not select or authenticate any identity. Do not overwrite their session.
-    if(affiliate)return {status:200,body:{ok:true,existing:true,next:'/affiliasi',alreadySignedIn:true}};
-    const joined=await fetcher(endpoint+'/rest/v1/rpc/hajji_ticket_gateway',{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify({k:cap,op:'contest-enroll',secret,ip,data:input}),signal:AbortSignal.timeout(7000)});
+    const rpc=pending?'autojualan_contest_invoice_entry':'hajji_ticket_gateway';
+    const args={k:cap,secret,ip,data:input,...(pending?{}:{op:'contest-enroll'})};
+    const joined=await fetcher(endpoint+'/rest/v1/rpc/'+rpc,{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify(args),signal:AbortSignal.timeout(7000)});
     if(!joined.ok)return failed(503,'Pendaftaran kontes belum tersedia.');
     const result=await joined.json();
     if(result?.error)return failed(429,'Terlalu banyak percobaan. Coba lagi nanti.');
-    if(result?.status!=='registered'||!['/affiliasi','/member-area'].includes(result.next))return failed(409,collisionMessage);
+    if(result?.status!=='registered'||result.next!==(paid?'/member-area':'/affiliasi'))return failed(409,collisionMessage);
     return {status:200,body:{ok:true,existing:true,next:result.next}};
    }
   }
+  if(useSession)return failed(409,collisionMessage);
   const input=normalizeAffiliateInput(data);
   if(!input)return failed(400,'Periksa nama, nomor WhatsApp dan email.');
   const response=await fetcher(endpoint+'/rest/v1/rpc/autojualan_affiliate_register_auto',{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify({k:cap,ip,data:input}),signal:AbortSignal.timeout(7000)});

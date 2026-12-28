@@ -9,6 +9,28 @@ const matches=(a,b)=>normalizedName(a.name)===normalizedName(b.name)&&normalized
 const params=new URLSearchParams(location.search);
 const autoDestination=params.get('tujuan')!=='district';
 const memberDestination=autoDestination?'/member-area':'/district.html?board=magic';
+// A query string alone must never enroll a member on page load.
+function takeContestIntent(){
+ if(params.get('kontes')!=='1'||params.get('member')!=='required'||!autoDestination)return null;
+ try{
+  const raw=sessionStorage.getItem('contest-join');
+  sessionStorage.removeItem('contest-join');
+  const intent=JSON.parse(raw);
+  const age=Date.now()-intent?.at;
+  if(age>=0&&age<300000)return {use_session:true,...(/^[A-Z0-9][A-Z0-9-]{2,29}$/.test(intent.code)?{referral_code:intent.code}:{})};
+ }catch{}
+ return null;
+}
+let contestIntent=takeContestIntent();
+async function enterMember(run){
+ if(contestIntent){
+  notice('Mendaftarkan akun ke Kontes 50 Juta…');
+  const joined=await request('/affiliate-signup',contestIntent);
+  if(run!==generation||!dialog.open)return;
+  if(joined.ok!==true||joined.existing!==true||joined.next!=='/member-area')throw Error('Pendaftaran kontes belum berhasil. Coba lagi.');
+ }
+ redirecting=true;location.assign(memberDestination);
+}
 let busy=false,generation=0,redirecting=false;
 function notice(message,state=''){status.textContent=message;status.dataset.state=state;}
 function reset(){generation++;redirecting=false;busy=false;form.reset();pay.hidden=register.hidden=true;submit.disabled=false;submit.setAttribute('aria-busy','false');notice('');}
@@ -23,7 +45,7 @@ async function openLogin(){
   const timer=controller?setTimeout(()=>controller.abort(),8000):null;
   try{const response=await fetch('/api/registration',{credentials:'same-origin',cache:'no-store',...(controller?{signal:controller.signal}:{})});const data=await response.json(),r=data.registration;
    if(dialog.open&&run===generation&&response.ok&&data.memberAreaAccess==='affiliate_only'&&r?.access_suspended===false&&((r.status==='affiliate_only'&&r.program==='affiliate_only')||(['pending','reported'].includes(r.status)&&['hajj','umrah'].includes(r.program)&&data.contestRegistration?.status==='registered'&&data.contestRegistration?.product==='contest_50juta'))){redirecting=true;location.assign('/affiliasi');return;}
-   if(dialog.open&&run===generation&&response.ok&&r?.status==='approved'&&r.access_suspended===false){redirecting=true;location.assign(memberDestination);return;}
+   if(dialog.open&&run===generation&&response.ok&&r?.status==='approved'&&r.access_suspended===false){await enterMember(run);return;}
   }finally{if(timer!==null)clearTimeout(timer);}
  }catch{/* Let a new visitor use the existing identity form. */}
  finally{if(dialog.open&&run===generation&&!redirecting){setBusy(false);notice('');$('member-name').focus();}}
@@ -32,7 +54,7 @@ for(const link of document.querySelectorAll('[data-member-login]')){
  link.addEventListener('click',event=>{event.preventDefault();void openLogin();});
 }
 $('close-member-login').onclick=()=>dialog.close();
-dialog.addEventListener('close',reset);
+dialog.addEventListener('close',()=>{contestIntent=null;reset();});
 function setBusy(value){busy=value;submit.disabled=value;submit.setAttribute('aria-busy',String(value));}
 async function request(action,body){
  const controller=typeof AbortController==='function'?new AbortController():null;
@@ -62,7 +84,7 @@ form.addEventListener('submit',async e=>{
   if(data.lookup==='verified'&&r&&matches(identity,r)){
    if(r.access_suspended){notice('Akses sedang dinonaktifkan. Hubungi admin.','error');return;}
    if(r.status==='approved'){
-    redirecting=true;location.assign(memberDestination);
+    await enterMember(run);
     return;
    }
    if(['pending','reported'].includes(r.status)){notice(r.status==='reported'?'Pembayaran sedang menunggu verifikasi admin.':'Pembayaran belum selesai. Lanjutkan tagihan yang sudah ada.');pay.hidden=false;return;}

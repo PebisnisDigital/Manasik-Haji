@@ -25,12 +25,15 @@ test('new account registers only with protected RPC, no mail; raw secret stays i
 });
 const paid={registration:{id:'HJ-ABCDEF123456',status:'approved',program:'hajj',access_suspended:false}};
 const free={registration:{id:'HJ-ABCDEF123456',status:'affiliate_only',program:'affiliate_only',access_suspended:false},memberAreaAccess:'affiliate_only'};
-test('paid, free and pending session holders join the separate contest product without issuing a new cookie',async()=>{
+test('paid and pending session holders join the separate contest product without issuing a new cookie',async()=>{
  for(const info of [paid,{registration:{...paid.registration,status:'pending'}},{registration:{...paid.registration,status:'reported'}}]){
   const next=info===paid?'/member-area':'/affiliasi';
   const calls=[];const r=await affiliateSignupOperation({op:'affiliate-signup',data,ip:'synthetic-ip',secret:cookie,env,fetcher:mock([{body:info},{body:{status:'registered',next}}],calls)});
   assert.deepEqual(r,{status:200,body:{ok:true,existing:true,next}});
-  assert.equal(calls.length,2);assert.equal(calls[0].body.op,'get');assert.equal(calls[1].body.op,'contest-enroll');assert.equal(calls[1].body.secret,cookie);assert.equal(calls[1].body.data.email,data.email);assert.equal(r.cookie,undefined);
+  assert.equal(calls.length,2);assert.equal(calls[0].body.op,'get');
+  if(info===paid)assert.equal(calls[1].body.op,'contest-enroll');
+  else assert.ok(calls[1].url.endsWith('/autojualan_contest_invoice_entry'));
+  assert.equal(calls[1].body.secret,cookie);assert.equal(calls[1].body.data.email,data.email);assert.equal(r.cookie,undefined);
  }
 });
 test('suspended, malformed or inconsistent roles never create or take over an existing account',async()=>{

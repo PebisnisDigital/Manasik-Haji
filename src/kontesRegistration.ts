@@ -1,4 +1,3 @@
-import {ADMIN_WHATSAPP} from './registrationHandoff.ts';
 import {checkCityAccess} from './cityMemberAccess.ts';
 export {};
 // Only the contest route establishes acquisition attribution. Path takes priority.
@@ -23,92 +22,124 @@ const openButton=document.querySelector<HTMLButtonElement>('#contest-open');
 const closeButton=document.querySelector<HTMLButtonElement>('#contest-close');
 const formTitle=document.querySelector<HTMLElement>('#signup-title');
 const modalScroll=document.querySelector<HTMLElement>('.contestModalScroll');
-const reportAdmin=document.querySelector<HTMLAnchorElement>('#contest-report-admin');
-const successActions=document.querySelector<HTMLElement>('#contest-success-actions');
+
+const recovery=document.querySelector<HTMLFormElement>('#contest-recovery');
+const member=document.querySelector<HTMLAnchorElement>('#contest-member');
+if(member)member.href='/?member=required&tujuan=autojualan&kontes=1';
+member?.addEventListener('click',()=>{
+ // Keep only the referral and the explicit intent to join, never identity or credentials.
+ try{sessionStorage.setItem('contest-join',JSON.stringify({at:Date.now(),code:contestReferral}));}catch{}
+});
+const link=document.querySelector<HTMLInputElement>('#contest-link');
+const recoveryStatus=document.querySelector<HTMLElement>('#recovery-status');
+const login=document.querySelector<HTMLAnchorElement>('#contest-login');
 const entry=document.querySelector<HTMLAnchorElement>('#contest-entry');
 const groupLink=document.querySelector<HTMLAnchorElement>('#contest-group-link');
 if(groupLink)groupLink.href='/api/registration/contest-group-open';
-const loginLink=document.querySelector<HTMLAnchorElement>('#contest-login');if(loginLink)loginLink.href='/affiliasi';
-if(form&&submit&&statusEl&&phone&&success&&successTitle&&top&&successMessage&&backButton&&reportAdmin&&successActions&&entry&&dialog&&openButton&&closeButton&&formTitle&&modalScroll&&typeof dialog.showModal==='function'){
+if(login)login.href='/affiliasi';
+
+function privateLink(value:string){
+ try{
+  const url=new URL(value.trim());
+  if(!['https://autojualan.biz.id','https://hajji.digital'].includes(url.origin)||url.username||url.password||
+    !/^#token=[a-f0-9]{64}$/.test(url.hash)||url.searchParams.getAll('access').length!==1)return null;
+  const mode=url.searchParams.get('access');
+  const token=url.hash.slice(7);
+  if(mode==='contest'&&url.pathname==='/akses-member.html')return {op:'contest-redeem',token};
+  if(mode==='1'&&['/member-area','/akses-member.html','/index.html'].includes(url.pathname))return {op:'redeem',token};
+ }catch{ /* Not a full URL. */ }
+ return null;
+}
+
+if(form&&submit&&statusEl&&phone&&success&&successTitle&&top&&successMessage&&backButton&&recovery&&link&&recoveryStatus&&login&&entry&&dialog&&openButton&&closeButton&&formTitle&&modalScroll&&typeof dialog.showModal==='function'){
  const validPhone=()=>/^628\d{7,12}$/.test(phone.value.trim().replace(/[\s()\-]/g,'').replace(/^\+/,'').replace(/^0/,'62'));
  const validatePhone=()=>phone.setCustomValidity(!phone.value||validPhone()?'':'Masukkan nomor WhatsApp Indonesia yang valid.');
  phone.addEventListener('input',validatePhone);
  submit.disabled=false;openButton.disabled=false;
+ entry.href='/affiliasi';
  let pending=false,completed=false;
- let modalTrigger:HTMLElement|null=null;
- const openModal=(trigger:HTMLElement)=>{
-  modalTrigger=trigger;
+ let trigger:HTMLElement=openButton;
+ const display=(panel:HTMLElement,title:HTMLElement)=>{
+  form.hidden=top.hidden=panel!==form;
+  recovery.hidden=panel!==recovery;
+  success.hidden=panel!==success;
   if(!dialog.open){dialog.showModal();document.documentElement.classList.add('contestModalOpen');}
-  modalScroll.scrollTop=0;
+  modalScroll.scrollTop=0;title.focus();
  };
- const showForm=()=>{success.hidden=true;form.hidden=false;top.hidden=false;formTitle.focus();};
- closeButton.addEventListener('click',()=>{if(!pending||completed)dialog.close();});
- dialog.addEventListener('cancel',event=>{if(pending&&!completed)event.preventDefault();});
- dialog.addEventListener('close',()=>{document.documentElement.classList.remove('contestModalOpen');modalTrigger?.focus();});
- type Mode='created'|'existing'|'help'|'preview'|'admin';
- const showSuccess=(mode:Mode,contact?:{name:string;phone:string;email:string},id?:unknown)=>{
-  reportAdmin.removeAttribute('href');reportAdmin.hidden=true;
-  successActions.hidden=mode!=='created'&&mode!=='existing'&&mode!=='preview';
-  entry.href='/affiliasi';
-  if(contact&&(mode==='admin'||mode==='help')){
-   const lines=['Assalamualaikum Admin AUTOJUALAN,',mode==='help'?'Mohon periksa data pendaftaran Kontes 50 Juta saya.':'Saya sudah mendaftar Kontes 50 Juta.','','Nama: '+contact.name,'Nomor WA: '+contact.phone,'Email: '+contact.email];
-   if(typeof id==='string'&&/^HJ-[A-F0-9]{12}$/.test(id))lines.push('ID: '+id);
-   lines.push('','Mohon bantu kirim Magic Link pribadi dan link grup Kontes 50 Juta. Terima kasih.');
-   reportAdmin.href='https://wa.me/'+ADMIN_WHATSAPP+'?text='+encodeURIComponent(lines.join('\n'));
-   reportAdmin.hidden=false;
-  }
-  if(mode==='created'||mode==='existing'||mode==='admin'){completed=true;form.reset();closeButton.disabled=false;}
-  form.removeAttribute('aria-busy');form.hidden=true;top.hidden=true;success.hidden=false;
-  backButton.hidden=mode==='created'||mode==='existing'||mode==='admin'||mode==='preview';
-  if(mode==='preview'&&previewLabel){previewLabel.hidden=false;successTitle.textContent='Pratinjau setelah pendaftaran';successMessage.textContent='Klik MASUK untuk mengakses halaman Afiliasi.';}
-  if(mode==='created'||mode==='existing'||mode==='admin'){
-   successTitle.textContent=mode==='existing'?'Akun sudah terhubung':mode==='admin'?'Akses perlu dipulihkan':'Pendaftaran berhasil!';
-   successMessage.textContent=mode==='admin'?'Hubungi admin untuk memulihkan akses pendaftaran yang sudah ada.':mode==='existing'?'Browser ini sudah terhubung ke akun Afiliasi. Klik MASUK untuk melanjutkan.':'Klik MASUK untuk mengakses halaman Afiliasi.';
-  }
-  if(mode==='help'){
-   successTitle.textContent='Akses perlu dipulihkan';
-   successMessage.textContent='Kalau sudah pernah daftar, gunakan browser saat mendaftar. Jika akses hilang, hubungi admin untuk Magic Link pribadi.';
-  }
-  modalScroll.scrollTop=0;successTitle.focus();
- };
- openButton.addEventListener('click',()=>{openModal(openButton);if(completed){successTitle.focus();}else showForm();});
-
- backButton.addEventListener('click',()=>{showForm();modalScroll.scrollTop=0;});
- // Review-only UI state: no signup request, identity, or session created. Never active on the production domain.
+ const feedback=(target:HTMLElement,message:string)=>{target.textContent=message;target.hidden=!message;};
+ closeButton.addEventListener('click',()=>{if(!pending)dialog.close();});
+ dialog.addEventListener('cancel',event=>{if(pending)event.preventDefault();});
+ dialog.addEventListener('close',()=>{link.value='';document.documentElement.classList.remove('contestModalOpen');trigger.focus();});
+ openButton.addEventListener('click',()=>{
+  trigger=openButton;
+  if(completed)display(success,successTitle);else display(form,formTitle);
+ });
+ backButton.addEventListener('click',()=>{if(!pending){link.value='';display(form,formTitle);}});
  const previewHost=/^manasik-haji-[a-z0-9-]+-jualdigital\.vercel\.app$/.test(location.hostname);
- if(import.meta.env.VITE_VERCEL_ENV==='preview'&&previewHost&&new URLSearchParams(location.search).get('preview-success')==='1'){openModal(openButton);showSuccess('preview');}
- const feedback=(message:string)=>{statusEl.textContent=message;statusEl.hidden=!message;};
- form.addEventListener('submit',async event=>{
-  event.preventDefault();
+ if(import.meta.env.VITE_VERCEL_ENV==='preview'&&previewHost&&new URLSearchParams(location.search).get('preview-success')==='1'){
+  if(previewLabel)previewLabel.hidden=false;
+  successTitle.textContent='Pratinjau setelah pendaftaran';
+  display(success,successTitle);
+ }
+ const post=(op:string,data:object)=>fetch('/api/registration/'+op,{
+  method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify(data),signal:AbortSignal.timeout(20000)
+ });
+ const join=async (identity:object,credential?:{op:string;token:string})=>{
   if(pending)return;
-  validatePhone();
-  if(!form.reportValidity())return;
-  const values=new FormData(form);
-  const payload={name:String(values.get('name')??'').trim(),phone:String(values.get('phone')??'').trim(),email:String(values.get('email')??'').trim(),...(contestReferral?{referral_code:contestReferral}:{})};
-  if(payload.name.length<2){feedback('Isi nama lengkap terlebih dahulu.');return;}
-  pending=true;submit.disabled=true;closeButton.disabled=true;form.setAttribute('aria-busy','true');submit.textContent='Memproses…';feedback('');
-  const controller=new AbortController(),timer=window.setTimeout(()=>controller.abort(),15000);
-  let accepted=false;
+  pending=true;submit.disabled=closeButton.disabled=openButton.disabled=backButton.disabled=true;
+  login.textContent='Memeriksa…';submit.textContent='Memproses…';
+  const recoveryButton=recovery.querySelector('button')!;
+  recoveryButton.disabled=true;
+  feedback(statusEl,'');feedback(recoveryStatus,'');
   try{
-   const response=await fetch('/api/registration/affiliate-signup',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:controller.signal});
-   const result:unknown=await response.json().catch(()=>null);
-   if(response.ok&&result&&typeof result==='object'&&(result as Record<string,unknown>).ok===true){
-    const signup=result as Record<string,unknown>;
-    accepted=true;
-    if(signup.existing===true&&signup.next==='/member-area'){location.replace('/member-area');return;}
-    if(signup.next==='/affiliasi'&&signup.existing!==true){showSuccess('created');return;}
-    if(signup.next==='/affiliasi'&&signup.existing===true&&signup.alreadySignedIn===true){showSuccess('existing');return;}
-    // Existing contact recovery remains admin-only.
-    showSuccess('admin',payload);
-    return;
+   if(credential){
+    link.value='';
+    const check=await post(credential.op,{token:credential.token});
+    const session=await check.json();
+    if(!check.ok||session?.error||!(credential.op==='redeem'?session?.registration?.status==='approved':session?.ok===true)){
+     feedback(recoveryStatus,'Tautan tidak aktif. Coba tautan pribadi terbaru.');return;
+    }
+   }
+   const response=await post('affiliate-signup',{...identity,...(contestReferral?{referral_code:contestReferral}:{})});
+   const result=await response.json().catch(()=>null);
+   if(response.ok&&result?.ok===true){
+    if(result.existing===true&&result.next==='/member-area'){location.replace('/member-area');return;}
+    if(result.next==='/affiliasi'){
+     if(result.existing===true){location.replace('/affiliasi');return;}
+     completed=true;form.reset();display(success,successTitle);return;
+    }
    }
    if(response.status===409){
     const access=await checkCityAccess();
-    if(access.status==='affiliate_only'){accepted=true;showSuccess('existing');return;}
-    showSuccess('help',payload);return;
+    if(access.status==='affiliate_only'){location.replace('/affiliasi');return;}
+    display(recovery,member??link);
+    if(credential)feedback(recoveryStatus,'Akses belum aktif. Coba tautan terbaru atau browser sebelumnya.');
+    return;
    }
-   feedback(response.status===429?'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.':response.status===400?'Periksa kembali nama, nomor WhatsApp, dan email.':response.status===503?'Pendaftaran belum tersedia saat ini. Coba lagi nanti.':'Pendaftaran belum berhasil. Coba lagi beberapa saat.');
-  }catch{feedback('Koneksi belum berhasil. Coba lagi beberapa saat.');}
-  finally{window.clearTimeout(timer);if(!accepted){pending=false;submit.disabled=false;closeButton.disabled=false;submit.textContent='Daftar gratis';form.removeAttribute('aria-busy');}}
+   if(!dialog.open)display(recovery,member??link);
+   feedback(recovery.hidden?statusEl:recoveryStatus,response.status===429?'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.':response.status===400?'Periksa kembali nama, nomor WhatsApp, dan email.':'Pendaftaran belum tersedia. Coba lagi nanti.');
+  }catch{
+   if(!dialog.open)display(recovery,member??link);
+   feedback(recovery.hidden?statusEl:recoveryStatus,'Koneksi belum berhasil. Coba lagi nanti.');
+  }finally{
+   pending=false;submit.disabled=closeButton.disabled=openButton.disabled=backButton.disabled=recoveryButton.disabled=false;
+   login.textContent='MASUK';submit.textContent='Daftar gratis';
+  }
+ };
+ login.addEventListener('click',event=>{event.preventDefault();trigger=login;void join({use_session:true});});
+ recovery.addEventListener('submit',event=>{
+  event.preventDefault();
+  const credential=privateLink(link.value);
+  if(!credential){feedback(recoveryStatus,'Tempel tautan lengkap dari AUTOJUALAN.');return;}
+  void join({use_session:true},credential);
+ });
+ form.addEventListener('submit',event=>{
+  event.preventDefault();validatePhone();
+  if(!form.reportValidity())return;
+  const values=new FormData(form);
+  const name=String(values.get('name')??'').trim();
+  if(name.length<2){feedback(statusEl,'Isi nama lengkap terlebih dahulu.');return;}
+  void join({name,phone:phone.value.trim(),email:String(values.get('email')??'').trim()});
  });
 }

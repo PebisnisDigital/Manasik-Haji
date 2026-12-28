@@ -40,11 +40,9 @@ export default async function handler(req,res){
   // Neither the original registration bearer nor a Magic Link is exposed in JSON.
   if(result.status===200&&result.body?.ok===true){
    if(result.body.existing===true){
-    // Existing authenticated paid members retain their existing session. An existing
-    // pending profile may still require admin recovery, not a contact-only login.
-    if(result.body.next==='/member-area')return reply(200,{ok:true,existing:true,next:'/member-area'});
-    if(result.body.next==='/affiliasi'&&result.body.alreadySignedIn===true)return reply(200,{ok:true,existing:true,next:'/affiliasi',alreadySignedIn:true});
-    return reply(200,{ok:true,existing:true,adminDelivery:true});
+    const next=result.body.next;
+    if(next!=='/member-area'&&next!=='/affiliasi')return reply(503,{error:'Akses pendaftaran belum tersedia.'});
+    return reply(200,{ok:true,existing:true,next,...(result.body.alreadySignedIn===true?{alreadySignedIn:true}:{})});
    }
    if(result.body.next!=='/affiliasi'||typeof result.cookie!=='string'||!/^[a-f0-9]{64}$/.test(result.cookie))return reply(503,{error:'Akses pendaftaran belum tersedia.'});
    res.setHeader('Set-Cookie','manasik_registration='+result.cookie+'; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=31536000');

@@ -22,7 +22,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .contestFormTop p{color:var(--muted);margin:5px 0 21px}
 #contest-form{display:grid;gap:7px}
 #contest-form label{font-weight:700;font-size:15px;margin-top:7px}
-#contest-form input{width:100%;min-width:0;min-height:50px;background:#090909;color:var(--white);border:1px solid #585858;border-radius:7px;padding:11px 13px;font:inherit}
+#contest-link,#contest-form input{width:100%;min-width:0;min-height:50px;background:#090909;color:var(--white);border:1px solid #585858;border-radius:7px;padding:11px 13px;font:inherit}
 #contest-form input::placeholder{color:#999}
 .contestHint{font-size:12px;color:var(--muted);line-height:1.35;margin:0 0 2px}
 .contestSubmit{margin-top:13px;min-height:56px;border:0;border-radius:7px;background:var(--yellow);color:#101010;font:800 18px/1.25 system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 0 #a49a00}
@@ -255,11 +255,3 @@ body.contestPage{background:var(--black)}
 /* Direct session entry: no registration modal or token step. */
 .contestPage .contestChallenge .contestActions .contestLogin{display:flex;align-items:center;justify-content:center;width:100%;min-height:49px;padding:10px 18px;border:2px solid #fff;border-radius:5px;background:#101010;color:#fff;text-decoration:none;font:800 1.05rem/1.25 contestTeks,system-ui,sans-serif;box-sizing:border-box;margin-top:8px;transition:background-color .15s,color .15s}
 .contestPage .contestChallenge .contestActions .contestLogin:hover{background:#fff;color:#101010}.contestPage .contestChallenge .contestActions .contestLogin:focus-visible{outline:3px solid var(--yellow);outline-offset:4px}
-
-/* Registration completes with a deliberate admin WhatsApp handoff, never public access credentials. */
-.contestSuccess .contestReportAdmin{background:#166534;color:#fff;border-color:#238441;box-shadow:0 4px 0 #0a4725}
-.contestSuccess .contestReportAdmin:not([hidden]):hover{background:#18763c}
-.contestSuccess .contestReportAdmin[hidden]{display:none!important}
-.contestSuccess .contestReportHint{font-size:13px;line-height:1.4}
-
-.contestSuccess .contestSuccessActions[hidden]{display:none!important}

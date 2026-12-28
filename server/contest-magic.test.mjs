@@ -65,7 +65,7 @@ test('existing pending/paid enrollment does not issue a fresh session',async()=>
  for(const [status,next] of [['pending','/affiliasi'],['approved','/member-area']]){
   const r=await request('affiliate-signup',synthetic,[{registration:{...registration,status}},{status:'registered',next}],{cookie:'manasik_registration='+secret});
   assert.equal(r.headers['Set-Cookie'],undefined);assert.equal(r.body.ok,true);
-  if(status==='pending')assert.deepEqual(r.body,{ok:true,existing:true,adminDelivery:true});else assert.equal(r.body.next,'/member-area');
+  assert.deepEqual(r.body,{ok:true,existing:true,next});
  }
 });
 test('auto entry wraps collision-protected new signup and reuses revocable scoped sessions',()=>{
@@ -76,6 +76,43 @@ test('auto entry wraps collision-protected new signup and reuses revocable scope
  assert.match(sql,/signup_browser/);assert.match(sql,/contest_admin_magic_required/);
  assert.match(sql,/INSERT INTO hajji_ticket_private\.contest_admin_magic_sessions/);
  assert.match(sql,/RETURN jsonb_build_object\('status','created','secret',session_key\)/);
+});
+test('Masuk uses the authenticated buyer identity and enrolls the contest referral without leaking contact fields',async()=>{
+ for(const program of ['hajj','umrah']){
+  const registration={...synthetic,id:'HJ-ABCDEF123456',program,status:'approved',access_suspended:false};
+  const r=await request('affiliate-signup',{use_session:true,referral_code:'promo50'},[{registration,memberAreaAccess:'paid'},{status:'registered',next:'/member-area'}],{cookie:'manasik_registration='+secret});
+  assert.deepEqual(r.body,{ok:true,existing:true,next:'/member-area'});
+  assert.equal(r.calls[1].body.op,'contest-enroll');
+  assert.deepEqual(r.calls[1].body.data,{...synthetic,phone:'6281234567890',referral_code:'PROMO50'});
+  assert.equal(r.headers['Set-Cookie'],undefined);
+ }
+});
+test('scoped contest sessions are already enrolled, never call the restricted enrollment operation twice',async()=>{
+ for(const registration of [role.registration,...['pending','reported'].map(status=>({...role.registration,status,program:'umrah'}))]){
+  const r=await request('affiliate-signup',{use_session:true},[{...role,registration}],{cookie:'manasik_registration='+secret});
+  assert.equal(r.calls.length,1);
+  assert.deepEqual(r.body,{ok:true,existing:true,next:'/affiliasi',alreadySignedIn:true});
+  assert.equal(r.headers['Set-Cookie'],undefined);
+ }
+});
+test('Masuk never authenticates an absent, stale or suspended session, or mixes contact fields with use_session',async()=>{
+ for(const [payload,cookie,replies,status] of [
+  [{use_session:true},'',[],409],
+  [{use_session:true},secret,[{registration:null}],409],
+  [{use_session:true},secret,[{registration:{...role.registration,access_suspended:true}}],409],
+  [{use_session:true,...synthetic},secret,[],400]
+ ]){
+  const r=await request('affiliate-signup',payload,replies,{cookie:'manasik_registration='+cookie});
+  assert.equal(r.status,status);assert.equal(r.headers['Set-Cookie'],undefined);
+ }
+});
+test('reported invoice can only receive the free route',async()=>{
+ for(const next of ['/member-area','/affiliasi']){
+  const registration={...role.registration,...synthetic,program:'umrah',status:'reported'};
+  const r=await request('affiliate-signup',{use_session:true},[{registration},{status:'registered',next}],{cookie:'manasik_registration='+secret});
+  assert.ok(r.calls[1].url.endsWith('/autojualan_contest_invoice_entry'));
+  assert.equal(r.status,next==='/affiliasi'?200:409);assert.equal(r.headers['Set-Cookie'],undefined);
+ }
 });
 
 test('valid existing contest browser gets direct entry, not admin recovery, without rotating its cookie',async()=>{
