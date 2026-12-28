@@ -3,8 +3,12 @@ export async function libraryDownload(req,res,{env=process.env,fetcher=fetch,ip}
  const error=(status)=>res.status(status).json({error:status===403?'Khusus member AUTOJUALAN lunas.':status===404?'E-book belum tersedia.':'Unduhan belum tersedia. Coba lagi.'});
  if(req.method!=='GET')return error(405);
  const parsed=new URL(req.url,'https://local.invalid');
- const book=parsed.searchParams.get('book');
- if(parsed.searchParams.size!==1||!Object.hasOwn(BOOKS,book))return error(404);
+ const urlBooks=parsed.searchParams.getAll('book');
+ const routedBook=req.query?.book;
+ const book=urlBooks[0]??routedBook;
+ // Vercel dynamic function routing may inject the action parameter. Ignore
+ // unrelated query metadata and reject ambiguous/duplicate book selectors.
+ if(urlBooks.length>1||Array.isArray(routedBook)||(routedBook!==undefined&&routedBook!==book)||typeof book!=='string'||!Object.hasOwn(BOOKS,book))return error(404);
  const cookies=String(req.headers.cookie??'').split(';').map(s=>s.trim()).filter(s=>s.startsWith('manasik_registration='));
  const secret=cookies.length===1?cookies[0].slice(21):'';
  if(!/^[a-f0-9]{64}$/.test(secret))return error(403);
