@@ -1,4 +1,5 @@
 import {checkCityAccess} from './cityMemberAccess.ts';
+import {timeoutSignal} from './requestTimeout.ts';
 export {};
 // Only the contest route establishes acquisition attribution. Path takes priority.
 const contestReferral=(()=>{
@@ -24,6 +25,10 @@ const formTitle=document.querySelector<HTMLElement>('#signup-title');
 const modalScroll=document.querySelector<HTMLElement>('.contestModalScroll');
 
 const recovery=document.querySelector<HTMLFormElement>('#contest-recovery');
+const recoveryTitle=document.querySelector<HTMLElement>('#recovery-title');
+const privateAccess=document.querySelector<HTMLDetailsElement>('#contest-private');
+const copyButton=document.querySelector<HTMLButtonElement>('#contest-copy');
+const copyStatus=document.querySelector<HTMLElement>('#copy-status');
 const member=document.querySelector<HTMLAnchorElement>('#contest-member');
 if(member)member.href='/?member=required&tujuan=autojualan&kontes=1';
 member?.addEventListener('click',()=>{
@@ -51,7 +56,7 @@ function privateLink(value:string){
  return null;
 }
 
-if(form&&submit&&statusEl&&phone&&success&&successTitle&&top&&successMessage&&backButton&&recovery&&link&&recoveryStatus&&login&&entry&&dialog&&openButton&&closeButton&&formTitle&&modalScroll&&typeof dialog.showModal==='function'){
+if(form&&submit&&statusEl&&phone&&success&&successTitle&&top&&successMessage&&backButton&&recovery&&recoveryTitle&&privateAccess&&copyButton&&copyStatus&&link&&recoveryStatus&&login&&entry&&dialog&&openButton&&closeButton&&formTitle&&modalScroll&&typeof dialog.showModal==='function'){
  const validPhone=()=>/^628\d{7,12}$/.test(phone.value.trim().replace(/[\s()\-]/g,'').replace(/^\+/,'').replace(/^0/,'62'));
  const validatePhone=()=>phone.setCustomValidity(!phone.value||validPhone()?'':'Masukkan nomor WhatsApp Indonesia yang valid.');
  phone.addEventListener('input',validatePhone);
@@ -69,12 +74,19 @@ if(form&&submit&&statusEl&&phone&&success&&successTitle&&top&&successMessage&&ba
  const feedback=(target:HTMLElement,message:string)=>{target.textContent=message;target.hidden=!message;};
  closeButton.addEventListener('click',()=>{if(!pending)dialog.close();});
  dialog.addEventListener('cancel',event=>{if(pending)event.preventDefault();});
- dialog.addEventListener('close',()=>{link.value='';document.documentElement.classList.remove('contestModalOpen');trigger.focus();});
- openButton.addEventListener('click',()=>{
-  trigger=openButton;
-  if(completed)display(success,successTitle);else display(form,formTitle);
+ copyButton.addEventListener('click',async()=>{
+  // Copy only the public campaign URL, never a fragment, session or personal data.
+  const url=location.origin+'/50juta'+(contestReferral?'/'+contestReferral:'');
+  try{
+   await navigator.clipboard.writeText(url);
+   feedback(copyStatus,'Link tersalin. Tempel di browser tempat kamu mendaftar.');
+  }catch{feedback(copyStatus,'Salin alamat ini: '+url);}
  });
- backButton.addEventListener('click',()=>{if(!pending){link.value='';display(form,formTitle);}});
+ dialog.addEventListener('close',()=>{link.value='';privateAccess.open=false;feedback(copyStatus,'');document.documentElement.classList.remove('contestModalOpen');trigger.focus();});
+ backButton.addEventListener('click',()=>{
+  if(pending)return;
+  link.value='';privateAccess.open=false;feedback(copyStatus,'');display(form,formTitle);
+ });
  const previewHost=/^manasik-haji-[a-z0-9-]+-jualdigital\.vercel\.app$/.test(location.hostname);
  if(import.meta.env.VITE_VERCEL_ENV==='preview'&&previewHost&&new URLSearchParams(location.search).get('preview-success')==='1'){
   if(previewLabel)previewLabel.hidden=false;
@@ -83,13 +95,13 @@ if(form&&submit&&statusEl&&phone&&success&&successTitle&&top&&successMessage&&ba
  }
  const post=(op:string,data:object)=>fetch('/api/registration/'+op,{
   method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},
-  body:JSON.stringify(data),signal:AbortSignal.timeout(20000)
+  body:JSON.stringify(data),signal:timeoutSignal(20000)
  });
- const join=async (identity:object,credential?:{op:string;token:string})=>{
+ const join=async (intent:'register'|'login'|'submit',identity:object,credential?:{op:string;token:string})=>{
   if(pending)return;
   pending=true;submit.disabled=closeButton.disabled=openButton.disabled=backButton.disabled=true;
   login.textContent='Memeriksa…';submit.textContent='Memproses…';
-  const recoveryButton=recovery.querySelector('button')!;
+  const recoveryButton=recovery.querySelector<HTMLButtonElement>('button[type=submit]')!;
   recoveryButton.disabled=true;
   feedback(statusEl,'');feedback(recoveryStatus,'');
   try{
@@ -111,28 +123,43 @@ if(form&&submit&&statusEl&&phone&&success&&successTitle&&top&&successMessage&&ba
     }
    }
    if(response.status===409){
-    const access=await checkCityAccess();
-    if(access.status==='affiliate_only'){location.replace('/affiliasi');return;}
-    display(recovery,member??link);
+    // Both entry buttons try the authenticated session first. Only an
+    // unrecognized signup needs a form. Never use contact data as a login.
+    if(intent==='register'){display(form,formTitle);return;}
+    if(intent==='submit'){
+     const access=await checkCityAccess();
+     if(access.status==='affiliate_only'){location.replace('/affiliasi');return;}
+    }
+    display(recovery,recoveryTitle);
     if(credential)feedback(recoveryStatus,'Akses belum aktif. Coba tautan terbaru atau browser sebelumnya.');
     return;
    }
-   if(!dialog.open)display(recovery,member??link);
+   if(!dialog.open){if(intent==='register')display(form,formTitle);else display(recovery,recoveryTitle);}
    feedback(recovery.hidden?statusEl:recoveryStatus,response.status===429?'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.':response.status===400?'Periksa kembali nama, nomor WhatsApp, dan email.':'Pendaftaran belum tersedia. Coba lagi nanti.');
   }catch{
-   if(!dialog.open)display(recovery,member??link);
+   if(!dialog.open){if(intent==='register')display(form,formTitle);else display(recovery,recoveryTitle);}
    feedback(recovery.hidden?statusEl:recoveryStatus,'Koneksi belum berhasil. Coba lagi nanti.');
   }finally{
    pending=false;submit.disabled=closeButton.disabled=openButton.disabled=backButton.disabled=recoveryButton.disabled=false;
    login.textContent='MASUK';submit.textContent='Daftar gratis';
   }
  };
- login.addEventListener('click',event=>{event.preventDefault();trigger=login;void join({use_session:true});});
+ openButton.addEventListener('click',()=>{
+  trigger=openButton;
+  if(completed){display(success,successTitle);return;}
+  void join('register',{use_session:true});
+ });
+ login.addEventListener('click',event=>{
+  event.preventDefault();
+  if(pending)return;
+  trigger=login;
+  void join('login',{use_session:true});
+ });
  recovery.addEventListener('submit',event=>{
   event.preventDefault();
   const credential=privateLink(link.value);
   if(!credential){feedback(recoveryStatus,'Tempel tautan lengkap dari AUTOJUALAN.');return;}
-  void join({use_session:true},credential);
+  void join('login',{use_session:true},credential);
  });
  form.addEventListener('submit',event=>{
   event.preventDefault();validatePhone();
@@ -140,6 +167,6 @@ if(form&&submit&&statusEl&&phone&&success&&successTitle&&top&&successMessage&&ba
   const values=new FormData(form);
   const name=String(values.get('name')??'').trim();
   if(name.length<2){feedback(statusEl,'Isi nama lengkap terlebih dahulu.');return;}
-  void join({name,phone:phone.value.trim(),email:String(values.get('email')??'').trim()});
+  void join('submit',{name,phone:phone.value.trim(),email:String(values.get('email')??'').trim()});
  });
 }

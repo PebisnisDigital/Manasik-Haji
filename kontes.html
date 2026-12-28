@@ -23,7 +23,7 @@
      <button id="contest-open" class="contestSubmit contestHeroSubmit" type="button" aria-haspopup="dialog" aria-controls="contest-dialog" disabled>DAFTAR GRATIS SEKARANG <span class="contestCtaArrow" aria-hidden="true"></span></button>
      <a id="contest-login" class="contestLogin" href="https://autojualan.biz.id/affiliasi">MASUK</a>
     </div>
-    <p class="contestHint">Sudah membeli produk? Klik MASUK untuk ikut kontes dengan akunmu.</p>
+    <p class="contestHint">Sudah pernah daftar? Klik MASUK untuk melanjutkan dengan akunmu.</p>
     <noscript><p>Aktifkan JavaScript untuk mendaftar dengan aman.</p></noscript>
    </div>
    <aside class="contestJourney" aria-labelledby="contestJourneyTitle">
@@ -59,14 +59,18 @@
     <p id="contest-status" class="contestStatus" role="status" aria-live="polite" hidden></p>
    </form>
    <form id="contest-recovery" class="contestSuccess" hidden>
-    <h2 id="recovery-title" tabindex="-1">Masuk dengan akun lama</h2>
-    <p>Sudah membeli produk? Masuk dengan akun pembelianmu untuk melanjutkan pendaftaran kontes.</p>
-    <a id="contest-member" class="contestSuccessButton" href="https://autojualan.biz.id/?member=required&amp;tujuan=autojualan&amp;kontes=1">Masuk sebagai pembeli</a>
-    <p>Atau gunakan browser sebelumnya atau Magic Link pribadi yang kamu miliki.</p>
-    <label for="contest-link">Magic Link pribadi</label>
-    <input type="password" id="contest-link" required autocomplete="off" spellcheck="false" maxlength="512">
+    <h2 id="recovery-title" tabindex="-1">Lanjutkan di browser sebelumnya</h2>
+    <p id="recovery-help">Sesi akunmu belum ditemukan di browser ini. Buka halaman kontes di browser tempat kamu mendaftar, lalu klik Masuk.</p>
+    <button type="button" id="contest-copy" class="contestSuccessButton">Salin link halaman kontes</button>
+    <p id="copy-status" role="status" hidden></p>
+    <a id="contest-member" class="contestBack" href="https://autojualan.biz.id/?member=required&amp;tujuan=autojualan&amp;kontes=1">Masuk sebagai pembeli</a>
+    <details id="contest-private">
+     <summary>Punya Magic Link pribadi?</summary>
+     <label for="contest-link">Tempel tautan lengkap</label>
+     <input type="password" id="contest-link" required autocomplete="off" spellcheck="false" maxlength="512">
+     <button type="submit" class="contestSubmit">Masuk dan ikut kontes</button>
+    </details>
     <p id="recovery-status" role="alert" hidden></p>
-    <button type="submit" class="contestSubmit">Masuk dan ikut kontes</button>
     <button id="contest-back" class="contestBack" type="button">Daftar gratis atau perbaiki data</button>
    </form>
    <section id="contest-success" class="contestSuccess" aria-labelledby="contest-success-title" hidden>
