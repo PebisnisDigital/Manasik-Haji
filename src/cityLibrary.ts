@@ -124,7 +124,7 @@ export function createCityLibrary(interior:CityInterior,portal:CityPortal):CityL
  const label=objects.find(m=>Math.abs(m.position.y-1.35)<.01);
  if(label?.material.map?.image instanceof HTMLCanvasElement){
   const image=label.material.map.image,ctx=image.getContext('2d');
-  if(ctx){ctx.fillStyle='#ffffff';ctx.fillRect(0,0,image.width,image.height);ctx.fillStyle='#171717';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='900 78px system-ui';ctx.fillText('TEMUKAN IDE CUAN BARU',image.width/2,image.height*.34,image.width-40);ctx.font='700 48px system-ui';ctx.fillText('2 bonus e-book · 25 rekomendasi',image.width/2,image.height*.69,image.width-40);label.material.map.needsUpdate=true;}
+  if(ctx){ctx.fillStyle='#ffffff';ctx.fillRect(0,0,image.width,image.height);ctx.fillStyle='#171717';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='900 78px system-ui';ctx.fillText('TEMUKAN IDE CUAN BARU',image.width/2,image.height*.34,image.width-40);ctx.font='700 48px system-ui';ctx.fillText('27 e-book siap diunduh',image.width/2,image.height*.69,image.width-40);label.material.map.needsUpdate=true;}
  }
  const ray=new Raycaster(),ndc=new Vector2(),hit=new Vector3();
  let elapsed=0;

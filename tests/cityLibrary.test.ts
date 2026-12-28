@@ -48,7 +48,7 @@ describe('library bonus books',()=>{
    expect(bytes.length).toBeLessThan(95000);
   }
   const member=readFileSync('src/cityBonus.ts','utf8');
-  expect(member).toContain('Jelajahi koleksi 27 e-book. Dua PDF sudah bisa diunduh; koleksi lainnya menyusul.');
+  expect(member).toContain('27 e-book siap diunduh khusus member AUTOJUALAN lunas.');
   expect(member).toContain('Referensi bacaan, bukan bonus unduhan. Izin distribusi belum tersedia.');
   expect(readFileSync('src/cityLibrary.ts','utf8')).toContain('TEMUKAN IDE CUAN BARU');
  });

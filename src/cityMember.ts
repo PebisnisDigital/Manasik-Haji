@@ -183,7 +183,7 @@ function renderRoomList(parent:HTMLElement){
   const num=document.createElement('span');num.className='room-number';num.textContent='GEDUNG '+r.number;
   const title=document.createElement('strong');title.textContent=r.title;const badge=document.createElement('span');badge.className='room-tag';
   badge.textContent=r.id==='office'&&autojualanActive()?'Aktif':r.kind==='class'||r.kind==='library'?'Ruang tersedia':'Terbuka';
-  const description=document.createElement('small');description.textContent=r.kind==='class'?'Video contoh tersedia':r.kind==='library'?'2 bonus e-book · 25 rekomendasi':r.short;
+  const description=document.createElement('small');description.textContent=r.kind==='class'?'Video contoh tersedia':r.kind==='library'?'27 e-book siap diunduh':r.short;
   b.append(num,badge,title,description);b.onclick=()=>{closeDialog();if(contextFailed)openRoom(r.id);else goTo(r.id);};parent.append(b);
  }
 }

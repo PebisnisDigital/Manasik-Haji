@@ -75,10 +75,10 @@ export const referencePreviews = [
   },
   {
     "id": "ref-12",
-    "title": "Kuasai Affiliate Marketing dari Nol",
+    "title": "Affiliate Marketing 2026 - Panduan Praktis TikTok, Shopee dan Facebook",
     "cover": "reference-covers/12.svg",
     "reference": true,
-    "credit": "Fitri Yuliani"
+    "credit": "Affiliate Marketing Guide"
   },
   {
     "id": "ref-13",
