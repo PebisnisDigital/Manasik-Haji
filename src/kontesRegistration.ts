@@ -27,7 +27,7 @@ const modalScroll=document.querySelector<HTMLElement>('.contestModalScroll');
 
 const recovery=document.querySelector<HTMLFormElement>('#contest-recovery');
 const recoveryTitle=document.querySelector<HTMLElement>('#recovery-title');
-const privateAccess=document.querySelector<HTMLDetailsElement>('#contest-private');
+const privateAccess=document.querySelector<HTMLDetailsElement>('#contest-switch');
 const copyButton=document.querySelector<HTMLButtonElement>('#contest-copy');
 const copyStatus=document.querySelector<HTMLElement>('#copy-status');
 const member=document.querySelector<HTMLAnchorElement>('#contest-member');
@@ -69,7 +69,7 @@ function privateLink(value:string){
  return null;
 }
 
-if(form&&submit&&statusEl&&phone&&success&&successTitle&&top&&successMessage&&backButton&&recovery&&recoveryTitle&&privateAccess&&copyButton&&copyStatus&&link&&recoveryStatus&&login&&entry&&dialog&&openButton&&closeButton&&formTitle&&modalScroll&&typeof dialog.showModal==='function'){
+if(member&&form&&submit&&statusEl&&phone&&success&&successTitle&&top&&successMessage&&backButton&&recovery&&recoveryTitle&&privateAccess&&copyButton&&copyStatus&&link&&recoveryStatus&&login&&entry&&dialog&&openButton&&closeButton&&formTitle&&modalScroll&&typeof dialog.showModal==='function'){
  const validPhone=()=>/^628\d{7,12}$/.test(phone.value.trim().replace(/[\s()\-]/g,'').replace(/^\+/,'').replace(/^0/,'62'));
  const validatePhone=()=>phone.setCustomValidity(!phone.value||validPhone()?'':'Masukkan nomor WhatsApp Indonesia yang valid.');
  phone.addEventListener('input',validatePhone);
@@ -78,11 +78,12 @@ if(form&&submit&&statusEl&&phone&&success&&successTitle&&top&&successMessage&&ba
  const transfer=document.querySelector<HTMLElement>('#contest-accept')!;
  const accept=document.querySelector<HTMLButtonElement>('#accept-button')!;
  const acceptMessage=document.querySelector<HTMLElement>('#accept-message')!;
- const retry=document.querySelector<HTMLButtonElement>('#contest-retry')!;
+ const buyer=document.querySelector<HTMLButtonElement>('#contest-buyer')!;
  const help=document.querySelector<HTMLElement>('#recovery-help')!;
  const defaultHelp=help.textContent;
  mountContestTransfer(success);
- let pending=false,completed=false,duplicate=false;
+ let pending=false,completed=false;
+ let submitted:{name:string;email:string;phone:string}|null=null;
  let trigger:HTMLElement=openButton;
  const display=(panel:HTMLElement,title:HTMLElement)=>{
   form.hidden=top.hidden=panel!==form;
@@ -103,10 +104,10 @@ if(form&&submit&&statusEl&&phone&&success&&successTitle&&top&&successMessage&&ba
    feedback(copyStatus,'Link tersalin. Tempel di browser tempat kamu mendaftar.');
   }catch{feedback(copyStatus,'Salin alamat ini: '+url);}
  });
- dialog.addEventListener('close',()=>{link.value='';privateAccess.open=false;feedback(copyStatus,'');document.documentElement.classList.remove('contestModalOpen');trigger.focus();});
+ dialog.addEventListener('close',()=>{submitted=null;link.value='';privateAccess.open=false;feedback(copyStatus,'');document.documentElement.classList.remove('contestModalOpen');trigger.focus();});
  backButton.addEventListener('click',()=>{
   if(pending)return;
-  link.value='';privateAccess.open=false;feedback(copyStatus,'');display(form,formTitle);
+  submitted=null;link.value='';privateAccess.open=false;feedback(copyStatus,'');display(form,formTitle);
  });
  const previewHost=/^manasik-haji-[a-z0-9-]+-jualdigital\.vercel\.app$/.test(location.hostname);
  if(import.meta.env.VITE_VERCEL_ENV==='preview'&&previewHost&&new URLSearchParams(location.search).get('preview-success')==='1'){
@@ -118,17 +119,36 @@ if(form&&submit&&statusEl&&phone&&success&&successTitle&&top&&successMessage&&ba
   method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},
   body:JSON.stringify(data),signal:timeoutSignal(20000)
  });
- const join=async (intent:'register'|'login'|'submit',identity:object,credential?:{op:string;token:string})=>{
+ const join=async (intent:'register'|'login'|'submit'|'buyer',identity:object,credential?:{op:string;token:string})=>{
   if(pending)return;
-  const retrying=dialog.open&&!recovery.hidden;
+
   pending=true;submit.disabled=closeButton.disabled=openButton.disabled=backButton.disabled=true;
   login.textContent='Memeriksa…';submit.textContent='Memproses…';
   const recoveryButton=recovery.querySelector<HTMLButtonElement>('button[type=submit]')!;
-  recoveryButton.disabled=retry.disabled=accept.disabled=true;
+  recoveryButton.disabled=buyer.disabled=accept.disabled=true;
   feedback(statusEl,'');feedback(recoveryStatus,'');
   try{
-   if((intent==='submit'||credential)&&!canSaveSession()){
-    feedback(credential?(transfer.hidden?recoveryStatus:acceptMessage):statusEl,cookieWarning);return;
+   if((intent==='submit'||intent==='buyer'||credential)&&!canSaveSession()){
+    feedback(intent==='submit'?statusEl:transfer.hidden?recoveryStatus:acceptMessage,cookieWarning);return;
+   }
+   if(intent==='buyer'){
+    // Buyer login is explicit. Use the existing lookup and let the gateway
+    // verify its session again before contest enrollment or any redirect.
+    if(!submitted)return;
+    feedback(recoveryStatus,'Memeriksa akun pembeli…');
+    const check=await post('lookup',submitted);
+    const result=await check.json(),r=result?.registration;
+    if(!check.ok||result?.error){
+     feedback(recoveryStatus,check.status===429?'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.':'Akun belum bisa diperiksa. Coba lagi nanti.');return;
+    }
+    const name=(v:string)=>v.trim().toLowerCase().replace(/\s+/g,' ');
+    const wa=(v:string)=>v.replace(/\D/g,'').replace(/^0/,'62');
+    if(result.lookup!=='verified'||r?.access_suspended!==false||!['hajj','umrah'].includes(r.program)||
+       !['approved','pending','reported'].includes(r.status)||name(r.name??'')!==name(submitted.name)||
+       wa(r.phone??'')!==wa(submitted.phone)||r.email?.trim().toLowerCase()!==submitted.email){
+     feedback(recoveryStatus,'Data pembelian belum terverifikasi. Periksa data yang kamu isi. Peserta gratis bisa memakai link masuk pribadi.');return;
+    }
+    feedback(recoveryStatus,'Membuka akun…');
    }
    if(credential){
     link.value='';
@@ -148,7 +168,7 @@ if(form&&submit&&statusEl&&phone&&success&&successTitle&&top&&successMessage&&ba
     if(result.existing===true&&result.next==='/member-area'){location.replace('/member-area');return;}
     if(result.next==='/affiliasi'){
      if(result.existing===true){location.replace('/affiliasi');return;}
-     completed=true;form.reset();display(success,successTitle);return;
+     completed=true;submitted=null;form.reset();display(success,successTitle);return;
     }
    }
    if(response.status===409){
@@ -159,12 +179,13 @@ if(form&&submit&&statusEl&&phone&&success&&successTitle&&top&&successMessage&&ba
      const access=await checkCityAccess();
      if(access.status==='affiliate_only'){location.replace('/affiliasi');return;}
     }
-    if(intent==='submit')duplicate=true;
-    recoveryTitle.textContent=duplicate?'Lanjutkan masuk':'Masuk ke kontes';
-    help.textContent=duplicate?'Kalau sudah pernah daftar, kamu tidak perlu daftar ulang. Di browser yang masih masuk, pilih Link → Pindah browser, lalu buka link pribadi di sini.':defaultHelp;
+    const duplicate=!!submitted;
+    buyer.hidden=!duplicate;member.hidden=duplicate;
+    recoveryTitle.textContent=duplicate?'Pilih cara masuk':'Masuk ke kontes';
+    help.textContent=duplicate?'Sudah pernah daftar? Kamu tidak perlu daftar ulang. Jika pernah pesan Autojualan, cek akun dengan data yang baru kamu isi.':defaultHelp;
     backButton.textContent=duplicate?'Perbaiki data jika salah ketik':'Belum pernah masuk? Daftar gratis';
     display(recovery,recoveryTitle);
-    if(intent==='login'&&!credential&&retrying)feedback(recoveryStatus,'Sesi masih belum ditemukan. Gunakan link masuk pribadi di bawah ini.');
+    if(intent==='buyer')feedback(recoveryStatus,'Akses belum tersedia di browser ini. Buka link masuk pribadi atau periksa pengaturan cookie.');
     if(credential)feedback(recoveryStatus,'Akses belum aktif. Coba tautan terbaru atau browser sebelumnya.');
     return;
    }
@@ -174,11 +195,11 @@ if(form&&submit&&statusEl&&phone&&success&&successTitle&&top&&successMessage&&ba
    if(!dialog.open){if(intent==='register')display(form,formTitle);else display(recovery,recoveryTitle);}
    feedback(!transfer.hidden?acceptMessage:recovery.hidden?statusEl:recoveryStatus,'Koneksi belum berhasil. Coba lagi nanti.');
   }finally{
-   pending=false;submit.disabled=closeButton.disabled=openButton.disabled=backButton.disabled=recoveryButton.disabled=retry.disabled=accept.disabled=false;
+   pending=false;submit.disabled=closeButton.disabled=openButton.disabled=backButton.disabled=recoveryButton.disabled=buyer.disabled=accept.disabled=false;
    login.textContent='MASUK';submit.textContent='Daftar gratis';
   }
  };
- retry.onclick=()=>void join('login',{use_session:true});
+ buyer.onclick=()=>void join('buyer',{use_session:true});
  const incoming=privateLink(location.href);
  if(location.hash.startsWith('#pindah=')){
   history.replaceState(null,'',location.pathname+location.search);
@@ -211,6 +232,7 @@ if(form&&submit&&statusEl&&phone&&success&&successTitle&&top&&successMessage&&ba
   const values=new FormData(form);
   const name=String(values.get('name')??'').trim();
   if(name.length<2){feedback(statusEl,'Isi nama lengkap terlebih dahulu.');return;}
-  void join('submit',{name,phone:phone.value.trim(),email:String(values.get('email')??'').trim()});
+  submitted={name,phone:phone.value.trim().replace(/[\s()-]/g,'').replace(/^\+/,''),email:String(values.get('email')??'').trim().toLowerCase()};
+  void join('submit',submitted);
  });
 }

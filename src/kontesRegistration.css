@@ -258,8 +258,11 @@ body.contestPage{background:var(--black)}
 
 #recovery-title{margin-right:36px;font-size:clamp(22px,5vw,28px)}
 #contest-copy{cursor:pointer;font-family:inherit}
-#contest-member{display:grid;place-items:center;text-align:center}
-#contest-private summary{cursor:pointer;color:var(--yellow);font-weight:700;padding:10px 0}
+#contest-member,#contest-buyer{cursor:pointer;text-align:center}
+#contest-member[hidden],#contest-buyer[hidden]{display:none!important}
+#contest-private input{width:100%;margin:0 0 10px}
+#contest-switch p{margin:7px 0;font-size:14px}
+#contest-switch summary{cursor:pointer;color:var(--yellow);font-weight:700;padding:10px 0}
 #contest-private label{display:block;margin:6px 0}
 #contest-private button{width:100%}
 #copy-status{overflow-wrap:anywhere}

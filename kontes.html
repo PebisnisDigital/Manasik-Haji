@@ -61,18 +61,22 @@
    </form>
    <form id="contest-recovery" class="contestSuccess" hidden>
     <h2 id="recovery-title" tabindex="-1">Masuk ke kontes</h2>
-    <p id="recovery-help">Sesi belum ditemukan. Buka link masuk pribadi atau klik Masuk di browser sebelumnya. Untuk pindah, pilih Link → Pindah browser di halaman afiliasi.</p>
-    <button type="button" id="contest-retry" class="contestSuccessButton">Coba masuk lagi</button>
+    <p id="recovery-help">Belum ada sesi di browser ini. Gunakan akun pembeli atau link masuk pribadi.</p>
+    <button type="button" id="contest-buyer" class="contestSuccessButton" hidden>Masuk dengan data pembelian</button>
+    <a id="contest-member" class="contestSuccessButton" href="https://autojualan.biz.id/?member=required&amp;tujuan=autojualan&amp;kontes=1">Masuk sebagai pembeli</a>
     <p id="recovery-status" role="alert" hidden></p>
-    <details id="contest-private">
-     <summary>Tempel link masuk pribadi</summary>
-     <label for="contest-link">Tempel tautan lengkap</label>
-     <input type="password" id="contest-link" required autocomplete="off" spellcheck="false" maxlength="512">
+    <div id="contest-private">
+     <label for="contest-link">Punya link masuk pribadi?</label>
+     <input type="password" id="contest-link" required autocomplete="off" spellcheck="false" maxlength="512" placeholder="Tempel link masuk di sini">
      <button type="submit" class="contestSubmit">Masuk dengan link</button>
+    </div>
+    <details id="contest-switch">
+     <summary>Tidak punya link masuk?</summary>
+     <p>Di browser yang masih masuk, buka Link → Pindah browser. Salin link pribadi dan buka di sini dalam 15 menit.</p>
+     <button type="button" id="contest-copy" class="contestBack">Salin halaman kontes untuk browser lama</button>
+     <p id="copy-status" role="status" hidden></p>
+     <p>Jika semua sesi sudah berakhir dan kamu tidak punya link pribadi, minta pemulihan akses ke admin.</p>
     </details>
-    <button type="button" id="contest-copy" class="contestBack">Salin halaman kontes untuk browser lama</button>
-    <p id="copy-status" role="status" hidden></p>
-    <a id="contest-member" class="contestBack" href="https://autojualan.biz.id/?member=required&amp;tujuan=autojualan&amp;kontes=1">Masuk sebagai pembeli</a>
     <button id="contest-back" class="contestBack" type="button">Belum pernah masuk? Daftar gratis</button>
    </form>
    <section id="contest-accept" class="contestSuccess" hidden>
