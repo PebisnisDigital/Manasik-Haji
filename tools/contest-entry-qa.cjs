@@ -51,8 +51,14 @@ for(const scenario of ['paid','paid-register','paid-form','kulwa','kulwa-login',
  }
  if(scenario==='duplicate'){
   await page.waitForSelector('#contest-copy');
+  assert.match(await page.textContent('#recovery-help'),/tidak perlu daftar ulang/);
+  assert.match(await page.textContent('#contest-back'),/Perbaiki data/);
   assert.equal(await page.isVisible('#contest-link'),false);
   assert.equal(posts.length,2);
+  await page.click('#contest-retry');
+  await page.waitForSelector('#recovery-status:not([hidden])');
+  assert.deepEqual(posts.at(-1),{use_session:true,referral_code:'ABC'});
+  assert.match(await page.textContent('#contest-back'),/Perbaiki data/);
   await page.context().grantPermissions(['clipboard-read','clipboard-write']);
   await page.click('#contest-copy');
   await page.waitForSelector('#copy-status:not([hidden])');
@@ -63,6 +69,48 @@ for(const scenario of ['paid','paid-register','paid-form','kulwa','kulwa-login',
  if(scenario.endsWith('-register'))assert.deepEqual(posts,[{use_session:true,referral_code:'ABC'}]);
  if(scenario==='buyer-login')assert.equal(posts.length,2);
  console.log('PASS',scenario);await page.close();
+}
+{
+ const page=await browser.newPage({viewport:{width:360,height:740}});
+ page.setDefaultTimeout(5000);
+ const token='a'.repeat(64),origin='https://autojualan.biz.id',calls=[];
+ await page.context().grantPermissions(['clipboard-read','clipboard-write']);
+ await page.route('**/*',async route=>{
+  const req=route.request(),url=new URL(req.url()),path=url.pathname;
+  if(url.origin!==origin)return route.abort();
+  if(path.startsWith('/api/')){
+   calls.push(path);
+   if(path.endsWith('contest-transfer'))return route.fulfill({json:{token}});
+   if(path.endsWith('contest-accept')){
+    assert.deepEqual(req.postDataJSON(),{token});
+    return route.fulfill({json:{ok:true,next:'/affiliasi'}});
+   }
+   if(req.postDataJSON().use_session)return route.fulfill({status:409,json:{}});
+   return route.fulfill({json:{ok:true,next:'/affiliasi'}});
+  }
+  if(path==='/affiliasi')return route.fulfill({body:'OK'});
+  const file='dist'+(path==='/50juta'?'/kontes.html':path);
+  if(fs.existsSync(file)&&fs.statSync(file).isFile())return route.fulfill({path:file});
+  return route.abort();
+ });
+ await page.goto(origin+'/50juta',{waitUntil:'domcontentloaded'});
+ await page.click('#contest-open');await page.fill('#contest-name','Uji Contoh');
+ await page.fill('#contest-email','uji@example.invalid');await page.fill('#contest-phone','081234567890');
+ await page.evaluate(()=>Object.defineProperty(document,'cookie',{get(){return ''},set(){},configurable:true}));
+ await page.click('#contest-submit');await page.waitForSelector('#contest-status:not([hidden])');
+ assert.match(await page.textContent('#contest-status'),/cookie/);assert.equal(calls.length,1);
+ await page.evaluate(()=>{delete document.cookie;});
+ await page.click('#contest-submit');
+ await page.click('.contestTransfer summary');await page.click('.contestTransfer button');
+ await page.waitForFunction(()=>document.querySelector('.contestTransfer [role=status]').textContent.includes('tersalin'));
+ const url=await page.evaluate(()=>navigator.clipboard.readText());
+ assert.equal(url,origin+'/50juta#pindah='+token);
+ await page.goto(origin+'/affiliasi');await page.goto(url,{waitUntil:'domcontentloaded'});
+ await page.waitForSelector('#accept-title');
+ assert.equal(page.url(),origin+'/50juta');assert.equal(calls.length,3);
+ await page.click('#accept-button');await page.waitForURL('**/affiliasi');
+ assert.equal(calls.length,4);await page.close();
+ console.log('PASS cookie check, transfer copy, fragment scrub and explicit acceptance');
 }
 }finally{await browser.close();}
 })().catch(e=>{console.error(e.message);process.exitCode=1});

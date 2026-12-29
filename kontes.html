@@ -61,20 +61,26 @@
    </form>
    <form id="contest-recovery" class="contestSuccess" hidden>
     <h2 id="recovery-title" tabindex="-1">Masuk ke kontes</h2>
-    <p id="recovery-help">Belum pernah masuk setelah ikut kulwa? Daftar gratis dengan data kulwa yang sama.</p>
-    <button id="contest-back" class="contestSuccessButton" type="button">Daftar gratis atau perbaiki data</button>
-    <p>Sudah pernah masuk? Buka halaman kontes di browser yang kamu pakai sebelumnya, lalu klik Masuk.</p>
-    <button type="button" id="contest-copy" class="contestBack">Salin link halaman kontes</button>
-    <p id="copy-status" role="status" hidden></p>
-    <a id="contest-member" class="contestBack" href="https://autojualan.biz.id/?member=required&amp;tujuan=autojualan&amp;kontes=1">Masuk sebagai pembeli</a>
+    <p id="recovery-help">Sesi belum ditemukan. Buka link masuk pribadi atau klik Masuk di browser sebelumnya. Untuk pindah, pilih Link → Pindah browser di halaman afiliasi.</p>
+    <button type="button" id="contest-retry" class="contestSuccessButton">Coba masuk lagi</button>
+    <p id="recovery-status" role="alert" hidden></p>
     <details id="contest-private">
-     <summary>Punya Magic Link pribadi?</summary>
+     <summary>Tempel link masuk pribadi</summary>
      <label for="contest-link">Tempel tautan lengkap</label>
      <input type="password" id="contest-link" required autocomplete="off" spellcheck="false" maxlength="512">
-     <button type="submit" class="contestSubmit">Masuk dan ikut kontes</button>
+     <button type="submit" class="contestSubmit">Masuk dengan link</button>
     </details>
-    <p id="recovery-status" role="alert" hidden></p>
+    <button type="button" id="contest-copy" class="contestBack">Salin halaman kontes untuk browser lama</button>
+    <p id="copy-status" role="status" hidden></p>
+    <a id="contest-member" class="contestBack" href="https://autojualan.biz.id/?member=required&amp;tujuan=autojualan&amp;kontes=1">Masuk sebagai pembeli</a>
+    <button id="contest-back" class="contestBack" type="button">Belum pernah masuk? Daftar gratis</button>
    </form>
+   <section id="contest-accept" class="contestSuccess" hidden>
+    <h2 id="accept-title" tabindex="-1">Masuk di browser ini?</h2>
+    <p>Gunakan hanya link yang kamu buat sendiri di halaman afiliasi. Link berlaku satu kali.</p>
+    <button type="button" id="accept-button" class="contestSuccessButton">Masuk ke afiliasi</button>
+    <p role="alert" id="accept-message" hidden></p>
+   </section>
    <section id="contest-success" class="contestSuccess" aria-labelledby="contest-success-title" hidden>
     <p id="contest-preview-label" class="contestPreviewLabel" hidden>PRATINJAU · Tidak ada pendaftaran yang dibuat.</p>
     <h2 id="contest-success-title" tabindex="-1">Pendaftaran berhasil!</h2>

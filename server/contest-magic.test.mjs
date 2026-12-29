@@ -140,3 +140,26 @@ test('contest purchase issues a fresh invoice cookie only after a matching pendi
   assert.ok(denied.status>=400);assert.equal(denied.headers['Set-Cookie'],undefined);
  }
 });
+
+test('browser transfer requires a session and returns a separate one-time token',async()=>{
+ const cookie='manasik_registration='+secret;
+ for(const [body,headers] of [[{},{}],[synthetic,{cookie}],[{},{cookie:cookie+'; '+cookie}],[{},{cookie,origin:'https://other.invalid'}]]){
+  const denied=await request('contest-transfer',body,[],headers);
+  assert.ok(denied.status>=400);assert.equal(denied.calls.length,0);
+ }
+ const issue=await request('contest-transfer',{},[{status:'issued',token,secret}],{cookie});
+ assert.deepEqual(issue.body,{token});assert.equal(issue.headers['Set-Cookie'],undefined);
+ assert.equal(issue.calls[0].body.secret,secret);assert.equal(issue.calls[0].body.token,null);
+ const leak=await request('contest-transfer',{},[{status:'issued',token:secret}],{cookie});
+ assert.equal(leak.status,403);assert.equal(leak.body.token,undefined);
+});
+test('transfer acceptance never echoes a session or accepts a destination from the client',async()=>{
+ const ok=await request('contest-accept',{token},[{status:'accepted',secret,next:'/member-area'}]);
+ assert.deepEqual(ok.body,{ok:true,next:'/affiliasi'});
+ assert.equal(ok.headers['Set-Cookie'],'manasik_registration='+secret+'; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=31536000');
+ for(const response of [{status:'accepted',secret:token},{status:'denied'},{status:'signed_in'},{status:'limited'}]){
+  const invalid=await request('contest-accept',{token},[response]);
+  assert.ok(invalid.status>=400);assert.equal(invalid.headers['Set-Cookie'],undefined);
+ }
+ assert.equal((await request('contest-accept',{token,next:'/member-area'},[])).status,400);
+});

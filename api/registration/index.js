@@ -20,7 +20,7 @@ export default async function handler(req,res){
   return res.status(503).send('Link grup Kontes 50 Juta belum tersedia. Coba lagi nanti atau hubungi admin.');
  }
  const op=req.method==='GET'&&!path?'get':req.method==='POST'?(path||'create'):'';
- if(!['get','create','report','magic-link','redeem','qris-create','qris-check','coupon','affiliate','affiliate-request','affiliate-save','affiliate-withdraw','affiliate-bank-save','affiliate-proof','affiliate-notification-read','affiliate-follow-up','affiliate-network','lookup','resume','progress-get','progress-save','support-group','affiliate-signup','affiliate-verify','contest-checkout','contest-redeem','admin-entry','admin-exit','logout'].includes(op))return reply(405,{error:'Metode tidak tersedia.'});
+ if(!['get','create','report','magic-link','redeem','qris-create','qris-check','coupon','affiliate','affiliate-request','affiliate-save','affiliate-withdraw','affiliate-bank-save','affiliate-proof','affiliate-notification-read','affiliate-follow-up','affiliate-network','lookup','resume','progress-get','progress-save','support-group','affiliate-signup','affiliate-verify','contest-checkout','contest-redeem','contest-transfer','contest-accept','admin-entry','admin-exit','logout'].includes(op))return reply(405,{error:'Metode tidak tersedia.'});
  if(req.method==='POST'&&(req.headers.origin!=='https://'+req.headers.host||!String(req.headers['content-type']).startsWith('application/json')))return reply(403,{error:'Permintaan tidak diizinkan.'});
  if(op==='admin-entry'||op==='admin-exit')return adminMemberEntry(req,res,op);
  // The member cookie is HttpOnly. End this browser session independently
@@ -35,6 +35,27 @@ export default async function handler(req,res){
  const key=process.env.VITE_SUPABASE_PUBLISHABLE_KEY,url=process.env.VITE_SUPABASE_URL,cap=process.env.HAJJI_TICKET_GATEWAY;
  if(!key||!url||!cap)return reply(503,{error:'Layanan pendaftaran belum dikonfigurasi.'});
  const secret=String(req.headers.cookie??'').split(';').map(s=>s.trim()).find(s=>s.startsWith('manasik_registration='))?.slice(21)??'';
+ if(op==='contest-transfer'||op==='contest-accept'){
+  const issue=op==='contest-transfer',valid=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
+  if(String(req.headers.cookie??'').split(';').filter(s=>s.trim().startsWith('manasik_registration=')).length>1||
+    (secret&&!valid(secret))||(issue&&!secret))return reply(403,{error:'Sesi tidak aktif.'});
+  if(issue?Object.keys(data).length!==0:(!valid(data.token)||Object.keys(data).length!==1))return reply(400,{error:'Link tidak valid.'});
+  try{
+   const response=await fetch(url+'/rest/v1/rpc/autojualan_contest_browser_transfer',{method:'POST',
+    headers:{apikey:key,'Content-Type':'application/json'},signal:AbortSignal.timeout(9000),
+    body:JSON.stringify({k:cap,ip,secret,token:issue?null:data.token})});
+   if(!response.ok)throw Error();
+   const r=await response.json();
+   if(r.status==='limited')return reply(429,{error:'Tunggu sebentar sebelum mencoba lagi.'});
+   if(r.status==='signed_in')return reply(409,{error:'Browser ini sudah masuk. Keluar dulu jika ingin berganti akun.'});
+   if(issue&&r.status==='issued'&&valid(r.token)&&r.token!==secret)return reply(200,{token:r.token});
+   if(!issue&&r.status==='accepted'&&valid(r.secret)&&r.secret!==data.token&&r.secret!==secret){
+    res.setHeader('Set-Cookie','manasik_registration='+r.secret+'; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=31536000');
+    return reply(200,{ok:true,next:'/affiliasi'});
+   }
+   return reply(403,{error:issue?'Buka halaman afiliasi dengan sesi kontes aktif.':'Link sudah dipakai atau kedaluwarsa. Buat link baru di browser yang masih masuk.'});
+  }catch{return reply(503,{error:'Koneksi gagal. Coba lagi.'});}
+ }
  if(op==='contest-checkout'){
   if(!/^[a-f0-9]{64}$/.test(secret)||String(req.headers.cookie).split(';').filter(s=>s.trim().startsWith('manasik_registration=')).length!==1)
    return reply(409,{error:'Sesi berubah. Muat ulang halaman.'});

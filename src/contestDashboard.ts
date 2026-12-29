@@ -1,3 +1,4 @@
+import {mountContestTransfer} from './contestTransfer.ts';
 import {mountDirectReferrals} from './directReferrals.ts';
 import {logoutButton} from './memberLogout.ts';
 import {promoChannels,promoTexts,type PromoChannel,type PromoGoal} from './affiliatePromotions.ts';
@@ -85,6 +86,7 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
   </div>
  </section>`;
  data.prepend(group);
+ if(location.pathname==='/affiliasi'&&!body.classList.contains('affiliateEmbedded'))mountContestTransfer($('aj-link'));
  const footer=document.createElement('footer');footer.id='ajFooter';
  const nav=document.createElement('nav');nav.setAttribute('aria-label','Menu afiliasi');
  const links=pages.map(page=>{
