@@ -99,3 +99,6 @@ html body .city-activation .autojualanContent button.autoConnect.autoDisconnect 
 html body #city-dialog .city-activation .autojualanContent button.autoSecondary{background:#fff!important;color:#141414!important;border:1px solid #bdbdbd!important}
 html body #city-dialog .city-activation .autojualanContent .autoStepTitle{color:#141414}
 html body #city-dialog .city-activation .autojualanContent .autoCardDescription{color:#444}
+
+/* Use the provider's native 256px QR rather than downsampling it in the city dialog. */
+.city-activation .autoQr img{width:min(256px,100%);height:auto;image-rendering:pixelated}

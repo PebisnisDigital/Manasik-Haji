@@ -62,14 +62,14 @@ describe('city activation office adapter', () => {
     expect(['facebook', 'ig', '', null, undefined].some(isCityActivationPlatform)).toBe(false);
   });
 
-  it('opens the authenticated production panel with WA preference and no implicit QR resume', async () => {
+  it('opens the authenticated production panel with WA preference and same-browser QR resume', async () => {
     const onStateChange = vi.fn();
     const activation = mountCityActivation(host as unknown as HTMLElement, { onStateChange });
     await activation.open('whatsapp');
     expect(auth).toHaveBeenCalledTimes(1);
     expect(factory).toHaveBeenCalledWith(expect.objectContaining({ lobby: true }));
     expect(setPreferredPlatform).toHaveBeenCalledWith('whatsapp');
-    expect(refresh).toHaveBeenCalledWith(false);
+    expect(refresh).toHaveBeenCalledWith(true);
     expect(texts(host)).toContain('Bu Salma · Status WhatsApp');
     expect(openCodes).not.toHaveBeenCalled();
     onActivationChange?.();
@@ -89,8 +89,16 @@ describe('city activation office adapter', () => {
     expect(factory).toHaveBeenCalledTimes(1);
     expect(clear).toHaveBeenCalledTimes(2);
     expect(setPreferredPlatform.mock.calls).toEqual([['whatsapp'], ['threads'], [undefined]]);
-    expect(refresh.mock.calls).toEqual([[false], [false], [false]]);
+    expect(refresh.mock.calls).toEqual([[true], [false], [true]]);
     expect(texts(host)).toContain('Kantor AUTOJUALAN');
+  });
+
+  it('resumes an existing WA QR on a same-office refresh without creating another panel', async () => {
+    const activation = mountCityActivation(host as unknown as HTMLElement);
+    await activation.open('whatsapp');
+    await activation.refresh();
+    expect(factory).toHaveBeenCalledTimes(1);
+    expect(refresh.mock.calls).toEqual([[true], [true]]);
   });
 
   it('opens the authenticated Instagram connection UI without implicit authorization', async () => {

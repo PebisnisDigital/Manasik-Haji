@@ -48,7 +48,8 @@ function button(text: string, className: string, onClick: () => void) {
  * The city is presentation only: all actual member actions go through the
  * existing authenticated AUTOJUALAN activation UI and its production API.
  * Opening an office is deliberately not a connection, authorization or
- * publishing action. In particular, no pending WhatsApp QR is polled on entry.
+ * publishing action. An existing WhatsApp session in the same authenticated
+ * browser is resumed just like in the District; no new session is created.
  */
 export function mountCityActivation(host: HTMLElement, options: CityActivationOptions = {}) {
   let content: ReturnType<typeof threadsContent> | undefined;
@@ -131,9 +132,10 @@ export function mountCityActivation(host: HTMLElement, options: CityActivationOp
       panel.replaceChildren(content.body);
     }
     content.setPreferredPlatform(platform);
-    // Do not resume QR polling until member explicitly chooses Lanjutkan QR.
-    // Existing Threads OAuth return/status checks remain available.
-    await content.refresh(false);
+    // Resume an already-authorized WhatsApp QR from this browser, exactly as
+    // the District does. threadsContent checks pending + resumable and never
+    // starts a fresh session without explicit member consent.
+    await content.refresh(platform === 'whatsapp' || platform === undefined);
   }
 
   function close() {
@@ -149,7 +151,7 @@ export function mountCityActivation(host: HTMLElement, options: CityActivationOp
   async function refresh() {
     if (!opened) return;
     if (!verified || !content) return open(selected);
-    await content.refresh(false);
+    await content.refresh(selected === 'whatsapp' || selected === undefined);
   }
 
   return { open, close, refresh };
