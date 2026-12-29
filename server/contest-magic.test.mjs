@@ -163,3 +163,37 @@ test('transfer acceptance never echoes a session or accepts a destination from t
  }
  assert.equal((await request('contest-accept',{token,next:'/member-area'},[])).status,400);
 });
+
+test('authenticated contest checkout profile exposes only its own canonical identity',async()=>{
+ const cookie='manasik_registration='+secret;
+ const profile={...role,registration:{...role.registration,email:synthetic.email,phone:synthetic.phone},affiliate:{member_id:role.registration.id,eligible:true,coupon_code:'OWN',wallet:{earned:50000},buyers:[{name:'private buyer'}]}};
+ const r=await request('affiliate',{view:'checkout-profile'},[profile],{cookie});
+ assert.equal(r.status,200);
+ assert.deepEqual(r.body,{registration:{id:role.registration.id,...synthetic},coupon:'OWN'});
+ assert.equal(r.calls[0].body.secret,secret);
+ assert.equal(r.headers['Set-Cookie'],undefined);
+ for(const invalid of [{...profile,memberAreaAccess:'paid'},{...profile,registration:{...profile.registration,access_suspended:true}},{...profile,registration:{...profile.registration,status:'pending'}},{...profile,affiliate:{...profile.affiliate,member_id:'HJ-BBBBBBBBBBBB'}},{...profile,affiliate:{...profile.affiliate,eligible:false}}]){
+  const denied=await request('affiliate',{view:'checkout-profile'},[invalid],{cookie});
+  assert.equal(denied.status,403);assert.equal(denied.body.registration,undefined);
+ }
+ for(const headers of [{},{cookie:cookie+'; '+cookie},{cookie,origin:'https://example.invalid'}]){
+  const denied=await request('affiliate',{view:'checkout-profile'},[],headers);
+  assert.equal(denied.status,403);assert.equal(denied.calls.length,0);
+ }
+});
+
+test('guest checkout has its own invoice-only cookie, no member access or account cookie',async()=>{
+ const payload={guestInvoice:true,registration:{id:role.registration.id,program:'hajj',status:'pending',access_suspended:false},ticket:{amount:107000},invoice_token:token};
+ const r=await request('contest-guest-checkout',synthetic,[payload]);
+ assert.equal(r.status,200);assert.equal(r.body.guestInvoice,true);assert.equal(r.body.invoice_token,undefined);
+ assert.match(r.headers['Set-Cookie'],/^autojualan_guest_invoice=[a-f0-9]{64}; HttpOnly; Secure; SameSite=Strict/);
+ assert.doesNotMatch(r.headers['Set-Cookie'],/manasik_registration/);
+ assert.match(r.calls[0].url,/autojualan_contest_guest_checkout$/);
+ assert.equal(r.calls[0].body.op,'create');
+ const get=await request('contest-guest-get',{},[{...payload,invoice_token:undefined}],{cookie:'autojualan_guest_invoice='+token});
+ assert.equal(get.status,200);assert.equal(get.headers['Set-Cookie'],undefined);assert.equal(get.calls[0].body.secret,token);
+ for(const bad of [{},{cookie:'manasik_registration='+token},{cookie:'autojualan_guest_invoice='+token+'; autojualan_guest_invoice='+token}]){
+  const denied=await request('contest-guest-get',{},[],bad);assert.equal(denied.status,403);
+ }
+ const bad=await request('contest-guest-checkout',synthetic,[{failure:'review'}]);assert.equal(bad.status,409);assert.equal(bad.headers['Set-Cookie'],undefined);
+});

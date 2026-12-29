@@ -864,3 +864,29 @@ test('50juta canonical contest preserves legacy referral codes and activation fl
  }finally{for(const k of keys)if(old[k]===undefined)delete process.env[k];else process.env[k]=old[k];}
 });
 
+
+import {contestCheckoutProfile,canRecoverOwnReferral,applyCheckoutIdentity} from '../src/contestCheckoutProfile.js';
+test('active contest checkout uses canonical identity and scoped invalid-link recovery',()=>{
+ const id='HJ-111111111111', registration={id,name:'Original Name',email:'TEST@example.invalid',phone:'081234567890'};
+ const profile=contestCheckoutProfile({registration,coupon:'OWN'},id);
+ assert.deepEqual(profile.identity,{name:'Original Name',email:'test@example.invalid',phone:'081234567890'});
+ assert.throws(()=>contestCheckoutProfile({registration,coupon:'OWN'},'HJ-222222222222'));
+ const bad=new Error('Link affiliate tidak aktif atau tidak valid.');
+ assert.equal(canRecoverOwnReferral({profile,code:null,ref:'OLD-LINK',error:bad}),true);
+ assert.equal(canRecoverOwnReferral({profile,code:'MANUAL',ref:'OLD-LINK',error:bad}),false);
+ assert.equal(canRecoverOwnReferral({profile,code:null,ref:'OLD-LINK',error:new Error('NETWORK')}),false);
+ const elements=new Map(['full-name','email','whatsapp','contest-checkout-account'].map(key=>[key,{value:'wrong',readOnly:false}]));
+ const doc={getElementById:id=>elements.get(id)};
+ applyCheckoutIdentity(doc,profile.identity);
+ assert.equal(elements.get('full-name').value,'Original Name');
+ assert.equal(elements.get('full-name').readOnly,true);
+ assert.equal(elements.get('contest-checkout-account').hidden,false);
+ applyCheckoutIdentity(doc,null);
+ assert.equal(elements.get('full-name').value,'');
+ assert.equal(elements.get('full-name').readOnly,false);
+ assert.equal(elements.get('contest-checkout-account').hidden,true);
+ const js=fs.readFileSync(new URL('../src/checkout.js',import.meta.url),'utf8');
+ assert.match(js,/guestUpgrade \? '\/contest-guest-checkout'/);
+ assert.match(js,/r.status === 'approved' && data.guestInvoice/);
+ assert.match(js,/staleGuestReferral && !guestUpgrade/);
+});

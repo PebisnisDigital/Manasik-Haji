@@ -1,0 +1,64 @@
+-- All fixtures are rolled back by this explicit subtransaction.
+DO $test$ DECLARE
+ k text:=hajji_ticket_private.random_token(); ip text:='guest-qa-'||gen_random_uuid()::text;
+ tag text; client jsonb; inviter_id text; inviter_token text; qr_client jsonb; qr_id text; qr_offer jsonb; qr_token text; reserved jsonb; created jsonb; p jsonb; invoice jsonb; again jsonb;
+ buyer_id text; bank text; amount int; offer jsonb; tok text; original_name text; member_token text; old_secret text;
+ BEGIN
+  BEGIN
+   UPDATE hajji_ticket_private.settings SET gateway_hash=hajji_ticket_private.hash(k) WHERE id;
+   UPDATE hajji_ticket_private.referral_settings SET enabled=true,free_commission_percent=30,commission_percent=50 WHERE id;
+   SELECT value->>'id' INTO bank FROM jsonb_array_elements(hajji_ticket_private.gateway(k,'get','',ip,'{}')->'ticket'->'bank_options') LIMIT 1;
+   tag:=replace(gen_random_uuid()::text,'-','');
+   original_name:='QA Original';
+   client:=jsonb_build_object('name',original_name,'email',tag||'@example.invalid','phone','628'||lpad((floor(random()*1e10)::bigint)::text,10,'0'));
+   created:=hajji_ticket_private.affiliate_register_auto(k,ip,client);
+   member_token:=created->>'secret';
+   buyer_id:=hajji_ticket_private.gateway(k,'get',member_token,ip,'{}')#>>'{registration,id}';
+   IF buyer_id IS NULL THEN RAISE EXCEPTION 'QA signup not created'; END IF;
+   UPDATE hajji_ticket_private.affiliate_members SET parent_coupon_code='MAUCUAN' WHERE registration_id=buyer_id;
+   offer:=hajji_ticket_private.quote_coupon(buyer_id);
+   amount:=(offer->>'amount')::int;
+   IF hajji_ticket_private.gateway(k,'lookup','',ip,client||jsonb_build_object('name','Different name'))->>'lookup' IS DISTINCT FROM 'review' THEN RAISE EXCEPTION 'Guest duplicate not routed to checkout'; END IF;
+   p:=client||jsonb_build_object('name','Different name','consent',true,'program','hajj','method','transfer','bank_id',bank,'coupon',buyer_id,'expected_amount',amount);
+   IF hajji_ticket_private.contest_guest_checkout(k,'create','',ip,p||jsonb_build_object('phone','081111111111'))->>'failure' IS DISTINCT FROM 'review' THEN RAISE EXCEPTION 'Wrong contacts accepted'; END IF;
+   invoice:=hajji_ticket_private.contest_guest_checkout(k,'create','',ip,p);
+   IF invoice#>>'{registration,id}' IS DISTINCT FROM buyer_id OR invoice#>>'{registration,status}' IS DISTINCT FROM 'pending' OR invoice->>'guestInvoice' IS DISTINCT FROM 'true' THEN RAISE EXCEPTION 'Invoice creation failed: %',invoice->>'failure'; END IF;
+   tok:=invoice->>'invoice_token';
+   IF tok IS NULL OR invoice->>'secret' IS NOT NULL OR invoice#>>'{registration,email}' IS NOT NULL OR invoice#>>'{registration,phone}' IS NOT NULL THEN RAISE EXCEPTION 'Guest token or profile redaction wrong'; END IF;
+   IF NOT EXISTS(SELECT 1 FROM hajji_ticket_private.registrations r WHERE r.id=buyer_id AND r.name=original_name AND r.email=client->>'email' AND r.phone=client->>'phone') THEN RAISE EXCEPTION 'Original identity altered'; END IF;
+   IF (SELECT count(*) FROM hajji_ticket_private.registrations WHERE email=client->>'email')<>1 THEN RAISE EXCEPTION 'Duplicate member'; END IF;
+   IF (SELECT self_commission FROM hajji_ticket_private.contest_purchases WHERE registration_id=buyer_id)<>amount*30/100 THEN RAISE EXCEPTION 'Own commission snapshot incorrect'; END IF;
+   IF hajji_ticket_private.contest_self_earned(buyer_id)<>0 THEN RAISE EXCEPTION 'Earned before payment'; END IF;
+   again:=hajji_ticket_private.contest_guest_checkout(k,'create','',ip,p);
+   IF again#>>'{registration,id}' IS DISTINCT FROM buyer_id OR again#>>'{registration,checkout_expires_at}' IS DISTINCT FROM invoice#>>'{registration,checkout_expires_at}' THEN RAISE EXCEPTION 'Duplicate invoice'; END IF;
+   IF hajji_ticket_private.gateway(k,'get',tok,ip,'{}')#>>'{registration,id}' IS NOT NULL THEN RAISE EXCEPTION 'Guest token authorized member'; END IF;
+   IF hajji_ticket_private.contest_guest_checkout(k,'get',tok,ip,'{}')#>>'{registration,id}' IS DISTINCT FROM buyer_id THEN RAISE EXCEPTION 'Guest invoice lookup failed'; END IF;
+   IF hajji_ticket_private.contest_guest_checkout(k,'get',hajji_ticket_private.random_token(),ip,'{}')->>'failure' IS DISTINCT FROM 'review' THEN RAISE EXCEPTION 'Unrelated token accepted'; END IF;
+   invoice:=hajji_ticket_private.contest_guest_checkout(k,'report',tok,ip,jsonb_build_object('invoice_id',buyer_id,'invoice_until',invoice#>>'{registration,checkout_expires_at}'));
+   IF invoice#>>'{registration,status}' IS DISTINCT FROM 'reported' THEN RAISE EXCEPTION 'Report failed'; END IF;
+   IF hajji_ticket_private.contest_self_earned(buyer_id)<>0 THEN RAISE EXCEPTION 'Report paid commission'; END IF;
+   UPDATE hajji_ticket_private.registrations SET status='approved',approved=now() WHERE registrations.id=buyer_id;
+   UPDATE hajji_ticket_private.registrations SET status='approved' WHERE registrations.id=buyer_id;
+   IF hajji_ticket_private.contest_self_earned(buyer_id)<>amount*30/100 THEN RAISE EXCEPTION 'Paid award wrong'; END IF;
+   IF hajji_ticket_private.gateway(k,'get',tok,ip,'{}')#>>'{registration,id}' IS NOT NULL THEN RAISE EXCEPTION 'Approved guest token became member'; END IF;
+   IF hajji_ticket_private.contest_guest_checkout(k,'create','',ip,p)->>'failure' IS DISTINCT FROM 'review' THEN RAISE EXCEPTION 'Second upgrade accepted'; END IF;
+   IF hajji_ticket_private.gateway(k,'lookup','',ip,client)->>'lookup' IS DISTINCT FROM 'review' THEN RAISE EXCEPTION 'Contact-only approved login'; END IF;
+   -- QRIS reserve is transaction-local only. No external payment provider is called.
+   inviter_id:=buyer_id;
+   tag:=replace(gen_random_uuid()::text,'-','');
+   qr_client:=jsonb_build_object('name','QA QRIS','email',tag||'@example.invalid','phone','628'||lpad((floor(random()*1e10)::bigint)::text,10,'0'),'referral_code',inviter_id);
+   created:=hajji_ticket_private.affiliate_register_auto(k,ip||'-qr',qr_client);
+   qr_id:=hajji_ticket_private.gateway(k,'get',created->>'secret',ip,'{}')#>>'{registration,id}';
+   UPDATE hajji_ticket_private.affiliate_members SET parent_coupon_code='MAUCUAN' WHERE registration_id=qr_id;
+   qr_offer:=hajji_ticket_private.quote_coupon(qr_id);
+   invoice:=hajji_ticket_private.contest_guest_checkout(k,'create','',ip,qr_client||jsonb_build_object('consent',true,'program','hajj','method','qris','coupon',qr_id,'expected_amount',(qr_offer->>'amount')::int));
+   IF invoice#>>'{registration,id}' IS DISTINCT FROM qr_id THEN RAISE EXCEPTION 'QRIS guest invoice failure: %',invoice->>'failure'; END IF;
+   qr_token:=invoice->>'invoice_token';
+   reserved:=hajji_ticket_private.qris_gateway(k,'reserve',qr_token,'{}');
+   IF reserved->>'registration_id' IS DISTINCT FROM qr_id OR (reserved->>'amount')::int IS DISTINCT FROM (qr_offer->>'amount')::int THEN RAISE EXCEPTION 'QRIS scoped reserve failed'; END IF;
+   IF NOT EXISTS(SELECT 1 FROM hajji_ticket_private.contest_purchases c JOIN hajji_ticket_private.registrations r ON r.id=c.registration_id WHERE c.registration_id=qr_id AND c.locked_inviter_id=inviter_id AND r.referrer_id=inviter_id AND r.referral_commission=(qr_offer->>'amount')::int*50/100 AND c.self_commission=(qr_offer->>'amount')::int*30/100) THEN RAISE EXCEPTION 'Inviter commission not protected'; END IF;
+   RAISE EXCEPTION USING errcode='ZX072';
+  EXCEPTION WHEN SQLSTATE 'ZX072' THEN NULL;
+  END;
+  IF EXISTS(SELECT 1 FROM hajji_ticket_private.registrations r WHERE r.id=buyer_id) THEN RAISE EXCEPTION 'QA rows persisted'; END IF;
+ END $test$;

@@ -8,6 +8,7 @@ import { manualInvoicePrices } from './manualInvoicePrices.js';
 import { landingReferral } from './landingReferral.js';
 import { renderCheckoutOffer } from './checkoutOfferDisplay.js';
 import { requestRegistrationConsent } from './checkoutConsent.js';
+import { contestCheckoutProfile, canRecoverOwnReferral, applyCheckoutIdentity } from './contestCheckoutProfile.js';
 
 const el = (id) => document.getElementById(id);
 const dialog = el('checkout');
@@ -62,6 +63,9 @@ let ticket,
   quote,
   manualCoupon = null,
   contestBuyer = null,
+  contestIdentity = null,
+  guestInvoice = false,
+  staleGuestReferral = null,
   activeId,
   loading,
   busy = false,
@@ -108,13 +112,17 @@ if(priceCountdown){
 
 async function request(action, body, credentials = 'same-origin') {
   const version = revision;
+  if (guestInvoice && ['', '/report', '/qris-create', '/qris-check'].includes(action)) {
+    action = '/contest-guest-' + (action ? action.slice(1) : 'get');
+    body ??= {};
+  }
   const response = await fetch('/api/registration' + action, {
     method: body ? 'POST' : 'GET',
     credentials,
     cache: 'no-store',
     headers: body ? { 'Content-Type': 'application/json' } : {},
     body: body ? JSON.stringify(body) : undefined,
-    signal: timeoutSignal(action.startsWith('/qris') ? 30000 : 12000),
+    signal: timeoutSignal(action.includes('qris-') ? 30000 : 12000),
   });
   const data = await response.json();
   if (body && version !== revision) throw Error('Checkout telah ditutup.');
@@ -150,15 +158,30 @@ function clearOfferDisplay(caption = 'Harga belum tersedia. Muat ulang penawaran
 }
 async function loadSettings(code = manualCoupon) {
   // Independent reads: the quote contains no participant data and creates no order.
-  const [data, quoted] = await Promise.all([
+  const [data, quoteResult] = await Promise.all([
     request(''),
-    request('/coupon', code === null ? { reward_ref: ref } : { code }),
+    request('/coupon', code === null ? { reward_ref: ref } : { code })
+      .then(value => ({value}), error => ({error})),
   ]);
   // Contest sessions intentionally return a limited profile. Read public
   // payment options without changing the authenticated browser session.
   const buyer = data.memberAreaAccess === 'affiliate_only' &&
     data.registration?.program === 'affiliate_only' && data.registration.status === 'affiliate_only' &&
     data.registration.access_suspended === false ? data.registration.id : null;
+  const profile = buyer ? contestCheckoutProfile(await request('/affiliate', {view:'checkout-profile'}), buyer) : null;
+  let quoted = quoteResult.value;
+  let stale = null;
+  if (quoteResult.error) {
+    // An outdated or mistyped affiliate URL must not make a signed-in buyer
+    // re-register. Preserve valid third-party links and explicitly applied coupons.
+    if (canRecoverOwnReferral({profile, code, ref, error:quoteResult.error})) {
+      quoted = await request('/coupon', {code:profile.coupon});
+      if (quoted.coupon?.referrer_id !== buyer) throw Error('Kupon akun sendiri belum tersedia. Buka halaman afiliasi Anda.');
+    } else if (!buyer && code === null && ref && ['Link affiliate tidak aktif atau tidak valid.','Link affiliate tidak valid.'].includes(quoteResult.error.message)) {
+      quoted = await request('/coupon', {code:'MAUCUAN'});
+      stale = ref;
+    } else throw quoteResult.error;
+  }
   const own = Boolean(data.registration?.id && quoted.coupon?.referrer_id === data.registration.id);
   const ownUpgrade = own && Boolean(buyer || data.contestUpgradeCommission === true);
   const [prices, selected] = await Promise.all([
@@ -175,6 +198,9 @@ async function loadSettings(code = manualCoupon) {
   else if (own) next.notice = 'Kupon MAUCUAN digunakan. Komisi pembelian sendiri hanya untuk upgrade pertama dari Kontes.';
   ticket = prices.ticket;
   contestBuyer = buyer;
+  contestIdentity = profile?.identity ?? null;
+  staleGuestReferral = stale;
+  applyCheckoutIdentity(document, contestIdentity);
   offer = next;
   manualCoupon = code;
   displayOffer();
@@ -318,6 +344,14 @@ function resetCheckout() {
   activeId = null;
   manualCoupon = null;
   form.reset();
+  contestBuyer = null;
+  contestIdentity = null;
+  guestInvoice = false;
+  staleGuestReferral = null;
+  const locationUrl = new URL(location.href);
+  locationUrl.searchParams.delete('guest-invoice');
+  history.replaceState(null,'',locationUrl.href);
+  applyCheckoutIdentity(document, null);
   showCouponFeedback('');
   delete invoice.dataset.shown;
   if (reopenPayment) reopenPayment.hidden = true;
@@ -533,6 +567,11 @@ function paint(data) {
     return;
   }
   if(r.status==='pending'&&r.checkout_expires_at&&data.server_now)startInvoiceClock(data);
+  if (r.status === 'approved' && data.guestInvoice) {
+    status.textContent = 'Pembayaran terverifikasi. Akun AUTOJUALAN lama Anda sudah aktif. Buka akses akun sebelumnya; jika hilang, hubungi admin.';
+    link('Hubungi admin','https://wa.me/'+ADMIN_WHATSAPP+'?text='+encodeURIComponent('Pembayaran AUTOJUALAN '+r.id+' sudah terverifikasi. Mohon bantu akses akun saya.'),true);
+    return;
+  }
   if (r.status === 'approved') {
     const id = r.id, version = revision;
     const current = () => revision === version && activeId === id;
@@ -678,7 +717,7 @@ function paint(data) {
 form.onsubmit = async (e) => {
   e.preventDefault();
   if (busy || form.querySelector('button[type="submit"]').disabled || priceExpired()) {updatePriceCountdown();return;}
-  const identity = {
+  const identity = contestIdentity ?? {
     name: el('full-name').value.trim(),
     email: el('email').value.trim().toLowerCase(),
     phone: el('whatsapp').value.replace(/[\s()-]/g, ''),
@@ -717,10 +756,10 @@ form.onsubmit = async (e) => {
         if(!checked.registration.checkout_expired||checked.qris?.status==='pending'){paint(checked);return;}
       }
       renewal={renew_id:previous.id,renew_until:previous.checkout_expires_at};
-    } else if (!buyer && found.lookup !== 'new')
-      throw Error(
-        'Identitas perlu diperiksa. Gunakan data terdaftar atau hubungi admin sebelum membayar.',
-      );
+    } else if (!buyer && !['new','review'].includes(found.lookup))
+      throw Error('Periksa data pendaftaran atau hubungi admin sebelum membayar.');
+    const guestUpgrade = !buyer && found.lookup === 'review';
+    if (staleGuestReferral && !guestUpgrade) throw Error('Link affiliate tidak aktif atau tidak valid. Gunakan link yang benar.');
     if (!method.value || !ticket.enabled)
       throw Error('Pendaftaran baru sedang ditutup.');
     // Re-resolve the code and price immediately before creating an order.
@@ -735,9 +774,10 @@ form.onsubmit = async (e) => {
       return;
     }
     const qr = method.value === 'qris';
-    const created = await request(buyer ? '/contest-checkout' : '', {
+    const created = await request(buyer ? '/contest-checkout' : guestUpgrade ? '/contest-guest-checkout' : '', {
       ...(buyer ? {contest_id:buyer} : {}),
-      ...identity,
+      ...(guestUpgrade && staleGuestReferral ? {recover_ref:staleGuestReferral} : {}),
+      ...(buyer ? contestIdentity : identity),
       ...renewal,
       program: 'hajj',
       avatar: 'male', // Legacy registration API requires a starter avatar; members choose their character in-game.
@@ -747,9 +787,14 @@ form.onsubmit = async (e) => {
       coupon: quote.code,
       expected_amount: quote.amount,
     });
+    if (created.guestInvoice) {
+      guestInvoice = true;
+      const locationUrl=new URL(location.href);
+      locationUrl.searchParams.set('guest-invoice','1');
+      history.replaceState(null,'',locationUrl.href);
+    }
     paint(created);
     if (
-      qr &&
       created.registration?.payment_method === 'qris' &&
       created.registration.status === 'pending'
     ) {
@@ -762,6 +807,8 @@ form.onsubmit = async (e) => {
 // substitute today's coupon for the amount saved on that invoice.
 const entry = new URL(location.href);
 let resuming = entry.searchParams.get('resume-payment') === '1';
+guestInvoice = entry.searchParams.get('guest-invoice') === '1';
+resuming ||= guestInvoice;
 async function resumeInvoice() {
   const data = await request('');
   if (!data.registration || data.registration.access_suspended || !data.ticket)
