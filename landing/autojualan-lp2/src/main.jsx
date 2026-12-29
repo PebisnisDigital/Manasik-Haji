@@ -6,6 +6,7 @@ import './registration.css'
 import './day.css'
 import './theme-switch.css'
 import './hormozi.css'
+import '../../payment-footer.css'
 import {initTheme} from './theme-switch.js'
 
 // Setiap bagian halaman dapat diedit terpisah di folder bagian.
