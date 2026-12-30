@@ -50,7 +50,7 @@ try{
   if(width===390){
    await panel.locator('.autoCodeForm').waitFor({state:'visible'});
    if(process.env.QA_OUTPUT)await page.screenshot({path:process.env.QA_OUTPUT+'/kode.png'});
-  }else await panel.locator('.autoTargets').waitFor({state:'visible'});
+  }else await panel.getByText('Jadwal Autojualan',{exact:true}).waitFor({state:'visible'});
   await page.locator('#dialog-close').click();
   await guide.locator('.cg-hide').click();
   assert.equal(await guide.locator('.cg-launch').isVisible(),true);
