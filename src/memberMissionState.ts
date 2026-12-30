@@ -35,7 +35,7 @@ function platformOf(value: unknown): Platform | undefined {
 function packageOf(value: unknown): Package | undefined {
   if (!object(value)) return;
   const { destination, dispatch_state, total, published, cancelled, issues } = value;
-  if (typeof destination !== 'string' || !['threads', 'status', 'wa_status', 'wa_group'].includes(destination)) return;
+  if (typeof destination !== 'string' || !['threads', 'status', 'wa_status', 'wa_group', 'instagram'].includes(destination)) return;
   if (typeof dispatch_state !== 'string' || !['approved', 'paused', 'unapproved'].includes(dispatch_state)) return;
   if (!count(total) || !count(published) || !count(cancelled) || published + cancelled > total) return;
   if (issues !== undefined && (!count(issues) || issues > total - published - cancelled)) return;
@@ -70,7 +70,7 @@ export function deriveMemberMission(campaign: unknown, connection: unknown): Mis
   if (status === 'connected' && (typeof connection.accountId !== 'string' || !connection.accountId.trim())) return unavailable();
 
   const connected = status === 'connected' && connection.disconnectRequested !== true;
-  const matching = platform && platform !== 'instagram' ? packages.filter(p => platform === 'threads'
+  const matching = platform ? packages.filter(p => platform === 'instagram' ? p.destination === 'instagram' : platform === 'threads'
     ? p.destination === 'threads' : p.destination === 'wa_status' || p.destination === 'status') : [];
   const approved = matching.filter(p => p.dispatch === 'approved' && p.total > 0 && p.cancelled < p.total);
   // Keep the currently selected destination's counts, including stopped campaigns.
@@ -118,7 +118,6 @@ export function deriveMemberMission(campaign: unknown, connection: unknown): Mis
     return result('codes', 'Siapkan kode affiliate dan kode kupon terlebih dahulu.');
   }
   if (connected) {
-    if (platform === 'instagram') return result('recover', 'Instagram terhubung. Jadwal promosi Instagram belum tersedia.');
     if (campaign.enabled === false) return result('recover', 'Aktivasi Autojualan belum tersedia. Coba lagi nanti atau hubungi admin.');
     return result('activate', 'Akun terhubung. Periksa jadwal dan beri izin sebelum mengaktifkan Autojualan.');
   }

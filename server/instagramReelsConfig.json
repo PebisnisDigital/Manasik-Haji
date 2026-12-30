@@ -1,0 +1,160 @@
+{
+  "delete": {
+    "isActive": false,
+    "type": "keyword",
+    "keywords": [],
+    "prompt": ""
+  },
+  "reply": {
+    "isActive": false,
+    "type": "keyword",
+    "text": "",
+    "prompt": "",
+    "isIncludeContentContext": false,
+    "isIncludeLiveComment": false,
+    "keyword": {
+      "isExactMatch": true,
+      "values": []
+    },
+    "condition": {
+      "isActive": false,
+      "isExactMatch": true,
+      "keywords": []
+    },
+    "exception": {
+      "isActive": false,
+      "isExactMatch": true,
+      "keywords": []
+    },
+    "delay": {
+      "isActive": false,
+      "value": 10,
+      "type": "second"
+    }
+  },
+  "like": {
+    "isActive": false
+  },
+  "message": {
+    "isActive": true,
+    "type": "keyword",
+    "text": "",
+    "prompt": "",
+    "isIncludeLiveComment": false,
+    "opening": {
+      "postback": {
+        "isActive": false,
+        "text": "",
+        "image": "",
+        "button": {
+          "type": "postback",
+          "title": "",
+          "payload": ""
+        }
+      },
+      "additional": {
+        "isActive": false,
+        "isPreventBeforeFollow": false,
+        "text": "",
+        "image": "",
+        "button": {
+          "type": "postback",
+          "title": "",
+          "payload": ""
+        }
+      },
+      "webUrl": {
+        "type": "button",
+        "text": "",
+        "image": "",
+        "buttons": [],
+        "elements": []
+      }
+    },
+    "keyword": {
+      "isExactMatch": true,
+      "values": []
+    },
+    "condition": {
+      "isActive": true,
+      "isExactMatch": true,
+      "keywords": []
+    },
+    "delay": {
+      "isActive": false,
+      "value": 10,
+      "type": "second"
+    },
+    "limit": {
+      "isActive": true,
+      "value": 2592000,
+      "count": 1
+    },
+    "knowledgeIds": []
+  },
+  "story": {
+    "isActive": false,
+    "type": "keyword",
+    "text": "",
+    "prompt": "",
+    "opening": {
+      "postback": {
+        "isActive": false,
+        "text": "",
+        "image": "",
+        "button": {
+          "type": "postback",
+          "title": "",
+          "payload": ""
+        }
+      },
+      "additional": {
+        "isActive": false,
+        "isPreventBeforeFollow": false,
+        "text": "",
+        "image": "",
+        "button": {
+          "type": "postback",
+          "title": "",
+          "payload": ""
+        }
+      },
+      "webUrl": {
+        "type": "button",
+        "text": "",
+        "image": "",
+        "buttons": [],
+        "elements": []
+      }
+    },
+    "keyword": {
+      "isExactMatch": true,
+      "values": []
+    },
+    "condition": {
+      "isActive": false,
+      "isExactMatch": true,
+      "keywords": []
+    },
+    "delay": {
+      "isActive": false,
+      "value": 10,
+      "type": "second"
+    }
+  },
+  "chat": {
+    "isActive": false,
+    "type": "keyword",
+    "text": "",
+    "prompt": "",
+    "keyword": {
+      "isExactMatch": true,
+      "values": []
+    },
+    "delay": {
+      "isActive": false,
+      "value": 10,
+      "type": "second"
+    }
+  }
+}

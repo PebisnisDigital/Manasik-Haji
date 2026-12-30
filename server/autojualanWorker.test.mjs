@@ -1,17 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {autoWorker} from './autojualanWorker.js';
+import {createHash} from 'node:crypto';
+import {autoWorker,instagramTemplateConfig} from './autojualanWorker.js';
 import {migrateLead} from './leadFactoryMigration.js';
 const account='a'.repeat(24),schedule='b'.repeat(24),id='12345678-1234-1234-1234-123456789012',ticket='c'.repeat(64);
 const plan={id,kind:'submit',account_id:account,platform:'threads',target_id:'feed',schedule_at:new Date(Date.now()+86400000).toISOString(),body:'Test fixture only',media_url:null,media_type:null};
 async function scenario(p,verify=true,providerFailure=false,wrongAccount=false,savedTopic='',providerPlatform='threads'){
  const original=globalThis.fetch,keys=['VITE_SUPABASE_URL','VITE_SUPABASE_PUBLISHABLE_KEY','HAJJI_TICKET_GATEWAY','REPLIZ_ACCESS_KEY','REPLIZ_SECRET_KEY'],old=keys.map(k=>process.env[k]);keys.forEach(k=>process.env[k]='fixture');process.env.VITE_SUPABASE_URL='https://db.test';
- let next=0,finish,posted=0,deleted=0,providerReads=0;
+ let next=0,finish,posted=0,deleted=0,providerReads=0,templateConfig;const templateId='d'.repeat(24);
  globalThis.fetch=async(u,o)=>{const path=String(u);if(path.startsWith('https://db.test')){const r=JSON.parse(o.body);assert.equal(r.data.ticket,ticket);if(r.op==='open'||r.op==='release')return Response.json({ok:true});if(r.op==='next')return Response.json(next++?{empty:true}:p);if(r.op==='lead-next')return Response.json({empty:true});if(r.op==='verify')return Response.json({ok:verify});if(r.op==='finish'||r.op==='disconnect-result'){finish=r.data;return Response.json({ok:true});}throw Error('Unexpected DB call');}
  assert.ok(path.startsWith('https://api.repliz.com/public/'));
- if(path.endsWith('/account/'+account)){if(o.method==='DELETE'){deleted++;if(providerFailure)throw Error('simulated timeout');return new Response(null,{status:204});}providerReads++;if(p.kind==='disconnect'&&deleted)return new Response(null,{status:404});return Response.json({id:p.kind==='disconnect'&&wrongAccount?'wrong':account,type:providerPlatform,isConnected:true});}
- if(path.endsWith('/schedule')&&o.method==='POST'){posted++;const b=JSON.parse(o.body);assert.equal(b.accountId,account);assert.equal(b.scheduleAt,p.schedule_at);assert.equal(b.topic,'');if(providerFailure)throw Error('simulated timeout');return Response.json({scheduleId:schedule});}
- if(path.endsWith('/schedule/'+schedule)){if(o.method==='DELETE'){deleted++;return new Response(null,{status:204});}return Response.json({id:schedule,status:'pending',accountId:wrongAccount?'wrong':account,scheduleAt:p.schedule_at,description:p.body,topic:savedTopic});}
+ if(path.endsWith('/account/'+account)){if(o.method==='DELETE'){deleted++;if(providerFailure)throw Error('simulated timeout');return new Response(null,{status:204});}providerReads++;if(p.kind==='disconnect'&&deleted)return new Response(null,{status:404});return Response.json({id:p.kind==='disconnect'&&wrongAccount?'wrong':account,type:providerPlatform,isConnected:true,generatedId:'fixture-ig'});}
+ if(path.includes('/schedule?')&&o.method==='GET')return Response.json({docs:[],hasNextPage:false});
+ if(path.endsWith('/template')&&o.method==='POST'){templateConfig=JSON.parse(o.body).config;return Response.json({_id:templateId});}
+ if(path.endsWith('/template/'+templateId))return Response.json({_id:templateId,config:templateConfig});
+ if(path.endsWith('/schedule')&&o.method==='POST'){posted++;const b=JSON.parse(o.body);assert.equal(b.accountId,account);assert.equal(b.scheduleAt,p.schedule_at);assert.equal(b.topic,'');if(p.platform==='instagram'){assert.equal(b.templateId,templateId);assert.equal(b.type,'video');assert.equal(b.medias[0].url,p.media_url);}if(providerFailure)throw Error('simulated timeout');return Response.json({scheduleId:schedule});}
+ if(path.endsWith('/schedule/'+schedule)){if(o.method==='DELETE'){deleted++;return new Response(null,{status:204});}return Response.json({id:schedule,status:'pending',accountId:wrongAccount?'wrong':account,scheduleAt:p.schedule_at,description:p.body,topic:savedTopic,...(p.platform==='instagram'?{type:'video',medias:[{url:p.media_url}],automation:templateConfig}:{})});}
  throw Error('Unexpected provider call');};
  const res={code:0,data:null,status(n){this.code=n;return this;},json(d){this.data=d;return this;}};
  try{await autoWorker({method:'POST',headers:{host:'autojualan.biz.id'},body:{ticket}},res);return {code:res.code,finish,posted,deleted,providerReads};}finally{globalThis.fetch=original;keys.forEach((k,i)=>old[i]===undefined?delete process.env[k]:process.env[k]=old[i]);}
@@ -47,7 +51,7 @@ test('lead migration resumes after provider success without duplicate edit',asyn
 test('lead migration never edits revoked or mismatched target',async()=>{for(const opts of [{consent:false},{wrong:true},{channel:true},{custom:true},{initial:'changed manually'}]){const r=await leadScenario(opts);assert.equal(r.puts,0);assert.equal(r.final.state,'review');}});
 test('lead migration timeout uses retry and does not create a schedule',async()=>{const r=await leadScenario({timeout:true});assert.equal(r.puts,1);assert.equal(r.final.state,'retry');});
 
-test('Instagram text or media cannot enter legacy automatic publisher',async()=>{
+test('Instagram without explicit media and DM snapshot cannot publish',async()=>{
  for(const media of [{media_url:null,media_type:null},{media_url:'https://example.test/ig.jpg',media_type:'image'}]){
   const r=await scenario({...plan,platform:'instagram',...media},true,false,false,'','instagram');
   assert.equal(r.posted,0);assert.equal(r.providerReads,0);assert.equal(r.finish.state,'cancelled');
@@ -59,3 +63,7 @@ test('Instagram disconnect only removes type-verified account and confirms 404',
  const wrong=await scenario({...removal,platform:'instagram'},true,false,false,'','threads');
  assert.equal(wrong.deleted,0);assert.equal(wrong.finish.removed,false);
 });
+
+test('Instagram keyword config is only an exact-match response with own affiliate URL and one DM per person',()=>{const c=instagramTemplateConfig('MAU','Info\n\nDaftar gratis Kontes 50 Juta: https://autojualan.biz.id/50juta/ABC\n\nLink affiliate');assert.equal(c.message.keyword.values[0].keyword,'MAU');assert.equal(c.message.keyword.isExactMatch,true);assert.equal(c.message.condition.isExactMatch,true);assert.equal(c.message.limit.count,1);assert.equal(c.message.limit.value,2592000);assert.equal(c.reply.isActive,false);assert.equal(c.chat.isActive,false);assert.throws(()=>instagramTemplateConfig('MAU','https://example.com'));});
+
+test('Instagram sends one video with verified exact DM template only after consent',async()=>{const p={...plan,platform:'instagram',target_id:'reels',body:'Komentar MAU',media_type:'video',media_url:'https://example.test/ig.mp4',ig_keyword:'MAU',ig_dm:'Daftar gratis Kontes 50 Juta: https://autojualan.biz.id/50juta/ABC',ig_identity_snapshot:'instagram:'+createHash('sha256').update('fixture-ig').digest('hex')};const r=await scenario(p,true,false,false,'','instagram');assert.equal(r.finish.state,'scheduled');assert.equal(r.posted,1);const denied=await scenario(p,false,false,false,'','instagram');assert.equal(denied.posted,0);assert.equal(denied.finish.state,'cancelled');});

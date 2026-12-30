@@ -187,12 +187,13 @@ export default async function handler(req,res){
      if(data.consent!==true)return reply(400,{error:'Persetujuan publikasi diperlukan.'});
      const d=await rpc(secret,'status');
      if(d.status!=='connected'||!d.account_id)throw new Err(409,'Hubungkan akun terlebih dahulu.');
-     if(d.platform==='instagram')throw new Err(409,'Publikasi otomatis Instagram belum tersedia.');
+     if(d.platform==='instagram'&&(memberCookies.length!==1||!igState(secret)||data.ig_publication_consent!==true||data.expected_account!==d.account_id||d.disconnect_requested))throw new Err(409,'Konfirmasi akun dan izin 30 Reels diperlukan.');
      if(data.expected_account!==undefined&&data.expected_account!==d.account_id)throw new Err(409,'Akun berubah. Muat ulang AUTOJUALAN dan konfirmasi kembali.');
-     if(!Array.isArray(data.target_ids)||data.target_ids.length!==1||data.target_ids[0]!==(d.platform==='threads'?'feed':'status'))return reply(400,{error:'Hanya Threads atau Status WA yang dapat diaktifkan.'});
+     if(!Array.isArray(data.target_ids)||data.target_ids.length!==1||data.target_ids[0]!==(d.platform==='instagram'?'reels':d.platform==='threads'?'feed':'status'))return reply(400,{error:'Tujuan publikasi belum sesuai.'});
      if(data.allow_status===true&&(d.platform!=='whatsapp'||data.expected_account!==d.account_id))return reply(400,{error:'Konfirmasi akun WhatsApp yang sedang terhubung diperlukan.'});
      const a=await repliz('/'+d.account_id);
      if(a.isConnected!==true||a.type!==d.platform||(a.id??a._id)!==d.account_id)throw new Err(409,'Akun belum aktif di Repliz. Periksa koneksi.');
+     if(d.platform==='instagram'&&igIdentity(checkedIgAccount(a,d.account_id))!==d.provider_identity)throw new Err(409,'Identitas akun Instagram berbeda.');
      // Explicit combined consent: restore Status permission before creating a fresh package.
      // Keep the existing database duplicate/affiliate checks and never resume old schedules.
      if(data.allow_status===true&&!(d.targets??[]).some(t=>t.id==='status'&&t.type==='status')){

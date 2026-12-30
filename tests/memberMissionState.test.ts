@@ -35,7 +35,8 @@ describe('member mission progress reflects server-owned state only', () => {
   });
 
   it('treats Instagram connection as distinct from publishing readiness', () => {
-    expect(deriveMemberMission(campaign(), connection('connected', 'instagram'))).toMatchObject({ stage: 'recover', platform: 'instagram', connected: true, campaignApproved: false, published: 0, total: 0 });
+    expect(deriveMemberMission(campaign(), connection('connected', 'instagram'))).toMatchObject({ stage: 'activate', platform: 'instagram', connected: true, campaignApproved: false, published: 0, total: 0 });
+    expect(deriveMemberMission(campaign(true, [pack('instagram', 0, 'approved', 0, 30)]), connection('connected', 'instagram'))).toMatchObject({ stage: 'active', campaignApproved:true,total:30 });
     expect(deriveMemberMission(campaign(true, [pack('status')]), connection('connected', 'instagram'))).toMatchObject({ stage: 'recover', campaignApproved: false, published: 0, total: 0 });
     expect(deriveMemberMission(campaign(), connection('disconnected', 'instagram')).message).toContain('Instagram terputus');
   });
