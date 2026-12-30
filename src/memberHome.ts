@@ -25,6 +25,7 @@ export function mountHome(owner:string){
   <progress max="5" value="0" aria-label="Progres posting otomatis"></progress>
   <div aria-live="polite"><h2 id="mhTitle"></h2><p id="mhText"></p></div>
   <button id="mhGo" class="mhYellow"></button>
+  <button id="mhDisconnectWa" type="button" hidden>Putuskan koneksi WhatsApp</button>
   <details id="mhSteps"><summary>Lihat 5 langkah</summary><ol></ol></details>
   <div id="mhVideo"></div>
   <button id="mhPhone">Saya hanya punya satu HP →</button>
@@ -142,6 +143,7 @@ export function mountHome(owner:string){
   $('mhCount').textContent=unknown?'':g.count+' / 5 selesai';
   $('mhTitle').textContent=g.title;$('mhText').textContent=g.text;
   btn('mhGo').hidden=!g.action;btn('mhGo').textContent=g.action;
+  btn('mhDisconnectWa').hidden=!(s.platform==='whatsapp'&&s.connected);
   $('mhSteps').hidden=unknown;
   $('mhSteps').querySelector('ol')!.replaceChildren(...steps.map((text,i)=>{
    const li=document.createElement('li');li.textContent=(g.done[i]?'✓  ':String(i+1)+'.  ')+text;
@@ -154,6 +156,12 @@ export function mountHome(owner:string){
   const id=++epoch;const snapshot=await loadMemberMission();
   if(id===epoch)draw(snapshot);
  }
+ btn('mhDisconnectWa').onclick=async()=>{
+  if(panel.open||state.platform!=='whatsapp'||!state.connected)return;
+  showPanel('Posting otomatis',activation.body,activation.clear);
+  await activation.refresh(false);
+  if(panel.open)await activation.disconnectWhatsApp();
+ };
  btn('mhGo').onclick=()=>{if(state.stage==='unavailable'){last=0;void verify();}else openAuto();};
  async function verify(){
   if(checking||document.hidden)return;

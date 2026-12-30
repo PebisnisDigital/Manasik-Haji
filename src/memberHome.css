@@ -86,3 +86,6 @@
  #mh .mhUrl{margin-bottom:9px;padding:9px}
  #mh #mhInfo{margin-bottom:9px}
 }
+
+#mh #mhDisconnectWa{margin-top:10px;border:1px solid #e5a2a2;background:transparent;color:#ffd5d5;min-height:46px;font-weight:750}
+#mh #mhDisconnectWa[hidden]{display:none!important}

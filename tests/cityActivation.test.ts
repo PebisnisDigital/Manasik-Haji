@@ -50,7 +50,7 @@ beforeEach(() => {
     onActivationChange = options?.onActivationChange;
     return {
       body: new ElementStub('section') as unknown as HTMLDivElement,
-      refresh, clear, setPreferredPlatform, openCodes,
+      refresh, clear, setPreferredPlatform, openCodes, disconnectWhatsApp: vi.fn(async () => {}),
     };
   });
 });
