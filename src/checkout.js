@@ -601,7 +601,7 @@ function paint(data) {
         };
         access.referrerPolicy = 'no-referrer';
         invoice.append(copy);
-        status.textContent = 'Pembayaran terverifikasi. Simpan Magic Link ini untuk masuk kembali.';
+        status.textContent = 'Pembayaran terverifikasi. Pilih Masuk Autojualan, lalu ketuk Dengarkan panduan di kota 3D. Simpan Magic Link untuk masuk kembali.';
       } catch {
         if (!current()) return;
         status.textContent = 'Pembayaran terverifikasi. Magic Link belum bisa dimuat.';

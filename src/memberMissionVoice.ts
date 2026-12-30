@@ -3,7 +3,7 @@
 const MUTE_KEY='autojualan:mission-voice-muted';
 
 export type MissionVoice={
- speak:(text:string)=>void;
+ speak:(text:string,onError?:()=>void)=>void;
  toggle:()=>boolean;
  isOn:()=>boolean;
  available:()=>boolean;
@@ -61,7 +61,7 @@ export function createMissionVoice():MissionVoice {
   try{win?.localStorage.setItem(MUTE_KEY,muted?'1':'0');}catch{/* keep the in-memory preference */}
   return !muted;
  };
- const speak=(text:string)=>{
+ const speak=(text:string,onError?:()=>void)=>{
   if(disposed||muted||doc?.hidden||!win||!engine||!text.trim())return;
   // Browsers with no userActivation API still unlock via trusted input capture.
   // Never unlock just because a script dispatched a synthetic event.
@@ -75,10 +75,10 @@ export function createMissionVoice():MissionVoice {
    utterance.voice=voice;utterance.lang='id-ID';
    utterance.rate=.95;utterance.pitch=1;utterance.volume=1;
    const clear=()=>{if(current===utterance)current=null;};
-   utterance.onend=clear;utterance.onerror=clear;
+   utterance.onend=clear;utterance.onerror=()=>{clear();onError?.();};
    current=utterance;
    engine.speak(utterance);
-  }catch{current=null;/* speech failures leave captions and normal navigation intact */}
+  }catch{current=null;onError?.();/* speech failures leave captions and normal navigation intact */}
  };
  const destroy=()=>{
   if(disposed)return;

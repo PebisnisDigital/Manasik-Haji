@@ -6,6 +6,7 @@ export type CityActivationPlatform = 'whatsapp' | 'threads' | 'instagram';
 export type CityActivationOptions = {
   onClose?: () => void;
   backLabel?: string;
+  startWithCodes?: boolean;
   onStateChange?: () => void;
 };
 
@@ -24,7 +25,7 @@ const officeCopy = {
   },
   instagram: {
     title: 'Pak Mali · Instagram',
-    description: 'Hubungkan akun Instagram profesional (Bisnis atau Kreator) melalui halaman resmi Instagram. Jadwal promosi belum tersedia.',
+    description: 'Hubungkan akun Instagram profesional (Bisnis atau Kreator) melalui halaman resmi Instagram. Periksa jadwal Instagram Reels sebelum memberi izin publikasi.',
   },
 } as const;
 
@@ -136,6 +137,7 @@ export function mountCityActivation(host: HTMLElement, options: CityActivationOp
     // the District does. threadsContent checks pending + resumable and never
     // starts a fresh session without explicit member consent.
     await content.refresh(platform === 'whatsapp' || platform === undefined);
+    if (options.startWithCodes && opened && id === generation) content.openCodes();
   }
 
   function close() {

@@ -57,6 +57,23 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('city activation office adapter', () => {
+  it('opens the code editor from the guide only after verifying access', async () => {
+    const activation = mountCityActivation(host as unknown as HTMLElement, {startWithCodes:true});
+    auth.mockResolvedValueOnce(false);
+    await activation.open();
+    expect(openCodes).not.toHaveBeenCalled();
+    await activation.open();
+    expect(openCodes).toHaveBeenCalledTimes(1);
+    expect(refresh).toHaveBeenCalledBefore(openCodes);
+  });
+
+  it('does not open a late code editor after the user leaves', async () => {
+    const activation = mountCityActivation(host as unknown as HTMLElement, {startWithCodes:true});
+    refresh.mockImplementationOnce(async () => activation.close());
+    await activation.open();
+    expect(openCodes).not.toHaveBeenCalled();
+  });
+
   it('supports only named office platforms', () => {
     expect(['whatsapp', 'threads', 'instagram'].every(isCityActivationPlatform)).toBe(true);
     expect(['facebook', 'ig', '', null, undefined].some(isCityActivationPlatform)).toBe(false);
@@ -106,7 +123,7 @@ describe('city activation office adapter', () => {
     await activation.open('instagram');
     await activation.refresh();
     expect(texts(host)).toContain('Pak Mali · Instagram');
-    expect(texts(host)).toContain('Jadwal promosi belum tersedia');
+    expect(texts(host)).toContain('Periksa jadwal Instagram Reels');
     expect(auth).toHaveBeenCalledTimes(1);
     expect(factory).toHaveBeenCalledTimes(1);
     expect(setPreferredPlatform).toHaveBeenCalledWith('instagram');

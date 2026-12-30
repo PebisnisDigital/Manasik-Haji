@@ -1,5 +1,6 @@
 // Paid-only feature modules. The city exterior and free Affiliate view never
 // import these bonus players, download manifests or activation API clients.
+export {mountCityGuide} from './cityGuide.ts';
 export {loadMemberMission} from './memberMissionState.ts';
 export {lobbyAccess} from './autojualanLobbyAccess.ts';
 export {mountCityActivation} from './cityActivation.ts';

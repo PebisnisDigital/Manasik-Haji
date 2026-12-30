@@ -15,6 +15,8 @@ import {createCityPark,type CityPark} from './cityPark.ts';
 import type {CityLibrary} from './cityLibrary.ts';
 import './cityMember.css';
 import type {CityCinema} from './cityCinema.ts';
+let cityGuide:ReturnType<typeof import('./cityGuide.ts').mountCityGuide>|undefined;
+function removeGuide(){cityGuide?.destroy();cityGuide=undefined;}
 let paidFeatures:typeof import('./cityPaidFeatures.ts')|null=null;
 
 type RoomId='office'|CityBonusRoom;
@@ -97,12 +99,13 @@ function refreshEntrances(){
  if(arrivalTarget)activeEntrances.push(arrivalTarget);
 }
 function updateMission(){
+ cityGuide?.update(snapshot,!!interiorRoom);
  for(const r of rooms)world?.setHouseState(r.id,doorState(r.id));
  if(world&&!interiorRoom)refreshEntrances();updateNear(near);
  if(member&&!cityAccess()){$('practical-title').textContent='Member Affiliate';$('practical-info').textContent='Gedung hanya tersedia untuk member AUTOJUALAN berbayar.';$('practical-rooms').replaceChildren();return;}
  $('office-directory').hidden=practicalMode||interiorRoom?.kind!=='office';
  $('practical-title').textContent=interiorRoom?'Gedung '+interiorRoom.number+' · '+interiorRoom.title:'Jelajahi Gedung AUTOJUALAN';
- $('practical-info').textContent=contextFailed?'Mode praktis tanpa 3D. Pilih tujuan.':interiorRoom?'Pilih tujuan dalam gedung.':'Pilih gedung untuk berjalan otomatis.';
+ $('practical-info').textContent=interiorRoom?'Pilih tujuan dalam gedung.':'Pilih gedung untuk berjalan otomatis.';
  if(interiorRoom)renderInteriorList($('practical-rooms'));else renderRoomList($('practical-rooms'));
 }
 function updateNear(entry:Entrance|null){
@@ -114,14 +117,15 @@ function updateNear(entry:Entrance|null){
 }
 function cleanPanel(){const done=cleanupPanel;cleanupPanel=null;done?.();}
 const menuNavigation=cityMenuNavigation();
-function closeDialog(){menuNavigation.clear();cleanPanel();if(dialog.open)dialog.close();}
+function closeDialog(){cityGuide?.panel(false);menuNavigation.clear();cleanPanel();if(dialog.open)dialog.close();}
 function backOrClose(){
  const origin=menuNavigation.takeParent();
  if(!origin||!member){closeDialog();return;}
  showMenu();
  document.getElementById(origin)?.focus();
 }
-function showDialog(title:string,description=''){
+function showDialog(title:string,description='',activation=false){
+ if(!activation)cityGuide?.panel(true);
  delete dialog.dataset.guide;dialog.removeAttribute('aria-describedby');
  safeStop();setNearbyBook(null);cleanPanel();if(!dialog.open)restoreFocus=document.activeElement instanceof HTMLElement?document.activeElement:null;
  $('dialog-title').textContent=title;$('dialog-info').textContent=description;$('dialog-body').replaceChildren();$('dialog-done').hidden=true;
@@ -135,9 +139,9 @@ function showDialog(title:string,description=''){
 }
 function makeButton(id:string,label:string,action:()=>void){const b=document.createElement('button');b.type='button';b.id=id;b.className='primary';b.textContent=label;b.addEventListener('click',action);return b;}
 function panel(title:string,description=''){showDialog(title,description);const content=document.createElement('div');content.className='settings-actions';$('dialog-body').append(content);return content;}
-function openActivation(platform?:CityActivationPlatform){
- if(!cityAccess()||!paidFeatures)return;if(adminOnly()){adminAccountNotice('Aktivasi AUTOJUALAN');return;}showDialog('Aktivasi AUTOJUALAN');const content=document.createElement('div');$('dialog-body').append(content);
- const activation=paidFeatures.mountCityActivation(content,{onClose:backOrClose,backLabel:menuNavigation.inSubmenu()?'Kembali ke menu':'Kembali ke kota',onStateChange:()=>void refreshState(true)});cleanupPanel=()=>activation.close();void activation.open(platform);
+function openActivation(platform?:CityActivationPlatform,startWithCodes=false){
+ if(!cityAccess()||!paidFeatures)return;if(adminOnly()){adminAccountNotice('Aktivasi AUTOJUALAN');return;}showDialog('Aktivasi AUTOJUALAN','',true);cityGuide?.panel(true,$('dialog-body'));const content=document.createElement('div');$('dialog-body').append(content);
+ const activation=paidFeatures.mountCityActivation(content,{startWithCodes,onClose:backOrClose,backLabel:menuNavigation.inSubmenu()?'Kembali ke menu':'Kembali ke kota',onStateChange:()=>void refreshState(true)});cleanupPanel=()=>activation.close();void activation.open(platform);
 }
 function openBonus(r:Room){if(!cityAccess()||!paidFeatures||r.id==='office')return;showDialog('Gedung '+r.number+' · '+r.title);const content=document.createElement('div');$('dialog-body').append(content);cleanupPanel=paidFeatures.openCityBonus(content,r.id);}
 function openLibraryBook(id:string){
@@ -328,6 +332,7 @@ function showMenu(){
  }
 }
 function showGraphicsFailure(){
+ removeGuide();
  contextFailed=true;destinationId=null;safeStop();setNearbyBook(null);closeCinema();closeDialog();
  renderer?.setAnimationLoop(null);app.hidden=true;app.inert=true;gate.hidden=false;
  $('city-access-title').textContent='Kota 3D belum bisa dimuat';
@@ -365,7 +370,7 @@ async function refreshState(force=false){
  const cache=new Map<string,Promise<Response>>();const shared:typeof fetch=async(input,init)=>{const key=String(input);let r=cache.get(key);if(!r){r=fetch(input,init);cache.set(key,r);}return (await r).clone();};
  const [access,state]=await Promise.all([paidFeatures.lobbyAccess(shared),paidFeatures.loadMemberMission(shared)]);if(!cityAccess()||generation!==refreshGeneration)return;activationAccess=access;snapshot=state;updateMission();
 }
-function showAccessFailure(status:'denied'|'unavailable'){seating?.setRoom(null);setNearbyBook(null);closeCinema();member=null;refreshGeneration++;activationAccess='checking';snapshot={stage:'checking',codesReady:false,connected:false,campaignApproved:false,published:0,total:0};lastChecked=0;safeStop();closeDialog();app.hidden=true;app.inert=true;gate.hidden=false;$('city-access-title').textContent=status==='denied'?'Akses member belum aktif':'Akses belum dapat diperiksa';$('city-access-message').textContent=status==='denied'?(boundAccess==='affiliate_only'?'Gunakan Magic Link pribadi dari admin untuk masuk kembali.':'Member berbayar maupun Affiliate Kontes: gunakan Magic Link pribadi dari admin.'):'Coba lagi saat koneksi tersedia.';$('city-access-retry').hidden=false;const accessLink=$<HTMLAnchorElement>('city-access-link');accessLink.href='/?member=required&tujuan=autojualan';accessLink.textContent='Masuk kembali';accessLink.hidden=false;}
+function showAccessFailure(status:'denied'|'unavailable'){removeGuide();seating?.setRoom(null);setNearbyBook(null);closeCinema();member=null;refreshGeneration++;activationAccess='checking';snapshot={stage:'checking',codesReady:false,connected:false,campaignApproved:false,published:0,total:0};lastChecked=0;safeStop();closeDialog();app.hidden=true;app.inert=true;gate.hidden=false;$('city-access-title').textContent=status==='denied'?'Akses member belum aktif':'Akses belum dapat diperiksa';$('city-access-message').textContent=status==='denied'?(boundAccess==='affiliate_only'?'Gunakan Magic Link pribadi dari admin untuk masuk kembali.':'Member berbayar maupun Affiliate Kontes: gunakan Magic Link pribadi dari admin.'):'Coba lagi saat koneksi tersedia.';$('city-access-retry').hidden=false;const accessLink=$<HTMLAnchorElement>('city-access-link');accessLink.href='/?member=required&tujuan=autojualan';accessLink.textContent='Masuk kembali';accessLink.hidden=false;}
 let boundMemberId:string|null=null,boundAccess:'approved'|'affiliate_only'|'admin'|null=null;
 function updateRoleMenu(){const menu=$<HTMLButtonElement>('city-menu');const role='MENU';app.dataset.memberRole=adminOnly()?'admin':cityAccess()?'paid':'affiliate_only';canvas.setAttribute('aria-label',cityAccess()?'Arena 3D, gunakan panah atau WASD untuk berjalan langsung masuk melalui pintu terbuka':'Arena 3D Kontes, gunakan panah atau WASD untuk menjelajah kawasan. Semua gedung terkunci.');menu.querySelector('span')!.textContent=role;menu.setAttribute('aria-label',role+' AUTOJUALAN');}
 async function verify(initial=false){
@@ -375,7 +380,11 @@ async function verify(initial=false){
  if(!paidFeatures){try{paidFeatures=await import('./cityPaidFeatures.ts');for(const r of rooms){if(r.kind==='class'){const lesson=paidFeatures.lessonPreviews[r.id as keyof typeof paidFeatures.lessonPreviews];if(lesson)r.title=lesson.title;}}}catch{checkingAccess=false;showAccessFailure('unavailable');return;}}
  checkingAccess=false;if(disposed)return;
  boundMemberId=result.member.id;boundAccess=result.status;const first=!started&&!working;member=result.member;if(first)character=savedCharacter??result.member.avatar;
- if(contextFailed){showGraphicsFailure();return;}gate.hidden=true;app.hidden=false;app.inert=false;updateRoleMenu();updateMission();void refreshState(initial);if(first)await startWorld();if(contextFailed)return;syncCinema();
+ if(contextFailed){showGraphicsFailure();return;}gate.hidden=true;app.hidden=false;app.inert=false;updateRoleMenu();updateMission();void refreshState(initial);if(first)await startWorld();if(contextFailed||disposed)return;syncCinema();
+ if(isPaidCityMember(member)&&!cityGuide){
+  cityGuide=paidFeatures.mountCityGuide(app,{activate:codes=>openActivation(undefined,codes),retry:()=>void refreshState(true),visit:openMemberMenu});
+  cityGuide.update(snapshot,!!interiorRoom);
+ }
  if(initial){const url=new URL(location.href);const activation=url.searchParams.get('aktivasi');if(activation==='1'||activation==='instagram'){url.searchParams.delete('aktivasi');history.replaceState(null,'',url.pathname+url.search+url.hash);openActivation(activation==='instagram'?'instagram':'threads');}}
 }
 let bookPointer:{id:string;pointer:number;x:number;y:number}|null=null;
@@ -413,5 +422,5 @@ dialog.addEventListener('close',()=>{
 });
 window.addEventListener('blur',()=>controller?.stop());window.addEventListener('focus',()=>{if(!document.hidden&&!dialog.open)void verify();});document.addEventListener('visibilitychange',()=>{if(document.hidden){controller?.stop();setNearbyBook(null);closeCinema();}else void verify();});
 const authTimer=window.setInterval(()=>{if(!document.hidden)void verify();},30000);
-window.addEventListener('pagehide',event=>{setNearbyBook(null);closeCinema();if(event.persisted){app.hidden=true;app.inert=true;closeDialog();return;}disposed=true;clearInterval(authTimer);cleanPanel();resizeObserver?.disconnect();seating?.dispose();controller?.destroy();renderer?.setAnimationLoop(null);park?.dispose();library?.dispose();localTime?.dispose();tower?.dispose();for(const inside of interiors.values())inside.dispose();world?.dispose();renderer?.dispose();});
+window.addEventListener('pagehide',event=>{removeGuide();setNearbyBook(null);closeCinema();if(event.persisted){app.hidden=true;app.inert=true;closeDialog();return;}disposed=true;clearInterval(authTimer);cleanPanel();resizeObserver?.disconnect();seating?.dispose();controller?.destroy();renderer?.setAnimationLoop(null);park?.dispose();library?.dispose();localTime?.dispose();tower?.dispose();for(const inside of interiors.values())inside.dispose();world?.dispose();renderer?.dispose();});
 void verify(true);
