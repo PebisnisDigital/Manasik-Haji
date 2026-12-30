@@ -2,8 +2,10 @@ import {rest} from './commercialApi.ts';
 import './salesDashboard.css';
 
 type Period=1|7|30;
+type Finance={revenue_total:number;revenue_today:number;revenue_yesterday:number;commission_unpaid:number;commission_paid:number};
+const financeFields=[['revenue_total','Omzet total'],['revenue_today','Omzet hari ini'],['revenue_yesterday','Omzet kemarin'],['commission_unpaid','Total komisi affiliate belum dibayar'],['commission_paid','Total komisi affiliate sudah dibayar']] as const;
 type Data={
- days:Period;as_of:string;start_at:string;
+ days:Period;as_of:string;start_at:string;finance?:Finance;
  sales:{registrations:number;cohort_paid:number;approvals:number;gross:number;affiliate_approvals:number;selling_affiliates:number;pending_recent:number;pending_older:number;pending_amount:number;reported:number};
  kulwa:{leads:number;linked:number;linked_paid:number;unlinked_affiliate_consent:number};
  traffic:{visits:number;registration_visits:number;kulwa_visits:number;affiliate_links:number};
@@ -13,6 +15,10 @@ type Data={
 const money=(n:number)=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(n);
 const num=(n:number)=>n.toLocaleString('id-ID');
 const nvalid=(v:unknown):v is number=>typeof v==='number'&&Number.isFinite(v)&&v>=0;
+export function isFinanceData(d:unknown):d is Finance{
+ if(!d||typeof d!=='object')return false;
+ const f=d as Finance;return financeFields.every(([k])=>nvalid(f[k]))&&f.revenue_today+f.revenue_yesterday<=f.revenue_total;
+}
 export function isSalesDashboardData(d:unknown,days:Period):d is Data{
  if(!d||typeof d!=='object')return false;
  const a=d as Data;
@@ -29,6 +35,9 @@ export function mountSalesDashboard(){
  const status=document.getElementById('salesStatus')!;
  const output=document.getElementById('salesOutput')!;
  const periodButtons=[...root.querySelectorAll<HTMLButtonElement>('[data-sales-period]')];
+ const finance=el('dl',undefined,'salesFinanceMetrics');finance.setAttribute('aria-label','Ringkasan keuangan');root.prepend(finance);
+ const financeCards=financeFields.map(([key,label])=>{const card=el('div');const value=el('dd','—');card.append(el('dt',label),value);finance.append(card);return {key,value};});
+ function renderFinance(data?:Finance){for(const {key,value} of financeCards)value.textContent=data?money(data[key]):'—';}
  let active=false,generation=0,days:Period=1;
  const row=(label:string,value:string)=>{const d=el('div',undefined,'salesLine');d.append(el('span',label),el('strong',value));return d;};
  const action=(label:string,value:string,href:string,sub?:string,urgency=false)=>{
@@ -45,7 +54,7 @@ export function mountSalesDashboard(){
   const fragment=document.createDocumentFragment();
   const revenue=el('section',undefined,'salesSummary');
   const headline=el('div',undefined,'salesRevenue');
-  headline.append(el('span','Omzet terverifikasi'),el('strong',money(s.gross)),el('small',num(s.approvals)+' pembayaran disetujui dalam periode'));
+  headline.append(el('span','Omzet periode terverifikasi'),el('strong',money(s.gross)),el('small',num(s.approvals)+' pembayaran disetujui dalam periode'));
   const metrics=el('dl',undefined,'salesStats');
   for(const [l,v] of [['Pendaftar baru',num(s.registrations)],['Lunas dari pendaftar baru',num(s.cohort_paid)],['Konten terpublikasi',num(p.published)]]){
    const cell=el('div');cell.append(el('dt',l),el('dd',v));metrics.append(cell);
@@ -74,12 +83,13 @@ export function mountSalesDashboard(){
  async function refresh(){
   if(!active)return;
   const current=++generation,currentDays=days;
-  status.textContent='Memuat kinerja penjualan…';output.replaceChildren();
+  status.textContent='Memuat kinerja penjualan…';output.replaceChildren();renderFinance();
   for(const b of periodButtons)b.setAttribute('aria-pressed',String(Number(b.dataset.salesPeriod)===days));
   try{
    const data=await rest<unknown>('rpc/hajji_sales_dashboard_admin',{auth:true,method:'POST',body:{p_days:currentDays}});
    if(!active||generation!==current)return;
    if(!isSalesDashboardData(data,currentDays))throw new Error('Data penjualan belum lengkap.');
+   renderFinance(isFinanceData(data.finance)?data.finance:undefined);
    render(data);
    status.textContent=fmtDate(data.start_at)+' – '+fmtDate(data.as_of);
   }catch{
@@ -88,5 +98,5 @@ export function mountSalesDashboard(){
   }
  }
  for(const b of periodButtons)b.onclick=()=>{const next=Number(b.dataset.salesPeriod);if(next===1||next===7||next===30){if(next!==days){days=next;void refresh();}}};
- return {start(){active=true;void refresh();},refresh,stop(){active=false;generation++;days=1;output.replaceChildren();status.textContent='Menunggu data penjualan.';for(const b of periodButtons)b.setAttribute('aria-pressed',String(b.dataset.salesPeriod==='1'));}};
+ return {start(){active=true;void refresh();},refresh,stop(){active=false;generation++;days=1;output.replaceChildren();renderFinance();status.textContent='Menunggu data penjualan.';for(const b of periodButtons)b.setAttribute('aria-pressed',String(b.dataset.salesPeriod==='1'));}};
 }

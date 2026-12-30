@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import {isSalesDashboardData,salesConversionText} from '../src/salesDashboard.ts';
+import {isSalesDashboardData,isFinanceData,salesConversionText} from '../src/salesDashboard.ts';
 
 const report={
  days:7,as_of:'2026-12-25T17:22:30.522798+00:00',start_at:'2026-12-19T17:00:00+00:00',
@@ -11,6 +11,24 @@ const report={
  publication:{failed:63,cancelled:304,published:763,uncertain:1,threads_failed:25,whatsapp_failed:38,threads_published:589,whatsapp_published:174}
 };
 describe('sales dashboard',()=>{
+ it('validates the fixed five financial totals and never treats missing data as zero',()=>{
+  const finance={revenue_total:1000,revenue_today:200,revenue_yesterday:300,commission_unpaid:120,commission_paid:80};
+  expect(isFinanceData(finance)).toBe(true);
+  expect(isFinanceData({...finance,commission_paid:-1})).toBe(false);
+  expect(isFinanceData({...finance,revenue_total:400})).toBe(false);
+  expect(isFinanceData({...finance,commission_unpaid:undefined})).toBe(false);
+  expect(isFinanceData(undefined)).toBe(false);
+ });
+ it('keeps calendar revenue and wallet liability independent of the selected period',()=>{
+  const sql=readFileSync(new URL('../server/autojualan-admin-finance.sql',import.meta.url),'utf8');
+  expect(sql).toContain('raw_app_meta_data');
+  expect(sql).toContain('r.approved>=today_ts and r.approved<=ts');
+  expect(sql).toContain('r.approved>=yesterday_ts and r.approved<today_ts');
+  expect(sql).toContain('hajji_ticket_private.affiliate_wallet(id)');
+  expect(sql).toContain("greatest(0,(wallet->>'earned')::bigint-(wallet->>'paid')::bigint)");
+  expect(sql).toContain("'finance',to_jsonb(rt)||to_jsonb(ct)");
+  expect(sql).not.toMatch(/\b(insert into|update hajji_ticket_private|delete from|truncate|alter table)\b/i);
+ });
  it('accepts an aggregate-only response with its requested calendar period',()=>{
   expect(isSalesDashboardData(report,7)).toBe(true);
   expect(isSalesDashboardData(report,30)).toBe(false);
