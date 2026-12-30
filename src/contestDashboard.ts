@@ -1,3 +1,4 @@
+import {memberHelp,tutorial} from './memberHelp.ts';
 import {mountContestTransfer} from './contestTransfer.ts';
 import {mountDirectReferrals} from './directReferrals.ts';
 import {logoutButton} from './memberLogout.ts';
@@ -48,8 +49,8 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
  group.innerHTML=`
  <section id="aj-link" class="ajScreen" aria-label="Link dan kode">
   <div class="ajLinks">
-   <div class="ajLink"><h2>Kontes 50 Juta</h2><div id="ajContest"></div></div>
-   <div class="ajLink"><h2>Autojualan</h2><div id="ajLink"></div></div>
+   <div class="ajLink"><h2>Link jualan Autojualan</h2><div id="ajLink"></div><a href="#promosi" id="ajSalesText">Lihat contoh status jualan →</a></div>
+   <div class="ajLink"><h2>Undang ikut kontes gratis</h2><div id="ajContest"></div><a href="#promosi" id="ajContestText">Lihat contoh undangan →</a></div>
   </div>
   <div class="ajCard" id="ajCodes">
    <div class="ajCode">
@@ -74,7 +75,7 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
   <div id="ajList" class="ajCard"><h2>Pendaftar dari link saya</h2></div>
  </section>
  <section id="aj-komisi" class="ajScreen" aria-label="Komisi dan pencairan" hidden>
-  <div id="ajWallet" class="ajCard"></div>
+  <div class="ajCard"><p id="ajFunnel"></p><a href="#jaringan">Cek status pembeli →</a></div><div id="ajWallet" class="ajCard"></div>
  </section>
  <section id="aj-promosi" class="ajScreen" aria-label="Bahan Promosi" hidden>
   <div class="ajCard ajMaterials">
@@ -86,6 +87,17 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
   </div>
  </section>`;
  data.prepend(group);
+ const help=memberHelp(false,topic=>{
+  location.hash=topic==='commission'?'komisi':topic==='manual'?'promosi':'link';
+  if(topic==='access'){
+   const box=document.querySelector<HTMLDetailsElement>('.contestTransfer');
+   if(box){box.open=true;window.setTimeout(()=>box.scrollIntoView({block:'center'}),120);}
+  }
+ });
+ const assistance=document.createElement('button');assistance.type='button';assistance.textContent='Bantuan';assistance.id='ajHelp';assistance.onclick=()=>help();$('ajRefresh').before(assistance);
+ const how=document.createElement('p');how.className='ajHow';$('ajPoster').before(how);
+ how.after(tutorial('contest'));
+
  if(location.pathname==='/affiliasi'&&!body.classList.contains('affiliateEmbedded'))mountContestTransfer($('aj-link'));
  const footer=document.createElement('footer');footer.id='ajFooter';
  const nav=document.createElement('nav');nav.setAttribute('aria-label','Menu afiliasi');
@@ -101,6 +113,7 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
  });
  let ready=false,dirty=true;
  const showPage=(scroll:boolean)=>{
+  if(location.hash!=='#promosi')$('aj-promosi').querySelector('video')?.pause();
   const current=pages.find(page=>location.hash==='#'+page.id)??pages[0];
   pages.forEach((page,i)=>{
    const selected=page===current;
@@ -128,6 +141,8 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
  };
  setupRow('ajContest','kulwaLink',btn('copyKulwa'),'link kontes');
  setupRow('ajLink','affiliateLink',btn('copyLink'),'link afiliasi');
+ btn('copyLink').querySelector('span')!.textContent='Salin link jualan';
+ btn('copyKulwa').querySelector('span')!.textContent='Salin link kontes';
  const copyAffiliate=document.createElement('button');
  setupRow('ajAffiliateRow','affiliateCode',copyAffiliate,'kode afiliasi');
  setupRow('ajCouponRow','couponCode',btn('copyCode'),'kode kupon');
@@ -165,6 +180,9 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
  });
  function draw(){
   const sales=goal==='sales';
+  how.textContent=channel==='Status WA'?'Setelah disalin, buka WhatsApp → Pembaruan → Status saya → ikon pensil. Tempel teks, periksa link lalu kirim.':channel==='Threads'?'Buka Threads, buat postingan baru, tempel teks dan periksa sebelum membagikan.':'Tempel teks di grup yang mengizinkan promosi. Cek tujuan sebelum mengirim.';
+  const video=how.nextElementSibling as HTMLElement;
+  video.hidden=sales;if(sales)video.querySelector('video')?.pause();
   $('ajPoster').hidden=sales;
   btn('ajInvite').setAttribute('aria-pressed',String(!sales));btn('ajSell').setAttribute('aria-pressed',String(sales));
   tabs.forEach((b,i)=>b.setAttribute('aria-pressed',String(promoChannels[i]===channel)));
@@ -176,8 +194,8 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
   btn('ajCopy').onclick=()=>void copy(t,$('ajText'));
   btn('ajNext').onclick=()=>{if(texts.length){index=(index+1)%texts.length;draw();}};
  }
- btn('ajInvite').onclick=()=>{goal='contest';index=0;draw();};
- btn('ajSell').onclick=()=>{goal='sales';index=0;draw();};
+ $('ajContestText').onclick=btn('ajInvite').onclick=()=>{goal='contest';index=0;draw();};
+ $('ajSalesText').onclick=btn('ajSell').onclick=()=>{goal='sales';index=0;draw();};
  btn('ajRefresh').onclick=async()=>{
   const b=btn('ajRefresh');b.disabled=true;b.setAttribute('aria-busy','true');
   try{if(!$('aj-jaringan').hidden)await network(true);else await refresh();}finally{b.disabled=false;b.removeAttribute('aria-busy');}
@@ -194,8 +212,12 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
   copyAffiliate.disabled=!a.active;btn('copyKulwa').disabled=!a.contestLink;
   copyAffiliate.onclick=()=>void copy(a.code,$('affiliateCode'));
   btn('copyCode').onclick=()=>void copy(a.coupon,$('couponCode'));
-  btn('copyLink').onclick=()=>void copy(a.link,$('affiliateLink'));
-  btn('copyKulwa').onclick=()=>void copy(a.contestLink,$('kulwaLink'));
+  btn('copyLink').disabled=!a.ready;
+  $('affiliateLink').textContent=a.ready?a.link:a.active?'Buka Atur kupon dan pilih kupon induk aktif.':'Link jualan belum aktif.';
+  $('ajSalesText').hidden=!a.ready;$('ajContestText').hidden=!a.contestLink;
+  $('ajFunnel').textContent=number(a.referrals)+' pendaftar Autojualan · '+number(a.paid_referrals)+' lunas';
+  btn('copyLink').onclick=()=>{goal='sales';index=0;draw();void copy(a.link,$('affiliateLink'));};
+  btn('copyKulwa').onclick=()=>{goal='contest';index=0;draw();void copy(a.contestLink,$('kulwaLink'));};
   for(const [target,b] of editors){b.hidden=!a.active;toggle(target,b,false);}
   if(a.active)$('affiliateNotice').textContent='';
   $('affiliateEligibility').hidden=!a.active;

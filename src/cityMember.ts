@@ -317,6 +317,7 @@ function showMenu(){
  if(!cityAccess())return;
  menuNavigation.clear();
  const host=panel('MENU');host.classList.add('cityMenuGrid');
+ if(!adminOnly())host.append(makeButton('home-link','Beranda jualan',()=>location.assign('/member-area')));
  const actions={
   'menu-profil':showProfile,'menu-karakter':showCharacters,
   'menu-grafis':showGraphics,'menu-kamera':showCamera,'menu-volume':showVolume

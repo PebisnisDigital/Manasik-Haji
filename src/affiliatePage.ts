@@ -32,7 +32,7 @@ const withdrawForm=$('withdrawForm') as HTMLFormElement;let requestId:string|nul
  const earningsBreakdown=document.createElement('div');earningsBreakdown.className='walletPreview';earningsBreakdown.hidden=true;summary.after(earningsBreakdown);
  const openWithdraw=document.createElement('button');openWithdraw.type='button';openWithdraw.className='primary';openWithdraw.textContent='Cairkan komisi';openWithdraw.hidden=true;wa.before(openWithdraw);
  const refreshWallet=document.createElement('button');refreshWallet.type='button';refreshWallet.className='secondary';refreshWallet.textContent='Muat ulang saldo';wa.before(refreshWallet);
- const oldHelp=wa.nextElementSibling;if(oldHelp?.classList.contains('muted'))oldHelp.textContent='Butuh bantuan? Hubungi admin. Jangan kirim PIN atau OTP.';
+ const oldHelp=wa.nextElementSibling;if(oldHelp?.classList.contains('muted'))oldHelp.textContent='Cek transaksi di Jaringan sebelum meminta bantuan. Jangan kirim PIN atau OTP.';
  wa.textContent='Hubungi admin';wa.className='secondary';
  const walletMessage=document.createElement('p');walletMessage.setAttribute('role','status');walletMessage.setAttribute('aria-live','polite');wa.before(walletMessage);
  const withdrawHeading=document.createElement('h3');withdrawHeading.textContent='Ajukan pencairan';withdrawForm.prepend(withdrawHeading);
@@ -249,6 +249,12 @@ async function showOfficePromotions(){
 
 async function bootAffiliate(){
  const params=new URLSearchParams(location.search),view=viewMode;
+ if(!affiliateFree&&window.parent===window&&view){
+  const back=document.querySelector<HTMLAnchorElement>('header a:last-child');
+  if(back){back.href='/member-area';back.textContent='Beranda member';}
+  const home=document.querySelector<HTMLAnchorElement>('header .brand');
+  if(home)home.href='/member-area';
+ }
  if(params.get('embedded')==='1'&&window.parent!==window){document.body.classList.add('affiliateEmbedded');}
  if(view==='jaringan'){document.body.dataset.affiliateView=view;$('affiliateData').hidden=true;$('affiliateHeading').textContent='Jaringan Saya';$('affiliateOverline').hidden=true;document.title='Jaringan — AUTOJUALAN';const back=document.querySelector<HTMLAnchorElement>('header a:last-child');if(back){back.href='/member-area';back.textContent='Kembali ke Member Area';}}
  if(view==='affiliate'||view==='commission'){

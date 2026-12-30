@@ -5,7 +5,7 @@ import {timeoutSignal} from './requestTimeout.ts';
 export function mountContestTransfer(host:HTMLElement){
  const box=document.createElement('details');
  box.className='contestTransfer';
- box.innerHTML=`<summary>Pindah browser</summary>
+ box.innerHTML=`<summary>Akses pribadi · Pindah browser atau HP</summary>
   <p>Link masuk pribadi ini berlaku sekali selama 15 menit. Jangan bagikan ke siapa pun.</p>
   <button type="button">Salin link masuk pribadi</button>
   <p role="status" hidden></p>`;

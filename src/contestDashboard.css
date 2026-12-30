@@ -172,3 +172,12 @@ body.affiliateDashboard .drBox button.drMore{width:100%;background:#ffea26;color
 body.affiliateDashboard #officePromo p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;font-size:16px;color:#171717;padding:14px;background:#f5f6f5;border-radius:14px;margin:0}
 #officePromo [hidden]{display:none!important}
 @media(max-width:365px){#officePromo select{grid-column:1/-1}}
+body.contestAffiliateDashboard .ajBoard .ajLink{grid-template-columns:minmax(0,1fr);gap:9px}
+body.contestAffiliateDashboard .ajBoard .ajLink button{grid-area:auto;width:100%}
+body.contestAffiliateDashboard .ajBoard .ajLink a{display:block;color:white;text-align:center;text-decoration:underline;font-size:14px;padding:10px 0;line-height:24px}
+#ajHelp{margin-left:auto;background:#fff;border:1px solid #ddd;border-radius:24px;padding:9px 13px;font-size:14px;min-height:44px;cursor:pointer;color:#121313}
+.ajTop #ajIntro{min-width:0;overflow-wrap:anywhere}
+body.contestAffiliateDashboard .ajHow{color:#384a43;font-size:14px;line-height:1.6;margin-top:14px}
+body.contestAffiliateDashboard .contestTransfer{background:white;border:1px solid #ddd;padding:8px 16px;border-radius:16px;margin-top:10px}
+body.contestAffiliateDashboard #ajFunnel{font-weight:700}
+#aj-komisi a[href="#jaringan"]{display:block;padding:12px 0;color:#13543c;font-weight:700}

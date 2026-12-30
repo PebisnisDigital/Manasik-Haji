@@ -1,0 +1,10 @@
+dialog.ajHelp{font:15px/1.6 system-ui,sans-serif;width:min(94vw,510px);max-height:88dvh;margin:auto;border:0;border-radius:20px;background:#fff;color:#161819;padding:0 18px 18px;overflow:auto;overscroll-behavior:contain;box-sizing:border-box}
+dialog.ajHelp::backdrop{background:#000a}
+.ajHelp>div{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;padding:10px 0;background:#fff;font-size:20px;z-index:2}
+dialog.ajHelp :is(button,a,select){box-sizing:border-box;display:block;min-height:44px;padding:10px 14px;background:#ffe42f;color:#111;text-decoration:none;font:700 15px/1.5 system-ui;border:none;border-radius:12px;max-width:100%;cursor:pointer}
+dialog.ajHelp>div button{width:44px;background:#f3f4f1;font-size:22px;padding:4px}
+.ajHelp details{border-top:1px solid #ddd}.ajHelp p{font-size:15px;line-height:1.6;margin:0 0 12px;white-space:pre-line}
+.ajHelp summary,.ajTutorial summary{padding:14px 0;font-size:15px;font-weight:700;cursor:pointer;line-height:1.45}
+.ajHelp details[open]{padding-bottom:12px}.ajHelp .ajTutorial{margin-top:12px}.ajHelp select,.ajHelp .ajMessage{margin-bottom:14px}
+dialog.ajHelp select{width:100%;background:#f3f4ef;font-size:16px}
+.ajTutorial video{display:block;width:min(100%,350px);margin:auto;background:#151615;border-radius:12px;max-height:55dvh}

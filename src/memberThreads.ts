@@ -1,3 +1,4 @@
+import {deliveryInfo,type Delivery} from './memberGuidance.ts';
 import {createAutoCodeSetup} from './autoCodeSetup.ts';
 import { timeoutSignal } from './requestTimeout.ts';
 export const threadsIcon='<path d="M17.8 9.6c-.4-3-2.3-4.7-5.6-4.7-4.4 0-7 3.2-7 7.1s2.5 7.1 7 7.1c3.7 0 6.6-2.1 6.6-5.2 0-2.7-2.1-4.3-5.4-4.3-2.7 0-4.3 1.4-4.3 3.1 0 1.6 1.3 2.7 3 2.7 2.2 0 3.8-2 3.8-5.1 0-2.3-1.3-3.8-3.4-3.8-1.4 0-2.4.5-3.2 1.4"/>';
@@ -13,7 +14,7 @@ export function instagramAuthorizationUrl(value: unknown):string {
  const url=new URL(value);if(url.protocol!=='https:'||url.username||url.password||url.port||!['instagram.com','www.instagram.com','api.instagram.com'].includes(url.hostname))throw Error('URL otorisasi tidak valid.');return url.href;
 }
 type Target={id:string;name:string;type:string};
-type Package={id:string;target_id:string;destination:string;dispatch_state:string;start_date:string;duration:number;total:number;accepted:number;published:number;queued:number;issues:number;cancelled:number};
+type Package=Delivery&{id:string;target_id:string;destination:string;dispatch_state:string;start_date:string;duration:number;total:number;accepted:number;published:number;queued:number;issues:number;cancelled:number};
 type State={lobby_flow?:string;affiliate_ready?:boolean;code_ready?:boolean;coupon_ready?:boolean;parent_ready?:boolean;codes_locked?:boolean;pilot?:boolean;packages?:Package[];created?:number;already?:boolean;platform?:Platform;resumable?:boolean;cancellable?:boolean;disconnectRequested?:boolean;waReconnect?:boolean;igReconnect?:boolean;disconnectNote?:string;expired?:boolean;scanned?:boolean;identityPending?:boolean;qrcode?:string;options?:Target[];targets?:Target[];status?:string;username?:string;accountId?:string;enabled?:boolean;url?:string;error?:string};
 async function request(action:string,data:Record<string,unknown>={}):Promise<State>{
  const res=await fetch('/api/threads?action='+action,{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:timeoutSignal(['wa-poll','wa-reconnect-poll'].includes(action)?55000:25000)});
@@ -23,7 +24,7 @@ export async function paidMember(){try{const r=await fetch('/api/registration',{
 export function threadsContent(options:{lobby?:boolean;onActivationChange?:()=>void}={}){
  const body=document.createElement('div');body.className='memberThreadsContent autojualanContent';
  const intro=document.createElement('p');intro.className='autoStepTitle';intro.textContent='Memeriksa misi Anda…';
- const info=document.createElement('p');info.className='autojualanRule';info.textContent='Pilih satu kolam promosi: WhatsApp, Threads, atau Instagram. Instagram: hubungkan akun profesional, lalu aktifkan jadwal Reels.';
+ const info=document.createElement('p');info.className='autojualanRule';info.textContent='Pilih satu akun. Dengan satu HP, gunakan Threads atau Instagram profesional. Untuk Status WhatsApp, siapkan layar kedua untuk QR.';
  const make=(label:string,cls='')=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.className=cls;return b;};
  const gate=document.createElement('section');gate.className='autoTargets';gate.hidden=true;
  const gateTitle=document.createElement('strong');gateTitle.textContent='Misi 1: Siapkan kode jualan';
@@ -40,7 +41,7 @@ export function threadsContent(options:{lobby?:boolean;onActivationChange?:()=>v
  ];
  for(const p of entries){const card=document.createElement('section');card.className='autojualanPlatform '+destinationPlatform(p.id);const title=document.createElement('div');title.className='autoCardTitle';const symbol=document.createElement('span');symbol.className='autoCardSymbol';symbol.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p.icon+'</svg>';const h=document.createElement('strong');h.textContent=p.name;title.append(symbol,h);const desc=document.createElement('p');desc.textContent=p.desc;desc.className='autoCardDescription';descriptions[p.id]=desc;const detail=document.createElement('p');detail.className='autoCardStatus';detail.hidden=true;details[p.id]=detail;const btn=make('Hubungkan '+platformName(destinationPlatform(p.id)),'autoConnect '+destinationPlatform(p.id));buttons[p.id]=btn;card.append(title,desc,detail,btn);cards.append(card);}
  const lockedInstagramNote=document.createElement('p');lockedInstagramNote.className='autojualanRule';lockedInstagramNote.hidden=true;lockedInstagramNote.setAttribute('role','status');
- const switchPlatform=make('Pilih kolam lain','autoSecondary');switchPlatform.hidden=true;
+ const switchPlatform=make('Pilih akun lain','autoSecondary');switchPlatform.hidden=true;
  const note=document.createElement('p');note.className='threadsNote';note.setAttribute('role','status');note.hidden=true;
  const qrBox=document.createElement('section');qrBox.className='autoQr';qrBox.hidden=true;const qr=document.createElement('img');qr.alt='QR untuk menautkan WhatsApp';qr.hidden=true;const steps=document.createElement('p');steps.textContent='Buka Member Area di komputer atau HP kedua untuk menampilkan QR ini. Di HP yang memiliki WhatsApp: Perangkat tertaut → Tautkan perangkat → pindai QR. Jangan bagikan QR Anda.';qrBox.append(steps,qr);
  const targetBox=document.createElement('section');targetBox.className='autoTargets';targetBox.hidden=true;
@@ -52,7 +53,7 @@ export function threadsContent(options:{lobby?:boolean;onActivationChange?:()=>v
  let gen=0,busy=false,platform:Platform|undefined,status='none',timer:ReturnType<typeof setTimeout>|undefined,deadline=0,pollErrors=0,resumable=false,cancellable=false,disconnectRequested=false;
  let canReconnect=false,reconnecting=false,statusError=false,preferredPlatform:Platform|undefined,codeRequested=false,statusSignature='';
  let affiliateReady=false,readinessKnown=false,setupOpen=false,opened=false,accountId:string|undefined,autoState='Memeriksa Autojualan';let autoTimer:ReturnType<typeof setTimeout>|undefined;
- const setup=createAutoCodeSetup(()=>request('auto-status'),()=>{setupOpen=false;options.onActivationChange?.();void refresh(false);say('Kode tersimpan. Sekarang pilih kolam promosi Anda.');},()=>{setupOpen=false;update();void loadAuto();});
+ const setup=createAutoCodeSetup(()=>request('auto-status'),()=>{setupOpen=false;options.onActivationChange?.();void refresh(false);say('Kode tersimpan. Sekarang pilih tempat promosi.');},()=>{setupOpen=false;update();void loadAuto();});
  function openCodes(){
   if(setupOpen)return;
   if(busy||!readinessKnown){codeRequested=true;if(!busy&&opened)void refresh(false);return;}
@@ -82,13 +83,14 @@ export function threadsContent(options:{lobby?:boolean;onActivationChange?:()=>v
     if(platform==='instagram')add(packages.reduce((sum,p)=>sum+p.accepted,0)+'/'+total+' Reels diterima untuk jadwal');
     add(published+'/'+total+' konten terbit'+(issues?' · '+issues+' perlu diperiksa':''));
     const progress=document.createElement('progress');progress.max=Math.max(1,total);progress.value=published;progress.setAttribute('aria-label','Konten terbit');autoBox.append(progress);
+    for(const message of deliveryInfo(packages))add(message);
     const complete=packages.every(p=>p.total>0&&p.published===p.total);
     if(complete){add('Selesai · seluruh konten terbit.');}
     else if(packages.some(p=>p.dispatch_state==='approved'&&(typeof p.cancelled!=='number'||p.cancelled<p.total))){
-     const stop=make('Hentikan jadwal','disconnect');stop.onclick=async()=>{if(!confirm('Cabut izin publikasi? Jadwal tertunda akan dibatalkan; posting yang sudah terbit tidak dihapus.'))return;stop.disabled=true;try{await request('auto-stop',{confirm:true});options.onActivationChange?.();await loadAuto();say('Penghentian diminta. Periksa progres pembatalan.');}catch(e){say(e instanceof Error?e.message:'Gagal menghentikan.');stop.disabled=false;}};autoBox.append(stop);
-     add('Jadwal disetujui. Kode terkunci sampai seluruh konten terbit.'+(issues?' Ada kiriman yang perlu diperiksa; hubungi admin.':''));
+     const stop=make('Hentikan jadwal','disconnect');stop.onclick=async()=>{if(!confirm('Cabut izin publikasi? Jadwal tertunda akan dibatalkan; posting yang sudah terbit tidak dihapus.'))return;stop.disabled=true;try{await request('auto-stop',{confirm:true});options.onActivationChange?.();await loadAuto();say('Penghentian diminta. Periksa progres pembatalan.');}catch(e){say(e instanceof Error?e.message:'Gagal menghentikan.');stop.disabled=false;}};const manage=document.createElement('details');const summary=document.createElement('summary');summary.textContent='Kelola jadwal';manage.append(summary,stop);autoBox.append(manage);
+     add('Jadwal disetujui. Kode terkunci sampai seluruh konten terbit.');
     }else add('Paket dihentikan. Hubungi admin untuk bantuan.');
-    autoBox.append(makeRefresh());
+    const manageBox=autoBox.querySelector('details');autoBox.append(makeRefresh());if(manageBox)autoBox.append(manageBox);
     {
      if(packages.some(p=>p.queued>0||p.issues>0||p.accepted>p.published))autoTimer=setTimeout(()=>{if(id===gen&&body.isConnected&&!document.hidden)void loadAuto();},15000);
      return;
@@ -96,7 +98,7 @@ export function threadsContent(options:{lobby?:boolean;onActivationChange?:()=>v
    }
    if(!affiliateReady){add('Lengkapi kode pribadi dahulu.');return;}
    if(!d.enabled){add('Autojualan belum tersedia.');return;}
-   add('Akun sudah terhubung. Tinggal nyalakan jadwalnya.');
+   add('Akun terhubung. Jadwal belum aktif. Jika kamu setuju sekarang, paket dimulai '+new Date(Date.now()+86400000).toLocaleDateString('id-ID',{timeZone:'Asia/Jakarta',day:'numeric',month:'long',year:'numeric'})+' WIB.');
    add(platform==='instagram'?'30 Reels · 1/hari pukul 19.00 WIB mulai besok. Caption dan DM otomatis untuk komentar kata kunci, dengan link affiliate Kontes 50 Juta milik Anda.':count+' konten promosi selama 30 hari mulai besok ('+(platform==='threads'?5:4)+' konten per hari). Link affiliate dan kupon Anda ikut dipasang.');
    add('Aktifkan hanya jika Anda setuju memberi izin publikasi pada akun ini.');
    if(status==='connected'){
@@ -126,7 +128,7 @@ export function threadsContent(options:{lobby?:boolean;onActivationChange?:()=>v
  function update(){
   cards.hidden=setupOpen||(!affiliateReady&&status==='none')||statusError&&!platform;
   intro.hidden=setupOpen||(!affiliateReady&&readinessKnown&&!statusError);
-  intro.textContent=statusError?'Koneksi belum bisa diperiksa':!readinessKnown&&status==='none'?'Memeriksa misi Anda…':!affiliateReady?'Misi 1: Siapkan kode jualan':status==='connected'?(autoState==='Autojualan aktif'?'Misi 5: Pantau konten Anda':autoState==='Autojualan selesai'?'Misi 5: Jadwal selesai':'Misi 4: Aktifkan jadwal'):status==='none'&&!preferredPlatform?'Misi 2: Pilih kolam':status==='disconnected'||status==='disconnecting'?'Sambungkan kembali akun Anda':'Misi 3: Hubungkan akun';
+  intro.textContent=statusError?'Koneksi belum bisa diperiksa':!readinessKnown&&status==='none'?'Memeriksa misi Anda…':!affiliateReady?'Misi 1: Siapkan kode jualan':status==='connected'?(autoState==='Autojualan aktif'?'Misi 5: Pantau konten Anda':autoState==='Autojualan selesai'?'Misi 5: Jadwal selesai':'Misi 4: Aktifkan jadwal'):status==='none'&&!preferredPlatform?'Misi 2 · Mau posting di mana?':status==='disconnected'||status==='disconnecting'?'Sambungkan kembali akun Anda':'Misi 3: Hubungkan akun';
   info.hidden=setupOpen||Boolean(platform)||!affiliateReady||!!preferredPlatform||statusError;
   lockedInstagramNote.hidden=setupOpen||statusError||preferredPlatform!=='instagram'||!platform||platform==='instagram';
   if(!lockedInstagramNote.hidden)lockedInstagramNote.textContent='Satu kolam per member. '+platformName(platform)+' sudah dipilih. Jangan putuskan koneksi yang aktif hanya untuk mencoba Instagram, karena jadwal yang berjalan perlu dijaga.';

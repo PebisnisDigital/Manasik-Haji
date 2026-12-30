@@ -1,7 +1,7 @@
 import {timeoutSignal} from './requestTimeout.ts';
 export type CodeStatus={affiliate_ready?:boolean;code_ready?:boolean;coupon_ready?:boolean;parent_ready?:boolean;codes_locked?:boolean;code_edit_after?:string|null;coupon_edit_after?:string|null};
 type ParentCoupon={code:string;discount:number;kind:'fixed'|'percent';value:number};
-type Affiliate={code:string;coupon_code?:string;parent_coupon_code?:string|null;parent_coupons?:ParentCoupon[];eligible:boolean;enabled:boolean};
+type Affiliate={basePrice?:number;code:string;coupon_code?:string;parent_coupon_code?:string|null;parent_coupons?:ParentCoupon[];eligible:boolean;enabled:boolean};
 export const personalCode=(value:string)=>/^[A-Z0-9][A-Z0-9-]{2,29}$/.test(value)&&!value.startsWith('HJ-');
 export function missingCodes(s:CodeStatus){return {affiliate:!s.code_ready,coupon:!s.coupon_ready||!s.parent_ready};}
 export function codeSetupBlocked(s:CodeStatus,now=Date.now()){
@@ -10,7 +10,7 @@ export function codeSetupBlocked(s:CodeStatus,now=Date.now()){
 }
 async function affiliateRequest(action='affiliate',data:object={}):Promise<Affiliate>{
  const r=await fetch('/api/registration/'+action,{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:timeoutSignal(12000)});
- const d=await r.json();if(!r.ok||!d.affiliate)throw Error(d.error||'Pengaturan affiliate belum tersedia. Buka Magic Link pribadi jika sesi berakhir.');return d.affiliate;
+ const d=await r.json();if(!r.ok||!d.affiliate)throw Error(d.error||'Pengaturan affiliate belum tersedia. Buka Magic Link pribadi jika sesi berakhir.');return {...d.affiliate,basePrice:d.ticket?.amount};
 }
 export function createAutoCodeSetup(getStatus:()=>Promise<CodeStatus>,onReady:()=>void,onClose:()=>void){
  const root=document.createElement('section');root.className='autoCodeSetup';root.hidden=true;let generation=0;let draft:{code:string;coupon:string;parent:string}|undefined;
@@ -37,14 +37,36 @@ export function createAutoCodeSetup(getStatus:()=>Promise<CodeStatus>,onReady:()
    const parentLabel=document.createElement('label');parentLabel.textContent='Kupon induk (sumber potongan harga)';const parent=document.createElement('select');parent.required=m.coupon;parent.disabled=!m.coupon;
    const parents=a.parent_coupons??[];parent.add(new Option('Pilih kupon induk aktif',''));for(const p of parents)parent.add(new Option(p.code+' · '+(p.kind==='percent'?p.value+'%':('Rp'+p.discount.toLocaleString('id-ID'))),p.code));
    parent.value=parents.some(p=>p.code===draft?.parent)?draft!.parent:parents.some(p=>p.code===a.parent_coupon_code)?a.parent_coupon_code!:parents.length===1?parents[0]!.code:'';parentLabel.append(parent);form.append(parentLabel);
+   const estimate=document.createElement('p');
+   const showPrice=()=>{
+    const selected=parents.find(p=>p.code===parent.value);
+    estimate.textContent=selected&&Number.isSafeInteger(selected.discount)&&selected.discount>=0?
+     'Potongan Rp'+selected.discount.toLocaleString('id-ID')+(a.basePrice&&Number.isSafeInteger(a.basePrice)&&a.basePrice>selected.discount?' · Harga setelah diskon Rp'+(a.basePrice-selected.discount).toLocaleString('id-ID'):''):'';
+   };
+   parent.onchange=showPrice;showPrice();form.append(estimate);
+   if(!a.basePrice){
+    void fetch('/api/registration',{credentials:'omit',cache:'no-store',signal:timeoutSignal(8000)}).then(r=>r.ok?r.json():null).then(d=>{if(id===generation){a.basePrice=d?.ticket?.amount;showPrice();}}).catch(()=>{});
+   }
+   if(m.affiliate||!s.coupon_ready){
+    const suggest=make('Pakai saran kode','autoSecondary');
+    suggest.onclick=()=>{
+     const suffix=Array.from(crypto.getRandomValues(new Uint8Array(6)),n=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n%32]).join('');
+     if(m.affiliate)code.value='TOKO'+suffix;
+     if(!s.coupon_ready)coupon.value='HEMAT'+suffix;
+     if(!parent.value&&parents.some(p=>p.code==='MAUCUAN'))parent.value='MAUCUAN';
+     preview();showPrice();suggest.textContent='Buat saran lain';
+     note.textContent='Cek saran di bawah. Ketersediaan kode diperiksa saat disimpan.';
+    };
+    form.prepend(suggest);
+   }
    const policy=document.createElement('p');policy.textContent='Pastikan kode benar. Perubahan kode dibatasi sekali per 30 hari dan kode terkunci sampai seluruh konten AUTOJUALAN terbit.';form.append(policy);
-   const save=make('Simpan & lanjutkan','autoCodeCTA');save.type='submit';form.append(save);back.before(form);note.textContent=message||'Buat dua kode berbeda, 3–30 huruf/angka/tanda hubung. Jika sudah terisi, tidak perlu diubah. Pilih kupon induk yang tersedia.';
+   const save=make('Simpan & lanjutkan','autoCodeCTA');save.type='submit';form.append(save);back.before(form);note.textContent=message||'Gunakan saran atau isi dua kode berbeda, 3–30 huruf, angka atau tanda hubung. Kode yang sudah aktif tetap dipakai.';
    form.onsubmit=async e=>{
     e.preventDefault();if(id!==generation||save.disabled)return;
     const c=code.value.trim().toUpperCase(),v=coupon.value.trim().toUpperCase(),p=parent.value;
     if((m.affiliate&&!personalCode(c))||(m.coupon&&!personalCode(v))){note.textContent='Kode harus 3–30 karakter (huruf, angka, tanda hubung), bukan kode default HJ-.';return;}
     if(m.coupon&&!parents.some(x=>x.code===p)){note.textContent='Pilih kupon induk aktif.';return;}
-    if(m.affiliate&&m.coupon&&c===v){note.textContent='Gunakan kode affiliate dan kode kupon yang berbeda.';return;}
+    if((m.affiliate||!s.coupon_ready)&&c===v){note.textContent='Gunakan kode affiliate dan kode kupon yang berbeda.';return;}
     if(!confirm('Simpan kode ini? Setelah disimpan, perubahan kode dikunci selama 30 hari.'))return;
     draft={code:c,coupon:v,parent:p};
     save.disabled=true;back.disabled=true;code.disabled=coupon.disabled=parent.disabled=true;note.textContent='Menyimpan kode…';

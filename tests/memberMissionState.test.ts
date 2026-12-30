@@ -127,3 +127,30 @@ describe('member mission progress reflects server-owned state only', () => {
     expect(await loadMemberMission(async () => new Response('not json'))).toMatchObject({ stage: 'unavailable', connected: false });
   });
 });
+
+import {guide,deliveryInfo,salesLinks} from '../src/memberGuidance.ts';
+describe('member home guidance',()=>{
+ const member={eligible:true,enabled:true,code:'HJ-123456ABCDEF',coupon_code:'BONUS',parent_coupon_code:'MAUCUAN',parent_coupons:[{code:'MAUCUAN'}],contest_enabled:true,contest_code:'RINA'};
+ it('keeps manual, contest and private login links separate',()=>{
+  expect(salesLinks(member)).toEqual({sale:'https://autojualan.biz.id/?ref=HJ-123456ABCDEF',coupon:'BONUS',contest:'https://autojualan.biz.id/50juta/RINA'});
+  expect(salesLinks({...member,code:'BUNDA'}).sale).toBe('https://autojualan.biz.id/bunda');
+  expect(salesLinks({...member,parent_coupons:[]}).sale).toBe('');
+  expect(salesLinks({...member,eligible:false})).toEqual({sale:'',coupon:'',contest:''});
+  expect(salesLinks({...member,code:'bad/token'}).sale).toBe('');
+ });
+ it('counts only confirmed progress and distinguishes consent from connection',()=>{
+  expect(guide(deriveMemberMission(campaign(false),connection())).count).toBe(0);
+  const ig=guide(deriveMemberMission(campaign(),connection('connected','instagram')));
+  expect(ig.count).toBe(3);expect(ig.text).toContain('belum aktif');
+  const active=(n:number)=>guide(deriveMemberMission(campaign(true,[pack('threads',n)]),connection('connected','threads')));
+  expect(active(0).count).toBe(4);expect(active(1).count).toBe(5);
+ });
+ it('only reports recovery after a later confirmed post in the same package',()=>{
+  const row={issues:1,failed_count:1,latest_failed_at:'2026-12-01T08:00:00Z',last_published_at:'2026-12-01T09:00:00Z',next_schedule_at:'2026-12-02T08:00:00Z'};
+  expect(deliveryInfo([row]).join(' ')).toMatch(/WIB.*berhasil/);
+  expect(deliveryInfo([row]).join(' ')).toContain('setelah kendala');
+  expect(deliveryInfo([row,row]).join(' ')).not.toContain('setelah kendala');
+  expect(deliveryInfo([{...row,last_published_at:null}]).join(' ')).not.toContain('setelah kendala');
+  expect(deliveryInfo([{issues:1,uncertain_count:1}]).join(' ')).toContain('belum terkonfirmasi');
+ });
+});
