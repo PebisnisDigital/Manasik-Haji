@@ -40,6 +40,9 @@ try{
   const guide=page.locator('#city-guide');
   await guide.locator('.cg-go').waitFor({state:'visible'});
   assert.equal(await guide.locator('.cg-go').textContent(),width===390?'Atur kode dan kupon':'Tinjau jadwal');
+  const box=await guide.locator('#cg-card').boundingBox(),menu=await page.locator('#city-menu').boundingBox();
+  assert.ok(box.height<=165&&box.x+box.width<menu.x&&box.y<menu.y+menu.height);
+  console.log('Guide '+width+'px',box);
   if(process.env.QA_OUTPUT)await page.screenshot({path:process.env.QA_OUTPUT+'/'+width+'.png'});
   await guide.locator('.cg-listen').click();
   assert.match(await page.evaluate(()=>window.spoken[0]),width===390?/Selamat datang/:/WhatsApp terhubung/);
@@ -54,6 +57,7 @@ try{
   await page.locator('#dialog-close').click();
   await guide.locator('.cg-hide').click();
   assert.equal(await guide.locator('.cg-launch').isVisible(),true);
+  if(width===390&&process.env.QA_OUTPUT)await page.screenshot({path:process.env.QA_OUTPUT+'/lewati.png'});
   await guide.locator('.cg-launch').click();
   assert.equal(await page.evaluate(()=>window.spoken.length),1);
   await page.locator('#city-menu').click();

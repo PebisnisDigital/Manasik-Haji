@@ -382,7 +382,7 @@ async function verify(initial=false){
  boundMemberId=result.member.id;boundAccess=result.status;const first=!started&&!working;member=result.member;if(first)character=savedCharacter??result.member.avatar;
  if(contextFailed){showGraphicsFailure();return;}gate.hidden=true;app.hidden=false;app.inert=false;updateRoleMenu();updateMission();void refreshState(initial);if(first)await startWorld();if(contextFailed||disposed)return;syncCinema();
  if(isPaidCityMember(member)&&!cityGuide){
-  cityGuide=paidFeatures.mountCityGuide(app,{activate:codes=>openActivation(undefined,codes),retry:()=>void refreshState(true),visit:openMemberMenu});
+  cityGuide=paidFeatures.mountCityGuide(app,{memberId:member.id,activate:codes=>openActivation(undefined,codes),retry:()=>void refreshState(true),visit:openMemberMenu});
   cityGuide.update(snapshot,!!interiorRoom);
  }
  if(initial){const url=new URL(location.href);const activation=url.searchParams.get('aktivasi');if(activation==='1'||activation==='instagram'){url.searchParams.delete('aktivasi');history.replaceState(null,'',url.pathname+url.search+url.hash);openActivation(activation==='instagram'?'instagram':'threads');}}
