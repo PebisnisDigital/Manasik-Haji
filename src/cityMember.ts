@@ -28,7 +28,7 @@ type Entrance={id:string;label:string;position:THREE.Vector3};
 type Character='female'|'male';
 const desks:Record<string,string>={...Object.fromEntries(officeDesks.map(d=>[d.id,d.name+' · '+d.label])),lesson:'Materi',exit:'Pintu keluar',arrival:'Dalam gedung'};
 const $=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
-const canvas=$<HTMLCanvasElement>('city-canvas'),sceneArea=$('city-world'),practical=$('practical'),dialog=$<HTMLDialogElement>('city-dialog'),app=$('city-app'),gate=$('city-access-screen');
+const canvas=$<HTMLCanvasElement>('city-canvas'),sceneArea=$('city-world'),dialog=$<HTMLDialogElement>('city-dialog'),app=$('city-app'),gate=$('city-access-screen');
 const preferencesKey='autojualan:city-member:preferences:v1';
 let member:CityMember|null=null,engine:CityEngine|null=null,controller:CityPlayer|null=null,world:CityWorld|null=null;
 let renderer:THREE.WebGLRenderer|null=null,scene:THREE.Scene|null=null,camera:THREE.PerspectiveCamera|null=null;
@@ -135,7 +135,6 @@ function showDialog(title:string,description=''){
 }
 function makeButton(id:string,label:string,action:()=>void){const b=document.createElement('button');b.type='button';b.id=id;b.className='primary';b.textContent=label;b.addEventListener('click',action);return b;}
 function panel(title:string,description=''){showDialog(title,description);const content=document.createElement('div');content.className='settings-actions';$('dialog-body').append(content);return content;}
-function legacyLink(){const a=document.createElement('a');a.className='city-legacy-link';a.href='/member-area?mode=praktis';a.textContent='Member area ringan';return a;}
 function openActivation(platform?:CityActivationPlatform){
  if(!cityAccess()||!paidFeatures)return;if(adminOnly()){adminAccountNotice('Aktivasi AUTOJUALAN');return;}showDialog('Aktivasi AUTOJUALAN');const content=document.createElement('div');$('dialog-body').append(content);
  const activation=paidFeatures.mountCityActivation(content,{onClose:backOrClose,backLabel:menuNavigation.inSubmenu()?'Kembali ke menu':'Kembali ke kota',onStateChange:()=>void refreshState(true)});cleanupPanel=()=>activation.close();void activation.open(platform);
@@ -215,7 +214,7 @@ function renderInteriorList(parent:HTMLElement){
 function openRoom(id:string){const r=roomById(id);if(!r||interiorRoom)return;if(!canEnter(id)){showLocked(id);return;}if(contextFailed){setIndoorRoom(r);return;}goTo(id);}
 function exitHouse(){if(!interiorRoom)return;if(contextFailed){closeDialog();setIndoorRoom(null);return;}goTo('exit');}
 function goTo(id:string){
- if(!cityAccess())return;if(contextFailed){if(interiorRoom)interactInterior(id);else openRoom(id);return;}if(practicalMode)toggleMode(false);
+ if(!cityAccess())return;if(contextFailed){if(interiorRoom)interactInterior(id);else openRoom(id);return;}
  if(!controller)return;seating?.stand();safeStop();refreshEntrances();const entry=activeEntrances.find(e=>e.id===id);
  if(interiorRoom&&id!=='exit'&&(controller.nearest?.id===id||(entry&&controller.position.distanceTo(entry.position)<(interiorRoom.kind==='office' ? .45 : 1.35)))){interactInterior(id);return;}
  if(!interiorRoom&&!canEnter(id)&&controller.nearest?.id===id){showLocked(id);return;}
@@ -281,7 +280,6 @@ function showProfile(){
  host.append(makeButton('missions-button','Misi & Gedung',showMissions),
   makeButton('profile-bank','Bank Konten',()=>openMemberMenu('bankkonten','Bank Konten')),
   makeButton('profile-support','Grup WA',showSupport));
- const lite=document.createElement('a');lite.href='/member-lite';lite.textContent='Buka tanpa 3D';lite.className='city-legacy-link';host.append(lite);
 }
 const portraits=new Map<Character,string>();
 function makePortraits(){
@@ -303,7 +301,7 @@ function range(host:HTMLElement,id:string,label:string,min:number,max:number,ste
  const input=document.createElement('input');input.type='range';input.id=id;input.min=String(min);input.max=String(max);input.step=String(step);input.value=String(value);input.setAttribute('aria-label',label);input.oninput=()=>{const v=Number(input.value);out.textContent=format(v);onInput(v);};host.append(text,input);}
 function cameraSettings(){controller?.setCameraSettings({sensitivity,zoom});savePrefs();}
 function showCamera(){if(!cityAccess())return;const host=panel('Kamera','Atur gerakan kamera dan jarak pandang.');range(host,'camera-sensitivity','Sensitivitas',.6,1.6,.1,sensitivity,v=>Math.round(v*100)+'%',v=>{sensitivity=v;cameraSettings();});range(host,'camera-zoom','Jarak kamera',.85,1.25,.05,zoom,v=>Math.round(v*100)+'%',v=>{zoom=v;cameraSettings();});host.append(makeButton('camera-recenter','Pusatkan kamera',()=>{controller?.recenterCamera();closeDialog();}));}
-function showGraphics(){if(!cityAccess())return;const host=panel('Grafis','Pilih resolusi render sesuai kemampuan perangkat.');const select=document.createElement('select');select.id='graphics-quality';select.setAttribute('aria-label','Kualitas grafis');for(const [value,label] of [['auto','Otomatis'],['hemat','Hemat'],['tinggi','Tinggi']] as const){const option=document.createElement('option');option.value=value;option.textContent=label;select.append(option);}select.value=quality;select.onchange=()=>{quality=select.value as typeof quality;savePrefs();resize();};host.append(select);const b=makeButton('mode-button',contextFailed?'3D tidak tersedia':practicalMode?'Kembali ke 3D':'Mode praktis',()=>{closeDialog();toggleMode();});b.disabled=contextFailed;b.setAttribute('aria-pressed',String(practicalMode));host.append(b,legacyLink());}
+function showGraphics(){if(!cityAccess())return;const host=panel('Grafis','Pilih resolusi render sesuai kemampuan perangkat.');const select=document.createElement('select');select.id='graphics-quality';select.setAttribute('aria-label','Kualitas grafis');for(const [value,label] of [['auto','Otomatis'],['hemat','Hemat'],['tinggi','Tinggi']] as const){const option=document.createElement('option');option.value=value;option.textContent=label;select.append(option);}select.value=quality;select.onchange=()=>{quality=select.value as typeof quality;savePrefs();resize();};host.append(select);}
 function showVolume(){if(!cityAccess())return;const host=panel('Volume','Atur suara video kelas. Volume 0% membisukan.');range(host,'volume-level','Volume',0,100,5,volume,v=>v+'%',v=>{volume=v;savePrefs();cinema?.setVolume(v);});}
 function showSupport(){
  if(!cityAccess()||!paidFeatures)return;
@@ -317,7 +315,6 @@ function showMenu(){
  if(!cityAccess())return;
  menuNavigation.clear();
  const host=panel('MENU');host.classList.add('cityMenuGrid');
- if(!adminOnly())host.append(makeButton('home-link','Beranda jualan',()=>location.assign('/member-area')));
  const actions={
   'menu-profil':showProfile,'menu-karakter':showCharacters,
   'menu-grafis':showGraphics,'menu-kamera':showCamera,'menu-volume':showVolume
@@ -330,7 +327,13 @@ function showMenu(){
   b.dataset.submenu=title;host.append(b);
  }
 }
-function toggleMode(force?:boolean){practicalMode=force??!practicalMode;if(contextFailed)practicalMode=true;destinationId=null;safeStop();setNearbyBook(null);sceneArea.hidden=practicalMode;practical.hidden=!practicalMode;if(!practicalMode){resize();canvas.focus();}syncCinema();updateMission();}
+function showGraphicsFailure(){
+ contextFailed=true;destinationId=null;safeStop();setNearbyBook(null);closeCinema();closeDialog();
+ renderer?.setAnimationLoop(null);app.hidden=true;app.inert=true;gate.hidden=false;
+ $('city-access-title').textContent='Kota 3D belum bisa dimuat';
+ $('city-access-message').textContent='Muat ulang halaman. Jika masih gagal, coba browser terbaru atau perangkat lain yang mendukung 3D.';
+ $('city-access-retry').hidden=false;$('city-access-link').hidden=true;
+}
 function resize(){if(!renderer||!camera||sceneArea.hidden)return;const w=Math.max(1,sceneArea.clientWidth),h=Math.max(1,sceneArea.clientHeight);camera.aspect=w/h;camera.fov=w/h<.85?84:68;camera.updateProjectionMatrix();renderer.setPixelRatio(quality==='hemat'?.75:quality==='tinggi'?Math.min(Math.max(window.devicePixelRatio||1,1.5),2):Math.min(window.devicePixelRatio||1,w<600?1.25:1.5));renderer.setSize(w,h,false);}
 async function startWorld(){
  if(!member||started||working)return;working=true;
@@ -354,15 +357,15 @@ async function startWorld(){
  if(camera){const goal=cameraPortalId?(camera.aspect<.85?88:74):(camera.aspect<.85?84:68);camera.fov+=(goal-camera.fov)*(1-Math.exp(-dt*5));camera.updateProjectionMatrix();}
  if(controller&&camera&&now-lastDiag>100){lastDiag=now;canvas.dataset.playerX=controller.position.x.toFixed(2);canvas.dataset.playerZ=controller.position.z.toFixed(2);canvas.dataset.currentRoom=interiorRoom?.id??'exterior';canvas.dataset.cameraDistance=camera.position.distanceTo(controller.position).toFixed(2);canvas.dataset.sceneMode='continuous';canvas.dataset.graphicsQuality=quality;canvas.dataset.pixelRatio=String(renderer?.getPixelRatio());canvas.dataset.cameraSensitivity=String(sensitivity);canvas.dataset.cameraZoom=String(zoom);canvas.dataset.volume=String(volume);if(park){canvas.dataset.streetlights=String(park.lampCount);canvas.dataset.streetlightLevel=park.lightLevel.toFixed(2);}if(localTime){canvas.dataset.timePhase=localTime.snapshot.phase;canvas.dataset.localTime=localTime.snapshot.time;}if(clock){canvas.dataset.towerTime=String(clock.userData.localTime??'');if(hour&&minute){canvas.dataset.towerHour=hour.rotation.z.toFixed(4);canvas.dataset.towerMinute=minute.rotation.z.toFixed(4);}}}
  seating?.update();if(interiorRoom?.kind==='library')library?.update(dt);setNearbyBook(currentNearbyBook());if(renderer&&scene&&camera){cinema?.update(camera);renderer.render(scene,camera);}});
- canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();contextFailed=true;renderer?.setAnimationLoop(null);toggleMode(true);},{once:true});
- }catch{contextFailed=true;renderer?.setAnimationLoop(null);toggleMode(true);}finally{started=!!renderer||contextFailed;working=false;}
+ canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();showGraphicsFailure();},{once:true});
+ }catch{showGraphicsFailure();}finally{started=!!renderer||contextFailed;working=false;}
 }
 async function refreshState(force=false){
  if(!isPaidCityMember(member)||!paidFeatures||(!force&&Date.now()-lastChecked<16000))return;const generation=++refreshGeneration;lastChecked=Date.now();
  const cache=new Map<string,Promise<Response>>();const shared:typeof fetch=async(input,init)=>{const key=String(input);let r=cache.get(key);if(!r){r=fetch(input,init);cache.set(key,r);}return (await r).clone();};
  const [access,state]=await Promise.all([paidFeatures.lobbyAccess(shared),paidFeatures.loadMemberMission(shared)]);if(!cityAccess()||generation!==refreshGeneration)return;activationAccess=access;snapshot=state;updateMission();
 }
-function showAccessFailure(status:'denied'|'unavailable'){seating?.setRoom(null);setNearbyBook(null);closeCinema();member=null;refreshGeneration++;activationAccess='checking';snapshot={stage:'checking',codesReady:false,connected:false,campaignApproved:false,published:0,total:0};lastChecked=0;safeStop();closeDialog();app.hidden=true;app.inert=true;gate.hidden=false;$('city-access-title').textContent=status==='denied'?'Akses member belum aktif':'Akses belum dapat diperiksa';$('city-access-message').textContent=status==='denied'?(boundAccess==='affiliate_only'?'Gunakan Magic Link pribadi dari admin untuk masuk kembali.':'Member berbayar maupun Affiliate Kontes: gunakan Magic Link pribadi dari admin.'):'Coba lagi saat koneksi tersedia.';$('city-access-retry').hidden=false;const accessLink=$<HTMLAnchorElement>('city-access-link'),liteLink=$<HTMLAnchorElement>('city-access-lite');accessLink.href='/?member=required&tujuan=autojualan';accessLink.textContent='Masuk kembali';liteLink.href='/member-lite';accessLink.hidden=false;liteLink.hidden=status==='denied';}
+function showAccessFailure(status:'denied'|'unavailable'){seating?.setRoom(null);setNearbyBook(null);closeCinema();member=null;refreshGeneration++;activationAccess='checking';snapshot={stage:'checking',codesReady:false,connected:false,campaignApproved:false,published:0,total:0};lastChecked=0;safeStop();closeDialog();app.hidden=true;app.inert=true;gate.hidden=false;$('city-access-title').textContent=status==='denied'?'Akses member belum aktif':'Akses belum dapat diperiksa';$('city-access-message').textContent=status==='denied'?(boundAccess==='affiliate_only'?'Gunakan Magic Link pribadi dari admin untuk masuk kembali.':'Member berbayar maupun Affiliate Kontes: gunakan Magic Link pribadi dari admin.'):'Coba lagi saat koneksi tersedia.';$('city-access-retry').hidden=false;const accessLink=$<HTMLAnchorElement>('city-access-link');accessLink.href='/?member=required&tujuan=autojualan';accessLink.textContent='Masuk kembali';accessLink.hidden=false;}
 let boundMemberId:string|null=null,boundAccess:'approved'|'affiliate_only'|'admin'|null=null;
 function updateRoleMenu(){const menu=$<HTMLButtonElement>('city-menu');const role='MENU';app.dataset.memberRole=adminOnly()?'admin':cityAccess()?'paid':'affiliate_only';canvas.setAttribute('aria-label',cityAccess()?'Arena 3D, gunakan panah atau WASD untuk berjalan langsung masuk melalui pintu terbuka':'Arena 3D Kontes, gunakan panah atau WASD untuk menjelajah kawasan. Semua gedung terkunci.');menu.querySelector('span')!.textContent=role;menu.setAttribute('aria-label',role+' AUTOJUALAN');}
 async function verify(initial=false){
@@ -372,7 +375,7 @@ async function verify(initial=false){
  if(!paidFeatures){try{paidFeatures=await import('./cityPaidFeatures.ts');for(const r of rooms){if(r.kind==='class'){const lesson=paidFeatures.lessonPreviews[r.id as keyof typeof paidFeatures.lessonPreviews];if(lesson)r.title=lesson.title;}}}catch{checkingAccess=false;showAccessFailure('unavailable');return;}}
  checkingAccess=false;if(disposed)return;
  boundMemberId=result.member.id;boundAccess=result.status;const first=!started&&!working;member=result.member;if(first)character=savedCharacter??result.member.avatar;
- gate.hidden=true;app.hidden=false;app.inert=false;updateRoleMenu();updateMission();void refreshState(initial);if(first)await startWorld();syncCinema();
+ if(contextFailed){showGraphicsFailure();return;}gate.hidden=true;app.hidden=false;app.inert=false;updateRoleMenu();updateMission();void refreshState(initial);if(first)await startWorld();if(contextFailed)return;syncCinema();
  if(initial){const url=new URL(location.href);const activation=url.searchParams.get('aktivasi');if(activation==='1'||activation==='instagram'){url.searchParams.delete('aktivasi');history.replaceState(null,'',url.pathname+url.search+url.hash);openActivation(activation==='instagram'?'instagram':'threads');}}
 }
 let bookPointer:{id:string;pointer:number;x:number;y:number}|null=null;
@@ -395,7 +398,7 @@ $('office-directory').onclick=()=>{
  showDialog('Kantor AUTOJUALAN','Pilih pegawai yang ingin ditemui.');
  const list=document.createElement('div');$('dialog-body').append(list);renderInteriorList(list);
 };
-$('city-access-retry').onclick=()=>void verify(true);
+$('city-access-retry').onclick=()=>{if(contextFailed)location.reload();else void verify(true);};
 document.querySelectorAll<HTMLButtonElement>('[data-menu="MENU"]').forEach(b=>b.onclick=showMenu);
 $('near-enter').onclick=()=>{if(near){if(interiorRoom&&near.id!=='exit'&&near.id!=='arrival')interactInterior(near.id);else if(!canEnter(near.id))showLocked(near.id);}};
 $('dialog-close').onclick=backOrClose;

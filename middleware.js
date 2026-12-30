@@ -184,7 +184,7 @@ export default async function middleware(request,event){
  // to the official member area. Do not forward any pilot-specific flags.
  if(navigation&&route.name==='uji-kota')return redirect(url,'/member-area');
  // Retire the old business URL without treating it as an affiliate code.
- // The compiled autojualan.html file remains the private internal rewrite target.
+ // The obsolete document is no longer a Member Area route.
  if(route.name==='autojualan')return new Response('Halaman lama sudah ditutup. Buka https://autojualan.biz.id/member-area atau gunakan Magic Link pribadi.',{status:410,headers:{...cacheHeaders,'Content-Type':'text/plain; charset=utf-8','X-Robots-Tag':'noindex, nofollow'}});
  if(navigation&&memberArea&&(url.pathname!=='/member-area'||url.searchParams.has('uji-kota'))){url.searchParams.delete('uji-kota');return send('/member-area');}
  // A fragment token is intentionally absent from HTTP requests. Only the
@@ -299,9 +299,9 @@ export default async function middleware(request,event){
   url.searchParams.set('chapter',oldChapters.get(route.name));
   return send('/hajj-adventure.html');
  }
- if(navigation&&route.name==='member-city')return redirect(url,'/member-area');
+ if(navigation&&['member-city','member-lite'].includes(route.name))return redirect(url,'/member-area');
  if(memberArea){
-  const target=new URL(url.href);target.pathname=url.searchParams.get('mode')==='praktis'?'/autojualan.html':'/member-city.html';target.hash='';
+  const target=new URL(url.href);target.pathname='/member-city.html';target.searchParams.delete('mode');target.hash='';
   return new Response(null,{headers:{...cacheHeaders,'X-Robots-Tag':'noindex, nofollow','x-middleware-rewrite':target.href,...(pilotMarker(request.headers.get('cookie'))?{'Set-Cookie':pilotCookie(false)}:{})}});
  }
  if(route.demo)return redirect(url,'/district.html?board=magic');

@@ -68,7 +68,14 @@ test('free role route allowlist and paid legacy behavior',async()=>{
   global.fetch=mock(paid);
   assert.equal((await middleware(request('/affiliasi?view=jaringan'))).headers.get('location'),'https://autojualan.biz.id/member-area');
   const existing=await middleware(request('/member-area?mode=praktis'));
-  assert.equal(existing.headers.get('x-middleware-rewrite'),'https://autojualan.biz.id/autojualan.html?mode=praktis');
+  assert.equal(existing.headers.get('x-middleware-rewrite'),'https://autojualan.biz.id/member-city.html');
+  for(const mode of ['3d','praktis','lite']){
+   const page=await middleware(request('/member-area?mode='+mode+'&aktivasi=instagram'));
+   assert.equal(page.headers.get('x-middleware-rewrite'),'https://autojualan.biz.id/member-city.html?aktivasi=instagram');
+  }
+  for(const path of ['/member-lite','/member-lite.html','/member-city.html']){
+   const page=await middleware(request(path));assert.equal(page.status,303);assert.equal(page.headers.get('location'),'https://autojualan.biz.id/member-area');
+  }
   assert.equal((await middleware(request('/bankkonten'))).headers.get('x-middleware-next'),'1');
   assert.equal((await middleware(request('/member-area'))).headers.get('x-middleware-rewrite'),'https://autojualan.biz.id/member-city.html');
   assert.equal((await middleware(request('/admin.html'))).headers.get('x-middleware-next'),'1');

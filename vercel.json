@@ -123,10 +123,6 @@
   ],
   "rewrites": [
     {
-      "source": "/member-lite",
-      "destination": "/member-lite.html"
-    },
-    {
       "source": "/bankkonten",
       "destination": "/bankkonten.html"
     }
