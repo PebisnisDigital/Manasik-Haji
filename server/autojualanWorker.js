@@ -7,6 +7,32 @@ export function instagramTemplateConfig(keyword,text){
  const config=structuredClone(igTemplateDefault);config.message.keyword.values=[{keyword,type:'text',text}];config.message.condition.keywords=[keyword];return config;
 }
 function exactIgConfig(config,p){const m=config?.message,k=m?.keyword,c=m?.condition,l=m?.limit;return m?.isActive===true&&m.type==='keyword'&&k?.isExactMatch===true&&k.values?.length===1&&k.values[0].keyword===p.ig_keyword&&k.values[0].type==='text'&&k.values[0].text===p.ig_dm&&c?.isActive===true&&c.isExactMatch===true&&c.keywords?.length===1&&c.keywords[0]===p.ig_keyword&&l?.isActive===true&&l.count===1&&l.value===2592000&&['delete','reply','like','story','chat','storyMention'].every(x=>config[x]?.isActive!==true);}
+// Exact deterministic name is scoped to a single plan row. Never overwrite or reuse
+// a template with a different keyword/DM. A create timeout can still save a template.
+async function resolveIgTemplate(provider,p,config){
+ const name='AJ IG '+p.id;
+ const lookup=async()=>{
+  const list=await provider('/template?'+new URLSearchParams({page:'1',limit:'100',search:name}));
+  if(!Array.isArray(list.docs)||list.hasNextPage||Number(list.totalPages??1)>1)throw Error('Template search incomplete');
+  const matches=list.docs.filter(x=>x.name===name);
+  if(matches.length>1)throw Error('Duplicate template');
+  if(!matches.length)return null;
+  const id=matches[0]._id??matches[0].id;
+  if(!/^[a-f0-9]{24}$/.test(id??''))throw Error('Invalid template ID');
+  return id;
+ };
+ let id=await lookup();
+ if(!id){
+  let created;
+  try{created=await provider('/template','POST',{name,config});}catch{/* Read back once; do not create again. */}
+  const candidate=created?._id??created?.id;
+  id=/^[a-f0-9]{24}$/.test(candidate??'')?candidate:await lookup();
+  if(!id)throw Error('Template not confirmed');
+ }
+ const template=await provider('/template/'+id);
+ if((template._id??template.id)!==id||template.name!==name||!exactIgConfig(template.config,p))throw Error('Template mismatch');
+ return id;
+}
 const states={pending:'scheduled',process:'publishing',success:'published',error:'failed'};
 export async function autoWorker(req,res){
  const reply=(s,d)=>res.status(s).json(d);let ticket;
@@ -36,7 +62,7 @@ export async function autoWorker(req,res){
    }catch(e){try{await report(false,'Repliz belum mengonfirmasi pencabutan'+(Number.isInteger(e.status)?' (HTTP '+e.status+')':'')+'. Sistem mencoba kembali.');}catch{}}
    count++;continue;
   }
-  const finish=(state,note,schedule_id)=>db('finish',{id:p.id,nonce,state,note,schedule_id});let attempted=false,knownId;
+  const finish=(state,note,schedule_id)=>db('finish',{id:p.id,nonce,state,note,schedule_id});let attempted=false,knownId,stage='akun/materi';
   try{
    if(p.kind==='submit'){
     if(!['threads','whatsapp','instagram'].includes(p.platform)){await finish('cancelled','Platform belum mendukung publikasi otomatis.');count++;continue;}
@@ -53,11 +79,11 @@ export async function autoWorker(req,res){
     if(ig){
      const ymd=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'}).format(at);
      const from=new Date(ymd+'T00:00:00+07:00'),to=new Date(from.getTime()+86400000-1);
-     const existing=await provider('/schedule?'+new URLSearchParams({page:'1',limit:'100','accountIds[]':p.account_id,fromDate:from.toISOString(),toDate:to.toISOString()}));
+     stage='cek jadwal ganda';const existing=await provider('/schedule?'+new URLSearchParams({page:'1',limit:'100','accountIds[]':p.account_id,fromDate:from.toISOString(),toDate:to.toISOString()}));
      if(!Array.isArray(existing.docs)||existing.hasNextPage||existing.docs.some(x=>x.description===p.body||x.medias?.some(m=>m.url===p.media_url)))throw Error('Ada jadwal sama atau tidak dapat diperiksa');
-     const config=instagramTemplateConfig(p.ig_keyword,p.ig_dm);if(!p.body.includes(p.ig_keyword))throw Error('CTA tidak sesuai');
-     const prepared=await provider('/template','POST',{name:'AJ IG '+p.id,config});templateId=prepared._id??prepared.id;if(!/^[a-f0-9]{24}$/.test(templateId??''))throw Error('Template belum terverifikasi');
-     const template=await provider('/template/'+templateId);if(!exactIgConfig(template.config,p))throw Error('Template tidak sesuai');
+     stage='validasi CTA';const config=instagramTemplateConfig(p.ig_keyword,p.ig_dm);if(!p.body.includes(p.ig_keyword))throw Error('CTA tidak sesuai');
+     stage='template DM';templateId=await resolveIgTemplate(provider,p,config);
+     stage='verifikasi izin akhir';
      if(!(await db('verify',{id:p.id,nonce})).ok){await finish('cancelled','Izin berubah sebelum pengiriman.');continue;}
     }
     attempted=true;const r=await provider('/schedule','POST',{title:'',...(p.platform==='threads'||ig?{topic:''}:{topic:'HAJJI AUTO '+p.id}),...(ig?{templateId}:{}),accountId:p.account_id,description:p.body,type,medias:p.media_url?[{type,url:p.media_url}]:[],scheduleAt:at.toISOString(),additionalInfo:{isDraft:false}});
@@ -71,7 +97,7 @@ export async function autoWorker(req,res){
     if(p.kind==='cancel'&&r.status==='pending'){attempted=true;await provider('/schedule/'+p.schedule_id,'DELETE');await finish('cancelled','Dibatalkan di Repliz.');}
     else await finish(states[r.status],'Status Repliz: '+r.status);
    }
-  }catch(e){try{await finish(p.kind==='submit'&&!attempted?'failed':'uncertain',p.kind==='submit'&&!attempted?'Pemeriksaan akun/materi gagal; belum dikirim.':'Respons Repliz belum pasti; periksa manual, jangan kirim ulang.',knownId);}catch{}}
+  }catch(e){try{await finish(p.kind==='submit'&&!attempted?'failed':'uncertain',p.kind==='submit'&&!attempted?'Pemeriksaan '+stage+' gagal; belum dikirim.':'Respons Repliz belum pasti; periksa manual, jangan kirim ulang.',knownId);}catch{}}
   count++;await new Promise(r=>setTimeout(r,250));
  }
  }catch{console.warn('AUTOJUALAN worker interrupted');}
