@@ -1,3 +1,4 @@
+import {registrationTime} from './memberRegistrationTime.ts';
 import {memberProductNav} from './adminNavigation.ts';
 import {memberAccessUrl} from '../server/autojualanDomain.js';
 import {adminFollowUpMessage,adminFollowUpUrl,canAdminFollowUp,followUpPhone,crmOutcomeLabels,crmStopContact,crmAllowsSchedule,crmQueueAge,isDue,wibDate,type CrmMeta,type CrmOutcome} from './adminFollowUp.ts';
@@ -336,24 +337,27 @@ export function mountTicketAdmin(onDashboard?:(loaded:boolean)=>void){
    const cell=(title:string,main:string,sub?:string)=>{const box=document.createElement('div');box.className='ticketCell';const lab=document.createElement('small');lab.className='ticketMobileLabel';lab.textContent=title;const value=document.createElement('strong');value.textContent=main;box.append(lab);if(main)box.append(value);if(sub){const detail=document.createElement('small');detail.textContent=sub;box.append(detail);}return box;};
    const actions=actionArea();actions.classList.add('crmControls');
    const kelola=button('KELOLA',()=>manage(r,page*25+i+1),true);kelola.classList.add('crmPrimary','memberManageButton');kelola.setAttribute('aria-label','Kelola '+r.name);kelola.setAttribute('aria-haspopup','dialog');actions.append(kelola);
-   const displayDate=(date:string)=>new Date(date).toLocaleDateString('id-ID',{timeZone:'Asia/Jakarta'});
+   const stamp=registrationTime(r.created);
+   const registered=cell('Waktu daftar',stamp.date,stamp.time);
+   registered.classList.add('registrationTime');
+   registered.setAttribute('aria-label','Waktu daftar '+stamp.date+' '+stamp.time);
    if(r.kind==='kulwa'){
     const index=cell('No',String(page*25+i+1)),identity=cell('Member',r.name,r.email);const phone=document.createElement('small');phone.textContent=r.phone;identity.append(phone);
     const pkg=cell('Paket','KULWA lama','Belum daftar AUTOJUALAN'),affiliation=cell('Afiliasi',r.referrer_name??(r.referrer_id?'Affiliate':'Langsung'),r.source_code==='DIRECT'?'Tanpa afiliasi':r.source_code);
-    const state=cell('Status','');const badge=document.createElement('span');badge.className='ticketState';badge.textContent='PESERTA KULWA LAMA';state.append(badge);const date=document.createElement('small');date.textContent=displayDate(r.created);state.append(date);appendCrmMeta(state,r);
-    card.append(index,identity,pkg,affiliation,state,actions);rows.append(card);continue;
+    const state=cell('Status','');const badge=document.createElement('span');badge.className='ticketState';badge.textContent='PESERTA KULWA LAMA';state.append(badge);appendCrmMeta(state,r);
+    card.append(index,identity,registered,pkg,affiliation,state,actions);rows.append(card);continue;
    }
    const index=cell('No',String(page*25+i+1)),identity=cell('Member',r.name,r.email??'Email belum diisi');const phone=document.createElement('small');phone.textContent=r.phone;identity.append(phone);
    const pkg=cell('Paket',r.program==='hajj'?'Bonus Haji':'Bonus Umroh',money(r.amount));const method=document.createElement('small');method.textContent=r.transfer_destination?.bank??r.payment_method?.toUpperCase()??'—';pkg.append(method);const affiliation=cell('Afiliasi',r.referrer_name??(r.referrer_id?'Affiliate':'Langsung')),status=cell('Status','');
-   const badge=document.createElement('span');badge.className='ticketState '+(r.access_suspended?'suspended':r.status);badge.textContent=r.checkout_expired?'KEDALUWARSA':r.access_suspended?'NONAKTIF':r.status==='approved'?'LUNAS':r.status==='pending'?'PENDING':label[r.status];status.append(badge);const sub=document.createElement('small');sub.className='crmAge';sub.textContent=r.checkout_expired?'Periksa pembayaran':r.status==='approved'?'Pembayaran lunas':crmQueueAge(r.created)+' · '+displayDate(r.created);if(r.status!=='approved'||r.access_suspended||r.checkout_expired)status.append(sub);appendCrmMeta(status,r);
-   card.append(index,identity,pkg,affiliation,status,actions);rows.append(card);
+   const badge=document.createElement('span');badge.className='ticketState '+(r.access_suspended?'suspended':r.status);badge.textContent=r.checkout_expired?'KEDALUWARSA':r.access_suspended?'NONAKTIF':r.status==='approved'?'LUNAS':r.status==='pending'?'PENDING':label[r.status];status.append(badge);const sub=document.createElement('small');sub.className='crmAge';sub.textContent=r.checkout_expired?'Periksa pembayaran':r.status==='approved'?'Pembayaran lunas':crmQueueAge(r.created);if(r.status!=='approved'||r.access_suspended||r.checkout_expired)status.append(sub);appendCrmMeta(status,r);
+   card.append(index,identity,registered,pkg,affiliation,status,actions);rows.append(card);
   }
   if(!data.rows.length)rows.append(paragraph('Belum ada pendaftaran yang sesuai.'));
   set('ticketPage','Halaman '+(page+1)+' / '+Math.max(1,Math.ceil(total/25)));$<HTMLButtonElement>('ticketPrev').disabled=page===0;$<HTMLButtonElement>('ticketNext').disabled=(page+1)*25>=total;notice.textContent=total+($<HTMLSelectElement>('ticketStatus').value==='kulwa'?' peserta arsip ditemukan.':' hasil ditemukan.');
  }
  async function refresh(){if(!active)return;const e=epoch,t=++seq;const status=statusFilter.value;
   const args={search:$<HTMLInputElement>('ticketSearch').value,status,offset:page*25,
-   ...(['kulwa','due'].includes(status)?{}:{product:'autojualan'})};
+   ...(['kulwa','due'].includes(status)?{}:{product:'autojualan',sort:'registered_desc'})};
   try{let data:Snapshot;let available=true;try{data=await crmRpc<Snapshot>('queue',args);if(!data.crm_counts||!Array.isArray(data.rows))throw Error('Data CRM belum lengkap.');}catch{available=false;
     const status=['pending_new','pending_stale','due'].includes(args.status)?'pending':args.status;
     data=await rpc<Snapshot>('member-list',{...args,status});}

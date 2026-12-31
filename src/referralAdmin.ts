@@ -1,9 +1,10 @@
+import {registrationTime} from './memberRegistrationTime.ts';
 import {memberProductNav} from './adminNavigation.ts';
 import {rest} from './commercialApi.ts';
 import {createPayoutInbox,type PayoutInbox} from './payoutInbox.ts';
 import {encodePayoutProof,showPayoutProof} from './payoutProof.ts';
 import {mountAffiliateCommand} from './affiliateCommand.ts';
-import {contestParticipants,contestParticipantCounts,filterContestParticipants,normalizeContestPhone,type ContestStatus} from './contestAdminParticipants.ts';
+import {contestRegistrationTime,contestParticipants,contestParticipantCounts,filterContestParticipants,normalizeContestPhone,type ContestStatus} from './contestAdminParticipants.ts';
 type Wallet={earned:number;paid:number;reserved:number;available:number;shortfall:number};
 type ParentCoupon={code:string;kind:'fixed'|'percent';value:number;enabled:boolean};
 type Member={contest_registration_status?:'registered'|null;contest_registered_at?:string|null;contest_invited?:number;contest_payout_verified?:boolean;affiliate_type?:'contest'|'paid';coupon_code?:string|null;parent_coupon_code?:string|null;id:string;name:string;email:string|null;phone:string|null;code:string|null;active:boolean;requested_at:string;referrals:number;paid_referrals:number;earned:number;wallet:Wallet};
@@ -198,7 +199,7 @@ export function mountReferralAdmin(onDashboard?:(snapshot?:AffiliateDashboardSna
  #referrals .contestAdminFilters :is(input,select,button){min-width:0;width:100%;min-height:43px}
  #referrals .contestAdminResult{font-size:13px;color:var(--admin-muted);margin:12px 0 8px}
  #referrals .contestAdminRows{display:grid;gap:7px}
- #referrals :is(.contestAdminTableHead,.contestAdminTableRow){display:grid;grid-template-columns:31px minmax(0,2fr) minmax(0,1.25fr) minmax(0,1fr) minmax(0,.9fr) minmax(78px,.75fr);align-items:center;gap:10px;padding:12px;border:1px solid var(--admin-border);border-radius:11px;background:var(--admin-field)}
+ #referrals :is(.contestAdminTableHead,.contestAdminTableRow){display:grid;grid-template-columns:27px minmax(0,2fr) 100px minmax(0,1.24fr) minmax(0,1fr) minmax(0,.9fr) minmax(78px,.75fr);align-items:center;gap:10px;padding:12px;border:1px solid var(--admin-border);border-radius:11px;background:var(--admin-field)}
  #referrals .contestAdminTableHead{padding:10px 12px;min-height:38px;text-transform:uppercase;color:#ffea00;font-size:11px;font-weight:800}
  #referrals .contestAdminCell{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere;font-size:13px;color:var(--admin-text)}
  #referrals .contestAdminCell strong{font-size:13px;font-weight:750;line-height:1.3}
@@ -352,15 +353,19 @@ export function mountReferralAdmin(onDashboard?:(snapshot?:AffiliateDashboardSna
    statusButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.contestStatus===contestStatus)));
    result.textContent=found.length.toLocaleString('id-ID')+' hasil ditemukan.';rows.replaceChildren();
    if(!found.length){rows.append(node('p','Tidak ada peserta sesuai filter.'));}else{
-    const head=node('div');head.className='contestAdminTableHead';head.setAttribute('aria-hidden','true');for(const label of ['No','Peserta','Paket','Afiliasi','Status','Aksi'])head.append(node('span',label));rows.append(head);
+    const head=node('div');head.className='contestAdminTableHead';head.setAttribute('aria-hidden','true');for(const label of ['No','Peserta','Waktu daftar','Paket','Afiliasi','Status','Aksi'])head.append(node('span',label));rows.append(head);
     const cell=(label:string,...children:Node[])=>{const el=node('div');el.className='contestAdminCell';el.dataset.label=label;el.append(...children);return el;};
     for(const [index,m] of found.slice(contestPage*pageSize,(contestPage+1)*pageSize).entries()){
      const row=node('article');row.className='contestAdminTableRow';const identity=cell('Peserta',node('strong',m.name),node('span',m.email??'—'),node('span',m.phone??'—'));
+     const stamp=registrationTime(contestRegistrationTime(m));
+     const registered=cell('Waktu daftar',node('strong',stamp.date),node('small',stamp.time));
+     registered.classList.add('registrationTime');
+     registered.setAttribute('aria-label','Waktu daftar '+stamp.date+' '+stamp.time);
      const packageCell=cell('Paket',node('strong','Kontes 50 Juta'),node('small',m.affiliate_type==='paid'?'Gratis · Member AUTOJUALAN':'Gratis'));
      const affiliation=cell('Afiliasi',node('strong',m.code??'Belum ada kode'),node('small','Undangan: '+(Number.isSafeInteger(m.contest_invited)?Number(m.contest_invited).toLocaleString('id-ID'):'—')));
      const chipLabel=node('span',m.active?'AKTIF':'NONAKTIF');chipLabel.className='contestStatusChip';chipLabel.dataset.state=m.active?'active':'inactive';const state=cell('Status',chipLabel,node('small','Terdaftar'));
      const manage=contestButton('KELOLA',()=>openContestManage(m),true);manage.classList.add('contestManageButton');const actionCell=cell('Aksi',manage);
-     row.append(cell('No',node('strong',String(contestPage*pageSize+index+1))),identity,packageCell,affiliation,state,actionCell);rows.append(row);
+     row.append(cell('No',node('strong',String(contestPage*pageSize+index+1))),identity,registered,packageCell,affiliation,state,actionCell);rows.append(row);
     }
    }
    const prev=contestButton('Sebelumnya',()=>{contestPage--;draw();}),next=contestButton('Berikutnya',()=>{contestPage++;draw();});prev.disabled=contestPage===0;next.disabled=contestPage+1>=pages;pager.replaceChildren(prev,node('span','Halaman '+(contestPage+1)+' / '+pages),next);

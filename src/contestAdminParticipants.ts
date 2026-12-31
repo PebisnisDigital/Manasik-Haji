@@ -11,10 +11,14 @@ export function contestParticipantCounts(members:readonly ContestParticipant[]){
 export function normalizeContestPhone(value:string):string{
  return value.trim().replace(/[\s()+.\-]/g,'').replace(/^0/,'62').replace(/^8/,'628');
 }
+// Only legacy free profiles use their affiliate request time as the enrollment time.
+export function contestRegistrationTime(m:ContestParticipant){
+ return m.contest_registered_at??(m.affiliate_type==='contest'?m.requested_at:null);
+}
 export function filterContestParticipants<T extends ContestParticipant>(members:readonly T[],status:ContestStatus,search:string):T[]{
  const query=search.trim().toLowerCase(),phoneQuery=/^[+()\d\s.-]+$/.test(query)?normalizeContestPhone(query):'';
  return contestParticipants(members).filter(m=>(status==='all'||(status==='active'?m.active===true:m.active===false))&&(!query||[m.name,m.email,m.phone,m.id,m.code,m.coupon_code].some(value=>String(value??'').toLowerCase().includes(query))||Boolean(phoneQuery&&normalizeContestPhone(m.phone??'').includes(phoneQuery)))).sort((a,b)=>{
-  const date=(m:T)=>Date.parse(m.contest_registered_at??m.requested_at)||0;
+  const date=(m:T)=>Date.parse(contestRegistrationTime(m)??'')||0;
   return date(b)-date(a)||a.name.localeCompare(b.name,'id')||a.id.localeCompare(b.id);
  });
 }

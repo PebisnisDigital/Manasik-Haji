@@ -1,4 +1,5 @@
-import {filterContestParticipants,contestParticipantCounts} from '../src/contestAdminParticipants.ts';
+import {contestRegistrationTime,filterContestParticipants,contestParticipantCounts} from '../src/contestAdminParticipants.ts';
+import {registrationTime} from '../src/memberRegistrationTime.ts';
 import {describe,it,expect} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {memberProducts,adminPages,adminNav,resolveAdminRoute} from '../src/adminNavigation.ts';
@@ -58,5 +59,32 @@ describe('Member product views',()=>{
   expect(contestParticipantCounts(members)).toEqual({total:2,active:1,inactive:1});
   expect(filterContestParticipants(members,'active','Dina').map(m=>m.id)).toEqual(['both']);
   expect(filterContestParticipants(members,'inactive','').map(m=>m.id)).toEqual(['free']);
+ });
+});
+
+describe('Member registration time',()=>{
+ it('shows WIB across midnight and does not invent a date for missing data',()=>{
+  expect(registrationTime('2026-12-31T17:08:44Z')).toEqual({date:'01 Jan 2027',time:'00:08 WIB'});
+  expect(registrationTime('2027-01-01T00:08:44+07:00')).toEqual(registrationTime('2026-12-31T17:08:44Z'));
+  expect(registrationTime('invalid')).toEqual({date:'—',time:''});
+  expect(registrationTime(null).date).toBe('—');
+ });
+ it('orders by contest enrollment before paging, independent of paid profile age',()=>{
+  const base={name:'Ayu',email:null,phone:null,active:true,code:null};
+  const legacy={...base,id:'legacy',affiliate_type:'contest' as const,requested_at:'2026-12-30T20:00:00+07:00'};
+  const both={...base,id:'both',affiliate_type:'paid' as const,requested_at:'2026-01-01T00:00:00Z',contest_registration_status:'registered' as const,contest_registered_at:'2026-12-30T13:00:03Z'};
+  const members=Array.from({length:21},(_,i)=>({...legacy,id:'old'+i}));
+  const sorted=filterContestParticipants([...members,both],'all','');
+  expect(sorted[0].id).toBe('both');
+  expect(registrationTime(contestRegistrationTime(sorted[0])).time).toBe('20:00 WIB');
+  expect(contestRegistrationTime(legacy)).toBe(legacy.requested_at);
+  expect(contestRegistrationTime({...both,contest_registered_at:null})).toBeNull();
+ });
+ it('includes registration time and opts the member listing into chronological pagination',()=>{
+  const html=readFileSync(new URL('../admin.html',import.meta.url),'utf8');
+  const source=readFileSync(new URL('../src/ticketAdmin.ts',import.meta.url),'utf8');
+  expect(html).toContain('<span>Member</span><span>Waktu daftar</span>');
+  expect(source).toContain("product:'autojualan',sort:'registered_desc'");
+  expect(source).toContain('registrationTime(r.created)');
  });
 });
