@@ -4,6 +4,7 @@ import {mountDirectReferrals} from './directReferrals.ts';
 import {logoutButton} from './memberLogout.ts';
 import './contestDashboard.css';
 import {mountContestWorkMotion} from './contestWorkMotion.ts';
+import {mountPassiveCarousel} from './contestPassiveCarousel.ts';
 
 type Summary={
  member_name?:string;referrals:number;paid_referrals:number;contest_invited?:number;
@@ -65,10 +66,9 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
  </section>
  <section id="aj-tugas" class="ajScreen" aria-label="Passive Income" hidden>
   <section class="ajCard ajUpgradeOffer" aria-label="Perbandingan Affiliate Gratis dan Autojualan">
-   <div class="ajUpgradePitch"><h3>Kalau Mau Dijadikan Passive Income, Begini Caranya?</h3>
-    <p>Kalau masih jualan sendiri, kamu perlu bikin konten, posting, dan follow up setiap hari. Tapi kalau sibuk, promosi bisa ikut berhenti.</p>
-    <p>Dengan AUTOJUALAN, cukup hubungkan dan aktifkan WA, Threads, atau Instagram. Tim membantu membuat dan menjadwalkan konten jualan, supaya promosi tetap berjalan meski kamu sibuk.</p>
-    <p>Setiap pembelian lunas yang memenuhi syarat menghasilkan komisi ke akunmu. Penghasilan tetap bergantung pada penjualan.</p>
+   <h2 class="ajPassiveHeadline">Kalau Mau Dijadikan Passive Income, Begini Caranya?</h2>
+   <div id="ajPassiveCarousel"></div>
+   <div class="ajUpgradePitch">
     <p class="ajCompareIntro"><strong>Ini perbedaan Affiliate 30% dan 50%.</strong></p>
     <div class="ajCompare" role="table" aria-label="Perbandingan cara berjualan">
      <div class="ajCompareRow ajCompareHead" role="row"><div role="columnheader">Fitur</div><div role="columnheader">Affiliate<strong id="ajCompareFreeRate">30%</strong></div><div role="columnheader">Affiliate<strong>50%</strong></div></div>
@@ -109,6 +109,7 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
  </section>`;
  data.prepend(group);
  const motion=mountContestWorkMotion($('ajWorkMotion'));
+ const passiveCarousel=mountPassiveCarousel($('ajPassiveCarousel'));
  const help=memberHelp(false,topic=>{
   location.hash=topic==='commission'?'komisi':topic==='manual'?'promosi':'link';
   if(topic==='access'){
@@ -142,6 +143,7 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
    else links[i].removeAttribute('aria-current');
   });
   motion.setVisible(current.id==='promosi');
+  passiveCarousel.setVisible(current.id==='tugas');
   $('ajRefresh').hidden=current.id==='tugas';
   if(ready&&current.id==='jaringan'){void network(dirty);dirty=false;}
   heading.textContent=current.title;

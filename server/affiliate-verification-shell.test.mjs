@@ -171,8 +171,13 @@ test('free affiliate has a dedicated Passive Income tab and no mission checklist
  assert.deepEqual([...dashboard.matchAll(/\{id:'(link|jaringan|komisi|promosi|tugas)',label:/g)].map(m=>m[1]),['link','jaringan','promosi','tugas']);
  assert.doesNotMatch(tasks,/Jualan setiap hari|Jadi affiliate bukan sekadar punya link|Pilih cara jualanmu/);
  assert.doesNotMatch(tasks,/ajDailyTasks|ajTaskList|Tugas hari ini/);
- assert.match(tasks,/aktifkan WA, Threads, atau Instagram/);
- assert.match(tasks,/Penghasilan tetap bergantung pada penjualan/);
+ const carousel=readFileSync(new URL('../src/contestPassiveCarousel.ts',import.meta.url),'utf8');
+ assert.match(tasks,/id="ajPassiveCarousel"/);
+ assert.ok(tasks.indexOf('id="ajPassiveCarousel"') < tasks.indexOf('class="ajCompare"'));
+ assert.equal((carousel.match(/aria-label="Pesan [1-5] dari 5"/g)||[]).length,5);
+ assert.match(carousel,/requestAnimationFrame\(tick\)/);
+ assert.match(carousel,/Komisi masuk saat pembelian lunas/);
+ assert.match(dashboard,/passiveCarousel\.setVisible\(current\.id==='tugas'\)/);
  assert.match(tasks,/role="columnheader">Fitur<\/div>/);
  assert.match(tasks,/role="columnheader">Affiliate<strong id="ajCompareFreeRate">30%/);
  assert.match(tasks,/role="columnheader">Affiliate<strong>50%/);

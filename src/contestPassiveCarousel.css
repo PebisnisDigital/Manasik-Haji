@@ -1,0 +1,35 @@
+/* Approved Passive Income carousel. Scoped to the free affiliate dashboard. */
+body.contestAffiliateDashboard #ajPassiveCarousel{min-width:0;margin-bottom:14px}
+body.contestAffiliateDashboard .ajPassiveCarousel{--pic-ink:#111;--pic-sun:#ffea00;background:#fff;border:1px solid #dadcdb;border-radius:14px;padding:8px;overflow:hidden;min-width:0}
+body.contestAffiliateDashboard .ajPassiveViewport{position:relative;overflow:hidden;border-radius:10px;isolation:isolate}
+body.contestAffiliateDashboard .ajPassiveTrack{display:flex;transform:translateX(-100%);touch-action:pan-y;will-change:transform}
+body.contestAffiliateDashboard .ajPassiveCard{position:relative;box-sizing:border-box;flex:0 0 100%;min-width:0;min-height:360px;padding:22px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;color:#111;background:#ffea00}
+body.contestAffiliateDashboard .ajPassiveCard.is-dark{background:#111;color:#fff}
+body.contestAffiliateDashboard .ajPassiveCard.is-light{background:#fff;color:#111;border:1px solid #dadcdb}
+body.contestAffiliateDashboard .ajPassiveCount{font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:8px;opacity:.85}
+body.contestAffiliateDashboard .ajPassiveCount:before{content:"";width:24px;height:3px;background:currentColor}
+body.contestAffiliateDashboard .ajPassiveVisual{height:132px;display:grid;place-items:center;margin:11px 0 12px}
+body.contestAffiliateDashboard .ajPassiveVisual svg{height:100%;width:min(94%,300px);overflow:visible}
+body.contestAffiliateDashboard .ajBoard .ajPassiveCard h2{font-size:clamp(28px,6.6vw,40px);line-height:1.06;font-weight:900;letter-spacing:-.045em;margin:0;max-width:520px;color:inherit}
+body.contestAffiliateDashboard .ajPassiveCard p{font-size:16px;line-height:1.35;margin:9px 0 0;max-width:520px;font-weight:500;color:inherit}
+body.contestAffiliateDashboard .ajPassiveCard.is-dark p{color:#e5e5e5}
+body.contestAffiliateDashboard .ajPassiveCard.is-dark em{color:#ffea00;font-style:normal}
+body.contestAffiliateDashboard .ajPassiveRate{font-size:clamp(72px,20vw,108px);font-weight:900;letter-spacing:-.09em;line-height:.9;color:#ffea00}
+body.contestAffiliateDashboard .ajPassiveRate small{font-size:.49em;letter-spacing:-.07em;color:inherit}
+body.contestAffiliateDashboard .ajPassiveRateWrap{text-align:center}
+body.contestAffiliateDashboard .ajPassiveRateWrap span{display:block;color:#fff;font-size:13px;font-weight:700;margin-top:8px;letter-spacing:.01em}
+body.contestAffiliateDashboard .ajPassiveProgress{height:4px;margin:9px 3px 0;background:#e9e9e9;border-radius:20px;overflow:hidden}
+body.contestAffiliateDashboard .ajPassiveProgress b{display:block;width:0%;height:100%;background:#111;border-radius:20px}
+body.contestAffiliateDashboard .ajPassiveControls{display:flex;align-items:center;justify-content:space-between;padding:8px 3px 0;gap:8px}
+body.contestAffiliateDashboard .ajPassiveDots{display:flex;align-items:center;gap:6px}
+body.contestAffiliateDashboard .ajBoard .ajPassiveDots button{box-sizing:border-box;width:9px;min-width:9px;min-height:9px;height:9px;background:#c9cccb;border:0;border-radius:50%;padding:0;margin:0;cursor:pointer;position:relative;box-shadow:none}
+body.contestAffiliateDashboard .ajBoard .ajPassiveDots button[aria-current=true]{width:24px;background:#111;border-radius:8px}
+body.contestAffiliateDashboard .ajPassiveDots button:before{position:absolute;inset:-8px -3px;content:""}
+body.contestAffiliateDashboard .ajPassiveNav{display:flex;align-items:center;gap:5px}
+body.contestAffiliateDashboard .ajBoard .ajPassiveNav button{box-sizing:border-box;background:#fff;border:1px solid #ddd;border-radius:8px;color:#111;width:36px;min-width:36px;height:36px;min-height:36px;padding:0;margin:0;cursor:pointer;font-size:20px;line-height:1;box-shadow:none}
+body.contestAffiliateDashboard .ajBoard .ajPassiveNav button[data-pause]{font-size:15px}
+body.contestAffiliateDashboard .ajPassiveCarousel :is(button,div[tabindex]):focus-visible{outline:3px solid #111;outline-offset:3px}
+body.contestAffiliateDashboard .ajPassiveCaption{margin:10px 0 0;font-size:12px;color:#646865;text-align:center;line-height:1.4}
+@media(min-width:540px){body.contestAffiliateDashboard .ajPassiveCard{min-height:405px;padding:30px}body.contestAffiliateDashboard .ajPassiveVisual{height:150px}body.contestAffiliateDashboard .ajPassiveCard p{font-size:18px}}
+@media(max-width:350px){body.contestAffiliateDashboard .ajPassiveCard{padding:17px;min-height:355px}body.contestAffiliateDashboard .ajPassiveVisual{height:115px}body.contestAffiliateDashboard .ajBoard .ajPassiveCard h2{font-size:27px}body.contestAffiliateDashboard .ajPassiveCard p{font-size:15px}body.contestAffiliateDashboard .ajBoard .ajPassiveNav button{width:33px;min-width:33px;height:33px;min-height:33px}}
+@media(prefers-reduced-motion:reduce){body.contestAffiliateDashboard .ajPassiveTrack{transition:none!important}}
