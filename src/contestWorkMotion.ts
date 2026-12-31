@@ -1,15 +1,29 @@
 import './contestWorkMotion.css';
 
-const routes=[
- 'M267 52 C318 58 347 83 350 111',
- 'M356 259 C344 298 319 320 267 329',
- 'M153 329 C101 316 78 297 65 259',
- 'M70 111 C73 83 102 58 153 52'
+const curves=[
+ [267,52,318,58,347,83,350,111],
+ [356,259,344,298,319,320,267,329],
+ [153,329,101,316,78,297,65,259],
+ [70,111,73,83,102,58,153,52]
 ];
-const arrows=routes.map((d,i)=>{
- const begin=(i*2.2).toFixed(1)+'s';
- return '<g class="ajCycleArrow" style="--phase:'+i+'"><path class="ajCycleTrack" d="'+d+'" marker-end="url(#ajCycleHead)"/><path class="ajCycleFlow" d="'+d+'"/><g class="ajCycleTracer" opacity="0"><circle r="9" fill="#ffea00" stroke="#171717" stroke-width="3"/><circle r="3" fill="#171717"/><animateMotion path="'+d+'" begin="'+begin+'" dur="8.8s" keyPoints="0;1;1" keyTimes="0;0.25;1" calcMode="linear" repeatCount="indefinite"/><animate attributeName="opacity" begin="'+begin+'" dur="8.8s" values="0;1;1;0;0" keyTimes="0;0.015;0.23;0.25;1" repeatCount="indefinite"/></g></g>';
-}).join('');
+const routes=curves.map(c=>'M'+c[0]+' '+c[1]+' C'+c.slice(2).join(' '));
+const pointAt=(c:number[],t:number)=>{
+ const u=1-t;
+ return {x:u*u*u*c[0]+3*u*u*t*c[2]+3*u*t*t*c[4]+t*t*t*c[6],y:u*u*u*c[1]+3*u*u*t*c[3]+3*u*t*t*c[5]+t*t*t*c[7]};
+};
+const arcTables=curves.map(c=>{
+ let last=pointAt(c,0),distance=0;
+ const lengths=[0];
+ for(let i=1;i<=64;i++){const p=pointAt(c,i/64);distance+=Math.hypot(p.x-last.x,p.y-last.y);lengths.push(distance);last=p;}
+ return lengths;
+});
+const arcPoint=(step:number,phase:number)=>{
+ const table=arcTables[step],distance=table[64]*phase;
+ let i=1;while(i<64&&table[i]<distance)i++;
+ const t=(i-1+(distance-table[i-1])/Math.max(.0001,table[i]-table[i-1]))/64;
+ return {point:pointAt(curves[step],t),next:pointAt(curves[step],Math.min(1,t+.01)),prev:pointAt(curves[step],Math.max(0,t-.01)),distance};
+};
+const arrows=routes.map(d=>'<g class="ajCycleArrow"><path class="ajCycleTrack" d="'+d+'" marker-end="url(#ajCycleHead)"/><path class="ajCycleFlow" d="'+d+'"/><path class="ajCycleProgress" d="'+d+'"/></g>').join('');
 const badge=(x:number,y:number,n:number)=>'<g class="ajCycleStep" transform="translate('+x+' '+y+')"><rect class="ajCycleBadge" x="-47" y="-11" width="94" height="22" rx="10" fill="#ffea00" stroke="#171717" stroke-width="1.3"/><text class="ajCycleStepText" text-anchor="middle" y="5">Langkah '+n+'</text></g>';
 const svg=`<svg class="ajCycleSvg" viewBox="0 0 420 390" xmlns="http://www.w3.org/2000/svg" role="group" aria-labelledby="ajCycleTitle ajCycleDescription">
  <title id="ajCycleTitle">Siklus penjualan AUTOJUALAN</title><desc id="ajCycleDescription">Salin link afiliasi, promosikan AUTOJUALAN, pembeli melunasi pembayaran, terima komisi, lalu ulangi promosi.</desc>
@@ -79,6 +93,7 @@ const svg=`<svg class="ajCycleSvg" viewBox="0 0 420 390" xmlns="http://www.w3.or
   <text class="ajCycleLabel" x="70" y="227">Dapat komisi</text>
   <text class="ajCycleRate" id="ajCycleRate" x="70" y="253">—</text>
  </a>
+ <g id="ajCycleTraveler" aria-hidden="true" pointer-events="none" transform="translate(267 52)"><circle r="13" fill="#ffea00" stroke="#171717" stroke-width="3"/><path d="M-5 -6L5 0L-5 6Z" fill="#171717"/></g>
 </svg>`;
 
 export function mountContestWorkMotion(host:HTMLElement){
@@ -93,22 +108,55 @@ export function mountContestWorkMotion(host:HTMLElement){
  const rateLabel=host.querySelector<SVGTextElement>('#ajCycleRate')!;
  const example=host.querySelector<HTMLElement>('#ajCycleExample')!;
  const desc=host.querySelector<SVGDescElement>('#ajCycleDescription')!;
- let visible=false,inView=true,paused=false;
+ const tracks=[...canvas.querySelectorAll<SVGPathElement>('.ajCycleTrack')];
+ const progress=[...canvas.querySelectorAll<SVGPathElement>('.ajCycleProgress')];
+ const nodes=[...canvas.querySelectorAll<SVGAElement>('.ajCycleNode')];
+ const icons=nodes.map(node=>node.querySelector<SVGGElement>('.ajCycleIcon')!);
+ const traveler=canvas.querySelector<SVGGElement>('#ajCycleTraveler')!;
+ const lengths=arcTables.map(table=>table[64]);
+ let visible=false,paused=false,frame=0,elapsed=0,lastTime=0,previousStep=-1,lastPaint=0;
+ function paint(){
+  const duration=reduced.matches?3000:2000;
+  const position=(elapsed/duration)%tracks.length;
+  const step=Math.floor(position),phase=position-step,len=lengths[step];
+  // Each arrow progressively fills while a large visible marker follows its SVG curve.
+  const {point,next,prev,distance}=arcPoint(step,phase);
+  const angle=Math.atan2(next.y-prev.y,next.x-prev.x)*180/Math.PI;
+  traveler.setAttribute('transform','translate('+point.x.toFixed(2)+' '+point.y.toFixed(2)+') rotate('+angle.toFixed(2)+')');
+  if(previousStep!==step){
+   nodes.forEach((n,i)=>n.classList.toggle('ajCycleCurrent',i===step));
+   progress.forEach((line,i)=>{line.setAttribute('stroke-dasharray','0 '+(lengths[i]+2));line.setAttribute('opacity',i===step?'1':'0');});
+   icons.forEach(icon=>icon.removeAttribute('transform'));
+   host.dataset.cycleStep=String(step+1);
+   previousStep=step;
+  }
+  progress[step].setAttribute('stroke-dasharray',distance.toFixed(2)+' '+(len+2).toFixed(2));
+  if(!reduced.matches){
+   const scale=1+0.17*Math.sin(Math.PI*phase);
+   icons[step].setAttribute('transform','scale('+scale.toFixed(3)+')');
+  }else icons[step].removeAttribute('transform');
+ }
+ function tick(time:number){
+  frame=0;
+  if(!visible||paused||document.hidden)return;
+  if(lastTime)elapsed+=Math.min(time-lastTime,80);
+  lastTime=time;
+  if(time-lastPaint>=30){paint();lastPaint=time;}
+  frame=requestAnimationFrame(tick);
+ }
  function sync(){
-  const active=visible&&inView&&!document.hidden&&!paused&&!reduced.matches;
+  const active=visible&&!document.hidden&&!paused;
   host.classList.toggle('ajCyclePlaying',active);
-  if(active)canvas.unpauseAnimations?.();else canvas.pauseAnimations?.();
-  toggle.hidden=reduced.matches;
   toggle.textContent=paused?'Putar animasi':'Jeda animasi';
   toggle.setAttribute('aria-pressed',String(paused));
+  if(active&&!frame){lastTime=0;frame=requestAnimationFrame(tick);}
+  if(!active&&frame){cancelAnimationFrame(frame);frame=0;lastTime=0;}
  }
  toggle.onclick=()=>{paused=!paused;sync();};
  host.querySelector('#ajCyclePromo')?.addEventListener('click',e=>{e.preventDefault();document.getElementById('ajMaterials')?.scrollIntoView({block:'start',behavior:reduced.matches?'instant':'smooth'});});
  document.addEventListener('visibilitychange',sync);
- reduced.addEventListener?.('change',sync);
- const observer=typeof IntersectionObserver==='undefined'?null:new IntersectionObserver(entries=>{inView=entries[0]?.isIntersecting??true;sync();},{threshold:.1});
- observer?.observe(host);
- sync();
+ reduced.addEventListener?.('change',()=>{lastTime=0;elapsed=0;previousStep=-1;paint();sync();});
+ paint();sync();
  return {
   setVisible(v:boolean){visible=v;sync();},
   setRate(value:number|null){

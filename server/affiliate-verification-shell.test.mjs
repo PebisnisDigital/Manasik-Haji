@@ -138,10 +138,12 @@ test('Cara Kerja shows a continuously repeating sales cycle and preserves copy t
  assert.match(dashboard,/motion\.setRate\(a\.commission_percent\)/);
  assert.match(page,/commission_percent:a\.commission_percent/);
  assert.match(motion,/pembayaran pembeli terverifikasi/);
- assert.match(css,/ajCycleFlow 1\.1s linear infinite/);
- assert.match(css,/prefers-reduced-motion/);
- assert.match(motion,/animateMotion path=/);
- assert.match(motion,/repeatCount="indefinite"/);
+ assert.match(motion,/requestAnimationFrame\(tick\)/);
+ assert.match(motion,/arcPoint\(step,phase\)/);
+ assert.match(motion,/reduced\.matches\?3000:2000/);
+ assert.match(motion,/id="ajCycleTraveler"/);
+ assert.match(css,/ajCycleCurrent/);
+ assert.doesNotMatch(motion,/pauseAnimations|IntersectionObserver|toggle\.hidden=reduced/);
  assert.match(motion,/Langkah /);
  assert.match(motion,/badge\(210,14,1\)/);
  assert.match(motion,/badge\(350,131,2\)/);
