@@ -272,6 +272,22 @@ export function mountTicketAdmin(onDashboard?:(loaded:boolean)=>void){
  const payment=f.elements.namedItem('verified_payment_cleanup') as HTMLInputElement;payment.required=r.status==='approved'||r.status==='reported'||!!r.approved||!!r.bank_reference||r.delete_block_reason==='paid'||r.delete_block_reason==='real_qris';
  const referral=f.elements.namedItem('confirmed_referral_cleanup') as HTMLInputElement;referral.required=r.delete_block_reason==='referrals';
  f.onsubmit=async ev=>{ev.preventDefault();if(id.value.trim()!==r.id){id.setCustomValidity('ID member tidak cocok.');id.reportValidity();return;}const b=f.querySelector('button')!;b.disabled=true;const data=new FormData(f);const ok=await mutate('delete',{id:r.id,updated_at:r.updated_at,confirmed:data.get('confirmed')==='on',confirm_id:id.value.trim(),verified_payment_cleanup:payment.checked,confirmed_referral_cleanup:referral.checked});if(ok){close();if(page>0&&page*25>=total){page--;await refresh();}notice.textContent='Member dan data terkait berhasil dihapus permanen dari Supabase.';}else{b.disabled=false;f.querySelector('p[role=status]')!.textContent=notice.textContent||'Penghapusan belum berhasil. Muat ulang data.';}};dialog.append(f,button('Batal',close));}
+ function approveExpiredTransfer(r:Row){
+  if(!active||busy||!r.checkout_expired||r.status!=='pending'||r.payment_method!=='transfer'||r.access_suspended||r.amount<1000)return;
+  popup('ACC Pembayaran Kedaluwarsa');
+  dialog.append(paragraph(r.name+' · '+money(r.amount)));
+  const f=document.createElement('form');
+  f.innerHTML='<label>Referensi transaksi di mutasi bank<input name="bank_reference" minlength="4" maxlength="120" required autocomplete="off"></label><label class="check"><input name="confirmed" type="checkbox" required> Saya sudah mencocokkan transfer masuk dengan nominal tagihan ini.</label><button type="submit" class="primary">ACC PEMBAYARAN</button><p role="status" class="muted"></p>';
+  const ref=f.elements.namedItem('bank_reference') as HTMLInputElement,confirmed=f.elements.namedItem('confirmed') as HTMLInputElement,b=f.querySelector('button')!,msg=f.querySelector('p[role=status]')!;
+  f.onsubmit=async ev=>{
+   ev.preventDefault();if(!active||busy||!confirmed.checked||ref.value.trim().length<4)return;
+   b.disabled=true;
+   const ok=await mutate('approve',{id:r.id,amount:r.amount,bank_reference:ref.value.trim(),confirmed:true,late_payment_confirmed:true,updated_at:r.updated_at});
+   if(ok){close();notice.textContent='Pembayaran lunas. Menyiapkan Magic Link Autojualan.';void issue({...r,status:'approved',checkout_expired:false});}
+   else if(f.isConnected){b.disabled=false;msg.textContent=notice.textContent||'ACC belum berhasil. Muat ulang data.';}
+  };
+  dialog.append(f,button('Batal',close));
+ }
  function manage(r:Row|LeadRow,no:number){
   if(!active||busy)return;
   popup('Kelola Member');dialog.classList.add('memberManageDialog');dialog.setAttribute('aria-label','Kelola Member');
@@ -285,7 +301,11 @@ export function mountTicketAdmin(onDashboard?:(loaded:boolean)=>void){
   }else{
    identity.append(paragraph('ID: '+r.id),paragraph('Afiliasi: '+(r.referrer_name||r.referrer_id||'Langsung')));if(r.kulwa_registered)identity.append(paragraph('Pernah daftar KULWA lama'));
    if(r.checkout_expired){
-    dialog.append(paragraph('Pendaftaran dibatalkan karena waktu habis. Minta peserta daftar ulang. Jika sudah membayar, periksa mutasi sebelum meminta transfer lagi.'),button('Tutup',close));return;
+    dialog.append(paragraph('Batas bayar sudah habis · '+money(r.amount)+'. Jika transfer sudah masuk, periksa mutasi dan ACC tagihan ini. Jangan minta transfer ulang.'));
+    if(r.status==='pending'&&r.payment_method==='transfer'&&!r.access_suspended&&r.amount>=1000){
+     actions.append(button('Lunas / ACC pembayaran',()=>approveExpiredTransfer(r),true));
+    }else if(r.payment_method==='qris')dialog.append(paragraph('QRIS mengikuti verifikasi otomatis.'));
+    dialog.append(actions,button('Tutup',close));return;
    }
    const current=paragraph((r.status==='approved'?'Lunas':r.status==='pending'?'Pending':'Perlu verifikasi')+(r.access_suspended?' · Akses nonaktif':'')+' · '+money(r.amount));current.className='memberManageState';dialog.append(current);
    const manualACC=r.payment_method==='transfer'||!!r.manual_registration;
@@ -325,7 +345,7 @@ export function mountTicketAdmin(onDashboard?:(loaded:boolean)=>void){
    }
    const index=cell('No',String(page*25+i+1)),identity=cell('Member',r.name,r.email??'Email belum diisi');const phone=document.createElement('small');phone.textContent=r.phone;identity.append(phone);
    const pkg=cell('Paket',r.program==='hajj'?'AUTOJUALAN · Bonus Haji':'AUTOJUALAN · Bonus Umroh',money(r.amount));const method=document.createElement('small');method.textContent=r.transfer_destination?.bank??r.payment_method?.toUpperCase()??'—';pkg.append(method);const affiliation=cell('Afiliasi',r.referrer_name??(r.referrer_id?'Affiliate':'Langsung')),status=cell('Status','');
-   const badge=document.createElement('span');badge.className='ticketState '+(r.access_suspended?'suspended':r.status);badge.textContent=r.checkout_expired?'KEDALUWARSA':r.access_suspended?'NONAKTIF':r.status==='approved'?'LUNAS':r.status==='pending'?'PENDING':label[r.status];status.append(badge);const sub=document.createElement('small');sub.className='crmAge';sub.textContent=r.checkout_expired?'Daftar ulang':r.status==='approved'?'Pembayaran lunas':crmQueueAge(r.created)+' · '+displayDate(r.created);status.append(sub);appendCrmMeta(status,r);
+   const badge=document.createElement('span');badge.className='ticketState '+(r.access_suspended?'suspended':r.status);badge.textContent=r.checkout_expired?'KEDALUWARSA':r.access_suspended?'NONAKTIF':r.status==='approved'?'LUNAS':r.status==='pending'?'PENDING':label[r.status];status.append(badge);const sub=document.createElement('small');sub.className='crmAge';sub.textContent=r.checkout_expired?'Periksa pembayaran':r.status==='approved'?'Pembayaran lunas':crmQueueAge(r.created)+' · '+displayDate(r.created);status.append(sub);appendCrmMeta(status,r);
    card.append(index,identity,pkg,affiliation,status,actions);rows.append(card);
   }
   if(!data.rows.length)rows.append(paragraph('Belum ada pendaftaran yang sesuai.'));
