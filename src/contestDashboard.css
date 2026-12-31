@@ -321,6 +321,7 @@ body.contestAffiliateDashboard .ajUpgradePitch{margin-top:0;padding:12px;backgro
 body.contestAffiliateDashboard .ajUpgradePitch h3{font-size:clamp(24px,5vw,34px);line-height:1.12;letter-spacing:-.025em;color:#ffea00;font-weight:900;margin:0 0 10px}
 body.contestAffiliateDashboard .ajUpgradePitch .ajCompare{margin:0 0 12px;color:#171717}
 body.contestAffiliateDashboard .ajUpgradePitch p{font-size:clamp(16px,3vw,20px);line-height:1.5;color:#fff;margin:0 0 16px}
+body.contestAffiliateDashboard .ajUpgradePitch .ajCompareIntro{margin:0 0 10px;color:#ffea00;font-size:15px}
 body.contestAffiliateDashboard .ajUpgradePitch .ajUpgradeCta{display:flex;justify-content:center;align-items:center;text-align:center;min-height:66px;background:#ffea00!important;color:#171717!important;text-decoration:none;font-weight:900;font-size:clamp(17px,3.6vw,23px);line-height:1.2;padding:14px 10px;border-radius:8px;box-sizing:border-box}
 body.contestAffiliateDashboard .ajCompareClasses{list-style:disc;margin:8px 0 0;padding:0 0 0 15px;text-align:left;font-size:12px;line-height:1.45;align-self:stretch}
 body.contestAffiliateDashboard .ajCompareClasses li+li{margin-top:4px}
@@ -328,4 +329,5 @@ body.contestAffiliateDashboard .ajCompareClasses li+li{margin-top:4px}
 /* The shared admin theme has its own four-column footer rule. Keep this four-tab menu on one row. */
 body.contestAffiliateDashboard #ajFooter nav{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-flow:row!important;min-width:0}
 body.contestAffiliateDashboard #ajFooter nav>a{min-width:0;white-space:nowrap;padding-inline:0;font-size:11px}
+body.contestAffiliateDashboard #ajFooter nav>a:last-child{white-space:normal;text-align:center;line-height:1.15}
 body.contestAffiliateDashboard #ajWallet{scroll-margin-top:12px}

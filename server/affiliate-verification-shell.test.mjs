@@ -154,7 +154,7 @@ test('Cara Kerja shows a continuously repeating sales cycle without content samp
 });
 
 
-test('free affiliate has a dedicated Tugas tab and no mission checklist in Link',()=>{
+test('free affiliate has a dedicated Passive Income tab and no mission checklist in Link',()=>{
  const dashboard=readFileSync(new URL('../src/contestDashboard.ts',import.meta.url),'utf8');
  const css=readFileSync(new URL('../src/contestDashboard.css',import.meta.url),'utf8');
  const link=dashboard.slice(dashboard.indexOf('<section id="aj-link"'),dashboard.indexOf('</section>',dashboard.indexOf('<section id="aj-link"')));
@@ -167,12 +167,12 @@ test('free affiliate has a dedicated Tugas tab and no mission checklist in Link'
  assert.doesNotMatch(dashboard,/id="aj-komisi"/);
  assert.match(dashboard,/return hash==='#komisi'\|\|pages.some/);
  assert.match(dashboard,/\$\('ajWallet'\)\.append\(wallet\)/);
- assert.match(dashboard,/id:'tugas',label:'Tugas'/);
+ assert.match(dashboard,/id:'tugas',label:'Passive Income'/);
  assert.deepEqual([...dashboard.matchAll(/\{id:'(link|jaringan|komisi|promosi|tugas)',label:/g)].map(m=>m[1]),['link','jaringan','promosi','tugas']);
  assert.doesNotMatch(tasks,/Jualan setiap hari|Jadi affiliate bukan sekadar punya link|Pilih cara jualanmu/);
- assert.match(tasks,/Buat konten jualan/);
- assert.match(tasks,/Posting dan bagikan link/);
- assert.match(tasks,/Follow up calon pembeli/);
+ assert.doesNotMatch(tasks,/ajDailyTasks|ajTaskList|Tugas hari ini/);
+ assert.match(tasks,/aktifkan WA, Threads, atau Instagram/);
+ assert.match(tasks,/Penghasilan tetap bergantung pada penjualan/);
  assert.match(tasks,/role="columnheader">Fitur<\/div>/);
  assert.match(tasks,/role="columnheader">Affiliate<strong id="ajCompareFreeRate">30%/);
  assert.match(tasks,/role="columnheader">Affiliate<strong>50%/);
@@ -180,7 +180,7 @@ test('free affiliate has a dedicated Tugas tab and no mission checklist in Link'
  assert.equal((tasks.match(/class="ajCompareMark is-no"/g)||[]).length,7);
  assert.equal((tasks.match(/class="ajCompareMark is-yes"/g)||[]).length,13);
  assert.match(css,/grid-template-columns:minmax\(0,2fr\) repeat\(2,minmax\(0,1fr\)\)/);
- assert.match(tasks,/Kalau Sibuk Tapi Pengen Cuan \?/);
+ assert.match(tasks,/Kalau Mau Dijadikan Passive Income, Begini Caranya\?/);
  assert.match(tasks,/27 e-book bisnis/);
  assert.match(tasks,/Game Manasik Haji 3D/);
  assert.equal((tasks.match(/class="ajCompareClasses">([\s\S]*?)<\/ul>/)?.[1].match(/<li>/g)||[]).length,8);

@@ -18,7 +18,7 @@ const pages=[
  {id:'link',label:'Link & Komisi',title:'Link & Komisi',icon:'M9 15l6-6M7 10l-3 3a5 5 0 0 0 7 7l3-3M10 7l3-3a5 5 0 0 1 7 7l-3 3'},
  {id:'jaringan',label:'Jaringan',title:'Jaringan saya',icon:'M15.5 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M5 21v-1a7 6 0 0 1 14 0v1M18 5a3 3 0 0 1 0 6M6 5a3 3 0 0 0 0 6M2 18a5 5 0 0 1 3-4M22 18a5 5 0 0 0-3-4'},
  {id:'promosi',label:'Cara Kerja',title:'Cara Kerja',icon:'M9 6h11M9 12h11M9 18h11M4 5v2M4 11v2M4 17v2'},
- {id:'tugas',label:'Tugas',title:'Tugas hari ini',icon:'M9 5H5a2 2 0 0 0-2 2v14h18V7a2 2 0 0 0-2-2h-4M9 3h6v4H9zM7 14l2 2 4-4M14 15h3'}
+ {id:'tugas',label:'Passive Income',title:'Passive Income',icon:'M3 3v18h18M6 15l5-5 4 4 6-7M16 7h5v5'}
 ] as const;
 export function isContestSection(hash:string){
  return hash==='#komisi'||pages.some(page=>hash==='#'+page.id);
@@ -63,16 +63,13 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
   </div>
   <div id="ajWallet" class="ajCard"></div>
  </section>
- <section id="aj-tugas" class="ajScreen" aria-label="Tugas hari ini" hidden>
-  <div class="ajCard ajDailyTasks">
-   <ol class="ajTaskList">
-    <li><span class="ajTaskNum" aria-hidden="true">1</span><div><strong>Buat konten jualan</strong><p>Siapkan konten promosi AUTOJUALAN setiap hari.</p></div></li>
-    <li><span class="ajTaskNum" aria-hidden="true">2</span><div><strong>Posting dan bagikan link</strong><p>Promosikan ke Status WA, Threads, atau Instagram.</p></div></li>
-    <li><span class="ajTaskNum" aria-hidden="true">3</span><div><strong>Follow up calon pembeli</strong><p>Cek Jaringan dan bantu calon pembeli yang belum bayar.</p></div></li>
-   </ol>
-  </div>
+ <section id="aj-tugas" class="ajScreen" aria-label="Passive Income" hidden>
   <section class="ajCard ajUpgradeOffer" aria-label="Perbandingan Affiliate Gratis dan Autojualan">
-   <div class="ajUpgradePitch"><h3>Kalau Sibuk Tapi Pengen Cuan ?</h3><p>Serahkan ke tim AUTOJUALAN saja.<br>biar nanti diurusin semuanya<br>dan tinggal terima komisi saja</p>
+   <div class="ajUpgradePitch"><h3>Kalau Mau Dijadikan Passive Income, Begini Caranya?</h3>
+    <p>Kalau masih jualan sendiri, kamu perlu bikin konten, posting, dan follow up setiap hari. Tapi kalau sibuk, promosi bisa ikut berhenti.</p>
+    <p>Dengan AUTOJUALAN, cukup hubungkan dan aktifkan WA, Threads, atau Instagram. Tim membantu membuat dan menjadwalkan konten jualan, supaya promosi tetap berjalan meski kamu sibuk.</p>
+    <p>Setiap pembelian lunas yang memenuhi syarat menghasilkan komisi ke akunmu. Penghasilan tetap bergantung pada penjualan.</p>
+    <p class="ajCompareIntro"><strong>Ini perbedaan Affiliate 30% dan 50%.</strong></p>
     <div class="ajCompare" role="table" aria-label="Perbandingan cara berjualan">
      <div class="ajCompareRow ajCompareHead" role="row"><div role="columnheader">Fitur</div><div role="columnheader">Affiliate<strong id="ajCompareFreeRate">30%</strong></div><div role="columnheader">Affiliate<strong>50%</strong></div></div>
      <div class="ajCompareRow" role="row"><div role="rowheader">Link dan kupon afiliasi</div><div role="cell"><span class="ajCompareMark is-yes" role="img" aria-label="Tersedia">✓</span></div><div role="cell"><span class="ajCompareMark is-yes" role="img" aria-label="Tersedia">✓</span></div></div>
