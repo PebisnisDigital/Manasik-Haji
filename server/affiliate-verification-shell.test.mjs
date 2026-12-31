@@ -152,3 +152,25 @@ test('Cara Kerja shows a continuously repeating sales cycle without content samp
  assert.match(motion,/badge\(70,131,4\)/);
  assert.doesNotMatch(motion,/data-motion-step/);
 });
+
+
+test('free affiliate has a manual daily mission and optional upgrade only in the intended tabs',()=>{
+ const dashboard=readFileSync(new URL('../src/contestDashboard.ts',import.meta.url),'utf8');
+ const daily=readFileSync(new URL('../src/contestDailyMission.ts',import.meta.url),'utf8');
+ const link=dashboard.slice(dashboard.indexOf('<section id="aj-link"'),dashboard.indexOf('</section>',dashboard.indexOf('<section id="aj-link"')));
+ const how=dashboard.slice(dashboard.indexOf('<section id="aj-promosi"'),dashboard.indexOf('</section>`;'));
+ assert.match(link,/Misi Hari Ini/);
+ assert.equal((link.match(/type="checkbox"/g)||[]).length,3);
+ assert.match(link,/Buat dan posting konten jualan/);
+ assert.match(link,/Bagikan link afiliasi/);
+ assert.match(link,/Follow up calon pembeli/);
+ assert.match(how,/id="ajWorkMotion"[\s\S]*Pilih cara jualanmu/);
+ assert.match(how,/Affiliate Gratis/);
+ assert.match(how,/id="ajCompareFreeRate">30%/);
+ assert.match(how,/<strong>50%<\/strong>/);
+ assert.match(how,/href="https:\/\/autojualan\.biz\.id\/" target="_top">UPGRADE KE AUTOJUALAN/);
+ assert.match(daily,/timeZone:'Asia\/Jakarta'/);
+ assert.match(daily,/localStorage\.setItem/);
+ assert.match(daily,/value\.day===day/);
+ assert.doesNotMatch(daily,/fetch\(|repliz|send_message/);
+});

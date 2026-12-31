@@ -4,9 +4,10 @@ import {mountDirectReferrals} from './directReferrals.ts';
 import {logoutButton} from './memberLogout.ts';
 import './contestDashboard.css';
 import {mountContestWorkMotion} from './contestWorkMotion.ts';
+import {mountContestDailyMission} from './contestDailyMission.ts';
 
 type Summary={
- member_name?:string;referrals:number;paid_referrals:number;contest_invited?:number;
+ member_id?:string;member_name?:string;referrals:number;paid_referrals:number;contest_invited?:number;
  code:string;coupon:string;link:string;contestLink:string;active:boolean;ready:boolean;commission_percent:number|null;
 };
 const $=(id:string)=>document.getElementById(id)!;
@@ -48,6 +49,13 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
   <div class="ajLinks">
    <div class="ajLink"><h2>Link jualan Autojualan</h2><div id="ajLink"></div></div>
   </div>
+  <div class="ajCard ajDailyMission" id="ajDailyMission">
+   <div class="ajMissionHead"><h2>Misi Hari Ini</h2><span id="ajMissionCount" role="status" aria-live="polite">0 / 3</span></div>
+   <p>Jalankan setiap hari. Centang setelah selesai.</p>
+   <label><input type="checkbox" autocomplete="off"><span>Buat dan posting konten jualan</span></label>
+   <label><input type="checkbox" autocomplete="off"><span>Bagikan link afiliasi</span></label>
+   <label><input type="checkbox" autocomplete="off"><span>Follow up calon pembeli</span></label>
+  </div>
   <div class="ajCard" id="ajCodes">
    <div class="ajCode">
     <div><h3>Kode afiliasi</h3><div id="ajAffiliateRow"></div></div>
@@ -75,10 +83,24 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
  </section>
  <section id="aj-promosi" class="ajScreen" aria-label="Cara Kerja" hidden>
   <div id="ajWorkMotion"></div>
-
+  <section class="ajCard ajUpgradeOffer" aria-label="Perbandingan Affiliate Gratis dan Autojualan">
+   <h2>Pilih cara jualanmu</h2>
+   <table class="ajCompare">
+    <thead><tr><th scope="col">Affiliate Gratis</th><th scope="col">AUTOJUALAN</th></tr></thead>
+    <tbody>
+     <tr><td>Ngonten sendiri</td><td>Tim bantu siapkan konten</td></tr>
+     <tr><td>Posting sendiri</td><td>Konten terjadwal</td></tr>
+     <tr><td><strong id="ajCompareFreeRate">30%</strong><span>Komisi</span></td><td><strong>50%</strong><span>Komisi</span></td></tr>
+    </tbody>
+   </table>
+   <div class="ajUpgradePitch"><h3>Capek harus ngonten dan jualan setiap hari?</h3><p>Hubungkan akun sosmedmu dan aktifkan AUTOJUALAN. Tim kami bantu urus konten serta promosinya.</p>
+    <a class="ajUpgradeCta" href="https://autojualan.biz.id/" target="_top">UPGRADE KE AUTOJUALAN</a>
+   </div>
+  </section>
  </section>`;
  data.prepend(group);
  const motion=mountContestWorkMotion($('ajWorkMotion'));
+ const setMissionMember=mountContestDailyMission($('ajDailyMission'));
  const help=memberHelp(false,topic=>{
   location.hash=topic==='commission'?'komisi':topic==='manual'?'promosi':'link';
   if(topic==='access'){
@@ -172,6 +194,9 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
   if(!dirty)void network(true);
   $('ajName').textContent=a.member_name||'';
   motion.setRate(a.commission_percent);
+  setMissionMember(a.member_id);
+  const rate=a.commission_percent;
+  $('ajCompareFreeRate').textContent=typeof rate==='number'&&Number.isFinite(rate)?rate.toLocaleString('id-ID')+'%':'—';
   $('ajInvited').textContent=number(a.contest_invited);$('ajCount').textContent=number(a.referrals);$('ajPaid').textContent=number(a.paid_referrals);
   $('affiliateLink').textContent=a.active?a.link:'Belum aktif';
   copyAffiliate.disabled=!a.active;
