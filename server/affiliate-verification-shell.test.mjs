@@ -121,3 +121,18 @@ test('free dashboard exposes only the Autojualan sales link and sales promotion'
  assert.match(dashboard,/mountContestTransfer/);
  assert.match(help,/Bagikan hanya link jualan AUTOJUALAN/);
 });
+
+
+test('Cara Kerja guides free affiliate from sales link to verified commission',()=>{
+ const dashboard=readFileSync(new URL('../src/contestDashboard.ts',import.meta.url),'utf8');
+ const page=readFileSync(new URL('../src/affiliatePage.ts',import.meta.url),'utf8');
+ const section=dashboard.slice(dashboard.indexOf('<section id="aj-promosi"'),dashboard.indexOf('</section>',dashboard.indexOf('<section id="aj-promosi"')));
+ const steps=['Salin link jualan','Salin contoh konten jualan','Posting ke sosmed','Ada orang beli AUTOJUALAN','Terima komisi'];
+ let last=-1;for(const step of steps){const pos=section.indexOf(step);assert.ok(pos>last,step);last=pos;}
+ assert.match(section,/id="ajCopy"/);
+ assert.match(section,/href="#jaringan"/);
+ assert.match(section,/href="#komisi"/);
+ assert.match(dashboard,/const rate=a\.commission_percent/);
+ assert.match(page,/commission_percent:a\.commission_percent/);
+ assert.match(dashboard,/setelah pembayaran pembeli terverifikasi/);
+});

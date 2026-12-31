@@ -7,7 +7,7 @@ import './contestDashboard.css';
 
 type Summary={
  member_name?:string;referrals:number;paid_referrals:number;contest_invited?:number;
- code:string;coupon:string;link:string;contestLink:string;active:boolean;ready:boolean;
+ code:string;coupon:string;link:string;contestLink:string;active:boolean;ready:boolean;commission_percent:number|null;
 };
 const $=(id:string)=>document.getElementById(id)!;
 const btn=(id:string)=>$(id) as HTMLButtonElement;
@@ -74,10 +74,32 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
   <div id="ajWallet" class="ajCard"></div>
  </section>
  <section id="aj-promosi" class="ajScreen" aria-label="Cara Kerja" hidden>
-  <div class="ajCard ajMaterials">
+  <div class="ajCard ajWorkIntro"><h2>Jual AUTOJUALAN</h2><p>Produk yang kamu promosikan adalah AUTOJUALAN. Ikuti langkah ini untuk mendapatkan komisi dari penjualan.</p></div>
+  <div class="ajCard ajWorkStep">
+   <h2><span class="ajStepNum">1</span>Salin link jualan</h2>
+   <p>Buka menu Link, lalu salin link afiliasi AUTOJUALAN milikmu.</p>
+   <a class="ajStepLink" href="#link">Buka Link saya →</a>
+  </div>
+  <div class="ajCard ajMaterials ajWorkStep">
+   <h2><span class="ajStepNum">2</span>Salin contoh konten jualan</h2>
    <div id="ajChannels" role="group" aria-label="Media promosi"></div>
    <p id="ajText" aria-live="polite"></p>
    <div class="ajActions"><button id="ajNext" type="button">Teks lain</button><button type="button" id="ajCopy">${clipboard}Salin teks</button></div>
+  </div>
+  <div class="ajCard ajWorkStep" id="ajPublishStep">
+   <h2><span class="ajStepNum">3</span>Posting ke sosmed</h2>
+   <p>Bagikan konten beserta link afiliasi kamu.</p>
+  </div>
+  <div class="ajCard ajWorkStep">
+   <h2><span class="ajStepNum">4</span>Ada orang beli AUTOJUALAN</h2>
+   <p>Orang klik link kamu, membaca penawaran, daftar, lalu membayar. Cek status pembeli di menu Jaringan.</p>
+   <a class="ajStepLink" href="#jaringan">Cek Jaringan →</a>
+  </div>
+  <div class="ajCard ajWorkStep ajWorkReward">
+   <h2><span class="ajStepNum">5</span><span id="ajRewardTitle">Terima komisi</span></h2>
+   <p id="ajRewardDetail">Komisi tercatat setelah pembayaran pembeli terverifikasi.</p>
+   <p id="ajRewardExample" hidden></p>
+   <a class="ajStepLink" href="#komisi">Cek Komisi →</a>
   </div>
  </section>`;
  data.prepend(group);
@@ -89,7 +111,7 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
   }
  });
  const assistance=document.createElement('button');assistance.type='button';assistance.textContent='Bantuan';assistance.id='ajHelp';assistance.onclick=()=>help();$('ajRefresh').before(assistance);
- const how=document.createElement('p');how.className='ajHow';$('ajText').after(how);
+ const how=document.createElement('p');how.className='ajHow';$('ajPublishStep').append(how);
 
  if(location.pathname==='/affiliasi'&&!body.classList.contains('affiliateEmbedded'))mountContestTransfer($('aj-link'));
  const footer=document.createElement('footer');footer.id='ajFooter';
@@ -190,6 +212,15 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
   dirty=$('aj-jaringan').hidden;
   if(!dirty)void network(true);
   $('ajName').textContent=a.member_name||'';
+  const rate=a.commission_percent;
+  const configured=typeof rate==='number'&&Number.isFinite(rate)&&rate>=0&&rate<=100;
+  $('ajRewardTitle').textContent=configured?'Terima komisi '+rate.toLocaleString('id-ID')+'%':'Terima komisi';
+  $('ajRewardDetail').textContent=configured?'Komisi dihitung dari harga setelah diskon, setelah pembayaran pembeli terverifikasi.':'Komisi mengikuti pengaturan admin setelah pembayaran pembeli terverifikasi.';
+  $('ajRewardExample').hidden=!configured||rate===0;
+  if(configured&&rate>0){
+   const rupiah=(value:number)=>'Rp'+value.toLocaleString('id-ID',{maximumFractionDigits:0});
+   $('ajRewardExample').textContent='Contoh: pembelian '+rupiah(100000)+' × '+rate.toLocaleString('id-ID')+'% = '+rupiah(100000*rate/100)+' komisi.';
+  }
   $('ajInvited').textContent=number(a.contest_invited);$('ajCount').textContent=number(a.referrals);$('ajPaid').textContent=number(a.paid_referrals);
   $('affiliateLink').textContent=a.active?a.link:'Belum aktif';
   copyAffiliate.disabled=!a.active;

@@ -190,7 +190,7 @@ function render(a:Referral){const contestLink=commissionOnly?'':renderContestInv
  if(affiliateFree)$('walletPolicy').textContent=!identityVerified?'':!a.wallet?'Saldo belum tersedia. Muat ulang.':w.shortfall>0?'Saldo perlu diperiksa admin.':!a.payout_enabled?'Pencairan sedang ditutup.':!a.can_withdraw?'Pencairan belum tersedia.':w.available<min?'Minimum pencairan '+money(min)+'.':'Transfer manual oleh admin.';
  const canContact=Boolean(identityVerified&&a.eligible&&w.available>=min);wa.setAttribute('aria-disabled',String(!canContact));if(canContact){wa.href='https://wa.me/'+ADMIN_WHATSAPP+'?text='+encodeURIComponent('Assalamualaikum Admin AUTOJUALAN, saya ingin mengajukan pencairan komisi.\nNama: '+(a.member_name??'—')+'\nID: '+(a.member_id??'—')+'\nKode affiliate: '+a.code+'\nSaldo tersedia: '+money(w.available)+'\nMohon verifikasi saldo dan panduan pencairan.');}else wa.removeAttribute('href');
  if(fullView)renderBuyers(a);
- dashboard?.({member_name:a.member_name,referrals:a.referrals,paid_referrals:a.paid_referrals,contest_invited:a.contest_invited,code:a.code,coupon,link:url.href,contestLink:active?contestLink:'',active,ready:!copyLink.disabled});
+ dashboard?.({member_name:a.member_name,referrals:a.referrals,paid_referrals:a.paid_referrals,contest_invited:a.contest_invited,code:a.code,coupon,link:url.href,contestLink:active?contestLink:'',active,ready:!copyLink.disabled,commission_percent:a.commission_percent});
  if(!walletState.allowed)withdrawForm.hidden=true;
  openWithdraw.hidden=affiliateFree?!withdrawForm.hidden:!walletState.allowed||!withdrawForm.hidden;openWithdraw.disabled=affiliateFree&&!walletState.allowed;
  wa.hidden=walletState.allowed||!identityVerified||(affiliateFree&&!canContact);
