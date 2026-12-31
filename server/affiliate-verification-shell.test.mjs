@@ -168,6 +168,7 @@ test('free affiliate has a dedicated Tugas tab and no mission checklist in Link'
  assert.match(tasks,/Posting dan bagikan link/);
  assert.match(tasks,/Follow up calon pembeli/);
  assert.match(tasks,/Affiliate Gratis/);
+ assert.ok(tasks.indexOf('class="ajUpgradePitch"') < tasks.indexOf('class="ajCompare"') && tasks.indexOf('class="ajCompare"') < tasks.indexOf('class="ajUpgradeCta"'));
  assert.match(tasks,/id="ajCompareFreeRate">30%/);
  assert.match(tasks,/<strong>50%<\/strong>/);
  assert.match(tasks,/href="https:\/\/autojualan\.biz\.id\/" target="_top">UPGRADE KE AUTOJUALAN/);

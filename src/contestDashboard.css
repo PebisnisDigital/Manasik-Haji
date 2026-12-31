@@ -318,6 +318,7 @@ body.contestAffiliateDashboard .ajCompareRow strong{display:block;font-weight:90
 body.contestAffiliateDashboard .ajCompareRow span{display:block;font-size:12px;font-weight:650;margin-top:4px}
 body.contestAffiliateDashboard .ajUpgradePitch{margin-top:12px;padding:12px;background:#171717;border-radius:10px;color:white}
 body.contestAffiliateDashboard .ajUpgradePitch h3{font-size:17px;line-height:1.25;color:#ffea00;font-weight:850;margin:0 0 6px}
+body.contestAffiliateDashboard .ajUpgradePitch .ajCompare{margin:0 0 12px;color:#171717}
 body.contestAffiliateDashboard .ajUpgradePitch p{font-size:14px;line-height:1.45;color:#fff;margin:0 0 12px}
 body.contestAffiliateDashboard .ajUpgradePitch .ajUpgradeCta{display:flex;justify-content:center;align-items:center;text-align:center;min-height:46px;background:#ffea00!important;color:#171717!important;text-decoration:none;font-weight:850;font-size:14px;padding:8px 10px;border-radius:8px;box-sizing:border-box}
 
