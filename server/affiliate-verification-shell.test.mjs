@@ -189,6 +189,9 @@ test('free affiliate has a dedicated Tugas tab and no mission checklist in Link'
  assert.match(tasks,/<strong>50%<\/strong>/);
  assert.match(tasks,/href="https:\/\/autojualan\.biz\.id\/" target="_top">UPGRADE KE AUTOJUALAN/);
  assert.match(how,/id="ajWorkMotion"/);
+ assert.match(how,/Cara Jualan Setiap Hari/);
+ assert.ok(how.indexOf('id="ajWorkMotion"') < how.indexOf('id="ajDailySellingTitle"'));
+ assert.equal((how.match(/class="ajTaskNum"/g)||[]).length,4);
  assert.doesNotMatch(how,/ajUpgradeOffer/);
  assert.match(css,/grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
 });

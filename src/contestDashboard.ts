@@ -100,7 +100,15 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
  </section>
  <section id="aj-promosi" class="ajScreen" aria-label="Cara Kerja" hidden>
   <div id="ajWorkMotion"></div>
-
+  <div class="ajCard" aria-labelledby="ajDailySellingTitle">
+   <h2 id="ajDailySellingTitle">Cara Jualan Setiap Hari</h2>
+   <ol class="ajTaskList">
+    <li><span class="ajTaskNum" aria-hidden="true">1</span><div><strong>Salin link jualan</strong><p>Buka Link &amp; Komisi, lalu salin link AUTOJUALAN milikmu.</p></div></li>
+    <li><span class="ajTaskNum" aria-hidden="true">2</span><div><strong>Buat konten promosi</strong><p>Angkat satu manfaat AUTOJUALAN, lalu ajak orang membuka link jualanmu.</p></div></li>
+    <li><span class="ajTaskNum" aria-hidden="true">3</span><div><strong>Posting setiap hari</strong><p>Bagikan konten dan link di Status WA, Threads, atau Instagram.</p></div></li>
+    <li><span class="ajTaskNum" aria-hidden="true">4</span><div><strong>Follow up calon pembeli</strong><p>Cek Jaringan, jawab pertanyaan, dan bantu yang belum bayar.</p></div></li>
+   </ol>
+  </div>
  </section>`;
  data.prepend(group);
  const motion=mountContestWorkMotion($('ajWorkMotion'));
