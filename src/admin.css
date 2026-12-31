@@ -788,19 +788,6 @@ body.hajjiAdmin{font-size:13px;line-height:1.45}
  .hajjiAdmin .adminTop .headActions button{min-height:42px;padding:8px;font-size:12px}
 }
 
-/* Main settings and the two actions mounted by ticketAdmin share one grid. */
-.hajjiAdmin #settingsMenu .settingsLinks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:8px;margin:12px 0}
-.hajjiAdmin #settingsMenu .settingsLinks>:is(a,button){
- display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;
- min-width:0;width:100%;min-height:48px;margin:0;padding:10px 13px;font-size:13px;
- line-height:1.4;font-weight:650;text-decoration:none;color:var(--admin-text);
- background:var(--admin-field);border:1px solid var(--admin-border);border-radius:9px;
-}
-.hajjiAdmin #settingsMenu .settingsLinks>:is(a,button)::after{content:"›";color:var(--admin-gold);font-size:19px;line-height:1}
-.hajjiAdmin #settingsMenu .settingsLinks>:is(a,button):hover{border-color:var(--admin-gold);background:var(--admin-raised)}
-.hajjiAdmin .settingsMore{border-top:1px solid var(--admin-border)}
-.hajjiAdmin .settingsMore summary{padding:12px 0;cursor:pointer;font-weight:650;color:var(--admin-muted)}
-.hajjiAdmin #settingsMenu .settingsMore .settingsLinks{margin-top:0}
 @media(min-width:1000px) and (pointer:fine){
  .hajjiAdmin .adminTop button,.hajjiAdmin #console :is(.overviewRefresh,.sectionHead,.filters,.autoTabs,.adminSegment,.rosterTools,.contestAdminActions,.contestStatusTabs,.contestAdminFilters) :is(button,select,input,a){min-height:36px;padding-block:7px}
 }
@@ -813,3 +800,43 @@ body.hajjiAdmin{font-size:13px;line-height:1.45}
  .hajjiAdmin #console>.adminBottomNav{grid-template-columns:repeat(6,minmax(0,1fr))}
  .hajjiAdmin #console:not([hidden]){padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 }
+
+/* One lightweight status row per settings destination. */
+.hajjiAdmin #settingsMenu .settingsGroups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start;margin-top:14px}
+.hajjiAdmin .settingsGroups>section{border:1px solid var(--admin-border);border-radius:12px;min-width:0;background:var(--admin-field)}
+.hajjiAdmin .settingsGroups h2{font-size:14px;font-weight:700;padding:12px 15px;color:var(--admin-gold);margin:0;letter-spacing:0}
+.hajjiAdmin #settingsMenu .settingsGroups :is(a,button,summary){
+ display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 12px;text-align:left;
+ width:100%;min-width:0;min-height:52px;padding:10px 15px;margin:0;cursor:pointer;
+ font-size:13px;line-height:1.35;font-weight:600;letter-spacing:0;text-decoration:none;
+ background:transparent;color:var(--admin-text);border:0;border-radius:0;border-top:1px solid var(--admin-border);
+}
+.hajjiAdmin #settingsMenu .settingsGroups :is(a,button,summary):hover{background:var(--admin-raised)}
+.hajjiAdmin #settingsMenu .settingsGroups :is(a,button,summary)::after{
+ content:"";grid-area:1/2/3/3;width:7px;height:7px;border:solid var(--admin-muted);border-width:1.5px 1.5px 0 0;transform:rotate(45deg);margin-inline:4px;
+}
+.hajjiAdmin #settingsMenu .settingsGroups summary::after{transform:rotate(135deg)}
+.hajjiAdmin #settingsMenu .settingsGroups details[open] summary::after{transform:rotate(-45deg)}
+.hajjiAdmin .settingsGroups summary::-webkit-details-marker{display:none}
+.hajjiAdmin #settingsMenu .settingsGroups details a{padding-left:25px;color:var(--admin-muted);min-height:44px}
+.hajjiAdmin #settingsMenu .settingsGroups strong{font-weight:650}
+.hajjiAdmin #settingsMenu [data-setting]{grid-column:1;min-width:0;font-size:12px;font-weight:400;color:var(--admin-muted);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.hajjiAdmin #settingsMenu [data-tone=on]{color:#9de3b8}
+.hajjiAdmin #settingsMenu [data-tone=check]{color:#ffda78}
+.hajjiAdmin #settingsMenu [data-tone=off]{color:#c6c6c6}
+.hajjiAdmin #settingsMenu #settingsSync{font-size:12px}
+.hajjiAdmin #paymentSettings #paymentHeading{margin-bottom:12px}
+.hajjiAdmin #autojualan #autoHeading{margin:0}
+@media(max-width:767px){
+ .hajjiAdmin #settingsMenu .settingsGroups{grid-template-columns:minmax(0,1fr);gap:10px;margin-top:10px}
+ .hajjiAdmin #settingsMenu .settingsGroups :is(a,button,summary){padding:9px 12px}
+}
+.hajjiAdmin .ticketDialog .priceScheduleAdmin{display:block;margin:10px 0;padding:0 12px;border-color:var(--admin-border)}
+.hajjiAdmin .priceScheduleAdmin>summary{padding:12px 0;cursor:pointer;font-weight:650}
+.hajjiAdmin .priceScheduleAdmin[open]{padding-bottom:12px}
+.hajjiAdmin #autojualan .automationForm{max-width:820px}
+.hajjiAdmin #autojualan .automationForm .autoForm{margin:0;min-width:0}
+.hajjiAdmin #autojualan .automationForm .autoForm .autoForm{grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr))}
+.hajjiAdmin #autojualan .automationForm h3{margin:8px 0 0;color:var(--admin-gold)}
+.hajjiAdmin #autojualan .automationForm input[type=time]{min-width:0;width:100%;box-sizing:border-box}
+.hajjiAdmin #autojualan .automationForm>button{justify-self:start}

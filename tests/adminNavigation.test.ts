@@ -88,3 +88,32 @@ describe('Member registration time',()=>{
   expect(source).toContain('registrationTime(r.created)');
  });
 });
+
+import {settingsIndicators} from '../src/adminSettings.ts';
+describe('Central admin settings',()=>{
+ it('keeps every settings destination under Pengaturan and preserves legacy links',()=>{
+  for(const [section,page] of Object.entries({payments:'settings',qris:'settings',affiliate:'referrals',contest:'referrals',payout:'referrals',automation:'autojualan',testimonials:'social-proof'})){
+   const route=resolveAdminRoute('#settings?section='+section);
+   expect(route.nav).toBe('settings');
+   expect(route.page).toBe(page);
+   if(page==='referrals'||page==='autojualan')expect(route.params.get('tab')).toBe('settings');
+   if(page==='referrals')expect(route.params.get('section')).toBe(section);
+  }
+  expect(resolveAdminRoute('#autojualan?tab=settings').nav).toBe('settings');
+  expect(resolveAdminRoute('#referrals?tab=payout').nav).toBe('referrals');
+  expect(resolveAdminRoute('#settings?modal=pricing').params.get('modal')).toBe('pricing');
+ });
+ it('shows nine distinct statuses and never reports sandbox as live',()=>{
+  const sample={price:100000,minutes:30,coupons:2,transfer:true,qris:'test' as const,affiliate:true,paid_rate:50,free_rate:30,payout:true,minimum:10000,member_group:true,contest_group:false,automatic:false,planner:true,proofs:0};
+  const result=settingsIndicators(sample);
+  const html=readFileSync(new URL('../admin.html',import.meta.url),'utf8');
+  expect([...html.matchAll(/data-setting="([^"]+)"/g)].map(x=>x[1]).sort()).toEqual(Object.keys(result).sort());
+  expect(result.qris.text).toBe('Mode uji');
+  expect(result.contest.tone).toBe('check');
+  expect(result.commission.text).toContain('Kontes 30%');
+  expect(result.pricing.text).toContain('30 menit');
+  expect(settingsIndicators({...sample,qris:'off'}).qris.tone).toBe('off');
+  expect(settingsIndicators({...sample,qris:'live'}).qris.tone).toBe('on');
+  expect(()=>settingsIndicators({...sample,price:NaN})).toThrow();
+ });
+});

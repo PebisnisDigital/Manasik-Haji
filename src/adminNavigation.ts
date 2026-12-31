@@ -8,13 +8,22 @@ export function resolveAdminRoute(raw:string):{page:AdminPage;params:URLSearchPa
  const aliases:Record<string,AdminPage>={finance:'payments',archive:'kulwa-archive'};
  const page=adminPages.find(p=>p===hash)??(Object.hasOwn(aliases,hash)?aliases[hash]:'overview');
  const params=new URLSearchParams(query??'');
+ // The Settings hub owns these editors, including their earlier direct URLs.
+ if(page==='settings'){
+  const section=params.get('section');
+  if(section==='automation')return {page:'autojualan',nav:'settings',params:new URLSearchParams({tab:'settings'})};
+  if(section==='testimonials')return {page:'social-proof',nav:'settings',params};
+  if(section==='affiliate'||section==='contest'||section==='payout'){
+   return {page:'referrals',nav:'settings',params:new URLSearchParams({tab:'settings',section})};
+  }
+ }
  // Old contest bookmarks now open the existing Member product tab.
  if(hash==='kulwa'||hash==='kontes'||(page==='tickets'&&params.get('product')==='50juta')){
   return {page:'referrals',nav:'tickets',params:new URLSearchParams({tab:'members',type:'contest',product:'50juta'})};
  }
  let nav:AdminNav='overview';
  if(page==='referrals'&&params.get('tab')==='payout')nav='referrals';
- else if(page==='referrals'&&params.get('tab')==='settings')nav='settings';
+ else if((page==='referrals'||page==='autojualan')&&params.get('tab')==='settings')nav='settings';
  else if(page==='referrals'&&(params.get('tab')??'members')==='members'&&params.get('type')==='contest')nav='tickets';
  else if(page==='tickets'&&params.get('status')==='kulwa')nav='settings';
  else if(['participants','hajji-bonus','social-proof','kulwa-archive','kulwa-peserta','materikulwa'].includes(page))nav='settings';

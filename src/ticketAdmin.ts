@@ -18,7 +18,7 @@ const $=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(
 const money=(n:number)=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(n);
 const label:Record<Status,string>={pending:'Belum bayar',reported:'Perlu verifikasi',approved:'Member aktif'};
 const button=(text:string,fn:()=>void,primary=false)=>{const b=document.createElement('button');b.type='button';b.className=primary?'primary':'secondary';b.textContent=text;b.onclick=fn;return b;};
-export function mountTicketAdmin(onDashboard?:(loaded:boolean)=>void){
+export function mountTicketAdmin(onDashboard?:(loaded:boolean)=>void,onSettingsChange?:()=>void){
  let active=false,epoch=0,seq=0,page=0,total=0,busy=false,settingsLoaded=false,crmAvailable=false,pendingRouteModal='';
  const form=$<HTMLFormElement>('ticketSettings'),notice=$('ticketNotice'),payment=$('paymentNotice'),rows=$('ticketRows');const dialog=document.createElement('dialog');dialog.className='ticketDialog';document.body.append(dialog);
  const set=(id:string,value:string|number)=>$(id).textContent=String(value);
@@ -109,28 +109,28 @@ export function mountTicketAdmin(onDashboard?:(loaded:boolean)=>void){
  type Promo={code:string;kind:'fixed'|'percent';value:number;enabled:boolean};
  type PriceSchedule={enabled:boolean;step_amount:number;cadence:'day'|'week'|'month'|'year';first_at:string|null;ceiling:number;next_at:string|null;next_price:number|null};
  type Pricing={checkout_minutes?:number;price:number;coupons:Promo[];schedule?:PriceSchedule};
- const pricingLink=document.createElement('button');pricingLink.type='button';pricingLink.className='secondary';pricingLink.textContent='Harga & kode kupon';$('settings').querySelector('.payment')?.before(pricingLink);
- const supportLink=document.createElement('button');supportLink.type='button';supportLink.className='secondary';supportLink.textContent='Grup WhatsApp Member';pricingLink.after(supportLink);
+ const pricingLink=$<HTMLButtonElement>('settingsPricing');
+ const supportLink=$<HTMLButtonElement>('settingsSupport');
  let supportGeneration=0;
  supportLink.onclick=async()=>{
   if(!active)return;const gen=++supportGeneration,e=epoch;popup('Grup WhatsApp Member');
-  const f=document.createElement('form');const info=paragraph('Atur link undangan grup resmi yang dibuka melalui menu bantuan member aktif.');
+  const f=document.createElement('form');const info=paragraph('Grup bantuan untuk member aktif.');
   const label=document.createElement('label');label.textContent='Link undangan grup WhatsApp';
   const input=document.createElement('input');input.type='url';input.required=true;input.placeholder='https://chat.whatsapp.com/...';input.maxLength=100;label.append(input);
   const save=document.createElement('button');save.type='submit';save.className='primary';save.textContent='Simpan Link Grup';save.disabled=true;
   const status=paragraph('Memuat pengaturan…');status.setAttribute('role','status');const valid=()=>active&&epoch===e&&supportGeneration===gen&&dialog.open&&f.isConnected;
   f.append(info,label,save,status,button('Tutup',close));dialog.append(f);
-  try{const config=await rpc<{url:string}>('support-group-get');if(!valid())return;input.value=config.url;save.disabled=false;status.textContent='Link aktif saat ini.';}catch(err){if(valid())status.textContent=error(err);}
-  f.onsubmit=async ev=>{ev.preventDefault();if(!valid()||save.disabled)return;const url=input.value.trim();if(!/^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]{16,64}$/.test(url)){status.textContent='Masukkan link undangan grup WhatsApp yang valid.';return;}save.disabled=true;try{const config=await rpc<{url:string}>('support-group-save',{url});if(valid()){input.value=config.url;status.textContent='Link tersimpan. Berlaku saat member membuka menu WhatsApp berikutnya.';}}catch(err){if(valid())status.textContent=error(err);}finally{if(valid())save.disabled=false;}};
+  try{const config=await rpc<{url:string}>('support-group-get');if(!valid())return;input.value=config.url;save.disabled=false;status.textContent=config.url?'Link tersimpan.':'Belum diatur.';}catch(err){if(valid())status.textContent=error(err);}
+  f.onsubmit=async ev=>{ev.preventDefault();if(!valid()||save.disabled)return;const url=input.value.trim();if(!/^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]{16,64}$/.test(url)){status.textContent='Masukkan link undangan grup WhatsApp yang valid.';return;}save.disabled=true;try{const config=await rpc<{url:string}>('support-group-save',{url});if(active&&epoch===e)onSettingsChange?.();if(valid()){input.value=config.url;status.textContent='Link tersimpan.';}}catch(err){if(valid())status.textContent=error(err);}finally{if(valid())save.disabled=false;}};
  };
  let pricingGeneration=0;
  async function openPricing(){
-  if(!active)return;const gen=++pricingGeneration,e=epoch;popup('Harga & Kode Kupon AUTOJUALAN');dialog.append(paragraph('Memuat pengaturan…'));
+  if(!active)return;const gen=++pricingGeneration,e=epoch;popup('Harga & kupon');dialog.append(paragraph('Memuat pengaturan…'),button('Tutup',close));
   const valid=()=>active&&e===epoch&&gen===pricingGeneration&&dialog.open;
   const fail=(err:unknown)=>{if(valid()){const p=dialog.querySelector<HTMLElement>('[data-pricing-notice]');if(p)p.textContent=error(err);else dialog.append(paragraph(error(err)));}};
-  async function run(op:string,data:object={}){try{const s=await rpc<Pricing>(op,data);if(valid())renderPricing(s);}catch(err){fail(err);}}
+  async function run(op:string,data:object={}){try{const s=await rpc<Pricing>(op,data);if(op!=='pricing-get'&&active&&epoch===e)onSettingsChange?.();if(valid()){renderPricing(s);if(op.startsWith('coupon-'))dialog.querySelectorAll('details').forEach(box=>{if(box.querySelector('.settingsGrid'))box.open=true;});}}catch(err){fail(err);}}
   function renderPricing(s:Pricing){
-   if(!valid())return;dialog.replaceChildren();const heading=document.createElement('h2');heading.textContent='Harga & Kode Kupon AUTOJUALAN';dialog.append(heading,paragraph('Berlaku untuk pendaftaran baru AUTOJUALAN, termasuk pilihan bonus game. Tagihan lama tetap menggunakan nominal sebelumnya.'));
+   if(!valid())return;dialog.replaceChildren();const heading=document.createElement('h2');heading.textContent='Harga & kupon';dialog.append(heading,paragraph('Perubahan hanya berlaku untuk pendaftaran baru.'));
    const msg=paragraph('Harga aktif: '+money(s.price));msg.dataset.pricingNotice='';msg.setAttribute('role','status');dialog.append(msg);
    if(s.checkout_minutes){
     const duration=document.createElement('form');duration.className='priceScheduleForm';
@@ -141,14 +141,14 @@ export function mountTicketAdmin(onDashboard?:(loaded:boolean)=>void){
      e.preventDefault();if(!valid()||save.disabled)return;
      save.disabled=true;await run('checkout-time-save',{minutes:input.valueAsNumber});save.disabled=false;
     };
-    dialog.append(duration,paragraph('Berlaku setiap hari untuk pendaftaran online baru. Setelah '+s.checkout_minutes+' menit, tagihan otomatis batal jika pembayaran belum diterima dan belum dilaporkan. Durasi tagihan lama tetap.'));
+    dialog.append(duration,paragraph('Tagihan otomatis batal setelah '+s.checkout_minutes+' menit jika pembayaran belum diterima dan belum dilaporkan.'));
    }
    const priceForm=document.createElement('form');priceForm.innerHTML='<label>Harga pendaftaran (Rp)<input name="price" type="number" min="10000" max="999999" step="1" required></label><button class="primary">Simpan harga</button>';const price=priceForm.elements.namedItem('price') as HTMLInputElement;price.value=String(s.price);
    priceForm.onsubmit=async ev=>{ev.preventDefault();const b=priceForm.querySelector('button')!;if(s.schedule?.enabled&&!confirm('Simpan harga manual dan hentikan jadwal kenaikan otomatis?'))return;b.disabled=true;await run('pricing-save',{price:Number(price.value)});b.disabled=false;};dialog.append(priceForm);
    const schedule=s.schedule;
    if(schedule){
-    const box=document.createElement('details');box.className='priceScheduleAdmin';box.open=!!schedule.enabled;
-    const title=document.createElement('summary');title.textContent='Kenaikan harga otomatis';box.append(title);
+    const box=document.createElement('details');box.className='priceScheduleAdmin';box.open=false;
+    const title=document.createElement('summary');title.textContent='Kenaikan harga otomatis · '+(schedule.enabled?'Aktif':'Nonaktif');box.append(title);
     const when=(v:string)=>new Intl.DateTimeFormat('id-ID',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Jakarta'}).format(new Date(v))+' WIB';
     const summary=paragraph(schedule.enabled?(schedule.next_at&&schedule.next_price!==null?'Aktif · '+money(schedule.next_price)+' pada '+when(schedule.next_at):'Batas harga tercapai.'):'Nonaktif');summary.className='priceScheduleSummary';box.append(summary);
     const schedForm=document.createElement('form');schedForm.className='priceScheduleForm';
@@ -170,13 +170,14 @@ export function mountTicketAdmin(onDashboard?:(loaded:boolean)=>void){
     if(schedule.enabled)box.append(button('Hentikan jadwal',()=>void run('price-schedule-stop')));
     dialog.append(box);
    }
-   const subtitle=document.createElement('h3');subtitle.textContent='Kupon pusat (non-afiliasi)';dialog.append(subtitle,paragraph('Kupon pusat tidak menghasilkan komisi sendiri. Kode affiliate, termasuk kode lama HJ-, dikelola di menu Affiliate.'));
+   const coupons=document.createElement('details');coupons.className='priceScheduleAdmin';
+   const subtitle=document.createElement('summary');subtitle.textContent='Kupon pusat ('+s.coupons.length+')';coupons.append(subtitle,paragraph('Kupon pusat tidak menghasilkan komisi affiliate.'));
    const f=document.createElement('form');f.innerHTML='<label>Kode kupon<input name="code" required minlength="2" maxlength="30" pattern="[A-Za-z0-9_\\-]{2,30}" autocomplete="off" placeholder="PROMOHEMAT"></label><label>Jenis potongan<select name="kind"><option value="fixed">Nominal (Rp)</option><option value="percent">Persentase (%)</option></select></label><label>Nilai potongan<input name="value" type="number" min="1" step="1" required></label><label class="check"><input name="enabled" type="checkbox" checked> Kupon aktif</label><p class="muted" data-preview></p><button class="primary">Simpan kupon</button>';
    const code=f.elements.namedItem('code') as HTMLInputElement,kind=f.elements.namedItem('kind') as HTMLSelectElement,value=f.elements.namedItem('value') as HTMLInputElement,enabled=f.elements.namedItem('enabled') as HTMLInputElement;
    const calc=()=>{value.max=kind.value==='percent'?'90':'998999';const d=kind.value==='percent'?Math.floor(s.price*Number(value.value)/100):Number(value.value);f.querySelector('[data-preview]')!.textContent='Total setelah diskon: '+money(s.price-d)+(s.price-d<1000?' · minimal Rp1.000':'');};f.oninput=calc;calc();
    f.onsubmit=async ev=>{ev.preventDefault();const b=f.querySelector('button')!;b.disabled=true;await run('coupon-save',{code:code.value.trim().toUpperCase(),kind:kind.value,value:Number(value.value),enabled:enabled.checked});b.disabled=false;};
    const list=document.createElement('div');list.className='settingsGrid';for(const p of s.coupons){const item=document.createElement('article');const info=document.createElement('div'),name=document.createElement('strong');name.textContent=p.code;const d=p.kind==='percent'?Math.floor(s.price*p.value/100):p.value;info.append(name,paragraph((p.kind==='percent'?p.value+'%':money(p.value))+' · '+(p.enabled?'Aktif':'Nonaktif')+' · Total '+money(s.price-d)));const actions=actionArea();actions.append(button('Edit',()=>{code.value=p.code;code.readOnly=true;kind.value=p.kind;value.value=String(p.value);enabled.checked=p.enabled;calc();code.scrollIntoView({block:'center'});}),button(p.enabled?'Nonaktifkan':'Aktifkan',()=>void run('coupon-save',{...p,enabled:!p.enabled})));if(p.code!=='MAUCUAN')actions.append(button('Hapus',()=>{if(confirm('Hapus kupon '+p.code+'? Tagihan lama tetap utuh.'))void run('coupon-remove',{code:p.code});}));item.append(info,actions);list.append(item);}
-   dialog.append(list,f,button('Kupon baru',()=>{f.reset();code.readOnly=false;calc();code.focus();}),button('Tutup',close));
+   coupons.append(list,f,button('Kupon baru',()=>{f.reset();code.readOnly=false;calc();code.focus();}));dialog.append(coupons,button('Tutup',close));
   }
   await run('pricing-get');
  }
@@ -326,7 +327,7 @@ export function mountTicketAdmin(onDashboard?:(loaded:boolean)=>void){
  }
  function render(data:Snapshot){const s=data.summary;renderActiveRatio(s);set('memberRevenue',money(s.revenue));set('memberPending',s.pending+s.reported);set('memberTotal',s.total);total=data.total;rows.replaceChildren();updateHeading();
   if(!settingsLoaded){for(const key of ['bank','account','holder'] as const)(form.elements.namedItem(key) as HTMLInputElement).value=data.settings[key];(form.elements.namedItem('enabled') as HTMLInputElement).checked=data.settings.enabled;for(let i=1;i<=3;i++){const bank=data.settings.extra_banks?.find(b=>b.id==='extra-'+i);for(const key of ['bank','account','holder'] as const)(form.elements.namedItem(key+'_'+i) as HTMLInputElement).value=bank?.[key]??'';}settingsLoaded=true;}
-  payment.textContent=data.settings.enabled?'Pendaftaran terbuka · transfer manual.':'Pendaftaran ditutup. Konfirmasi rekening untuk membukanya.';
+  payment.textContent=data.settings.enabled?'Transfer bank aktif.':'Transfer bank nonaktif.';
   function appendCrmMeta(status:HTMLElement,r:Row|LeadRow){
    if(!r.crm?.outcome)return;
    const line=document.createElement('small');line.className='crmMeta';line.textContent=crmOutcomeLabels[r.crm.outcome]??'';status.append(line);
@@ -373,5 +374,5 @@ export function mountTicketAdmin(onDashboard?:(loaded:boolean)=>void){
 
  $<HTMLFormElement>('ticketFilter').onsubmit=e=>{e.preventDefault();page=0;void refresh();};statusFilter.onchange=()=>{page=0;updateHeading();void refresh();};$('ticketReload').onclick=()=>void refresh();$('ticketPrev').onclick=()=>{if(page>0){page--;void refresh();}};$('ticketNext').onclick=()=>{if((page+1)*25<total){page++;void refresh();}};
  form.onsubmit=async e=>{e.preventDefault();if(!active)return;const d=new FormData(form);const extras:BankOption[]=[];for(let i=1;i<=3;i++){const bank=String(d.get('bank_'+i)??'').trim(),account=String(d.get('account_'+i)??'').trim(),holder=String(d.get('holder_'+i)??'').trim();if(bank||account||holder){if(!bank||!/^\d{6,24}$/.test(account)||!holder){payment.textContent='Lengkapi rekening tambahan '+i+' atau kosongkan semua kolomnya.';return;}extras.push({id:'extra-'+i,bank,account,holder});}}if(await mutate('settings',{extra_banks:extras,bank:d.get('bank'),account:d.get('account'),holder:d.get('holder'),enabled:d.get('enabled')==='on',confirmed:d.get('confirmed')==='on'})){(form.elements.namedItem('confirmed') as HTMLInputElement).checked=false;payment.textContent='Pengaturan tersimpan.';}else payment.textContent=notice.textContent;};
- return {refresh,setRouteStatus,openRouteModal,setRouteModal:openRouteModal,start(){active=true;epoch++;settingsLoaded=false;page=0;const modal=pendingRouteModal;if(modal)openRouteModal(modal);return refresh();},stop(){active=false;epoch++;crmAvailable=false;pendingRouteModal='';onDashboard?.(false);close();rows.replaceChildren();form.reset();settingsLoaded=false;statusFilter.value='';$<HTMLInputElement>('ticketSearch').value='';renderActiveRatio();updateHeading();for(const id of ['memberRevenue','memberPending','memberTotal'])set(id,'—');}};
+ return {refresh,setRouteStatus,openRouteModal,setRouteModal:openRouteModal,start(loadRows=true){active=true;epoch++;settingsLoaded=false;page=0;const modal=pendingRouteModal;if(modal)openRouteModal(modal);if(loadRows)return refresh();},stop(){active=false;epoch++;crmAvailable=false;pendingRouteModal='';onDashboard?.(false);close();rows.replaceChildren();form.reset();settingsLoaded=false;statusFilter.value='';$<HTMLInputElement>('ticketSearch').value='';renderActiveRatio();updateHeading();for(const id of ['memberRevenue','memberPending','memberTotal'])set(id,'—');}};
 }

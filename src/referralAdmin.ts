@@ -37,7 +37,21 @@ export function mountReferralAdmin(onDashboard?:(snapshot?:AffiliateDashboardSna
  const contest=node('section');contest.id='contestSettings';contest.className='affiliateSettingsSection';contest.append(node('h3','Kontes 50 Juta'),contestGroup);
  const settings=node('section');settings.className='affiliateSettingsSection';settings.innerHTML='<h3>Pencairan Komisi</h3><div class="affiliateSettingsGrid"><label class="check"><input type="checkbox" name="payout_enabled"> Buka pengajuan pencairan</label><label>Minimum pencairan (Rp)<input type="number" name="payout_minimum" min="1000" max="100000000" step="1" required value="50000"></label></div>';
  const actions=node('div');actions.className='affiliateSettingsActions';actions.append(saveButton);
- f.classList.remove('bankSettings');f.classList.add('affiliateSettingsForm');f.replaceChildren(commission,contest,settings,actions);
+ f.classList.remove('bankSettings');f.classList.add('affiliateSettingsForm');const group=(title:string,content:HTMLElement)=>{
+  const box=node('details');box.className='affiliateSettingGroup';
+  content.querySelector('h3')?.remove();
+  box.append(node('summary',title),content);
+  return box;
+ };
+ const commissionGroup=group('Komisi affiliate',commission);
+ const payoutGroup=group('Pencairan komisi',settings);
+ const contestGroupBox=group('Grup WA Kontes',contest);
+ f.replaceChildren(commissionGroup,payoutGroup,contestGroupBox,actions);
+ f.addEventListener('invalid',event=>{
+  const box=(event.target as HTMLElement).closest('details');
+  if(box)box.open=true;
+ },true);
+ saveButton.disabled=true;
  const list=node('div'),payout=node('div'),overview=node('div'),tabs=node('nav'),settingsPanel=node('div'),commandPanel=node('div');
  list.className=payout.className=settingsPanel.className=commandPanel.className='affiliateWorkspace';overview.className='affiliateOverview';tabs.className='affiliateTabs';tabs.setAttribute('aria-label','Menu pengelolaan affiliate');
  const root=f.closest('#referrals')!;root.querySelector(':scope > h2 + p.muted')?.remove();
@@ -47,7 +61,10 @@ export function mountReferralAdmin(onDashboard?:(snapshot?:AffiliateDashboardSna
  #referrals{min-width:0}#referrals .affiliateWorkspace[hidden],#referrals .affiliateOverview[hidden]{display:none!important}
  #referrals .affiliateSettingsForm{display:grid;gap:0;max-width:820px;margin:0;min-width:0}
  #referrals .affiliateSettingsSection{display:grid;gap:12px;min-width:0;padding:16px 0;border-bottom:1px solid var(--admin-border)}
- #referrals .affiliateSettingsSection:first-child{padding-top:0}
+ #referrals .affiliateSettingGroup{border-top:1px solid var(--admin-border)}
+ #referrals .affiliateSettingGroup>summary{cursor:pointer;padding:13px 0;font-weight:650;font-size:14px}
+ #referrals .affiliateSettingGroup[open]>summary{color:var(--admin-gold)}
+ #referrals .affiliateSettingGroup .affiliateSettingsSection{padding:0 0 12px;border:0}
  #referrals .affiliateSettingsSection h3{margin:0;font-size:16px;line-height:1.25;font-weight:750;color:var(--admin-text)}
  #referrals .affiliateSettingsGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
  #referrals .affiliateSettingsForm label{display:grid;gap:5px;font-size:13px;font-weight:650;min-width:0;line-height:1.4;color:var(--admin-text)}
@@ -231,7 +248,7 @@ export function mountReferralAdmin(onDashboard?:(snapshot?:AffiliateDashboardSna
  let selected='members';let memberContest=false,contestMode=false,contestStatus:ContestStatus='all',contestSearch='',contestPage=0,contestDialog:HTMLDialogElement|null=null;
  const tabButtons=views.map(([key,label])=>{const b=node('button',label);b.type='button';b.onclick=()=>showView(key);b.hidden=key!=='members';tabs.append(b);return b;});
  const back=node('a','‹ Data Affiliate');back.href='#referrals?tab=members';back.className='adminBack';tabs.before(back);
- function showView(key:string){if(!views.some(([id])=>id===key))return;selected=key;root.classList.toggle('rosterMode',!contestMode&&key==='members');root.classList.toggle('contestAdminMode',contestMode&&key==='members');if(key!=='members'||!contestMode)closeContestDialog();tabs.hidden=true;back.hidden=key==='members';if(key==='settings'){back.href='#settings';back.textContent='‹ Pengaturan';}else{back.href='#referrals?tab=members';back.textContent='‹ Data Affiliate';}const heading=root.querySelector(':scope > h2');if(heading)heading.textContent=key==='payout'?'Pencairan Komisi':key==='settings'?'Aturan Affiliate':key==='command'?'Pembinaan Affiliate':'Affiliate AUTOJUALAN';views.forEach(([id,,panel],i)=>{panel.hidden=id!==key;tabButtons[i].setAttribute('aria-pressed',String(id===key));});if(active&&key==='command'&&!commandLoaded){commandLoaded=true;command.start();}}
+ function showView(key:string){if(!views.some(([id])=>id===key))return;selected=key;root.classList.toggle('rosterMode',!contestMode&&key==='members');root.classList.toggle('contestAdminMode',contestMode&&key==='members');if(key!=='members'||!contestMode)closeContestDialog();tabs.hidden=true;back.hidden=key==='members';if(key==='settings'){back.href='#settings';back.textContent='‹ Pengaturan';}else{back.href='#referrals?tab=members';back.textContent='‹ Data Affiliate';}const heading=root.querySelector(':scope > h2');if(heading)heading.textContent=key==='payout'?'Pencairan Komisi':key==='settings'?'Affiliate & kontes':key==='command'?'Pembinaan Affiliate':'Affiliate AUTOJUALAN';views.forEach(([id,,panel],i)=>{panel.hidden=id!==key;tabButtons[i].setAttribute('aria-pressed',String(id===key));});if(active&&key==='command'&&!commandLoaded){commandLoaded=true;command.start();}}
  function metric(label:string,value:string){const tile=node('div');tile.className='affiliateMetric';tile.append(node('small',label),node('strong',value));return tile;}
  function table(headers:string[],moneyColumns:number[]=[]){const wrap=node('div'),tbl=node('table'),head=node('thead'),tr=node('tr'),body=node('tbody');wrap.className='affiliateTableWrap';tbl.className='affiliateTable';tbl.setAttribute('role','table');head.setAttribute('role','rowgroup');body.setAttribute('role','rowgroup');tr.setAttribute('role','row');for(const [i,label] of headers.entries()){const th=node('th',label);th.scope='col';th.setAttribute('role','columnheader');if(moneyColumns.includes(i))th.className='affMoney';tr.append(th);}head.append(tr);tbl.append(head,body);wrap.append(tbl);body.dataset.headers=JSON.stringify(headers);return {wrap,body};}
  function cell(row:HTMLTableRowElement,value:string,cls=''){const td=node('td',value);td.className=cls;td.setAttribute('role','cell');row.setAttribute('role','row');row.append(td);return td;}
@@ -246,7 +263,14 @@ export function mountReferralAdmin(onDashboard?:(snapshot?:AffiliateDashboardSna
   if(contestMode!==nextContest)closeContestDialog();contestMode=nextContest;if(key==='members'){typeFilter=['contest','paid'].includes(type)?type:'all';filter='all';search='';page=0;contestStatus='all';contestSearch='';contestPage=0;}showView(key);if(key==='members'){
    if(currentConfig)render(currentConfig);
    else loading();
-  }if(key==='settings'&&section==='contest'){requestAnimationFrame(()=>contest.scrollIntoView({block:'start'}));}}
+  }
+  if(key==='settings'){
+   commissionGroup.open=section!=='contest'&&section!=='payout';
+   payoutGroup.open=section==='payout';
+   contestGroupBox.open=section==='contest';
+   saveButton.disabled=!currentConfig;
+  }
+ }
  const payoutInbox=createPayoutInbox(true,async id=>{if(!active)throw Error('Sesi admin tidak aktif.');const ep=epoch;const c=await rpc('payout-notification-read',{through_id:id});if(!active||ep!==epoch)return;if(currentConfig)currentConfig.payout_inbox=c.payout_inbox;tabButtons[2].textContent='Pencairan'+(c.payout_inbox?.unread?' ('+c.payout_inbox.unread+')':'');return c.payout_inbox;},async()=>{if(!active)throw Error('Sesi admin tidak aktif.');const ep=epoch;const c=await rpc('get');if(!active||ep!==epoch)return;if(currentConfig)currentConfig.payout_inbox=c.payout_inbox;tabButtons[2].textContent='Pencairan'+(c.payout_inbox?.unread?' ('+c.payout_inbox.unread+')':'');return c.payout_inbox;},()=>{location.hash='#referrals?tab=payout';void load();});
  function financeHeader(label='Ringkasan komisi'){const head=node('div');head.className='affiliateSectionHeader';const title=node('h3',label);const reload=node('button','Muat ulang');reload.type='button';reload.className='secondary';reload.onclick=()=>void load();head.append(title,reload);return head;}
  function loading(){overview.replaceChildren(financeHeader());const grid=node('div');grid.className='affiliateFinanceGrid';for(const label of ['Total komisi tercatat','Sudah dicairkan','Saldo siap dicairkan','Dalam proses / ditahan'])grid.append(metric(label,'—'));overview.append(grid);list.replaceChildren(contestMode?contestHeader():financeHeader('Kelola affiliate'),...(memberContest?[memberProductNav('50juta')]:[]),node('p',contestMode?'Memuat peserta Kontes 50 Juta…':'Memuat data affiliate…'));payout.replaceChildren(overview,node('p','Memuat data pencairan…'));}
@@ -430,11 +454,10 @@ export function mountReferralAdmin(onDashboard?:(snapshot?:AffiliateDashboardSna
   return b;
  }
  function render(c:Config){
-  currentConfig=c;
+  currentConfig=c;saveButton.disabled=false;
   if(!contestMode)closeContestDialog();list.replaceChildren();payout.replaceChildren(overview);
   const members=c.members??[],withdrawals=c.withdrawals??[];
   const parents=c.parent_coupons??[];
-  const previous=settingsPanel.querySelector('.affiliateParents');if(previous)previous.remove();const parentSummary=node('div');parentSummary.className='affiliateParents';parentSummary.append(node('h3','Kupon induk AUTOJUALAN'));for(const p of parents)parentSummary.append(node('p',p.code+' · '+(p.kind==='percent'?p.value+'%':money(p.value))+' · '+(p.enabled?'Aktif':'Nonaktif')));if(!parents.length)parentSummary.append(node('p','Belum ada kupon pusat.'));const pricing=node('a','Atur di Pengaturan → Harga & Kode Kupon AUTOJUALAN');pricing.href='#settings';parentSummary.append(pricing);settingsPanel.append(parentSummary);
   const personal=(code?:string|null)=>Boolean(code&&!code.startsWith('HJ-'));
   const isReady=(m:Member)=>personal(m.code)&&personal(m.coupon_code)&&parents.some(p=>p.enabled&&p.code===m.parent_coupon_code);
   const ready=members.filter(m=>m.active&&isReady(m)).length;
@@ -542,7 +565,7 @@ export function mountReferralAdmin(onDashboard?:(snapshot?:AffiliateDashboardSna
   affiliateType.onchange=()=>{typeFilter=affiliateType.value;page=0;drawMembers();};query.oninput=()=>{search=query.value;page=0;drawMembers();};select.onchange=()=>{filter=select.value;page=0;drawMembers();};ordering.onchange=()=>{sort=ordering.value;page=0;drawMembers();};drawMembers();}
   const reserved=withdrawals.filter(w=>w.status==='pending'||w.status==='processing').reduce((s,w)=>s+w.amount,0),paid=withdrawals.filter(w=>w.status==='paid').reduce((s,w)=>s+w.amount,0);
   const payoutMetrics=node('div');payoutMetrics.className='affiliateFinanceGrid';payoutMetrics.append(metric('Pengajuan baru',String(withdrawals.filter(w=>w.status==='pending').length)),metric('Sedang diproses',String(withdrawals.filter(w=>w.status==='processing').length)),metric('Dana ditahan',money(reserved)),metric('Sudah dibayar',money(paid)));payout.append(payoutMetrics);
-  const policy=node('p',c.payout_enabled?'Pengajuan dibuka · Minimum '+money(c.payout_minimum??50000):'Pengajuan pencairan masih ditutup.');policy.className='muted';payout.append(policy);const settingsLink=node('button','Atur pencairan');settingsLink.type='button';settingsLink.className='secondary';settingsLink.onclick=()=>{location.hash='#referrals?tab=settings';};payout.append(settingsLink);
+  const policy=node('p',c.payout_enabled?'Pengajuan dibuka · Minimum '+money(c.payout_minimum??50000):'Pengajuan pencairan masih ditutup.');policy.className='muted';payout.append(policy);const settingsLink=node('button','Atur pencairan');settingsLink.type='button';settingsLink.className='secondary';settingsLink.onclick=()=>{location.hash='#settings?section=payout';};payout.append(settingsLink);
   payout.append(node('p','Tandai dibayar setelah transfer berhasil. Isi referensi dan bukti transfer.'));
   const payoutFilter=node('select');payoutFilter.setAttribute('aria-label','Filter status pencairan');for(const [v,l] of [['all','Semua status'],['pending','Menunggu'],['processing','Diproses'],['paid','Dibayar'],['rejected','Ditolak']])payoutFilter.add(new Option(l,v));payoutFilter.style.margin='12px 0';payout.append(payoutFilter);
   const payoutRows=node('div');payout.append(payoutRows);
@@ -570,6 +593,6 @@ export function mountReferralAdmin(onDashboard?:(snapshot?:AffiliateDashboardSna
   field('enabled').checked=c.enabled;field('commission_percent').value=String(c.commission_percent);field('free_commission_percent').value=c.free_commission_percent==null?'':String(c.free_commission_percent);field('contest_group_url').value=c.contest_group_url??'';field('payout_enabled').checked=!!c.payout_enabled;field('payout_minimum').value=String(c.payout_minimum??50000);
   n.textContent=contestMode||c.enabled?'':'Kupon belum aktif. Periksa pengaturan affiliate.';t.textContent=c.paid_referrals+' referral lunas · '+money(c.earned)+' komisi tercatat.';
  }
- f.onsubmit=async e=>{e.preventDefault();if(!active)return;const groupUrl=field('contest_group_url').value.trim();if(groupUrl&&!/^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]{16,64}$/.test(groupUrl)){n.textContent='Masukkan link undangan grup WhatsApp yang valid.';return;}const ep=epoch,b=f.querySelector('button')!;b.disabled=true;try{const c=await rpc('save',{enabled:field('enabled').checked,commission_percent:Number(field('commission_percent').value),free_commission_percent:field('free_commission_percent').value===''?null:Number(field('free_commission_percent').value),contest_group_url:groupUrl||null,payout_enabled:field('payout_enabled').checked,payout_minimum:Number(field('payout_minimum').value)});if(active&&ep===epoch){render(c);n.textContent='Pengaturan tersimpan.'+(c.enabled?'':' Kupon belum aktif.');}}catch(e){if(active&&ep===epoch)n.textContent=e instanceof Error?e.message:'Gagal menyimpan.';}finally{b.disabled=false;}};
- return {refresh:load,setRouteTab,async start(){active=true;commandLoaded=false;showView(selected);loading();await load();},stop(){active=false;closeContestDialog();memberContest=false;contestMode=false;t.hidden=false;root.classList.remove('contestAdminMode','rosterMode');contestStatus='all';contestSearch='';contestPage=0;onDashboard?.();payoutInbox.render(undefined);tabButtons[2].textContent='Pencairan';command.stop();commandLoaded=false;currentConfig=null;epoch++;f.reset();overview.replaceChildren();list.replaceChildren();payout.replaceChildren();selected='members';search='';filter='all';typeFilter='all';page=0;n.textContent=t.textContent='';}};
+ f.onsubmit=async e=>{e.preventDefault();if(!active||!currentConfig||saveButton.disabled)return;const groupUrl=field('contest_group_url').value.trim();if(groupUrl&&!/^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]{16,64}$/.test(groupUrl)){contestGroupBox.open=true;n.textContent='Masukkan link undangan grup WhatsApp yang valid.';return;}const ep=epoch,b=f.querySelector('button')!;b.disabled=true;try{const c=await rpc('save',{enabled:field('enabled').checked,commission_percent:Number(field('commission_percent').value),free_commission_percent:field('free_commission_percent').value===''?null:Number(field('free_commission_percent').value),contest_group_url:groupUrl||null,payout_enabled:field('payout_enabled').checked,payout_minimum:Number(field('payout_minimum').value)});if(active&&ep===epoch){render(c);n.textContent='Pengaturan tersimpan.'+(c.enabled?'':' Kupon belum aktif.');}}catch(e){if(active&&ep===epoch)n.textContent=e instanceof Error?e.message:'Gagal menyimpan.';}finally{b.disabled=false;}};
+ return {refresh:load,setRouteTab,async start(){active=true;commandLoaded=false;showView(selected);loading();await load();},stop(){active=false;closeContestDialog();memberContest=false;contestMode=false;t.hidden=false;root.classList.remove('contestAdminMode','rosterMode');contestStatus='all';contestSearch='';contestPage=0;onDashboard?.();payoutInbox.render(undefined);tabButtons[2].textContent='Pencairan';command.stop();commandLoaded=false;currentConfig=null;saveButton.disabled=true;epoch++;f.reset();overview.replaceChildren();list.replaceChildren();payout.replaceChildren();selected='members';search='';filter='all';typeFilter='all';page=0;n.textContent=t.textContent='';}};
 }
