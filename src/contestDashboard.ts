@@ -4,6 +4,7 @@ import {mountDirectReferrals} from './directReferrals.ts';
 import {logoutButton} from './memberLogout.ts';
 import './contestDashboard.css';
 import {mountContestWorkMotion} from './contestWorkMotion.ts';
+import {mountContestUpgradeFollowup} from './contestUpgradeFollowup.ts';
 
 type Summary={
  member_name?:string;referrals:number;paid_referrals:number;contest_invited?:number;
@@ -23,7 +24,7 @@ const pages=[
 export function isContestSection(hash:string){
  return hash==='#komisi'||pages.some(page=>hash==='#'+page.id);
 }
-export function mountContestDashboard(refresh:()=>Promise<void>){
+export function mountContestDashboard(refresh:()=>Promise<void>,memberId:string){
  const body=document.body;
  body.classList.add('contestAffiliateDashboard');
  document.documentElement.removeAttribute('data-hajji-office');
@@ -201,6 +202,7 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
  return (a:Summary)=>{
   const firstLoad=!ready;
   ready=true;
+  if(firstLoad)mountContestUpgradeFollowup(memberId);
   if(firstLoad&&location.hash==='#komisi')requestAnimationFrame(()=>{if(location.hash==='#komisi')$('ajWallet').scrollIntoView({block:'start',behavior:'instant'});});
   dirty=$('aj-jaringan').hidden;
   if(!dirty)void network(true);

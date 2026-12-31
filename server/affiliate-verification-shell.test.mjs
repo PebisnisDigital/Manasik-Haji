@@ -197,3 +197,19 @@ test('free affiliate has a dedicated Passive Income tab and no mission checklist
  assert.doesNotMatch(how,/ajUpgradeOffer/);
  assert.match(css,/grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
 });
+
+test('free affiliate reminder follows authenticated member, with seven branded images and an opt-out',()=>{
+ const page=readFileSync(new URL('../src/affiliatePage.ts',import.meta.url),'utf8');
+ const dashboard=readFileSync(new URL('../src/contestDashboard.ts',import.meta.url),'utf8');
+ const follow=readFileSync(new URL('../src/contestUpgradeFollowup.ts',import.meta.url),'utf8');
+ const policy=readFileSync(new URL('../src/contestUpgradePolicy.ts',import.meta.url),'utf8');
+ assert.match(page,/mountContestDashboard\(\(\)=>run\(\),access\.member\.id\)/);
+ assert.match(dashboard,/if\(firstLoad\)mountContestUpgradeFollowup\(memberId\)/);
+ assert.match(follow,/#ajUpgrade a,\.ajUpgradeCta/);
+ assert.match(follow,/shownDay:day/);
+ assert.match(follow,/Nanti Saja/);
+ assert.match(follow,/Jangan tampilkan lagi/);
+ assert.match(follow,/access\.status==='approved'/);
+ assert.match(policy,/UPGRADE_DAYS=7/);
+ for(let i=1;i<=7;i++)assert.match(readFileSync(new URL('../public/affiliate-upgrade/promo-'+i+'.svg',import.meta.url),'utf8'),/<svg.*AUTOJUALAN/);
+});

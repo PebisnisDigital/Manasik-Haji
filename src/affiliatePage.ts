@@ -304,7 +304,7 @@ async function bootAffiliate(){
   const access=await checkCityAccess();
   if(access.status==='approved'){location.replace('/member-area');return;}
   if(access.status!=='affiliate_only'){notice.textContent=access.status==='unavailable'?'Akses belum bisa diperiksa. Muat ulang halaman.':'Gunakan Magic Link pribadi dari admin.';return;}
-  dashboard=mountContestDashboard(()=>run());
+  dashboard=mountContestDashboard(()=>run(),access.member.id);
   // The contest network uses only direct referral data from the scoped affiliate response.
  }
  if(promoOnly){await showOfficePromotions();return;}
