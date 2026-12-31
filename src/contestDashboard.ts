@@ -56,7 +56,7 @@ export function mountContestDashboard(refresh:()=>Promise<void>,memberId:string)
    </div>
    <div id="ajCodeEditor" class="ajEditor"></div>
    <div class="ajCode">
-    <div><h3>Kode kupon</h3><div id="ajCouponRow"></div></div>
+    <div><h3>Kupon</h3><div id="ajCouponRow"></div></div>
     <button id="ajEditCoupon" type="button" aria-expanded="false" aria-controls="editCoupon">Atur kupon</button>
    </div>
    <div id="ajCouponEditor" class="ajEditor"></div>
@@ -93,14 +93,14 @@ export function mountContestDashboard(refresh:()=>Promise<void>,memberId:string)
    <div><strong id="ajCount">—</strong><span>Daftar Autojualan</span></div>
    <div><strong id="ajPaid">—</strong><span>Sudah lunas</span></div>
   </div>
-  <div id="ajList" class="ajCard"><h2>Pendaftar dari link saya</h2></div>
+  <div id="ajList" class="ajCard"><h2>Pendaftar</h2></div>
  </section>
  <section id="aj-promosi" class="ajScreen" aria-label="Cara Kerja" hidden>
   <div id="ajWorkMotion"></div>
   <div class="ajCard" aria-labelledby="ajDailySellingTitle">
    <h2 id="ajDailySellingTitle">Cara Jualan Setiap Hari</h2>
    <ol class="ajTaskList">
-    <li><span class="ajTaskNum" aria-hidden="true">1</span><div><strong>Salin link jualan</strong><p>Buka Link &amp; Komisi, lalu salin link AUTOJUALAN milikmu.</p></div></li>
+    <li><span class="ajTaskNum" aria-hidden="true">1</span><div><strong>Salin link jualan</strong><p>Buka Link &amp; Komisi, lalu pilih Salin link.</p></div></li>
     <li><span class="ajTaskNum" aria-hidden="true">2</span><div><strong>Buat konten promosi</strong><p>Angkat satu manfaat AUTOJUALAN, lalu ajak orang membuka link jualanmu.</p></div></li>
     <li><span class="ajTaskNum" aria-hidden="true">3</span><div><strong>Posting setiap hari</strong><p>Bagikan konten dan link di Status WA, Threads, atau Instagram.</p></div></li>
     <li><span class="ajTaskNum" aria-hidden="true">4</span><div><strong>Follow up calon pembeli</strong><p>Cek Jaringan, jawab pertanyaan, dan bantu yang belum bayar.</p></div></li>
@@ -164,7 +164,7 @@ export function mountContestDashboard(refresh:()=>Promise<void>,memberId:string)
   $(host).append($(value),button);
  };
  setupRow('ajLink','affiliateLink',btn('copyLink'),'link afiliasi');
- btn('copyLink').querySelector('span')!.textContent='Salin link jualan';
+ btn('copyLink').querySelector('span')!.textContent='Salin link';
  const copyAffiliate=document.createElement('button');
  setupRow('ajAffiliateRow','affiliateCode',copyAffiliate,'kode afiliasi');
  setupRow('ajCouponRow','couponCode',btn('copyCode'),'kode kupon');

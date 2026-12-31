@@ -245,6 +245,11 @@ export default async function middleware(request,event){
   }
   if(affiliate)return affiliate;
  }
+ // Keep the session gate above and serve the same shell for the short affiliate URL.
+ if(navigation&&url.pathname==='/affiliate'){
+  const target=new URL(url.href);target.pathname='/affiliate.html';
+  return new Response(null,{headers:{...cacheHeaders,'X-Robots-Tag':'noindex, nofollow','x-middleware-rewrite':target.href}});
+ }
  // The exact extensionless admin URL serves the existing authenticated console shell.
  if(navigation&&url.pathname==='/admin'){
   const target=new URL(url.href);target.pathname='/admin.html';

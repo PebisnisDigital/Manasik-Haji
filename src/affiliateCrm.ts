@@ -14,14 +14,15 @@ export function mountAffiliateCrm(anchor:HTMLElement){
  const host=el('section');host.className='affiliateSetting affiliateCrm';anchor.before(host);host.hidden=true;
  const style=el('style');style.textContent='.affiliateCrm{min-width:0}.affiliateCrm[hidden]{display:none!important}.affiliateCrm .crmControls,.affiliateCrm .crmEditor{display:grid;gap:8px}.affiliateCrm .crmControls :is(input,select),.affiliateCrm .crmEditor :is(input,select,textarea){box-sizing:border-box;width:100%;min-width:0}.affiliateCrm .crmEditor textarea{min-height:65px;resize:vertical;font:inherit}.affiliateCrm .crmCard{border:1px solid #b99a5470;border-radius:10px;padding:10px;margin:8px 0;display:grid;gap:6px;overflow-wrap:anywhere}.affiliateCrm .crmCard p{font-size:12px;margin:0}.affiliateCrm .crmCard button{min-height:38px}.affiliateCrm .crmEditor label{display:grid;gap:4px}.affiliateCrm .crmHistory{font-size:12px;display:grid;gap:5px}.affiliateCrm .crmStats{font-size:12px;line-height:1.5}.affiliateCrm .crmStatus{font-size:12px;white-space:normal}';document.head.append(style);
  let generation=0,rows:Prospect[]=[],filter='all',search='',total=0,selected='',enabled=false;
- const heading=el('h3','CRM Calon Pembeli'),status=el('p'),stats=el('p'),controls=el('div'),list=el('div');
+ const heading=el('h3','Calon pembeli'),status=el('p'),stats=el('p'),controls=el('div'),list=el('div');
  status.className='crmStatus';status.setAttribute('role','status');stats.className='crmStats';controls.className='crmControls';
  const input=el('input');input.type='search';input.placeholder='Cari calon pembeli';input.setAttribute('aria-label','Cari calon pembeli');
- const select=options({all:'Semua prospek',due:'Pengingat jatuh tempo',high:'Prioritas tinggi',new:'Baru',contacted:'Sudah dihubungi',interested:'Tertarik',lead:'KULWA belum checkout',pending:'Game belum bayar',approved:'Lunas',closed:'Tidak tertarik / jangan hubungi'},filter,'Filter prospek');
+ const select=options({all:'Semua prospek',due:'Pengingat jatuh tempo',high:'Prioritas tinggi',new:'Baru',contacted:'Sudah dihubungi',interested:'Tertarik',lead:'KULWA belum checkout',pending:'Autojualan belum bayar',approved:'Lunas',closed:'Tidak tertarik / jangan hubungi'},filter,'Filter prospek');
  const mentor=el('section');mentor.className='crmMentor';mentor.style.cssText='border:1px solid #b99a5470;border-radius:12px;padding:10px;display:grid;gap:8px;min-width:0';mentor.hidden=true;
- controls.append(input,select,btn('Muat ulang',()=>void load()));host.append(heading,mentor,stats,status,controls,list);
+ controls.append(input,select,btn('Muat ulang',()=>void load()));const tips=el('details'),caption=el('summary','Saran tindak lanjut');
+ tips.hidden=true;tips.append(caption,mentor);host.append(heading,stats,status,controls,list,tips);
  function drawMentor(){
-  const plan=planProspects(rows);mentor.hidden=false;mentor.replaceChildren(el('h3','Arahan Pak Haji'),el('small','Prioritas berbasis aktivitas CRM, bukan prediksi pasti atau AI chat.'));
+  const plan=planProspects(rows);tips.hidden=!rows.length;mentor.hidden=false;mentor.replaceChildren();
   const summary=el('div');summary.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px';
   for(const [label,value] of [['Jatuh tempo',plan.due],['Tertarik / checkout',plan.warm],['Perlu ditinjau (7+ hari)',plan.cold],['Terjadwal nanti',plan.scheduled]] as [string,number][]){const box=el('div');box.style.cssText='border:1px solid #b99a544d;border-radius:8px;padding:7px;display:grid;gap:2px';box.append(el('strong',String(value)),el('small',label));summary.append(box);}mentor.append(summary);
   mentor.append(el('p',plan.items.length?'Fokus hari ini: '+Math.min(3,plan.items.length)+' prospek teratas.':'Tidak ada tugas follow-up yang disarankan hari ini.'));
@@ -36,7 +37,7 @@ export function mountAffiliateCrm(anchor:HTMLElement){
   const shown=rows.filter(p=>p.name.toLowerCase().includes(search.trim().toLowerCase())&&(filter==='all'||filter==='due'&&due(p)||filter==='high'&&openProspect(p)&&p.priority==='high'||filter==='closed'&&['not_interested','do_not_contact'].includes(p.stage)||p.payment===filter||p.stage===filter)).sort((a,b)=>Number(due(b))-Number(due(a))||Number(openProspect(b)&&b.priority==='high')-Number(openProspect(a)&&a.priority==='high')||Date.parse(b.created_at)-Date.parse(a.created_at));
   if(!shown.length)list.append(el('p','Tidak ada prospek yang sesuai.'));
   for(const p of shown){
-   const card=el('article');card.className='crmCard';card.dataset.prospectKey=p.prospect_key;card.append(el('strong',p.name),el('p',(p.source==='kulwa'?'KULWA':'Game')+' · '+(payments[p.payment]??p.payment)),el('p',(stages[p.stage]??p.stage)+(p.priority==='high'?' · Prioritas tinggi':'')));
+   const card=el('article');card.className='crmCard';card.dataset.prospectKey=p.prospect_key;card.append(el('strong',p.name),el('p',(p.source==='kulwa'?'KULWA':'Autojualan')+' · '+(payments[p.payment]??p.payment)),el('p',(stages[p.stage]??p.stage)+(p.priority==='high'?' · Prioritas tinggi':'')));
    if(p.reminder_on&&openProspect(p))card.append(el('p',(due(p)?'Jatuh tempo: ':'Ingatkan: ')+p.reminder_on));
    if(p.contact_allowed&&openProspect(p))card.append(btn('Follow Up WhatsApp',()=>void contact(p,card)));
    card.append(btn(selected===p.prospect_key?'Tutup detail':'Kelola prospek',()=>{selected=selected===p.prospect_key?'':p.prospect_key;draw();}));
