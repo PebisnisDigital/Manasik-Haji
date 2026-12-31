@@ -176,6 +176,11 @@ test('free affiliate has a dedicated Passive Income tab and no mission checklist
  assert.ok(tasks.indexOf('id="ajPassiveCarousel"') < tasks.indexOf('class="ajCompare"'));
  assert.equal((carousel.match(/aria-label="Pesan [1-5] dari 5"/g)||[]).length,5);
  assert.match(carousel,/requestAnimationFrame\(tick\)/);
+ assert.match(carousel,/new Audio\(\)/);
+ assert.match(carousel,/voiceLengths/);
+ assert.match(carousel,/Nyalakan suara/);
+ assert.match(carousel,/voice\.currentTime/);
+ assert.equal((carousel.match(/\$\{scene\([0-4]\)\}/g)||[]).length,5);
  assert.match(carousel,/Komisi masuk saat pembelian lunas/);
  assert.match(dashboard,/passiveCarousel\.setVisible\(current\.id==='tugas'\)/);
  assert.match(tasks,/role="columnheader">Fitur<\/div>/);
