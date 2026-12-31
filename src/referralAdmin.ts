@@ -8,7 +8,7 @@ import {contestRegistrationTime,contestParticipants,contestParticipantCounts,fil
 type Wallet={earned:number;paid:number;reserved:number;available:number;shortfall:number};
 type ParentCoupon={code:string;kind:'fixed'|'percent';value:number;enabled:boolean};
 type Member={contest_registration_status?:'registered'|null;contest_registered_at?:string|null;contest_invited?:number;contest_payout_verified?:boolean;affiliate_type?:'contest'|'paid';coupon_code?:string|null;parent_coupon_code?:string|null;id:string;name:string;email:string|null;phone:string|null;code:string|null;active:boolean;requested_at:string;referrals:number;paid_referrals:number;earned:number;wallet:Wallet};
-type AdminPayoutBank={bank:string;holder:string;account:string;updated_at:string};
+type AdminPayoutBank={bank:string;holder:string;account:string;updated_at:string;pending_identity?:boolean};
 type PayoutDestination={name:string;available:number;shortfall:number;bank_profile:AdminPayoutBank|null};
 type Withdrawal={admin_quick_record?:boolean;has_proof?:boolean;id:string;registration_id:string;name:string;amount:number;bank:string|null;holder:string|null;account:string|null;status:string;created_at:string;reference:string|null;note:string|null;mine:boolean};
 type Traffic={game_visits:number;kulwa_visits:number};
@@ -430,7 +430,7 @@ export function mountReferralAdmin(onDashboard?:(snapshot?:AffiliateDashboardSna
    if(!bank){loading.textContent='Member belum mengisi rekening pencairan. Minta member mengisi rekening di menu Komisi & Pencairan.';return;}
    if(!Number.isSafeInteger(max)||max<=0||destination.shortfall!==0){loading.textContent='Saldo tidak tersedia atau perlu rekonsiliasi. Muat ulang data.';return;}
    if(!bank.updated_at||!bank.bank||!bank.holder||!/^\d{5,30}$/.test(bank.account)){loading.textContent='Rekening belum valid. Minta member memperbarui rekening.';return;}
-   const details=node('section');details.className='payoutDestination';details.style.cssText='display:grid;gap:5px;padding:12px;border:1px solid #555;border-radius:10px;overflow-wrap:anywhere;';details.append(node('strong','Rekening tujuan'),node('p',bank.bank+' · '+bank.holder),node('strong',bank.account));
+   const details=node('section');details.className='payoutDestination';details.style.cssText='display:grid;gap:5px;padding:12px;border:1px solid #555;border-radius:10px;overflow-wrap:anywhere;';details.append(node('strong','Rekening tujuan'),node('p','Bank: '+bank.bank),node('strong',bank.account),node('p','Atas nama: '+bank.holder));if(bank.pending_identity)details.append(node('p','Rekening diisi sebelum verifikasi identitas. Cocokkan nama pemilik sebelum transfer.'));
    const copy=node('button','Salin nomor rekening');copy.type='button';copy.className='secondary';copy.onclick=async()=>{try{await navigator.clipboard.writeText(bank.account);copy.textContent='Nomor disalin';}catch{copy.textContent='Salin nomor secara manual';}};details.append(copy);
    const form=node('form');form.style.cssText='display:grid;gap:10px;margin-top:12px;';
    const lab=node('label','Nominal dicairkan (Rp)'),amount=node('input');amount.type='number';amount.required=true;amount.min='1';amount.max=String(max);amount.step='1';amount.value=String(max);lab.append(amount);form.append(lab);

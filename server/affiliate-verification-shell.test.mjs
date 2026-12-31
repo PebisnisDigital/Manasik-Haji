@@ -213,3 +213,16 @@ test('free affiliate reminder follows authenticated member, with seven branded i
  assert.match(policy,/UPGRADE_DAYS=7/);
  for(let i=1;i<=7;i++)assert.match(readFileSync(new URL('../public/affiliate-upgrade/promo-'+i+'.svg',import.meta.url),'utf8'),/<svg.*AUTOJUALAN/);
 });
+
+test('bank setup uses three compact fields for all active affiliates, without authorizing payout',()=>{
+ const page=readFileSync(new URL('../src/affiliatePage.ts',import.meta.url),'utf8');
+ const admin=readFileSync(new URL('../src/referralAdmin.ts',import.meta.url),'utf8');
+ assert.match(page,/profileForm\.innerHTML='<label>Bank<input name="bank"[^>]+><\/label><label>Nomor rekening<input name="account"[^>]+><\/label><label>Atas nama<input name="holder"[^>]+><\/label><button class="primary" type="submit">Simpan/);
+ assert.match(page,/a\.can_save_bank===true/);
+ assert.match(page,/bank_profile_saved===true/);
+ assert.match(page,/walletState=\{available:w\.available,min,allowed:Boolean\(identityVerified/);
+ assert.match(page,/api\('affiliate-bank-save',data\)/);
+ assert.match(admin,/op:'payout-bank-get'/);
+ assert.match(admin,/bank\.pending_identity/);
+ assert.match(admin,/Saya sudah transfer ke rekening di atas dan memeriksa nama pemilik/);
+});
