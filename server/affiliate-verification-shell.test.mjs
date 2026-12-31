@@ -123,16 +123,19 @@ test('free dashboard exposes only the Autojualan sales link and sales promotion'
 });
 
 
-test('Cara Kerja guides free affiliate from sales link to verified commission',()=>{
+
+test('Cara Kerja animates the free affiliate sales flow and preserves copy tools',()=>{
  const dashboard=readFileSync(new URL('../src/contestDashboard.ts',import.meta.url),'utf8');
+ const motion=readFileSync(new URL('../src/contestWorkMotion.ts',import.meta.url),'utf8');
  const page=readFileSync(new URL('../src/affiliatePage.ts',import.meta.url),'utf8');
- const section=dashboard.slice(dashboard.indexOf('<section id="aj-promosi"'),dashboard.indexOf('</section>',dashboard.indexOf('<section id="aj-promosi"')));
  const steps=['Salin link jualan','Salin contoh konten jualan','Posting ke sosmed','Ada orang beli AUTOJUALAN','Terima komisi'];
- let last=-1;for(const step of steps){const pos=section.indexOf(step);assert.ok(pos>last,step);last=pos;}
- assert.match(section,/id="ajCopy"/);
- assert.match(section,/href="#jaringan"/);
- assert.match(section,/href="#komisi"/);
- assert.match(dashboard,/const rate=a\.commission_percent/);
+ let last=-1;for(const step of steps){const pos=motion.indexOf("title:'"+step+"'");assert.ok(pos>last,step);last=pos;}
+ assert.match(dashboard,/id="ajCopy"/);
+ assert.match(dashboard,/mountContestWorkMotion/);
+ assert.match(dashboard,/motion\.setRate\(a\.commission_percent\)/);
  assert.match(page,/commission_percent:a\.commission_percent/);
- assert.match(dashboard,/setelah pembayaran pembeli terverifikasi/);
+ assert.match(motion,/pembayaran pembeli terverifikasi/);
+ assert.match(motion,/prefers-reduced-motion/);
+ assert.match(motion,/link:'#jaringan'/);
+ assert.match(motion,/link:'#komisi'/);
 });
