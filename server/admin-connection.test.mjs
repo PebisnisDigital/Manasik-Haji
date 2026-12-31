@@ -39,6 +39,10 @@ test('login distinguishes connectivity, invalid credentials and health without r
  const login={path:'/auth/v1/token?grant_type=password',data:{email:'admin@example.invalid',password:'fixture'}};
  const rejected=await call(login,async()=>Response.json({error_code:'invalid_credentials'},{status:400}));
  assert.equal(rejected.code,400);assert.match(rejected.value.message,/tidak cocok/);
+ for(const response of [{code:'invalid_credentials'},{error:'invalid_grant',error_description:'Invalid login credentials'}]){
+  const current=await call(login,async()=>Response.json(response,{status:400}));
+  assert.equal(current.code,400);assert.equal(current.value.message,'Email atau password tidak cocok.');
+ }
  const offline=await call(login,async()=>{throw Error('private details');});
  assert.equal(offline.code,503);assert.doesNotMatch(offline.value.message,/private details/);
  const health=await call(undefined,async()=>Response.json({name:'auth'}),{},'GET');

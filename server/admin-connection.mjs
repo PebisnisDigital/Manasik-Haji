@@ -72,8 +72,9 @@ export async function adminConnection(req,res,env=process.env,transport=fetch){
   if(upstream.ok&&(path===password||path===refresh)&&
     (!data?.access_token||!data?.refresh_token||!data?.user?.id))return fail(502,'Layanan login belum memberikan sesi yang lengkap.');
   if(!upstream.ok&&authRoute){
-   const error=upstream.status===429?'Terlalu banyak percobaan. Tunggu sebentar.':
-    data?.error_code==='invalid_credentials'?'Email atau password tidak cocok.':
+   const invalid=[data?.code,data?.error_code,upstream.headers.get('x-sb-error-code')].includes('invalid_credentials')||
+    [data?.message,data?.msg,data?.error_description].includes('Invalid login credentials');
+   const error=invalid?'Email atau password tidak cocok.':
     path===password?'Login belum berhasil. Coba lagi.':'Sesi tidak valid. Silakan masuk kembali.';
    return fail(upstream.status,error);
   }
