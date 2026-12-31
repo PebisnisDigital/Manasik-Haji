@@ -1,6 +1,6 @@
 import {pilotCookie,pilotMarker} from './server/cityOwnerPilot.js';
 /** Server-side paid member gate. Never trust browser progress, query flags or a cookie's mere presence. */
-const publicPages=new Set(['lp1','lp2','landing-v2','lp3','landing-v3','landing-autojualan','home-jualagi','autojualan-lp','autojualan-lp2','jualagi-reference','kulwa','materikulwa','kulwa-privasi','tukangbubur','akses-member','index','checkout','affiliate','account','admin','studio','50juta','kontes50juta','kontes','daftar-affiliate','peserta','certificate-admin','voice-admin','verify','offline']);
+const publicPages=new Set(['lp1','lp2','landing-v2','lp3','landing-v3','landing-autojualan','home-jualagi','autojualan-lp','autojualan-lp2','jualagi-reference','kulwa','materikulwa','kulwa-privasi','tukangbubur','akses-member','index','checkout','affiliate','account','admin','studio','50juta','kontes50juta','panduan50juta','kontes','daftar-affiliate','peserta','certificate-admin','voice-admin','verify','offline']);
 const arenaPages=new Set(['autojualan','member-area','affiliasi','uji-kota','member-city','member-lite','bankkonten','district','manasik','player','sai','umrah','hajj','explore','legacy','adventure','adventure-map','avatar-preview','oleh-oleh','hajj-adventure','tawaf-adventure','sai-adventure','tahallul-adventure','mina-adventure','arafah-adventure','muzdalifah-adventure','aqabah-adventure','ifadah-adventure','tasyrik-adventure','wada-adventure']);
 // Keep old names reserved. They must never become new affiliate codes.
 const retiredSales = new Set(['lp1','lp2','lp3','landing-v2','landing-v3','landing-autojualan','home-jualagi','jualagi-reference','index']);
@@ -142,9 +142,9 @@ export default async function middleware(request,event){
  const memberArea=route.name==='member-area';
  const send=(path,ref)=>{const target=new URL(url.href);target.pathname=path;target.hash='';if(ref)target.searchParams.set('ref',ref.toUpperCase());return new Response(null,{status:307,headers:{...cacheHeaders,Location:target.href}});};
  // Standalone public group guide; never interpret this path as an affiliate code.
- if(navigation&&/^\/kontes50juta(?:\.html)?\/?$/i.test(url.pathname)){
-  const target=new URL('/kontes50juta',legacyHosts.has(url.hostname)?canonicalOrigin:url.origin);
-  if(url.pathname!=='/kontes50juta'||legacyHosts.has(url.hostname)||url.search)return new Response(null,{status:307,headers:{...cacheHeaders,Location:target.href}});
+ if(navigation&&/^\/(?:kontes50juta|panduan50juta)(?:\.html)?\/?$/i.test(url.pathname)){
+  const target=new URL('/panduan50juta',legacyHosts.has(url.hostname)?canonicalOrigin:url.origin);
+  if(url.pathname!=='/panduan50juta'||legacyHosts.has(url.hostname)||url.search)return new Response(null,{status:307,headers:{...cacheHeaders,Location:target.href}});
   target.pathname='/kontes50juta.html';
   return new Response(null,{headers:{...cacheHeaders,'X-Robots-Tag':'noindex, nofollow','x-middleware-rewrite':target.href}});
  }
