@@ -171,6 +171,6 @@ test('free affiliate has a manual daily mission and optional upgrade only in the
  assert.match(how,/href="https:\/\/autojualan\.biz\.id\/" target="_top">UPGRADE KE AUTOJUALAN/);
  assert.match(daily,/timeZone:'Asia\/Jakarta'/);
  assert.match(daily,/localStorage\.setItem/);
- assert.match(daily,/value\.day===day/);
+ assert.match(daily,/value\?\.day===day/);
  assert.doesNotMatch(daily,/fetch\(|repliz|send_message/);
 });
