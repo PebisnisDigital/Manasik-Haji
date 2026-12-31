@@ -114,7 +114,9 @@ test('free dashboard exposes only the Autojualan sales link and sales promotion'
  assert.match(dashboard,/Link jualan Autojualan/);
  assert.match(dashboard,/promoTexts\('sales',channel,state\.ready\?state\.link/);
  assert.doesNotMatch(dashboard,/Undang ikut kontes gratis|Salin link kontes|id="ajInvite"|id="ajPoster"|tutorial\('contest'\)/);
- assert.match(dashboard,/mountContestGroupAccess/);
+ assert.match(dashboard,/id="ajUpgrade"><a href="https:\/\/autojualan\.biz\.id\/" target="_top">UPGRADE<\/a>/);
+ assert.match(dashboard,/<span>KONTES<\/span><strong>50 JUTA<\/strong>/);
+ assert.doesNotMatch(dashboard,/mountContestGroupAccess|>Grup WA</);
  assert.match(dashboard,/mountDirectReferrals/);
  assert.match(dashboard,/mountContestTransfer/);
  assert.match(help,/Bagikan hanya link jualan AUTOJUALAN/);
