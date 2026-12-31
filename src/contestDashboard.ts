@@ -18,7 +18,7 @@ const pages=[
  {id:'link',label:'Link',title:'Link saya',icon:'M9 15l6-6M7 10l-3 3a5 5 0 0 0 7 7l3-3M10 7l3-3a5 5 0 0 1 7 7l-3 3'},
  {id:'jaringan',label:'Jaringan',title:'Jaringan saya',icon:'M15.5 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M5 21v-1a7 6 0 0 1 14 0v1M18 5a3 3 0 0 1 0 6M6 5a3 3 0 0 0 0 6M2 18a5 5 0 0 1 3-4M22 18a5 5 0 0 0-3-4'},
  {id:'komisi',label:'Komisi',title:'Komisi saya',icon:'M19 7V4a1 1 0 0 0-1-1L5 5a2 2 0 0 0-2 2v11a3 3 0 0 0 3 3h13a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2H3M21 12h-5a2 2 0 0 0 0 4h5'},
- {id:'promosi',label:'Bahan Promosi',title:'Bahan Promosi',icon:'M3 9h5l12-5v15L8 14H3z M8 9v5l2 7H6l-2-7M23 10v3'}
+ {id:'promosi',label:'Cara Kerja',title:'Cara Kerja',icon:'M9 6h11M9 12h11M9 18h11M4 5v2M4 11v2M4 17v2'}
 ] as const;
 export function isContestSection(hash:string){
  return pages.some(page=>hash==='#'+page.id);
@@ -73,7 +73,7 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
  <section id="aj-komisi" class="ajScreen" aria-label="Komisi dan pencairan" hidden>
   <div id="ajWallet" class="ajCard"></div>
  </section>
- <section id="aj-promosi" class="ajScreen" aria-label="Bahan Promosi" hidden>
+ <section id="aj-promosi" class="ajScreen" aria-label="Cara Kerja" hidden>
   <div class="ajCard ajMaterials">
    <div id="ajChannels" role="group" aria-label="Media promosi"></div>
    <p id="ajText" aria-live="polite"></p>
