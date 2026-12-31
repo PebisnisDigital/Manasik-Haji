@@ -154,23 +154,23 @@ test('Cara Kerja shows a continuously repeating sales cycle without content samp
 });
 
 
-test('free affiliate has a manual daily mission and optional upgrade only in the intended tabs',()=>{
+test('free affiliate has a dedicated Tugas tab and no mission checklist in Link',()=>{
  const dashboard=readFileSync(new URL('../src/contestDashboard.ts',import.meta.url),'utf8');
- const daily=readFileSync(new URL('../src/contestDailyMission.ts',import.meta.url),'utf8');
+ const css=readFileSync(new URL('../src/contestDashboard.css',import.meta.url),'utf8');
  const link=dashboard.slice(dashboard.indexOf('<section id="aj-link"'),dashboard.indexOf('</section>',dashboard.indexOf('<section id="aj-link"')));
+ const tasks=dashboard.slice(dashboard.indexOf('<section id="aj-tugas"'),dashboard.indexOf('<section id="aj-jaringan"'));
  const how=dashboard.slice(dashboard.indexOf('<section id="aj-promosi"'),dashboard.indexOf('</section>`;'));
- assert.match(link,/Misi Hari Ini/);
- assert.equal((link.match(/type="checkbox"/g)||[]).length,3);
- assert.match(link,/Buat dan posting konten jualan/);
- assert.match(link,/Bagikan link afiliasi/);
- assert.match(link,/Follow up calon pembeli/);
- assert.match(how,/id="ajWorkMotion"[\s\S]*Pilih cara jualanmu/);
- assert.match(how,/Affiliate Gratis/);
- assert.match(how,/id="ajCompareFreeRate">30%/);
- assert.match(how,/<strong>50%<\/strong>/);
- assert.match(how,/href="https:\/\/autojualan\.biz\.id\/" target="_top">UPGRADE KE AUTOJUALAN/);
- assert.match(daily,/timeZone:'Asia\/Jakarta'/);
- assert.match(daily,/localStorage\.setItem/);
- assert.match(daily,/value\?\.day===day/);
- assert.doesNotMatch(daily,/fetch\(|repliz|send_message/);
+ assert.doesNotMatch(dashboard,/mountContestDailyMission|ajDailyMission|Misi Hari Ini/);
+ assert.doesNotMatch(link,/type="checkbox"/);
+ assert.match(dashboard,/id:'tugas',label:'Tugas'/);
+ assert.match(tasks,/Buat konten jualan/);
+ assert.match(tasks,/Posting dan bagikan link/);
+ assert.match(tasks,/Follow up calon pembeli/);
+ assert.match(tasks,/Affiliate Gratis/);
+ assert.match(tasks,/id="ajCompareFreeRate">30%/);
+ assert.match(tasks,/<strong>50%<\/strong>/);
+ assert.match(tasks,/href="https:\/\/autojualan\.biz\.id\/" target="_top">UPGRADE KE AUTOJUALAN/);
+ assert.match(how,/id="ajWorkMotion"/);
+ assert.doesNotMatch(how,/ajUpgradeOffer/);
+ assert.match(css,/grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
 });

@@ -4,10 +4,9 @@ import {mountDirectReferrals} from './directReferrals.ts';
 import {logoutButton} from './memberLogout.ts';
 import './contestDashboard.css';
 import {mountContestWorkMotion} from './contestWorkMotion.ts';
-import {mountContestDailyMission} from './contestDailyMission.ts';
 
 type Summary={
- member_id?:string;member_name?:string;referrals:number;paid_referrals:number;contest_invited?:number;
+ member_name?:string;referrals:number;paid_referrals:number;contest_invited?:number;
  code:string;coupon:string;link:string;contestLink:string;active:boolean;ready:boolean;commission_percent:number|null;
 };
 const $=(id:string)=>document.getElementById(id)!;
@@ -17,6 +16,7 @@ const svg=(d:string)=>'<svg aria-hidden="true" viewBox="0 0 24 24" width="20" he
 const clipboard=svg('M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2zM15 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1');
 const pages=[
  {id:'link',label:'Link',title:'Link saya',icon:'M9 15l6-6M7 10l-3 3a5 5 0 0 0 7 7l3-3M10 7l3-3a5 5 0 0 1 7 7l-3 3'},
+ {id:'tugas',label:'Tugas',title:'Tugas hari ini',icon:'M9 5H5a2 2 0 0 0-2 2v14h18V7a2 2 0 0 0-2-2h-4M9 3h6v4H9zM7 14l2 2 4-4M14 15h3'},
  {id:'jaringan',label:'Jaringan',title:'Jaringan saya',icon:'M15.5 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M5 21v-1a7 6 0 0 1 14 0v1M18 5a3 3 0 0 1 0 6M6 5a3 3 0 0 0 0 6M2 18a5 5 0 0 1 3-4M22 18a5 5 0 0 0-3-4'},
  {id:'komisi',label:'Komisi',title:'Komisi saya',icon:'M19 7V4a1 1 0 0 0-1-1L5 5a2 2 0 0 0-2 2v11a3 3 0 0 0 3 3h13a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2H3M21 12h-5a2 2 0 0 0 0 4h5'},
  {id:'promosi',label:'Cara Kerja',title:'Cara Kerja',icon:'M9 6h11M9 12h11M9 18h11M4 5v2M4 11v2M4 17v2'}
@@ -49,13 +49,6 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
   <div class="ajLinks">
    <div class="ajLink"><h2>Link jualan Autojualan</h2><div id="ajLink"></div></div>
   </div>
-  <div class="ajCard ajDailyMission" id="ajDailyMission">
-   <div class="ajMissionHead"><h2>Misi Hari Ini</h2><span id="ajMissionCount" role="status" aria-live="polite">0 / 3</span></div>
-   <p>Jalankan setiap hari. Centang setelah selesai.</p>
-   <label><input type="checkbox" autocomplete="off"><span>Buat dan posting konten jualan</span></label>
-   <label><input type="checkbox" autocomplete="off"><span>Bagikan link afiliasi</span></label>
-   <label><input type="checkbox" autocomplete="off"><span>Follow up calon pembeli</span></label>
-  </div>
   <div class="ajCard" id="ajCodes">
    <div class="ajCode">
     <div><h3>Kode afiliasi</h3><div id="ajAffiliateRow"></div></div>
@@ -70,6 +63,29 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
    <div id="ajInfo"></div>
   </div>
  </section>
+ <section id="aj-tugas" class="ajScreen" aria-label="Tugas hari ini" hidden>
+  <div class="ajCard ajDailyTasks">
+   <h2>Jualan setiap hari</h2>
+   <p>Jadi affiliate bukan sekadar punya link. Kerjakan tugas ini secara konsisten agar peluang penjualan tumbuh.</p>
+   <ol class="ajTaskList">
+    <li><span class="ajTaskNum" aria-hidden="true">1</span><div><strong>Buat konten jualan</strong><p>Siapkan konten promosi AUTOJUALAN setiap hari.</p></div></li>
+    <li><span class="ajTaskNum" aria-hidden="true">2</span><div><strong>Posting dan bagikan link</strong><p>Promosikan ke Status WA, Threads, atau Instagram.</p></div></li>
+    <li><span class="ajTaskNum" aria-hidden="true">3</span><div><strong>Follow up calon pembeli</strong><p>Cek Jaringan dan bantu calon pembeli yang belum bayar.</p></div></li>
+   </ol>
+  </div>
+  <section class="ajCard ajUpgradeOffer" aria-label="Perbandingan Affiliate Gratis dan Autojualan">
+   <h2>Pilih cara jualanmu</h2>
+   <div class="ajCompare" role="table" aria-label="Perbandingan cara berjualan">
+    <div class="ajCompareRow ajCompareHead" role="row"><div role="columnheader">Affiliate Gratis</div><div role="columnheader">AUTOJUALAN</div></div>
+    <div class="ajCompareRow" role="row"><div role="cell">Ngonten sendiri</div><div role="cell">Tim bantu siapkan konten</div></div>
+    <div class="ajCompareRow" role="row"><div role="cell">Posting sendiri</div><div role="cell">Konten terjadwal</div></div>
+    <div class="ajCompareRow" role="row"><div role="cell"><strong id="ajCompareFreeRate">30%</strong><span>Komisi</span></div><div role="cell"><strong>50%</strong><span>Komisi</span></div></div>
+   </div>
+   <div class="ajUpgradePitch"><h3>Mau tugas jualan dibantu tim?</h3><p>Hubungkan akun sosmedmu dan aktifkan AUTOJUALAN. Tim kami bantu buat konten dan jadwalkan promosi setiap hari.</p>
+    <a class="ajUpgradeCta" href="https://autojualan.biz.id/" target="_top">UPGRADE KE AUTOJUALAN</a>
+   </div>
+  </section>
+ </section>
  <section id="aj-jaringan" class="ajScreen" aria-label="Jaringan" hidden>
   <div class="ajStats">
    <div><strong id="ajInvited">—</strong><span>Daftar kontes</span></div>
@@ -83,22 +99,10 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
  </section>
  <section id="aj-promosi" class="ajScreen" aria-label="Cara Kerja" hidden>
   <div id="ajWorkMotion"></div>
-  <section class="ajCard ajUpgradeOffer" aria-label="Perbandingan Affiliate Gratis dan Autojualan">
-   <h2>Pilih cara jualanmu</h2>
-   <div class="ajCompare" role="table" aria-label="Perbandingan cara berjualan">
-    <div class="ajCompareRow ajCompareHead" role="row"><div role="columnheader">Affiliate Gratis</div><div role="columnheader">AUTOJUALAN</div></div>
-    <div class="ajCompareRow" role="row"><div role="cell">Ngonten sendiri</div><div role="cell">Tim bantu siapkan konten</div></div>
-    <div class="ajCompareRow" role="row"><div role="cell">Posting sendiri</div><div role="cell">Konten terjadwal</div></div>
-    <div class="ajCompareRow" role="row"><div role="cell"><strong id="ajCompareFreeRate">30%</strong><span>Komisi</span></div><div role="cell"><strong>50%</strong><span>Komisi</span></div></div>
-   </div>
-   <div class="ajUpgradePitch"><h3>Capek harus ngonten dan jualan setiap hari?</h3><p>Hubungkan akun sosmedmu dan aktifkan AUTOJUALAN. Tim kami bantu urus konten serta promosinya.</p>
-    <a class="ajUpgradeCta" href="https://autojualan.biz.id/" target="_top">UPGRADE KE AUTOJUALAN</a>
-   </div>
-  </section>
+
  </section>`;
  data.prepend(group);
  const motion=mountContestWorkMotion($('ajWorkMotion'));
- const setMissionMember=mountContestDailyMission($('ajDailyMission'));
  const help=memberHelp(false,topic=>{
   location.hash=topic==='commission'?'komisi':topic==='manual'?'promosi':'link';
   if(topic==='access'){
@@ -132,7 +136,7 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
    else links[i].removeAttribute('aria-current');
   });
   motion.setVisible(current.id==='promosi');
-  $('ajRefresh').hidden=current.id==='komisi';
+  $('ajRefresh').hidden=current.id==='komisi'||current.id==='tugas';
   if(ready&&current.id==='jaringan'){void network(dirty);dirty=false;}
   heading.textContent=current.title;
   document.title=current.title+' — AUTOJUALAN';
@@ -192,7 +196,6 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
   if(!dirty)void network(true);
   $('ajName').textContent=a.member_name||'';
   motion.setRate(a.commission_percent);
-  setMissionMember(a.member_id);
   const rate=a.commission_percent;
   $('ajCompareFreeRate').textContent=typeof rate==='number'&&Number.isFinite(rate)?rate.toLocaleString('id-ID')+'%':'—';
   $('ajInvited').textContent=number(a.contest_invited);$('ajCount').textContent=number(a.referrals);$('ajPaid').textContent=number(a.paid_referrals);

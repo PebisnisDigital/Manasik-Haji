@@ -111,7 +111,7 @@ body.contestAffiliateDashboard .ajEditor form{display:grid;gap:10px;padding:14px
  border-top:1px solid var(--rim);box-shadow:0 -5px 20px #1113;
  padding:7px 4px calc(7px + env(safe-area-inset-bottom,0px))
 }
-#ajFooter nav{display:grid;grid-template-columns:1fr 1fr 1fr 1.35fr;max-width:var(--wide);margin:auto}
+#ajFooter nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:var(--wide);margin:auto}
 #ajFooter a{
  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
  min-width:0;min-height:58px;text-decoration:none;font-size:clamp(11px,3vw,14px);
@@ -296,15 +296,15 @@ body.contestAffiliateDashboard #ajToast{border-radius:10px;padding:10px 14px}
 }
 
 
-/* Free affiliate practice and the optional paid upgrade. */
-body.contestAffiliateDashboard #ajDailyMission .ajMissionHead{display:flex;justify-content:space-between;align-items:center;gap:8px}
-body.contestAffiliateDashboard #ajDailyMission .ajMissionHead h2{margin:0;font-size:17px}
-body.contestAffiliateDashboard #ajMissionCount{font-size:13px;font-weight:800;background:#ffea00;color:#171717;border-radius:6px;padding:4px 8px;white-space:nowrap}
-body.contestAffiliateDashboard #ajDailyMission p{margin:5px 0 6px;color:var(--quiet);font-size:13px;line-height:1.35}
-body.contestAffiliateDashboard #ajDailyMission label{display:flex;align-items:center;gap:9px;min-height:44px;margin:0;padding:4px 0;border-bottom:1px solid var(--rim);font-size:14px;font-weight:600;cursor:pointer}
-body.contestAffiliateDashboard #ajDailyMission label:last-child{border-bottom:0}
-body.contestAffiliateDashboard #ajDailyMission input[type=checkbox]{appearance:auto;accent-color:#171717;flex:0 0 20px;width:20px;height:20px;min-height:20px;padding:0;margin:0;border-radius:4px}
-body.contestAffiliateDashboard #ajDailyMission input:checked+span{text-decoration:line-through;color:var(--quiet)}
+/* Daily tasks and optional paid upgrade on the free affiliate dashboard. */
+body.contestAffiliateDashboard .ajDailyTasks h2{margin:0 0 5px;font-size:18px}
+body.contestAffiliateDashboard .ajDailyTasks>p{margin:0 0 8px;font-size:14px;color:var(--quiet);line-height:1.45}
+body.contestAffiliateDashboard .ajTaskList{list-style:none;margin:0;padding:0;display:grid;gap:0}
+body.contestAffiliateDashboard .ajTaskList li{display:flex;align-items:flex-start;gap:9px;padding:10px 0;border-bottom:1px solid var(--rim)}
+body.contestAffiliateDashboard .ajTaskList li:last-child{border-bottom:0;padding-bottom:0}
+body.contestAffiliateDashboard .ajTaskNum{display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;border-radius:7px;background:#ffea00;color:#171717;font-size:14px;font-weight:850}
+body.contestAffiliateDashboard .ajTaskList strong{font-size:14px;font-weight:800;color:#171717;line-height:1.4}
+body.contestAffiliateDashboard .ajTaskList p{margin:3px 0 0;font-size:13px;color:var(--quiet);line-height:1.4}
 body.contestAffiliateDashboard .ajUpgradeOffer{overflow:hidden}
 body.contestAffiliateDashboard .ajUpgradeOffer h2{font-size:18px;margin:0 0 9px}
 body.contestAffiliateDashboard .ajCompare{width:100%;min-width:0;box-sizing:border-box;border:1px solid #e0e0dc;border-radius:10px;overflow:hidden;font-size:13px;line-height:1.4;background:#fff}
