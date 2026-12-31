@@ -107,3 +107,15 @@ test('signup offers direct access and private self-service recovery without an a
  assert.ok(script.includes("location.replace('/member-area')"));
  assert.ok(script.includes("location.replace('/affiliasi')"));
 });
+
+test('free dashboard exposes only the Autojualan sales link and sales promotion',()=>{
+ const dashboard=readFileSync(new URL('../src/contestDashboard.ts',import.meta.url),'utf8');
+ const help=readFileSync(new URL('../src/memberHelp.ts',import.meta.url),'utf8');
+ assert.match(dashboard,/Link jualan Autojualan/);
+ assert.match(dashboard,/promoTexts\('sales',channel,state\.ready\?state\.link/);
+ assert.doesNotMatch(dashboard,/Undang ikut kontes gratis|Salin link kontes|id="ajInvite"|id="ajPoster"|tutorial\('contest'\)/);
+ assert.match(dashboard,/mountContestGroupAccess/);
+ assert.match(dashboard,/mountDirectReferrals/);
+ assert.match(dashboard,/mountContestTransfer/);
+ assert.match(help,/Bagikan hanya link jualan AUTOJUALAN/);
+});

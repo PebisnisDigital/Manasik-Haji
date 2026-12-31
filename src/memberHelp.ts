@@ -19,8 +19,8 @@ export function memberHelp(paid:boolean,onGo:(topic:HelpTopic)=>void){
  heading.querySelector('button')!.onclick=()=>dialog.close();
  dialog.append(heading);document.body.append(dialog);
  const topics:[HelpTopic,string,string,string,Lesson?][]=[
-  ['link','Link mana yang saya bagikan?','Link jualan untuk calon pembeli Autojualan. Link kontes untuk orang yang ingin ikut gratis. Jangan pernah membagikan link masuk pribadi.','Lihat link saya'],
-  ['manual','Saya hanya punya satu HP','Salin teks promosi lengkap dengan link. Di WhatsApp, buka Pembaruan → Status saya → ikon pensil. Tempel teks, cek link dan ketuk kirim. Cara ini tidak perlu scan QR.',paid?'Buka contoh status':'Buka bahan promosi',paid?'manual':'contest'],
+  ['link','Link mana yang saya bagikan?',paid?'Link jualan untuk calon pembeli Autojualan. Link kontes untuk orang yang ingin ikut gratis. Jangan pernah membagikan link masuk pribadi.':'Bagikan hanya link jualan AUTOJUALAN kepada calon pembeli. Jangan membagikan link masuk pribadi.','Lihat link saya'],
+  ['manual','Saya hanya punya satu HP','Salin teks promosi lengkap dengan link. Di WhatsApp, buka Pembaruan → Status saya → ikon pensil. Tempel teks, cek link dan ketuk kirim. Cara ini tidak perlu scan QR.',paid?'Buka contoh status':'Buka bahan promosi',paid?'manual':undefined],
   ['commission','Kenapa komisi masih nol?','Pendaftaran gratis belum menghasilkan komisi penjualan. Cek jumlah pembeli lunas di Jaringan. Komisi tercatat setelah pembayaran yang memenuhi syarat terverifikasi. Periksa saldo dan syarat pencairan di Komisi.','Lihat komisi'],
   ['access','Bagaimana cara ganti HP?',paid?'Buka link masuk pribadi milikmu di perangkat baru dan pilih Masuk. Link jualan tidak bisa dipakai untuk login. Jika akses hilang, minta pemeriksaan kepemilikan akun. Tidak perlu membeli lagi.':'Di browser yang masih masuk, buka Akses pribadi. Salin link sekali pakai ke perangkatmu sendiri dan gunakan dalam 15 menit. Jika semua sesi sudah hilang, gunakan link masuk pribadi yang masih berlaku atau minta pemeriksaan kepemilikan akun.',paid?'':'Buka akses pribadi']
  ];
