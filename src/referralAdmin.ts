@@ -152,7 +152,7 @@ export function mountReferralAdmin(onDashboard?:(snapshot?:AffiliateDashboardSna
  }
  @media(max-width:540px){
   #referrals .rosterHead{gap:10px;margin-bottom:10px}
-  #referrals .rosterTools{width:100%}
+  #referrals .rosterTools{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   #referrals .rosterTools :is(button,a){flex:1 1 auto;padding:8px 5px}
   #referrals .affiliateFilters{grid-template-columns:minmax(0,1fr) auto;gap:6px}
   #referrals .affiliateFilters input{grid-column:auto;font-size:16px}
@@ -229,7 +229,7 @@ export function mountReferralAdmin(onDashboard?:(snapshot?:AffiliateDashboardSna
  let selected='members';let memberContest=false,contestMode=false,contestStatus:ContestStatus='all',contestSearch='',contestPage=0,contestDialog:HTMLDialogElement|null=null;
  const tabButtons=views.map(([key,label])=>{const b=node('button',label);b.type='button';b.onclick=()=>showView(key);b.hidden=key!=='members';tabs.append(b);return b;});
  const back=node('a','‹ Data Affiliate');back.href='#referrals?tab=members';back.className='adminBack';tabs.before(back);
- function showView(key:string){if(!views.some(([id])=>id===key))return;selected=key;root.classList.toggle('rosterMode',!contestMode&&key==='members');root.classList.toggle('contestAdminMode',contestMode&&key==='members');if(key!=='members'||!contestMode)closeContestDialog();tabs.hidden=true;back.hidden=key==='members';if(key==='payout'){back.href='#payments';back.textContent='‹ Keuangan';}else if(key==='settings'){back.href='#settings';back.textContent='‹ Pengaturan';}else{back.href='#referrals?tab=members';back.textContent='‹ Data Affiliate';}const heading=root.querySelector(':scope > h2');if(heading)heading.textContent=key==='payout'?'Pencairan Komisi':key==='settings'?'Aturan Affiliate':key==='command'?'Pembinaan Affiliate':'Affiliate AUTOJUALAN';views.forEach(([id,,panel],i)=>{panel.hidden=id!==key;tabButtons[i].setAttribute('aria-pressed',String(id===key));});if(active&&key==='command'&&!commandLoaded){commandLoaded=true;command.start();}}
+ function showView(key:string){if(!views.some(([id])=>id===key))return;selected=key;root.classList.toggle('rosterMode',!contestMode&&key==='members');root.classList.toggle('contestAdminMode',contestMode&&key==='members');if(key!=='members'||!contestMode)closeContestDialog();tabs.hidden=true;back.hidden=key==='members';if(key==='settings'){back.href='#settings';back.textContent='‹ Pengaturan';}else{back.href='#referrals?tab=members';back.textContent='‹ Data Affiliate';}const heading=root.querySelector(':scope > h2');if(heading)heading.textContent=key==='payout'?'Pencairan Komisi':key==='settings'?'Aturan Affiliate':key==='command'?'Pembinaan Affiliate':'Affiliate AUTOJUALAN';views.forEach(([id,,panel],i)=>{panel.hidden=id!==key;tabButtons[i].setAttribute('aria-pressed',String(id===key));});if(active&&key==='command'&&!commandLoaded){commandLoaded=true;command.start();}}
  function metric(label:string,value:string){const tile=node('div');tile.className='affiliateMetric';tile.append(node('small',label),node('strong',value));return tile;}
  function table(headers:string[],moneyColumns:number[]=[]){const wrap=node('div'),tbl=node('table'),head=node('thead'),tr=node('tr'),body=node('tbody');wrap.className='affiliateTableWrap';tbl.className='affiliateTable';tbl.setAttribute('role','table');head.setAttribute('role','rowgroup');body.setAttribute('role','rowgroup');tr.setAttribute('role','row');for(const [i,label] of headers.entries()){const th=node('th',label);th.scope='col';th.setAttribute('role','columnheader');if(moneyColumns.includes(i))th.className='affMoney';tr.append(th);}head.append(tr);tbl.append(head,body);wrap.append(tbl);body.dataset.headers=JSON.stringify(headers);return {wrap,body};}
  function cell(row:HTMLTableRowElement,value:string,cls=''){const td=node('td',value);td.className=cls;td.setAttribute('role','cell');row.setAttribute('role','row');row.append(td);return td;}
@@ -425,7 +425,7 @@ export function mountReferralAdmin(onDashboard?:(snapshot?:AffiliateDashboardSna
  }
  function render(c:Config){
   currentConfig=c;
-  if(!contestMode)closeContestDialog();list.replaceChildren();payout.replaceChildren(overview,node('h3','Pencairan komisi'));
+  if(!contestMode)closeContestDialog();list.replaceChildren();payout.replaceChildren(overview);
   const members=c.members??[],withdrawals=c.withdrawals??[];
   const parents=c.parent_coupons??[];
   const previous=settingsPanel.querySelector('.affiliateParents');if(previous)previous.remove();const parentSummary=node('div');parentSummary.className='affiliateParents';parentSummary.append(node('h3','Kupon induk AUTOJUALAN'));for(const p of parents)parentSummary.append(node('p',p.code+' · '+(p.kind==='percent'?p.value+'%':money(p.value))+' · '+(p.enabled?'Aktif':'Nonaktif')));if(!parents.length)parentSummary.append(node('p','Belum ada kupon pusat.'));const pricing=node('a','Atur di Pengaturan → Harga & Kode Kupon AUTOJUALAN');pricing.href='#settings';parentSummary.append(pricing);settingsPanel.append(parentSummary);
@@ -463,7 +463,8 @@ export function mountReferralAdmin(onDashboard?:(snapshot?:AffiliateDashboardSna
   });
   stats.setAttribute('aria-controls',performance.id);stats.setAttribute('aria-expanded','false');
   const coach=node('a','Pembinaan');coach.href='#referrals?tab=command';coach.className='secondary';
-  tools.append(stats,coach,contestButton('Muat ulang',()=>void load()));
+  const queue=node('a','Pencairan');queue.href='#referrals?tab=payout';queue.className='secondary';
+  tools.append(stats,coach,queue,contestButton('Muat ulang',()=>void load()));
   head.append(node('h2','Affiliate'),result,tools);
   const filters=contestButton('Filter',()=>{
    filters.setAttribute('aria-expanded',String(filters.getAttribute('aria-expanded')!=='true'));

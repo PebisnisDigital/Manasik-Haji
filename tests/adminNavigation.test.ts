@@ -10,14 +10,14 @@ describe('AUTOJUALAN admin navigation',()=>{
   expect([...html.matchAll(/data-admin-page="([^"]+)"/g)].map(m=>m[1]).sort()).toEqual([...adminPages].sort());
   expect(html).not.toContain('id="district-admin-host"');
   expect(html).toMatch(/id="kulwa-archive"[\s\S]*?id="kulwaAdminForm"/);
-  expect(html).toMatch(/id="payments"[\s\S]*?id="ticketTotal"/);
+  expect(html).toMatch(/id="payments"[\s\S]*?id="financeOutput"/);
  });
  it('keeps legacy deep links, separates archive, contest and financial routes',()=>{
   for(const [hash,page,nav] of [
    ['#finance','payments','payments'],['#kulwa','kulwa','kulwa'],['#kontes','kulwa','kulwa'],
    ['#referrals?tab=members&type=contest','referrals','kulwa'],
    ['#referrals?tab=settings&section=contest','referrals','kulwa'],
-   ['#referrals?tab=payout','referrals','payments'],
+   ['#referrals?tab=payout','referrals','referrals'],
    ['#referrals?tab=settings','referrals','settings'],
    ['#tickets?status=kulwa','tickets','settings'],
    ['#kulwa-peserta','kulwa-peserta','settings'],['#materikulwa','materikulwa','settings'],

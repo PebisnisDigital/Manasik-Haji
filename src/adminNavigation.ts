@@ -13,7 +13,7 @@ export function resolveAdminRoute(raw:string):{page:AdminPage;params:URLSearchPa
   return {page:'referrals',nav:'tickets',params:new URLSearchParams({tab:'members',type:'contest',product:'50juta'})};
  }
  let nav:AdminNav='overview';
- if(page==='referrals'&&params.get('tab')==='payout')nav='payments';
+ if(page==='referrals'&&params.get('tab')==='payout')nav='referrals';
  else if(page==='referrals'&&params.get('tab')==='settings')nav=params.get('section')==='contest'?'kulwa':'settings';
  else if(page==='referrals'&&params.get('type')==='contest')nav='kulwa';
  else if(page==='tickets'&&params.get('status')==='kulwa')nav='settings';

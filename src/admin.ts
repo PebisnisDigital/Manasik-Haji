@@ -16,8 +16,6 @@ const proofAdmin=mountSocialProofAdmin(),kulwaAdmin=mountKulwaAdmin(),salesDashb
 // Dashboard consumes the same authenticated snapshots already used by Member and Affiliate.
 type DashboardAffiliateSnapshot={active:number|null;earned:number|null;paid:number|null;reserved:number|null;available:number|null};
 let dashboardTicketReady=false,dashboardAffiliateReady=false,dashboardRefresh=0;
-const dashboardMoney=(v:number)=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(v);
-const dashboardNumber=(v:number|null|undefined,currency=false)=>typeof v==='number'&&Number.isFinite(v)&&v>=0?(currency?dashboardMoney(v):num(v)):'—';
 function syncDashboardStatus(){
  const sync=$('lastSync');
  if(dashboardTicketReady&&dashboardAffiliateReady)sync.textContent='Data diperbarui '+new Date().toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})+' WIB';
@@ -26,13 +24,10 @@ function syncDashboardStatus(){
 function renderDashboardTickets(loaded:boolean){
  dashboardTicketReady=loaded;
  if(!loaded&&!allowed){btn('reload').disabled=false;}
- if(!loaded)for(const id of ['ticketTotal','ticketReported','ticketApproved','ticketPending','ticketRevenue'])text(id,'—');
  syncDashboardStatus();
 }
 function renderDashboardAffiliate(snapshot?:DashboardAffiliateSnapshot){
- const pairs=[['dashboardAffiliateActive',snapshot?.active,false],['dashboardAffiliateEarned',snapshot?.earned,true],['dashboardAffiliatePaid',snapshot?.paid,true],['dashboardAffiliateReserved',snapshot?.reserved,true],['dashboardAffiliateAvailable',snapshot?.available,true]] as const;
- dashboardAffiliateReady=!!snapshot&&pairs.every(([,value,currency])=>dashboardNumber(value,currency)!=='—');
- for(const [id,value,currency] of pairs)text(id,dashboardNumber(value,currency));
+ dashboardAffiliateReady=!!snapshot&&Object.values(snapshot).every(v=>typeof v==='number'&&Number.isFinite(v)&&v>=0);
  syncDashboardStatus();
 }
 const ticketAdmin=mountTicketAdmin(renderDashboardTickets),qrisAdmin=mountQrisAdmin(),referralAdmin=mountReferralAdmin(renderDashboardAffiliate),autoAdmin=mountAutojualanAdmin();
