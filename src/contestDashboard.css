@@ -10,13 +10,13 @@ body.contestAffiliateDashboard>header{
  position:static;display:flex;align-items:center;justify-content:flex-start;gap:10px;
  background:#090909;padding:12px max(calc((100% - var(--wide))/2),16px);color:#fff
 }
-.ajWord{margin-right:auto;min-width:0}
-.ajWord img{width:100%;height:38px;max-width:106px;object-fit:contain;display:block}
-#ajGroup{margin:0;flex-shrink:0}
-#ajGroup a,.contestAffiliateDashboard header button.memberLogout{
+.ajWord{margin-right:auto;min-width:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;min-height:44px;color:white!important;text-decoration:none;white-space:nowrap;font:800 11px/1 system-ui,sans-serif;letter-spacing:.08em}
+.ajWord strong{font-size:22px;line-height:1;letter-spacing:-.045em;color:#ffea00;font-weight:900}
+#ajUpgrade{margin:0;flex-shrink:0}
+#ajUpgrade a,.contestAffiliateDashboard header button.memberLogout{
  font:700 14px/1.25 system-ui,sans-serif;min-height:40px;padding:9px 15px;border-radius:24px;white-space:nowrap
 }
-#ajGroup a{background:var(--sun);color:var(--ink)!important;border:none}
+#ajUpgrade a{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;background:var(--sun);color:var(--ink)!important;border:none;text-decoration:none}
 .contestAffiliateDashboard header button.memberLogout{background:#242525;color:white;border:1px solid #474747}
 body.contestAffiliateDashboard main.panel.login{
  width:calc(100% - 32px);max-width:var(--wide);margin:22px auto 0;padding:0;background:none;border:0;box-shadow:none;
@@ -129,14 +129,14 @@ body.contestAffiliateDashboard .ajEditor form{display:grid;gap:10px;padding:14px
 }
 @media(max-width:355px){
  body.contestAffiliateDashboard>header{gap:6px;padding-inline:10px}
- #ajGroup a,.contestAffiliateDashboard header button.memberLogout{font-size:13px;padding:8px 12px}
+ #ajUpgrade a,.contestAffiliateDashboard header button.memberLogout{font-size:13px;padding:8px 12px}
  .ajStats>div{padding:0 3px}
  #ajChannels button,#ajGoals button,.ajActions button{font-size:13px}
  #ajCopy svg{display:none}
 }
 @media(prefers-reduced-motion:reduce){#ajRefresh[aria-busy=true] svg{animation:none}}
 body.contestAffiliateDashboard.affiliateEmbedded main.panel.login{width:100%;margin:0;padding:8px}
-body.contestAffiliateDashboard.affiliateEmbedded #ajGroup{margin:12px 0 0}
+body.contestAffiliateDashboard.affiliateEmbedded #ajUpgrade{margin:12px 0 0}
 
 /* Shared direct referrals on the contest dashboard and the member panel. */
 body.affiliateDashboard .drBox{display:grid;gap:12px;min-width:0;color:#181a19;text-align:left}
@@ -215,8 +215,7 @@ body.contestAffiliateDashboard{
  font-size:15px;line-height:1.4;padding-bottom:calc(var(--dock) + 12px);
 }
 body.contestAffiliateDashboard>header{gap:8px;padding:6px max(calc((100% - var(--wide))/2),12px)}
-body.contestAffiliateDashboard .ajWord img{width:94px;max-width:94px;height:34px}
-body.contestAffiliateDashboard #ajGroup a,
+body.contestAffiliateDashboard #ajUpgrade a,
 body.contestAffiliateDashboard header button.memberLogout{font-size:13px;min-height:44px;padding:8px 12px;border-radius:10px}
 body.contestAffiliateDashboard main.panel.login{width:calc(100% - 24px);margin:12px auto 0}
 body.contestAffiliateDashboard .ajTop{gap:6px;margin-bottom:10px;align-items:center}
@@ -287,7 +286,7 @@ body.contestAffiliateDashboard #ajToast{border-radius:10px;padding:10px 14px}
 @media(max-width:340px){
  body.contestAffiliateDashboard main.panel.login{width:calc(100% - 16px)}
  body.contestAffiliateDashboard>header{padding-inline:8px;gap:6px}
- body.contestAffiliateDashboard .ajWord img{width:86px;max-width:86px}
+ body.contestAffiliateDashboard .ajWord strong{font-size:20px}
  body.contestAffiliateDashboard #ajHelp{padding-inline:8px}
  body.contestAffiliateDashboard main.panel.login #affiliateHeading{font-size:20px!important;line-height:1.18}
  body.contestAffiliateDashboard .ajBoard .ajCard{padding:10px}

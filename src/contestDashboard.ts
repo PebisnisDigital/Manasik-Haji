@@ -3,7 +3,6 @@ import {mountContestTransfer} from './contestTransfer.ts';
 import {mountDirectReferrals} from './directReferrals.ts';
 import {logoutButton} from './memberLogout.ts';
 import {promoChannels,promoTexts,type PromoChannel} from './affiliatePromotions.ts';
-import {mountContestGroupAccess} from './contestPrivateAccess.ts';
 import './contestDashboard.css';
 
 type Summary={
@@ -30,9 +29,7 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
  document.documentElement.removeAttribute('data-hajji-office');
  document.title='Afiliasi Saya — AUTOJUALAN';
  const header=document.querySelector('header')!;
- header.innerHTML='<a class="ajWord" href="/50juta" aria-label="Buka Kontes 50 Juta"><img src="/brand/autojualan.webp" width="108" height="39" alt="Autojualan"></a><div id="ajGroup"></div>';
- mountContestGroupAccess($('ajGroup'));
- $('ajGroup').querySelector('a')!.textContent='Grup WA';
+ header.innerHTML='<a class="ajWord" href="/50juta" aria-label="Buka Kontes 50 Juta"><span>KONTES</span><strong>50 JUTA</strong></a><div id="ajUpgrade"><a href="https://autojualan.biz.id/" target="_top">UPGRADE</a></div>';
  const logout=logoutButton();logout.textContent='Keluar';logout.setAttribute('aria-label','Keluar akun');header.append(logout);
  const heading=$('affiliateHeading');
  $('affiliateOverline').hidden=true;
@@ -142,7 +139,7 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
  setupRow('ajCouponRow','couponCode',btn('copyCode'),'kode kupon');
  promotion.hidden=true;
  if(body.classList.contains('affiliateEmbedded')){
-  $('aj-link').append($('ajGroup'));
+  $('aj-link').append($('ajUpgrade'));
  }
  form.querySelector('input')!.placeholder='Kode afiliasi baru';
  couponForm.querySelector('input')!.placeholder='Kode kupon baru';
