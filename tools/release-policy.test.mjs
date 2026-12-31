@@ -890,3 +890,17 @@ test('active contest checkout uses canonical identity and scoped invalid-link re
  assert.match(js,/r.status === 'approved' && data.guestInvoice/);
  assert.match(js,/staleGuestReferral && !guestUpgrade/);
 });
+
+test('Kontes 50 Juta guide is a standalone public page, never a referral link',async()=>{
+ const origin='https://autojualan.biz.id';
+ for (const method of ['GET','HEAD']){
+  const path='/kontes50juta',url=new URL(path,origin);
+  assert.equal(classify(url).protected,false);assert.equal(referralSlug(url),null);assert.equal(trafficTarget(url),null);
+  const r=await middleware(new Request(url,{method}));
+  assert.equal(r.status,200);assert.equal(new URL(r.headers.get('x-middleware-rewrite')).pathname,'/kontes50juta.html');
+  for(const alias of ['/kontes50juta/','/KONTES50JUTA','/kontes50juta.html','/kontes50juta?ref=OTHER']){
+   const result=await middleware(new Request(origin+alias,{method}));assert.equal(result.headers.get('location'),origin+path);
+  }
+ }
+ assert.ok(fs.readFileSync('public/kontes50juta.html','utf8').includes('Dari link jadi komisi'));
+});
