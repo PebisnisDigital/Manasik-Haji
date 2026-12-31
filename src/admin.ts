@@ -3,7 +3,6 @@ import {mountFinanceReport} from './financeReport.ts';
 import {timeoutSignal} from './requestTimeout.ts';
 import {adminPages, resolveAdminRoute} from './adminNavigation.ts';
 import {mountSalesDashboard} from './salesDashboard.ts';
-import {mountKulwaAdmin} from './kulwaAdmin.ts';
 import {mountSocialProofAdmin} from './socialProofAdmin.ts';
 import {mountAutojualanAdmin} from './autojualanAdmin.ts';
 import {mountReferralAdmin} from './referralAdmin.ts';
@@ -15,7 +14,7 @@ useAdminConnection();
 const financeReport=mountFinanceReport();
 const settingsHub=mountAdminSettings(()=>rest('rpc/autojualan_settings_summary_admin',{method:'POST',auth:true,body:{}}));
 let referralStarted=false,qrisStarted=false,ticketsLoaded=false;
-const proofAdmin=mountSocialProofAdmin(),kulwaAdmin=mountKulwaAdmin(),salesDashboard=mountSalesDashboard();
+const proofAdmin=mountSocialProofAdmin(),salesDashboard=mountSalesDashboard();
 
 // Dashboard consumes the same authenticated snapshots already used by Member and Affiliate.
 type DashboardAffiliateSnapshot={active:number|null;earned:number|null;paid:number|null;reserved:number|null;available:number|null};
@@ -45,21 +44,6 @@ async function reloadBusiness(){
 }
 let allowed=false,epoch=0,tableTicket=0,overviewTicket=0,page=0,total=0,filter={search:'',program:'',status:''},settings:ProgramSetting[]=[];
 
-let hostKitGeneration=0,hostKitLoaded=false,hostKitLoading=false;
-function stopHostKit(){hostKitGeneration++;hostKitLoaded=false;hostKitLoading=false;const frame=$<HTMLIFrameElement>('hostKitFrame');frame.hidden=true;frame.removeAttribute('srcdoc');frame.src='about:blank';btn('hostKitReload').hidden=true;$('hostKitStatus').textContent='';}
-async function startHostKit(force=false){
- if(!allowed||location.hash!=='#materikulwa'||(!force&&(hostKitLoaded||hostKitLoading)))return;
- if(force)stopHostKit();
- const g=++hostKitGeneration;hostKitLoading=true;btn('hostKitReload').hidden=true;const frame=$<HTMLIFrameElement>('hostKitFrame');$('hostKitStatus').textContent='Memuat materi…';
- try{
-  const r=await fetch('/api/kulwa?op=host-kit',{headers:{Authorization:'Bearer '+await token()},cache:'no-store'});
-  if(!r.ok)throw Error('Materi belum dapat dimuat. Pastikan sesi superadmin aktif.');
-  const d=await r.json();if(!allowed||g!==hostKitGeneration||location.hash!=='#materikulwa')return;
-  if(typeof d.html!=='string')throw Error('Materi tidak valid.');
-  frame.removeAttribute('src');frame.srcdoc=d.html;frame.hidden=false;hostKitLoaded=true;$('hostKitStatus').textContent='';
- }catch(e){if(g===hostKitGeneration){$('hostKitStatus').textContent=e instanceof Error?e.message:'Materi gagal dimuat.';btn('hostKitReload').hidden=false;}}finally{if(g===hostKitGeneration)hostKitLoading=false;}
-}
-btn('hostKitReload').onclick=()=>void startHostKit(true);
 function bonusPageVisible(){return !$('hajji-bonus').hidden||!$('participants').hidden;}
 function showAdminPage(){
  const {page,params,nav}=resolveAdminRoute(location.hash);
@@ -93,11 +77,6 @@ function showAdminPage(){
  if(allowed&&page==='autojualan'){const tab=params.get('tab')??'members';if(['members','content','campaign','calendar','settings'].includes(tab))autoAdmin.setRouteTab(tab,params.get('issues')==='1');void autoAdmin.start();}
  if(allowed&&(page==='hajji-bonus'||page==='participants'))void reload();else if(allowed){overviewTicket++;say('');}
  if(allowed&&page==='social-proof')void proofAdmin.start();
- for(const link of document.querySelectorAll<HTMLAnchorElement>('[data-kulwa-nav]')){
-  if(link.dataset.kulwaNav===page)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
- }
- if(allowed&&(page==='kulwa-archive'||page==='kulwa-peserta'))void kulwaAdmin.start();
- if(allowed&&page==='materikulwa')void startHostKit();else stopHostKit();
  if(allowed)window.scrollTo({top:0,behavior:'instant'});
 }
 window.addEventListener('hashchange',showAdminPage);
@@ -130,7 +109,7 @@ memberEntry.onclick=async()=>{
   memberEntry.disabled=false;memberEntry.textContent='Area Member';btn('logout').disabled=false;
  }
 };
-async function load(){settingsHub.hide();referralStarted=qrisStarted=ticketsLoaded=false;memberEntry.hidden=true;financeReport.stop();financeReport.reset();salesDashboard.stop();ticketAdmin.stop();qrisAdmin.stop();referralAdmin.stop();autoAdmin.stop();proofAdmin.stop();kulwaAdmin.stop();stopHostKit();allowed=false;epoch++;$('console').hidden=true;$('loginPanel').hidden=false;btn('logout').hidden=!session();if(!configured){say('Database belum dikonfigurasi.');return;}if(!session()){say('Masuk dengan akun superadmin.');return;}let u;
+async function load(){settingsHub.hide();referralStarted=qrisStarted=ticketsLoaded=false;memberEntry.hidden=true;financeReport.stop();financeReport.reset();salesDashboard.stop();ticketAdmin.stop();qrisAdmin.stop();referralAdmin.stop();autoAdmin.stop();proofAdmin.stop();allowed=false;epoch++;$('console').hidden=true;$('loginPanel').hidden=false;btn('logout').hidden=!session();if(!configured){say('Database belum dikonfigurasi.');return;}if(!session()){say('Masuk dengan akun superadmin.');return;}let u;
  try{u=await me();}catch(err){say(err instanceof Error?err.message:'Sesi tidak dapat diverifikasi. Masuk kembali.');return;}
  if(u?.app_metadata?.manasik_superadmin!==true){say('Akses ditolak. Hanya superadmin.');return;}
  allowed=true;memberEntry.hidden=false;$('loginPanel').hidden=true;$('console').hidden=false;btn('logout').hidden=false;
@@ -148,4 +127,4 @@ $<HTMLFormElement>('login').onsubmit=async e=>{
  }catch(err){say(err instanceof Error?err.message:'Login gagal.');}
  finally{loginSubmit.disabled=false;loginSubmit.textContent='Masuk';}
 };
-btn('logout').onclick=async()=>{const wasAdmin=allowed;settingsHub.hide();memberEntry.hidden=true;financeReport.stop();financeReport.reset();salesDashboard.stop();ticketAdmin.stop();qrisAdmin.stop();referralAdmin.stop();autoAdmin.stop();proofAdmin.stop();kulwaAdmin.stop();stopHostKit();allowed=false;epoch++;$('console').hidden=true;$('rows').replaceChildren();sessionStorage.removeItem('umroh-admin-cert-draft');if(wasAdmin)await memberAccess('exit').catch(()=>{});await logout();await load();};btn('reload').onclick=()=>void reloadBusiness();btn('bonusReload').onclick=()=>void reload();$<HTMLFormElement>('filter').onsubmit=e=>{e.preventDefault();filter={search:$<HTMLInputElement>('search').value,program:$<HTMLSelectElement>('program').value,status:$<HTMLSelectElement>('filterStatus').value};page=0;void refreshTable();};btn('prev').onclick=()=>{if(page>0){page--;void refreshTable();}};btn('next').onclick=()=>{if(page+1<pages(total)){page++;void refreshTable();}};void load().finally(()=>{loginSubmit.disabled=false;});
+btn('logout').onclick=async()=>{const wasAdmin=allowed;settingsHub.hide();memberEntry.hidden=true;financeReport.stop();financeReport.reset();salesDashboard.stop();ticketAdmin.stop();qrisAdmin.stop();referralAdmin.stop();autoAdmin.stop();proofAdmin.stop();allowed=false;epoch++;$('console').hidden=true;$('rows').replaceChildren();sessionStorage.removeItem('umroh-admin-cert-draft');if(wasAdmin)await memberAccess('exit').catch(()=>{});await logout();await load();};btn('reload').onclick=()=>void reloadBusiness();btn('bonusReload').onclick=()=>void reload();$<HTMLFormElement>('filter').onsubmit=e=>{e.preventDefault();filter={search:$<HTMLInputElement>('search').value,program:$<HTMLSelectElement>('program').value,status:$<HTMLSelectElement>('filterStatus').value};page=0;void refreshTable();};btn('prev').onclick=()=>{if(page>0){page--;void refreshTable();}};btn('next').onclick=()=>{if(page+1<pages(total)){page++;void refreshTable();}};void load().finally(()=>{loginSubmit.disabled=false;});

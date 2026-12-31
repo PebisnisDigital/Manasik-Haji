@@ -1,13 +1,17 @@
 /** Shared admin navigation. Old hashes remain valid; only their parent navigation changes. */
-export const adminPages=['overview','tickets','participants','payments','referrals','autojualan','settings','hajji-bonus','social-proof','kulwa-archive','kulwa-peserta','materikulwa'] as const;
+export const adminPages=['overview','tickets','participants','payments','referrals','autojualan','settings','hajji-bonus','social-proof'] as const;
 export type AdminPage=typeof adminPages[number];
 export const adminNav=['overview','tickets','autojualan','referrals','payments','settings'] as const;
 export type AdminNav=typeof adminNav[number];
 export function resolveAdminRoute(raw:string):{page:AdminPage;params:URLSearchParams;nav:AdminNav}{
  const [hash,query]=raw.replace(/^#/,'').split('?');
- const aliases:Record<string,AdminPage>={finance:'payments',archive:'kulwa-archive'};
+ const aliases:Record<string,AdminPage>={finance:'payments'};
  const page=adminPages.find(p=>p===hash)??(Object.hasOwn(aliases,hash)?aliases[hash]:'overview');
  const params=new URLSearchParams(query??'');
+ // Retired archive bookmarks must not load participant data or trigger settings actions.
+ if(['archive','kulwa-archive','kulwa-peserta','materikulwa','kulwa2'].includes(hash)||(page==='tickets'&&params.get('status')==='kulwa')){
+  return {page:'settings',nav:'settings',params:new URLSearchParams()};
+ }
  // The Settings hub owns these editors, including their earlier direct URLs.
  if(page==='settings'){
   const section=params.get('section');
@@ -25,8 +29,7 @@ export function resolveAdminRoute(raw:string):{page:AdminPage;params:URLSearchPa
  if(page==='referrals'&&params.get('tab')==='payout')nav='referrals';
  else if((page==='referrals'||page==='autojualan')&&params.get('tab')==='settings')nav='settings';
  else if(page==='referrals'&&(params.get('tab')??'members')==='members'&&params.get('type')==='contest')nav='tickets';
- else if(page==='tickets'&&params.get('status')==='kulwa')nav='settings';
- else if(['participants','hajji-bonus','social-proof','kulwa-archive','kulwa-peserta','materikulwa'].includes(page))nav='settings';
+ else if(['participants','hajji-bonus','social-proof'].includes(page))nav='settings';
  else nav=adminNav.find(p=>p===page)??'overview';
  return {page,params,nav};
 }

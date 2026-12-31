@@ -151,7 +151,7 @@ test('Legacy KULWA form is archived and contest referral is linked inside affili
  const admin=fs.readFileSync(new URL('../admin.html',import.meta.url),'utf8');
  assert.ok(html.includes('id="kulwaForm"'));assert.ok(html.includes('name="consent"'));
  assert.ok(aff.includes('id="copyKulwa"'));assert.ok(js.includes("APP_ORIGIN+'/50juta/'"));assert.ok(js.includes('contest_enabled'));assert.ok(js.includes('contest_code'));
- assert.ok(admin.includes('id="kulwaAdminForm"'));
+ assert.doesNotMatch(admin,/kulwaAdminForm/);
 });
 
 test('KULWA affiliate URLs resolve preloaded AUTOJUALAN images before the document base is ready',async()=>{
@@ -179,8 +179,6 @@ test('KULWA direct and affiliate routes use one registration page and preserve t
   vm.runInNewContext(js,{location:{pathname:path,search},URLSearchParams,document:{getElementById:id=>nodes[id]},fetch:url=>{calls.push(url);return Promise.resolve({ok:true,json:()=>Promise.resolve({open:false})})},encodeURIComponent});
   assert.deepEqual(calls,['/api/kulwa?code='+code]);
  }
- const admin=fs.readFileSync(new URL('../src/kulwaAdmin.ts',import.meta.url),'utf8');
- assert.ok(admin.includes('Langsung / pusat'));
 });
 
 test('Magic links use verified sessions for Autojualan or legacy District; pending recovery opens the inline invoice',()=>{
@@ -314,62 +312,33 @@ test('Materi KULWA is reserved, redirects to admin, and is not a public file',as
  assert.equal(fs.existsSync(new URL('../public/materikulwa.html',import.meta.url)),false);
  for(const p of ['/materikulwa','/materikulwa/','/materikulwa.html']){
   const url=new URL(base+p);assert.equal(referralSlug(url),null);assert.equal(trafficTarget(url),null);
-  const r=await middleware(new Request(url));assert.equal(r.status,303);assert.equal(new URL(r.headers.get('location')).pathname,'/admin.html');assert.equal(new URL(r.headers.get('location')).hash,'#materikulwa');
+  const r=await middleware(new Request(url));assert.equal(r.status,303);assert.equal(new URL(r.headers.get('location')).pathname,'/admin.html');assert.equal(new URL(r.headers.get('location')).hash,'#settings');
  }
- const html=fs.readFileSync(new URL('../admin.html',import.meta.url),'utf8');assert.match(html,/id="materikulwa"/);assert.match(html,/href="#materikulwa"/);
- const js=fs.readFileSync(new URL('../src/admin.ts',import.meta.url),'utf8');assert.match(js,/\/api\/kulwa\?op=host-kit/);
-});
-test('host kit API denies anonymous and non-admin requests and returns private material only to verified admin',async()=>{
- const {default:handler}=await import('../api/kulwa.js');
- const orig=globalThis.fetch,oldUrl=process.env.VITE_SUPABASE_URL,oldKey=process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
- process.env.VITE_SUPABASE_URL='https://example.supabase.co';process.env.VITE_SUPABASE_PUBLISHABLE_KEY='fixture';
- let calls=0,admin=false;
- globalThis.fetch=async(url,options)=>{calls++;assert.equal(url,'https://example.supabase.co/auth/v1/user');assert.equal(options.headers.Authorization,'Bearer aaa.bbb.ccc');return Response.json({app_metadata:{manasik_superadmin:admin}});};
- async function request(authorization){const res={code:0,body:null,headers:{},setHeader(k,v){this.headers[k]=v},status(n){this.code=n;return this},json(d){this.body=d;return this}};await handler({method:'GET',url:'/api/kulwa?op=host-kit',headers:{authorization}},res);return res;}
- try{const anon=await request(undefined);assert.equal(anon.code,401);assert.equal(calls,0);const member=await request('Bearer aaa.bbb.ccc');assert.equal(member.code,403);assert.equal(member.body.html,undefined);admin=true;const host=await request('Bearer aaa.bbb.ccc');assert.equal(host.code,200);assert.match(host.body.html,/kulwa02-host-v1/);assert.equal(host.headers['Cache-Control'],'no-store');}
- finally{globalThis.fetch=orig;if(oldUrl===undefined)delete process.env.VITE_SUPABASE_URL;else process.env.VITE_SUPABASE_URL=oldUrl;if(oldKey===undefined)delete process.env.VITE_SUPABASE_PUBLISHABLE_KEY;else process.env.VITE_SUPABASE_PUBLISHABLE_KEY=oldKey;}
+ const js=fs.readFileSync(new URL('../src/admin.ts',import.meta.url),'utf8');
+ assert.doesNotMatch(js,/hostKit|mountKulwaAdmin|data-kulwa-nav/i);
 });
 
-test('Contest is managed under Member and legacy KULWA stays in the archive',()=>{
+test('retired host kit returns no material for any session',async()=>{
+ const {default:handler}=await import('../api/kulwa.js');
+ for(const authorization of [undefined,'Bearer aaa.bbb.ccc']){
+  const res={headers:{},setHeader(k,v){this.headers[k]=v},status(n){this.code=n;return this},json(d){this.body=d;return this}};
+  await handler({method:'GET',url:'/api/kulwa?op=host-kit',headers:{authorization}},res);
+  assert.equal(res.code,410);
+  assert.equal(res.headers['Cache-Control'],'no-store');
+  assert.equal(res.body.html,undefined);
+ }
+ assert.equal(fs.existsSync(new URL('../server/kulwaHostKit.js',import.meta.url)),false);
+});
+
+test('Contest is managed under Member with no KULWA archive or participant filter',()=>{
  const html=fs.readFileSync(new URL('../admin.html',import.meta.url),'utf8');
  const nav=html.match(/<nav class="adminBottomNav"[\s\S]*?<\/nav>/)?.[0]||'';
  assert.doesNotMatch(nav,/Kontes 50 Juta|href="#(?:kulwa|kontes)"|data-admin-nav="kulwa"/);
- assert.doesNotMatch(html,/data-admin-page="kulwa"/);
  assert.match(nav,/href="#tickets" data-admin-nav="tickets"/);
- for(const id of ['kulwa-archive','kulwa-peserta','materikulwa'])assert.match(html,new RegExp('id="'+id+'"'));
- for(const id of ['kulwa-archive','kulwa-peserta','materikulwa'])assert.match(html,new RegExp('data-kulwa-nav="'+id+'"'));
- assert.doesNotMatch(nav,/data-admin-nav="(?:kulwa-archive|kulwa-peserta|materikulwa)"/);
- // The settings menu contains multiple nested sections.
- const other=html.match(/<div id="settingsMenu">[\s\S]*?(?=<section id="paymentSettings")/)?.[0]||'';
- assert.match(other,/<details class="settingsMore">[\s\S]*?href="#kulwa-archive"[\s\S]*?<\/details>/);
- assert.ok(!other.includes('href="#kulwa"'));assert.ok(!other.includes('href="#materikulwa"'));assert.ok(other.includes('href="#kulwa-archive"'));
- for(const id of ['kulwaAdminForm','kulwaAdminLeads','hostKitFrame'])assert.equal(html.split('id="'+id+'"').length,2);
-});
-
-test('KULWA material is a compact sequence of 21 copy-ready WhatsApp messages',async()=>{
- const {hostKitHtml}=await import('../server/kulwaHostKit.js');
- assert.equal((hostKitHtml.match(/<button type="button" data-copy>Salin<\/button>/g)||[]).length,21);
- assert.equal((hostKitHtml.match(/class="message"/g)||[]).length,21);
- assert.match(hostKitHtml,/navigator\.clipboard\.writeText\(value\)/);
- assert.doesNotMatch(hostKitHtml,/id="(leads|attend|conv|proofpanel|followup|settings|present|print)"/);
- const script=hostKitHtml.match(/<script>([\s\S]*?)<\/script>/)?.[1];assert.ok(script);new Function(script);
- const html=fs.readFileSync(new URL('../admin.html',import.meta.url),'utf8');assert.doesNotMatch(html,/id="hostKitFullscreen"/);
-});
-
-test('KULWA opens directly in focus view and navigates each of the 21 bubbles without changing text',async()=>{
- const {hostKitHtml}=await import('../server/kulwaHostKit.js');
- assert.equal((hostKitHtml.match(/<article hidden>/g)||[]).length,20);
- assert.equal((hostKitHtml.match(/<section hidden>/g)||[]).length,4);
- const nodes=Array.from({length:21},()=>({hidden:true}));
- const groups=[nodes.slice(0,4),nodes.slice(4,9),nodes.slice(9,13),nodes.slice(13,17),nodes.slice(17)].map(arr=>({hidden:true,contains:n=>arr.includes(n)}));
- const controls=Object.fromEntries(['prev','next','position','copyStatus'].map(k=>[k,{disabled:false,textContent:'',addEventListener(type,fn){this[type]=fn;}}]));
- const document={querySelectorAll:s=>s==='article'?nodes:s==='main > section'?groups:[],getElementById:id=>controls[id]};
- const script=hostKitHtml.match(/<script>([\s\S]*?)<\/script>/)?.[1];
- new Function('document','window',script)(document,{scrollTo(){}});
- assert.equal(controls.position.textContent,'1 / 21');assert.equal(controls.prev.disabled,true);
- for(let i=0;i<21;i++){assert.equal(nodes.filter(n=>!n.hidden).length,1);assert.equal(nodes[i].hidden,false);assert.equal(groups.filter(g=>!g.hidden).length,1);if(i<20)controls.next.click();}
- assert.equal(controls.next.disabled,true);assert.equal(controls.position.textContent,'21 / 21');controls.prev.click();assert.equal(controls.position.textContent,'20 / 21');
- const html=fs.readFileSync(new URL('../admin.html',import.meta.url),'utf8');assert.match(html,/id="materikulwa" class="panel kulwaFocus"/);assert.match(html,/id="materikulwa"[\s\S]*?aria-label="Arsip KULWA"/);const css=fs.readFileSync(new URL('../src/admin.css',import.meta.url),'utf8');assert.doesNotMatch(css,/#materikulwa\.kulwaFocus[^\n]*position:fixed/);
+ assert.doesNotMatch(html,/data-admin-page="kulwa"|kulwa-archive|kulwa-peserta|materikulwa|data-kulwa-nav|hostKit|kulwaAdmin|Arsip KULWA/i);
+ const tickets=fs.readFileSync(new URL('../src/ticketAdmin.ts',import.meta.url),'utf8');
+ assert.doesNotMatch(tickets,/Arsip peserta KULWA|archiveOption/);
+ assert.equal(fs.existsSync(new URL('../src/kulwaAdmin.ts',import.meta.url)),false);
 });
 
 test('Autojualan is not available to signed-out visitors at any page alias',async()=>{
@@ -623,7 +592,7 @@ test('permanent public migration uses one canonical hop with no stale referral o
   ['/kulwa/Teh-01?utm_campaign=vol%202&next=private','/kulwa/Teh-01?utm_campaign=vol+2'],
   ['/kulwa-privasi.html','/kulwa-privasi.html'],
   ['/?member=required&tujuan=autojualan','/?member=required&tujuan=autojualan'],
-  ['/admin.html','/admin.html'],['/materikulwa','/admin.html#materikulwa'],
+  ['/admin.html','/admin.html'],['/materikulwa','/admin.html#settings'],
   ['/tukangbubur/','/tukangbubur'],['/verify.html?c=demo&token=private','/verify.html?c=demo']
  ]){
   for(const host of ['hajji.digital','www.hajji.digital'])for(const method of ['GET','HEAD']){
@@ -796,14 +765,14 @@ test('admin frame uses a wider workspace and preserves its dark theme at build',
 test('compact admin hides redundant decor but retains important operational labels',()=>{
  const html=fs.readFileSync(new URL('../admin.html',import.meta.url),'utf8');
  assert.doesNotMatch(html,/<div class="overline">(?:PUSAT KENDALI|PROGRAM AFFILIATE|LANDING PAGE|AUTOJUALAN MARKETING CENTER)<\/div>/);
- for(const id of ['ticketReload','ticketSettings','qrisSettings','referralSettings','autoCapacity','proofForm','kulwaAdminForm','hostKitFrame','bonusReload','lastSync'])assert.ok(html.includes('id="'+id+'"'),id);
+ for(const id of ['ticketReload','ticketSettings','qrisSettings','referralSettings','autoCapacity','proofForm','bonusReload','lastSync'])assert.ok(html.includes('id="'+id+'"'),id);
  assert.match(html,/Sandbox tidak mengaktifkan tiket berbayar/);
  assert.doesNotMatch(html,/Buka website ↗/);
  const settings=html.split('id="settingsMenu"')[1].split('id="paymentSettings"')[0];
  const [main,more]=settings.split('<details class="settingsMore">');
  assert.match(main,/#settings\?section=payments/);
  assert.match(more,/#hajji-bonus/);
- assert.match(more,/#kulwa-archive/);
+ assert.doesNotMatch(more,/#kulwa-archive/);
  assert.match(html,/Izin publikasi sudah diperoleh dan data sensitif sudah disamarkan/);
 });
 

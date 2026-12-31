@@ -188,8 +188,8 @@ export function mountTicketAdmin(onDashboard?:(loaded:boolean)=>void,onSettingsC
  $('ticketFilter').before(products);
  function updateHeading(){
   const chosen=statusFilter.value;
-  products.hidden=chosen==='kulwa'||chosen==='due';
-  $('memberPageHeading').textContent=chosen==='kulwa'?'Arsip peserta KULWA':chosen==='due'?'Follow up jatuh tempo (termasuk arsip)':'Member';
+  products.hidden=chosen==='due';
+  $('memberPageHeading').textContent=chosen==='due'?'Follow up jatuh tempo (termasuk arsip)':'Member';
  }
  const manualButton=button('+ Tambah Member',()=>void manualCheckout(),true);
  $('ticketReload').before(manualButton);
@@ -354,11 +354,11 @@ export function mountTicketAdmin(onDashboard?:(loaded:boolean)=>void,onSettingsC
    card.append(index,identity,registered,pkg,affiliation,status,actions);rows.append(card);
   }
   if(!data.rows.length)rows.append(paragraph('Belum ada pendaftaran yang sesuai.'));
-  set('ticketPage','Halaman '+(page+1)+' / '+Math.max(1,Math.ceil(total/25)));$<HTMLButtonElement>('ticketPrev').disabled=page===0;$<HTMLButtonElement>('ticketNext').disabled=(page+1)*25>=total;notice.textContent=total+($<HTMLSelectElement>('ticketStatus').value==='kulwa'?' peserta arsip ditemukan.':' hasil ditemukan.');
+  set('ticketPage','Halaman '+(page+1)+' / '+Math.max(1,Math.ceil(total/25)));$<HTMLButtonElement>('ticketPrev').disabled=page===0;$<HTMLButtonElement>('ticketNext').disabled=(page+1)*25>=total;notice.textContent=total+' hasil ditemukan.';
  }
  async function refresh(){if(!active)return;const e=epoch,t=++seq;const status=statusFilter.value;
   const args={search:$<HTMLInputElement>('ticketSearch').value,status,offset:page*25,
-   ...(['kulwa','due'].includes(status)?{}:{product:'autojualan',sort:'registered_desc'})};
+   ...(status==='due'?{}:{product:'autojualan',sort:'registered_desc'})};
   try{let data:Snapshot;let available=true;try{data=await crmRpc<Snapshot>('queue',args);if(!data.crm_counts||!Array.isArray(data.rows))throw Error('Data CRM belum lengkap.');}catch{available=false;
     const status=['pending_new','pending_stale','due'].includes(args.status)?'pending':args.status;
     data=await rpc<Snapshot>('member-list',{...args,status});}
@@ -366,7 +366,7 @@ export function mountTicketAdmin(onDashboard?:(loaded:boolean)=>void,onSettingsC
     render(data);onDashboard?.([data.summary.total,data.summary.pending,data.summary.reported,data.summary.approved,data.summary.revenue].every(v=>Number.isFinite(v)&&v>=0));}
   }catch(err){if(active&&e===epoch&&t===seq){crmAvailable=false;updateHeading();rows.replaceChildren();notice.textContent='Data member belum tersedia: '+error(err);onDashboard?.(false);}}
  }
- const statusFilter=$<HTMLSelectElement>('ticketStatus');const archiveOption=new Option('Arsip peserta KULWA','kulwa');archiveOption.hidden=true;statusFilter.add(archiveOption);statusFilter.add(new Option('Kedaluwarsa','expired'));statusFilter.add(new Option('Pendaftaran baru <24 jam','pending_new'));statusFilter.add(new Option('Belum bayar ≥24 jam','pending_stale'));const dueOption=new Option('Follow up jatuh tempo (termasuk arsip)','due');dueOption.hidden=true;statusFilter.add(dueOption);
+ const statusFilter=$<HTMLSelectElement>('ticketStatus');statusFilter.add(new Option('Kedaluwarsa','expired'));statusFilter.add(new Option('Pendaftaran baru <24 jam','pending_new'));statusFilter.add(new Option('Belum bayar ≥24 jam','pending_stale'));const dueOption=new Option('Follow up jatuh tempo (termasuk arsip)','due');dueOption.hidden=true;statusFilter.add(dueOption);
  function setRouteStatus(status:string){if(![...statusFilter.options].some(o=>o.value===status))status='';
   statusFilter.value=status;$<HTMLInputElement>('ticketSearch').value='';page=0;updateHeading();if(active)return refresh();
  }

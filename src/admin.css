@@ -542,11 +542,6 @@ body.hajjiAdmin{
 @media(max-width:767px){.hajjiAdmin #console>.adminBottomNav{grid-template-columns:repeat(6,minmax(0,1fr));gap:0;padding-inline:2px}.hajjiAdmin .adminBottomNav a{min-width:0;padding-inline:1px}.hajjiAdmin .adminBottomNav a span{font-size:clamp(8px,2.15vw,11px);white-space:nowrap}.hajjiAdmin .adminBottomNav a svg{width:19px;height:19px}}
 
 
-/* KULWA: focused content within the normal admin workspace. */
-.hajjiAdmin #materikulwa #hostKitFrame{display:block;width:100%;height:clamp(420px,65dvh,650px);min-width:0;border:1px solid #343434;border-radius:14px;background:#0d0e0e;margin:16px 0 0}
-.hajjiAdmin #materikulwa #hostKitFrame[hidden],.hajjiAdmin #hostKitReload[hidden]{display:none!important}
-.hajjiAdmin #hostKitStatus:empty{display:none}
-@media(max-width:600px){.hajjiAdmin #materikulwa #hostKitFrame{height:clamp(400px,65dvh,600px)}}
 
 /* Keep the admin UI compact and readable across narrow mobile and tablet screens. */
 .hajjiAdmin .adminTop .brand>small{color:var(--admin-muted)}
@@ -763,7 +758,6 @@ body.hajjiAdmin{font-size:13px;line-height:1.45}
 .hajjiAdmin .adminAdvanced{border:1px solid var(--admin-border,#393939);border-radius:12px;padding:12px;margin:16px 0;background:var(--admin-field,#1c1c1c)}
 .hajjiAdmin .adminAdvanced>summary{min-height:40px;align-content:center;cursor:pointer;font-weight:700}
 .hajjiAdmin .adminAdvanced[open]>summary{margin-bottom:12px}
-.hajjiAdmin .archiveNav{grid-template-columns:repeat(3,minmax(0,1fr))}
 .hajjiAdmin .adminServices{margin:10px 0 18px}
 .hajjiAdmin .adminServices>a{min-height:60px}
 .hajjiAdmin :is(a,button,summary,input,select,textarea):focus-visible{outline:2px solid var(--admin-gold,#ffe000);outline-offset:3px}
@@ -776,7 +770,6 @@ body.hajjiAdmin{font-size:13px;line-height:1.45}
  .hajjiAdmin #console>.adminBottomNav>a{min-height:48px;padding:5px 2px;margin:0;gap:3px}
  .hajjiAdmin #console>.adminBottomNav>a svg{width:20px;height:20px}
  .hajjiAdmin #console>.adminBottomNav>a span{font-size:11px;line-height:1.15;white-space:normal;text-align:center}
- .hajjiAdmin .archiveNav a{font-size:12px}
 }
 
 .hajjiAdmin .adminTop #enterMemberArea{color:#121212;background:var(--admin-gold,#ffea00);font-weight:750}

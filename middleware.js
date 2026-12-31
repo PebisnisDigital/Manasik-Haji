@@ -98,7 +98,7 @@ function migratePublicLink(url,route,request){
   return moved(dest);
  }
  if(route.name==='materikulwa'){
-  dest.pathname='/admin.html';dest.hash='materikulwa';
+  dest.pathname='/admin.html';dest.hash='settings';
   return moved(dest);
  }
  if(['admin','certificate-admin','voice-admin','account','studio','peserta','tukangbubur'].includes(route.name)){
@@ -251,7 +251,7 @@ export default async function middleware(request,event){
   return new Response(null,{headers:{...cacheHeaders,'X-Robots-Tag':'noindex, nofollow','x-middleware-rewrite':target.href}});
  }
  // Keep original game entry, ticket handoffs, tenant URLs and private routes intact.
- if(navigation&&/^\/materikulwa(?:\.html)?\/?$/i.test(url.pathname))return redirect(url,'/admin.html#materikulwa');
+ if(navigation&&/^\/materikulwa(?:\.html)?\/?$/i.test(url.pathname))return redirect(url,'/admin.html#settings');
  // Browsers can preload these before the nested campaign page sets its base URL.
  const preload=url.pathname.match(/^\/kulwa\/(?:[a-z0-9-]+\/)?(lp3-media\/kulwa\.(?:js|css)|brand\/autojualan\.webp|favicon\.png)$/i);
  if(navigation&&preload){

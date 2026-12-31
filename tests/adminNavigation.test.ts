@@ -10,22 +10,26 @@ describe('AUTOJUALAN admin navigation',()=>{
   expect([...html.matchAll(/data-admin-nav="([^"]+)"/g)].map(m=>m[1])).toEqual([...adminNav]);
   expect([...html.matchAll(/data-admin-page="([^"]+)"/g)].map(m=>m[1]).sort()).toEqual([...adminPages].sort());
   expect(html).not.toContain('id="district-admin-host"');
-  expect(html).toMatch(/id="kulwa-archive"[\s\S]*?id="kulwaAdminForm"/);
+  expect(html).not.toMatch(/kulwa-archive|kulwa-peserta|materikulwa|kulwaAdmin|hostKit|Arsip KULWA/i);
   expect(html).toMatch(/id="payments"[\s\S]*?id="financeOutput"/);
  });
- it('keeps legacy deep links, separates archive, contest and financial routes',()=>{
+ it('keeps contest and financial links separate from retired archive bookmarks',()=>{
   for(const [hash,page,nav] of [
    ['#finance','payments','payments'],
    ['#referrals?tab=members&type=contest','referrals','tickets'],
    ['#referrals?tab=settings&section=contest','referrals','settings'],
    ['#referrals?tab=payout','referrals','referrals'],
    ['#referrals?tab=settings','referrals','settings'],
-   ['#tickets?status=kulwa','tickets','settings'],
-   ['#kulwa-peserta','kulwa-peserta','settings'],['#materikulwa','materikulwa','settings'],
    ['#hajji-bonus','hajji-bonus','settings'],['#autojualan?tab=campaign','autojualan','autojualan'],
    ['#not-a-page','overview','overview'],['#constructor','overview','overview']
   ]){
    const actual=resolveAdminRoute(hash);expect(actual.page).toBe(page);expect(actual.nav).toBe(nav);
+  }
+  for(const hash of ['#archive','#kulwa-archive','#kulwa-peserta','#materikulwa','#kulwa2','#tickets?status=kulwa','#materikulwa?modal=pricing']){
+   const route=resolveAdminRoute(hash);
+   expect(route.page).toBe('settings');
+   expect(route.nav).toBe('settings');
+   expect(route.params.toString()).toBe('');
   }
   for(const hash of ['#kulwa','#kontes']){
    const legacy=resolveAdminRoute(hash);
