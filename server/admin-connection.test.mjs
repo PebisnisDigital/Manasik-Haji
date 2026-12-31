@@ -44,3 +44,16 @@ test('login distinguishes connectivity, invalid credentials and health without r
  const health=await call(undefined,async()=>Response.json({name:'auth'}),{},'GET');
  assert.deepEqual(health.value,{ok:true});
 });
+
+// Preview-only transport check. No accounts or credentials.
+if(process.env.VERCEL_ENV==='preview'){
+ const {VITE_SUPABASE_URL:base,VITE_SUPABASE_PUBLISHABLE_KEY:apikey}=process.env;
+ if(!base||!apikey)console.log('Admin transport: preview not configured');
+ else if(/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(base)){
+  try{
+   const r=await fetch(base.replace(/\/$/,'')+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey,'Content-Type':'application/json'},body:'{}',redirect:'error',signal:AbortSignal.timeout(10000)});
+   const raw=await r.text();let decoded=false;try{JSON.parse(raw);decoded=true}catch{}
+   console.log('Admin transport:',r.status,r.headers.get('content-type'),decoded?'json':'non-json',r.headers.get('cf-mitigated'),/cloudflare/i.test(raw)?'cf':'',/rate limit/i.test(raw)?'limit':'');
+  }catch{ console.log('Admin transport: unavailable'); }
+ }
+}
