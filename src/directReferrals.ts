@@ -1,14 +1,23 @@
 import {timeoutSignal} from './requestTimeout.ts';
+import './directReferrals.css';
 
 const states={pending:'Belum bayar',reported:'Menunggu verifikasi',approved:'Lunas',suspended:'Nonaktif'};
 type Sale={date:string;state:keyof typeof states;amount:number;commission:number};
-type Entry={name:string;contest:string|null;sale:Sale|null};
+type Contact={email:string|null;phone:string|null};
+type Entry={name:string;contest:string|null;sale:Sale|null;contact?:Contact|null};
 const filters={all:'Semua',contest:'Kontes 50 Juta',sale:'Autojualan',waiting:'Belum lunas',paid:'Lunas'};
 const validDate=(s:unknown)=>typeof s==='string'&&/^\d{4}-\d\d-\d\d$/.test(s)&&Number.isFinite(Date.parse(s));
 const validAmount=(n:number)=>Number.isSafeInteger(n)&&n>=0;
+const validEmail=(value:unknown):value is string=>typeof value==='string'&&value.length<=150&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+const validPhone=(value:unknown):value is string=>typeof value==='string'&&/^628[0-9]{7,12}$/.test(value);
+const validContact=(value:unknown):value is Contact|null|undefined=>value==null||(typeof value==='object'&&
+ ((value as Contact).email===null||validEmail((value as Contact).email))&&
+ ((value as Contact).phone===null||validPhone((value as Contact).phone)));
+
 export function validReferrals(rows:unknown):rows is Entry[]{
  return Array.isArray(rows)&&rows.every((r:Entry)=>r&&typeof r.name==='string'&&r.name.length<=60&&
-  (r.contest!==null||r.sale!==null)&&(r.contest===null||validDate(r.contest))&&
+  (r.contest!==null||r.sale!==null)&&(r.contest===null||validDate(r.contest))&&validContact(r.contact)&&
+  (r.contact==null||r.sale===null||r.sale?.state==='pending')&&
   (r.sale===null||(r.sale&&validDate(r.sale.date)&&Object.hasOwn(states,r.sale.state)&&validAmount(r.sale.amount)&&validAmount(r.sale.commission))));
 }
 export function filterReferrals(rows:Entry[],filter:string,search=''){
@@ -34,6 +43,24 @@ function product(label:string,date:string,status:string,style:string){
 function person(r:Entry){
  const row=el('article','drRow');
  row.append(el('strong','drName',r.name||'Pendaftar'));
+ if(r.contact&&(validEmail(r.contact.email)||validPhone(r.contact.phone))){
+  const contact=el('div','drContact');
+  if(validEmail(r.contact.email)){
+   const email=el('a','drContactEmail',r.contact.email);
+   email.href='mailto:'+encodeURIComponent(r.contact.email).replace(/%40/g,'@');
+   email.setAttribute('aria-label','Email '+r.name);
+   const line=el('div','drContactLine');line.append(el('span','drContactLabel','Email'),email);contact.append(line);
+  }
+  if(validPhone(r.contact.phone)){
+   const line=el('div','drContactLine');line.append(el('span','drContactLabel','WA'),el('span','drContactNumber','+'+r.contact.phone));contact.append(line);
+   const follow=el('a','drFollowUp','Follow Up WA');
+   follow.href='https://wa.me/'+r.contact.phone;
+   follow.target='_blank';follow.rel='noopener noreferrer';follow.referrerPolicy='no-referrer';follow.setAttribute('aria-label','Follow up WhatsApp '+r.name);
+   contact.append(follow);
+  }
+  row.append(contact);
+ }
+
  if(r.contest)row.append(product('Kontes 50 Juta',r.contest,'Terdaftar','contest'));
  if(r.sale){
   const s=r.sale;

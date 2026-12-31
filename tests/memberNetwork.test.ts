@@ -36,6 +36,16 @@ describe('Combined direct referrals',()=>{
   expect(validReferrals([{name:'A',sale:null,contest:null}])).toBe(false);
   expect(validReferrals([{name:'A',contest:date,sale:{...sale,state:'unknown'}}])).toBe(false);
  });
+ it('accepts authorised unpaid contacts, tolerates omitted contacts and rejects malformed or paid contacts',()=>{
+  const contact={email:'rina@example.invalid',phone:'6281200000000'};
+  const pending={name:'Contoh',contest:null,sale:{...sale,state:'pending',commission:0},contact};
+  expect(validReferrals([pending])).toBe(true);
+  expect(validReferrals([{name:'Contoh',contest:date,sale:null,contact}])).toBe(true);
+  expect(validReferrals([{...pending,contact:{email:'javascript:bad',phone:'6281200000000'}}])).toBe(false);
+  expect(validReferrals([{...pending,contact:{email:null,phone:'javascript:bad'}}])).toBe(false);
+  expect(validReferrals([{...pending,sale}])).toBe(false);
+  expect(validReferrals([{...pending,sale,contact:null}])).toBe(true);
+ });
  it('derives both referral sources independently from the active session',()=>{
   const sql=readFileSync('server/autojualan-direct-referrals.sql','utf8');
   expect(sql).toContain('i.inviter_id=p_owner');
@@ -43,5 +53,14 @@ describe('Combined direct referrals',()=>{
   expect(sql).toContain('direct_referrals(r.id)');
   expect(sql).toContain('FROM PUBLIC,anon,authenticated');
   expect(sql).not.toMatch(/\b(?:phone|email|secret_hash)\b/);
+  const contacts=readFileSync('server/autojualan-direct-referral-contacts.sql','utf8');
+  expect(contacts).toMatch(/affiliate_referral_eligible\(p_owner\)/);
+  expect(contacts).toMatch(/m\.registration_id=p_owner AND m\.active AND m\.approved_at IS NOT NULL/);
+  expect(contacts).toMatch(/r\.referrer_id=p_owner AND r\.program IN \('hajj','umrah'\) AND r\.status='pending'/);
+  expect(contacts).toMatch(/i\.registration_id IS NOT NULL AND r\.program='affiliate_only' AND r\.status='affiliate_only' AND r\.amount=0/);
+  expect(contacts).toContain("NOT coalesce(r.access_suspended,false)");
+  expect(contacts).toContain('FROM PUBLIC,anon,authenticated');
+  expect(contacts).not.toMatch(/secret_hash|bank_reference/);
+
  });
 });

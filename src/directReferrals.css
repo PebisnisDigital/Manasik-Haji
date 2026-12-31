@@ -1,0 +1,8 @@
+/* Private direct-referral follow-up contacts (only returned for authorised unpaid leads). */
+.drRow .drContact{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:center;margin:2px 0 3px;min-width:0}
+.drRow .drContactLine{display:grid;grid-template-columns:39px minmax(0,1fr);gap:5px;align-items:baseline;min-width:0;grid-column:1/-1;font-size:13px;line-height:1.45;color:#242624;overflow-wrap:anywhere}
+.drRow .drContactLabel{font-weight:750;color:#5b605c}
+.drRow .drContactEmail{color:#1c2921;text-decoration:underline;text-underline-offset:2px;min-width:0;overflow-wrap:anywhere}
+.drRow .drContactNumber{font-variant-numeric:tabular-nums}
+.drRow .drFollowUp{grid-column:1/-1;display:inline-flex;align-items:center;justify-content:center;justify-self:start;min-height:44px;padding:5px 12px;border-radius:7px;background:#e2f5e6;color:#165832!important;font-size:13px;font-weight:750;text-decoration:none}
+.drRow .drFollowUp:focus-visible,.drRow .drContactEmail:focus-visible{outline:2px solid #228047;outline-offset:2px}
