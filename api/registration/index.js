@@ -1,3 +1,4 @@
+import {adminConnection} from '../../server/admin-connection.mjs';
 import {libraryDownload} from '../../server/library-download.mjs';
 import {adminMemberEntry} from '../../server/admin-member-entry.mjs';
 import {appOrigin,memberAccessUrl} from '../../server/autojualanDomain.js';
@@ -10,6 +11,7 @@ export default async function handler(req,res){
  res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');
  const reply=(code,value)=>res.status(code).json(value);
  const path=new URL(req.url,'https://local.invalid').pathname.replace(/^\/api\/registration\/?/,'');
+ if(path==='admin-connection')return adminConnection(req,res);
  const ip=createHash('sha256').update(String(req.headers['x-vercel-forwarded-for']??req.headers['x-forwarded-for']??'unknown').split(',')[0]).digest('hex');
  if(path==='library-download')return libraryDownload(req,res,{ip});
  if(path==='contest-group'||path==='contest-group-open'){

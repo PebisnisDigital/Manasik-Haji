@@ -9,8 +9,9 @@ import {mountAutojualanAdmin} from './autojualanAdmin.ts';
 import {mountReferralAdmin} from './referralAdmin.ts';
 import {mountQrisAdmin} from './qrisAdmin.ts';
 import {mountTicketAdmin} from './ticketAdmin.ts';
-import {rest,configured,session,me,signIn,logout,token} from './commercialApi.ts';import {getSummary,getRuns,getProgramSettings,setProgramOpen} from './adminApi.ts';import {complete,rate,pages,type Summary,type AdminRun,type ProgramSetting} from './adminModel.ts';import {levelNumber} from './coreProgress.ts';import {programName} from './certificateModel.ts';import type {Program} from './coreProgress.ts';
+import {useAdminConnection,rest,configured,session,me,signIn,logout,token} from './commercialApi.ts';import {getSummary,getRuns,getProgramSettings,setProgramOpen} from './adminApi.ts';import {complete,rate,pages,type Summary,type AdminRun,type ProgramSetting} from './adminModel.ts';import {levelNumber} from './coreProgress.ts';import {programName} from './certificateModel.ts';import type {Program} from './coreProgress.ts';
 const $=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;const btn=(id:string)=>$<HTMLButtonElement>(id);const say=(s:string)=>{const notice=$('notice');notice.textContent=s;notice.hidden=!s;};const num=(v:number)=>v.toLocaleString('id-ID');
+useAdminConnection();
 const financeReport=mountFinanceReport();
 const settingsHub=mountAdminSettings(()=>rest('rpc/autojualan_settings_summary_admin',{method:'POST',auth:true,body:{}}));
 let referralStarted=false,qrisStarted=false,ticketsLoaded=false;
@@ -129,6 +130,22 @@ memberEntry.onclick=async()=>{
   memberEntry.disabled=false;memberEntry.textContent='Area Member';btn('logout').disabled=false;
  }
 };
-async function load(){settingsHub.hide();referralStarted=qrisStarted=ticketsLoaded=false;memberEntry.hidden=true;financeReport.stop();financeReport.reset();salesDashboard.stop();ticketAdmin.stop();qrisAdmin.stop();referralAdmin.stop();autoAdmin.stop();proofAdmin.stop();kulwaAdmin.stop();stopHostKit();allowed=false;epoch++;$('console').hidden=true;$('loginPanel').hidden=false;btn('logout').hidden=!session();if(!configured){say('Database belum dikonfigurasi.');return;}if(!session()){say('Masuk dengan akun superadmin.');return;}try{const u=await me();if(u.app_metadata?.manasik_superadmin!==true){say('Akses ditolak. Hanya superadmin.');return;}allowed=true;memberEntry.hidden=false;$('loginPanel').hidden=true;$('console').hidden=false;btn('logout').hidden=false;void ticketAdmin.start(false);showAdminPage();}catch{say('Sesi tidak dapat diverifikasi. Masuk kembali.');}}
-$<HTMLFormElement>('login').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget as HTMLFormElement,d=new FormData(f);try{await signIn(String(d.get('email')),String(d.get('password')));f.reset();await load();}catch(err){say(err instanceof Error?err.message:'Login gagal.');}};
-btn('logout').onclick=async()=>{const wasAdmin=allowed;settingsHub.hide();memberEntry.hidden=true;financeReport.stop();financeReport.reset();salesDashboard.stop();ticketAdmin.stop();qrisAdmin.stop();referralAdmin.stop();autoAdmin.stop();proofAdmin.stop();kulwaAdmin.stop();stopHostKit();allowed=false;epoch++;$('console').hidden=true;$('rows').replaceChildren();sessionStorage.removeItem('umroh-admin-cert-draft');if(wasAdmin)await memberAccess('exit').catch(()=>{});await logout();await load();};btn('reload').onclick=()=>void reloadBusiness();btn('bonusReload').onclick=()=>void reload();$<HTMLFormElement>('filter').onsubmit=e=>{e.preventDefault();filter={search:$<HTMLInputElement>('search').value,program:$<HTMLSelectElement>('program').value,status:$<HTMLSelectElement>('filterStatus').value};page=0;void refreshTable();};btn('prev').onclick=()=>{if(page>0){page--;void refreshTable();}};btn('next').onclick=()=>{if(page+1<pages(total)){page++;void refreshTable();}};void load();
+async function load(){settingsHub.hide();referralStarted=qrisStarted=ticketsLoaded=false;memberEntry.hidden=true;financeReport.stop();financeReport.reset();salesDashboard.stop();ticketAdmin.stop();qrisAdmin.stop();referralAdmin.stop();autoAdmin.stop();proofAdmin.stop();kulwaAdmin.stop();stopHostKit();allowed=false;epoch++;$('console').hidden=true;$('loginPanel').hidden=false;btn('logout').hidden=!session();if(!configured){say('Database belum dikonfigurasi.');return;}if(!session()){say('Masuk dengan akun superadmin.');return;}let u;
+ try{u=await me();}catch(err){say(err instanceof Error?err.message:'Sesi tidak dapat diverifikasi. Masuk kembali.');return;}
+ if(u?.app_metadata?.manasik_superadmin!==true){say('Akses ditolak. Hanya superadmin.');return;}
+ allowed=true;memberEntry.hidden=false;$('loginPanel').hidden=true;$('console').hidden=false;btn('logout').hidden=false;
+ void ticketAdmin.start(false);showAdminPage();
+}
+const loginSubmit=btn('loginSubmit');
+$<HTMLFormElement>('login').onsubmit=async e=>{
+ e.preventDefault();
+ if(loginSubmit.disabled)return;
+ const f=e.currentTarget as HTMLFormElement,d=new FormData(f);
+ loginSubmit.disabled=true;loginSubmit.textContent='Memeriksa…';say('Memeriksa akses…');
+ try{
+  await signIn(String(d.get('email')).trim(),String(d.get('password')));
+  f.reset();await load();
+ }catch(err){say(err instanceof Error?err.message:'Login gagal.');}
+ finally{loginSubmit.disabled=false;loginSubmit.textContent='Masuk';}
+};
+btn('logout').onclick=async()=>{const wasAdmin=allowed;settingsHub.hide();memberEntry.hidden=true;financeReport.stop();financeReport.reset();salesDashboard.stop();ticketAdmin.stop();qrisAdmin.stop();referralAdmin.stop();autoAdmin.stop();proofAdmin.stop();kulwaAdmin.stop();stopHostKit();allowed=false;epoch++;$('console').hidden=true;$('rows').replaceChildren();sessionStorage.removeItem('umroh-admin-cert-draft');if(wasAdmin)await memberAccess('exit').catch(()=>{});await logout();await load();};btn('reload').onclick=()=>void reloadBusiness();btn('bonusReload').onclick=()=>void reload();$<HTMLFormElement>('filter').onsubmit=e=>{e.preventDefault();filter={search:$<HTMLInputElement>('search').value,program:$<HTMLSelectElement>('program').value,status:$<HTMLSelectElement>('filterStatus').value};page=0;void refreshTable();};btn('prev').onclick=()=>{if(page>0){page--;void refreshTable();}};btn('next').onclick=()=>{if(page+1<pages(total)){page++;void refreshTable();}};void load().finally(()=>{loginSubmit.disabled=false;});
