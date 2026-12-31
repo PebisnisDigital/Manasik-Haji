@@ -27,7 +27,7 @@ export async function adminConnection(req,res,env=process.env,transport=fetch){
  const apikey=env.VITE_SUPABASE_PUBLISHABLE_KEY;
  if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(base)||!apikey)return fail(503,'Koneksi admin belum tersedia.');
  const health=req.method==='GET';
- const headers={apikey,'Content-Type':'application/json'};
+ const headers={apikey,'Content-Type':'application/json',Accept:'application/json'};
  let path='/auth/v1/health',method='GET',payload;
  if(!health){
   if(req.method!=='POST')return fail(405,'Metode tidak tersedia.');
@@ -52,15 +52,26 @@ export async function adminConnection(req,res,env=process.env,transport=fetch){
    if(input.prefer==='return=representation')headers.Prefer=input.prefer;
   }
  }
+ const authRoute=path.startsWith('/auth/');
+ if(authRoute)headers['X-Supabase-Api-Version']='2024-01-01';
  try{
   const upstream=await transport(base+path,{method,headers,redirect:'error',cache:'no-store',
    signal:AbortSignal.timeout(health?5000:path.startsWith('/auth/')?12000:25000),
    body:payload===undefined?undefined:JSON.stringify(payload)});
-  if(health)return res.status(upstream.ok?200:503).json({ok:upstream.ok});
-  if(upstream.status===204)return res.status(204).end();
-  if(!upstream.headers.get('content-type')?.includes('json'))return fail(502,'Respons layanan admin tidak valid.');
-  const data=await upstream.json();
-  if(!upstream.ok&&path.startsWith('/auth/')){
+  if(!health&&upstream.status===204&&path!==password&&path!==refresh)return res.status(204).end();
+  // Only trust a parsed response from the pinned service, never an HTML gateway page.
+  const data=await upstream.json().catch(()=>undefined);
+  if(health)return res.status(upstream.ok&&data?.name?200:503).json({ok:Boolean(upstream.ok&&data?.name)});
+  if(data===undefined||upstream.status===429||upstream.status>=500){
+   const kind=upstream.headers.get('content-type')?.split(';')[0]??'none';
+   const format=['application/json','text/html','text/plain'].includes(kind)?kind:'other';
+   console.warn('Admin upstream',path===password?'login':authRoute?'session':'data',upstream.status,format,upstream.headers.get('cf-mitigated')==='challenge'?'challenge':'');
+   if(upstream.status===429)return fail(429,'Terlalu banyak percobaan. Tunggu sebentar.');
+   return fail(502,'Koneksi layanan admin terganggu (kode '+upstream.status+'). Coba lagi sebentar.');
+  }
+  if(upstream.ok&&(path===password||path===refresh)&&
+    (!data?.access_token||!data?.refresh_token||!data?.user?.id))return fail(502,'Layanan login belum memberikan sesi yang lengkap.');
+  if(!upstream.ok&&authRoute){
    const error=upstream.status===429?'Terlalu banyak percobaan. Tunggu sebentar.':
     data?.error_code==='invalid_credentials'?'Email atau password tidak cocok.':
     path===password?'Login belum berhasil. Coba lagi.':'Sesi tidak valid. Silakan masuk kembali.';

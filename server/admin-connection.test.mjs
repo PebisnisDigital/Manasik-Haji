@@ -12,7 +12,7 @@ async function call(body,transport,headers={},method='POST'){
 }
 test('admin connection forwards password only in JSON, and uses user authorization for account and dashboard',async()=>{
  const calls=[];
- const transport=async(url,init)=>{calls.push({url,...init});return Response.json({ok:true});};
+ const transport=async(url,init)=>{calls.push({url,...init});return Response.json({user:{id:'test'},access_token:'test',refresh_token:'test'});};
  const path='/auth/v1/token?grant_type=password';
  assert.equal((await call({path,data:{email:' admin@example.invalid ',password:' fixture ',unused:'ignore'}},transport)).code,200);
  assert.equal(calls[0].url,base+path);
@@ -44,3 +44,32 @@ test('login distinguishes connectivity, invalid credentials and health without r
  const health=await call(undefined,async()=>Response.json({name:'auth'}),{},'GET');
  assert.deepEqual(health.value,{ok:true});
 });
+test('login reads JSON even with a plain media type and fails closed on HTML, incomplete sessions and throttling',async()=>{
+ const body={path:'/auth/v1/token?grant_type=password',data:{email:'admin@example.invalid',password:'fixture'}};
+ const session={access_token:'example',refresh_token:'example',user:{id:'example'}};
+ const result=await call(body,async(url,{headers})=>{
+  assert.equal(headers.Accept,'application/json');
+  return new Response(JSON.stringify(session));
+ });
+ assert.deepEqual(result.value,session);
+ const broken=await call(body,async()=>new Response('<html>private</html>',{status:503}));
+ assert.equal(broken.code,502);assert.doesNotMatch(broken.value.message,/private/);
+ const limit=await call(body,async()=>new Response('limit',{status:429}));
+ assert.equal(limit.code,429);
+ assert.equal((await call(body,async()=>Response.json({ok:true}))).code,502);
+ const health=await call(undefined,async()=>new Response('<html>wrong</html>'),{},'GET');
+ assert.equal(health.code,503);assert.equal(health.value.ok,false);
+});
+
+// Opt-in deployment check for the password route with an empty body. No accounts or credentials.
+if(process.env.VERCEL==='1'&&process.env.VERCEL_GIT_COMMIT_MESSAGE?.includes('[check-auth]')){
+ const {VITE_SUPABASE_URL:base,VITE_SUPABASE_PUBLISHABLE_KEY:apikey}=process.env;
+ if(!base||!apikey)console.log('Admin transport: environment not configured');
+ else if(/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(base)){
+  try{
+   const r=await fetch(base.replace(/\/$/,'')+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey,'Content-Type':'application/json',Accept:'application/json','X-Supabase-Api-Version':'2024-01-01'},body:'{}',redirect:'error',signal:AbortSignal.timeout(10000)});
+   const raw=await r.text();let decoded=false;try{JSON.parse(raw);decoded=true}catch{}
+   console.log('Admin transport:',r.status,r.headers.get('content-type'),decoded?'json':'non-json',r.headers.get('cf-mitigated'),/cloudflare/i.test(raw)?'cf':'',/rate limit/i.test(raw)?'limit':'');
+  }catch{ console.log('Admin transport: unavailable'); }
+ }
+}
