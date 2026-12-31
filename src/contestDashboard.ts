@@ -72,12 +72,19 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
    </ol>
   </div>
   <section class="ajCard ajUpgradeOffer" aria-label="Perbandingan Affiliate Gratis dan Autojualan">
-   <div class="ajUpgradePitch"><h3>Mau tugas jualan dibantu tim?</h3><p>Hubungkan akun sosmedmu dan aktifkan AUTOJUALAN. Tim kami bantu buat konten dan jadwalkan promosi setiap hari.</p>
+   <div class="ajUpgradePitch"><h3>Kalau Sibuk Tapi Pengen Cuan ?</h3><p>Serahkan ke tim AUTOJUALAN saja.<br>biar nanti diurusin semuanya<br>dan tinggal terima komisi saja</p>
     <div class="ajCompare" role="table" aria-label="Perbandingan cara berjualan">
      <div class="ajCompareRow ajCompareHead" role="row"><div role="columnheader">Affiliate Gratis</div><div role="columnheader">AUTOJUALAN</div></div>
      <div class="ajCompareRow" role="row"><div role="cell">Ngonten sendiri</div><div role="cell">Tim bantu siapkan konten</div></div>
-     <div class="ajCompareRow" role="row"><div role="cell">Posting sendiri</div><div role="cell">Konten terjadwal</div></div>
-     <div class="ajCompareRow" role="row"><div role="cell"><strong id="ajCompareFreeRate">30%</strong><span>Komisi</span></div><div role="cell"><strong>50%</strong><span>Komisi</span></div></div>
+     <div class="ajCompareRow" role="row"><div role="cell">Posting sendiri</div><div role="cell">Konten terjadwal di Status WA, Threads &amp; Instagram setelah akun diaktifkan</div></div>
+     <div class="ajCompareRow" role="row"><div role="cell">Link dan kupon afiliasi</div><div role="cell">Link dan kupon afiliasi</div></div>
+     <div class="ajCompareRow" role="row"><div role="cell">Pantau jaringan, komisi &amp; pencairan</div><div role="cell">Pantau jaringan, komisi &amp; pencairan</div></div>
+         <div class="ajCompareRow" role="row"><div role="cell">Tidak termasuk</div><div role="cell">Bank konten promosi</div></div>
+     <div class="ajCompareRow" role="row"><div role="cell">Tidak termasuk</div><div role="cell">Member Area 3D AUTOJUALAN</div></div>
+     <div class="ajCompareRow" role="row"><div role="cell">Tidak termasuk</div><div role="cell">Game Manasik Haji 3D</div></div>
+     <div class="ajCompareRow" role="row"><div role="cell">Tidak termasuk</div><div role="cell">27 e-book bisnis, marketing &amp; AI</div></div>
+     <div class="ajCompareRow" role="row"><div role="cell">Tidak termasuk</div><div role="cell"><b>8 Bonus Kelas AI</b><ul class="ajCompareClasses"><li>Cek promo resmi ChatGPT Plus</li><li>Bikin karyawan AI dengan ChatGPT</li><li>Bikin web membership &amp; pembayaran otomatis</li><li>AI bantu baca &amp; balas email</li><li>AI bantu ngonten setiap hari</li><li>AI bantu kirim berita harian</li><li>Bikin gambar promosi dengan AI</li><li>Ubah artikel jadi carousel Instagram</li></ul></div></div>
+     <div class="ajCompareRow" role="row"><div role="cell"><strong id="ajCompareFreeRate">30%</strong><span>Komisi penjualan lunas</span></div><div role="cell"><strong>50%</strong><span>Komisi penjualan lunas</span></div></div>
     </div>
     <a class="ajUpgradeCta" href="https://autojualan.biz.id/" target="_top">UPGRADE KE AUTOJUALAN</a>
    </div>

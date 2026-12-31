@@ -169,6 +169,10 @@ test('free affiliate has a dedicated Tugas tab and no mission checklist in Link'
  assert.match(tasks,/Posting dan bagikan link/);
  assert.match(tasks,/Follow up calon pembeli/);
  assert.match(tasks,/Affiliate Gratis/);
+ assert.match(tasks,/Kalau Sibuk Tapi Pengen Cuan \?/);
+ assert.match(tasks,/27 e-book bisnis/);
+ assert.match(tasks,/Game Manasik Haji 3D/);
+ assert.equal((tasks.match(/class="ajCompareClasses">([\s\S]*?)<\/ul>/)?.[1].match(/<li>/g)||[]).length,8);
  assert.ok(tasks.indexOf('class="ajUpgradePitch"') < tasks.indexOf('class="ajCompare"') && tasks.indexOf('class="ajCompare"') < tasks.indexOf('class="ajUpgradeCta"'));
  assert.match(tasks,/id="ajCompareFreeRate">30%/);
  assert.match(tasks,/<strong>50%<\/strong>/);

@@ -314,10 +314,12 @@ body.contestAffiliateDashboard .ajCompareRow:last-child>div{border-bottom:0}
 body.contestAffiliateDashboard .ajCompareRow strong{display:block;font-weight:900;font-size:30px;letter-spacing:-.04em;line-height:1.05;color:#171717}
 body.contestAffiliateDashboard .ajCompareRow span{display:block;font-size:12px;font-weight:650;margin-top:4px}
 body.contestAffiliateDashboard .ajUpgradePitch{margin-top:0;padding:12px;background:#171717;border-radius:10px;color:white}
-body.contestAffiliateDashboard .ajUpgradePitch h3{font-size:17px;line-height:1.25;color:#ffea00;font-weight:850;margin:0 0 6px}
+body.contestAffiliateDashboard .ajUpgradePitch h3{font-size:clamp(24px,5vw,34px);line-height:1.12;letter-spacing:-.025em;color:#ffea00;font-weight:900;margin:0 0 10px}
 body.contestAffiliateDashboard .ajUpgradePitch .ajCompare{margin:0 0 12px;color:#171717}
-body.contestAffiliateDashboard .ajUpgradePitch p{font-size:14px;line-height:1.45;color:#fff;margin:0 0 12px}
-body.contestAffiliateDashboard .ajUpgradePitch .ajUpgradeCta{display:flex;justify-content:center;align-items:center;text-align:center;min-height:46px;background:#ffea00!important;color:#171717!important;text-decoration:none;font-weight:850;font-size:14px;padding:8px 10px;border-radius:8px;box-sizing:border-box}
+body.contestAffiliateDashboard .ajUpgradePitch p{font-size:clamp(16px,3vw,20px);line-height:1.5;color:#fff;margin:0 0 16px}
+body.contestAffiliateDashboard .ajUpgradePitch .ajUpgradeCta{display:flex;justify-content:center;align-items:center;text-align:center;min-height:66px;background:#ffea00!important;color:#171717!important;text-decoration:none;font-weight:900;font-size:clamp(17px,3.6vw,23px);line-height:1.2;padding:14px 10px;border-radius:8px;box-sizing:border-box}
+body.contestAffiliateDashboard .ajCompareClasses{list-style:disc;margin:8px 0 0;padding:0 0 0 15px;text-align:left;font-size:12px;line-height:1.45;align-self:stretch}
+body.contestAffiliateDashboard .ajCompareClasses li+li{margin-top:4px}
 
 /* The shared admin theme has its own four-column footer rule. Keep this five-tab menu on one row. */
 body.contestAffiliateDashboard #ajFooter nav{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-auto-flow:row!important;min-width:0}
