@@ -233,7 +233,7 @@ body.contestAffiliateDashboard .ajBoard h3{font-size:13px;line-height:1.3}
 body.contestAffiliateDashboard .ajBoard button{min-height:44px;border-radius:10px;padding:7px 10px;font-size:13px}
 body.contestAffiliateDashboard .ajBoard :is(input,select){min-height:44px;padding:8px 10px;border-radius:8px;font-size:16px}
 body.contestAffiliateDashboard .ajBoard .ajLinks{padding:0 12px}
-body.contestAffiliateDashboard .ajBoard .ajLink{padding:11px 0 4px;gap:6px}
+body.contestAffiliateDashboard .ajBoard .ajLink{padding:11px 0;gap:6px}
 body.contestAffiliateDashboard .ajBoard .ajLink h2{margin:0;font-size:16px}
 body.contestAffiliateDashboard .ajBoard .affiliateLinkValue{font-size:14px;line-height:1.35}
 body.contestAffiliateDashboard .ajBoard .ajLink button{min-height:44px;border-radius:8px}
@@ -295,8 +295,3 @@ body.contestAffiliateDashboard #ajToast{border-radius:10px;padding:10px 14px}
  body.contestAffiliateDashboard #ajFooter a{font-size:11px}
 }
 
-/* Copy-ready example below the motion explainer. */
-body.contestAffiliateDashboard #aj-promosi #ajText{padding:10px;background:#f5f6f5;border-radius:8px;font-size:14px;line-height:1.5}
-body.contestAffiliateDashboard #aj-promosi #ajCopy{background:#ffea00;border-color:#ffea00}
-body.contestAffiliateDashboard #aj-promosi .ajHow{margin:10px 0 0;font-size:13px;color:var(--quiet)}
-body.contestAffiliateDashboard #ajMaterials{scroll-margin-top:12px}

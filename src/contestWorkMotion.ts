@@ -49,7 +49,7 @@ const svg=`<svg class="ajCycleSvg" viewBox="0 0 420 390" xmlns="http://www.w3.or
   <text class="ajCycleLabel" x="210" y="111">Salin link</text>
   <text class="ajCycleLabel" x="210" y="131">afiliasi</text>
  </a>
- <a href="#ajMaterials" id="ajCyclePromo" class="ajCycleNode" aria-label="Promosikan AUTOJUALAN, lihat contoh konten" style="--phase:1">
+ <g id="ajCyclePromo" class="ajCycleNode" role="img" aria-label="Promosikan AUTOJUALAN" style="--phase:1;cursor:default">
   ${badge(350,131,2)}
   <g transform="translate(350 175)">
    <g class="ajCycleIcon">
@@ -62,7 +62,7 @@ const svg=`<svg class="ajCycleSvg" viewBox="0 0 420 390" xmlns="http://www.w3.or
   </g>
   <text class="ajCycleLabel" x="350" y="227">Promosikan</text>
   <text class="ajCycleLabel ajCycleSmallLabel" x="350" y="247">AUTOJUALAN</text>
- </a>
+ </g>
  <a href="#jaringan" class="ajCycleNode" aria-label="Pembeli mendaftar dan melunasi pembayaran, cek Jaringan" style="--phase:2">
   ${badge(210,258,3)}
   <g transform="translate(210 307)">
@@ -110,7 +110,7 @@ export function mountContestWorkMotion(host:HTMLElement){
  const desc=host.querySelector<SVGDescElement>('#ajCycleDescription')!;
  const tracks=[...canvas.querySelectorAll<SVGPathElement>('.ajCycleTrack')];
  const progress=[...canvas.querySelectorAll<SVGPathElement>('.ajCycleProgress')];
- const nodes=[...canvas.querySelectorAll<SVGAElement>('.ajCycleNode')];
+ const nodes=[...canvas.querySelectorAll<SVGElement>('.ajCycleNode')];
  const icons=nodes.map(node=>node.querySelector<SVGGElement>('.ajCycleIcon')!);
  const traveler=canvas.querySelector<SVGGElement>('#ajCycleTraveler')!;
  const lengths=arcTables.map(table=>table[64]);
@@ -153,7 +153,6 @@ export function mountContestWorkMotion(host:HTMLElement){
   if(!active&&frame){cancelAnimationFrame(frame);frame=0;lastTime=0;}
  }
  toggle.onclick=()=>{paused=!paused;sync();};
- host.querySelector('#ajCyclePromo')?.addEventListener('click',e=>{e.preventDefault();document.getElementById('ajMaterials')?.scrollIntoView({block:'start',behavior:reduced.matches?'instant':'smooth'});});
  document.addEventListener('visibilitychange',sync);
  reduced.addEventListener?.('change',()=>{lastTime=0;elapsed=0;previousStep=-1;paint();sync();});
  paint();sync();

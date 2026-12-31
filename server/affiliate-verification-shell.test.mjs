@@ -108,11 +108,11 @@ test('signup offers direct access and private self-service recovery without an a
  assert.ok(script.includes("location.replace('/affiliasi')"));
 });
 
-test('free dashboard exposes only the Autojualan sales link and sales promotion',()=>{
+test('free dashboard exposes only the Autojualan sales link and workflow',()=>{
  const dashboard=readFileSync(new URL('../src/contestDashboard.ts',import.meta.url),'utf8');
  const help=readFileSync(new URL('../src/memberHelp.ts',import.meta.url),'utf8');
  assert.match(dashboard,/Link jualan Autojualan/);
- assert.match(dashboard,/promoTexts\('sales',channel,state\.ready\?state\.link/);
+ assert.doesNotMatch(dashboard,/promoTexts|ajMaterials|ajSalesText|ajCopy|Contoh konten siap pakai/);
  assert.doesNotMatch(dashboard,/Undang ikut kontes gratis|Salin link kontes|id="ajInvite"|id="ajPoster"|tutorial\('contest'\)/);
  assert.match(dashboard,/id="ajUpgrade"><a href="https:\/\/autojualan\.biz\.id\/" target="_top">UPGRADE<\/a>/);
  assert.match(dashboard,/<span>KONTES<\/span><strong>50 JUTA<\/strong>/);
@@ -124,7 +124,7 @@ test('free dashboard exposes only the Autojualan sales link and sales promotion'
 
 
 
-test('Cara Kerja shows a continuously repeating sales cycle and preserves copy tools',()=>{
+test('Cara Kerja shows a continuously repeating sales cycle without content samples',()=>{
  const dashboard=readFileSync(new URL('../src/contestDashboard.ts',import.meta.url),'utf8');
  const motion=readFileSync(new URL('../src/contestWorkMotion.ts',import.meta.url),'utf8');
  const css=readFileSync(new URL('../src/contestWorkMotion.css',import.meta.url),'utf8');
@@ -134,7 +134,8 @@ test('Cara Kerja shows a continuously repeating sales cycle and preserves copy t
  assert.match(motion,/href="#link"/);
  assert.match(motion,/href="#jaringan"/);
  assert.match(motion,/href="#komisi"/);
- assert.match(dashboard,/id="ajCopy"/);
+ assert.match(dashboard,/id="ajLink"/);
+ assert.doesNotMatch(motion,/href="#ajMaterials"|lihat contoh konten/i);
  assert.match(dashboard,/motion\.setRate\(a\.commission_percent\)/);
  assert.match(page,/commission_percent:a\.commission_percent/);
  assert.match(motion,/pembayaran pembeli terverifikasi/);

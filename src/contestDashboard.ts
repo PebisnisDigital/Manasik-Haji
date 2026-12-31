@@ -2,7 +2,6 @@ import {memberHelp} from './memberHelp.ts';
 import {mountContestTransfer} from './contestTransfer.ts';
 import {mountDirectReferrals} from './directReferrals.ts';
 import {logoutButton} from './memberLogout.ts';
-import {promoChannels,promoTexts,type PromoChannel} from './affiliatePromotions.ts';
 import './contestDashboard.css';
 import {mountContestWorkMotion} from './contestWorkMotion.ts';
 
@@ -47,7 +46,7 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
  group.innerHTML=`
  <section id="aj-link" class="ajScreen" aria-label="Link dan kode">
   <div class="ajLinks">
-   <div class="ajLink"><h2>Link jualan Autojualan</h2><div id="ajLink"></div><a href="#promosi" id="ajSalesText">Lihat contoh status jualan →</a></div>
+   <div class="ajLink"><h2>Link jualan Autojualan</h2><div id="ajLink"></div></div>
   </div>
   <div class="ajCard" id="ajCodes">
    <div class="ajCode">
@@ -76,12 +75,7 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
  </section>
  <section id="aj-promosi" class="ajScreen" aria-label="Cara Kerja" hidden>
   <div id="ajWorkMotion"></div>
-  <div class="ajCard ajMaterials" id="ajMaterials">
-   <h2>Contoh konten siap pakai</h2>
-   <div id="ajChannels" role="group" aria-label="Media promosi"></div>
-   <p id="ajText" aria-live="polite"></p>
-   <div class="ajActions"><button id="ajNext" type="button">Teks lain</button><button type="button" id="ajCopy">${clipboard}Salin teks</button></div>
-  </div>
+
  </section>`;
  data.prepend(group);
  const motion=mountContestWorkMotion($('ajWorkMotion'));
@@ -93,7 +87,6 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
   }
  });
  const assistance=document.createElement('button');assistance.type='button';assistance.textContent='Bantuan';assistance.id='ajHelp';assistance.onclick=()=>help();$('ajRefresh').before(assistance);
- const how=document.createElement('p');how.className='ajHow';$('ajMaterials').append(how);
 
  if(location.pathname==='/affiliasi'&&!body.classList.contains('affiliateEmbedded'))mountContestTransfer($('aj-link'));
  const footer=document.createElement('footer');footer.id='ajFooter';
@@ -169,29 +162,12 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
   }
   clearTimeout(timer);timer=window.setTimeout(()=>{feedback.textContent='';},2600);
  }
- let state:Summary,channel:PromoChannel='Status WA',index=0;
- const tabs=promoChannels.map(name=>{
-  const b=document.createElement('button');b.type='button';b.textContent=name;
-  b.onclick=()=>{channel=name;index=0;draw();};$('ajChannels').append(b);return b;
- });
- function draw(){
-  how.textContent=channel==='Status WA'?'Setelah disalin, buka WhatsApp → Pembaruan → Status saya → ikon pensil. Tempel teks, periksa link lalu kirim.':channel==='Threads'?'Buka Threads, buat postingan baru, tempel teks dan periksa sebelum membagikan.':'Tempel teks di grup yang mengizinkan promosi. Cek tujuan sebelum mengirim.';
-  tabs.forEach((b,i)=>b.setAttribute('aria-pressed',String(promoChannels[i]===channel)));
-  const texts=promoTexts('sales',channel,state.ready?state.link:'',state.coupon);
-  const t=texts[index]??'';
-  $('ajText').textContent=t||(state.active?'Atur kupon dan pilih kupon induk aktif untuk memakai promosi AUTOJUALAN.':'Link afiliasi belum aktif. Hubungi admin.');
-  btn('ajNext').textContent=t?'Teks lain · '+(index+1)+'/'+texts.length:'Teks lain';
-  btn('ajNext').disabled=texts.length<2;btn('ajCopy').disabled=!t;
-  btn('ajCopy').onclick=()=>void copy(t,$('ajText'));
-  btn('ajNext').onclick=()=>{if(texts.length){index=(index+1)%texts.length;draw();}};
- }
- $('ajSalesText').onclick=()=>{index=0;draw();window.setTimeout(()=>$('ajMaterials').scrollIntoView({block:'start'}),100);};
  btn('ajRefresh').onclick=async()=>{
   const b=btn('ajRefresh');b.disabled=true;b.setAttribute('aria-busy','true');
   try{if(!$('aj-jaringan').hidden)await network(true);else await refresh();}finally{b.disabled=false;b.removeAttribute('aria-busy');}
  };
  return (a:Summary)=>{
-  state=a;ready=true;
+  ready=true;
   dirty=$('aj-jaringan').hidden;
   if(!dirty)void network(true);
   $('ajName').textContent=a.member_name||'';
@@ -203,12 +179,10 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
   btn('copyCode').onclick=()=>void copy(a.coupon,$('couponCode'));
   btn('copyLink').disabled=!a.ready;
   $('affiliateLink').textContent=a.ready?a.link:a.active?'Buka Atur kupon dan pilih kupon induk aktif.':'Link jualan belum aktif.';
-  $('ajSalesText').hidden=!a.ready;
-  btn('copyLink').onclick=()=>{index=0;draw();void copy(a.link,$('affiliateLink'));};
+  btn('copyLink').onclick=()=>void copy(a.link,$('affiliateLink'));
   for(const [target,b] of editors){b.hidden=!a.active;toggle(target,b,false);}
   if(a.active)$('affiliateNotice').textContent='';
   $('affiliateEligibility').hidden=!a.active;
   $('affiliateTerms').hidden=!a.active;
-  draw();
  };
 }
