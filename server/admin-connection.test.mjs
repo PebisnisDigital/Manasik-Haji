@@ -45,15 +45,20 @@ test('login distinguishes connectivity, invalid credentials and health without r
  assert.deepEqual(health.value,{ok:true});
 });
 
-// Preview-only transport check. No accounts or credentials.
+// Run solely on the QA branch. Verify the deployed relay rejects a reserved
+// non-account and never returns a session. No live credentials.
 if(process.env.VERCEL_ENV==='preview'){
- const {VITE_SUPABASE_URL:base,VITE_SUPABASE_PUBLISHABLE_KEY:apikey}=process.env;
- if(!base||!apikey)console.log('Admin transport: preview not configured');
- else if(/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(base)){
-  try{
-   const r=await fetch(base.replace(/\/$/,'')+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey,'Content-Type':'application/json'},body:'{}',redirect:'error',signal:AbortSignal.timeout(10000)});
-   const raw=await r.text();let decoded=false;try{JSON.parse(raw);decoded=true}catch{}
-   console.log('Admin transport:',r.status,r.headers.get('content-type'),decoded?'json':'non-json',r.headers.get('cf-mitigated'),/cloudflare/i.test(raw)?'cf':'',/rate limit/i.test(raw)?'limit':'');
-  }catch{ console.log('Admin transport: unavailable'); }
- }
+ test('production admin transport rejects a synthetic non-account',async()=>{
+  const origin='https://autojualan.biz.id';
+  const res=await fetch(origin+'/api/registration/admin-connection',{
+   method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},
+   body:JSON.stringify({path:'/auth/v1/token?grant_type=password',data:{email:'qa-admin@example.invalid',password:'fixture'}}),
+   signal:AbortSignal.timeout(20000),redirect:'error'
+  });
+  const data=await res.json().catch(()=>null);
+  console.log('Admin transport:',res.status,data?.message==='Email atau password tidak cocok.'?'expected rejection':'unexpected',data?.message?.match(/kode [0-9]+/)?.[0]??'');
+  assert.equal(res.status,400);
+  assert.ok(data?.message==='Email atau password tidak cocok.');
+  assert.ok(!data?.access_token);
+ });
 }
