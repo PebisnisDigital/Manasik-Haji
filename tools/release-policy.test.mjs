@@ -338,7 +338,9 @@ test('Contest is managed under Member and legacy KULWA stays in the archive',()=
  for(const id of ['kulwa-archive','kulwa-peserta','materikulwa'])assert.match(html,new RegExp('id="'+id+'"'));
  for(const id of ['kulwa-archive','kulwa-peserta','materikulwa'])assert.match(html,new RegExp('data-kulwa-nav="'+id+'"'));
  assert.doesNotMatch(nav,/data-admin-nav="(?:kulwa-archive|kulwa-peserta|materikulwa)"/);
- const other=html.match(/<section id="settings"[\s\S]*?<\/section>/)?.[0]||'';
+ // The settings menu contains multiple nested sections.
+ const other=html.match(/<div id="settingsMenu">[\s\S]*?(?=<section id="paymentSettings")/)?.[0]||'';
+ assert.match(other,/<details class="settingsMore">[\s\S]*?href="#kulwa-archive"[\s\S]*?<\/details>/);
  assert.ok(!other.includes('href="#kulwa"'));assert.ok(!other.includes('href="#materikulwa"'));assert.ok(other.includes('href="#kulwa-archive"'));
  for(const id of ['kulwaAdminForm','kulwaAdminLeads','hostKitFrame'])assert.equal(html.split('id="'+id+'"').length,2);
 });
