@@ -307,14 +307,15 @@ body.contestAffiliateDashboard #ajDailyMission input[type=checkbox]{appearance:a
 body.contestAffiliateDashboard #ajDailyMission input:checked+span{text-decoration:line-through;color:var(--quiet)}
 body.contestAffiliateDashboard .ajUpgradeOffer{overflow:hidden}
 body.contestAffiliateDashboard .ajUpgradeOffer h2{font-size:18px;margin:0 0 9px}
-body.contestAffiliateDashboard .ajCompare{table-layout:fixed;width:100%;border-collapse:separate;border-spacing:0;border:1px solid #e0e0dc;border-radius:10px;overflow:hidden;font-size:13px;line-height:1.4;background:#fff}
-body.contestAffiliateDashboard .ajCompare th,body.contestAffiliateDashboard .ajCompare td{width:50%;padding:10px 7px;text-align:center;vertical-align:middle;overflow-wrap:anywhere;border-bottom:1px solid #e7e7e2}
-body.contestAffiliateDashboard .ajCompare th{background:#f2f2ef;color:#171717;font-size:13px;font-weight:800}
-body.contestAffiliateDashboard .ajCompare th:nth-child(2){background:#171717;color:#ffea00}
-body.contestAffiliateDashboard .ajCompare td:nth-child(2){background:#fffbe0;color:#171717;font-weight:650;border-left:1px solid #e7e7e2}
-body.contestAffiliateDashboard .ajCompare tr:last-child td{border-bottom:0}
-body.contestAffiliateDashboard .ajCompare td strong{display:block;font-weight:900;font-size:30px;letter-spacing:-.04em;line-height:1.05;color:#171717}
-body.contestAffiliateDashboard .ajCompare td span{display:block;font-size:12px;font-weight:650;margin-top:4px}
+body.contestAffiliateDashboard .ajCompare{width:100%;min-width:0;box-sizing:border-box;border:1px solid #e0e0dc;border-radius:10px;overflow:hidden;font-size:13px;line-height:1.4;background:#fff}
+body.contestAffiliateDashboard .ajCompareRow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-width:0}
+body.contestAffiliateDashboard .ajCompareRow>div{display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:0;box-sizing:border-box;padding:10px 7px;text-align:center;overflow-wrap:anywhere;border-bottom:1px solid #e7e7e2}
+body.contestAffiliateDashboard .ajCompareHead>div{background:#f2f2ef;color:#171717;font-size:13px;font-weight:800}
+body.contestAffiliateDashboard .ajCompareHead>div:nth-child(2){background:#171717;color:#ffea00}
+body.contestAffiliateDashboard .ajCompareRow:not(.ajCompareHead)>div:nth-child(2){background:#fffbe0;color:#171717;font-weight:650;border-left:1px solid #e7e7e2}
+body.contestAffiliateDashboard .ajCompareRow:last-child>div{border-bottom:0}
+body.contestAffiliateDashboard .ajCompareRow strong{display:block;font-weight:900;font-size:30px;letter-spacing:-.04em;line-height:1.05;color:#171717}
+body.contestAffiliateDashboard .ajCompareRow span{display:block;font-size:12px;font-weight:650;margin-top:4px}
 body.contestAffiliateDashboard .ajUpgradePitch{margin-top:12px;padding:12px;background:#171717;border-radius:10px;color:white}
 body.contestAffiliateDashboard .ajUpgradePitch h3{font-size:17px;line-height:1.25;color:#ffea00;font-weight:850;margin:0 0 6px}
 body.contestAffiliateDashboard .ajUpgradePitch p{font-size:14px;line-height:1.45;color:#fff;margin:0 0 12px}

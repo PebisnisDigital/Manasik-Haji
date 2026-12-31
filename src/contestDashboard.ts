@@ -85,14 +85,12 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
   <div id="ajWorkMotion"></div>
   <section class="ajCard ajUpgradeOffer" aria-label="Perbandingan Affiliate Gratis dan Autojualan">
    <h2>Pilih cara jualanmu</h2>
-   <table class="ajCompare">
-    <thead><tr><th scope="col">Affiliate Gratis</th><th scope="col">AUTOJUALAN</th></tr></thead>
-    <tbody>
-     <tr><td>Ngonten sendiri</td><td>Tim bantu siapkan konten</td></tr>
-     <tr><td>Posting sendiri</td><td>Konten terjadwal</td></tr>
-     <tr><td><strong id="ajCompareFreeRate">30%</strong><span>Komisi</span></td><td><strong>50%</strong><span>Komisi</span></td></tr>
-    </tbody>
-   </table>
+   <div class="ajCompare" role="table" aria-label="Perbandingan cara berjualan">
+    <div class="ajCompareRow ajCompareHead" role="row"><div role="columnheader">Affiliate Gratis</div><div role="columnheader">AUTOJUALAN</div></div>
+    <div class="ajCompareRow" role="row"><div role="cell">Ngonten sendiri</div><div role="cell">Tim bantu siapkan konten</div></div>
+    <div class="ajCompareRow" role="row"><div role="cell">Posting sendiri</div><div role="cell">Konten terjadwal</div></div>
+    <div class="ajCompareRow" role="row"><div role="cell"><strong id="ajCompareFreeRate">30%</strong><span>Komisi</span></div><div role="cell"><strong>50%</strong><span>Komisi</span></div></div>
+   </div>
    <div class="ajUpgradePitch"><h3>Capek harus ngonten dan jualan setiap hari?</h3><p>Hubungkan akun sosmedmu dan aktifkan AUTOJUALAN. Tim kami bantu urus konten serta promosinya.</p>
     <a class="ajUpgradeCta" href="https://autojualan.biz.id/" target="_top">UPGRADE KE AUTOJUALAN</a>
    </div>
