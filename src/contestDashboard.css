@@ -313,12 +313,15 @@ body.contestAffiliateDashboard .ajCompareHead>div:nth-child(3){background:#17171
 body.contestAffiliateDashboard .ajCompareRow:not(.ajCompareHead)>div:nth-child(2){border-left:1px solid #e7e7e2}
 body.contestAffiliateDashboard .ajCompareRow:not(.ajCompareHead)>div:nth-child(3){background:#fffbe0;border-left:1px solid #e7e7e2}
 body.contestAffiliateDashboard .ajCompareRow:last-child>div{border-bottom:0}
-body.contestAffiliateDashboard .ajCompareHead strong{display:block;font-weight:900;font-size:clamp(18px,4.4vw,30px);letter-spacing:-.04em;line-height:1.1;color:inherit;margin-top:4px}
+body.contestAffiliateDashboard .ajCompareRate{display:block;font-weight:900;font-size:clamp(18px,4.4vw,30px);letter-spacing:-.04em;line-height:1.1;color:#171717}
 body.contestAffiliateDashboard .ajCompareMark{display:block;font-size:21px;font-weight:900;line-height:1}
 body.contestAffiliateDashboard .ajCompareMark.is-yes{color:#12703c}
 body.contestAffiliateDashboard .ajCompareMark.is-no{color:#b42318}
 body.contestAffiliateDashboard .ajUpgradePitch{margin-top:0;padding:12px;background:#171717;border-radius:10px;color:white}
-body.contestAffiliateDashboard .ajBoard .ajPassiveHeadline{font-size:clamp(24px,5vw,34px);line-height:1.12;letter-spacing:-.04em;color:#171717;font-weight:900;margin:0 0 14px}
+body.contestAffiliateDashboard .ajBoard .ajPassiveHeadline{font-size:clamp(23px,5vw,34px);line-height:1.23;letter-spacing:-.035em;color:#fff;font-weight:900;margin:0 0 18px}
+body.contestAffiliateDashboard .ajBoard .ajPassiveHeadline span{display:block;margin-top:8px;color:#ffea00;font-size:1.12em}
+body.contestAffiliateDashboard .ajUpgradePitch .ajPassiveSolution{font-size:clamp(19px,3.7vw,25px);line-height:1.35;color:#fff;font-weight:700;margin:0 0 20px}
+body.contestAffiliateDashboard .ajUpgradePitch .ajPassiveSolution strong{color:#ffea00}
 body.contestAffiliateDashboard .ajUpgradePitch .ajCompare{margin:0 0 12px;color:#171717}
 body.contestAffiliateDashboard .ajUpgradePitch p{font-size:clamp(16px,3vw,20px);line-height:1.5;color:#fff;margin:0 0 16px}
 body.contestAffiliateDashboard .ajUpgradePitch .ajCompareIntro{margin:0 0 10px;color:#ffea00;font-size:15px}

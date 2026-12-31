@@ -4,7 +4,6 @@ import {mountDirectReferrals} from './directReferrals.ts';
 import {logoutButton} from './memberLogout.ts';
 import './contestDashboard.css';
 import {mountContestWorkMotion} from './contestWorkMotion.ts';
-import {mountPassiveCarousel} from './contestPassiveCarousel.ts';
 
 type Summary={
  member_name?:string;referrals:number;paid_referrals:number;contest_invited?:number;
@@ -66,12 +65,12 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
  </section>
  <section id="aj-tugas" class="ajScreen" aria-label="Passive Income" hidden>
   <section class="ajCard ajUpgradeOffer" aria-label="Perbandingan Affiliate Gratis dan Autojualan">
-   <h2 class="ajPassiveHeadline">Kalau Mau Dijadikan Passive Income, Begini Caranya?</h2>
-   <div id="ajPassiveCarousel"></div>
    <div class="ajUpgradePitch">
-    <p class="ajCompareIntro"><strong>Ini perbedaan Affiliate 30% dan 50%.</strong></p>
+    <h2 class="ajPassiveHeadline">Kalau Sibuk<br>Kalau Gak Bisa Jualan<br>Kalau Gak Bisa Ngonten<br><span>Tapi Tetep Pengen Cuan</span></h2>
+    <p class="ajPassiveSolution">Biar semuanya dikerjakan sama tim <strong>AUTOJUALAN</strong> saja.</p>
+    <p class="ajCompareIntro"><strong>Ini perbedaannya, jualan sendiri sama ditangani tim AUTOJUALAN.</strong></p>
     <div class="ajCompare" role="table" aria-label="Perbandingan cara berjualan">
-     <div class="ajCompareRow ajCompareHead" role="row"><div role="columnheader">Fitur</div><div role="columnheader">Affiliate<strong id="ajCompareFreeRate">30%</strong></div><div role="columnheader">Affiliate<strong>50%</strong></div></div>
+     <div class="ajCompareRow ajCompareHead" role="row"><div role="columnheader">Fitur</div><div role="columnheader">Jualan Sendiri</div><div role="columnheader">Jualan Diurus Tim</div></div>
      <div class="ajCompareRow" role="row"><div role="rowheader">Link dan kupon afiliasi</div><div role="cell"><span class="ajCompareMark is-yes" role="img" aria-label="Tersedia">✓</span></div><div role="cell"><span class="ajCompareMark is-yes" role="img" aria-label="Tersedia">✓</span></div></div>
      <div class="ajCompareRow" role="row"><div role="rowheader">Pantau jaringan, komisi &amp; pencairan</div><div role="cell"><span class="ajCompareMark is-yes" role="img" aria-label="Tersedia">✓</span></div><div role="cell"><span class="ajCompareMark is-yes" role="img" aria-label="Tersedia">✓</span></div></div>
      <div class="ajCompareRow" role="row"><div role="rowheader">Konten dibuat oleh tim</div><div role="cell"><span class="ajCompareMark is-no" role="img" aria-label="Tidak tersedia">X</span></div><div role="cell"><span class="ajCompareMark is-yes" role="img" aria-label="Tersedia">✓</span></div></div>
@@ -81,7 +80,7 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
      <div class="ajCompareRow" role="row"><div role="rowheader">Game Manasik Haji 3D</div><div role="cell"><span class="ajCompareMark is-no" role="img" aria-label="Tidak tersedia">X</span></div><div role="cell"><span class="ajCompareMark is-yes" role="img" aria-label="Tersedia">✓</span></div></div>
      <div class="ajCompareRow" role="row"><div role="rowheader">27 e-book bisnis, marketing &amp; AI</div><div role="cell"><span class="ajCompareMark is-no" role="img" aria-label="Tidak tersedia">X</span></div><div role="cell"><span class="ajCompareMark is-yes" role="img" aria-label="Tersedia">✓</span></div></div>
      <div class="ajCompareRow" role="row"><div role="rowheader"><b>8 Bonus Kelas AI</b><ul class="ajCompareClasses"><li>Cek promo resmi ChatGPT Plus</li><li>Bikin karyawan AI dengan ChatGPT</li><li>Bikin web membership &amp; pembayaran otomatis</li><li>AI bantu baca &amp; balas email</li><li>AI bantu ngonten setiap hari</li><li>AI bantu kirim berita harian</li><li>Bikin gambar promosi dengan AI</li><li>Ubah artikel jadi carousel Instagram</li></ul></div><div role="cell"><span class="ajCompareMark is-no" role="img" aria-label="Tidak tersedia">X</span></div><div role="cell"><span class="ajCompareMark is-yes" role="img" aria-label="Tersedia">✓</span></div></div>
-     <div class="ajCompareRow" role="row"><div role="rowheader">Komisi penjualan lunas</div><div role="cell"><span class="ajCompareMark is-yes" role="img" aria-label="Tersedia">✓</span></div><div role="cell"><span class="ajCompareMark is-yes" role="img" aria-label="Tersedia">✓</span></div></div>
+     <div class="ajCompareRow" role="row"><div role="rowheader">Komisi penjualan lunas</div><div role="cell"><strong class="ajCompareRate" id="ajCompareFreeRate">30%</strong></div><div role="cell"><strong class="ajCompareRate">50%</strong></div></div>
     </div>
     <a class="ajUpgradeCta" href="https://autojualan.biz.id/" target="_top">UPGRADE KE AUTOJUALAN</a>
    </div>
@@ -109,7 +108,6 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
  </section>`;
  data.prepend(group);
  const motion=mountContestWorkMotion($('ajWorkMotion'));
- const passiveCarousel=mountPassiveCarousel($('ajPassiveCarousel'));
  const help=memberHelp(false,topic=>{
   location.hash=topic==='commission'?'komisi':topic==='manual'?'promosi':'link';
   if(topic==='access'){
@@ -143,7 +141,6 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
    else links[i].removeAttribute('aria-current');
   });
   motion.setVisible(current.id==='promosi');
-  passiveCarousel.setVisible(current.id==='tugas');
   $('ajRefresh').hidden=current.id==='tugas';
   if(ready&&current.id==='jaringan'){void network(dirty);dirty=false;}
   heading.textContent=current.title;
