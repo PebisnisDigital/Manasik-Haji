@@ -1,12 +1,16 @@
 import './contestWorkMotion.css';
 
 const routes=[
- 'M267 52 C318 58 347 87 350 123',
+ 'M267 52 C318 58 347 83 350 111',
  'M356 259 C344 298 319 320 267 329',
  'M153 329 C101 316 78 297 65 259',
- 'M70 123 C73 87 102 58 153 52'
+ 'M70 111 C73 83 102 58 153 52'
 ];
-const arrows=routes.map((d,i)=>'<g class="ajCycleArrow" style="--phase:'+i+'"><path class="ajCycleTrack" d="'+d+'" marker-end="url(#ajCycleHead)"/><path class="ajCycleFlow" d="'+d+'"/></g>').join('');
+const arrows=routes.map((d,i)=>{
+ const begin=(i*2.2).toFixed(1)+'s';
+ return '<g class="ajCycleArrow" style="--phase:'+i+'"><path class="ajCycleTrack" d="'+d+'" marker-end="url(#ajCycleHead)"/><path class="ajCycleFlow" d="'+d+'"/><g class="ajCycleTracer" opacity="0"><circle r="9" fill="#ffea00" stroke="#171717" stroke-width="3"/><circle r="3" fill="#171717"/><animateMotion path="'+d+'" begin="'+begin+'" dur="8.8s" keyPoints="0;1;1" keyTimes="0;0.25;1" calcMode="linear" repeatCount="indefinite"/><animate attributeName="opacity" begin="'+begin+'" dur="8.8s" values="0;1;1;0;0" keyTimes="0;0.015;0.23;0.25;1" repeatCount="indefinite"/></g></g>';
+}).join('');
+const badge=(x:number,y:number,n:number)=>'<g class="ajCycleStep" transform="translate('+x+' '+y+')"><rect class="ajCycleBadge" x="-47" y="-11" width="94" height="22" rx="10" fill="#ffea00" stroke="#171717" stroke-width="1.3"/><text class="ajCycleStepText" text-anchor="middle" y="5">Langkah '+n+'</text></g>';
 const svg=`<svg class="ajCycleSvg" viewBox="0 0 420 390" xmlns="http://www.w3.org/2000/svg" role="group" aria-labelledby="ajCycleTitle ajCycleDescription">
  <title id="ajCycleTitle">Siklus penjualan AUTOJUALAN</title><desc id="ajCycleDescription">Salin link afiliasi, promosikan AUTOJUALAN, pembeli melunasi pembayaran, terima komisi, lalu ulangi promosi.</desc>
  <defs><marker id="ajCycleHead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.1" markerHeight="3.1" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#171717"/></marker></defs>
@@ -17,7 +21,8 @@ const svg=`<svg class="ajCycleSvg" viewBox="0 0 420 390" xmlns="http://www.w3.or
   <text x="210" y="207" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">Ulangi setiap hari</text>
  </g>
  <a href="#link" class="ajCycleNode" aria-label="Salin link afiliasi" style="--phase:0">
-  <g transform="translate(210 48)">
+  ${badge(210,14,1)}
+  <g transform="translate(210 58)">
    <g class="ajCycleIcon">
     <rect x="-38" y="-32" width="76" height="50" rx="5" fill="#171717"/>
     <rect x="-33" y="-27" width="66" height="40" rx="2" fill="#fff"/>
@@ -27,10 +32,11 @@ const svg=`<svg class="ajCycleSvg" viewBox="0 0 420 390" xmlns="http://www.w3.or
     <path d="M-12 24h24" stroke="#171717" stroke-width="2" stroke-linecap="round"/>
    </g>
   </g>
-  <text class="ajCycleLabel" x="210" y="101">Salin link</text>
-  <text class="ajCycleLabel" x="210" y="121">afiliasi</text>
+  <text class="ajCycleLabel" x="210" y="111">Salin link</text>
+  <text class="ajCycleLabel" x="210" y="131">afiliasi</text>
  </a>
  <a href="#ajMaterials" id="ajCyclePromo" class="ajCycleNode" aria-label="Promosikan AUTOJUALAN, lihat contoh konten" style="--phase:1">
+  ${badge(350,131,2)}
   <g transform="translate(350 175)">
    <g class="ajCycleIcon">
     <path d="M-29 -13l37-11v48L-29 13Z" fill="#ffea00" stroke="#171717" stroke-width="3" stroke-linejoin="round"/>
@@ -44,6 +50,7 @@ const svg=`<svg class="ajCycleSvg" viewBox="0 0 420 390" xmlns="http://www.w3.or
   <text class="ajCycleLabel ajCycleSmallLabel" x="350" y="247">AUTOJUALAN</text>
  </a>
  <a href="#jaringan" class="ajCycleNode" aria-label="Pembeli mendaftar dan melunasi pembayaran, cek Jaringan" style="--phase:2">
+  ${badge(210,258,3)}
   <g transform="translate(210 307)">
    <g class="ajCycleIcon">
     <rect x="-43" y="-32" width="86" height="50" rx="5" fill="#171717"/>
@@ -58,6 +65,7 @@ const svg=`<svg class="ajCycleSvg" viewBox="0 0 420 390" xmlns="http://www.w3.or
   <text class="ajCycleLabel" x="210" y="377">dan lunas</text>
  </a>
  <a href="#komisi" class="ajCycleNode" aria-label="Terima komisi, cek Komisi" style="--phase:3" id="ajCycleCommissionLink">
+  ${badge(70,131,4)}
   <g transform="translate(70 174)">
    <g class="ajCycleIcon">
     <rect x="-36" y="-23" width="66" height="38" rx="4" fill="#ffea00" stroke="#171717" stroke-width="3"/>
@@ -81,6 +89,7 @@ export function mountContestWorkMotion(host:HTMLElement){
  </div>`;
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
  const toggle=host.querySelector<HTMLButtonElement>('#ajCycleToggle')!;
+ const canvas=host.querySelector<SVGSVGElement>('.ajCycleSvg')!;
  const rateLabel=host.querySelector<SVGTextElement>('#ajCycleRate')!;
  const example=host.querySelector<HTMLElement>('#ajCycleExample')!;
  const desc=host.querySelector<SVGDescElement>('#ajCycleDescription')!;
@@ -88,6 +97,7 @@ export function mountContestWorkMotion(host:HTMLElement){
  function sync(){
   const active=visible&&inView&&!document.hidden&&!paused&&!reduced.matches;
   host.classList.toggle('ajCyclePlaying',active);
+  if(active)canvas.unpauseAnimations?.();else canvas.pauseAnimations?.();
   toggle.hidden=reduced.matches;
   toggle.textContent=paused?'Putar animasi':'Jeda animasi';
   toggle.setAttribute('aria-pressed',String(paused));
