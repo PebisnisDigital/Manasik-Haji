@@ -124,18 +124,21 @@ test('free dashboard exposes only the Autojualan sales link and sales promotion'
 
 
 
-test('Cara Kerja animates the free affiliate sales flow and preserves copy tools',()=>{
+test('Cara Kerja shows a continuously repeating sales cycle and preserves copy tools',()=>{
  const dashboard=readFileSync(new URL('../src/contestDashboard.ts',import.meta.url),'utf8');
  const motion=readFileSync(new URL('../src/contestWorkMotion.ts',import.meta.url),'utf8');
+ const css=readFileSync(new URL('../src/contestWorkMotion.css',import.meta.url),'utf8');
  const page=readFileSync(new URL('../src/affiliatePage.ts',import.meta.url),'utf8');
- const steps=['Salin link jualan','Salin contoh konten jualan','Posting ke sosmed','Ada orang beli AUTOJUALAN','Terima komisi'];
- let last=-1;for(const step of steps){const pos=motion.indexOf("title:'"+step+"'");assert.ok(pos>last,step);last=pos;}
+ for(const label of ['Salin link afiliasi','Promosikan AUTOJUALAN','Orang membeli','Dapat komisi','Ulangi setiap hari'])assert.ok(motion.includes(label),label);
+ assert.match(motion,/viewBox="0 0 420 390"/);
+ assert.match(motion,/href="#link"/);
+ assert.match(motion,/href="#jaringan"/);
+ assert.match(motion,/href="#komisi"/);
  assert.match(dashboard,/id="ajCopy"/);
- assert.match(dashboard,/mountContestWorkMotion/);
  assert.match(dashboard,/motion\.setRate\(a\.commission_percent\)/);
  assert.match(page,/commission_percent:a\.commission_percent/);
  assert.match(motion,/pembayaran pembeli terverifikasi/);
- assert.match(motion,/prefers-reduced-motion/);
- assert.match(motion,/link:'#jaringan'/);
- assert.match(motion,/link:'#komisi'/);
+ assert.match(css,/ajCycleFlow 1\.1s linear infinite/);
+ assert.match(css,/prefers-reduced-motion/);
+ assert.doesNotMatch(motion,/data-motion-step/);
 });
