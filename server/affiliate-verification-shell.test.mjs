@@ -173,7 +173,13 @@ test('free affiliate has a dedicated Tugas tab and no mission checklist in Link'
  assert.match(tasks,/Buat konten jualan/);
  assert.match(tasks,/Posting dan bagikan link/);
  assert.match(tasks,/Follow up calon pembeli/);
- assert.match(tasks,/Affiliate Gratis/);
+ assert.match(tasks,/role="columnheader">Fitur<\/div>/);
+ assert.match(tasks,/role="columnheader">Affiliate<strong id="ajCompareFreeRate">30%/);
+ assert.match(tasks,/role="columnheader">Affiliate<strong>50%/);
+ assert.equal((tasks.match(/role="rowheader"/g)||[]).length,10);
+ assert.equal((tasks.match(/class="ajCompareMark is-no"/g)||[]).length,7);
+ assert.equal((tasks.match(/class="ajCompareMark is-yes"/g)||[]).length,13);
+ assert.match(css,/grid-template-columns:minmax\(0,2fr\) repeat\(2,minmax\(0,1fr\)\)/);
  assert.match(tasks,/Kalau Sibuk Tapi Pengen Cuan \?/);
  assert.match(tasks,/27 e-book bisnis/);
  assert.match(tasks,/Game Manasik Haji 3D/);
