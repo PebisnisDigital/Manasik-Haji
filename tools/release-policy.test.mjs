@@ -777,10 +777,14 @@ test('official member area preserves authentication; old route is retired, Magic
  }
 });
 
-test('admin frame shares landing page width and preserves its dark theme at build',()=>{
+test('admin frame uses a wider workspace and preserves its dark theme at build',()=>{
  const css=fs.readFileSync(new URL('../src/admin.css',import.meta.url),'utf8');
  const brand=fs.readFileSync(new URL('../hajjiBrand.ts',import.meta.url),'utf8');
- assert.match(css,/--aj-admin-width:1120px/);
+ assert.match(css,/--aj-admin-width:1440px/);
+ const shared=fs.readFileSync(new URL('../src/typography/readable.css',import.meta.url),'utf8');
+ assert.doesNotMatch(shared,/\.hajjiAdmin\b/);
+ assert.match(shared,/\.affiliateDashboard/);
+ assert.match(css,/body\.hajjiAdmin\{font-size:13px/);
  assert.match(css,/font-family:AJAdminText/);
  assert.ok(css.includes('/* AUTOJUALAN black, white and yellow admin theme'));
  assert.ok(brand.includes("code.indexOf('/* AUTOJUALAN black, white and yellow admin theme')"));
@@ -791,6 +795,12 @@ test('compact admin hides redundant decor but retains important operational labe
  assert.doesNotMatch(html,/<div class="overline">(?:PUSAT KENDALI|PROGRAM AFFILIATE|LANDING PAGE|AUTOJUALAN MARKETING CENTER)<\/div>/);
  for(const id of ['ticketReload','ticketSettings','qrisSettings','referralSettings','autoCapacity','proofForm','kulwaAdminForm','hostKitFrame','bonusReload','lastSync'])assert.ok(html.includes('id="'+id+'"'),id);
  assert.match(html,/Sandbox tidak mengaktifkan tiket berbayar/);
+ assert.doesNotMatch(html,/Buka website ↗/);
+ const settings=html.split('id="settingsMenu"')[1].split('id="paymentSettings"')[0];
+ const [main,more]=settings.split('<details class="settingsMore">');
+ assert.match(main,/#settings\?section=payments/);
+ assert.match(more,/#hajji-bonus/);
+ assert.match(more,/#kulwa-archive/);
  assert.match(html,/Izin publikasi sudah diperoleh dan data sensitif sudah disamarkan/);
 });
 

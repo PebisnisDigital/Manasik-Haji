@@ -594,7 +594,7 @@ body.hajjiAdmin{
    Preserve all existing views and the private member/game styles. */
 @font-face{font-family:AJAdminText;src:url('../landing/autojualan/public/_next/static/media/be6419ffe34f1ed7-s.p.woff2') format('woff2');font-weight:400 800;font-style:normal;font-display:swap}
 body.hajjiAdmin{
- --aj-admin-width:1120px;--aj-admin-gutter:16px;
+ --aj-admin-width:1440px;--aj-admin-gutter:16px;
  width:100%;max-width:var(--aj-admin-width);margin-inline:auto;
  font-family:AJAdminText,system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
  font-size:14px;line-height:1.55;
@@ -627,7 +627,7 @@ body.hajjiAdmin{
 .hajjiAdmin :is(.ticketActions,.autoActions,.sectionHead,.payBankActions) button{max-width:100%;white-space:normal}
 .hajjiAdmin .adminBottomNav a{font-weight:700}
 @media(min-width:1000px){
- .hajjiAdmin #console:not([hidden]){grid-template-columns:180px minmax(0,1fr);column-gap:14px;padding:10px var(--aj-admin-gutter) 32px}
+ .hajjiAdmin #console:not([hidden]){grid-template-columns:156px minmax(0,1fr);column-gap:14px;padding:10px var(--aj-admin-gutter) 32px}
  .hajjiAdmin #console>.adminBottomNav{top:84px;min-height:0;max-height:calc(100dvh - 100px);padding:14px 9px;gap:5px}
  .hajjiAdmin .adminBottomNav a{padding:10px 9px;gap:9px;min-height:44px}
  .hajjiAdmin .adminBottomNav a span{font-size:12px;white-space:normal;overflow-wrap:anywhere}
@@ -674,10 +674,10 @@ body.hajjiAdmin{
 /* Compact operational view: less decoration, consistent readable type, no
    changes to the fields, actions, status messages or authorization. */
 body.hajjiAdmin{font-size:13px;line-height:1.45}
-.hajjiAdmin .adminTop{padding-block:9px;gap:10px}
-.hajjiAdmin .adminTop .brand{display:block;min-height:48px;height:48px;width:140px;min-width:140px;background-size:140px auto;background-position:left center}
-.hajjiAdmin h1,.hajjiAdmin .adminOverviewHeader h1{font-size:clamp(21px,2.2vw,26px);line-height:1.2;margin:0 0 4px}
-.hajjiAdmin h2,.hajjiAdmin .adminSectionTitle{font-size:clamp(16px,1.7vw,19px);line-height:1.25;margin:0 0 8px}
+.hajjiAdmin .adminTop{padding-block:6px;gap:10px}
+.hajjiAdmin .adminTop .brand{display:block;min-height:40px;height:40px;width:114px;min-width:114px;background-size:114px auto;background-position:left center}
+.hajjiAdmin h1,.hajjiAdmin .adminOverviewHeader h1{font-size:clamp(19px,2vw,22px);line-height:1.2;margin:0 0 4px}
+.hajjiAdmin h2,.hajjiAdmin .adminSectionTitle{font-size:16px;line-height:1.25;margin:0 0 8px}
 .hajjiAdmin h3,.hajjiAdmin .autoAdmin .autoBankHeader h3{font-size:14px;line-height:1.35}
 .hajjiAdmin p,.hajjiAdmin .muted{font-size:13px;line-height:1.45}
 .hajjiAdmin p{margin:4px 0}
@@ -691,7 +691,7 @@ body.hajjiAdmin{font-size:13px;line-height:1.45}
 .hajjiAdmin .stats,.hajjiAdmin .memberSummary{gap:8px;margin-bottom:9px}
 .hajjiAdmin .stats article,.hajjiAdmin .memberSummary article{padding:11px;gap:5px;border-radius:12px}
 .hajjiAdmin .stats span,.hajjiAdmin .memberSummary span{font-size:12px}
-.hajjiAdmin .stats strong,.hajjiAdmin .number{font-size:clamp(20px,2vw,24px)}
+.hajjiAdmin .stats strong,.hajjiAdmin .number,.hajjiAdmin .memberSummary strong{font-size:clamp(17px,1.7vw,20px)}
 .hajjiAdmin .metricSymbol{width:30px;height:30px;border-radius:8px}
 .hajjiAdmin .metricSymbol svg{width:16px;height:16px}
 .hajjiAdmin .revenue{padding:15px;gap:6px;border-radius:12px}
@@ -724,9 +724,15 @@ body.hajjiAdmin{font-size:13px;line-height:1.45}
 .hajjiAdmin #console>.adminBottomNav::before{content:none}
 @media(min-width:1000px){
  .hajjiAdmin #console:not([hidden]){column-gap:12px;padding-top:6px}
- .hajjiAdmin #console>.adminBottomNav{top:72px;padding:8px;gap:4px}
- .hajjiAdmin #console>.adminBottomNav a{padding:9px 8px}
- .hajjiAdmin #console>.workspace{padding:15px}
+ .hajjiAdmin #console>.adminBottomNav{top:64px;padding:6px;gap:3px;border-radius:12px}
+ .hajjiAdmin #console>.adminBottomNav a{padding:8px 10px;min-height:38px;border-radius:8px;gap:9px}
+ .hajjiAdmin #console>.adminBottomNav a span{font-size:13px}
+ .hajjiAdmin #console>.adminBottomNav a svg{width:17px;height:17px}
+ .hajjiAdmin #console>.adminBottomNav a:last-child{margin-top:0}
+ .hajjiAdmin #console>.adminBottomNav a:not([aria-current=page]):hover{background:var(--admin-raised)}
+ .hajjiAdmin .adminOverviewHeader .overviewRefresh{display:flex;flex-direction:row-reverse;align-items:center;gap:10px}
+ .hajjiAdmin .adminOverviewHeader,.hajjiAdmin .sectionHead{margin-bottom:6px}
+ .hajjiAdmin #console>.workspace{padding:16px;border-radius:12px}
  .hajjiAdmin #overview{gap:10px}
  .hajjiAdmin #overview>.revenue{min-height:145px}
  .hajjiAdmin #overview>.ticketStats{gap:8px}
@@ -754,9 +760,8 @@ body.hajjiAdmin{font-size:13px;line-height:1.45}
 .hajjiAdmin .workspace>[data-admin-page][hidden],
 .hajjiAdmin [hidden]{display:none!important}
 .hajjiAdmin .adminActionGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 20px}
-.hajjiAdmin .adminActionGrid>a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;border:1px solid var(--admin-border,#393939);background:var(--admin-field,#1c1c1c);border-radius:12px;padding:16px;text-decoration:none;color:var(--admin-text,#f7f5f0);min-height:75px}
-.hajjiAdmin .adminActionGrid>a strong{font-size:15px;line-height:1.3}
-.hajjiAdmin .adminActionGrid>a small{color:var(--admin-muted,#c1c0b9);grid-row:2;font-size:12px;line-height:1.4}
+.hajjiAdmin .adminActionGrid>a{display:flex;justify-content:space-between;gap:10px;align-items:center;border:1px solid var(--admin-border,#393939);background:var(--admin-field,#1c1c1c);border-radius:12px;padding:16px;text-decoration:none;color:var(--admin-text,#f7f5f0);min-height:75px}
+.hajjiAdmin .adminActionGrid>a strong{font-size:14px;line-height:1.3}
 .hajjiAdmin .adminActionGrid>a span{grid-column:2;grid-row:1/3;color:var(--admin-gold,#ffe000);font-size:24px}
 .hajjiAdmin .adminActionGrid>a:hover{border-color:var(--admin-gold,#ffe000)}
 .hajjiAdmin .adminBack{display:inline-flex;align-items:center;min-height:44px;color:var(--admin-gold,#ffe000);font-size:13px;font-weight:700;text-decoration:none}
@@ -777,7 +782,7 @@ body.hajjiAdmin{font-size:13px;line-height:1.45}
  .hajjiAdmin #console>.adminBottomNav>a svg{width:20px;height:20px}
  .hajjiAdmin #console>.adminBottomNav>a span{font-size:11px;line-height:1.15;white-space:normal;text-align:center}
  .hajjiAdmin .adminActionGrid{grid-template-columns:1fr}
- .hajjiAdmin .adminActionGrid>a{padding:13px;min-height:62px}
+ .hajjiAdmin .adminActionGrid>a{padding:11px;min-height:50px}
  .hajjiAdmin .archiveNav a{font-size:12px}
 }
 
@@ -785,5 +790,28 @@ body.hajjiAdmin{font-size:13px;line-height:1.45}
 .hajjiAdmin .adminTop #enterMemberArea[hidden]{display:none!important}
 .hajjiAdmin .adminTop #enterMemberArea:disabled{opacity:.68;cursor:wait}
 @media(max-width:540px){
- .hajjiAdmin .adminTop #enterMemberArea{order:-1;flex-basis:100%;min-height:42px;padding:8px 6px;font-size:14px}
+ .hajjiAdmin .adminTop{gap:5px;padding-inline:10px}
+ .hajjiAdmin .adminTop .brand{min-width:96px;width:96px;background-size:96px auto}
+ .hajjiAdmin .adminTop .headActions button{min-height:42px;padding:8px;font-size:12px}
+}
+
+/* Main settings and the two actions mounted by ticketAdmin share one grid. */
+.hajjiAdmin #settingsMenu .settingsLinks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:8px;margin:12px 0}
+.hajjiAdmin #settingsMenu .settingsLinks>:is(a,button){
+ display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;
+ min-width:0;width:100%;min-height:48px;margin:0;padding:10px 13px;font-size:13px;
+ line-height:1.4;font-weight:650;text-decoration:none;color:var(--admin-text);
+ background:var(--admin-field);border:1px solid var(--admin-border);border-radius:9px;
+}
+.hajjiAdmin #settingsMenu .settingsLinks>:is(a,button)::after{content:"›";color:var(--admin-gold);font-size:19px;line-height:1}
+.hajjiAdmin #settingsMenu .settingsLinks>:is(a,button):hover{border-color:var(--admin-gold);background:var(--admin-raised)}
+.hajjiAdmin .settingsMore{border-top:1px solid var(--admin-border)}
+.hajjiAdmin .settingsMore summary{padding:12px 0;cursor:pointer;font-weight:650;color:var(--admin-muted)}
+.hajjiAdmin #settingsMenu .settingsMore .settingsLinks{margin-top:0}
+@media(min-width:1000px) and (pointer:fine){
+ .hajjiAdmin .adminTop button,.hajjiAdmin #console :is(.overviewRefresh,.sectionHead,.filters,.autoTabs,.adminSegment,.rosterTools,.contestAdminActions,.contestStatusTabs,.contestAdminFilters) :is(button,select,input,a){min-height:36px;padding-block:7px}
+}
+@media(max-width:767px){
+ .hajjiAdmin #console>.adminBottomNav>a span{overflow-wrap:anywhere}
+ .hajjiAdmin #console>.adminBottomNav>a{min-width:0}
 }

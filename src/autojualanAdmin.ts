@@ -38,12 +38,18 @@ export function mountAutojualanAdmin(){
  const capDetails=el('details'),capSummary=el('summary','Kapasitas & daftar tunggu');capDetails.className='autoCapacityDisclosure';capacityHost.before(capDetails);capDetails.append(capSummary,capacityHost);
  capDetails.before(stats,tabs);stats.classList.remove('stats');stats.classList.add('autoPerformance');
  const style=el('style');style.textContent=`
- #autojualan .autoPerformance{margin:9px 0 12px;padding:13px;display:grid;gap:9px;border:1px solid var(--admin-border);border-radius:12px;background:var(--admin-field);min-width:0}
+ #autojualan .autoPerformance{margin:8px 0;padding:10px;display:grid;gap:7px;border:1px solid var(--admin-border);border-radius:12px;background:var(--admin-field);min-width:0}
  #autojualan .autoPerformance:empty{display:none}
- #autojualan .autoPerformance h3,#autojualan .autoPerformance p{margin:0}
+ #autojualan .autoPerformance p{margin:0;color:var(--admin-muted);font-size:12px}
+ @media(min-width:768px){
+  #autojualan .autoPerformance{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+  #autojualan .autoPerformance .autoActions{grid-area:1/2}
+  #autojualan .autoPerformance p{grid-column:1/-1}
+  #autojualan .autoPerformance .autoPerformanceMetrics>div{display:flex;align-items:center;gap:8px}
+ }
  #autojualan .autoPerformanceMetrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
  #autojualan .autoPerformanceMetrics>div{min-width:0;display:grid;gap:3px;padding:9px;border:1px solid var(--admin-border);border-radius:9px}
- #autojualan .autoPerformanceMetrics strong{font-size:clamp(19px,4.8vw,25px);line-height:1.1;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+ #autojualan .autoPerformanceMetrics strong{font-size:clamp(17px,2vw,20px);line-height:1.1;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
  #autojualan .autoPerformanceMetrics small{font-size:12px;line-height:1.35;color:var(--admin-muted)}
  #autojualan .autoPerformanceMetrics .needsReview{border-color:#756d14;background:#292609}#autojualan .needsReview strong{color:var(--admin-gold)}
  #autojualan .autoPerformance .autoActions{margin:0}#autojualan .autoPerformance .autoActions button{min-height:42px}
@@ -99,19 +105,20 @@ export function mountAutojualanAdmin(){
   // The existing admin snapshot contains the latest 100 campaigns, each with lifetime plan counts.
   // Never report a missing aggregate as zero, and never equate issues with failed publications only.
   const sum=(field:'issues'|'published'|'accepted')=>s.campaigns.every(c=>Number.isSafeInteger(c[field])&&c[field]!>=0)?fmt(s.campaigns.reduce((total,c)=>total+(c[field]??0),0)):'—';
-  stats.append(el('h3','Status publikasi'));
+  stats.hidden=view==='settings';
   const metrics=el('div');metrics.className='autoPerformanceMetrics';
   for(const [label,value] of [['Perlu diperiksa',sum('issues')],['Sudah terbit',sum('published')],['Diterima Repliz / terbit',sum('accepted')]]){const a=el('div');if(label==='Perlu diperiksa'&&value!=='0'&&value!=='—')a.className='needsReview';a.append(el('strong',value),el('small',label));metrics.append(a);}
-  stats.append(metrics,el('p','Seluruh jadwal dalam '+fmt(s.campaigns.length)+' campaign terbaru (maks. 100). Perlu diperiksa mencakup gagal, belum pasti, sedang kirim atau batalkan.'));
+  stats.append(metrics,el('p',fmt(s.campaigns.length)+' campaign terbaru · termasuk jadwal yang masih diproses.'));
   const actions=el('div');actions.className='autoActions';actions.append(button('Periksa kendala',()=>{view='calendar';calendarIssuesOnly=true;render();root.scrollIntoView({block:'start'});},true));
-  stats.append(actions,el('p','Member lunas: '+fmt(s.members.length)+' · Threads '+fmt(s.members.filter(m=>m.connected&&m.platform==='threads').length)+' · WA '+fmt(s.members.filter(m=>m.connected&&m.platform==='whatsapp').length)+' · Instagram '+fmt(s.members.filter(m=>m.connected&&m.platform==='instagram').length)+' terhubung (database).'));
-  const draftCount=s.campaigns.filter(c=>c.status==='draft'&&!c.automatic&&c.dispatch_state==='unapproved').length;stats.append(el('p',fmt(draftCount)+' campaign manual belum disetujui.'));
+  if(sum('issues')!=='0')stats.append(actions);
+  if(view==='members')stats.append(el('p','Member lunas: '+fmt(s.members.length)+' · Threads '+fmt(s.members.filter(m=>m.connected&&m.platform==='threads').length)+' · WA '+fmt(s.members.filter(m=>m.connected&&m.platform==='whatsapp').length)+' · Instagram '+fmt(s.members.filter(m=>m.connected&&m.platform==='instagram').length)+' terhubung.'));
+  const draftCount=s.campaigns.filter(c=>c.status==='draft'&&!c.automatic&&c.dispatch_state==='unapproved').length;if(draftCount)stats.append(el('p',fmt(draftCount)+' campaign manual belum disetujui.'));
   tabs.replaceChildren();for(const [key,title] of menu){const b=button(title,()=>setRouteTab(key));b.setAttribute('aria-pressed',String(view===key||(key==='calendar'&&view==='campaign')));tabs.append(b);}root.replaceChildren();
   if(view==='members')members(s);else if(view==='content')contents(s);else if(view==='campaign')campaign(s);else if(view==='calendar')calendar(s);else settings(s);
  }
  async function load(){stopBatch=true;runningCampaign=null;const e=++epoch;active=true;busy=false;if(capacityTimer!==undefined)window.clearInterval(capacityTimer);void refreshCapacity(e);capacityTimer=window.setInterval(()=>{if(active&&!document.hidden&&!$('autojualan').hidden)void refreshCapacity();},60000);say('Memuat data…');try{const s=await rpc<Snapshot>('get');if(active&&epoch===e){snapshot=s;render();say('');}}catch(err){if(active&&epoch===e)say(err instanceof Error?err.message:'Data belum tersedia.');}}
  async function save(op:string,data:object,onSuccess?:()=>void){if(!active||busy)return;busy=true;const e=epoch;say('Menyimpan…');try{const r=await rpc<Snapshot&{created?:number;skipped?:number}>(op,data);if(!active||e!==epoch)return;if(r.created!==undefined){view='calendar';await load();if(active)say(r.created+' draft dibuat. '+(r.skipped??0)+' member dilewati karena materi/tujuan belum tersedia. Belum dikirim ke Repliz.');}else{snapshot=r;onSuccess?.();render();say('Tersimpan.');}}catch(err){if(active&&e===epoch)say(err instanceof Error?err.message:'Gagal menyimpan.');}finally{if(active&&e===epoch)busy=false;}}
- function members(s:Snapshot){root.append(warning('Status terhubung diambil dari database AUTOJUALAN, bukan pengecekan langsung Repliz. Penjualan adalah total referral lunas, bukan atribusi campaign.'));
+ function members(s:Snapshot){root.append(warning('Koneksi sesuai data tersimpan. Penjualan mencakup semua referral lunas.'));
 
   const q=input(search);q.placeholder='Cari nama, akun atau kupon';q.setAttribute('aria-label','Cari akun member');const p=select([['both','Semua platform'],['threads','Threads'],['whatsapp','WhatsApp'],['instagram','Instagram (koneksi saja)'],['none','Belum memilih']],filter);p.setAttribute('aria-label','Filter platform');const l=rows();root.append(q,p,l);
   function update(){l.replaceChildren();for(const m of s.members.filter(x=>(filter==='both'||(x.platform??'none')===filter)&&(x.name+' '+(x.username??'')+' '+x.coupon_code).toLowerCase().includes(search.toLowerCase()))){const a=row();a.append(el('h3',m.name),el('p',platformName(m.platform)+' · '+(statusName[m.status]??m.status)+(m.username?' · '+m.username:'')),el('p','Kupon '+m.coupon_code+' · Induk '+(m.parent_coupon_code??'—')+' · '+(m.coupon_active?'Aktif':'Belum aktif')),el('p','Referral lunas: '+m.sales));if(m.consent_at)a.append(el('p','Persetujuan: '+dateLabel(m.consent_at)+' WIB'));if(m.platform==='whatsapp')a.append(el('p','Tujuan disetujui: '+(m.targets.map(t=>t.name).join(', ')||'Belum dipilih')));if(m.platform==='instagram')a.append(el('p','Koneksi dikelola member melalui Member Area. Publikasi Instagram memerlukan aktivasi 30 Reels dari member.'));if(m.id===s.settings.pilot_registration_id)a.append(el('strong','Member Uji'));l.append(a);}if(!l.children.length)l.append(el('p','Tidak ada member yang cocok.'));}

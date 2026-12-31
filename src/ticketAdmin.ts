@@ -108,8 +108,8 @@ export function mountTicketAdmin(onDashboard?:(loaded:boolean)=>void){
  type Promo={code:string;kind:'fixed'|'percent';value:number;enabled:boolean};
  type PriceSchedule={enabled:boolean;step_amount:number;cadence:'day'|'week'|'month'|'year';first_at:string|null;ceiling:number;next_at:string|null;next_price:number|null};
  type Pricing={checkout_minutes?:number;price:number;coupons:Promo[];schedule?:PriceSchedule};
- const pricingLink=document.createElement('button');pricingLink.type='button';pricingLink.className='secondary';pricingLink.style.cssText='width:100%;margin:12px 0;text-align:left;padding:16px';pricingLink.textContent='Harga & Kode Kupon AUTOJUALAN  ›';$('settings').querySelector('.payment')?.before(pricingLink);
- const supportLink=document.createElement('button');supportLink.type='button';supportLink.className='secondary';supportLink.style.cssText=pricingLink.style.cssText;supportLink.textContent='Grup WhatsApp Member  ›';pricingLink.after(supportLink);
+ const pricingLink=document.createElement('button');pricingLink.type='button';pricingLink.className='secondary';pricingLink.textContent='Harga & kode kupon';$('settings').querySelector('.payment')?.before(pricingLink);
+ const supportLink=document.createElement('button');supportLink.type='button';supportLink.className='secondary';supportLink.textContent='Grup WhatsApp Member';pricingLink.after(supportLink);
  let supportGeneration=0;
  supportLink.onclick=async()=>{
   if(!active)return;const gen=++supportGeneration,e=epoch;popup('Grup WhatsApp Member');
@@ -344,8 +344,8 @@ export function mountTicketAdmin(onDashboard?:(loaded:boolean)=>void){
     card.append(index,identity,pkg,affiliation,state,actions);rows.append(card);continue;
    }
    const index=cell('No',String(page*25+i+1)),identity=cell('Member',r.name,r.email??'Email belum diisi');const phone=document.createElement('small');phone.textContent=r.phone;identity.append(phone);
-   const pkg=cell('Paket',r.program==='hajj'?'AUTOJUALAN · Bonus Haji':'AUTOJUALAN · Bonus Umroh',money(r.amount));const method=document.createElement('small');method.textContent=r.transfer_destination?.bank??r.payment_method?.toUpperCase()??'—';pkg.append(method);const affiliation=cell('Afiliasi',r.referrer_name??(r.referrer_id?'Affiliate':'Langsung')),status=cell('Status','');
-   const badge=document.createElement('span');badge.className='ticketState '+(r.access_suspended?'suspended':r.status);badge.textContent=r.checkout_expired?'KEDALUWARSA':r.access_suspended?'NONAKTIF':r.status==='approved'?'LUNAS':r.status==='pending'?'PENDING':label[r.status];status.append(badge);const sub=document.createElement('small');sub.className='crmAge';sub.textContent=r.checkout_expired?'Periksa pembayaran':r.status==='approved'?'Pembayaran lunas':crmQueueAge(r.created)+' · '+displayDate(r.created);status.append(sub);appendCrmMeta(status,r);
+   const pkg=cell('Paket',r.program==='hajj'?'Bonus Haji':'Bonus Umroh',money(r.amount));const method=document.createElement('small');method.textContent=r.transfer_destination?.bank??r.payment_method?.toUpperCase()??'—';pkg.append(method);const affiliation=cell('Afiliasi',r.referrer_name??(r.referrer_id?'Affiliate':'Langsung')),status=cell('Status','');
+   const badge=document.createElement('span');badge.className='ticketState '+(r.access_suspended?'suspended':r.status);badge.textContent=r.checkout_expired?'KEDALUWARSA':r.access_suspended?'NONAKTIF':r.status==='approved'?'LUNAS':r.status==='pending'?'PENDING':label[r.status];status.append(badge);const sub=document.createElement('small');sub.className='crmAge';sub.textContent=r.checkout_expired?'Periksa pembayaran':r.status==='approved'?'Pembayaran lunas':crmQueueAge(r.created)+' · '+displayDate(r.created);if(r.status!=='approved'||r.access_suspended||r.checkout_expired)status.append(sub);appendCrmMeta(status,r);
    card.append(index,identity,pkg,affiliation,status,actions);rows.append(card);
   }
   if(!data.rows.length)rows.append(paragraph('Belum ada pendaftaran yang sesuai.'));

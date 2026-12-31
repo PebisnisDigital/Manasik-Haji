@@ -96,7 +96,7 @@ export function mountReferralAdmin(onDashboard?:(snapshot?:AffiliateDashboardSna
  #referrals .affiliateWorkspace{scroll-margin-top:76px}
  #referrals.rosterMode>h2{display:none}
  #referrals .rosterHead{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 16px}
- #referrals .rosterHead h2{font-size:clamp(23px,3vw,30px);line-height:1.15;margin:0;letter-spacing:-.035em}
+ #referrals .rosterHead h2{font-size:clamp(19px,2vw,22px);line-height:1.15;margin:0;letter-spacing:-.035em}
  #referrals .rosterHead .affiliateFilterResult{font-size:14px;color:var(--admin-muted);font-variant-numeric:tabular-nums;margin-right:auto}
  #referrals .rosterTools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
  #referrals .rosterTools :is(button,a){display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:8px 12px;font-size:13px;font-weight:650;border-radius:9px;text-decoration:none}
@@ -104,8 +104,8 @@ export function mountReferralAdmin(onDashboard?:(snapshot?:AffiliateDashboardSna
  #referrals .affiliatePerformance{margin:0 0 16px}
  #referrals .affiliatePerformance p{margin:8px 0 0;font-size:13px}
  #referrals .rosterWrap{border:1px solid var(--admin-border);border-radius:12px;overflow:hidden}
- #referrals .rosterTable{border-collapse:collapse;width:100%;min-width:0;table-layout:fixed;font-size:14px;color:var(--admin-text);font-variant-numeric:tabular-nums}
- #referrals .rosterTable :is(th,td){text-align:left;vertical-align:middle;padding:11px 12px;border:0;white-space:normal;overflow-wrap:anywhere;line-height:1.4}
+ #referrals .rosterTable{border-collapse:collapse;width:100%;min-width:0;table-layout:fixed;font-size:13px;color:var(--admin-text);font-variant-numeric:tabular-nums}
+ #referrals .rosterTable :is(th,td){text-align:left;vertical-align:middle;padding:8px 10px;border:0;white-space:normal;overflow-wrap:anywhere;line-height:1.4}
  #referrals .rosterTable th{background:var(--admin-field);color:var(--admin-muted);font-size:13px;font-weight:600}
  #referrals .rosterTable th:first-child{width:30%}
  #referrals .rosterTable th:nth-child(2){width:15%}
@@ -114,11 +114,12 @@ export function mountReferralAdmin(onDashboard?:(snapshot?:AffiliateDashboardSna
  #referrals .rosterTable td{border-top:1px solid var(--admin-border)}
  #referrals .rosterTable td:before{content:none}
  #referrals .rosterTable td:first-child{font-weight:400}
- #referrals .rosterTable td strong{font-size:15px}
- #referrals .rosterTable td small{display:block;color:var(--admin-muted);font-size:13px;margin-top:2px}
+ #referrals .rosterTable td strong{font-size:13px}
+ #referrals .rosterTable td small{display:block;color:var(--admin-muted);font-size:12px;margin-top:2px}
  #referrals .rosterTable td.affMoney{font-weight:650}
  #referrals .rosterTable tbody tr:hover{background:#ffffff04}
  #referrals .rosterTable button{min-height:42px;padding:9px 17px;font-size:13px}
+ @media(min-width:768px) and (pointer:fine){#referrals .rosterTable button{min-height:34px;padding:6px 14px}}
  #referrals .rosterTable .affStatus{background:#303030;color:#ddd;border:0;font-size:12px;padding:4px 9px}
  #referrals .rosterTable .affStatus[data-state=active]{color:#9ae3b5;background:#1a392b}
  .contestManageDialog.affiliateDialog :is(dt,dd,summary,p){font-size:14px;line-height:1.45}
@@ -185,13 +186,13 @@ export function mountReferralAdmin(onDashboard?:(snapshot?:AffiliateDashboardSna
  #referrals.contestAdminMode>h2{display:none}
  #referrals.contestAdminMode .affiliateWorkspace{padding:0}
  #referrals .contestAdminHead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 10px}
- #referrals .contestAdminHead h2{font-size:clamp(23px,3vw,30px);line-height:1.15;margin:0;letter-spacing:-.035em}
+ #referrals .contestAdminHead h2{font-size:clamp(19px,2vw,22px);line-height:1.15;margin:0;letter-spacing:-.035em}
  #referrals .contestAdminActions,#referrals .contestStatusTabs{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
  #referrals .contestAdminActions button{min-height:44px;padding:10px 15px}
  #referrals .contestAdminSummary{margin:0 0 10px}
  #referrals .contestStatusTabs{margin:0 0 14px}
- #referrals .contestStatusTabs button{color:#141414;background:#fffdf8;border:1px solid #dad7cf;min-height:42px;padding:9px 14px;border-radius:10px;font-weight:800}
- #referrals .contestStatusTabs button[aria-pressed=true]{background:#ffea00;border-color:#ffea00}
+ #referrals .contestStatusTabs button{color:var(--admin-text);background:var(--admin-field);border:1px solid var(--admin-border);min-height:42px;padding:9px 14px;border-radius:10px;font-weight:800}
+ #referrals .contestStatusTabs button[aria-pressed=true]{color:#141414;background:#ffea00;border-color:#ffea00}
  #referrals .contestAdminFilters{display:grid;grid-template-columns:minmax(0,2.5fr) minmax(145px,1fr) auto;align-items:end;gap:9px;margin:0 0 12px}
  #referrals .contestAdminFilters label{display:grid;gap:5px;font-size:13px;font-weight:700;min-width:0}
  #referrals .contestAdminFilters :is(input,select,button){min-width:0;width:100%;min-height:43px}
@@ -201,7 +202,7 @@ export function mountReferralAdmin(onDashboard?:(snapshot?:AffiliateDashboardSna
  #referrals .contestAdminTableHead{padding:10px 12px;min-height:38px;text-transform:uppercase;color:#ffea00;font-size:11px;font-weight:800}
  #referrals .contestAdminCell{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere;font-size:13px;color:var(--admin-text)}
  #referrals .contestAdminCell strong{font-size:13px;font-weight:750;line-height:1.3}
- #referrals .contestAdminCell[data-label=Peserta] strong{font-size:16px}
+ #referrals .contestAdminCell[data-label=Peserta] strong{font-size:14px}
  #referrals .contestAdminCell small{color:var(--admin-muted);font-size:12px;line-height:1.35}
  #referrals .contestStatusChip{padding:4px 8px;border-radius:20px;width:fit-content;font-size:10px;font-weight:800;line-height:1.2;background:#323232;color:#e2e2e2}
  #referrals .contestStatusChip[data-state=active]{background:#1a3b2b;color:#9ae3b5}

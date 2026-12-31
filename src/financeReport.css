@@ -1,18 +1,18 @@
 #payments .frHead,#payments .frControls,#payments .frPager{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 #payments .frHead{justify-content:space-between;margin-bottom:16px}
-#payments .frHead h1,#paymentSettings h1{font-size:clamp(23px,3vw,30px);letter-spacing:-.035em;margin:0}
+#payments .frHead h1,#paymentSettings h1{font-size:clamp(19px,2vw,22px);letter-spacing:-.035em;margin:0}
 #payments .frHead :is(select,button),#payments .frPager button{width:auto;min-height:44px;padding:9px 13px;font-size:14px}
 #payments .frTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--admin-field);border:1px solid var(--admin-border);border-radius:12px;gap:4px;padding:4px}
-#payments .frTabs button{color:var(--admin-muted);background:transparent;border:0;border-radius:8px;font-size:15px;min-height:44px;min-width:0;padding:8px 4px}
+#payments .frTabs button{color:var(--admin-muted);background:transparent;border:0;border-radius:8px;font-size:13px;min-height:44px;min-width:0;padding:8px 4px}
 #payments .frTabs button[aria-pressed=true]{background:var(--admin-gold);color:#111}
 #payments #financeOutput{margin:16px 0 0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-#payments .frHero{display:grid;gap:6px;padding:clamp(16px,2.4vw,26px);background:#222117;border:1px solid #504c20;border-radius:14px}
-#payments .frHero span{font-size:16px;font-weight:650}
-#payments .frHero strong{font-size:clamp(26px,4vw,42px);letter-spacing:-.035em;color:var(--admin-gold);line-height:1.2}
+#payments .frHero{display:grid;gap:6px;padding:14px;background:#222117;border:1px solid #504c20;border-radius:14px}
+#payments .frHero span{font-size:14px;font-weight:650}
+#payments .frHero strong{font-size:clamp(21px,2.4vw,26px);letter-spacing:-.035em;color:var(--admin-gold);line-height:1.2}
 #payments :is(.frHero small,.frRow small,.frNote,#financeStatus){display:block;color:var(--admin-muted);font-size:13px;line-height:1.5}
 #payments :is(.frHistory,.frSheet){padding:0 4px;scroll-margin-top:86px}
-#payments :is(.frHistory,.frSheet) h2{font-size:16px;margin:21px 0 4px;color:var(--admin-gold);letter-spacing:normal}
-#payments .frRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:9px;line-height:1.4;padding:11px 0;border-bottom:1px solid var(--admin-border);font-size:15px}
+#payments :is(.frHistory,.frSheet) h2{font-size:16px;margin:15px 0 4px;color:var(--admin-gold);letter-spacing:normal}
+#payments .frRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:9px;line-height:1.4;padding:8px 0;border-bottom:1px solid var(--admin-border);font-size:13px}
 #payments .frRow strong{font-weight:650;text-align:right}
 #payments .frSubtotal{font-weight:750;border-bottom:0}
 #payments .frSubtotal strong{font-weight:800}
@@ -44,7 +44,7 @@
 #payments .frVoid:hover{text-decoration:underline}
 #payments .frHistory .frRow small:empty{display:none}
 .hajjiAdmin dialog.frDialog{box-sizing:border-box;width:min(460px,94vw);max-height:90dvh;overflow:auto;padding:clamp(15px,4vw,24px);color-scheme:dark}
-.hajjiAdmin .frDialog h2{font-size:22px;margin:0 0 16px}
+.hajjiAdmin .frDialog h2{font-size:18px;margin:0 0 16px}
 .hajjiAdmin .frDialog form{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:0}
 .hajjiAdmin .frDialog label{display:grid;gap:5px;font-size:14px;font-weight:650;min-width:0}
 .hajjiAdmin .frDialog :is(input,select){min-height:44px;width:100%;min-width:0;font-size:16px}
@@ -52,3 +52,7 @@
 .hajjiAdmin .frDialog small,.hajjiAdmin .frDialog p{color:var(--admin-muted);font-size:13px;line-height:1.5;margin:0}
 .hajjiAdmin .frDialog p:empty{display:none}
 @media(max-width:540px){#payments #financeAdd{width:100%}.hajjiAdmin .frDialog button{padding:9px}}
+
+@media(min-width:768px) and (pointer:fine){
+ #payments .frTabs button,#payments .frHead :is(select,button),#payments .frPager button,#payments #financeAdd{min-height:36px;font-size:13px;padding-block:7px}
+}

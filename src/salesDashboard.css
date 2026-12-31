@@ -10,20 +10,20 @@ body.hajjiAdmin #salesDashboard :is(.salesSummary,.salesBlock){padding:14px;back
 body.hajjiAdmin #salesDashboard .salesSummary{display:grid;gap:12px}
 body.hajjiAdmin #salesDashboard .salesRevenue{display:grid;gap:4px;border-bottom:1px solid var(--sales-border);padding-bottom:12px}
 body.hajjiAdmin #salesDashboard .salesRevenue>span{font-size:13px;font-weight:750}
-body.hajjiAdmin #salesDashboard .salesRevenue>strong{font-size:clamp(25px,5vw,38px);font-weight:850;line-height:1.15;color:var(--sales-accent);font-variant-numeric:tabular-nums;letter-spacing:-.03em;overflow-wrap:anywhere}
+body.hajjiAdmin #salesDashboard .salesRevenue>strong{font-size:clamp(21px,2.4vw,26px);font-weight:850;line-height:1.15;color:var(--sales-accent);font-variant-numeric:tabular-nums;letter-spacing:-.03em;overflow-wrap:anywhere}
 body.hajjiAdmin #salesDashboard :is(.salesRevenue small,.salesNote,.salesActionBody small){font-size:12px;line-height:1.45;color:var(--sales-muted);margin:0;overflow-wrap:anywhere}
 body.hajjiAdmin #salesDashboard .salesStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
 body.hajjiAdmin #salesDashboard .salesStats>div{min-width:0}
-body.hajjiAdmin #salesDashboard .salesStats dt{font-size:11px;line-height:1.4;color:var(--sales-muted)}
-body.hajjiAdmin #salesDashboard .salesStats dd{font-size:clamp(17px,4vw,24px);margin:2px 0;font-weight:800;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
-body.hajjiAdmin #salesDashboard .salesBlock h2{font-size:17px;line-height:1.3;margin:0 0 5px}
+body.hajjiAdmin #salesDashboard .salesStats dt{font-size:12px;line-height:1.4;color:var(--sales-muted)}
+body.hajjiAdmin #salesDashboard .salesStats dd{font-size:18px;margin:2px 0;font-weight:800;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+body.hajjiAdmin #salesDashboard .salesBlock h2{font-size:15px;line-height:1.3;margin:0 0 5px}
 body.hajjiAdmin #salesDashboard .salesActions{display:grid;margin:6px 0 9px}
-body.hajjiAdmin #salesDashboard .salesAction{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:9px;min-height:48px;color:var(--sales-text);text-decoration:none;border-bottom:1px solid var(--sales-border);padding:10px 0}
+body.hajjiAdmin #salesDashboard .salesAction{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:9px;min-height:44px;color:var(--sales-text);text-decoration:none;border-bottom:1px solid var(--sales-border);padding:7px 0}
 body.hajjiAdmin #salesDashboard .salesAction[data-attention=true] .salesActionValue{color:var(--sales-accent)}
 body.hajjiAdmin #salesDashboard .salesAction:hover .salesActionBody>strong{text-decoration:underline;text-underline-offset:3px}
 body.hajjiAdmin #salesDashboard .salesActionBody{min-width:0;display:grid;gap:3px}
 body.hajjiAdmin #salesDashboard .salesActionBody strong{font-size:13px;line-height:1.35}
-body.hajjiAdmin #salesDashboard .salesActionValue{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
+body.hajjiAdmin #salesDashboard .salesActionValue{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
 body.hajjiAdmin #salesDashboard .salesActionArrow{font-size:21px;line-height:1;color:var(--sales-accent)}
 body.hajjiAdmin #salesDashboard .salesChannels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 body.hajjiAdmin #salesDashboard .salesLine{display:flex;justify-content:space-between;align-items:baseline;gap:12px;min-width:0;padding:9px 0;border-bottom:1px solid var(--sales-border);font-size:13px;line-height:1.35}
@@ -39,12 +39,12 @@ body.hajjiAdmin .salesFinance[open]>summary{margin-bottom:12px}
 
 /* New sections span the legacy 2-column overview grid; wide screens use a compact two-column sales summary/actions. Theme tokens prevent the legacy Vite ivory remapper from changing dark surfaces. */
 body.hajjiAdmin #overview>:is(#salesDashboard,#district-admin-host,.salesFinance){grid-column:1/-1;min-width:0}
-@media(min-width:1000px){body.hajjiAdmin #salesOutput{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}body.hajjiAdmin #salesDashboard .salesChannels{grid-column:1/-1}}
+@media(min-width:768px){body.hajjiAdmin #salesOutput{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}body.hajjiAdmin #salesDashboard .salesChannels{grid-column:1/-1}}
 
-body.hajjiAdmin #salesDashboard .salesDetails{grid-column:1/-1;background:var(--sales-bg);border:1px solid var(--sales-border);border-radius:12px;padding:12px}
+body.hajjiAdmin #salesDashboard .salesDetails{grid-column:1/-1;background:var(--sales-bg);border:1px solid var(--sales-border);border-radius:10px;padding:3px 12px}
 body.hajjiAdmin #salesDashboard .salesDetails>summary{min-height:40px;align-content:center;cursor:pointer;font-weight:750;color:var(--sales-accent)}
 body.hajjiAdmin #salesDashboard .salesDetails[open]>summary{margin-bottom:10px}
-body.hajjiAdmin #salesDashboard .salesStats{gap:12px}
+body.hajjiAdmin #salesDashboard .salesStats{gap:8px}
 body.hajjiAdmin #salesDashboard .salesStats>div{padding:10px;border:1px solid var(--sales-border);border-radius:10px;background:var(--sales-dark)}
 @media (max-width:430px){body.hajjiAdmin #salesDashboard .salesStats{grid-template-columns:repeat(2,minmax(0,1fr))}body.hajjiAdmin #salesDashboard .salesStats>div:last-child{grid-column:1/-1}}
 /* Financial KPIs always use full history and Jakarta calendar days, not the period filter. */
@@ -52,6 +52,21 @@ body.hajjiAdmin #salesDashboard .salesFinanceMetrics{display:grid;grid-template-
 body.hajjiAdmin #salesDashboard .salesFinanceMetrics>div{grid-column:span 2;min-width:0;padding:12px;background:var(--sales-bg);border:1px solid var(--sales-border);border-radius:10px}
 body.hajjiAdmin #salesDashboard .salesFinanceMetrics>div:nth-child(n+4){grid-column:span 3}
 body.hajjiAdmin #salesDashboard .salesFinanceMetrics dt{color:var(--sales-muted);font-size:12px;line-height:1.35}
-body.hajjiAdmin #salesDashboard .salesFinanceMetrics dd{margin:5px 0 0;color:var(--sales-text);font-size:clamp(19px,3vw,28px);font-weight:850;line-height:1.15;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+body.hajjiAdmin #salesDashboard .salesFinanceMetrics dd{margin:5px 0 0;color:var(--sales-text);font-size:clamp(16px,1.45vw,20px);font-weight:850;line-height:1.15;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 body.hajjiAdmin #salesDashboard .salesFinanceMetrics>div:first-child dd{color:var(--sales-accent)}
 @media(max-width:600px){body.hajjiAdmin #salesDashboard .salesFinanceMetrics{grid-template-columns:repeat(2,minmax(0,1fr))}body.hajjiAdmin #salesDashboard .salesFinanceMetrics>div{grid-column:span 1;padding:10px}body.hajjiAdmin #salesDashboard .salesFinanceMetrics>div:first-child{grid-column:1/-1}body.hajjiAdmin #salesDashboard .salesFinanceMetrics>div:nth-child(n+4){grid-column:span 1}}
+
+@media(min-width:768px){
+ body.hajjiAdmin #salesDashboard{grid-template-columns:minmax(280px,340px) minmax(0,1fr);align-items:center;gap:10px}
+ body.hajjiAdmin #salesDashboard .salesFinanceMetrics,body.hajjiAdmin #salesOutput{grid-column:1/-1}
+ body.hajjiAdmin #salesStatus{text-align:right}
+ body.hajjiAdmin #salesDashboard .salesActionBody{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap}
+}
+@media(min-width:768px) and (pointer:fine){
+ body.hajjiAdmin #salesDashboard .salesPeriods button{min-height:32px;padding:5px}
+ body.hajjiAdmin #salesDashboard .salesAction{min-height:36px}
+}
+@media(min-width:1100px){
+ body.hajjiAdmin #salesDashboard .salesFinanceMetrics{grid-template-columns:repeat(5,minmax(0,1fr))}
+ body.hajjiAdmin #salesDashboard .salesFinanceMetrics>div:nth-child(n){grid-column:auto;padding:11px}
+}

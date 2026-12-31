@@ -112,7 +112,7 @@ memberEntry.onclick=async()=>{
  }catch(e){
   if(current===epoch)say(e instanceof Error?e.message:'Gagal membuka Member Area. Coba lagi.');
  }finally{
-  memberEntry.disabled=false;memberEntry.textContent='Masuk Member Area';btn('logout').disabled=false;
+  memberEntry.disabled=false;memberEntry.textContent='Area Member';btn('logout').disabled=false;
  }
 };
 async function load(){memberEntry.hidden=true;financeReport.stop();financeReport.reset();salesDashboard.stop();ticketAdmin.stop();qrisAdmin.stop();referralAdmin.stop();autoAdmin.stop();proofAdmin.stop();kulwaAdmin.stop();stopHostKit();allowed=false;epoch++;$('console').hidden=true;$('loginPanel').hidden=false;btn('logout').hidden=!session();if(!configured){say('Database belum dikonfigurasi.');return;}if(!session()){say('Masuk dengan akun superadmin.');return;}try{const u=await me();if(u.app_metadata?.manasik_superadmin!==true){say('Akses ditolak. Hanya superadmin.');return;}allowed=true;memberEntry.hidden=false;$('loginPanel').hidden=true;$('console').hidden=false;btn('logout').hidden=false;void ticketAdmin.start();void qrisAdmin.start();void referralAdmin.start();showAdminPage();}catch{say('Sesi tidak dapat diverifikasi. Masuk kembali.');}}
