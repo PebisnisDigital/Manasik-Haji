@@ -84,8 +84,8 @@ function tintLabel(texture:THREE.Texture):void {
   }catch{ /* Leave any non-readable texture unchanged, never break gameplay. */ }
 }
 
-export function applyCityPalette(scene:THREE.Scene,world:CityWorld,tower:CityClockTower,interiors:Iterable<{group:THREE.Group}>,localTime:CityLocalTime):void {
-  const labels=new Set<THREE.Texture>();
+export function applyCityPalette(scene:THREE.Scene,world:CityWorld,tower:CityClockTower,interiors:Iterable<{group:THREE.Group}>,localTime:CityLocalTime) {
+  const labels=new WeakSet<THREE.Texture>();
   const markerMaterials:PaintedMaterial[]=[];
   const apply=(root:THREE.Object3D|undefined,area:'world'|'interior'|'tower')=>{
     if(!root)return;
@@ -144,4 +144,5 @@ export function applyCityPalette(scene:THREE.Scene,world:CityWorld,tower:CityClo
     oldUpdate(date);
     if(prior!==towerGroup?.userData.localTime)for(const texture of clocks)tintLabel(texture);
   };
+  return (group:THREE.Group)=>apply(group,'interior');
 }

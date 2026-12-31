@@ -1,5 +1,8 @@
 import type * as THREE from 'three';
-import {Box3,Raycaster,Vector2,Vector3} from 'three';
+import {Box3} from 'three/src/math/Box3.js';
+import {Raycaster} from 'three/src/core/Raycaster.js';
+import {Vector2} from 'three/src/math/Vector2.js';
+import {Vector3} from 'three/src/math/Vector3.js';
 import type {CityInterior,CityPortal} from './cityEngine.ts';
 import {libraryPreviews} from './cityBonus.ts';
 import {libraryFrontCover} from './cityLibraryCovers.ts';

@@ -155,3 +155,43 @@
  #city-guide .cg-go{font-size:13px;padding-inline:4px}
  #city-guide p{font-size:13px}
 }
+
+/* Entry choices are available before the graphics engine is requested. */
+#city-access-screen{padding:20px;place-items:safe center}
+#city-access-screen>div{max-width:458px}
+#city-access-screen img{width:min(185px,58%)}
+#city-access-screen h1{margin:24px 0 18px;line-height:1.2;font-weight:800;letter-spacing:-.025em}
+#city-access-screen p:empty{display:none}
+#city-access-screen #version-picker{display:grid;gap:14px;max-width:none}
+#version-picker button,#loading-lite{color:white;background:#1b1b1b;border:1px solid #606060;border-radius:16px}
+#city-access-screen #version-picker button{display:grid;grid-template-columns:32px minmax(0,1fr) 10px;align-items:center;gap:16px;text-align:left;padding:20px;margin:0;line-height:1.35;min-width:0}
+#version-picker #choose-lite{background:var(--yellow);color:#121212;border-color:var(--yellow)}
+#version-picker strong{display:block;font-size:clamp(19px,5vw,22px);font-weight:800}
+#version-picker small{display:block;font-weight:500;font-size:15px;line-height:1.42;margin-top:4px}
+#choose-game small{color:#e1e1e1}
+#version-picker svg,#practical-rooms svg{width:100%;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#version-picker button::after,#practical-rooms section button::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg);margin-right:3px}
+#city-access-screen button:focus-visible{outline:3px solid white;outline-offset:4px}
+#game-progress{width:100%;height:10px;accent-color:var(--yellow)}
+#city-access-screen #loading-lite{margin-top:24px;min-height:50px}
+#city-app[data-mode=lite]>.city-header{display:none}
+#city-app #practical{padding:0;min-height:0;background:#f6f6f5;overscroll-behavior:contain;text-align:left}
+#practical header{background:#101010;padding:max(14px,env(safe-area-inset-top)) 20px 14px}
+#practical header>div,#practical .lite-body{max-width:820px;margin:auto}
+#practical header>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#practical header img{width:min(130px,40vw);height:auto}
+#practical #lite-game{background:#242424;color:white;border:1px solid #777;border-radius:12px;font-size:15px;padding:10px 16px}
+#practical .lite-body{padding:24px 18px max(28px,env(safe-area-inset-bottom));box-sizing:content-box}
+#practical-title{font-size:clamp(25px,5vw,32px);letter-spacing:-.03em;outline:none}
+#lite-notice{background:#fff4bd;border-radius:12px;padding:14px;margin-bottom:18px;font-size:16px;line-height:1.5}
+#practical-rooms{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start;margin-top:20px}
+#practical-rooms section{border-radius:16px;border:1px solid #dfdfda;background:white;padding:0 16px 4px}
+#practical-rooms h2{font-size:18px;font-weight:800;margin:16px 0 8px}
+#practical-rooms section button{width:100%;display:grid;grid-template-columns:22px minmax(0,1fr) 12px;gap:14px;align-items:center;color:#191919;text-align:left;font-weight:600;font-size:16px;line-height:1.35;padding:14px 2px;min-height:54px;background:transparent;border-radius:0;border-top:1px solid #eee}
+#practical-rooms section #lite-activate{background:var(--yellow);font-weight:750;border-radius:10px;padding:14px 12px;margin:12px 0 5px;border:none}
+#practical-rooms section button::after{width:6px;height:6px;color:#626262}
+#practical-rooms #lite-logout{background:white;grid-column:1/-1;color:#922222;border:1px solid #ddd;border-radius:12px;min-height:50px;font-size:16px}
+#city-dialog .lite-lessons button.primary{text-align:left;white-space:normal;height:auto;line-height:1.4;padding:14px;background:white;box-shadow:none;border:1px solid #ddd}
+@media(min-width:720px){#practical-rooms{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:360px){#city-access-screen{padding:14px}#city-access-screen #version-picker button{padding:16px 12px;gap:10px;grid-template-columns:26px minmax(0,1fr) 10px}}
+@media(hover:hover){#version-picker button:hover,#loading-lite:hover,#practical #lite-game:hover{filter:brightness(1.14);border-color:white}#practical-rooms section button:hover,#city-dialog .lite-lessons button.primary:hover{background:#fff8bf}}

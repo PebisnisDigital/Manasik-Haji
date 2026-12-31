@@ -1,5 +1,5 @@
 import type * as THREE from 'three';
-import {AddEquation,CustomBlending,ZeroFactor} from 'three';
+import {AddEquation,CustomBlending,ZeroFactor} from 'three/src/constants.js';
 import type {CityEngine,CityInterior,CityPortal} from './cityEngine.ts';
 import {lessonExampleVideo} from './cityBonus.ts';
 import './cityCinema.css';

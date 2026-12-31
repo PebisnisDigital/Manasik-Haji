@@ -1,4 +1,6 @@
-import {Matrix4,Vector2,Vector3} from 'three';
+import {Matrix4} from 'three/src/math/Matrix4.js';
+import {Vector2} from 'three/src/math/Vector2.js';
+import {Vector3} from 'three/src/math/Vector3.js';
 import type * as THREE from 'three';
 import type {CityPlayer,CityPortal} from './cityEngine.ts';
 import {cinemaFloorHeight,type CinemaSeat} from './cityCinemaGeometry.ts';

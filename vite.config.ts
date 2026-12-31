@@ -30,7 +30,8 @@ export default defineConfig({
         // builds; splitting it out keeps the application chunk small and
         // cacheable. Rolldown (Vite 8) requires the function form.
         manualChunks(id: string) {
-          if (id.includes('node_modules/three')) return 'three';
+          // Keep city math helpers separate from the full renderer used by other games.
+          if (id.includes('node_modules/three/') && !id.includes('/three/src/')) return 'three';
           return undefined;
         },
       },
