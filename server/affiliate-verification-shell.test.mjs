@@ -162,8 +162,13 @@ test('free affiliate has a dedicated Tugas tab and no mission checklist in Link'
  const how=dashboard.slice(dashboard.indexOf('<section id="aj-promosi"'),dashboard.indexOf('</section>`;'));
  assert.doesNotMatch(dashboard,/mountContestDailyMission|ajDailyMission|Misi Hari Ini/);
  assert.doesNotMatch(link,/type="checkbox"/);
+ assert.match(dashboard,/id:'link',label:'Link & Komisi'/);
+ assert.match(link,/id="ajWallet"/);
+ assert.doesNotMatch(dashboard,/id="aj-komisi"/);
+ assert.match(dashboard,/return hash==='#komisi'\|\|pages.some/);
+ assert.match(dashboard,/\$\('ajWallet'\)\.append\(wallet\)/);
  assert.match(dashboard,/id:'tugas',label:'Tugas'/);
- assert.deepEqual([...dashboard.matchAll(/\{id:'(link|jaringan|komisi|promosi|tugas)',label:/g)].map(m=>m[1]),['link','jaringan','komisi','promosi','tugas']);
+ assert.deepEqual([...dashboard.matchAll(/\{id:'(link|jaringan|komisi|promosi|tugas)',label:/g)].map(m=>m[1]),['link','jaringan','promosi','tugas']);
  assert.doesNotMatch(tasks,/Jualan setiap hari|Jadi affiliate bukan sekadar punya link|Pilih cara jualanmu/);
  assert.match(tasks,/Buat konten jualan/);
  assert.match(tasks,/Posting dan bagikan link/);
@@ -179,5 +184,5 @@ test('free affiliate has a dedicated Tugas tab and no mission checklist in Link'
  assert.match(tasks,/href="https:\/\/autojualan\.biz\.id\/" target="_top">UPGRADE KE AUTOJUALAN/);
  assert.match(how,/id="ajWorkMotion"/);
  assert.doesNotMatch(how,/ajUpgradeOffer/);
- assert.match(css,/grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
+ assert.match(css,/grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
 });

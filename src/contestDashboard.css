@@ -83,7 +83,7 @@ body.contestAffiliateDashboard .ajEditor form{display:grid;gap:10px;padding:14px
 .ajStats span{font-size:clamp(13px,2.6vw,15px);line-height:1.35;font-weight:600}
 .ajStats strong{color:var(--sun);font-size:clamp(28px,6vw,38px);line-height:1.15;letter-spacing:-.04em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 #ajWallet #affiliateCommission{margin:0}
-#ajWallet #affiliateCommission>h2{display:none}
+#ajWallet #affiliateCommission>h2{display:block;margin:4px 0 2px}
 #ajWallet #affiliateCommission .commissionSummary article{background:#f5f6f5;border:0;color:var(--ink);gap:5px;border-radius:16px}
 #ajWallet #affiliateCommission .commissionSummary :is(strong,span,small){color:inherit}
 #ajWallet #affiliateCommission .commissionSummary article:nth-child(2){color:#fff;background:var(--ink);padding:20px}
@@ -111,7 +111,7 @@ body.contestAffiliateDashboard .ajEditor form{display:grid;gap:10px;padding:14px
  border-top:1px solid var(--rim);box-shadow:0 -5px 20px #1113;
  padding:7px 4px calc(7px + env(safe-area-inset-bottom,0px))
 }
-#ajFooter nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:var(--wide);margin:auto}
+#ajFooter nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:var(--wide);margin:auto}
 #ajFooter a{
  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
  min-width:0;min-height:58px;text-decoration:none;font-size:clamp(11px,3vw,14px);
@@ -321,6 +321,7 @@ body.contestAffiliateDashboard .ajUpgradePitch .ajUpgradeCta{display:flex;justif
 body.contestAffiliateDashboard .ajCompareClasses{list-style:disc;margin:8px 0 0;padding:0 0 0 15px;text-align:left;font-size:12px;line-height:1.45;align-self:stretch}
 body.contestAffiliateDashboard .ajCompareClasses li+li{margin-top:4px}
 
-/* The shared admin theme has its own four-column footer rule. Keep this five-tab menu on one row. */
-body.contestAffiliateDashboard #ajFooter nav{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-auto-flow:row!important;min-width:0}
+/* The shared admin theme has its own four-column footer rule. Keep this four-tab menu on one row. */
+body.contestAffiliateDashboard #ajFooter nav{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-flow:row!important;min-width:0}
 body.contestAffiliateDashboard #ajFooter nav>a{min-width:0;white-space:nowrap;padding-inline:0;font-size:11px}
+body.contestAffiliateDashboard #ajWallet{scroll-margin-top:12px}

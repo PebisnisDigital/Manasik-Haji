@@ -15,14 +15,13 @@ const number=(n?:number)=>typeof n==='number'&&Number.isSafeInteger(n)&&n>=0?n.t
 const svg=(d:string)=>'<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>';
 const clipboard=svg('M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2zM15 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1');
 const pages=[
- {id:'link',label:'Link',title:'Link saya',icon:'M9 15l6-6M7 10l-3 3a5 5 0 0 0 7 7l3-3M10 7l3-3a5 5 0 0 1 7 7l-3 3'},
+ {id:'link',label:'Link & Komisi',title:'Link & Komisi',icon:'M9 15l6-6M7 10l-3 3a5 5 0 0 0 7 7l3-3M10 7l3-3a5 5 0 0 1 7 7l-3 3'},
  {id:'jaringan',label:'Jaringan',title:'Jaringan saya',icon:'M15.5 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M5 21v-1a7 6 0 0 1 14 0v1M18 5a3 3 0 0 1 0 6M6 5a3 3 0 0 0 0 6M2 18a5 5 0 0 1 3-4M22 18a5 5 0 0 0-3-4'},
- {id:'komisi',label:'Komisi',title:'Komisi saya',icon:'M19 7V4a1 1 0 0 0-1-1L5 5a2 2 0 0 0-2 2v11a3 3 0 0 0 3 3h13a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2H3M21 12h-5a2 2 0 0 0 0 4h5'},
  {id:'promosi',label:'Cara Kerja',title:'Cara Kerja',icon:'M9 6h11M9 12h11M9 18h11M4 5v2M4 11v2M4 17v2'},
  {id:'tugas',label:'Tugas',title:'Tugas hari ini',icon:'M9 5H5a2 2 0 0 0-2 2v14h18V7a2 2 0 0 0-2-2h-4M9 3h6v4H9zM7 14l2 2 4-4M14 15h3'}
 ] as const;
 export function isContestSection(hash:string){
- return pages.some(page=>hash==='#'+page.id);
+ return hash==='#komisi'||pages.some(page=>hash==='#'+page.id);
 }
 export function mountContestDashboard(refresh:()=>Promise<void>){
  const body=document.body;
@@ -45,7 +44,7 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
  group.className='ajBoard';
  // Keep the same authenticated forms and wallet controls as Member Area.
  group.innerHTML=`
- <section id="aj-link" class="ajScreen" aria-label="Link dan kode">
+ <section id="aj-link" class="ajScreen" aria-label="Link dan komisi">
   <div class="ajLinks">
    <div class="ajLink"><h2>Link jualan Autojualan</h2><div id="ajLink"></div></div>
   </div>
@@ -62,6 +61,7 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
    <div id="ajCouponEditor" class="ajEditor"></div>
    <div id="ajInfo"></div>
   </div>
+  <div id="ajWallet" class="ajCard"></div>
  </section>
  <section id="aj-tugas" class="ajScreen" aria-label="Tugas hari ini" hidden>
   <div class="ajCard ajDailyTasks">
@@ -98,9 +98,6 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
   </div>
   <div id="ajList" class="ajCard"><h2>Pendaftar dari link saya</h2></div>
  </section>
- <section id="aj-komisi" class="ajScreen" aria-label="Komisi dan pencairan" hidden>
-  <div id="ajWallet" class="ajCard"></div>
- </section>
  <section id="aj-promosi" class="ajScreen" aria-label="Cara Kerja" hidden>
   <div id="ajWorkMotion"></div>
 
@@ -132,7 +129,7 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
  let ready=false,dirty=true;
  const showPage=(scroll:boolean)=>{
   if(location.hash!=='#promosi')$('aj-promosi').querySelector('video')?.pause();
-  const current=pages.find(page=>location.hash==='#'+page.id)??pages[0];
+  const current=pages.find(page=>location.hash==='#'+page.id)??pages[0]; // #komisi remains a deep link within Link & Komisi
   pages.forEach((page,i)=>{
    const selected=page===current;
    $('aj-'+page.id).hidden=!selected;
@@ -140,11 +137,14 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
    else links[i].removeAttribute('aria-current');
   });
   motion.setVisible(current.id==='promosi');
-  $('ajRefresh').hidden=current.id==='komisi'||current.id==='tugas';
+  $('ajRefresh').hidden=current.id==='tugas';
   if(ready&&current.id==='jaringan'){void network(dirty);dirty=false;}
   heading.textContent=current.title;
   document.title=current.title+' — AUTOJUALAN';
-  if(scroll)window.scrollTo({top:0,behavior:'instant'});
+  if(scroll){
+   if(location.hash==='#komisi')$('ajWallet').scrollIntoView({block:'start',behavior:'instant'});
+   else window.scrollTo({top:0,behavior:'instant'});
+  }
  };
  window.addEventListener('hashchange',()=>showPage(true));
  showPage(false);
@@ -195,7 +195,9 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
   try{if(!$('aj-jaringan').hidden)await network(true);else await refresh();}finally{b.disabled=false;b.removeAttribute('aria-busy');}
  };
  return (a:Summary)=>{
+  const firstLoad=!ready;
   ready=true;
+  if(firstLoad&&location.hash==='#komisi')requestAnimationFrame(()=>{if(location.hash==='#komisi')$('ajWallet').scrollIntoView({block:'start',behavior:'instant'});});
   dirty=$('aj-jaringan').hidden;
   if(!dirty)void network(true);
   $('ajName').textContent=a.member_name||'';
