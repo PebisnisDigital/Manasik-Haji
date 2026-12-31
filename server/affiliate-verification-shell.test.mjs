@@ -164,6 +164,7 @@ test('free affiliate has a dedicated Tugas tab and no mission checklist in Link'
  assert.doesNotMatch(link,/type="checkbox"/);
  assert.match(dashboard,/id:'tugas',label:'Tugas'/);
  assert.deepEqual([...dashboard.matchAll(/\{id:'(link|jaringan|komisi|promosi|tugas)',label:/g)].map(m=>m[1]),['link','jaringan','komisi','promosi','tugas']);
+ assert.doesNotMatch(tasks,/Jualan setiap hari|Jadi affiliate bukan sekadar punya link|Pilih cara jualanmu/);
  assert.match(tasks,/Buat konten jualan/);
  assert.match(tasks,/Posting dan bagikan link/);
  assert.match(tasks,/Follow up calon pembeli/);

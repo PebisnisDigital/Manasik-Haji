@@ -65,8 +65,6 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
  </section>
  <section id="aj-tugas" class="ajScreen" aria-label="Tugas hari ini" hidden>
   <div class="ajCard ajDailyTasks">
-   <h2>Jualan setiap hari</h2>
-   <p>Jadi affiliate bukan sekadar punya link. Kerjakan tugas ini secara konsisten agar peluang penjualan tumbuh.</p>
    <ol class="ajTaskList">
     <li><span class="ajTaskNum" aria-hidden="true">1</span><div><strong>Buat konten jualan</strong><p>Siapkan konten promosi AUTOJUALAN setiap hari.</p></div></li>
     <li><span class="ajTaskNum" aria-hidden="true">2</span><div><strong>Posting dan bagikan link</strong><p>Promosikan ke Status WA, Threads, atau Instagram.</p></div></li>
@@ -74,7 +72,6 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
    </ol>
   </div>
   <section class="ajCard ajUpgradeOffer" aria-label="Perbandingan Affiliate Gratis dan Autojualan">
-   <h2>Pilih cara jualanmu</h2>
    <div class="ajUpgradePitch"><h3>Mau tugas jualan dibantu tim?</h3><p>Hubungkan akun sosmedmu dan aktifkan AUTOJUALAN. Tim kami bantu buat konten dan jadwalkan promosi setiap hari.</p>
     <div class="ajCompare" role="table" aria-label="Perbandingan cara berjualan">
      <div class="ajCompareRow ajCompareHead" role="row"><div role="columnheader">Affiliate Gratis</div><div role="columnheader">AUTOJUALAN</div></div>
