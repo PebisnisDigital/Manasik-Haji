@@ -329,15 +329,15 @@ test('host kit API denies anonymous and non-admin requests and returns private m
  finally{globalThis.fetch=orig;if(oldUrl===undefined)delete process.env.VITE_SUPABASE_URL;else process.env.VITE_SUPABASE_URL=oldUrl;if(oldKey===undefined)delete process.env.VITE_SUPABASE_PUBLISHABLE_KEY;else process.env.VITE_SUPABASE_PUBLISHABLE_KEY=oldKey;}
 });
 
-test('Kontes is primary and legacy KULWA is retained only in the archive',()=>{
+test('Contest is managed under Member and legacy KULWA stays in the archive',()=>{
  const html=fs.readFileSync(new URL('../admin.html',import.meta.url),'utf8');
  const nav=html.match(/<nav class="adminBottomNav"[\s\S]*?<\/nav>/)?.[0]||'';
- assert.match(nav,/href="#kulwa" data-admin-nav="kulwa"/);
- for(const id of ['kulwa','kulwa-archive','kulwa-peserta','materikulwa'])assert.match(html,new RegExp('id="'+id+'"'));
+ assert.doesNotMatch(nav,/Kontes 50 Juta|href="#(?:kulwa|kontes)"|data-admin-nav="kulwa"/);
+ assert.doesNotMatch(html,/data-admin-page="kulwa"/);
+ assert.match(nav,/href="#tickets" data-admin-nav="tickets"/);
+ for(const id of ['kulwa-archive','kulwa-peserta','materikulwa'])assert.match(html,new RegExp('id="'+id+'"'));
  for(const id of ['kulwa-archive','kulwa-peserta','materikulwa'])assert.match(html,new RegExp('data-kulwa-nav="'+id+'"'));
  assert.doesNotMatch(nav,/data-admin-nav="(?:kulwa-archive|kulwa-peserta|materikulwa)"/);
- const contest=html.match(/<section id="kulwa"[^>]*>[\s\S]*?<\/section>/)?.[0]||'';
- assert.match(contest,/Kontes 50 Juta/);assert.match(contest,/type=contest/);assert.doesNotMatch(contest,/kulwaAdminForm|materikulwa|kulwa-peserta/);
  const other=html.match(/<section id="settings"[\s\S]*?<\/section>/)?.[0]||'';
  assert.ok(!other.includes('href="#kulwa"'));assert.ok(!other.includes('href="#materikulwa"'));assert.ok(other.includes('href="#kulwa-archive"'));
  for(const id of ['kulwaAdminForm','kulwaAdminLeads','hostKitFrame'])assert.equal(html.split('id="'+id+'"').length,2);

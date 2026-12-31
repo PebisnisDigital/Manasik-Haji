@@ -3,8 +3,8 @@ import {describe,it,expect} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {memberProducts,adminPages,adminNav,resolveAdminRoute} from '../src/adminNavigation.ts';
 describe('AUTOJUALAN admin navigation',()=>{
- it('has seven primary business menus and unique stable page IDs',()=>{
-  expect(adminNav).toEqual(['overview','tickets','autojualan','referrals','kulwa','payments','settings']);
+ it('has six primary business menus and unique stable page IDs',()=>{
+  expect(adminNav).toEqual(['overview','tickets','autojualan','referrals','payments','settings']);
   const html=readFileSync(new URL('../admin.html',import.meta.url),'utf8');
   expect([...html.matchAll(/data-admin-nav="([^"]+)"/g)].map(m=>m[1])).toEqual([...adminNav]);
   expect([...html.matchAll(/data-admin-page="([^"]+)"/g)].map(m=>m[1]).sort()).toEqual([...adminPages].sort());
@@ -14,9 +14,9 @@ describe('AUTOJUALAN admin navigation',()=>{
  });
  it('keeps legacy deep links, separates archive, contest and financial routes',()=>{
   for(const [hash,page,nav] of [
-   ['#finance','payments','payments'],['#kulwa','kulwa','kulwa'],['#kontes','kulwa','kulwa'],
-   ['#referrals?tab=members&type=contest','referrals','kulwa'],
-   ['#referrals?tab=settings&section=contest','referrals','kulwa'],
+   ['#finance','payments','payments'],
+   ['#referrals?tab=members&type=contest','referrals','tickets'],
+   ['#referrals?tab=settings&section=contest','referrals','settings'],
    ['#referrals?tab=payout','referrals','referrals'],
    ['#referrals?tab=settings','referrals','settings'],
    ['#tickets?status=kulwa','tickets','settings'],
@@ -25,6 +25,12 @@ describe('AUTOJUALAN admin navigation',()=>{
    ['#not-a-page','overview','overview'],['#constructor','overview','overview']
   ]){
    const actual=resolveAdminRoute(hash);expect(actual.page).toBe(page);expect(actual.nav).toBe(nav);
+  }
+  for(const hash of ['#kulwa','#kontes']){
+   const legacy=resolveAdminRoute(hash);
+   expect(legacy.nav).toBe('tickets');
+   expect(legacy.page).toBe('referrals');
+   expect(legacy.params.toString()).toBe(resolveAdminRoute('#tickets?product=50juta').params.toString());
   }
   expect(resolveAdminRoute('#autojualan?tab=calendar&issues=1').params.get('issues')).toBe('1');
  });

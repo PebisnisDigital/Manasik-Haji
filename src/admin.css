@@ -259,7 +259,7 @@ body.affiliateEmbedded #affiliateCommission p,body.affiliateEmbedded #withdrawHi
 body.affiliateEmbedded #affiliateCommission{margin-top:0!important}
 body.affiliateEmbedded #withdrawWhatsApp{font-size:13px;border-radius:10px}
 
-.hajjiAdmin .adminBottomNav{grid-template-columns:repeat(7,minmax(0,1fr))}
+.hajjiAdmin .adminBottomNav{grid-template-columns:repeat(6,minmax(0,1fr))}
 .hajjiAdmin .adminBottomNav a{min-width:0}.hajjiAdmin .adminBottomNav a span{font-size:clamp(9px,2.1vw,12px)}
 .autoAdmin{--autoGold:#8a6b34}.autoAdmin .stats{margin:12px 0}.autoTabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}.autoTabs button{flex:1 1 100px;padding:10px;font-size:12px}.autoTabs button[aria-pressed=true]{background:#785a28;color:#fff;border-color:#785a28}
 .autoAdmin .autoRows{display:grid;gap:10px;margin:12px 0}.autoAdmin .autoRow{border:1px solid #d8d0c0;border-radius:12px;padding:12px;overflow-wrap:anywhere}.autoAdmin .autoRow h3{margin:0 0 6px}.autoAdmin .autoRow p{margin:5px 0;line-height:1.6}.autoAdmin .autoActions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.autoAdmin .autoActions button{flex:1 1 110px}.autoAdmin .autoForm{display:grid;gap:12px;margin:12px 0}.autoAdmin .autoForm textarea{width:100%;min-height:110px;padding:12px;box-sizing:border-box;font:inherit;line-height:1.6}.autoAdmin .autoPreview{white-space:pre-wrap;background:#f5f2e9;color:#242018;padding:12px;border-radius:9px;overflow-wrap:anywhere}.autoAdmin .autoWarn{padding:12px;background:#f5ecd5;color:#6d501b;border-radius:10px;font-size:13px}.autoAdmin .autoChecks{max-height:240px;overflow:auto;border:1px solid #d8d0c0;padding:10px;border-radius:8px}.autoAdmin .autoChecks label{display:flex;align-items:center;gap:8px;margin:8px 0}.autoAdmin .autoChecks input{width:auto}.autoAdmin .autoRow img{max-width:140px;max-height:100px;object-fit:contain;border-radius:8px}
@@ -539,7 +539,7 @@ body.hajjiAdmin{
  .hajjiAdmin #console>.adminBottomNav{position:fixed;top:auto;right:auto;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,680px)}
 }
 
-@media(max-width:767px){.hajjiAdmin #console>.adminBottomNav{grid-template-columns:repeat(7,minmax(0,1fr));gap:0;padding-inline:2px}.hajjiAdmin .adminBottomNav a{min-width:0;padding-inline:1px}.hajjiAdmin .adminBottomNav a span{font-size:clamp(8px,2.15vw,11px);white-space:nowrap}.hajjiAdmin .adminBottomNav a svg{width:19px;height:19px}}
+@media(max-width:767px){.hajjiAdmin #console>.adminBottomNav{grid-template-columns:repeat(6,minmax(0,1fr));gap:0;padding-inline:2px}.hajjiAdmin .adminBottomNav a{min-width:0;padding-inline:1px}.hajjiAdmin .adminBottomNav a span{font-size:clamp(8px,2.15vw,11px);white-space:nowrap}.hajjiAdmin .adminBottomNav a svg{width:19px;height:19px}}
 
 
 /* KULWA: focused content within the normal admin workspace. */
@@ -759,11 +759,6 @@ body.hajjiAdmin{font-size:13px;line-height:1.45}
 /* AUTOJUALAN admin: business-first shell, preserving existing control IDs and actions. */
 .hajjiAdmin .workspace>[data-admin-page][hidden],
 .hajjiAdmin [hidden]{display:none!important}
-.hajjiAdmin .adminActionGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 20px}
-.hajjiAdmin .adminActionGrid>a{display:flex;justify-content:space-between;gap:10px;align-items:center;border:1px solid var(--admin-border,#393939);background:var(--admin-field,#1c1c1c);border-radius:12px;padding:16px;text-decoration:none;color:var(--admin-text,#f7f5f0);min-height:75px}
-.hajjiAdmin .adminActionGrid>a strong{font-size:14px;line-height:1.3}
-.hajjiAdmin .adminActionGrid>a span{grid-column:2;grid-row:1/3;color:var(--admin-gold,#ffe000);font-size:24px}
-.hajjiAdmin .adminActionGrid>a:hover{border-color:var(--admin-gold,#ffe000)}
 .hajjiAdmin .adminBack{display:inline-flex;align-items:center;min-height:44px;color:var(--admin-gold,#ffe000);font-size:13px;font-weight:700;text-decoration:none}
 .hajjiAdmin .adminAdvanced{border:1px solid var(--admin-border,#393939);border-radius:12px;padding:12px;margin:16px 0;background:var(--admin-field,#1c1c1c)}
 .hajjiAdmin .adminAdvanced>summary{min-height:40px;align-content:center;cursor:pointer;font-weight:700}
@@ -777,12 +772,10 @@ body.hajjiAdmin{font-size:13px;line-height:1.45}
 .hajjiAdmin #autojualan .autoTabs button{min-height:44px}
 @media(max-width:767px){
  .hajjiAdmin #console:not([hidden]){padding-bottom:calc(136px + env(safe-area-inset-bottom))}
- .hajjiAdmin #console>.adminBottomNav{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:5px 7px calc(6px + env(safe-area-inset-bottom));position:fixed;bottom:0;top:auto}
+ .hajjiAdmin #console>.adminBottomNav{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:5px 7px calc(6px + env(safe-area-inset-bottom));position:fixed;bottom:0;top:auto}
  .hajjiAdmin #console>.adminBottomNav>a{min-height:48px;padding:5px 2px;margin:0;gap:3px}
  .hajjiAdmin #console>.adminBottomNav>a svg{width:20px;height:20px}
  .hajjiAdmin #console>.adminBottomNav>a span{font-size:11px;line-height:1.15;white-space:normal;text-align:center}
- .hajjiAdmin .adminActionGrid{grid-template-columns:1fr}
- .hajjiAdmin .adminActionGrid>a{padding:11px;min-height:50px}
  .hajjiAdmin .archiveNav a{font-size:12px}
 }
 
@@ -814,4 +807,9 @@ body.hajjiAdmin{font-size:13px;line-height:1.45}
 @media(max-width:767px){
  .hajjiAdmin #console>.adminBottomNav>a span{overflow-wrap:anywhere}
  .hajjiAdmin #console>.adminBottomNav>a{min-width:0}
+}
+
+@media(min-width:600px) and (max-width:767px){
+ .hajjiAdmin #console>.adminBottomNav{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .hajjiAdmin #console:not([hidden]){padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 }
