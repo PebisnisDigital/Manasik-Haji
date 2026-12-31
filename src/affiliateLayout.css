@@ -157,3 +157,12 @@ body.contestAffiliateDashboard #ajFooter a:focus-visible{outline:3px solid #2761
  body.contestAffiliateDashboard .ajBoard .ajLink h2{font-size:1.16rem!important}
  body.contestAffiliateDashboard #ajWallet .walletBankHead{flex-wrap:wrap}
 }
+body.afMember>header .brand{background:none!important;padding:0!important;min-width:0}
+body.afMember>header .brand::before{display:none}
+body.afMember.afSignedOut main.panel.login{
+ width:min(100% - 2 * var(--gutter),480px);margin:clamp(30px,10vh,100px) auto 0;
+ padding:clamp(20px,5vw,32px);border:1px solid var(--edge);background:white;border-radius:18px
+}
+body.afMember.afSignedOut #affiliateNotice{line-height:1.55;color:var(--sub);font-size:17px}
+body.afMember.afSignedOut #afRegister{margin-top:6px;align-items:center;gap:10px;text-underline-offset:4px}
+body.afMember.afSignedOut #afRegister::after{content:'→';font-size:20px}

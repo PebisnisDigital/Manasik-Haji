@@ -18,6 +18,7 @@ function fold(title:string, ...nodes:HTMLElement[]){
 }
 export function mountAffiliateLayout(full:boolean,linksOnly:boolean){
  const body=document.body,main=document.querySelector('main')!,heading=byId('affiliateHeading');
+ document.documentElement.removeAttribute('data-hajji-office');
  body.classList.add('afMember');
  heading.tabIndex=-1;
  byId('affiliateOverline').hidden=true;
