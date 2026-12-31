@@ -75,7 +75,7 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
   <div id="ajList" class="ajCard"><h2>Pendaftar dari link saya</h2></div>
  </section>
  <section id="aj-komisi" class="ajScreen" aria-label="Komisi dan pencairan" hidden>
-  <div class="ajCard"><p id="ajFunnel"></p><a href="#jaringan">Cek status pembeli →</a></div><div id="ajWallet" class="ajCard"></div>
+  <div id="ajWallet" class="ajCard"></div>
  </section>
  <section id="aj-promosi" class="ajScreen" aria-label="Bahan Promosi" hidden>
   <div class="ajCard ajMaterials">
@@ -215,7 +215,6 @@ export function mountContestDashboard(refresh:()=>Promise<void>){
   btn('copyLink').disabled=!a.ready;
   $('affiliateLink').textContent=a.ready?a.link:a.active?'Buka Atur kupon dan pilih kupon induk aktif.':'Link jualan belum aktif.';
   $('ajSalesText').hidden=!a.ready;$('ajContestText').hidden=!a.contestLink;
-  $('ajFunnel').textContent=number(a.referrals)+' pendaftar Autojualan · '+number(a.paid_referrals)+' lunas';
   btn('copyLink').onclick=()=>{goal='sales';index=0;draw();void copy(a.link,$('affiliateLink'));};
   btn('copyKulwa').onclick=()=>{goal='contest';index=0;draw();void copy(a.contestLink,$('kulwaLink'));};
   for(const [target,b] of editors){b.hidden=!a.active;toggle(target,b,false);}

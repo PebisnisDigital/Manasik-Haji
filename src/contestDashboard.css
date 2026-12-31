@@ -179,5 +179,31 @@ body.contestAffiliateDashboard .ajBoard .ajLink a{display:block;color:white;text
 .ajTop #ajIntro{min-width:0;overflow-wrap:anywhere}
 body.contestAffiliateDashboard .ajHow{color:#384a43;font-size:14px;line-height:1.6;margin-top:14px}
 body.contestAffiliateDashboard .contestTransfer{background:white;border:1px solid #ddd;padding:8px 16px;border-radius:16px;margin-top:10px}
-body.contestAffiliateDashboard #ajFunnel{font-weight:700}
-#aj-komisi a[href="#jaringan"]{display:block;padding:12px 0;color:#13543c;font-weight:700}
+
+
+/* Compact commission tab only. Keep all financial actions and status constraints. */
+body.contestAffiliateDashboard #ajWallet{padding:12px;border:0;box-shadow:none;background:transparent}
+body.contestAffiliateDashboard #ajWallet #affiliateCommission{display:grid;gap:10px}
+body.contestAffiliateDashboard #ajWallet #affiliateCommission .commissionSummary{gap:8px;margin:0}
+body.contestAffiliateDashboard #ajWallet #affiliateCommission .commissionSummary article{background:#fff;border:1px solid var(--rim);padding:11px 12px;border-radius:12px}
+body.contestAffiliateDashboard #ajWallet #affiliateCommission .commissionSummary article:nth-child(2){background:var(--ink);color:white;border-color:var(--ink);padding:16px}
+body.contestAffiliateDashboard #ajWallet #affiliateCommission .commissionSummary span{font-size:13px;font-weight:650}
+body.contestAffiliateDashboard #ajWallet #affiliateCommission .commissionSummary article:not(:nth-child(2)) strong{font-size:clamp(18px,4.8vw,24px)}
+body.contestAffiliateDashboard #ajWallet #affiliateCommission .walletBankProfile{background:#fff;padding:13px;margin:0;border:1px solid var(--rim)}
+body.contestAffiliateDashboard #ajWallet .walletBankHead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+body.contestAffiliateDashboard #ajWallet #affiliateCommission .walletBankHead h3{margin:0;color:var(--ink);font-size:15px}
+body.contestAffiliateDashboard #ajWallet #affiliateCommission .walletBankHead button{margin:0;min-height:42px;flex-shrink:0;border-color:var(--rim);background:#ffea00;color:#141414}
+body.contestAffiliateDashboard #ajWallet #affiliateCommission .walletBankProfile p{margin:6px 0 0;font-size:13px}
+body.contestAffiliateDashboard #ajWallet #affiliateCommission .walletBankProfile form{margin-top:12px}
+body.contestAffiliateDashboard #ajWallet #affiliateCommission .walletBankProfile form button{margin:0;width:100%}
+body.contestAffiliateDashboard #ajWallet .walletVerifyLink{display:block;margin-top:8px;font-weight:700;color:#151515;text-decoration:underline;padding:6px 0}
+body.contestAffiliateDashboard #ajWallet #affiliateCommission #walletPolicy{margin:0;font-size:13px}
+body.contestAffiliateDashboard #ajWallet #affiliateCommission>button.primary{width:100%;margin:0;background:#ffea00;color:#151515;min-height:46px;border-radius:10px}
+body.contestAffiliateDashboard #ajWallet #affiliateCommission>button.primary:disabled{background:#e0e0dc;opacity:1;color:#666}
+body.contestAffiliateDashboard #ajWallet #affiliateCommission #withdrawForm{margin:0;background:#fff}
+body.contestAffiliateDashboard #ajWallet #affiliateCommission #withdrawForm h3{margin:0}
+body.contestAffiliateDashboard #ajWallet #affiliateCommission .walletHistory,body.contestAffiliateDashboard #ajWallet #affiliateCommission .payoutInbox{margin:0!important;border:1px solid var(--rim);border-radius:12px;background:#fff;padding:11px 12px;color:var(--ink)}
+body.contestAffiliateDashboard #ajWallet #affiliateCommission .walletHistory summary,body.contestAffiliateDashboard #ajWallet #affiliateCommission .payoutInbox summary{font-size:14px;cursor:pointer;font-weight:700;color:var(--ink)!important}
+body.contestAffiliateDashboard #ajWallet #affiliateCommission .walletHistory #withdrawHistory{margin:8px 0;font-size:13px}
+body.contestAffiliateDashboard #ajWallet #affiliateCommission .walletRefresh{justify-self:end;min-height:40px;margin:0;font-size:13px}
+@media(max-width:360px){body.contestAffiliateDashboard #ajWallet{padding:8px}body.contestAffiliateDashboard #ajWallet #affiliateCommission .walletBankHead h3{font-size:14px}}
