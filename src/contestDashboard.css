@@ -207,3 +207,91 @@ body.contestAffiliateDashboard #ajWallet #affiliateCommission .walletHistory sum
 body.contestAffiliateDashboard #ajWallet #affiliateCommission .walletHistory #withdrawHistory{margin:8px 0;font-size:13px}
 body.contestAffiliateDashboard #ajWallet #affiliateCommission .walletRefresh{justify-self:end;min-height:40px;margin:0;font-size:13px}
 @media(max-width:360px){body.contestAffiliateDashboard #ajWallet{padding:8px}body.contestAffiliateDashboard #ajWallet #affiliateCommission .walletBankHead h3{font-size:14px}}
+
+
+/* Compact, accessible layout restricted to the free affiliate dashboard. */
+body.contestAffiliateDashboard{
+ --sun:#ffea00;--wide:640px;--pad:12px;--dock:calc(66px + env(safe-area-inset-bottom,0px));
+ font-size:15px;line-height:1.4;padding-bottom:calc(var(--dock) + 12px);
+}
+body.contestAffiliateDashboard>header{gap:8px;padding:6px max(calc((100% - var(--wide))/2),12px)}
+body.contestAffiliateDashboard .ajWord img{width:94px;max-width:94px;height:34px}
+body.contestAffiliateDashboard #ajGroup a,
+body.contestAffiliateDashboard header button.memberLogout{font-size:13px;min-height:44px;padding:8px 12px;border-radius:10px}
+body.contestAffiliateDashboard main.panel.login{width:calc(100% - 24px);margin:12px auto 0}
+body.contestAffiliateDashboard .ajTop{gap:6px;margin-bottom:10px;align-items:center}
+body.contestAffiliateDashboard #ajName{font-size:13px;line-height:1.25;margin:0 0 3px}
+body.contestAffiliateDashboard #affiliateHeading{font-size:clamp(22px,5vw,26px);line-height:1.16;letter-spacing:-.025em}
+body.contestAffiliateDashboard #ajHelp{min-height:44px;padding:7px 10px;font-size:13px;border-radius:10px}
+body.contestAffiliateDashboard #ajRefresh{min-height:44px;width:44px;border-radius:10px}
+body.contestAffiliateDashboard .ajScreen{gap:10px}
+body.contestAffiliateDashboard .ajBoard .ajCard,
+body.contestAffiliateDashboard .ajBoard .ajLinks,
+body.contestAffiliateDashboard .ajBoard .ajStats{border-radius:12px;box-shadow:none}
+body.contestAffiliateDashboard .ajBoard .ajCard{padding:12px}
+body.contestAffiliateDashboard .ajBoard h2{font-size:17px;line-height:1.25;margin:0 0 8px}
+body.contestAffiliateDashboard .ajBoard h3{font-size:13px;line-height:1.3}
+body.contestAffiliateDashboard .ajBoard button{min-height:44px;border-radius:10px;padding:7px 10px;font-size:13px}
+body.contestAffiliateDashboard .ajBoard :is(input,select){min-height:44px;padding:8px 10px;border-radius:8px;font-size:16px}
+body.contestAffiliateDashboard .ajBoard .ajLinks{padding:0 12px}
+body.contestAffiliateDashboard .ajBoard .ajLink{padding:11px 0 4px;gap:6px}
+body.contestAffiliateDashboard .ajBoard .ajLink h2{margin:0;font-size:16px}
+body.contestAffiliateDashboard .ajBoard .affiliateLinkValue{font-size:14px;line-height:1.35}
+body.contestAffiliateDashboard .ajBoard .ajLink button{min-height:44px;border-radius:8px}
+body.contestAffiliateDashboard .ajBoard .ajLink a{padding:8px 0;min-height:44px;line-height:1.4;display:flex;align-items:center;justify-content:center;font-size:13px}
+body.contestAffiliateDashboard #ajCodes{padding:0 12px}
+body.contestAffiliateDashboard #ajCodes .ajCode{padding:6px 0;gap:6px}
+body.contestAffiliateDashboard #ajAffiliateRow,
+body.contestAffiliateDashboard #ajCouponRow{margin:0;gap:0}
+body.contestAffiliateDashboard .ajBoard .affiliateCodeValue{font-size:16px;line-height:1.3}
+body.contestAffiliateDashboard #ajCodes .ajCode div button{min-height:44px;flex:0 0 44px;width:44px;padding:0}
+body.contestAffiliateDashboard .ajEditor form{padding:10px;gap:8px;margin:0 0 8px;border-radius:10px}
+body.contestAffiliateDashboard #ajInfo{padding:8px 0 10px}
+body.contestAffiliateDashboard #ajInfo #affiliateTerms,
+body.contestAffiliateDashboard #ajInfo #affiliateEligibility,
+body.contestAffiliateDashboard .ajEditor .affiliateCodeLock{font-size:13px;line-height:1.4}
+body.contestAffiliateDashboard .contestTransfer{margin-top:0;padding:6px 12px;border-radius:12px}
+body.contestAffiliateDashboard .contestTransfer summary{min-height:44px;display:list-item;box-sizing:border-box;padding:10px 0;line-height:1.3;cursor:pointer}
+body.contestAffiliateDashboard #aj-jaringan .ajStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:12px 0;gap:0;align-items:stretch}
+body.contestAffiliateDashboard #aj-jaringan .ajStats>div{display:grid;grid-template-columns:minmax(0,1fr);align-content:center;justify-items:center;text-align:center;min-width:0;gap:3px;padding:0 6px}
+body.contestAffiliateDashboard #aj-jaringan .ajStats strong{font-size:clamp(24px,6vw,30px);line-height:1.1}
+body.contestAffiliateDashboard #aj-jaringan .ajStats span{font-size:12px;line-height:1.3;overflow-wrap:anywhere}
+body.contestAffiliateDashboard #ajList .drBox{gap:8px}
+body.contestAffiliateDashboard #ajList .drTools{grid-template-columns:minmax(0,1fr) minmax(112px,44%);gap:6px}
+body.contestAffiliateDashboard #ajList .drTools :is(input,select){min-height:44px;padding:7px 8px;border-radius:8px;font-size:16px}
+body.contestAffiliateDashboard #ajList .drRow{padding:10px 0;gap:5px}
+body.contestAffiliateDashboard #ajList .drName{font-size:15px}
+body.contestAffiliateDashboard #ajList .drProduct{font-size:14px;gap:6px;flex-wrap:nowrap;align-items:flex-start}
+body.contestAffiliateDashboard #ajList :is(.drCount,.drRow small){font-size:12px;line-height:1.4}
+body.contestAffiliateDashboard #ajList .drInfo{gap:2px 6px;flex:1;min-width:0}
+body.contestAffiliateDashboard #ajList .drBadge{font-size:12px;padding:3px 7px;border-radius:6px;flex:0 0 auto;max-width:48%;white-space:normal;text-align:center}
+body.contestAffiliateDashboard #ajWallet.ajCard{padding:0}
+body.contestAffiliateDashboard #ajWallet #affiliateCommission{gap:8px}
+body.contestAffiliateDashboard #ajWallet #affiliateCommission .commissionSummary article{padding:10px}
+body.contestAffiliateDashboard #ajWallet #affiliateCommission .commissionSummary article:nth-child(2){padding:13px}
+body.contestAffiliateDashboard #ajWallet #affiliateCommission .walletBankProfile{padding:11px;border-radius:10px}
+body.contestAffiliateDashboard #ajWallet #affiliateCommission .walletHistory,
+body.contestAffiliateDashboard #ajWallet #affiliateCommission .payoutInbox{padding:9px 10px;border-radius:10px}
+body.contestAffiliateDashboard #ajWallet #affiliateCommission .walletRefresh{min-height:44px}
+body.contestAffiliateDashboard #ajChannels{margin:0 0 10px;gap:3px}
+body.contestAffiliateDashboard #ajChannels button{min-height:44px;padding:7px 3px;font-size:13px;border-radius:0}
+body.contestAffiliateDashboard #ajText{font-size:15px;line-height:1.5}
+body.contestAffiliateDashboard .ajHow{margin:10px 0 0;font-size:13px;line-height:1.4}
+body.contestAffiliateDashboard .ajActions{margin-top:12px;gap:8px}
+body.contestAffiliateDashboard .ajActions button{min-height:44px}
+body.contestAffiliateDashboard #ajFooter{padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px));box-shadow:0 -2px 8px #1111}
+body.contestAffiliateDashboard #ajFooter a{min-height:54px;font-size:12px;gap:2px;letter-spacing:0}
+body.contestAffiliateDashboard #ajFooter a span{height:26px;width:46px;border-radius:8px}
+body.contestAffiliateDashboard #ajFooter svg{width:20px;height:20px}
+body.contestAffiliateDashboard #ajToast{border-radius:10px;padding:10px 14px}
+@media(max-width:340px){
+ body.contestAffiliateDashboard main.panel.login{width:calc(100% - 16px)}
+ body.contestAffiliateDashboard>header{padding-inline:8px;gap:6px}
+ body.contestAffiliateDashboard .ajWord img{width:86px;max-width:86px}
+ body.contestAffiliateDashboard #ajHelp{padding-inline:8px}
+ body.contestAffiliateDashboard main.panel.login #affiliateHeading{font-size:20px!important;line-height:1.18}
+ body.contestAffiliateDashboard .ajBoard .ajCard{padding:10px}
+ body.contestAffiliateDashboard #ajCodes{padding:0 10px}
+ body.contestAffiliateDashboard #ajWallet.ajCard{padding:0}
+ body.contestAffiliateDashboard #ajFooter a{font-size:11px}
+}
