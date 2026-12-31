@@ -16,10 +16,10 @@ const svg=(d:string)=>'<svg aria-hidden="true" viewBox="0 0 24 24" width="20" he
 const clipboard=svg('M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2zM15 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1');
 const pages=[
  {id:'link',label:'Link',title:'Link saya',icon:'M9 15l6-6M7 10l-3 3a5 5 0 0 0 7 7l3-3M10 7l3-3a5 5 0 0 1 7 7l-3 3'},
- {id:'tugas',label:'Tugas',title:'Tugas hari ini',icon:'M9 5H5a2 2 0 0 0-2 2v14h18V7a2 2 0 0 0-2-2h-4M9 3h6v4H9zM7 14l2 2 4-4M14 15h3'},
  {id:'jaringan',label:'Jaringan',title:'Jaringan saya',icon:'M15.5 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M5 21v-1a7 6 0 0 1 14 0v1M18 5a3 3 0 0 1 0 6M6 5a3 3 0 0 0 0 6M2 18a5 5 0 0 1 3-4M22 18a5 5 0 0 0-3-4'},
  {id:'komisi',label:'Komisi',title:'Komisi saya',icon:'M19 7V4a1 1 0 0 0-1-1L5 5a2 2 0 0 0-2 2v11a3 3 0 0 0 3 3h13a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2H3M21 12h-5a2 2 0 0 0 0 4h5'},
- {id:'promosi',label:'Cara Kerja',title:'Cara Kerja',icon:'M9 6h11M9 12h11M9 18h11M4 5v2M4 11v2M4 17v2'}
+ {id:'promosi',label:'Cara Kerja',title:'Cara Kerja',icon:'M9 6h11M9 12h11M9 18h11M4 5v2M4 11v2M4 17v2'},
+ {id:'tugas',label:'Tugas',title:'Tugas hari ini',icon:'M9 5H5a2 2 0 0 0-2 2v14h18V7a2 2 0 0 0-2-2h-4M9 3h6v4H9zM7 14l2 2 4-4M14 15h3'}
 ] as const;
 export function isContestSection(hash:string){
  return pages.some(page=>hash==='#'+page.id);
