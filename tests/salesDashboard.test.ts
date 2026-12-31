@@ -57,3 +57,35 @@ describe('sales dashboard',()=>{
   expect(body).toMatch(/Asia\/Jakarta/);
  });
 });
+
+import {summarize,validLedger} from '../src/financeReport.ts';
+
+describe('Admin finance statements',()=>{
+ const entries=[
+  {stamp:'2026-12-01T16:00:00Z',amount:20000,kind:'payout' as const,referral:0,own:0},
+  {stamp:'2026-11-30T17:00:00Z',amount:75000,kind:'qris' as const,referral:0,own:22500},
+  {stamp:'2026-11-30T16:59:59Z',amount:100000,kind:'transfer' as const,referral:30000,own:0}
+ ];
+ it('uses WIB months and distinguishes commission expense from settlement',()=>{
+  expect(summarize(entries,'2026-11','profit').result).toBe(70000);
+  expect(summarize(entries,'2026-12','profit').result).toBe(52500);
+  expect(summarize(entries,'2026-12','cash').cash).toBe(55000);
+  const b=summarize(entries,'2026-12','balance');
+  expect([b.cash,b.unpaid,b.result]).toEqual([155000,32500,122500]);
+  expect(b.cash-b.unpaid).toBe(summarize(entries,'','profit').result);
+ });
+ it('distinguishes an empty report from incomplete or future entries',()=>{
+  const as_of='2026-12-31T12:00:00Z';
+  expect(validLedger({as_of,entries})).toBe(true);
+  expect(validLedger({as_of,entries:[]})).toBe(true);
+  for(const change of [{amount:null},{own:-1},{stamp:null},{stamp:'2027-01-01'},{kind:'unknown'}])
+   expect(validLedger({as_of,entries:[{...entries[0],...change}]})).toBe(false);
+ });
+ it('keeps bank and QRIS setup in settings, separate from reports',()=>{
+  const html=readFileSync(new URL('../admin.html',import.meta.url),'utf8');
+  const payments=html.split('data-admin-page="payments"')[1].split('data-admin-page=')[0];
+  expect(payments.match(/data-report=/g)).toHaveLength(3);
+  expect(payments).not.toMatch(/<form/);
+  expect(html).toMatch(/data-admin-page="settings"[\s\S]*?href="#settings\?section=payments"[\s\S]*?id="ticketSettings"[\s\S]*?id="qrisSettings"/);
+ });
+});
