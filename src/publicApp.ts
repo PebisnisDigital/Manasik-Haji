@@ -176,7 +176,7 @@ export function mountPublicApplication(host: HTMLElement, stage: PublicStage) {
     const url = new URL(location.href);
     if (mayRemember(url)) rememberPublicEntry(publicEntry(stage,url));
   });
-  mountMemberInstallNotice(host,'public');
+  if (mayRemember(first)) mountMemberInstallNotice(host,'public');
   async function route() {
     if (checking || !runningInstalled()) return;
     checking = true;
@@ -221,3 +221,4 @@ export async function registerInstalledMember(host: HTMLElement): Promise<void> 
     await registerVisitorDevice(readPublicEntry()?.stage ?? 'lp');
   } catch { /* Member features are independent of optional device registration. */ }
 }
+

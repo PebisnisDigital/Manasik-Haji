@@ -10,6 +10,9 @@ export const installPlatform = (ua: string, platform: string, touch: number) =>
   /iPad|iPhone|iPod/i.test(ua) || (platform === 'MacIntel' && touch > 1)
     ? 'ios'
     : /Android/i.test(ua) ? 'android' : 'desktop';
+export function shouldShowInstallPopup(args: { installed: boolean; dismissed: boolean; anotherDialogOpen: boolean }) {
+  return shouldOfferInstall(args) && !args.dismissed && !args.anotherDialogOpen;
+}
 export function shouldOfferInstall(args: { installed: boolean }) {
   return !args.installed;
 }
@@ -21,7 +24,10 @@ export async function askNativeInstall(event: InstallPromptEvent) {
 
 let pending: InstallPromptEvent | null = null;
 let installedThisPage = false, knownInstalled = false, setup = false, busy = false;
-let banner: HTMLElement | null = null;
+let banner: HTMLDialogElement | null = null;
+let dismissedThisPage = false;
+let waitingFor: HTMLDialogElement | null = null;
+let noticeHost: HTMLElement | null = null;
 let help: HTMLDialogElement | null = null;
 let displayMode: MediaQueryList;
 function platform() {
@@ -43,8 +49,28 @@ function rememberInstalled(value: boolean) {
   } catch {}
 }
 export function memberInstallAvailable() { return !installed(); }
+function closeInstallPopup() {
+  if (!banner) return;
+  if (banner.open && typeof banner.close === 'function') banner.close();
+  else banner.removeAttribute('open');
+  banner.hidden = true;
+}
 function update() {
-  if (banner) banner.hidden = !shouldOfferInstall({ installed: installed() });
+  if (banner) {
+    if (installed() || dismissedThisPage || !noticeHost?.isConnected) closeInstallPopup();
+    else if (!banner.open && document.visibilityState !== 'hidden') {
+      const other = Array.from(document.querySelectorAll<HTMLDialogElement>('dialog[open]')).find(d => d !== banner);
+      if (other) {
+        if (waitingFor !== other) {
+          waitingFor = other;
+          other.addEventListener('close', () => { waitingFor = null; queueMicrotask(update); }, { once: true });
+        }
+      } else if (shouldShowInstallPopup({ installed: installed(), dismissed: dismissedThisPage, anotherDialogOpen: false })) {
+        banner.hidden = false;
+        try { banner.showModal(); } catch { banner.setAttribute('open', ''); }
+      }
+    }
+  }
   for (const b of document.querySelectorAll<HTMLElement>('[data-member-install]')) b.hidden = installed();
 }
 export function initMemberInstall() {
@@ -80,26 +106,41 @@ export function initMemberInstall() {
     }
   });
   displayMode = matchMedia('(display-mode: standalone)');
-  displayMode.addEventListener?.('change', () => {
+  const refreshInstalled = () => {
     if (runningInstalled()) rememberInstalled(true);
     update();
-  });
+  };
+  displayMode.addEventListener?.('change', refreshInstalled);
+  matchMedia('(display-mode: window-controls-overlay)').addEventListener?.('change', refreshInstalled);
+  window.addEventListener('pageshow', refreshInstalled);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshInstalled(); });
+}
+function installSteps() {
+  return platform() === 'ios'
+    ? ['Buka halaman ini di Safari.', 'Tekan Bagikan, lalu pilih Tambahkan ke Layar Utama.', 'Aktifkan Buka sebagai App Web jika tersedia, lalu tekan Tambah.']
+    : platform() === 'android'
+      ? ['Jika dari WhatsApp, buka halaman ini di Chrome atau browser utama.', 'Tekan menu titik tiga browser.', 'Pilih Instal aplikasi atau Tambahkan ke layar utama jika tersedia.']
+      : ['Buka menu Chrome atau Edge.', 'Pilih Instal aplikasi atau opsi memasang halaman ini sebagai aplikasi jika tersedia.', 'Buka AUTOJUALAN melalui ikon aplikasi.'];
 }
 function showInstructions() {
+  if (banner?.open) {
+    const details = banner.querySelector<HTMLElement>('.memberInstallManual')!;
+    details.hidden = false;
+    details.querySelector('ol')!.replaceChildren(...installSteps().map(step => {
+      const li = document.createElement('li'); li.textContent = step; return li;
+    }));
+    details.focus({preventScroll:true});
+    return;
+  }
   if (help?.open) return;
-  const ios = platform() === 'ios';
   const dialog = document.createElement('dialog');
   help = dialog;
-  dialog.className = 'memberInstallHelp' + (banner?.classList.contains('ajPublicCard') ? ' ajPublicInstallHelp' : '');
+  dialog.className = 'memberInstallHelp' + (banner?.dataset.surface === 'public' ? ' ajPublicInstallHelp' : '');
   dialog.setAttribute('aria-label', 'Cara instal AUTOJUALAN');
   const title = document.createElement('h2');
   title.textContent = 'Pasang AUTOJUALAN';
   const instructions = document.createElement('ol');
-  const steps = ios
-    ? ['Buka halaman AUTOJUALAN ini di Safari.', 'Tekan Bagikan, lalu pilih Tambahkan ke Layar Utama.', 'Aktifkan Buka sebagai App Web jika tersedia, lalu tekan Tambah.']
-    : platform() === 'android'
-      ? ['Jika dari WhatsApp, buka halaman ini di Chrome atau browser utama.', 'Tekan menu titik tiga browser.', 'Pilih Instal aplikasi atau Tambahkan ke layar utama jika tersedia.']
-      : ['Buka menu Chrome atau Edge.', 'Pilih Instal aplikasi atau opsi memasang halaman ini sebagai aplikasi jika tersedia.', 'Buka AUTOJUALAN melalui ikon aplikasi.'];
+  const steps = installSteps();
   for (const step of steps) {
     const li = document.createElement('li');
     li.textContent = step;
@@ -124,20 +165,31 @@ export async function openMemberInstall() {
   try {
     // Accepting the prompt is not proof the installation finished.
     // Wait for appinstalled or an actual standalone launch.
-    await askNativeInstall(event);
+    const outcome = await askNativeInstall(event);
+    if (outcome === 'dismissed' && banner?.open) {
+      const status = banner.querySelector<HTMLElement>('.memberInstallStatus')!;
+      status.textContent = 'Instalasi belum selesai. Tekan tombol lagi untuk melihat panduan.';
+    }
   } catch { showInstructions(); }
   finally { busy = false; update(); }
 }
 export function mountMemberInstallNotice(host: HTMLElement, surface: 'member' | 'public' = 'member') {
-  if (banner) banner.remove();
-  const section = document.createElement('section');
-  banner = section;
-  section.className = 'memberInstallNotice' + (surface === 'public' ? ' ajPublicCard' : '');
-  section.setAttribute('aria-label', 'Instal aplikasi AUTOJUALAN');
-  section.hidden = true;
-  section.innerHTML = `<div class="memberInstallIntro"><img src="/pwa-icon-192.png" alt="" width="44" height="44"><div><strong>Pasang aplikasi AUTOJUALAN</strong><p>Buka langsung dari ikon HP, tanpa harus buka Chrome lagi.</p><small class="memberInstallPrivacy">Saat aplikasi dibuka, perangkat tercatat. Notifikasi hanya aktif dengan izin Anda.</small></div></div><div class="memberInstallActions"><button type="button" class="memberInstallGo">Instal aplikasi</button></div>`;
-  section.querySelector<HTMLButtonElement>('.memberInstallGo')!.onclick = () => void openMemberInstall();
-  host.before(section);
-  update();
-  return section;
+  if (banner) { closeInstallPopup(); banner.remove(); }
+  noticeHost = host;
+  const dialog = document.createElement('dialog');
+  banner = dialog;
+  dialog.className = 'memberInstallNotice memberInstallModal';
+  dialog.dataset.surface = surface;
+  dialog.setAttribute('aria-labelledby', 'memberInstallTitle');
+  dialog.setAttribute('aria-describedby', 'memberInstallDescription');
+  dialog.hidden = true;
+  dialog.innerHTML = `<div class="memberInstallHero"><img src="/pwa-icon-192.png" alt="" width="88" height="88"><h2 id="memberInstallTitle">Instal Aplikasi<br>AUTOJUALAN</h2><p id="memberInstallDescription">Buka langsung dari ikon di layar HP atau komputer. Nggak perlu buka browser setiap kali.</p></div><div class="memberInstallActions"><button type="button" class="memberInstallGo" autofocus>INSTAL SEKARANG</button><p class="memberInstallStatus" role="status"></p><div class="memberInstallManual" tabindex="-1" hidden><strong>Cara instal di perangkat Anda</strong><ol></ol><p>Setelah terpasang, buka lewat ikon AUTOJUALAN.</p></div><button type="button" class="memberInstallLater">Lanjut lewat browser</button></div><small class="memberInstallPrivacy">Saat aplikasi dibuka, perangkat tercatat. Notifikasi hanya aktif dengan izin Anda.</small>`;
+  const later = () => { dismissedThisPage = true; closeInstallPopup(); };
+  dialog.querySelector<HTMLButtonElement>('.memberInstallGo')!.onclick = () => void openMemberInstall();
+  dialog.querySelector<HTMLButtonElement>('.memberInstallLater')!.onclick = later;
+  dialog.addEventListener('cancel', event => { event.preventDefault(); later(); });
+  document.body.append(dialog);
+  // Allow existing login, registration, and purchase flows to finish before showing.
+  requestAnimationFrame(() => { if (banner === dialog && host.isConnected) update(); });
+  return dialog;
 }

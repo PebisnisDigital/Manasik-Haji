@@ -35,3 +35,29 @@
 .ajPublicInstallHelp h2{color:#111;font-size:1.25rem;font-weight:700;letter-spacing:normal}
 .ajPublicInstallHelp button{border:0;border-radius:12px;color:#111;font-weight:700;cursor:pointer}
 @media(min-width:650px){.ajPublicCard.memberInstallNotice{grid-template-columns:minmax(0,1fr) auto}.ajPublicCard .memberInstallActions .memberInstallGo{width:auto}}
+
+
+/* A single, prominent install invitation shared by public pages and member accounts.
+   Browser permission is always requested by tapping the native install button. */
+html body dialog.memberInstallModal{--ink:#111;--paper:#fff;--yellow:#ffea00;--muted:#555;--line:#ddd;position:fixed!important;inset:0!important;width:min(94vw,470px)!important;max-width:470px!important;height:fit-content!important;max-height:calc(100dvh - 24px)!important;box-sizing:border-box!important;overflow:auto!important;overscroll-behavior:contain;margin:auto!important;padding:26px 24px 20px!important;border:1px solid #dedede!important;border-radius:22px!important;background:#fff!important;color:#111!important;box-shadow:0 22px 90px #0005!important;display:none;grid-template-columns:1fr!important;gap:18px!important;text-align:center!important;font:400 16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif!important;z-index:10000}
+html body dialog.memberInstallModal[open]:not([hidden]){display:grid!important}
+html body dialog.memberInstallModal[hidden]{display:none!important}
+html body dialog.memberInstallModal::backdrop{background:rgba(0,0,0,.78)!important}
+html body dialog.memberInstallModal .memberInstallHero{display:grid;justify-items:center;gap:13px;padding-top:4px}
+html body dialog.memberInstallModal .memberInstallHero img{display:block!important;width:88px!important;height:88px!important;max-width:none!important;border-radius:20px;box-shadow:0 5px 14px #0002}
+html body dialog.memberInstallModal h2{font:850 clamp(27px,7vw,36px)/1.08 system-ui,sans-serif!important;letter-spacing:-.035em!important;color:#111!important;margin:0!important;text-transform:none!important}
+html body dialog.memberInstallModal .memberInstallHero p{font:400 16px/1.5 system-ui,sans-serif!important;color:#454545!important;margin:0!important;max-width:340px!important;text-align:center!important}
+html body dialog.memberInstallModal .memberInstallActions{display:grid!important;grid-template-columns:1fr!important;gap:8px!important;align-items:stretch!important}
+html body dialog.memberInstallModal button{box-sizing:border-box!important;width:100%!important;min-height:48px!important;border-radius:10px!important;cursor:pointer!important;text-transform:none!important;box-shadow:none!important;letter-spacing:normal!important;touch-action:manipulation}
+html body dialog.memberInstallModal button.memberInstallGo{background:#ffea00!important;color:#111!important;border:1px solid #111!important;padding:15px!important;font:850 18px/1.25 system-ui,sans-serif!important;min-height:58px!important}
+html body dialog.memberInstallModal button.memberInstallLater{background:transparent!important;color:#454545!important;border:0!important;padding:9px!important;font:600 14px/1.35 system-ui,sans-serif!important;text-decoration:underline!important}
+html body dialog.memberInstallModal .memberInstallPrivacy{font:400 12px/1.4 system-ui,sans-serif!important;color:#666!important;text-align:center!important;margin:0!important}
+html body dialog.memberInstallModal .memberInstallStatus{font:500 13px/1.4 system-ui,sans-serif!important;color:#555!important;margin:0!important}
+html body dialog.memberInstallModal .memberInstallStatus:empty{display:none!important}
+html body dialog.memberInstallModal .memberInstallManual[hidden]{display:none!important}
+html body dialog.memberInstallModal .memberInstallManual{border:1px solid #ddd;background:#f6f6f6;color:#111;border-radius:12px;padding:12px;text-align:left;font:400 14px/1.5 system-ui,sans-serif}
+html body dialog.memberInstallModal .memberInstallManual strong{color:#111;font-weight:750}
+html body dialog.memberInstallModal .memberInstallManual ol{padding-left:20px;margin:8px 0}
+html body dialog.memberInstallModal .memberInstallManual p{color:#555;margin:0;font-size:13px}
+html body dialog.memberInstallModal :is(button,.memberInstallManual):focus-visible{outline:3px solid #111!important;outline-offset:3px!important}
+@media(max-width:350px),(max-height:530px){html body dialog.memberInstallModal{padding:16px!important;gap:10px!important}html body dialog.memberInstallModal .memberInstallHero{gap:8px}html body dialog.memberInstallModal .memberInstallHero img{width:64px!important;height:64px!important}}

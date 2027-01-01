@@ -1,9 +1,15 @@
 import {describe,it,expect,vi} from 'vitest';
-import {askNativeInstall,installPlatform,shouldOfferInstall} from '../src/area/install.ts';
+import {askNativeInstall,installPlatform,shouldOfferInstall,shouldShowInstallPopup} from '../src/area/install.ts';
 describe('Member Area install invitation',()=>{
  it('always offers installation until installation is confirmed',()=>{
   expect(shouldOfferInstall({installed:false})).toBe(true);
   expect(shouldOfferInstall({installed:true})).toBe(false);
+ });
+ it('opens a large modal on every fresh visit until confirmed; never overlays a checkout dialog',()=>{
+  expect(shouldShowInstallPopup({installed:false,dismissed:false,anotherDialogOpen:false})).toBe(true);
+  expect(shouldShowInstallPopup({installed:true,dismissed:false,anotherDialogOpen:false})).toBe(false);
+  expect(shouldShowInstallPopup({installed:false,dismissed:true,anotherDialogOpen:false})).toBe(false);
+  expect(shouldShowInstallPopup({installed:false,dismissed:false,anotherDialogOpen:true})).toBe(false);
  });
  it('detects Android, iPhone, iPad desktop UA, and desktop',()=>{
   expect(installPlatform('Mozilla Android','Linux armv8l',5)).toBe('android');
@@ -23,3 +29,4 @@ describe('Member Area install invitation',()=>{
   expect(await askNativeInstall(event)).toBe('dismissed');
  });
 });
+
