@@ -2,18 +2,18 @@ import {timeoutSignal} from './requestTimeout.ts';
 export function pushSupported(){
  return 'Notification' in window && 'serviceWorker' in navigator && 'PushManager' in window && window.isSecureContext;
 }
-async function requestPush(action:string,body:object={}){
+export async function requestPush(action:string,body:object={}){
  const r=await fetch('/api/push?action='+action,{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:timeoutSignal(9000)});
  const d=await r.json();if(!r.ok)throw Error(d.error||'Notifikasi belum tersedia.');return d;
 }
-async function worker(){
+export async function worker(){
  return Promise.race([navigator.serviceWorker.ready,new Promise<never>((_,reject)=>setTimeout(()=>reject(Error('Aplikasi belum siap. Coba lagi.')),10000))]);
 }
-function decodeKey(key:string){
+export function decodeKey(key:string){
  const binary=atob(key.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-key.length%4)%4));
  return Uint8Array.from(binary,c=>c.charCodeAt(0));
 }
-function equalKeys(a:ArrayBuffer|null,b:Uint8Array){
+export function equalKeys(a:ArrayBuffer|null,b:Uint8Array){
  return a!==null&&a.byteLength===b.byteLength&&new Uint8Array(a).every((x,i)=>x===b[i]);
 }
 export async function devicePushStatus(){

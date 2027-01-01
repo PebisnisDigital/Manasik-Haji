@@ -2,6 +2,7 @@ import './style.css';
 import {initMemberInstall, mountMemberInstallNotice, openMemberInstall} from './install.ts';
 initMemberInstall();
 import {mountPushNotice,openPushSettings} from './push.ts';
+import {registerInstalledMember} from '../publicApp.ts';
 import { parseCityAccess, checkCityAccess } from '../cityMemberAccess.ts';
 import { requestProfile, renderProfile, showRegistration, type Profile } from './profile.ts';
 import {
@@ -82,6 +83,7 @@ function header(session: Session) {
   greeting(session.name);
   main = root.querySelector('main')!;
   mountMemberInstallNotice(main);
+  void registerInstalledMember(main);
   mountPushNotice(main);
   const nav = root.querySelector('nav')!;
   new ResizeObserver(() => root.style.setProperty('--nav-height', nav.offsetHeight + 'px')).observe(nav);

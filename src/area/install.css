@@ -15,3 +15,23 @@
 .memberInstallHelp button{width:100%;min-height:48px;background:var(--yellow);color:var(--ink)}
 @media(min-width:650px){.memberInstallNotice{grid-template-columns:minmax(0,1fr) auto;align-items:center}.memberInstallActions .memberInstallGo{flex:none}}
 @media(max-width:320px){.memberInstallActions{flex-wrap:wrap}.memberInstallActions .memberInstallGo{flex:1 1 100%}.memberInstallActions .memberInstallLater{flex:1}}
+
+.memberInstallPrivacy{display:block;margin:3px 0 0;color:var(--muted,#555);font-size:var(--caption,.75rem);line-height:1.4}
+.memberDevicePrivacy{font-size:var(--caption,.75rem);line-height:1.4;color:var(--muted,#555);margin:0 0 8px}
+.ajPublicCard{--line:#dcd9d2;--paper:#fff;--ink:#111;--muted:#555;--bg:#f7f6f3;--yellow:#ffea00;--body:1rem;--control:.875rem;--caption:.75rem;--shadow:0 2px 4px #0001;box-sizing:border-box;max-width:1080px;width:calc(100% - 36px);margin:16px auto!important;padding:14px!important;border:1px solid var(--line)!important;border-radius:16px!important;background:var(--paper)!important;color:var(--ink)!important;box-shadow:var(--shadow)!important;text-align:left;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:1rem;line-height:1.45;min-width:0}
+.ajPublicCard[hidden],.memberInstallNotice[hidden]{display:none!important}
+.ajPublicCard .memberInstallIntro{align-items:flex-start}
+.ajPublicCard .memberInstallIntro img{flex:none;display:block!important;width:44px!important;height:44px!important;max-width:44px}
+.ajPublicCard .memberInstallIntro strong,.ajPublicCard>strong{display:block;font-size:1rem;line-height:1.35;color:#111;letter-spacing:normal}
+.ajPublicCard p{font-size:.875rem;line-height:1.45;color:#555;margin:3px 0 0;text-align:left}
+.ajPublicCard button{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;border:0;border-radius:12px!important;cursor:pointer;font:700 .94rem/1.25 system-ui,sans-serif;padding:8px 14px!important;background:#ffea00!important;color:#111!important;text-transform:none!important;box-shadow:none!important}
+.ajPublicCard button:disabled{opacity:.6;cursor:wait}
+.ajPublicCard button.ajVisitorOff{background:#f0f0ed!important;color:#111!important;border:1px solid #ddd!important}
+.ajVisitorPush{display:grid;gap:8px}
+.ajVisitorPush small{font-size:.75rem;color:#555;min-height:0}
+.ajVisitorPush nav{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;position:static;box-shadow:none;background:none}
+.ajVisitorPush nav a{display:inline-flex;align-items:center;min-height:40px;color:#111!important;text-decoration:underline!important;font:600 .875rem/1.35 system-ui,sans-serif;padding:4px 8px}
+.ajPublicInstallHelp{--line:#dedbd5;--paper:#fff;--ink:#111;--muted:#555;--yellow:#ffea00;--title:1.25rem;--control:.875rem;box-sizing:border-box;text-align:left;color:#111;font:400 1rem/1.5 system-ui,sans-serif}
+.ajPublicInstallHelp h2{color:#111;font-size:1.25rem;font-weight:700;letter-spacing:normal}
+.ajPublicInstallHelp button{border:0;border-radius:12px;color:#111;font-weight:700;cursor:pointer}
+@media(min-width:650px){.ajPublicCard.memberInstallNotice{grid-template-columns:minmax(0,1fr) auto}.ajPublicCard .memberInstallActions .memberInstallGo{width:auto}}

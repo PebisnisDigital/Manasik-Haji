@@ -1,7 +1,10 @@
 import {mountContestTransfer} from './contestTransfer.ts';
 import {checkCityAccess} from './cityMemberAccess.ts';
 import {timeoutSignal} from './requestTimeout.ts';
+import {mountPublicApplication} from './publicApp.ts';
 export {};
+const publicHost = document.querySelector<HTMLElement>('.contestMain');
+if (publicHost) mountPublicApplication(publicHost,'contest');
 // Only the contest route establishes acquisition attribution. Path takes priority.
 const contestReferral=(()=>{
  const path=location.pathname.match(/^\/50juta\/([^/]+)\/?$/i);

@@ -13,6 +13,7 @@ import './visual-refine.css'
 import './performance.css'
 import '../../payment-footer.css'
 import {initTheme} from './theme-switch.js'
+import {mountPublicApplication} from '../../../src/publicApp.ts'
 
 // Setiap bagian halaman dapat diedit terpisah di folder bagian.
 const files = import.meta.glob('./bagian/*.html',{query:'?raw',import:'default',eager:true})
@@ -112,6 +113,7 @@ const all=(s,p=document)=>[...p.querySelectorAll(s)]
 const root=one('#landing')
 root.innerHTML=sections.shift()+'<main id="atas">'+sections.slice(0,-1).join('')+'</main>'+sections.at(-1)
 initTheme(root)
+mountPublicApplication(one('main',root),'lp')
 // The backdrop runs by default; an explicit automatic preference follows the OS motion setting.
 one('#sudah-dibuat',root)?.toggleAttribute('data-aj-system-motion',new URLSearchParams(location.search).get('animasi')==='otomatis')
 import('./memberLogin.js').catch(() => {

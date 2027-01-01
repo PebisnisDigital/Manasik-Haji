@@ -17,7 +17,7 @@ self.addEventListener('fetch',event=>{
 
 
 // Device push: no private record or payment amount in the payload; route locally.
-const pushTargets=new Set(['home','jaringan','komisi','kelas','ebook','profile']);
+const pushTargets=new Set(['home','jaringan','komisi','kelas','ebook','profile','lp','contest']);
 self.addEventListener('push',event=>{
  let data={};try{data=event.data?.json()||{};}catch{}
  const title=typeof data.title==='string'&&data.title.length<=80?data.title:'AUTOJUALAN';
@@ -29,10 +29,11 @@ self.addEventListener('push',event=>{
 self.addEventListener('notificationclick',event=>{
  event.notification.close();
  const dest=pushTargets.has(event.notification.data?.destination)?event.notification.data.destination:'home';
- const target=new URL('member-area'+(dest==='home'?'':'#'+dest),base).href;
+ const publicDestination=dest==='lp'||dest==='contest';
+ const target=new URL(dest==='lp'?'?aj-push=1':dest==='contest'?'50juta?aj-push=1':'member-area'+(dest==='home'?'':'#'+dest),base).href;
  event.waitUntil((async()=>{
   for(const client of await self.clients.matchAll({type:'window',includeUncontrolled:true})){
-   const u=new URL(client.url);if(u.origin===base.origin&&u.pathname==='/member-area'){await client.navigate(target);return client.focus();}
+   const u=new URL(client.url);if(u.origin===base.origin&&(publicDestination?['/','/50juta'].includes(u.pathname):u.pathname==='/member-area')){await client.navigate(target);return client.focus();}
   }
   return self.clients.openWindow(target);
  })());

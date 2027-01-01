@@ -121,3 +121,36 @@ describe('Central admin settings',()=>{
   expect(()=>settingsIndicators({...sample,price:NaN})).toThrow();
  });
 });
+
+import {acceptsPushDestination,isPushAudience,isVisitorPushAudience,pushAudienceLabels,pushDestinations,pushSegmentKeys,pushSegmentMetric} from '../src/adminPushAudiences.ts';
+describe('Pengguna Aplikasi and consent-based admin audiences',()=>{
+ it('reuses the notifications route and menu without broadening existing all recipients',()=>{
+  const html=readFileSync(new URL('../admin.html',import.meta.url),'utf8');
+  expect(html.match(/href="#notifications"/g)).toHaveLength(1);
+  expect(html).toContain('<strong>Pengguna Aplikasi</strong>');
+  expect(resolveAdminRoute('#notifications')).toMatchObject({page:'notifications',nav:'settings'});
+  expect(isVisitorPushAudience('all')).toBe(false);
+  expect(pushAudienceLabels.all).toBe('Semua member');
+ });
+ it('classifies four separate device segments and handles missing or invalid metrics as unknown',()=>{
+  expect(pushSegmentKeys).toEqual(['visitor_lp','visitor_contest','free','paid']);
+  const s={visitor_lp:{installed:42,opted_in:10},visitor_contest:{installed:9,opted_in:3},free:{installed:4,opted_in:4},paid:{installed:2,opted_in:0}};
+  expect(pushSegmentMetric(s,'visitor_lp')).toEqual({installed:42,opted_in:10});
+  expect(pushSegmentMetric(s,'paid')).toEqual({installed:2,opted_in:0});
+  expect(pushSegmentMetric(undefined,'visitor_lp')).toBeNull();
+  expect(pushSegmentMetric({visitor_lp:{installed:-1,opted_in:2}},'visitor_lp')).toBeNull();
+  expect(pushSegmentMetric({visitor_lp:{installed:2,opted_in:NaN}},'visitor_lp')).toBeNull();
+ });
+ it('only permits visitor targets to open public pages, prioritizing the matching route',()=>{
+  expect(pushDestinations('visitor_lp').map(d=>d.value)).toEqual(['lp','contest']);
+  expect(pushDestinations('visitor_contest').map(d=>d.value)).toEqual(['contest','lp']);
+  for(const a of ['visitor_lp','visitor_contest'])for(const d of ['home','jaringan','komisi','kelas','ebook','profile'])expect(acceptsPushDestination(a,d)).toBe(false);
+  for(const a of ['all','free','paid','member']) {
+   expect(acceptsPushDestination(a,'home')).toBe(true);
+   expect(acceptsPushDestination(a,'lp')).toBe(false);
+   expect(acceptsPushDestination(a,'contest')).toBe(false);
+  }
+  expect(isPushAudience('__proto__')).toBe(false);
+  expect(acceptsPushDestination('not-real','lp')).toBe(false);
+ });
+});

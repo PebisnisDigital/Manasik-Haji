@@ -1,8 +1,10 @@
 import {disableDevicePush} from './memberPush.ts';
 import {timeoutSignal} from './requestTimeout.ts';
+import {clearMemberHint} from './appLaunch.ts';
 
 const eventKey='autojualan:member-signed-out';
 function leaveMemberPage(){
+ clearMemberHint();
  try{sessionStorage.removeItem('hajji-ticket-progress-owner-v1');}catch{/* Browser storage may be disabled. */}
  document.body.hidden=true;
  location.replace('/');

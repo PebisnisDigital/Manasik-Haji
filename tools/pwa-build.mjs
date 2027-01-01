@@ -49,5 +49,17 @@ else if(process.argv[2]==='finish'){
  assert.equal(opened,scope+'member-area');
  handlers.notificationclick({notification:{data:{destination:'komisi'},close(){}},waitUntil:p=>eventTask=p});await eventTask;
  assert.equal(opened,scope+'member-area#komisi');
+ for(const [destination,path] of [['lp','?aj-push=1'],['contest','50juta?aj-push=1']]){
+  handlers.push({data:{json:()=>({title:'Info',body:'Info program',destination})},waitUntil:p=>eventTask=p});await eventTask;
+  assert.equal(shown.options.data.destination,destination);
+  handlers.notificationclick({notification:{data:{destination},close(){}},waitUntil:p=>eventTask=p});await eventTask;
+  assert.equal(opened,new URL(path,scope).href);
+ }
+ // A stale promotional notification must not replace an authenticated member window.
+ let memberNavigated=false,publicOpened='';
+ context.self.clients.matchAll=async()=>[{url:scope+'member-area',navigate:async()=>{memberNavigated=true;},focus:async()=>{}}];
+ context.self.clients.openWindow=async url=>{publicOpened=url;};
+ handlers.notificationclick({notification:{data:{destination:'contest'},close(){}},waitUntil:p=>eventTask=p});await eventTask;
+ assert.equal(memberNavigated,false);assert.equal(publicOpened,scope+'50juta?aj-push=1');
  console.log('PWA QA: manifest, 4 icon sizes, worker syntax, '+PUBLIC_GAME_PAGES.length+' public game routes online/offline and private-route/cache isolation passed. '+assets.length+' build assets eligible for lazy cache.');
 }else throw new Error('Use prepare or finish');

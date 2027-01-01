@@ -1,4 +1,5 @@
 import './install.css';
+import { clearStandaloneLaunch } from '../appLaunch.ts';
 
 type InstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -26,7 +27,7 @@ let displayMode: MediaQueryList;
 function platform() {
   return installPlatform(navigator.userAgent, navigator.platform, navigator.maxTouchPoints);
 }
-function runningInstalled() {
+export function runningInstalled() {
   return matchMedia('(display-mode: standalone)').matches ||
     matchMedia('(display-mode: window-controls-overlay)').matches ||
     (navigator as Navigator & { standalone?: boolean }).standalone === true;
@@ -60,6 +61,7 @@ export function initMemberInstall() {
     if (!runningInstalled()) {
       installedThisPage = false;
       rememberInstalled(false);
+      clearStandaloneLaunch();
       pending = candidate;
     }
     update();
@@ -88,13 +90,13 @@ function showInstructions() {
   const ios = platform() === 'ios';
   const dialog = document.createElement('dialog');
   help = dialog;
-  dialog.className = 'memberInstallHelp';
+  dialog.className = 'memberInstallHelp' + (banner?.classList.contains('ajPublicCard') ? ' ajPublicInstallHelp' : '');
   dialog.setAttribute('aria-label', 'Cara instal AUTOJUALAN');
   const title = document.createElement('h2');
   title.textContent = 'Pasang AUTOJUALAN';
   const instructions = document.createElement('ol');
   const steps = ios
-    ? ['Buka halaman Member Area ini di Safari.', 'Tekan Bagikan, lalu pilih Tambahkan ke Layar Utama.', 'Aktifkan Buka sebagai App Web jika tersedia, lalu tekan Tambah.']
+    ? ['Buka halaman AUTOJUALAN ini di Safari.', 'Tekan Bagikan, lalu pilih Tambahkan ke Layar Utama.', 'Aktifkan Buka sebagai App Web jika tersedia, lalu tekan Tambah.']
     : platform() === 'android'
       ? ['Jika dari WhatsApp, buka halaman ini di Chrome atau browser utama.', 'Tekan menu titik tiga browser.', 'Pilih Instal aplikasi atau Tambahkan ke layar utama jika tersedia.']
       : ['Buka menu Chrome atau Edge.', 'Pilih Instal aplikasi atau opsi memasang halaman ini sebagai aplikasi jika tersedia.', 'Buka AUTOJUALAN melalui ikon aplikasi.'];
@@ -126,15 +128,16 @@ export async function openMemberInstall() {
   } catch { showInstructions(); }
   finally { busy = false; update(); }
 }
-export function mountMemberInstallNotice(host: HTMLElement) {
+export function mountMemberInstallNotice(host: HTMLElement, surface: 'member' | 'public' = 'member') {
   if (banner) banner.remove();
   const section = document.createElement('section');
   banner = section;
-  section.className = 'memberInstallNotice';
+  section.className = 'memberInstallNotice' + (surface === 'public' ? ' ajPublicCard' : '');
   section.setAttribute('aria-label', 'Instal aplikasi AUTOJUALAN');
   section.hidden = true;
-  section.innerHTML = `<div class="memberInstallIntro"><img src="/pwa-icon-192.png" alt="" width="44" height="44"><div><strong>Pasang aplikasi AUTOJUALAN</strong><p>Buka langsung dari ikon HP, tanpa harus buka Chrome lagi.</p></div></div><div class="memberInstallActions"><button type="button" class="memberInstallGo">Instal aplikasi</button></div>`;
+  section.innerHTML = `<div class="memberInstallIntro"><img src="/pwa-icon-192.png" alt="" width="44" height="44"><div><strong>Pasang aplikasi AUTOJUALAN</strong><p>Buka langsung dari ikon HP, tanpa harus buka Chrome lagi.</p><small class="memberInstallPrivacy">Saat aplikasi dibuka, perangkat tercatat. Notifikasi hanya aktif dengan izin Anda.</small></div></div><div class="memberInstallActions"><button type="button" class="memberInstallGo">Instal aplikasi</button></div>`;
   section.querySelector<HTMLButtonElement>('.memberInstallGo')!.onclick = () => void openMemberInstall();
   host.before(section);
   update();
+  return section;
 }
