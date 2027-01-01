@@ -1,0 +1,17 @@
+.memberInstallNotice{display:grid;gap:10px;border:1px solid var(--line);border-radius:16px;background:var(--paper);padding:12px;margin:0 0 14px;box-shadow:var(--shadow)}
+.memberInstallIntro{display:flex;align-items:center;gap:12px}
+.memberInstallIntro img{flex:none;border-radius:10px}
+.memberInstallIntro strong{display:block;font-size:var(--body);line-height:1.35}
+.memberInstallIntro p{color:var(--muted);font-size:var(--control);line-height:1.4;margin:3px 0 0}
+.memberInstallActions{display:flex;align-items:center;gap:8px}
+.memberInstallActions button{min-height:48px;padding:8px 14px;line-height:1.25;font-size:var(--control)}
+.memberInstallActions .memberInstallGo{background:var(--yellow);color:var(--ink);flex:1}
+.memberInstallActions .memberInstallLater{color:var(--muted);background:var(--bg)}
+.memberInstallHelp{width:min(92vw,400px);max-height:calc(100dvh - 32px);overflow:auto;border:1px solid var(--line);border-radius:18px;padding:20px;background:var(--paper);color:var(--ink);margin:auto}
+.memberInstallHelp::backdrop{background:#1118}
+.memberInstallHelp h2{font-size:var(--title);margin-bottom:12px}
+.memberInstallHelp ol{padding-left:22px;margin:0 0 12px;line-height:1.6}
+.memberInstallHelp p{color:var(--muted);font-size:var(--control);line-height:1.4;margin:0 0 12px}
+.memberInstallHelp button{width:100%;min-height:48px;background:var(--yellow);color:var(--ink)}
+@media(min-width:650px){.memberInstallNotice{grid-template-columns:minmax(0,1fr) auto;align-items:center}.memberInstallActions .memberInstallGo{flex:none}}
+@media(max-width:320px){.memberInstallActions{flex-wrap:wrap}.memberInstallActions .memberInstallGo{flex:1 1 100%}.memberInstallActions .memberInstallLater{flex:1}}
