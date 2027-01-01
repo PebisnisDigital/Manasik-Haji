@@ -29,7 +29,7 @@ describe('city bonus safeguards',()=>{
   }
   for(const room of ['library','manasik','office','unknown','__proto__','https://evil.test'])expect(lessonExampleVideo(room)).toBeNull();
  });
- it('loads class 1 actual ID only from the private lesson API, with other classes unchanged',async()=>{
+ it('loads class 1 and 2 actual IDs only from the private lesson API, with other classes unchanged',async()=>{
   const calls:{input:RequestInfo|URL;init?:RequestInit}[]=[];
   const testID='Test123Ab_c';
   const authorized:typeof fetch=async(input,init)=>{calls.push({input,init});return new Response(JSON.stringify({example:false,video:testID}),{status:200});};
@@ -37,9 +37,12 @@ describe('city bonus safeguards',()=>{
   expect(calls).toHaveLength(1);
   expect(calls[0].input).toBe('/api/registration/member-lesson');
   expect(calls[0].init).toMatchObject({method:'POST',credentials:'same-origin',cache:'no-store',body:'{"lesson":"ai01"}'});
-  for(let n=2;n<=8;n++)expect(await loadLessonVideo('ai0'+n,authorized)).toEqual(lessonExampleVideo('ai0'+n));
+  expect(await loadLessonVideo('ai02',authorized)).toEqual({example:false,embed:'https://www.youtube-nocookie.com/embed/'+testID+'?rel=0&playsinline=1',watch:'https://www.youtube.com/watch?v='+testID});
+  expect(calls[1].init).toMatchObject({method:'POST',credentials:'same-origin',cache:'no-store',body:'{"lesson":"ai02"}'});
+  for(let n=3;n<=8;n++)expect(await loadLessonVideo('ai0'+n,authorized)).toEqual(lessonExampleVideo('ai0'+n));
   expect(await loadLessonVideo('invalid',authorized)).toBeNull();
-  expect(calls).toHaveLength(1);
+  expect(calls).toHaveLength(2);
+  expect(await loadLessonVideo('ai02',async()=>new Response('{}',{status:403}))).toBeNull();
   for(const value of [{example:true,video:testID},{example:false,video:'2s5dapDuZSg'},{example:false,video:'https://not.valid'},{}])
    expect(await loadLessonVideo('ai01',async()=>new Response(JSON.stringify(value),{status:200}))).toBeNull();
   expect(await loadLessonVideo('ai01',async()=>new Response('{}',{status:403}))).toBeNull();

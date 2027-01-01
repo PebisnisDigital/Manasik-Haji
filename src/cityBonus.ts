@@ -18,9 +18,9 @@ export function lessonExampleVideo(roomId:string):LessonVideo|null {
  if(!Object.hasOwn(lessonPreviews,roomId))return null;
  return videoLinks(EXAMPLE_VIDEO_ID,true);
 }
-/** The unlisted class 1 ID is returned only by the authenticated paid lesson endpoint. */
+/** The unlisted class 1 and 2 IDs is returned only by the authenticated paid lesson endpoint. */
 export async function loadLessonVideo(roomId:string,fetcher:typeof fetch=fetch):Promise<LessonVideo|null>{
- if(roomId!=='ai01')return lessonExampleVideo(roomId);
+ if(roomId!=='ai01'&&roomId!=='ai02')return lessonExampleVideo(roomId);
  try{
   const response=await fetcher('/api/registration/member-lesson',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({lesson:roomId}),signal:timeoutSignal(10000)});
   if(!response.ok)return null;
