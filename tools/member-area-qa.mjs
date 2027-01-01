@@ -11,6 +11,7 @@ try {
   for (const tier of ['free', 'paid', 'pending']) {
     const context = await browser.newContext({
       reducedMotion: 'reduce',
+      colorScheme: tier === 'paid' ? 'dark' : 'light',
       serviceWorkers: 'block',
       permissions: ['clipboard-write', 'clipboard-read'],
     });
@@ -68,12 +69,17 @@ try {
     };
     await p.goto(url);
     await p.locator('.balance strong').waitFor();
+    const fontLoaded = await p.evaluate(async () => {
+      await document.fonts.ready;
+      return [...document.fonts].some((face) => face.family.includes('DM Sans') && face.status === 'loaded');
+    });
+    assert(fontLoaded, 'Member font did not load');
     assert.equal(await p.locator('#rate').innerText(), tier === 'paid' ? 'AUTOJUALAN 50%' : 'Affiliate 30%');
     assert.deepEqual(await p.locator('nav span').allTextContents(), [
-      'HOME',
-      'KELAS AI',
-      'EBOOK BISNIS',
-      'GAME',
+      'Home',
+      'Kelas AI',
+      'Ebook Bisnis',
+      'Game',
       'Profile',
     ]);
     assert(
@@ -89,6 +95,7 @@ try {
           [390, 844],
           [430, 932],
           [768, 1024],
+          [1024, 768],
           [1366, 768],
           [844, 390],
         ]) {
@@ -96,6 +103,15 @@ try {
       for (const t of ['home', 'kelas', 'ebook', 'game', 'profile']) {
         await page(t);
         await size(w + ' ' + t);
+        if (t === 'home' && h >= 700 && w < 900) {
+          const labelsFit = await p.locator('nav span').evaluateAll((labels) =>
+            labels.every((el) => el.clientHeight <= Math.ceil(parseFloat(getComputedStyle(el).lineHeight))),
+          );
+          assert(labelsFit, 'Keep bottom navigation labels on one line at ' + w);
+          const bottom = await p.locator('.services').evaluate((el) => el.getBoundingClientRect().bottom);
+          const navTop = await p.locator('nav').evaluate((el) => el.getBoundingClientRect().top);
+          assert(bottom + 8 <= navTop, 'Home should fit above bottom navigation at ' + w);
+        }
         if (t === 'kelas') assert.equal(await p.locator('.classes button').count(), 8);
         if (t === 'ebook') assert.equal(await p.locator('.books button').count(), 27);
         if (t === 'home' || [390, 1366].includes(w)) await screenshot(t + '-' + w);
@@ -171,6 +187,8 @@ try {
       await size(id);
       if (tier !== 'pending') await screenshot(id);
       if (id === 'link') {
+        const inputSize = await p.locator('input[name=code]').first().evaluate((el) => getComputedStyle(el).fontSize);
+        assert.equal(inputSize, '16px');
         await p.locator('#samples summary').click();
         const example = await p.locator('#samples p').first().innerText();
         assert.match(example, /autojualan\.biz\.id\/rina-demo/);

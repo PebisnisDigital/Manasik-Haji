@@ -1,4 +1,16 @@
+@font-face {
+  font-family: 'DM Sans';
+  src: url('/lp2-media/dm-sans.woff2') format('woff2');
+  font-display: swap;
+  font-weight: 100 900;
+}
 :root {
+  --caption: 0.75rem;
+  --label: 0.8125rem;
+  --control: 0.875rem;
+  --body: 1rem;
+  --section: 1.125rem;
+  --title: 1.25rem;
   --ink: #111;
   --paper: #fff;
   --bg: #f7f6f3;
@@ -8,12 +20,13 @@
   --line: #e6e4df;
   --green: #125f25;
   --success: #e4f6dc;
-  --shadow: 0 2px 5px #22170009;
+  --shadow: 0 0 0 1px #2118000a, 0 2px 4px #21180004;
   --bottom: env(safe-area-inset-bottom, 0px);
   --top: env(safe-area-inset-top, 0px);
   color-scheme: light;
   font:
-    100%/1.45 system-ui,
+    100%/1.5 'DM Sans',
+    system-ui,
     -apple-system,
     sans-serif;
   color: var(--ink);
@@ -52,7 +65,7 @@ button,
 a,
 summary {
   cursor: pointer;
-  font-weight: 700;
+  font-weight: 600;
   touch-action: manipulation;
 }
 button,
@@ -67,7 +80,7 @@ a {
   text-decoration: none;
   min-width: 48px;
   -webkit-tap-highlight-color: transparent;
-  border-radius: 14px;
+  border-radius: 12px;
   transition:
     background-color 0.16s,
     transform 0.14s;
@@ -89,9 +102,9 @@ main:focus {
 }
 svg {
   flex: none;
-  width: 24px;
-  height: 24px;
-  stroke-width: 2;
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.8;
 }
 p,
 small {
@@ -101,23 +114,26 @@ p {
   margin: 10px 0;
 }
 small {
-  font-size: 0.875rem;
+  font-size: var(--label);
   display: block;
 }
 h1,
 h2,
 .who {
-  letter-spacing: -0.035em;
-  line-height: 1.2;
-  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+  font-weight: 700;
+}
+h1, h2 {
+  text-wrap: balance;
 }
 h1 {
-  font-size: 1.7rem;
-  margin: 12px 0 18px;
+  font-size: var(--title);
+  margin: 8px 0 14px;
 }
 h2 {
-  font-size: 1.32rem;
-  margin: 16px 0 10px;
+  font-size: var(--section);
+  margin: 16px 0 8px;
 }
 #area,
 .waiting {
@@ -131,16 +147,16 @@ h2 {
   max-width: 420px;
 }
 .word {
-  font-size: 1.22rem;
-  font-weight: 900;
+  font-size: var(--body);
+  font-weight: 800;
   letter-spacing: -0.048em;
   width: fit-content;
   justify-content: flex-start;
-  gap: 9px;
+  gap: 8px;
 }
 .word img {
-  width: 36px;
-  height: 36px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
 }
 nav {
@@ -156,32 +172,35 @@ nav {
   gap: 8px;
   background: var(--ink);
   color: var(--paper);
-  padding: 8px;
-  border-radius: 26px;
-  box-shadow: 0 4px 14px #0002;
+  padding: 6px 8px;
+  border-radius: 20px;
+  box-shadow: 0 4px 12px #0001;
+}
+/* Give the longer Ebook Bisnis label space without shrinking the other tap targets. */
+@media (min-width: 320px) and (max-width: 899px) {
+  nav {
+    grid-template-columns: repeat(2, minmax(48px, 1fr)) minmax(72px, 1.35fr) repeat(2, minmax(48px, 1fr));
+    padding-inline: clamp(4px, 50vw - 156px, 8px);
+  }
 }
 nav a {
   flex-direction: column;
-  gap: 5px;
-  line-height: 1.1;
-  font-size: clamp(0.75rem, 3.3vw, 0.875rem);
-  letter-spacing: -0.025em;
-  padding: 3px 0;
+  justify-content: flex-start;
+  gap: 4px;
+  line-height: 1.2;
+  font-size: var(--caption);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  padding: 5px 0;
   text-align: center;
+  color: #e3e2de;
 }
 nav a[aria-current] {
   color: var(--yellow);
-}
-nav svg {
-  width: 26px;
-  height: 26px;
-  stroke-width: 1.8;
+  font-weight: 650;
 }
 nav a[aria-current] svg {
-  stroke-width: 2.6;
-}
-nav a[aria-current] svg.lucide-house {
-  fill: currentColor;
+  stroke-width: 2.2;
 }
 nav a:focus-visible {
   outline-color: var(--yellow);
@@ -207,13 +226,13 @@ header {
   flex-wrap: wrap;
 }
 .who {
-  font-size: clamp(1.24rem, 5.5vw, 1.55rem);
+  font-size: var(--body);
   justify-content: flex-start;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
 }
 .who strong {
-  font-weight: 800;
+  font-weight: 650;
 }
 .avatar,
 .app {
@@ -221,21 +240,20 @@ header {
   flex: none;
 }
 .avatar {
-  background: #ffedbd;
-  width: 44px;
-  height: 44px;
-  font-size: 1rem;
+  background: #ffefbf;
+  width: 34px;
+  height: 34px;
+  font-size: var(--label);
   border-radius: 50%;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
 }
 #rate {
-  font-weight: 800;
-  font-size: 0.8125rem;
-  background: #ffedc9;
-  line-height: 1.2;
-  padding: 8px 12px;
+  font-weight: 600;
+  font-size: var(--caption);
+  background: #ffefbf;
+  line-height: 1.3;
+  padding: 5px 10px;
   border-radius: 50px;
-  letter-spacing: -0.02em;
 }
 .notify {
   width: 48px;
@@ -261,29 +279,30 @@ main * {
 .balance {
   background: var(--ink);
   color: var(--paper);
-  border-radius: 24px;
+  border-radius: 18px;
   position: relative;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 18px;
-  min-height: 108px;
+  padding: 16px;
+  min-height: 92px;
   isolation: isolate;
 }
 .balance h1 {
-  font-size: 1.05rem;
-  letter-spacing: -0.02em;
-  font-weight: 650;
-  margin: 0 0 2px;
+  font-size: var(--label);
+  color: #e5e5e5;
+  letter-spacing: 0;
+  font-weight: 500;
+  margin: 0 0 4px;
   max-width: 64%;
 }
 .balance strong,
 .amount {
-  font-size: clamp(2rem, 9vw, 2.25rem);
-  font-weight: 800;
+  font-size: clamp(1.5rem, 7vw, 1.75rem);
+  font-weight: 700;
   line-height: 1.2;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.035em;
   font-variant-numeric: tabular-nums;
 }
 .balance strong {
@@ -295,9 +314,9 @@ main * {
 .swoop {
   position: absolute;
   z-index: -1;
-  width: 70%;
+  width: min(70%, 300px);
   height: 154%;
-  right: -20%;
+  right: max(-20%, -80px);
   top: -104%;
   background: var(--yellow);
   border-radius: 50%;
@@ -307,26 +326,26 @@ main * {
 .rings:after {
   display: block;
   position: absolute;
-  right: 44px;
-  top: 14px;
-  width: 27px;
-  height: 27px;
-  border: 2.5px solid var(--paper);
+  right: 32px;
+  top: 12px;
+  width: 22px;
+  height: 22px;
+  border: 1.75px solid var(--ink);
   border-radius: 50%;
   z-index: -1;
 }
 .rings:after {
   content: '';
-  top: -2.5px;
-  left: 12px;
+  top: -1.75px;
+  left: 10px;
   box-sizing: border-box;
 }
 .primary,
 .pill {
   background: var(--yellow);
   color: var(--ink);
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-weight: 650;
+  letter-spacing: -0.01em;
 }
 .quick {
   display: grid;
@@ -336,42 +355,38 @@ main * {
   margin: 10px 0;
 }
 .quick > * {
-  background: var(--warm);
-  border: 2px solid var(--paper);
-  border-radius: 16px;
+  background: var(--paper);
+  border: 1px solid transparent;
+  border-radius: 12px;
   flex-direction: column;
-  min-height: 78px;
-  padding: 10px 1px;
-  gap: 7px;
-  font-size: 0.875rem;
-  letter-spacing: -0.04em;
-  line-height: 1.12;
+  min-height: 64px;
+  padding: 8px 2px;
+  gap: 5px;
+  font-size: var(--label);
+  letter-spacing: -0.015em;
+  line-height: 1.25;
   text-align: center;
   box-shadow: var(--shadow);
-}
-.quick svg {
-  width: 26px;
-  height: 26px;
-  stroke-width: 2.25;
 }
 .rows,
 .box,
 .payoutInbox {
   background: var(--paper);
-  border-radius: 18px;
+  border-radius: 14px;
   box-shadow: var(--shadow);
-  padding: 4px 14px;
+  padding: 2px 12px;
 }
 .rows {
   display: grid;
-  gap: 8px;
+  gap: 4px;
 }
 .row {
   position: relative;
   width: 100%;
   justify-content: flex-start;
-  gap: 12px;
-  letter-spacing: -0.025em;
+  gap: 10px;
+  font-size: var(--control);
+  letter-spacing: -0.01em;
   text-align: left;
   line-height: 1.25;
 }
@@ -381,25 +396,25 @@ main * {
 .row + .row:before {
   position: absolute;
   content: '';
-  top: -4px;
+  top: -2px;
   width: 100%;
   height: 1px;
   background: var(--line);
 }
 .row > svg:last-child {
   color: var(--muted);
-  width: 20px;
-  stroke-width: 2.4;
+  width: 16px;
+  stroke-width: 1.8;
 }
 .app {
-  width: 36px;
-  height: 36px;
-  border-radius: 11px;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
   background: var(--ink);
 }
 .app img {
-  width: 25px;
-  height: 25px;
+  width: 20px;
+  height: 20px;
   filter: invert(100%);
 }
 .app.whatsapp {
@@ -419,8 +434,8 @@ main * {
   background: none;
 }
 .app.bank svg {
-  width: 30px;
-  height: 30px;
+  width: 24px;
+  height: 24px;
 }
 .chip,
 .pill {
@@ -434,15 +449,16 @@ main * {
   color: #333;
 }
 .chip {
-  font-size: 0.875rem;
-  padding: 7px 12px;
+  font-size: var(--caption);
+  font-weight: 550;
+  padding: 5px 9px;
   line-height: 1.15;
 }
 .chip svg,
 .pill svg {
-  width: 16px;
-  height: 16px;
-  stroke-width: 2.5;
+  width: 13px;
+  height: 13px;
+  stroke-width: 2;
 }
 .chip.ok,
 .verified {
@@ -454,22 +470,19 @@ main * {
 .verified {
   width: 100%;
   justify-content: center;
-  padding: 12px 16px;
-  margin-top: 14px;
-  border-radius: 16px;
-  gap: 10px;
+  padding: 10px 14px;
+  margin-top: 12px;
+  border-radius: 12px;
+  gap: 8px;
+  font-size: var(--control);
+  min-height: 48px;
   text-align: center;
 }
-.primary,
 .verified {
-  font-size: 1.12rem;
-  min-height: 54px;
-}
-.verified {
-  font-weight: 800;
+  font-weight: 600;
 }
 .primary svg:last-child:not(:first-child) {
-  width: 21px;
+  width: 16px;
   margin-left: auto;
 }
 .ajUpgradeCta svg:first-child {
@@ -501,7 +514,7 @@ form [role='status'] {
 }
 .sub {
   gap: 8px;
-  margin: 6px 0 12px;
+  margin: 4px 0 10px;
 }
 .sub h1,
 .sub h2 {
@@ -518,8 +531,8 @@ form [role='status'] {
   margin-inline: auto;
 }
 .box {
-  padding: 18px;
-  margin-bottom: 14px;
+  padding: 14px;
+  margin-bottom: 12px;
 }
 .box h2 {
   margin-top: 0;
@@ -530,14 +543,15 @@ form [role='status'] {
 dl {
   display: grid;
   grid-template-columns: 1fr 1.2fr;
-  gap: 14px 8px;
-  margin: 16px 0;
+  gap: 10px 8px;
+  margin: 12px 0;
+  font-size: var(--control);
 }
 dt {
   color: var(--muted);
 }
 dd {
-  font-weight: 700;
+  font-weight: 600;
   text-align: right;
 }
 ol {
@@ -561,8 +575,9 @@ fieldset {
   border: 0;
 }
 label {
-  font-weight: 700;
-  gap: 6px;
+  font-size: var(--control);
+  font-weight: 600;
+  gap: 4px;
 }
 label.choice {
   display: flex;
@@ -573,7 +588,8 @@ label.choice {
 input,
 select,
 textarea {
-  border: 1px solid #767676;
+  font-size: var(--body);
+  border: 1px solid #838383;
   background: var(--paper);
   padding: 10px 12px;
   max-width: 100%;
@@ -619,7 +635,7 @@ form .later {
 }
 #totals strong {
   display: block;
-  font-size: 1.4rem;
+  font-size: var(--title);
 }
 .drTools,
 .drList,
@@ -641,8 +657,8 @@ form .later {
   flex: 1 1 160px;
 }
 .drBadge {
-  font-size: 0.875rem;
-  font-weight: 650;
+  font-size: var(--label);
+  font-weight: 600;
 }
 .drBadge.approved {
   color: var(--green);
@@ -685,7 +701,7 @@ body:has(dialog[open]) {
   overflow: hidden;
 }
 .inner {
-  padding: 10px 20px calc(var(--bottom) + 24px);
+  padding: 10px 16px calc(var(--bottom) + 16px);
 }
 .inner:before {
   content: '';
@@ -771,10 +787,10 @@ body #ajUpgradeFollowup button {
 .books button,
 .classes button {
   padding: 10px;
-  background: var(--warm);
-  border: 2px solid var(--paper);
+  background: var(--paper);
+  border: 1px solid transparent;
   box-shadow: var(--shadow);
-  border-radius: 18px;
+  border-radius: 14px;
 }
 .books button {
   display: flex;
@@ -804,24 +820,29 @@ body #ajUpgradeFollowup button {
 .info {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  line-height: 1.22;
-  letter-spacing: -0.02em;
+  gap: 4px;
+  font-size: var(--control);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
 }
 .info strong {
-  font-weight: 750;
+  font-weight: 600;
+}
+.info small {
+  font-size: var(--caption);
+  font-weight: 500;
 }
 .books .info {
-  font-size: 0.875rem;
+  font-size: var(--label);
   flex: 1;
   width: 100%;
   align-items: stretch;
 }
 .pill {
   align-self: flex-start;
-  min-height: 36px;
-  padding: 7px 12px;
-  font-size: 0.875rem;
+  min-height: 28px;
+  padding: 5px 10px;
+  font-size: var(--caption);
 }
 .books .pill {
   margin-top: auto;
@@ -834,8 +855,8 @@ body #ajUpgradeFollowup button {
 .game img {
   width: 100%;
   height: auto;
-  border-radius: 24px;
-  border: 3px solid var(--paper);
+  border-radius: 14px;
+  border: 1px solid var(--paper);
   box-shadow: var(--shadow);
 }
 .game p {
@@ -843,27 +864,19 @@ body #ajUpgradeFollowup button {
 }
 @media (max-width: 379px) {
   .quick > * {
-    font-size: 0.8125rem;
-    letter-spacing: -0.05em;
+    font-size: var(--caption);
   }
   .row {
     gap: 7px;
-    font-size: 0.9375rem;
   }
   .chip {
-    font-size: 0.8125rem;
-    padding: 7px 8px;
-  }
-  .avatar {
-    width: 38px;
-    height: 38px;
+    padding-inline: 7px;
   }
   .who {
     gap: 6px;
   }
   #rate {
-    font-size: 0.75rem;
-    padding: 7px 9px;
+    padding-inline: 8px;
   }
   .classes button {
     grid-template-columns: 35% 1fr;
@@ -875,11 +888,8 @@ body #ajUpgradeFollowup button {
   .books button {
     padding: 7px;
   }
-  .balance strong {
-    font-size: 1.95rem;
-  }
   .swoop {
-    right: -24%;
+    right: -22%;
   }
 }
 @media (max-width: 19rem) {
@@ -913,8 +923,8 @@ body #ajUpgradeFollowup button {
     display: none;
   }
   .classes button {
-    grid-template-columns: 40% 1fr 22px;
-    padding: 14px;
+    grid-template-columns: 33% 1fr 20px;
+    padding: 10px;
   }
   .books {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -922,29 +932,24 @@ body #ajUpgradeFollowup button {
 }
 @media (min-width: 900px) {
   #area {
-    max-width: 1400px;
+    max-width: 1280px;
     display: grid;
-    grid-template-columns: 232px minmax(0, 1fr);
+    grid-template-columns: 204px minmax(0, 1fr);
     padding: 24px;
-    gap: clamp(24px, 4vw, 64px);
+    gap: clamp(20px, 3vw, 40px);
   }
   aside {
     background: var(--ink);
-    border-radius: 26px;
+    border-radius: 18px;
     color: var(--paper);
     position: sticky;
     top: 24px;
     height: calc(100dvh - 48px);
     overflow: auto;
-    padding: 24px 14px;
+    padding: 16px 12px;
   }
   .word {
-    margin: 0 auto 38px;
-    font-size: 1.26rem;
-  }
-  .word img {
-    width: 40px;
-    height: 40px;
+    margin: 0 auto 24px;
   }
   nav {
     position: static;
@@ -953,14 +958,14 @@ body #ajUpgradeFollowup button {
     box-shadow: none;
     border-radius: 0;
     padding: 0;
-    gap: 12px;
+    gap: 8px;
   }
   nav a {
     flex-direction: row;
     justify-content: flex-start;
-    padding: 16px;
-    font-size: 0.95rem;
-    gap: 15px;
+    padding: 12px;
+    font-size: var(--control);
+    gap: 12px;
     text-align: left;
   }
   nav a[aria-current] {
@@ -973,23 +978,21 @@ body #ajUpgradeFollowup button {
     width: 100%;
     max-width: 1000px;
     margin: 0 auto;
-    padding: 14px 18px 56px 0;
+    padding: 8px 8px 48px 0;
   }
   header {
     justify-content: flex-start;
-    padding-bottom: 20px;
-    border-bottom: 1px solid #dfddd6;
-    margin-bottom: 30px;
-    gap: 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+    margin: 0 0 20px;
+    gap: 12px;
   }
   .who {
-    font-size: 1.75rem;
-    gap: 14px;
+    font-size: var(--section);
   }
   .avatar {
-    width: 52px;
-    height: 52px;
-    font-size: 1.2rem;
+    width: 38px;
+    height: 38px;
   }
   .notify {
     margin-left: auto;
@@ -1003,48 +1006,33 @@ body #ajUpgradeFollowup button {
   }
   .columns {
     display: grid;
-    gap: 28px;
+    gap: 20px;
     grid-template-columns: minmax(0, 1fr);
   }
   .balance {
-    min-height: 164px;
-    padding: 24px;
-  }
-  .balance h1 {
-    font-size: 1.2rem;
-    margin-bottom: 8px;
+    min-height: 128px;
+    padding: 20px;
   }
   .rings {
-    top: 23px;
-    right: 62px;
-    transform: scale(1.35);
+    top: 18px;
+    right: 44px;
   }
   .quick {
-    margin: 16px 0;
+    margin: 12px 0 0;
     gap: 12px;
   }
   .quick > * {
-    min-height: 96px;
-    font-size: 0.94rem;
+    min-height: 76px;
+    font-size: var(--control);
   }
   .rows {
-    padding: 8px 18px;
+    padding: 4px 16px;
   }
   .row {
-    min-height: 60px;
-  }
-  .app {
-    width: 40px;
-    height: 40px;
+    min-height: 52px;
   }
   .services h2 {
-    margin: 0 0 16px;
-    font-size: 1.5rem;
-  }
-  .primary,
-  .verified {
-    margin-top: 20px;
-    min-height: 58px;
+    margin: 0 0 12px;
   }
   .classes {
     grid-template-columns: 1fr 1fr;
@@ -1063,16 +1051,10 @@ body #ajUpgradeFollowup button {
     scroll-margin-bottom: 24px;
   }
 }
-@media (min-width: 1100px) {
+@media (min-width: 1024px) {
   .columns {
-    grid-template-columns: 1.09fr 1fr;
-    gap: 32px;
-  }
-  .services .row {
-    min-height: 68px;
-  }
-  .services .rows {
-    padding: 12px 18px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
   }
 }
 @media (hover: hover) {
@@ -1110,15 +1092,8 @@ body #ajUpgradeFollowup button {
   .quick {
     margin: 8px 0;
   }
-  .quick > * {
-    min-height: 74px;
-    padding: 8px 1px;
-  }
   .services h2 {
     margin: 12px 0 8px;
-  }
-  .services .primary {
-    margin-top: 12px;
   }
 }
 @media (max-width: 32rem) {
@@ -1191,10 +1166,10 @@ nav a[aria-current]:first-child svg path:first-child {
 }
 @media (max-width: 899px) {
   .word {
-    font-size: min(1.22rem, 6.3vw);
+    font-size: min(var(--body), 6vw);
   }
   nav a {
-    font-size: min(0.84rem, 3.8vw);
+    font-size: min(var(--caption), 4vw);
   }
 }
 @container (max-width:17.9rem) {
@@ -1207,6 +1182,10 @@ nav a[aria-current]:first-child svg path:first-child {
   }
   .balance strong {
     font-size: 1.4rem;
+  }
+  .avatar {
+    width: 1.75em;
+    height: 1.75em;
   }
   .quick,
   .books {

@@ -21,10 +21,10 @@ import {
 import { mountContestUpgradeFollowup } from '../contestUpgradeFollowup.ts';
 
 const tabs = {
-  home: 'HOME',
-  kelas: 'KELAS AI',
-  ebook: 'EBOOK BISNIS',
-  game: 'GAME',
+  home: 'Home',
+  kelas: 'Kelas AI',
+  ebook: 'Ebook Bisnis',
+  game: 'Game',
   profile: 'Profile',
 } as const;
 const views: Record<string, string> = {

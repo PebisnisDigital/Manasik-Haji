@@ -24,7 +24,10 @@ const code = output
   .find((f) => f.type === 'chunk')
   .code.replaceAll('src="/', 'data-preview="/')
   .replaceAll('src="${', 'data-preview="${');
-const css = output.find((f) => f.fileName.endsWith('.css')).source;
+// Keep the isolated preview offline, including the dashboard typeface.
+const font = readFileSync('public/lp2-media/dm-sans.woff2').toString('base64');
+const css = output.find((f) => f.fileName.endsWith('.css')).source
+  .replace('/lp2-media/dm-sans.woff2', 'data:font/woff2;base64,' + font);
 const files = [
   'pwa-icon-192.png',
   'area/threads.svg',
@@ -82,7 +85,7 @@ const html = readFileSync('member-area.html', 'utf8')
   .replace(/<link [^>]+>/g, '')
   .replace(
     '</head>',
-    `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">
+    `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; font-src data:; form-action 'none'; base-uri 'none'">
  <style>${css}#demo{display:flex;align-items:center;justify-content:center;gap:12px;padding:4px 12px;background:#ffea00;color:#111;font-size:14px;font-weight:700}#demo select{width:auto;max-width:53%;border:1px solid #111;padding:4px 10px;background:transparent}@media(min-width:354px) and (max-width:899px){#demo{position:absolute;right:max(70px,calc((100% - 460px)/2));top:calc(6px + var(--top));z-index:2;background:none;padding:0}#demo span{display:none}#demo select{max-width:min(122px,calc(100vw - 264px));background:#ffea00;border:0;font-size:13px;border-radius:24px;padding:6px 8px}}@media(min-width:354px) and (max-width:389px){#area .word{font-size:1.04rem}#demo select{max-width:112px}}@media(max-width:353px){#area .notify{top:calc(62px + var(--top))}}</style></head>`,
   )
   .replace(
