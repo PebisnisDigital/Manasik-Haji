@@ -62,8 +62,8 @@ export default async function handler(req,res){
   const access=await verifyMember(secret);
   if(access!=='approved')return reply(access==='unavailable'?503:403,{error:'Akses kelas belum tersedia.'});
   // Real course IDs are server-only; keep the paid gate and the other examples intact.
-  if(data.lesson==='ai01'||data.lesson==='ai02'||data.lesson==='ai03'){
-   const video=String(({ai01:process.env.CLASS_AI_01_VIDEO,ai02:process.env.CLASS_AI_02_VIDEO,ai03:process.env.CLASS_AI_03_VIDEO}[data.lesson])??'').trim();
+  if(data.lesson==='ai01'||data.lesson==='ai02'||data.lesson==='ai03'||data.lesson==='ai04'){
+   const video=String(({ai01:process.env.CLASS_AI_01_VIDEO,ai02:process.env.CLASS_AI_02_VIDEO,ai03:process.env.CLASS_AI_03_VIDEO,ai04:process.env.CLASS_AI_04_VIDEO}[data.lesson])??'').trim();
    if(!/^[A-Za-z0-9_-]{11}$/.test(video)||video==='2s5dapDuZSg')return reply(503,{error:'Materi kelas belum tersedia.'});
    return reply(200,{example:false,video});
   }
