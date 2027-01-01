@@ -51,8 +51,22 @@ export async function redeemMemberMagic(credential, fetcher=fetch, onStatus=()=>
   if(!expected?.role||expected.role==='pending'&&(credential.op!=='resume'||credential.contest))throw Error('Magic Link belum aktif. Minta link terbaru ke admin.');
  }
  onStatus('Magic Link diterima. Menyimpan sesi di aplikasi…');
- const session=await network('');
- const actual=session.ok&&!session.data?.error?memberMagicRole(session.data):null;
- if(!actual||actual.id!==expected.id||actual.role!==expected.role)throw Error('Magic Link benar, tetapi sesi belum tersimpan di aplikasi ini. Buka Chrome dalam mode biasa, izinkan cookie, lalu coba tempel link lagi.');
- return {role:actual.role,path:actual.role==='pending'?'/?resume-payment=1':'/member-area'};
+ // Read the newly set cookie again, without redeeming the link a second time.
+ // Some mobile browsers finish updating cookie storage after the first response.
+ let last=null, actual=null;
+ for(const delay of [0,350,850]){
+  if(delay)await new Promise(resolve=>setTimeout(resolve,delay));
+  last=await network('?session-check=1');
+  actual=last.ok&&!last.data?.error?memberMagicRole(last.data):null;
+  if(actual?.id===expected.id&&actual.role===expected.role)
+   return {role:actual.role,path:actual.role==='pending'?'/?resume-payment=1':'/member-area'};
+  // Do not continue from an ambiguous duplicate or malformed cookie.
+  if(['duplicate','invalid'].includes(last.data?.sessionCheck))break;
+ }
+ const code=last?.data?.sessionCheck;
+ if(code==='missing')throw Error('AJ-01: Magic Link benar, tetapi Chrome tidak menyimpan sesi. Izinkan Data situs di perangkat untuk autojualan.biz.id, lalu coba lagi.');
+ if(code==='duplicate'||code==='invalid')throw Error('AJ-02: Sesi lama bentrok. Hapus & reset data situs autojualan.biz.id di Setelan situs Chrome, lalu tempel Magic Link yang sama.');
+ if(code==='unrecognized'||actual)throw Error('AJ-03: Magic Link benar, tetapi sesi yang dibaca tidak cocok. Hapus & reset data situs autojualan.biz.id, lalu coba lagi.');
+ if(!last?.ok||last?.data?.error)throw Error('AJ-04: Server belum bisa memeriksa sesi. Coba lagi sebentar atau beri tahu admin kode ini.');
+ throw Error('AJ-03: Magic Link benar, tetapi sesi belum tersimpan. Hapus & reset data situs autojualan.biz.id, lalu coba lagi.');
 }

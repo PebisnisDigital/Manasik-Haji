@@ -263,3 +263,14 @@ test('member cannot submit a payout even with an authenticated session',async()=
  assert.equal(r.calls.length,0);
  assert.match(r.body.error,/hanya dilakukan admin/);
 });
+
+ test('diagnostic GET distinguishes missing, duplicate and invalid cookies without a gateway or credentials',async()=>{
+ const old=globalThis.fetch;const env={...process.env};Object.assign(process.env,{VITE_SUPABASE_URL:'https://db.invalid',VITE_SUPABASE_PUBLISHABLE_KEY:'synthetic',HAJJI_TICKET_GATEWAY:'c'.repeat(64)});
+ try{
+  globalThis.fetch=async()=>{throw Error('No gateway expected');};
+  for(const [cookie,reason] of [['','missing'],['manasik_registration=bad','invalid'],['manasik_registration='+secret+'; manasik_registration='+token,'duplicate']]){
+   let body,status;const res={setHeader(){},status(n){status=n;return res;},json(d){body=d;return res;}};
+   await handler({url:'/api/registration?session-check=1',method:'GET',headers:{host:'autojualan.biz.id',cookie}},res);assert.equal(status,200);assert.deepEqual(body,{registration:null,sessionCheck:reason});
+  }
+ }finally{globalThis.fetch=old;for(const k of Object.keys(process.env))if(!(k in env))delete process.env[k];Object.assign(process.env,env);}
+});

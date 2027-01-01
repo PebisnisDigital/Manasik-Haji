@@ -908,9 +908,21 @@ test('PWA Magic Link stays in the same app and verifies exact cookie-bound accou
  function fixture(second){const calls=[];return {calls,fetcher:async(url,opt)=>{calls.push({url,opt});return {ok:true,json:async()=>calls.length===1?expected:second};}};}
  const valid=fixture(session);assert.deepEqual(await redeemMemberMagic(credential,valid.fetcher),{role:'affiliate_only',path:'/member-area'});
  assert.equal(valid.calls.length,2);assert.equal(valid.calls[0].url,'/api/registration/contest-redeem');assert.equal(valid.calls[0].opt.method,'POST');
- assert.equal(valid.calls[0].opt.body,JSON.stringify({token}));assert.equal(valid.calls[1].url,'/api/registration');
+ assert.equal(valid.calls[0].opt.body,JSON.stringify({token}));assert.equal(valid.calls[1].url,'/api/registration?session-check=1');
  assert.equal(valid.calls[1].opt.body,undefined);assert.ok(valid.calls.every(c=>c.opt.credentials==='same-origin'&&c.opt.cache==='no-store'));
  for(const bad of [{registration:null},{...session,registration:{...session.registration,id:'HJ-000000000000'}},{...session,registration:{...session.registration,access_suspended:true}},{...session,memberAreaAccess:'paid'}]){
-  const f=fixture(bad);await assert.rejects(redeemMemberMagic(credential,f.fetcher),/sesi belum tersimpan/);
+  const f=fixture(bad);await assert.rejects(redeemMemberMagic(credential,f.fetcher),/AJ-03/);
+ }
+});
+
+ test('Magic Link safely retries session GET without re-redeeming and reports actual cookie reason',async()=>{
+ const id='HJ-ABCDEF123456',credential={op:'redeem',token:'a'.repeat(64)};
+ const session={memberAreaAccess:'paid',registration:{id,program:'hajj',status:'approved',access_suspended:false}};
+ const calls=[];const responses=[session,{registration:null,sessionCheck:'missing'},session];
+ const f=async(url,opt)=>{calls.push([url,opt]);return {ok:true,json:async()=>responses.shift()};};
+ assert.deepEqual(await redeemMemberMagic(credential,f),{role:'paid',path:'/member-area'});
+ assert.equal(calls.filter(c=>c[1].method==='POST').length,1);assert.equal(calls.length,3);
+ for(const [reason,code] of [['missing','AJ-01'],['duplicate','AJ-02'],['invalid','AJ-02'],['unrecognized','AJ-03']]){
+  let n=0;await assert.rejects(redeemMemberMagic(credential,async()=>({ok:true,json:async()=>++n===1?session:{registration:null,sessionCheck:reason}})),new RegExp(code));
  }
 });

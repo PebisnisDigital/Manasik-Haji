@@ -12,7 +12,8 @@ import {contestGuestCheckout} from '../../server/contest-guest-checkout.mjs';
 export default async function handler(req,res){
  res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');
  const reply=(code,value)=>res.status(code).json(value);
- const path=new URL(req.url,'https://local.invalid').pathname.replace(/^\/api\/registration\/?/,'');
+ const requestUrl=new URL(req.url,'https://local.invalid');
+ const path=requestUrl.pathname.replace(/^\/api\/registration\/?/,'');
  if(path==='admin-connection')return adminConnection(req,res);
  const ip=createHash('sha256').update(String(req.headers['x-vercel-forwarded-for']??req.headers['x-forwarded-for']??'unknown').split(',')[0]).digest('hex');
  if(path==='library-download')return libraryDownload(req,res,{ip});
@@ -40,7 +41,15 @@ export default async function handler(req,res){
  if(op==='affiliate-save'&&['member-area','uji-kota','affiliasi'].includes(String(data.code??'').trim().toLowerCase()))return reply(400,{error:'Kode tidak valid atau dicadangkan.'});
  const key=process.env.VITE_SUPABASE_PUBLISHABLE_KEY,url=process.env.VITE_SUPABASE_URL,cap=process.env.HAJJI_TICKET_GATEWAY;
  if(!key||!url||!cap)return reply(503,{error:'Layanan pendaftaran belum dikonfigurasi.'});
- const secret=String(req.headers.cookie??'').split(';').map(s=>s.trim()).find(s=>s.startsWith('manasik_registration='))?.slice(21)??'';
+ const sessionCookies=String(req.headers.cookie??'').split(';').map(s=>s.trim()).filter(s=>s.startsWith('manasik_registration='));
+ const secret=sessionCookies[0]?.slice('manasik_registration='.length)??'';
+ // Optional login troubleshooting returns only non-secret status codes. A
+ // duplicate or invalid cookie must never authorize a member account.
+ const sessionCheck=op==='get'&&requestUrl.searchParams.get('session-check')==='1';
+ if(sessionCheck){
+  const reason=sessionCookies.length===0?'missing':sessionCookies.length>1?'duplicate':!/^[a-f0-9]{64}$/.test(secret)?'invalid':null;
+  if(reason)return reply(200,{registration:null,sessionCheck:reason});
+ }
  // Scope member operations exclusively to the single HttpOnly session.
  if(['affiliate','affiliate-save','affiliate-bank-save','affiliate-withdraw','affiliate-proof','affiliate-network','affiliate-notification-read','member-lesson','member-profile'].includes(op)){
   const cookies=String(req.headers.cookie??'').split(';').filter(s=>s.trim().startsWith('manasik_registration='));
@@ -166,6 +175,7 @@ export default async function handler(req,res){
  if(result.secret){res.setHeader('Set-Cookie','manasik_registration='+result.secret+'; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=31536000');delete result.secret;}
  else if(op==='lookup'&&result.lookup==='new'){res.setHeader('Set-Cookie','manasik_registration=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0');}
  if(qrisOp)result.qris=qris;else if((op==='get'||op==='lookup'&&result.lookup==='verified')&&result.registration?.status==='pending' ){try{result.qris=await handleQr('get',activeSecret);}catch{}}
+ if(sessionCheck)result.sessionCheck=result.registration?'recognized':'unrecognized';
  return reply(200,result);
  }catch(err){if(err instanceof QrisError)return reply(err.code==='rate_limited'?429:503,{error:err.message,code:err.code});console.warn('Registration request failed',{operation:op});return reply(503,{error:'Layanan pendaftaran belum tersambung.'});}
 }

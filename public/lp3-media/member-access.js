@@ -11,7 +11,7 @@
   if(button){button.disabled=true;button.textContent='Memeriksa…';}
   retry.hidden=true;
   try{
-   const {parseMemberMagic,redeemMemberMagic}=await import('./member-magic-input.js?v=2');
+   const {parseMemberMagic,redeemMemberMagic}=await import('./member-magic-input.js?v=3');
    const credential=parseMemberMagic(magicInput.value);
    if(!credential){magicError.textContent='Tempel Magic Link lengkap terbaru dari admin.';return;}
    const result=await redeemMemberMagic(credential,fetch,function(message){magicError.textContent=message;});
@@ -62,6 +62,10 @@
   if(busy||submittingMagic)return;busy=true;retry.hidden=true;back.hidden=true;help.hidden=true;magicForm.hidden=true;magicError.textContent='';title.textContent=(contestEntry||contestRecovery)?'Memeriksa akses…':lobby?'Membuka MEMBER AREA AUTOJUALAN…':'Membuka Distrik…';status.textContent='Memeriksa akses pribadi.';
   if(invalidContestLink){fail('Magic Link Kontes tidak valid. Hubungi admin untuk mendapatkan link baru.');retry.hidden=true;return;}
   if(hash&&(!token||!(/^[a-f0-9]{64}$/.test(token))||(direct&&!/^#token=[a-f0-9]{64}$/.test(hash)))){fail('Magic link tidak valid. Gunakan tautan lengkap dari admin.');retry.hidden=true;return;}
+  // Direct paid links and pasted links share the same cookie-bound session check.
+  if(direct&&token&&!resume&&!contestEntry){
+   import('./member-magic-input.js?v=3').then(({redeemMemberMagic})=>redeemMemberMagic({op:'redeem',token},fetch,message=>{status.textContent=message;})).then(result=>location.replace(result.path)).catch(e=>fail(e.message));return;
+  }
   var controller=typeof AbortController==='function'?new AbortController():null;
   var timer=controller?setTimeout(function(){controller.abort();},12000):null;
   var redeemToken=contestToken||token;
