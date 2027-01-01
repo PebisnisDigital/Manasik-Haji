@@ -79,6 +79,16 @@ try {
     });
     assert(fontLoaded, 'Member font did not load');
     assert.equal(await p.locator('#rate').innerText(), tier === 'paid' ? 'AUTOJUALAN 50%' : 'Affiliate 30%');
+    const checkBrand = async (paid) => {
+      const brand = p.locator('aside .word');
+      const name = paid ? 'AUTOJUALAN' : 'Kontes 50Juta';
+      assert.equal(await brand.innerText(), name);
+      assert.equal(await brand.getAttribute('aria-label'), name + ' beranda');
+      assert.equal(await brand.getAttribute('href'), '#home');
+      assert.equal(await brand.locator('img').count(), paid ? 1 : 0);
+      if (paid) assert.equal(await brand.locator('img').getAttribute('src'), '/pwa-icon-192.png');
+    };
+    await checkBrand(tier === 'paid');
     assert.deepEqual(await p.locator('nav span').allTextContents(), [
       'Home',
       'Kelas AI',
@@ -120,6 +130,7 @@ try {
         }
         if (t === 'kelas') assert.equal(await p.locator('.classes button').count(), 8);
         if (t === 'ebook') assert.equal(await p.locator('.books button').count(), 27);
+        if (t === 'home') await checkBrand(tier === 'paid');
         if (t === 'home' || [390, 1366].includes(w)) await screenshot(t + '-' + w);
       }
     }
@@ -308,6 +319,7 @@ try {
       await p.locator('#rate').getByText('AUTOJUALAN 50%').waitFor();
       await page('home');
       assert.equal(await p.locator('#rate').innerText(), 'AUTOJUALAN 50%');
+      await checkBrand(true);
     }
     await page('profile');
     await p.locator('.memberLogout').click();

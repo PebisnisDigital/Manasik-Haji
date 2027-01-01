@@ -69,7 +69,9 @@ function greeting(displayName: string) {
     `<span class="avatar">${esc(initials)}</span><strong>Halo, ${esc(name.split(/\s+/)[0])}!</strong>`;
 }
 function header(session: Session) {
-  root.innerHTML = `<aside><a class="word" href="#home" aria-label="AUTOJUALAN beranda"><img src="/pwa-icon-192.png" alt="">AUTOJUALAN</a>
+  const brand = session.paid ? 'AUTOJUALAN' : 'Kontes 50Juta';
+  const logo = session.paid ? '<img src="/pwa-icon-192.png" alt="">' : '';
+  root.innerHTML = `<aside><a class="word" href="#home" aria-label="${brand} beranda">${logo}${brand}</a>
  <nav aria-label="Menu member">${(Object.keys(tabs) as (keyof typeof tabs)[]).map((k) => `<a href="#${k}">${icon(k)}<span>${tabs[k]}</span></a>`).join('')}</nav></aside>
  <div class="workspace"><header><a class="who" href="#profile"></a><span id="rate"></span><a class="notify" href="#notifikasi" aria-label="Notifikasi pencairan">${icon('bell')}</a></header>
  <p id="offline" role="status" hidden>Kamu sedang offline. Periksa koneksi sebelum melanjutkan.</p>
