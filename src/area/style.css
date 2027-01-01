@@ -381,11 +381,6 @@ main * {
   display: grid;
   gap: 8px;
 }
-.guide {
-  background: var(--warm);
-  border: 2px solid var(--paper);
-  padding: 0 12px;
-}
 .row {
   position: relative;
   width: 100%;
@@ -569,23 +564,6 @@ li {
 li::marker {
   font-weight: 800;
 }
-table {
-  border-spacing: 0;
-  table-layout: fixed;
-  width: 100%;
-  font-size: 0.875rem;
-}
-th,
-td {
-  text-align: left;
-  border-bottom: 1px solid var(--line);
-  padding: 10px 4px;
-  vertical-align: top;
-}
-th:last-child,
-td:last-child {
-  background: var(--warm);
-}
 form,
 fieldset,
 label {
@@ -629,6 +607,11 @@ input[type='checkbox'] {
 form button.primary,
 form .later {
   margin-top: 0;
+}
+#samples summary {
+  min-height: 48px;
+  padding: 12px 0;
+  font-weight: 700;
 }
 #samples p {
   white-space: pre-line;
@@ -1139,31 +1122,6 @@ body #ajUpgradeFollowup button {
   }
 }
 
-/* Keep the two sales guides within reach without pushing the services down. */
-@media (min-width: 350px) and (max-width: 899px) {
-  .guide {
-    display: grid;
-    grid-template-columns: 1fr 1.16fr;
-    gap: 8px;
-    padding: 0 8px;
-  }
-  .guide .row {
-    gap: 5px;
-    font-size: 0.875rem;
-  }
-  .guide .row svg {
-    width: 20px;
-  }
-  .guide .row svg:last-child {
-    width: 16px;
-  }
-  .guide .row + .row:before {
-    top: 9px;
-    left: -6px;
-    width: 1px;
-    height: 30px;
-  }
-}
 @media (max-width: 899px) {
   #area {
     padding-top: calc(6px + var(--top));
@@ -1204,9 +1162,6 @@ body #ajUpgradeFollowup button {
   }
   .row > span {
     min-width: 5em;
-  }
-  .guide .row > span {
-    min-width: 0;
   }
   .books {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.55rem), 1fr));
@@ -1287,15 +1242,8 @@ nav a[aria-current]:first-child svg path:first-child {
     font-size: 1.4rem;
   }
   .quick,
-  .guide,
   .books {
     grid-template-columns: 1fr;
-  }
-  .guide .row + .row:before {
-    top: -4px;
-    width: 100%;
-    height: 1px;
-    left: 0;
   }
   .classes button {
     display: flex;

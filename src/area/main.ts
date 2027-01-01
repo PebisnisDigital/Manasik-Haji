@@ -32,8 +32,6 @@ const tabs = {
 const views: Record<string, string> = {
   affiliate: 'link',
   commission: 'komisi',
-  tugas: 'income',
-  promosi: 'cara',
   kelas: 'kelas',
   game: 'game',
   ebook: 'ebook',
@@ -43,8 +41,6 @@ const views: Record<string, string> = {
   jaringan: 'jaringan',
   komisi: 'komisi',
   rekening: 'rekening',
-  income: 'income',
-  cara: 'cara',
   cairkan: 'cairkan',
   notifikasi: 'notifikasi',
 };
@@ -110,7 +106,6 @@ function home() {
  <div class="cash"><svg aria-hidden="true" viewBox="0 0 58 36"><path d="M9 20Q10 27 17 28Q10 29 9 36Q8 29 1 28Q8 27 9 20M32 1Q33 14 45 15Q33 16 32 29Q31 16 19 15Q31 14 32 1"/></svg><a href="#cairkan">Cairkan</a></div></div>
  ${a.wallet ? '' : '<button data-action="retry">Saldo belum tersedia · Coba lagi</button>'}
  <div class="quick"><button data-action="copy">${icon('copy')}Salin link</button><a href="#link">${icon('code')}Atur kode</a><a href="#jaringan">${icon('network')}Jaringan</a><a href="#komisi">${icon('coins')}Komisi</a></div>
- <div class="rows guide">${row('cara', 'Cara Kerja', 'ebook')}${row('income', 'Passive Income', 'chart')}</div>
  </section><section class="services"><h2>AutoJualan</h2><div class="rows">
  ${Object.entries(channels)
    .map(

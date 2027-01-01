@@ -10,7 +10,6 @@ import {
   row,
   sub,
   toast,
-  upgrade,
   type State,
 } from './shared.ts';
 import { ADMIN_WHATSAPP } from '../registrationHandoff.ts';
@@ -108,6 +107,7 @@ async function codes(host: HTMLElement, state: State) {
     b.onclick = () => void copy(coupon);
     forms.append(b);
   }
+  promotionSamples(host, state);
 }
 function bankForm(host: HTMLElement, state: State) {
   const { session, a } = state,
@@ -274,53 +274,38 @@ function commission(host: HTMLElement, state: State, cash: boolean) {
     historyBox.append(el);
   }
 }
-function guide(host: HTMLElement, state: State, passive: boolean) {
-  const { a, session } = state;
+function promotionSamples(host: HTMLElement, { a, session }: State) {
   const { sale, contest, coupon } = links(a);
-  host.innerHTML =
-    sub(passive ? 'Passive Income' : 'Cara Kerja') +
-    `<section class="box">
- <ol><li>Salin link jualanmu.</li><li>Promosikan AUTOJUALAN ke calon pembeli yang berminat.</li><li>Pembeli membayar melalui link atau kuponmu.</li><li>Komisi masuk setelah pembayaran yang memenuhi syarat terverifikasi.</li><li>Ulangi promosi dan pantau hasil di Jaringan.</li></ol>
- ${sale ? '<button class="primary" data-action="copy">Salin link</button>' : '<a class="primary" href="#link">Atur kode dan kupon</a>'}</section>
- ${
-   passive
-     ? `<section class="box"><table><thead><tr><th>Fitur</th><th>Jualan Sendiri</th><th>Diurus Tim</th></tr></thead><tbody>
- <tr><th>Komisi</th><td>30%</td><td>50%</td></tr><tr><th>Promosi</th><td>Manual</td><td>Terjadwal dengan izin</td></tr><tr><th>Bonus</th><td>—</td><td>8 kelas AI, 27 ebook, game</td></tr></tbody></table>
- <p>Persentase standar mengikuti pengaturan admin. Tarif akunmu terlihat di bagian atas. Hasil penjualan tidak dijamin.</p>${session.paid ? '' : upgrade(session)}</section>`
-     : '<div class="box"><h2>Bahan promosi</h2><p>Pilih contoh tulisan dan sesuaikan dengan calon pembeli sebelum mengirim.</p><div id="samples"></div></div>'
- }`;
-  if (!passive) {
-    const samples = host.querySelector<HTMLElement>('#samples')!;
-    if (!sale && !(session.paid && contest)) {
-      samples.textContent = 'Aktifkan link untuk menampilkan contoh.';
-      return;
-    }
-    samples.innerHTML = `<label>Produk<select id="product">${sale ? '<option value="sales">AUTOJUALAN</option>' : ''}${session.paid && contest ? '<option value="contest">Kontes 50 Juta</option>' : ''}</select></label>
+  if (!sale && !(session.paid && contest)) return;
+  const samples = document.createElement('details');
+  samples.id = 'samples';
+  samples.className = 'box';
+  samples.innerHTML = `<summary>Bahan promosi</summary><label>Produk<select id="product">${sale ? '<option value="sales">AUTOJUALAN</option>' : ''}${session.paid && contest ? '<option value="contest">Kontes 50 Juta</option>' : ''}</select></label>
   <label>Kanal<select id="channel">${promoChannels.map((c) => '<option>' + c + '</option>').join('')}</select></label><div></div>`;
-    const draw = () => {
-      const goal =
-        samples.querySelector<HTMLSelectElement>('#product')!.value === 'contest' ? 'contest' : 'sales';
-      const texts = promoTexts(
-        goal,
-        samples.querySelector<HTMLSelectElement>('#channel')!.value as PromoChannel,
-        goal === 'contest' ? contest : sale,
-        coupon,
-      );
-      const list = samples.querySelector('div')!;
-      list.replaceChildren();
-      for (const text of texts) {
-        const p = document.createElement('p'),
-          b = document.createElement('button');
-        p.textContent = text;
-        b.className = 'later';
-        b.textContent = 'Salin teks';
-        b.onclick = () => void copy(text);
-        list.append(p, b);
-      }
-    };
-    samples.onchange = draw;
-    draw();
-  }
+  const draw = () => {
+    const goal =
+      samples.querySelector<HTMLSelectElement>('#product')!.value === 'contest' ? 'contest' : 'sales';
+    const texts = promoTexts(
+      goal,
+      samples.querySelector<HTMLSelectElement>('#channel')!.value as PromoChannel,
+      goal === 'contest' ? contest : sale,
+      coupon,
+    );
+    const list = samples.querySelector('div')!;
+    list.replaceChildren();
+    for (const text of texts) {
+      const p = document.createElement('p'),
+        b = document.createElement('button');
+      p.textContent = text;
+      b.className = 'later';
+      b.textContent = 'Salin teks';
+      b.onclick = () => void copy(text);
+      list.append(p, b);
+    }
+  };
+  samples.onchange = draw;
+  draw();
+  host.append(samples);
 }
 export async function show(host: HTMLElement, page: string, state: State) {
   host.className = 'narrow';
@@ -366,5 +351,4 @@ export async function show(host: HTMLElement, page: string, state: State) {
     host.append(inbox.panel);
     return;
   }
-  guide(host, state, page === 'income');
 }

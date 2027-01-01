@@ -138,10 +138,26 @@ try {
     assert.equal(await p.locator('.drRow').count(), 1);
     await p.locator('.drSearch').fill('Dita');
     assert.equal(await p.locator('.drRow').count(), 0);
-    for (const id of ['komisi', 'rekening', 'cairkan', 'notifikasi', 'link', 'cara', 'income', 'jaringan']) {
+    for (const id of ['cara', 'income', 'promosi', 'tugas']) {
+      await p.goto(url + '?view=' + id);
+      await p.locator('.balance strong').waitFor();
+      assert.equal(p.url(), url);
+      await page(id);
+      assert.equal(await p.locator('.services .row').count(), 4);
+      assert.doesNotMatch(await p.locator('main').innerText(), /Cara Kerja|Passive Income/i);
+    }
+    for (const id of ['komisi', 'rekening', 'cairkan', 'notifikasi', 'link', 'jaringan']) {
       await page(id);
       await size(id);
       if (tier !== 'pending') await screenshot(id);
+      if (id === 'link') {
+        await p.locator('#samples summary').click();
+        const example = await p.locator('#samples p').first().innerText();
+        assert.match(example, /autojualan\.biz\.id\/rina-demo/);
+        await p.locator('#samples button').first().click();
+        await p.locator('#toast').waitFor();
+        assert.equal(await p.evaluate(() => navigator.clipboard.readText()), example);
+      }
       if (id === 'cairkan') assert.equal(await p.locator('form').count(), tier === 'paid' ? 1 : 0);
     }
     await page('rekening');
