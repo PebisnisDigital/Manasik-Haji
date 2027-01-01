@@ -32,21 +32,23 @@ test('free role route allowlist and paid legacy behavior',async()=>{
   assert.equal(classify(destination).protected,true);
   assert.equal(referralSlug(destination),null);
   assert.equal(trafficTarget(destination),null);
-  for(const path of ['/affiliasi','/affiliasi?view=jaringan','/affiliasi?mode=praktis&access=1','/affiliasi?embedded=1&embedded=1']){
+  const area=destination.origin+'/member-area';
+  for(const path of ['/affiliasi','/affiliasi?mode=praktis&access=1','/affiliasi?embedded=1&embedded=1','/affiliate','/affiliate.html']){
    const r=await middleware(request(path));
-   assert.equal(r.headers.get('x-middleware-rewrite'),'https://autojualan.biz.id/affiliate.html');
+   assert.equal(r.headers.get('location'),area+(path.startsWith('/affiliate')?'?legacy=affiliate':''));
    assert.match(r.headers.get('cache-control'),/no-store/);
   }
-  const embedded=await middleware(request('/affiliasi?embedded=1'));assert.equal(embedded.headers.get('x-middleware-rewrite'),'https://autojualan.biz.id/affiliate.html?embedded=1');
-  const mixed=await middleware(request('/affiliasi?view=jaringan&embedded=1'));assert.equal(mixed.headers.get('x-middleware-rewrite'),'https://autojualan.biz.id/affiliate.html');
-  const city=await middleware(request('/member-area'));assert.equal(city.headers.get('location'),destination.href);assert.equal(city.headers.get('x-middleware-rewrite'),null);assert.match(city.headers.get('cache-control'),/no-store/);
-  for(const path of ['/member-area?mode=praktis','/member-area?view=commission','/member-area?aktivasi=1','/member-area?demo=1','/member-area?mitra=abc','/member-area?transfer=1']){
-   const r=await middleware(request(path));assert.equal(r.status,303);assert.equal(r.headers.get('location'),destination.href);assert.equal(r.headers.get('x-middleware-rewrite'),null);
+  for(const path of ['/affiliasi','/affiliate','/affiliate.html']){
+   assert.equal((await middleware(request(path+'?view=jaringan&token=secret'))).headers.get('location'),area+'?view=jaringan'+(path==='/affiliasi'?'':'&legacy=affiliate'));
+   assert.equal((await middleware(request(path+'?view=https://other.test'))).headers.get('location'),area+(path==='/affiliasi'?'':'?legacy=affiliate'));
+  }
+  for(const path of ['/member-area','/member-area?mode=3d','/member-area?view=commission','/member-area?aktivasi=1','/member-area?demo=1','/member-area?mitra=abc','/member-area?transfer=1']){
+   const r=await middleware(request(path));assert.equal(r.headers.get('x-middleware-rewrite'),area+'.html');assert.match(r.headers.get('cache-control'),/no-store/);
   }
   for(const path of ['/member-area?access=1&kontes=1','/member-area?kontes=1']){
    const r=await middleware(request(path));assert.equal(r.headers.get('location'),destination.href);
   }
-  for(const path of ['/district','/bankkonten','/manasik','/hajj-adventure.html','/member-city.html','/member-lite','/affiliate','/affiliate.html','/affiliate.html?embedded=1&view=affiliate-free','/affiliate.html?view=jaringan','/affiliate.html?view=commission','/bankkonten?admin=1','/admin.html','/studio.html','/account.html','/peserta.html','/materikulwa']){
+  for(const path of ['/district','/bankkonten','/manasik','/hajj-adventure.html','/member-city.html','/member-lite','/affiliate.html?embedded=1&view=affiliate-free','/bankkonten?admin=1','/admin.html','/studio.html','/account.html','/peserta.html','/materikulwa']){
    const r=await middleware(request(path));assert.equal(r.status,303);assert.equal(r.headers.get('location'),destination.href);
   }
   const contest=await middleware(request('/50juta',false));assert.equal(contest.headers.get('x-middleware-rewrite'),'https://autojualan.biz.id/kontes.html');
@@ -62,26 +64,26 @@ test('free role route allowlist and paid legacy behavior',async()=>{
    assert.equal((await middleware(request('/affiliasi'))).headers.get('x-middleware-rewrite'),'https://autojualan.biz.id/akses-member.html');
   }
   global.fetch=mock(pendingContest);
-  assert.equal((await middleware(request('/affiliasi'))).headers.get('x-middleware-rewrite'),'https://autojualan.biz.id/affiliate.html');
-  assert.equal((await middleware(request('/member-area'))).headers.get('location'),destination.href);
-  for(const path of ['/district','/bankkonten','/affiliate.html'])assert.equal((await middleware(request(path))).headers.get('location'),destination.href);
+  assert.equal((await middleware(request('/affiliasi'))).headers.get('location'),area);
+  assert.equal((await middleware(request('/member-area'))).headers.get('x-middleware-rewrite'),area+'.html');
+  for(const path of ['/district','/bankkonten','/affiliate.html?embedded=1'])assert.equal((await middleware(request(path))).headers.get('location'),destination.href);
   global.fetch=mock(paid);
   const shell=await middleware(request('/affiliate?view=commission'));
-  assert.equal(shell.headers.get('x-middleware-rewrite'),'https://autojualan.biz.id/affiliate.html?view=commission');
+  assert.equal(shell.headers.get('location'),area+'?view=commission&legacy=affiliate');
   assert.match(shell.headers.get('cache-control'),/no-store/);
   assert.equal(referralSlug(new URL('https://autojualan.biz.id/affiliate')),null);
-  assert.equal((await middleware(request('/affiliasi?view=jaringan'))).headers.get('location'),'https://autojualan.biz.id/member-area');
+  assert.equal((await middleware(request('/affiliasi?view=jaringan'))).headers.get('location'),area+'?view=jaringan');
   const existing=await middleware(request('/member-area?mode=praktis'));
-  assert.equal(existing.headers.get('x-middleware-rewrite'),'https://autojualan.biz.id/member-city.html');
+  assert.equal(existing.headers.get('x-middleware-rewrite'),area+'.html');
   for(const mode of ['3d','praktis','lite']){
    const page=await middleware(request('/member-area?mode='+mode+'&aktivasi=instagram'));
-   assert.equal(page.headers.get('x-middleware-rewrite'),'https://autojualan.biz.id/member-city.html?aktivasi=instagram');
+   assert.equal(page.headers.get('x-middleware-rewrite'),mode==='3d'?'https://autojualan.biz.id/member-city.html':area+'.html');
   }
   for(const path of ['/member-lite','/member-lite.html','/member-city.html']){
    const page=await middleware(request(path));assert.equal(page.status,303);assert.equal(page.headers.get('location'),'https://autojualan.biz.id/member-area');
   }
   assert.equal((await middleware(request('/bankkonten'))).headers.get('x-middleware-next'),'1');
-  assert.equal((await middleware(request('/member-area'))).headers.get('x-middleware-rewrite'),'https://autojualan.biz.id/member-city.html');
+  assert.equal((await middleware(request('/member-area'))).headers.get('x-middleware-rewrite'),area+'.html');
   assert.equal((await middleware(request('/admin.html'))).headers.get('x-middleware-next'),'1');
   const denied=await middleware(request('/member-area',false));assert.equal(denied.headers.get('location'),'https://autojualan.biz.id/member-area?access=1');
   const contestDenied=await middleware(request('/member-area?kontes=1',false));assert.equal(contestDenied.headers.get('location'),destination.href);

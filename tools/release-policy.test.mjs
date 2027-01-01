@@ -368,8 +368,8 @@ test('Autojualan uses the verified member session; suspended tickets cannot ente
   process.env[env[0]]='https://fixture.supabase.test';process.env[env[1]]='test-key';process.env[env[2]]='test-gate';
   globalThis.fetch=async(url,options)=>{calls++;assert.equal(url,'https://fixture.supabase.test/rest/v1/rpc/hajji_ticket_gateway');const data=JSON.parse(options.body);assert.equal(data.op,'get');assert.equal(data.secret,'a'.repeat(64));return Response.json({registration:{status:'approved',access_suspended:suspended,program:'hajj'}});};
   const request=()=>new Request(base+'/member-area?aktivasi=1',{headers:{cookie:'manasik_registration='+'a'.repeat(64)}});
-  const live=await middleware(request());assert.equal(live.status,200);assert.equal(new URL(live.headers.get('x-middleware-rewrite')).pathname,'/member-city.html');assert.match(live.headers.get('cache-control'),/no-store/);
-  const fallback=await middleware(new Request(base+'/member-area?mode=praktis',{headers:{cookie:'manasik_registration='+'a'.repeat(64)}}));assert.equal(new URL(fallback.headers.get('x-middleware-rewrite')).pathname,'/member-city.html');
+  const live=await middleware(request());assert.equal(live.status,200);assert.equal(new URL(live.headers.get('x-middleware-rewrite')).pathname,'/member-area.html');assert.match(live.headers.get('cache-control'),/no-store/);
+  const fallback=await middleware(new Request(base+'/member-area?mode=praktis',{headers:{cookie:'manasik_registration='+'a'.repeat(64)}}));assert.equal(new URL(fallback.headers.get('x-middleware-rewrite')).pathname,'/member-area.html');
   const direct=await middleware(new Request(base+'/member-city.html',{headers:{cookie:'manasik_registration='+'a'.repeat(64)}}));assert.equal(direct.status,303);assert.equal(new URL(direct.headers.get('location')).pathname,'/member-area');
   const anonymous=await middleware(new Request(base+'/member-city.html'));assert.equal(anonymous.status,303);assert.ok(!anonymous.headers.get('x-middleware-rewrite'));
   suspended=true;const locked=await middleware(request());assert.equal(locked.status,303);assert.equal(new URL(locked.headers.get('location')).pathname,'/member-area');assert.equal(calls,4);
@@ -790,9 +790,9 @@ test('retired owner route and legacy query return to official member area; old r
   process.env[keys[0]]='https://fixture.supabase.test';process.env[keys[1]]='fixture';process.env[keys[2]]='fixture';delete process.env[keys[3]];
   let active=true;
   globalThis.fetch=async(url,options)=>Response.json({registration:{id:'HJ-FEDCBA987654',status:active?'approved':'pending',program:'hajj',access_suspended:false}});
-  const city=await middleware(new Request(canonical+'/member-area',{headers:{cookie}}));assert.equal(new URL(city.headers.get('x-middleware-rewrite')).pathname,'/member-city.html');assert.match(city.headers.get('set-cookie'),/Max-Age=0/);
+  const city=await middleware(new Request(canonical+'/member-area',{headers:{cookie}}));assert.equal(new URL(city.headers.get('x-middleware-rewrite')).pathname,'/member-area.html');assert.match(city.headers.get('set-cookie'),/Max-Age=0/);
   const magic=await middleware(new Request(canonical+'/member-area?access=1',{headers:{cookie}}));assert.equal(new URL(magic.headers.get('x-middleware-rewrite')).pathname,'/akses-member.html');assert.match(magic.headers.get('set-cookie'),/Max-Age=0/);
-  const fallback=await middleware(new Request(canonical+'/member-area?mode=praktis',{headers:{cookie}}));assert.equal(new URL(fallback.headers.get('x-middleware-rewrite')).pathname,'/member-city.html');
+  const fallback=await middleware(new Request(canonical+'/member-area?mode=praktis',{headers:{cookie}}));assert.equal(new URL(fallback.headers.get('x-middleware-rewrite')).pathname,'/member-area.html');
   active=false;const denied=await middleware(new Request(canonical+'/member-area',{headers:{cookie}}));assert.equal(denied.status,303);assert.equal(new URL(denied.headers.get('location')).searchParams.get('access'),'1');
  }finally{globalThis.fetch=originalFetch;keys.forEach((k,i)=>{if(old[i]===undefined)delete process.env[k];else process.env[k]=old[i];});}
 });

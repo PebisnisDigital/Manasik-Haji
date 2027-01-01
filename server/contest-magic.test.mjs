@@ -197,3 +197,24 @@ test('guest checkout has its own invoice-only cookie, no member access or accoun
  }
  const bad=await request('contest-guest-checkout',synthetic,[{failure:'review'}]);assert.equal(bad.status,409);assert.equal(bad.headers['Set-Cookie'],undefined);
 });
+
+test('member lessons require a single verified paid session, including after an in-place upgrade',async()=>{
+ const cookie='manasik_registration='+secret;
+ const pending={...role,registration:{...role.registration,program:'hajj',status:'pending'}};
+ const paid={...pending,memberAreaAccess:'paid',registration:{...pending.registration,status:'approved'}};
+ for(const current of [role,pending,{...pending,memberAreaAccess:'paid'},{...paid,memberAreaAccess:'affiliate_only'},{...paid,registration:{...paid.registration,access_suspended:true}},paid]){
+  const r=await request('member-lesson',{lesson:'ai01',paid:true},[current],{cookie});
+  assert.equal(r.calls[0].body.op,'get');assert.equal(r.calls[0].body.secret,secret);
+  assert.equal(r.status,current===paid?200:403);
+  assert.equal(!!r.body.video,current===paid);assert.match(r.headers['Cache-Control'],/no-store/);
+ }
+ assert.equal((await request('member-lesson',{lesson:'ai09'},[],{cookie})).status,404);
+});
+test('member operations reject another owner selector and duplicate or absent cookies before RPC',async()=>{
+ const cookie='manasik_registration='+secret;
+ for(const path of ['affiliate','affiliate-save','affiliate-bank-save','affiliate-withdraw','affiliate-proof','affiliate-network','affiliate-notification-read','member-lesson']){
+  for(const [body,headers] of [[{member_id:'HJ-1234567890AB'},{cookie}],[{registration_id:'HJ-1234567890AB'},{cookie}],[{},{cookie:cookie+'; '+cookie}],[{},{}]]){
+   const r=await request(path,body,[],headers);assert.equal(r.status,403,path);assert.equal(r.calls.length,0);
+  }
+ }
+});

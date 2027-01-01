@@ -35,7 +35,7 @@ const offers=[
 
 /** A free user's seven-day reminder lives in this browser, scoped to the authenticated registration. */
 export function mountContestUpgradeFollowup(memberId:string){
- if(!/^HJ-[A-F0-9]{12}$/.test(memberId)||location.pathname!=='/affiliasi'||window.parent!==window)return;
+ if(!/^HJ-[A-F0-9]{12}$/.test(memberId)||!['/affiliasi','/member-area'].includes(location.pathname)||window.parent!==window)return;
  const key='autojualan:upgrade-followup:v1:'+memberId;
  let popup:HTMLDialogElement|undefined;
  let checking=false;
@@ -43,10 +43,11 @@ export function mountContestUpgradeFollowup(memberId:string){
  const save=(value:UpgradeReminder)=>{try{localStorage.setItem(key,JSON.stringify(value));return true;}catch{return false;}};
  // Preserve normal link navigation (including keyboard activation).
  const recordInterest=()=>{if(!read())save({startedDay:wibDay(),shownDay:null,optedOut:false});};
- for(const link of document.querySelectorAll<HTMLAnchorElement>('#ajUpgrade a,.ajUpgradeCta')){
-  link.addEventListener('click',recordInterest);
-  link.addEventListener('auxclick',event=>{if(event.button===1)recordInterest();});
- }
+ const track=(event:MouseEvent)=>{
+  if(event.target instanceof Element&&event.target.closest('#ajUpgrade a,.ajUpgradeCta'))recordInterest();
+ };
+ document.addEventListener('click',track);
+ document.addEventListener('auxclick',event=>{if(event.button===1)track(event);});
  const show=()=>{
   if(document.visibilityState!=='visible'||popup?.open||typeof HTMLDialogElement==='undefined'||!HTMLDialogElement.prototype.showModal)return;
   const state=read(),day=wibDay(),index=reminderIndex(state,day);

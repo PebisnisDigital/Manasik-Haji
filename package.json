@@ -8,7 +8,7 @@
     "registration:admin": "node server/registration-admin.mjs",
     "test:registration": "node --test server/autojualanDomain.test.mjs server/registration.test.mjs server/buatqris.test.mjs server/autojualanWorker.test.mjs server/waConnection.test.mjs server/threadsConnection.test.mjs server/autojualanViews.test.mjs server/affiliate-security.test.mjs server/affiliate-signup.test.mjs server/affiliate-verification-shell.test.mjs server/contest-group.test.mjs server/contest-magic.test.mjs server/contest-manual-admin.test.mjs server/member-logout.test.mjs server/library-download.test.mjs",
     "dev": "vite",
-    "build": "tsc --noEmit && npm run test:core && npm run test:release && npm run test:registration && node tools/pwa-build.mjs prepare && vite build && node tools/build-autojualan.mjs && node tools/pwa-build.mjs finish && node tools/release-check.mjs",
+    "build": "tsc --noEmit && npm run test:core && npm run test:release && npm run test:registration && node tools/pwa-build.mjs prepare && vite build && node tools/build-autojualan.mjs && node tools/pwa-build.mjs finish && node tools/release-check.mjs && node tools/member-preview.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
@@ -54,6 +54,7 @@
     "predev": "node tools/build-character-models.mjs && node tools/validate-character-models.mjs"
   },
   "dependencies": {
+    "lucide": "^0.468.0",
     "three": "^0.185.1"
   },
   "devDependencies": {

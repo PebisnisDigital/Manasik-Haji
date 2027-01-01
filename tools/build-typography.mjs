@@ -21,6 +21,7 @@ export function applyTypography(dist) {
     '<link rel="stylesheet" href="./assets/'+sheet+'">';
   let count = 0;
   for (const file of readdirSync(dist).filter(name => name.endsWith('.html'))) {
+    if(file==='member-area.html')continue; // Member V3 uses scalable system typography.
     const path = join(dist,file);
     const html = readFileSync(path,'utf8');
     if (!/<\/head\s*>/i.test(html)) continue; // redirect fragments

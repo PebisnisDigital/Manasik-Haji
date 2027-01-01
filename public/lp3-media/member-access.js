@@ -4,6 +4,8 @@
  var title=document.getElementById('accessTitle'),status=document.getElementById('accessStatus'),retry=document.getElementById('accessRetry'),back=document.getElementById('accessBack'),help=document.getElementById('accessHelp');
  var params=new URLSearchParams(location.search),hash=location.hash,token=new URLSearchParams(hash.slice(1)).get('token'),resume=params.get('access')==='resume',busy=false;
  var direct=location.pathname==='/member-area';
+ var section=/^#(link|commission|komisi|jaringan|promosi|tugas|kelas|ebook|game|profile|rekening)$/.test(hash)?hash.slice(1):'';
+ if(section&&(direct||location.pathname==='/affiliasi')){history.replaceState(null,'',location.pathname+location.search);hash='';}
  var obsoleteContest=direct&&(params.get('verify')==='affiliate'||params.get('affiliate')==='1');
  var affiliatePage=location.pathname==='/affiliasi';
  var contestLinkRoute=location.pathname==='/akses-member.html'&&params.get('access')==='contest';
@@ -24,6 +26,8 @@
   else if(wasHash||obsoleteContest)history.replaceState(null,'',location.pathname+(params.toString()?'?'+params.toString():''));
  }
  var lobby=contestEntry||!resume&&(direct||params.get('tujuan')==='autojualan');var destination=token&&!resume?'/member-area':lobby?'/member-area':'/district.html?board=magic';
+ var view=section||params.get('view');
+ if((direct||affiliatePage)&&['affiliate','link','commission','komisi','jaringan','promosi','tugas','kelas','ebook','game','profile','rekening'].includes(view))destination='/member-area?view='+view;
  if(lobby)back.href='/?member=required&tujuan=autojualan';
  if(contestEntry||contestRecovery){back.href='/50juta';back.textContent='Kembali ke Kontes';help.href='https://wa.me/62881022445869?text='+encodeURIComponent('Assalamualaikum Admin AUTOJUALAN, mohon bantuan Magic Link pribadi Kontes 50 Juta.');help.textContent='Hubungi admin';}
  if(hash)history.replaceState(null,'',location.pathname+location.search);
@@ -59,7 +63,7 @@
     throw Error('Akun ini belum terdaftar di Kontes 50 Juta. Hubungi admin.');
    }
    if(!contestEntry&&resume&&r&&['pending','reported'].indexOf(r.status)!==-1&&r.access_suspended===false){location.replace('/?resume-payment=1');return;}
-   if(isContest){location.replace('/affiliasi');return;}
+   if(isContest){location.replace(destination.includes('?view=')?destination:'/affiliasi');return;}
    if(r&&r.status==='approved'&&r.access_suspended===false&&['hajj','umrah'].indexOf(r.program)!==-1){location.replace(destination);return;}
    // A top-level visit from another site can omit a Strict cookie. Check the
   // original session first, then let the new domain check its own session.

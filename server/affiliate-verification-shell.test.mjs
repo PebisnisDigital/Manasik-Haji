@@ -226,3 +226,11 @@ test('bank setup uses three compact fields for all active affiliates, without au
  assert.match(admin,/bank\.pending_identity/);
  assert.match(admin,/Saya sudah transfer ke rekening di atas dan memeriksa nama pemilik/);
 });
+
+test('legacy tab names survive the same-site recovery check without forwarding unknown destinations',async()=>{
+ const paidSession={registration:{status:'approved',program:'hajj',access_suspended:false},memberAreaAccess:'paid'};
+ for(const [hash,query,next] of [['#jaringan','?access=1','/member-area?view=jaringan'],['','?access=1&view=commission','/member-area?view=commission'],['','?access=1&view=//example.invalid','/member-area']]){
+  const c=setup(hash,paidSession,query,'/member-area');await wait();
+  assert.deepEqual(c.redirects,[next]);assert.equal(c.requests[0].options.method,'GET');
+ }
+});

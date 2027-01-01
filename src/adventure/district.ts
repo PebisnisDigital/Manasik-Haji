@@ -219,6 +219,10 @@ function boot(hub?:{access:import('./districtBoard.ts').DistrictBoardAccess;modu
   const settingsTitle=document.createElement('h2');settingsTitle.textContent='Pengaturan';
   const settingsHost=document.createElement('div');mountGameplaySettings(settingsHost,{affiliate:false});
   const settingsClose=document.createElement('button');settingsClose.type='button';settingsClose.className='secondary';settingsClose.textContent='Tutup';
+  if(new URLSearchParams(location.search).get('board')==='magic'){
+   const back=document.createElement('a');back.href='/member-area#game';back.className='secondary';back.textContent='Kembali ke GAME';
+   settingsHost.append(back);
+  }
   settingsPanel.append(settingsTitle,settingsHost,settingsClose);document.body.append(settingsPanel);
   const gear=el<HTMLButtonElement>('pauseButton');gear.setAttribute('aria-controls',settingsPanel.id);gear.setAttribute('aria-expanded','false');
   function positionSettings(){const rect=gear.getBoundingClientRect();settingsPanel.style.top=Math.round(rect.bottom+(gear.dataset.hudLabel?25:8))+'px';settingsPanel.style.right=Math.max(8,Math.round(window.innerWidth-rect.right))+'px';settingsPanel.style.maxHeight=Math.max(80,window.innerHeight-rect.bottom-(gear.dataset.hudLabel?37:20))+'px';}

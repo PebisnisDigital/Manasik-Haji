@@ -67,6 +67,7 @@ export function createWorldJourneyBoard(scene:THREE.Scene,access:DistrictBoardAc
  const dialog=elem('dialog','overlay boardReadDialog');dialog.hidden=true;dialog.setAttribute('aria-label','Peta perjalanan');
  const sheet=elem('section','districtJourneyBoard'),top=elem('header','boardHeader'),brand=elem('span','boardBrand','AUTOJUALAN'),count=elem('span','boardProgress'),heading=elem('h1','','Peta Perjalanan'),subtitle=elem('p','boardSubtitle'),grid=elem('div','boardLevels'),foot=elem('footer','boardFooter'),close=elem('button','boardBack','Kembali ke kawasan');close.type='button';
  top.append(brand,count);sheet.append(top,heading,subtitle,grid,foot);dialog.append(sheet);document.body.append(dialog);
+ if(mode==='magic'){const home=elem('a','boardBack','Kembali ke GAME');home.href='/member-area#game';home.style.cssText='display:inline-flex;align-items:center;min-height:48px';top.prepend(home);}
  let list:Level[]=[],launching=false,cachedBonusReady=false;
  const hitZones:{x:number;y:number;w:number;h:number;number:number}[]=[];
  const closeMap=()=>{dialog.hidden=true;if(dialog.open)dialog.close();};close.onclick=closeMap;dialog.addEventListener('cancel',e=>{e.preventDefault();closeMap();});

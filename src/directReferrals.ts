@@ -70,7 +70,7 @@ function person(r:Entry){
  return row;
 }
 
-export function mountDirectReferrals(host:HTMLElement,summary?:(contest:number,sales:number,paid:number)=>void){
+export function mountDirectReferrals(host:HTMLElement,summary?:(contest:number,sales:number,paid:number,total:number,waiting:number)=>void){
  const box=el('div','drBox'),tools=el('div','drTools'),info=el('p','drCount'),list=el('div','drList');
  const search=el('input','drSearch'),select=el('select','drFilter');
  search.type='search';search.placeholder='Cari nama';search.setAttribute('aria-label','Cari nama pendaftar');
@@ -105,7 +105,7 @@ export function mountDirectReferrals(host:HTMLElement,summary?:(contest:number,s
    const data=await res.json();
    if(!res.ok||!validReferrals(data.network))throw Error('network');
    rows=data.network;
-   summary?.(filterReferrals(rows,'contest').length,filterReferrals(rows,'sale').length,filterReferrals(rows,'paid').length);
+   summary?.(filterReferrals(rows,'contest').length,filterReferrals(rows,'sale').length,filterReferrals(rows,'paid').length,rows.length,filterReferrals(rows,'waiting').length);
    tools.hidden=!rows.length;draw();loaded=true;
   }catch{
    rows=[];tools.hidden=true;list.replaceChildren();
