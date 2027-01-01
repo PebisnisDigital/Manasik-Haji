@@ -45,7 +45,7 @@ const views: Record<string, string> = {
   cairkan: 'cairkan',
   notifikasi: 'notifikasi',
 };
-const channels = { whatsapp: 'WhatsApp', threads: 'Threads', instagram: 'Instagram', bank: 'Bank Konten' };
+const channels = { bank: 'Bank Konten', whatsapp: 'WhatsApp', threads: 'Threads', instagram: 'Instagram' };
 const root = document.getElementById('area')!;
 let data: State,
   main: HTMLElement,
@@ -126,7 +126,7 @@ function home() {
        k,
        v,
      ]) => `<button class="row" data-action="${k}"><i class="app ${k}">${k === 'bank' ? icon('bank') : `<img src="/area/${k}.svg" alt="">`}</i><span>${v}</span>
- <b class="chip">${!session.paid ? icon('lock') + 'Terkunci' : k === 'bank' ? 'Buka' : 'Memeriksa…'}</b>${icon('next')}</button>`,
+ <b class="chip">${k === 'bank' ? 'Buka' : !session.paid ? icon('lock') + 'Terkunci' : 'Memeriksa…'}</b>${icon('next')}</button>`,
    )
    .join('')}
  </div>${membership()}</section></div>`;
@@ -245,12 +245,12 @@ async function openFeature(id: string) {
   }
   if (Object.hasOwn(channels, id)) {
     const key = id as keyof typeof channels;
-    if (!session.paid) {
-      locked(session, channels[key]);
-      return;
-    }
     if (key === 'bank') {
       location.assign('/bankkonten');
+      return;
+    }
+    if (!session.paid) {
+      locked(session, channels[key]);
       return;
     }
     const { threadsContent } = await import('../memberThreads.ts');

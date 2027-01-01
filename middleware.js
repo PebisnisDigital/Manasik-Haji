@@ -298,6 +298,11 @@ export default async function middleware(request,event){
   const target=new URL(city?'/member-city.html':'/member-area.html',url.origin);
   return new Response(null,{headers:{...cacheHeaders,'X-Robots-Tag':'noindex, nofollow','x-middleware-rewrite':target.href,...(pilotMarker(request.headers.get('cookie'))?{'Set-Cookie':pilotCookie(false)}:{})}});
  }
+ // A verified free affiliate may only open the manual promotion library; the
+ // legacy schedule/admin view and all other paid pages retain their original gate.
+ const manualBank=route.name==='bankkonten'&&!route.demo&&!['admin','embedded','jadwal'].some(k=>url.searchParams.getAll(k).includes('1'));
+ if(manualBank&&verdict==='affiliate_only')return next(true);
+ if(manualBank&&verdict==='denied')return redirect(url,'/member-area?access=1');
  // A contest-only session must never load the city, including via a saved URL.
  if(verdict==='affiliate_only')return redirect(new URL(url.origin),'/affiliasi');
  if(verdict==='admin'){
