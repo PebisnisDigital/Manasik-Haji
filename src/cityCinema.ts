@@ -1,7 +1,7 @@
 import type * as THREE from 'three';
 import {AddEquation,CustomBlending,ZeroFactor} from 'three/src/constants.js';
 import type {CityEngine,CityInterior,CityPortal} from './cityEngine.ts';
-import {lessonExampleVideo} from './cityBonus.ts';
+import {lessonExampleVideo,loadLessonVideo,type LessonVideo} from './cityBonus.ts';
 import './cityCinema.css';
 import {cinemaEmbedURL,connectCinemaAudio,type CinemaAudioOptions} from './cityCinemaAudio.ts';
 
@@ -37,7 +37,7 @@ export function findCinemaScreen(interior:CityInterior,portal:CityPortal):Screen
 }
 
 export type CityCinema={update(camera:THREE.PerspectiveCamera):void;setVolume(value:number):void;dispose():void};
-export function mountCityCinema(host:HTMLElement,engine:CityEngine,interior:CityInterior,portal:CityPortal,title:string,onControlMode?:()=>void,audioOptions:CinemaAudioOptions={volume:75}):CityCinema|null{
+export function mountCityCinema(host:HTMLElement,engine:CityEngine,interior:CityInterior,portal:CityPortal,title:string,onControlMode?:()=>void,audioOptions:CinemaAudioOptions={volume:75},previewOnly=false):CityCinema|null{
  const found=findCinemaScreen(interior,portal),example=lessonExampleVideo(portal.id);
  if(!found||found.userData.cityCinema16x9!==true||!example)return null;
  const screen:ScreenMesh=found;
@@ -53,16 +53,24 @@ export function mountCityCinema(host:HTMLElement,engine:CityEngine,interior:City
  hole.blendEquationAlpha=AddEquation;hole.blendSrcAlpha=ZeroFactor;hole.blendDstAlpha=ZeroFactor;
  const root=document.createElement('div');root.className='city-cinema-screen';root.dataset.room=portal.id;
  root.style.width=width+'px';root.style.height=height+'px';root.style.visibility='hidden';
- const iframe=document.createElement('iframe');iframe.title='Video contoh — '+title;iframe.referrerPolicy='origin';
+ const iframe=document.createElement('iframe');iframe.title='Materi kelas AI — '+title;iframe.referrerPolicy='origin';
  iframe.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';iframe.allowFullscreen=true;
- iframe.src=cinemaEmbedURL(example.embed,window.location.origin);
- const label=document.createElement('span');label.className='city-cinema-label';label.textContent='VIDEO CONTOH';
- const fallback=document.createElement('a');fallback.className='city-cinema-fallback';fallback.textContent='Buka di YouTube';fallback.href=example.watch;fallback.target='_blank';fallback.rel='noopener noreferrer';
+ const label=document.createElement('span');label.className='city-cinema-label';label.textContent='MEMUAT MATERI KELAS';
+ const fallback=document.createElement('a');fallback.className='city-cinema-fallback';fallback.textContent='Buka di YouTube';fallback.target='_blank';fallback.rel='noopener noreferrer';
  const toolbar=document.createElement('div');toolbar.className='city-cinema-toolbar';toolbar.hidden=true;
- const controls=document.createElement('button');controls.className='city-cinema-controls';controls.type='button';controls.textContent='Kontrol video';controls.setAttribute('aria-pressed','false');
- const sound=document.createElement('button');sound.type='button';sound.className='city-cinema-controls city-cinema-audio';sound.setAttribute('aria-live','polite');
+ const controls=document.createElement('button');controls.className='city-cinema-controls';controls.type='button';controls.textContent='Kontrol video';controls.setAttribute('aria-pressed','false');controls.disabled=true;
+ const sound=document.createElement('button');sound.type='button';sound.className='city-cinema-controls city-cinema-audio';sound.setAttribute('aria-live','polite');sound.disabled=true;sound.textContent='Menyiapkan video…';
  fallback.hidden=true;toolbar.append(sound,controls,fallback);root.append(iframe,label);host.append(root,toolbar);
- const audio=connectCinemaAudio(iframe,sound,audioOptions);
+ let audio:ReturnType<typeof connectCinemaAudio>|null=null,currentVolume=audioOptions.volume;
+ function prepareVideo(video:LessonVideo|null){
+  if(disposed)return;
+  if(!video){label.textContent='MATERI BELUM DAPAT DIMUAT · MASUK ULANG';sound.textContent='Video belum tersedia';return;}
+  iframe.title=(video.example?'Video contoh — ':'Materi kelas AI — ')+title;
+  iframe.src=cinemaEmbedURL(video.embed,window.location.origin);
+  label.textContent=video.example?'VIDEO CONTOH':'MATERI KELAS AI';
+  fallback.href=video.watch;controls.disabled=false;
+  audio=connectCinemaAudio(iframe,sound,{...audioOptions,volume:currentVolume});
+ }
  const canvas=host.querySelector<HTMLCanvasElement>('#city-canvas');
  let interactive=false;
  function setInteractive(enabled:boolean,restoreFocus=false){
@@ -81,6 +89,8 @@ export function mountCityCinema(host:HTMLElement,engine:CityEngine,interior:City
  ];
  const cameraPosition=new engine.Vector3(),worldCorner=new engine.Vector3(),face=new engine.Vector3();
  let disposed=false;
+ // Admin preview retains the existing demo; approved members receive class 1 from the gated API.
+ if(portal.id==='ai01'&&!previewOnly)void loadLessonVideo(portal.id).then(prepareVideo);else prepareVideo(example);
  function setHole(active:boolean){
   screen.material=active?hole:originalMaterial;screen.renderOrder=active?10000:originalOrder;
  }
@@ -107,5 +117,5 @@ export function mountCityCinema(host:HTMLElement,engine:CityEngine,interior:City
   root.style.transform='matrix3d('+matrix.join(',')+')';root.style.visibility='visible';toolbar.hidden=false;
   setHole(true);
  }
- return {update,setVolume:audio.setVolume,dispose(){if(disposed)return;disposed=true;audio.dispose();setHole(false);if(interactive)setInteractive(false,true);root.remove();toolbar.remove();hole.dispose();}};
+ return {update,setVolume(value){currentVolume=value;audio?.setVolume(value);},dispose(){if(disposed)return;disposed=true;audio?.dispose();setHole(false);if(interactive)setInteractive(false,true);root.remove();toolbar.remove();hole.dispose();}};
 }

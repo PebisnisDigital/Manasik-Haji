@@ -79,7 +79,7 @@ function syncCinema(){
  if(!cityAccess()||!interiorRoom||interiorRoom.kind!=='class'||practicalMode||!engine||!world||document.hidden){closeCinema();return;}
  if(cinema)return;
  const portal=world.portals.find(p=>p.id===interiorRoom?.id),interior=interiors.get(interiorRoom.id);
- if(portal&&interior&&gameFeatures)cinema=gameFeatures.mountCityCinema(sceneArea,engine,interior,portal,interiorRoom.title,safeStop,{volume,onVolumeChange:v=>{volume=v;savePrefs();}});
+ if(portal&&interior&&gameFeatures)cinema=gameFeatures.mountCityCinema(sceneArea,engine,interior,portal,interiorRoom.title,safeStop,{volume,onVolumeChange:v=>{volume=v;savePrefs();}},adminOnly());
 }
 let snapshot:MissionSnapshot={stage:'checking',codesReady:false,connected:false,campaignApproved:false,published:0,total:0},activationAccess:LobbyAccess='checking';
 const autojualanActive=()=>member?.program==='admin'||activationAccess==='active'&&snapshot.connected&&snapshot.campaignApproved&&(snapshot.stage==='active'||snapshot.stage==='complete');
@@ -183,7 +183,7 @@ function renderRoomList(parent:HTMLElement){
   const num=document.createElement('span');num.className='room-number';num.textContent='GEDUNG '+r.number;
   const title=document.createElement('strong');title.textContent=r.title;const badge=document.createElement('span');badge.className='room-tag';
   badge.textContent=r.id==='office'&&autojualanActive()?'Aktif':r.kind==='class'||r.kind==='library'?'Ruang tersedia':'Terbuka';
-  const description=document.createElement('small');description.textContent=r.kind==='class'?'Video contoh tersedia':r.kind==='library'?'27 e-book siap diunduh':r.short;
+  const description=document.createElement('small');description.textContent=r.kind==='class'?(r.id==='ai01'&&!adminOnly()?'Materi kelas tersedia':'Video contoh tersedia'):r.kind==='library'?'27 e-book siap diunduh':r.short;
   b.append(num,badge,title,description);b.onclick=()=>{closeDialog();goTo(r.id);};parent.append(b);
  }
 }
@@ -208,7 +208,7 @@ function renderInteriorList(parent:HTMLElement){
  }
  const ids=['lesson','exit'];
  for(const id of ids){const b=document.createElement('button');b.type='button';b.className='room-button housing-card';b.dataset.desk=id;
-  const title=document.createElement('strong');title.textContent=deskLabel(id);const info=document.createElement('small');info.textContent=id==='exit'?'Kembali ke luar gedung':id==='lesson'?(interiorRoom.kind==='manasik'?'Belajar Manasik Haji':interiorRoom.kind==='class'?'Video contoh di layar':'Lihat koleksi bonus'):'Koneksi dan jadwal promosi';
+  const title=document.createElement('strong');title.textContent=deskLabel(id);const info=document.createElement('small');info.textContent=id==='exit'?'Kembali ke luar gedung':id==='lesson'?(interiorRoom.kind==='manasik'?'Belajar Manasik Haji':interiorRoom.kind==='class'?(interiorRoom.id==='ai01'&&!adminOnly()?'Materi kelas di layar':'Video contoh di layar'):'Lihat koleksi bonus'):'Koneksi dan jadwal promosi';
   b.append(title,info);b.onclick=()=>{closeDialog();goTo(id);};parent.append(b);
  }
 }

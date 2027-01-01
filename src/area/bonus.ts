@@ -49,7 +49,7 @@ export function show(host: HTMLElement, page: string, { session }: State) {
           if (!/^[A-Za-z0-9_-]{11}$/.test(lesson.video)) throw Error('Video belum tersedia.');
           modal(
             item.title,
-            `<iframe title="Video kelas AI" src="https://www.youtube-nocookie.com/embed/${lesson.video}?rel=0&playsinline=1" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>${lesson.example ? '<p>Video contoh. Materi lengkap kelas ini belum tersedia.</p>' : ''}`,
+            `<iframe title="Video kelas AI" src="https://www.youtube-nocookie.com/embed/${lesson.video}?rel=0&playsinline=1" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>${lesson.example ? '<p>Video contoh. Materi lengkap kelas ini belum tersedia.</p>' : `<p><a rel="noopener noreferrer" target="_blank" href="https://www.youtube.com/watch?v=${lesson.video}">Buka materi di YouTube</a></p>`}`,
           );
         }
       } catch (e) {

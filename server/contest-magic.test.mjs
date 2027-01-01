@@ -200,6 +200,9 @@ test('guest checkout has its own invoice-only cookie, no member access or accoun
 
 test('member lessons require a single verified paid session, including after an in-place upgrade',async()=>{
  const cookie='manasik_registration='+secret;
+ const prior=process.env.CLASS_AI_01_VIDEO;
+ const testID='Test123Ab_c';process.env.CLASS_AI_01_VIDEO=testID;
+ try{
  const pending={...role,registration:{...role.registration,program:'hajj',status:'pending'}};
  const paid={...pending,memberAreaAccess:'paid',registration:{...pending.registration,status:'approved'}};
  for(const current of [role,pending,{...pending,memberAreaAccess:'paid'},{...paid,memberAreaAccess:'affiliate_only'},{...paid,registration:{...paid.registration,access_suspended:true}},paid]){
@@ -207,8 +210,16 @@ test('member lessons require a single verified paid session, including after an 
   assert.equal(r.calls[0].body.op,'get');assert.equal(r.calls[0].body.secret,secret);
   assert.equal(r.status,current===paid?200:403);
   assert.equal(!!r.body.video,current===paid);assert.match(r.headers['Cache-Control'],/no-store/);
+  if(current===paid)assert.deepEqual(r.body,{example:false,video:testID});
+ }
+ for(let n=2;n<=8;n++)assert.deepEqual((await request('member-lesson',{lesson:'ai0'+n},[paid],{cookie})).body,{example:true,video:'2s5dapDuZSg'});
+ for(const bad of [undefined,'https://bad.invalid','2s5dapDuZSg']){
+  if(bad===undefined)delete process.env.CLASS_AI_01_VIDEO;else process.env.CLASS_AI_01_VIDEO=bad;
+  const unavailable=await request('member-lesson',{lesson:'ai01'},[paid],{cookie});
+  assert.equal(unavailable.status,503);assert.equal(unavailable.body.video,undefined);
  }
  assert.equal((await request('member-lesson',{lesson:'ai09'},[],{cookie})).status,404);
+ }finally{if(prior===undefined)delete process.env.CLASS_AI_01_VIDEO;else process.env.CLASS_AI_01_VIDEO=prior;}
 });
 test('member operations reject another owner selector and duplicate or absent cookies before RPC',async()=>{
  const cookie='manasik_registration='+secret;

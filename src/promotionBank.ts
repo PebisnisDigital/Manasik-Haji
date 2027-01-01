@@ -9,7 +9,7 @@ const el=<K extends keyof HTMLElementTagNameMap>(tag:K,text?:string,cls?:string)
 function colorButton(n:HTMLElement,primary:boolean){n.style.setProperty('background',primary?'#ffea00':'#fff','important');n.style.setProperty('color','#161616','important');n.style.setProperty('border-color',primary?'#ffea00':'#b9b9b9','important');}
 const btn=(label:string,cls:string,fn:()=>void)=>{const b=el('button',label,cls);b.type='button';b.onclick=fn;if(cls!=='pbTab')colorButton(b,cls==='pbPrimary');return b;};
 const a=(label:string,href:string,cls:string)=>{const n=el('a',label,cls);n.href=href;if(cls==='pbPrimary')colorButton(n,true);return n;};
-function mediaHref(file:string){if(!/^[a-z0-9-]+\.(jpg|mp4)$/.test(file))throw Error('Bahan promosi tidak valid.');return base+file;}
+function mediaHref(file:string){if(!/^[a-z0-9-]+\.(jpg|mp4)$/.test(file))throw Error('Bahan promosi tidak valid.');return base+file+(file.endsWith('.mp4')?'?v=voice-20270101':'');}
 export function mountPromotionBank(){
  document.body.classList.remove('bankPage');document.body.classList.add('promoBank');document.documentElement.removeAttribute('data-hajji-office');document.title='Bank Konten · AUTOJUALAN';
  const header=el('header');header.className='pbHeader';const back=a('‹  Kembali','/member-area','pbBack');back.setAttribute('aria-label','Kembali ke Member Area');

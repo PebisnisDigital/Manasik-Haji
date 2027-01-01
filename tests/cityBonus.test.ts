@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {ebookPreviews,lessonPreviews,getCityGameAccess,savedGameStars,verifiedBonusMember,lessonExampleVideo} from '../src/cityBonus.ts';
+import {ebookPreviews,lessonPreviews,getCityGameAccess,savedGameStars,verifiedBonusMember,lessonExampleVideo,loadLessonVideo} from '../src/cityBonus.ts';
 const member={registration:{id:'HJ-123456789ABC',status:'approved',access_suspended:false,program:'hajj'}};
 const approved={affiliate_ready:true,packages:[{destination:'threads',dispatch_state:'approved',total:20,published:1,cancelled:0}]};
 const connected={accountId:'provider-id',platform:'threads',status:'connected'};
@@ -28,6 +28,22 @@ describe('city bonus safeguards',()=>{
    expect(video?.embed).not.toContain('autoplay');
   }
   for(const room of ['library','manasik','office','unknown','__proto__','https://evil.test'])expect(lessonExampleVideo(room)).toBeNull();
+ });
+ it('loads class 1 actual ID only from the private lesson API, with other classes unchanged',async()=>{
+  const calls:{input:RequestInfo|URL;init?:RequestInit}[]=[];
+  const testID='Test123Ab_c';
+  const authorized:typeof fetch=async(input,init)=>{calls.push({input,init});return new Response(JSON.stringify({example:false,video:testID}),{status:200});};
+  expect(await loadLessonVideo('ai01',authorized)).toEqual({example:false,embed:'https://www.youtube-nocookie.com/embed/'+testID+'?rel=0&playsinline=1',watch:'https://www.youtube.com/watch?v='+testID});
+  expect(calls).toHaveLength(1);
+  expect(calls[0].input).toBe('/api/registration/member-lesson');
+  expect(calls[0].init).toMatchObject({method:'POST',credentials:'same-origin',cache:'no-store',body:'{"lesson":"ai01"}'});
+  for(let n=2;n<=8;n++)expect(await loadLessonVideo('ai0'+n,authorized)).toEqual(lessonExampleVideo('ai0'+n));
+  expect(await loadLessonVideo('invalid',authorized)).toBeNull();
+  expect(calls).toHaveLength(1);
+  for(const value of [{example:true,video:testID},{example:false,video:'2s5dapDuZSg'},{example:false,video:'https://not.valid'},{}])
+   expect(await loadLessonVideo('ai01',async()=>new Response(JSON.stringify(value),{status:200}))).toBeNull();
+  expect(await loadLessonVideo('ai01',async()=>new Response('{}',{status:403}))).toBeNull();
+  expect(await loadLessonVideo('ai01',async()=>{throw Error('offline')})).toBeNull();
  });
  it('uses verified provider connection and approved matching campaign, not local clicks',async()=>{
   expect(await getCityGameAccess(fake(approved,connected))).toBe('active');

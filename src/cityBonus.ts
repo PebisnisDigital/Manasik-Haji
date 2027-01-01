@@ -3,16 +3,31 @@ import { lobbyAccess } from './autojualanLobbyAccess.ts';
 import { loadMemberMission } from './memberMissionState.ts';
 import { STAR_BASE, uniqueStars } from './ticketProgress.ts';
 import './cityBonusVideo.css';
-import {lessonPreviews,libraryPreviews,type Preview,type LessonRoom,type CityBonusRoom} from './area/catalog.ts';
+import {lessonPreviews,libraryPreviews,type Preview,type CityBonusRoom} from './area/catalog.ts';
 export * from './area/catalog.ts';
 import {libraryFrontCover} from './cityLibraryCovers.ts';
 import {resolveLibraryDownload,openLibraryDownload} from './cityLibraryDownload.ts';
 
 const EXAMPLE_VIDEO_ID = '2s5dapDuZSg';
+export type LessonVideo={embed:string;watch:string;example:boolean};
+function videoLinks(id:string,example:boolean):LessonVideo {
+ return {embed:'https://www.youtube-nocookie.com/embed/'+id+'?rel=0&playsinline=1',watch:'https://www.youtube.com/watch?v='+id,example};
+}
 /** A fixed, official temporary player. Never treat it as published course material. */
-export function lessonExampleVideo(roomId:string):{embed:string;watch:string}|null {
+export function lessonExampleVideo(roomId:string):LessonVideo|null {
  if(!Object.hasOwn(lessonPreviews,roomId))return null;
- return {embed:'https://www.youtube-nocookie.com/embed/'+EXAMPLE_VIDEO_ID+'?rel=0&playsinline=1',watch:'https://www.youtube.com/watch?v='+EXAMPLE_VIDEO_ID};
+ return videoLinks(EXAMPLE_VIDEO_ID,true);
+}
+/** The unlisted class 1 ID is returned only by the authenticated paid lesson endpoint. */
+export async function loadLessonVideo(roomId:string,fetcher:typeof fetch=fetch):Promise<LessonVideo|null>{
+ if(roomId!=='ai01')return lessonExampleVideo(roomId);
+ try{
+  const response=await fetcher('/api/registration/member-lesson',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({lesson:roomId}),signal:timeoutSignal(10000)});
+  if(!response.ok)return null;
+  const data:unknown=await response.json();
+  if(!object(data)||data.example!==false||typeof data.video!=='string'||!/^[A-Za-z0-9_-]{11}$/.test(data.video)||data.video===EXAMPLE_VIDEO_ID)return null;
+  return videoLinks(data.video,false);
+ }catch{return null;}
 }
 type RecordData = Record<string,unknown>;
 const object=(x:unknown):x is RecordData=>typeof x==='object'&&x!==null&&!Array.isArray(x);
@@ -72,13 +87,11 @@ function renderEbooks(content:HTMLElement,selected?:string){
  }
  content.append(list);
 }
-function exampleVideoCard(roomId:LessonRoom,preview:Preview){
+function lessonVideoCard(preview:Preview,video:LessonVideo){
  const card=el('article');card.className='city-class-video-card';
- const video=lessonExampleVideo(roomId);
  card.append(el('h3',preview.title));
- if(!video)return card;
- const label=el('strong','Video contoh');label.className='city-class-example-label';
- card.append(label,el('p','Materi sementara untuk mencoba pemutar video. Video ini bukan isi kelas AI.'));
+ if(video.example){const label=el('strong','Video contoh');label.className='city-class-example-label';
+ card.append(label,el('p','Materi sementara untuk mencoba pemutar video. Video ini bukan isi kelas AI.'));}
  const theater=el('div');theater.className='city-class-theater';
  const splash=el('div');splash.className='city-class-video-splash';
  const cover=el('img');cover.src='/lp3-media/'+preview.cover;cover.alt='Sampul '+preview.title;cover.loading='lazy';cover.decoding='async';
@@ -88,19 +101,19 @@ function exampleVideoCard(roomId:LessonRoom,preview:Preview){
   if(!splash.isConnected)return;
   const frame=el('iframe');
   frame.src=video.embed;
-  frame.title='Video contoh — '+preview.title;
+  frame.title=(video.example?'Video contoh — ':'Materi kelas AI — ')+preview.title;
   frame.referrerPolicy='origin'; // provider receives only the public site origin, never the member path or query
   frame.allow='encrypted-media; picture-in-picture; fullscreen';
   frame.allowFullscreen=true;
   theater.replaceChildren(frame);
   frame.focus();
  };
- const fallback=el('a','Buka video contoh di YouTube');fallback.href=video.watch;fallback.target='_blank';fallback.rel='noopener noreferrer';fallback.className='city-class-video-fallback';
+ const fallback=el('a',video.example?'Buka video contoh di YouTube':'Buka materi di YouTube');fallback.href=video.watch;fallback.target='_blank';fallback.rel='noopener noreferrer';fallback.className='city-class-video-fallback';
  card.append(theater,fallback);
  if(preview.description)card.append(el('p',preview.description));
  return card;
 }
-/** No localStorage, fake completion, or data mutations. The example player is loaded only on user interaction. */
+/** No localStorage, fake completion, or data mutations. The video player opens only on user interaction. */
 export function openCityBonus(host:HTMLElement,roomId:CityBonusRoom,ebookId?:string):()=>void{
  let active=true, seq=0;
  const panel=el('section');panel.className='city-bonus';
@@ -122,8 +135,11 @@ export function openCityBonus(host:HTMLElement,roomId:CityBonusRoom,ebookId?:str
   if(roomId==='library'){status.textContent='27 e-book siap diunduh khusus member AUTOJUALAN lunas.';renderEbooks(content,ebookId);return;}
   if(roomId!=='manasik'){
    if(!Object.hasOwn(lessonPreviews,roomId)){status.textContent='Ruang bonus tidak tersedia.';return;}
-   status.textContent='Akses member aktif. Video contoh tersedia; materi kelas asli menyusul.';
-   content.append(exampleVideoCard(roomId,lessonPreviews[roomId]));return;
+   const video=await loadLessonVideo(roomId);
+   if(!current())return;
+   if(!video){status.textContent='Materi belum dapat dimuat. Coba lagi.';retry.hidden=false;return;}
+   status.textContent=video.example?'Akses member aktif. Video contoh tersedia; materi kelas asli menyusul.':'Materi kelas AI tersedia. Selamat belajar!';
+   content.append(lessonVideoCard(lessonPreviews[roomId],video));return;
   }
   status.textContent='Memeriksa status aktivasi AUTOJUALAN…';
   const access=await getCityGameAccess();
