@@ -8,11 +8,13 @@ export function show(host: HTMLElement, page: string, { session }: State) {
   const heading = (title: string) => `<h1 class="burst">${title}<i aria-hidden="true"></i></h1>`;
   if (page === 'game') {
     host.className = 'game narrow';
-    host.innerHTML =
-      heading('Game Manasik Haji') +
-      `<img src="/lp3-media/game-bonus/simulasi-mataf.webp" alt="Simulasi tawaf di sekitar Ka'bah" width="640" height="360">
-   <button class="primary">${session.paid ? icon('play') + 'Mulai bermain' : icon('lock') + 'Terkunci'}</button>
-   <p>Game dimuat saat dibuka.</p>${session.paid ? '<a class="later" href="/member-area?mode=3d">Buka Kota 3D</a>' : ''}`;
+    host.innerHTML = `<img src="/lp3-media/game-bonus/simulasi-mataf.webp" alt="Simulasi tawaf di sekitar Ka'bah" width="640" height="360">
+      <div class="gameInfo">${heading('Game Manasik Haji')}
+        <div class="gameActions">
+          <button class="primary">${session.paid ? icon('play') + 'Mulai bermain' : icon('lock') + 'Terkunci'}</button>
+          ${session.paid ? '<a class="later" href="/member-area?mode=3d">Buka Kota 3D</a>' : ''}
+        </div>
+      </div>`;
     host.querySelector('button')!.onclick = () =>
       session.paid ? location.assign('/district.html?board=magic') : locked(session, 'Game Manasik Haji');
     return;

@@ -218,3 +218,30 @@ test('member operations reject another owner selector and duplicate or absent co
   }
  }
 });
+
+test('member profile requires exactly one cookie, same origin and no user supplied identity',async()=>{
+ const cookie='manasik_registration='+secret;
+ for(const opts of [{},{cookie:cookie+'; '+cookie},{cookie,origin:'https://other.invalid'}])
+  assert.equal((await request('member-profile',{},[],opts)).status,403);
+ for(const body of [{id:role.registration.id},{member_id:role.registration.id},{paid:true},{name:'x',phone:'08123456'}])
+  assert.ok([400,403].includes((await request('member-profile',body,[],{cookie})).status));
+});
+test('member profile validates edits, returns only saved fields and never changes the Magic Link session',async()=>{
+ const cookie='manasik_registration='+secret, profile={id:role.registration.id,display_name:'Mira',city:'Solo',contact_email:'a@example.test',contact_phone:'081234567890',version:'next'};
+ const {id,...update}=profile;update.version='before';
+ const ok={status:'ok',profile:{...profile,secret}};
+ for(const body of [{},update]){
+  const result=await request('member-profile',body,[ok],{cookie});
+  assert.equal(result.status,200);assert.deepEqual(result.body,{profile});
+  assert.equal(result.headers['Set-Cookie'],undefined);
+  assert.match(result.calls[0].url,/autojualan_member_profile$/);
+  assert.deepEqual(result.calls[0].body.data,body);
+  assert.equal(result.calls[0].body.secret,secret);
+ }
+ for(const extra of [{display_name:' '},{city:'<b>'},{contact_phone:'0123'},{contact_email:'invalid'}, {status:'approved'}, {version:null}]){
+  assert.equal((await request('member-profile',{...update,...extra},[],{cookie})).status,400);
+ }
+ for(const [value,code] of [[{status:'conflict'},409],[{status:'denied'},403],[{status:'invalid'},400],[{status:'ok',profile:{id,...update}},503]]){
+  assert.equal((await request('member-profile',update,[value],{cookie})).status,code);
+ }
+});

@@ -1,3 +1,4 @@
+import {memberProfile} from '../../server/member-profile.mjs';
 import {verifyMember} from '../../server/member-session.js';
 import {adminConnection} from '../../server/admin-connection.mjs';
 import {libraryDownload} from '../../server/library-download.mjs';
@@ -24,7 +25,7 @@ export default async function handler(req,res){
   return res.status(503).send('Link grup Kontes 50 Juta belum tersedia. Coba lagi nanti atau hubungi admin.');
  }
  const op=req.method==='GET'&&!path?'get':req.method==='POST'?(path||'create'):'';
- if(!['member-lesson','get','create','report','magic-link','redeem','qris-create','qris-check','coupon','affiliate','affiliate-request','affiliate-save','affiliate-withdraw','affiliate-bank-save','affiliate-proof','affiliate-notification-read','affiliate-follow-up','affiliate-network','lookup','resume','progress-get','progress-save','support-group','affiliate-signup','affiliate-verify','contest-checkout','contest-guest-checkout','contest-guest-get','contest-guest-report','contest-guest-qris-create','contest-guest-qris-check','contest-redeem','contest-transfer','contest-accept','admin-entry','admin-exit','logout'].includes(op))return reply(405,{error:'Metode tidak tersedia.'});
+ if(!['member-profile','member-lesson','get','create','report','magic-link','redeem','qris-create','qris-check','coupon','affiliate','affiliate-request','affiliate-save','affiliate-withdraw','affiliate-bank-save','affiliate-proof','affiliate-notification-read','affiliate-follow-up','affiliate-network','lookup','resume','progress-get','progress-save','support-group','affiliate-signup','affiliate-verify','contest-checkout','contest-guest-checkout','contest-guest-get','contest-guest-report','contest-guest-qris-create','contest-guest-qris-check','contest-redeem','contest-transfer','contest-accept','admin-entry','admin-exit','logout'].includes(op))return reply(405,{error:'Metode tidak tersedia.'});
  if(req.method==='POST'&&(req.headers.origin!=='https://'+req.headers.host||!String(req.headers['content-type']).startsWith('application/json')))return reply(403,{error:'Permintaan tidak diizinkan.'});
  if(op==='admin-entry'||op==='admin-exit')return adminMemberEntry(req,res,op);
  // The member cookie is HttpOnly. End this browser session independently
@@ -40,11 +41,12 @@ export default async function handler(req,res){
  if(!key||!url||!cap)return reply(503,{error:'Layanan pendaftaran belum dikonfigurasi.'});
  const secret=String(req.headers.cookie??'').split(';').map(s=>s.trim()).find(s=>s.startsWith('manasik_registration='))?.slice(21)??'';
  // Scope member operations exclusively to the single HttpOnly session.
- if(['affiliate','affiliate-save','affiliate-bank-save','affiliate-withdraw','affiliate-proof','affiliate-network','affiliate-notification-read','member-lesson'].includes(op)){
+ if(['affiliate','affiliate-save','affiliate-bank-save','affiliate-withdraw','affiliate-proof','affiliate-network','affiliate-notification-read','member-lesson','member-profile'].includes(op)){
   const cookies=String(req.headers.cookie??'').split(';').filter(s=>s.trim().startsWith('manasik_registration='));
   if(cookies.length!==1||!/^[a-f0-9]{64}$/.test(secret)||'member_id' in data||'registration_id' in data)
    return reply(403,{error:'Sesi member tidak valid.'});
  }
+ if(op==='member-profile')return memberProfile({url,key,cap,secret,ip,data},reply);
  if(op==='member-lesson'){
   if(typeof data.lesson!=='string'||!/^ai0[1-8]$/.test(data.lesson))return reply(404,{error:'Kelas tidak ditemukan.'});
   const access=await verifyMember(secret);

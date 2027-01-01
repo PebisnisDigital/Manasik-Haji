@@ -1,13 +1,12 @@
 import './style.css';
 import { parseCityAccess, checkCityAccess } from '../cityMemberAccess.ts';
-import { logoutButton } from '../memberLogout.ts';
+import { requestProfile, renderProfile, showRegistration, type Profile } from './profile.ts';
 import {
   affiliate,
   request,
   esc,
   money,
   icon,
-  row,
   modal,
   close,
   toast,
@@ -57,19 +56,25 @@ const activation = original.searchParams.get('aktivasi');
 const legacyToken = /^#token=([a-f0-9]{64})$/.exec(original.hash)?.[1];
 history.replaceState(null, '', location.pathname + (initial === 'home' ? '' : '#' + initial));
 
-function header(session: Session) {
-  const name = session.name.trim() || 'Member';
+let profileLoad: Promise<Profile | undefined>;
+function greeting(displayName: string) {
+  const name = displayName.trim() || 'Member';
   const initials = name
     .split(/\s+/)
     .slice(0, 2)
     .map((s) => Array.from(s)[0])
     .join('')
     .toUpperCase();
+  root.querySelector('.who')!.innerHTML =
+    `<span class="avatar">${esc(initials)}</span><strong>Halo, ${esc(name.split(/\s+/)[0])}!</strong>`;
+}
+function header(session: Session) {
   root.innerHTML = `<aside><a class="word" href="#home" aria-label="AUTOJUALAN beranda"><img src="/pwa-icon-192.png" alt="">AUTOJUALAN</a>
  <nav aria-label="Menu member">${(Object.keys(tabs) as (keyof typeof tabs)[]).map((k) => `<a href="#${k}">${icon(k)}<span>${tabs[k]}</span></a>`).join('')}</nav></aside>
- <div class="workspace"><header><a class="who" href="#profile"><span class="avatar">${esc(initials)}</span><strong>Halo, ${esc(name.split(/\s+/)[0])}!</strong></a><span id="rate"></span><a class="notify" href="#notifikasi" aria-label="Notifikasi pencairan">${icon('bell')}</a></header>
+ <div class="workspace"><header><a class="who" href="#profile"></a><span id="rate"></span><a class="notify" href="#notifikasi" aria-label="Notifikasi pencairan">${icon('bell')}</a></header>
  <p id="offline" role="status" hidden>Kamu sedang offline. Periksa koneksi sebelum melanjutkan.</p>
  <main tabindex="-1"></main></div>`;
+  greeting(session.name);
   main = root.querySelector('main')!;
   const nav = root.querySelector('nav')!;
   new ResizeObserver(() => root.style.setProperty('--nav-height', nav.offsetHeight + 'px')).observe(nav);
@@ -139,13 +144,6 @@ async function refreshChannels() {
               : 'Hubungkan';
   }
 }
-async function profile() {
-  main.innerHTML = `<section class="narrow"><h1>Profile</h1><div class="rows">${row('identity', 'Data diri', 'profile')}${row('rekening', 'Atur rekening', 'account')}${row('settings', 'Pengaturan', 'settings')}</div>${membership()}</section>`;
-  const logout = logoutButton();
-  logout.classList.add('later');
-  logout.prepend(document.createRange().createContextualFragment(icon('out')));
-  main.querySelector('section')!.append(logout);
-}
 async function navigate(focus = true) {
   const n = ++version;
   ++missionVersion;
@@ -166,8 +164,15 @@ async function navigate(focus = true) {
   const container = document.createElement('section');
   try {
     if (page === 'home') home();
-    else if (page === 'profile') await profile();
-    else {
+    else if (page === 'profile') {
+      const profile = await profileLoad;
+      if (n !== version) return;
+      main.replaceChildren(container);
+      renderProfile(container, data.session, membership(), profile, (saved) => {
+        profileLoad = Promise.resolve(saved);
+        greeting(saved.display_name);
+      });
+    } else {
       const feature = ['kelas', 'ebook', 'game'].includes(page)
         ? await import('./bonus.ts')
         : await import('./business.ts');
@@ -187,18 +192,7 @@ async function openFeature(id: string) {
     return;
   }
   if (id === 'identity') {
-    modal(
-      'Data diri',
-      `<dl>${[
-        ['Nama', session.name],
-        ['ID member', session.id],
-        ['Email', session.email],
-        ['WhatsApp', session.phone],
-      ]
-        .filter(([, v]) => v)
-        .map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`)
-        .join('')}</dl>`,
-    );
+    showRegistration(session);
     return;
   }
   if (id === 'settings') {
@@ -293,6 +287,13 @@ async function boot() {
       pending: ['pending', 'reported'].includes(d.registration.status) && !d.registration.checkout_expired,
     };
     header(session);
+    // Optional profile data should never block the wallet, game or login.
+    profileLoad = requestProfile(session.id)
+      .then((profile) => {
+        if (profile.display_name) greeting(profile.display_name);
+        return profile;
+      })
+      .catch(() => undefined);
     main.innerHTML = '<div class="balance" role="status">Memuat saldo komisi…</div>';
     data = { session, a: await affiliate(session.id) };
     session.name ||= data.a.member_name;

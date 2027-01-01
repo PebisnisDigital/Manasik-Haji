@@ -13,6 +13,7 @@ export function fixture(tier = 'free') {
     status: paid ? 'approved' : pending ? 'pending' : 'affiliate_only',
     email: 'rina@example.test',
   };
+  let profile = { id, display_name: name, city: '', contact_email: '', contact_phone: '', version: '1' };
   const session = {
     registration,
     memberAreaAccess: paid ? 'paid' : 'affiliate_only',
@@ -52,7 +53,16 @@ export function fixture(tier = 'free') {
   ];
   return function respond(url, d = {}) {
     if (url === '/api/registration') return session;
-    if (url === '/api/registration/affiliate') return d.view === 'direct-network' ? { network } : { affiliate };
+    if (url === '/api/registration/member-profile') {
+      if (Object.keys(d).length) {
+        if (d.version !== profile.version) return { error: 'Profil sudah berubah.' };
+        if (d.display_name.trim().length < 2) return { error: 'Periksa nama tampilan dan kota.' };
+        profile = { ...d, id, version: String(Number(profile.version) + 1) };
+      }
+      return { profile: { ...profile } };
+    }
+    if (url === '/api/registration/affiliate')
+      return d.view === 'direct-network' ? { network } : { affiliate };
     if (url === '/api/registration/affiliate-bank-save') {
       affiliate.bank_profile_saved = true;
       if (paid)
