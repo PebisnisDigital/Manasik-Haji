@@ -34,3 +34,28 @@ describe('Afiliasi bottom navigation',()=>{
   for(const hash of ['','#token='+'e'.repeat(64),'#link&token=x','#member-area','#jaringan?access=1','#//example.invalid'])expect(isContestSection(hash)).toBe(false);
  });
 });
+
+import {promos as promotionTexts,images as promotionImages,videos as promotionVideos,mediaPromo,caption} from '../src/promotionCatalog.ts';
+describe('manual promotional video catalog',()=>{
+ it('retains 12 text posts and three graphics and includes exactly 30 distinct videos',()=>{
+  expect(promotionTexts).toHaveLength(12);
+  expect(promotionImages).toHaveLength(3);
+  expect(promotionVideos).toHaveLength(30);
+  expect(new Set(promotionVideos.map(v=>v.file)).size).toBe(30);
+  expect(new Set(promotionVideos.map(v=>v.title)).size).toBe(30);
+  expect(promotionVideos.every(v=>v.poster&&v.file.endsWith('.mp4'))).toBe(true);
+ });
+ it('generates the caption from the selected video and the member-owned sales link and coupon',()=>{
+  for(const v of promotionVideos){
+   const copy=mediaPromo(v);
+   const a=caption(copy,'https://autojualan.biz.id/rina-demo','RINACUAN');
+   const b=caption(copy,'https://autojualan.biz.id/sari-demo','SARICUAN');
+   expect(a).toContain(copy.body);
+   expect(a).toContain('https://autojualan.biz.id/rina-demo');
+   expect(a).toContain('Kode kupon: RINACUAN');
+   expect(b).toContain('https://autojualan.biz.id/sari-demo');
+   expect(b).not.toContain('rina-demo');
+   expect(caption(copy,'','')).toBe('');
+  }
+ });
+});

@@ -2,7 +2,7 @@ import './promotionBank.css';
 import {checkCityAccess} from './cityMemberAccess.ts';
 import {salesLinks,type SalesAccount} from './memberGuidance.ts';
 import {timeoutSignal} from './requestTimeout.ts';
-import {caption,images,promos,videos,type PromoMedia} from './promotionCatalog.ts';
+import {caption,images,promos,videos,mediaPromo,type PromoMedia} from './promotionCatalog.ts';
 type Tab='text'|'image'|'video';
 const base='/promo-bank/';
 const el=<K extends keyof HTMLElementTagNameMap>(tag:K,text?:string,cls?:string)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
@@ -35,8 +35,8 @@ export function mountPromotionBank(){
   if(kind==='image'){const img=el('img');img.src=path;img.alt=p.title;img.loading='eager';img.decoding='async';preview.append(img);}
   else{const video=el('video');video.preload='none';video.playsInline=true;video.controls=true;video.src=path;if(p.poster)video.poster=mediaHref(p.poster);video.setAttribute('aria-label',p.title);video.onplay=()=>{for(const item of grid.querySelectorAll('video'))if(item!==video)item.pause();};preview.append(video);}
   const info=el('div',undefined,'pbMediaInfo');info.append(el('h2',p.title));
-  const actions=el('div',undefined,'pbMediaActions');const download=a(kind==='image'?'Download gambar':'Download video',path,'pbPrimary');download.download='AUTOJUALAN-'+p.file;actions.append(download,btn('Salin caption','pbOutline',()=>void copy(caption(promos[p.copy]!,sale,coupon))));
-  const detail=el('details');detail.append(el('summary','Lihat caption'),el('p',caption(promos[p.copy]!,sale,coupon),'pbCopy'));
+  const actions=el('div',undefined,'pbMediaActions');const download=a(kind==='image'?'Download gambar':'Download video',path,'pbPrimary');download.download='AUTOJUALAN-'+p.file;actions.append(download,btn('Salin caption','pbOutline',()=>void copy(caption(mediaPromo(p),sale,coupon))));
+  const detail=el('details');detail.append(el('summary','Lihat caption'),el('p',caption(mediaPromo(p),sale,coupon),'pbCopy'));
   info.append(actions,detail);card.append(preview,info);return card;
  }
  function render(){
@@ -44,7 +44,7 @@ export function mountPromotionBank(){
   grid.replaceChildren();grid.classList.toggle('pbMediaGrid',active!=='text');
   const term=search.value.toLowerCase().trim();
   if(active==='text'){const rows=promos.filter(p=>(p.title+' '+p.body).toLowerCase().includes(term));for(const p of rows)grid.append(textCard(p));results.textContent=rows.length+' bahan teks';}
-  else{const rows=(active==='image'?images:videos).filter(p=>(p.title+' '+promos[p.copy]!.body).toLowerCase().includes(term));for(const p of rows)grid.append(mediaCard(p,active));results.textContent=rows.length+(active==='image'?' gambar promosi':' video promosi');}
+  else{const rows=(active==='image'?images:videos).filter(p=>(p.title+' '+mediaPromo(p).body).toLowerCase().includes(term));for(const p of rows)grid.append(mediaCard(p,active));results.textContent=rows.length+(active==='image'?' gambar promosi':' video promosi');}
   if(!grid.children.length)grid.append(el('p','Belum ada bahan yang cocok. Coba kata lain.','pbStatus'));
  }
  search.oninput=render;
