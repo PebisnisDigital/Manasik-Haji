@@ -45,23 +45,30 @@ async function enableVisitorPush() {
     throw e;
   }
 }
-async function disableVisitorPush() {
-  let sub: PushSubscription | null = null;
+async function disableVisitorPush(): Promise<{eligible:boolean;browserCleared:boolean}> {
+  // A stale public tab may share a PushSubscription with a newly signed-in member.
+  let sub: PushSubscription | null = null, browserRead = true;
   if (pushSupported()) {
-    try { sub = await (await navigator.serviceWorker.getRegistration('/'))?.pushManager.getSubscription() ?? null; } catch {}
+    try { sub = await (await navigator.serviceWorker.getRegistration('/'))?.pushManager.getSubscription() ?? null; }
+    catch { browserRead=false; }
   }
-  // Revoke by device cookie even if the browser subscription has already disappeared.
-  let saved = false, unsubscribed = false;
+  // The server must confirm this is still a guest device and that the captured endpoint matches.
+  const result = await requestPush('visitor-disable',sub?{endpoint:sub.endpoint}:{});
+  if (result.visitorEligible===false) return {eligible:false,browserCleared:false};
+  if (result.active!==false) throw Error('Notifikasi belum bisa dinonaktifkan. Coba lagi.');
+  // Unknown/legacy eligibility or a failed browser read can never authorize OS unsubscribe.
+  if (result.visitorEligible!==true || !browserRead) return {eligible:true,browserCleared:false};
+  if (!sub) return {eligible:true,browserCleared:true};
   try {
-    const result = await requestPush('visitor-disable',{});
-    saved = result.active === false;
-  } catch {}
-  try { if (sub) unsubscribed = await sub.unsubscribe(); } catch {}
-  if (!saved) {
-    if (unsubscribed) throw Error('Izin di perangkat sudah dihentikan. Data server belum diperbarui; coba lagi.');
-    throw Error('Notifikasi belum bisa dinonaktifkan. Coba lagi.');
-  }
-  return !sub || unsubscribed;
+    const current=await (await navigator.serviceWorker.getRegistration('/'))?.pushManager.getSubscription() ?? null;
+    if (!current) return {eligible:true,browserCleared:true};
+    if (current.endpoint!==sub.endpoint) return {eligible:true,browserCleared:false};
+    // Recheck after reading the endpoint again: another tab could have converted to a member.
+    const verified=await requestPush('visitor-status',{endpoint:sub.endpoint});
+    if (verified.visitorEligible===false) return {eligible:false,browserCleared:false};
+    if (verified.visitorEligible!==true || verified.active!==false) return {eligible:true,browserCleared:false};
+    return {eligible:true,browserCleared:await current.unsubscribe()};
+  } catch { return {eligible:true,browserCleared:false}; }
 }
 
 function mountVisitorNotice(host: HTMLElement, stage: PublicStage) {
@@ -89,30 +96,36 @@ function mountVisitorNotice(host: HTMLElement, stage: PublicStage) {
     else if (known && !pushSupported()) status.textContent = active ? 'Kelola izin notifikasi perangkat ini.' : 'Browser ini belum mendukung notifikasi. Aplikasi tetap dapat digunakan.';
     else if (known && !active && Notification.permission === 'denied') status.textContent = 'Izin notifikasi diblokir. Ubah melalui pengaturan perangkat jika ingin mengaktifkannya.';
   }
+  let loginLink: HTMLAnchorElement | null = null;
+  function markMember(recover:boolean) {
+    member=true; known=true; active=false; needsLogin=recover;
+    card.querySelector('.ajDeviceNotice')!.textContent = recover ? 'Masuk kembali agar perangkat dapat dikelola melalui akun Anda.' : memberNotice;
+    // Keep the explicit deep-link content, not a forced redirect.
+    if (stage!=='lp') {
+      if (!loginLink) { loginLink=document.createElement('a'); card.append(loginLink); }
+      loginLink.href=recover?'/member-area?access=1':'/member-area';
+      loginLink.textContent=recover?'Masuk kembali':'Buka Member Area';
+    }
+  }
   async function load() {
     busy = true; serverFailed = false; known = false; status.textContent = '';
     paint();
     try {
       const result = await registerVisitorDevice(stage);
       if (!validVisitorStage(result.stage) || result.visitorEligible===false) {
-        member = true; known = true; active = false;
-        needsLogin = validVisitorStage(result.stage);
-        card.querySelector('.ajDeviceNotice')!.textContent = needsLogin ? 'Masuk kembali agar perangkat dapat dikelola melalui akun Anda.' : memberNotice;
-        // Keep the explicit deep-link content, not a forced redirect.
-        if (stage !== 'lp') {
-          const link = document.createElement('a'); link.href = needsLogin ? '/member-area?access=1' : '/member-area'; link.textContent = needsLogin ? 'Masuk kembali' : 'Buka Member Area'; card.append(link);
-        }
-
+        markMember(validVisitorStage(result.stage));
       } else {
         const server = await requestPush('visitor-status',{});
+        if (server.visitorEligible===false) { markMember(true); return; }
         active = server.active === true; known = true;
         if (active && pushSupported()) {
           // Respect a device-side revoke; no background re-subscription.
           const reg = await worker();
           const sub = await reg.pushManager.getSubscription();
           if (Notification.permission !== 'granted' || !sub) {
-            await disableVisitorPush();
-            active = false;
+            const disabled = await disableVisitorPush();
+            if (!disabled.eligible) markMember(true);
+            else active = false;
           }
         }
       }
@@ -126,7 +139,11 @@ function mountVisitorNotice(host: HTMLElement, stage: PublicStage) {
     if (!active && !pushSupported()) return;
     busy = true; paint(); status.textContent = 'Memproses…';
     try {
-      if (active) { const cleared = await disableVisitorPush(); active = false; status.textContent = cleared ? 'Notifikasi promosi dinonaktifkan.' : 'Pengiriman dihentikan. Izin browser dapat dihapus melalui pengaturan perangkat.'; }
+      if (active) {
+        const disabled = await disableVisitorPush();
+        if (!disabled.eligible) markMember(true);
+        else { active=false; status.textContent=disabled.browserCleared?'Notifikasi promosi dinonaktifkan.':'Pengiriman dihentikan. Izin browser dapat dihapus melalui pengaturan perangkat.'; }
+      }
       else { await enableVisitorPush(); active = true; status.textContent = 'Notifikasi promosi aktif. Nonaktifkan kapan saja di sini.'; }
     } catch (e) { status.textContent = e instanceof Error ? e.message : 'Belum berhasil. Coba lagi.'; }
     finally { busy = false; paint(); }

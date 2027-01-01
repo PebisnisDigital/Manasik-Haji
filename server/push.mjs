@@ -96,7 +96,7 @@ export async function handlePush(req,res,env=process.env,transport=fetch,sender=
    token=token||randomBytes(32).toString('hex');data={stage:body.stage,installed:true,notice:true};
   }else{
    if(!token){
-    return action==='status'||action==='disable'?reply(200,{active:false}):reply(403,{error:'Buka aplikasi yang sudah dipasang.'});
+    return action==='disable'?reply(200,{active:false,visitorEligible:false}):action==='status'?reply(200,{active:false,visitorEligible:false}):reply(403,{error:'Buka aplikasi yang sudah dipasang.'});
    }
    if(body.endpoint!==undefined&&!validEndpoint(body.endpoint))return reply(400,{error:'Data perangkat tidak valid.'});
    if(action==='enable'){
@@ -113,6 +113,7 @@ export async function handlePush(req,res,env=process.env,transport=fetch,sender=
     return reply(200,{ok:true,stage:result.stage,active:result.active===true,retired:result.retired===true,visitorEligible:result.visitorEligible===true});
    }
    if(action==='config')return reply(200,{publicKey});
+   if(action==='disable'||action==='status')return reply(200,{active:action==='status'&&result.active===true,visitorEligible:result.visitorEligible===true});
    return reply(200,{active:result.active===true});
   }catch{return reply(503,{error:'Notifikasi belum bisa disimpan. Coba lagi.'});}
  }

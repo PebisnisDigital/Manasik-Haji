@@ -83,8 +83,10 @@ function header(session: Session) {
   greeting(session.name);
   main = root.querySelector('main')!;
   mountMemberInstallNotice(main);
-  void registerInstalledMember(main);
-  mountPushNotice(main);
+  const installHost = main;
+  void registerInstalledMember(installHost).catch(() => {}).then(() => {
+    if (installHost.isConnected) mountPushNotice(installHost);
+  });
   const nav = root.querySelector('nav')!;
   new ResizeObserver(() => root.style.setProperty('--nav-height', nav.offsetHeight + 'px')).observe(nav);
   offline();

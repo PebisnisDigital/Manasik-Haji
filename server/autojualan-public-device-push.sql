@@ -117,17 +117,24 @@ begin
    v_install.registration_id is null and exists(select 1 from hajji_ticket_private.push_visitor_devices d where d.installation_id=v_install.id and d.active and not exists(select 1 from hajji_ticket_private.push_devices m where m.endpoint=d.endpoint)),'retired',false,'visitorEligible',v_install.registration_id is null);
  end if;
  select * into v_install from hajji_ticket_private.push_installations where token_hash=token_digest and last_seen>=now()-interval '180 days' for update;
- if v_install.id is null then return case when op in ('disable','status') then '{"status":"ok","active":false}'::jsonb else '{"status":"denied"}'::jsonb end;end if;
+ if v_install.id is null then return case when op='disable' then '{"status":"ok","active":false,"visitorEligible":false}'::jsonb when op='status' then '{"status":"ok","active":false,"visitorEligible":false}'::jsonb else '{"status":"denied"}'::jsonb end;end if;
  if op='disable' then
-  update hajji_ticket_private.push_visitor_devices set active=false,updated_at=now() where installation_id=v_install.id and active and (ep is null or endpoint=ep);
-  return '{"status":"ok","active":false}';
+  -- This cookie may revoke its own guest record, but the browser subscription must
+  -- stay intact if an authenticated account now owns the device or the endpoint changed.
+  retired:=v_install.registration_id is null and hajji_ticket_private.push_verified_owner(k,secret,ip) is null
+    and (ep is null or (exists(select 1 from hajji_ticket_private.push_visitor_devices v where v.installation_id=v_install.id and v.endpoint=ep)
+    and not exists(select 1 from hajji_ticket_private.push_devices d where d.endpoint=ep)));
+  update hajji_ticket_private.push_visitor_devices set active=false,updated_at=now() where installation_id=v_install.id and active;
+  return jsonb_build_object('status','ok','active',false,'visitorEligible',retired);
  end if;
- if v_install.registration_id is not null then return case when op='status' then '{"status":"ok","active":false}'::jsonb else '{"status":"denied"}'::jsonb end;end if;
+ if v_install.registration_id is not null then return case when op='status' then '{"status":"ok","active":false,"visitorEligible":false}'::jsonb else '{"status":"denied"}'::jsonb end;end if;
  -- If an authoritative member session exists, require device registration to bind and retire guest first.
- if hajji_ticket_private.push_verified_owner(k,secret,ip) is not null then return '{"status":"denied"}';end if;
+ if hajji_ticket_private.push_verified_owner(k,secret,ip) is not null then return case when op='status' then '{"status":"ok","active":false,"visitorEligible":false}'::jsonb else '{"status":"denied"}'::jsonb end;end if;
  if op='config' then return '{"status":"ok"}';end if;
  if op='status' then
-  return jsonb_build_object('status','ok','active',exists(select 1 from hajji_ticket_private.push_visitor_devices d where d.installation_id=v_install.id and d.active and (ep is null or d.endpoint=ep) and not exists(select 1 from hajji_ticket_private.push_devices m where m.endpoint=d.endpoint)));
+  retired:=ep is null or (exists(select 1 from hajji_ticket_private.push_visitor_devices v where v.installation_id=v_install.id and v.endpoint=ep)
+   and not exists(select 1 from hajji_ticket_private.push_devices d where d.endpoint=ep));
+  return jsonb_build_object('status','ok','active',exists(select 1 from hajji_ticket_private.push_visitor_devices d where d.installation_id=v_install.id and d.active and (ep is null or d.endpoint=ep) and not exists(select 1 from hajji_ticket_private.push_devices m where m.endpoint=d.endpoint)),'visitorEligible',retired);
  end if;
  if data->'consent' is distinct from 'true'::jsonb or ep is null or length(ep)>2048 or ep !~ '^https://[A-Za-z0-9.-]+/[^[:space:]]+$'
   or coalesce(p,'') !~ '^[A-Za-z0-9_-]{87}$' or coalesce(a,'') !~ '^[A-Za-z0-9_-]{22}$' then return '{"status":"invalid"}';end if;

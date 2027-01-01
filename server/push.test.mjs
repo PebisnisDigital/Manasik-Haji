@@ -68,7 +68,7 @@ test('visitor registration is install-only and cookie-scoped; no user-provided i
 test('visitor push requires consent, installed cookie and provider validation; status/revoke use cookie',async()=>{
  const cookie='__Host-aj_installation='+'b'.repeat(64),opts={headers:{cookie}};
  assert.equal((await call('visitor-config',{},{headers:{cookie:''}})).code,403);
- assert.deepEqual((await call('visitor-disable',{},{headers:{cookie:''}})).body,{active:false});
+ assert.deepEqual((await call('visitor-disable',{},{headers:{cookie:''}})).body,{active:false,visitorEligible:false});
  assert.equal((await call('visitor-enable',{endpoint,p256dh,auth,consent:false},opts)).code,400);
  assert.equal((await call('visitor-enable',{endpoint:'https://example.net/evil',p256dh,auth,consent:true},opts)).code,400);
  const res=await call('visitor-enable',{endpoint,p256dh,auth,consent:true,registration_id:'other'},opts,async(url,options)=>{
@@ -78,8 +78,12 @@ test('visitor push requires consent, installed cookie and provider validation; s
  assert.equal((await call('visitor-enable',{endpoint,p256dh,auth,consent:true},opts,async()=>Response.json({status:'conflict'}))).code,409);
  assert.equal((await call('visitor-enable',{endpoint,p256dh,auth,consent:true},opts,async()=>Response.json({status:'limit'}))).code,429);
  const off=await call('visitor-disable',{},opts,async(url,options)=>{
-  assert.deepEqual(JSON.parse(options.body).data,{});return Response.json({status:'ok',active:false});
- });assert.equal(off.body.active,false);
+  assert.deepEqual(JSON.parse(options.body).data,{});return Response.json({status:'ok',active:false,visitorEligible:true});
+ });assert.deepEqual(off.body,{active:false,visitorEligible:true});
+ const stale=await call('visitor-disable',{endpoint},opts,async()=>Response.json({status:'ok',active:false,visitorEligible:false}));assert.deepEqual(stale.body,{active:false,visitorEligible:false});
+ const unknown=await call('visitor-disable',{endpoint},opts,async()=>Response.json({status:'ok',active:false}));assert.deepEqual(unknown.body,{active:false,visitorEligible:false});
+ const status=await call('visitor-status',{endpoint},opts,async()=>Response.json({status:'ok',active:false,visitorEligible:true}));assert.deepEqual(status.body,{active:false,visitorEligible:true});
+ const boundStatus=await call('visitor-status',{endpoint},opts,async()=>Response.json({status:'ok',active:false,visitorEligible:false}));assert.deepEqual(boundStatus.body,{active:false,visitorEligible:false});
  const member=await call('enable',{endpoint,p256dh,auth,consent:true,install_token:'e'.repeat(64)},{headers:{cookie:'manasik_registration='+'a'.repeat(64)+'; '+cookie}},async(url,options)=>{
   const d=JSON.parse(options.body);assert.equal(d.data.install_token,'b'.repeat(64));return Response.json({status:'ok',active:true});
  });assert.equal(member.body.active,true);
