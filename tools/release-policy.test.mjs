@@ -48,7 +48,7 @@ test('every member entry and root gameplay alias requires access',()=>{
  for(const route of ['/','/index.html?access=1','/index.html?access=resume','/index.html?setup=1','/index.html?guide=1','/checkout.html','/admin.html'])assert(!classify(new URL(route,base)).protected,route);
 });
 test('anonymous visitors are redirected before the arena is served',async()=>{
- for(const page of MEMBER_GAME_PAGES){const r=await middleware(new Request(base+'/'+page));assert.equal(r.status,page==='autojualan.html'?410:303);if(page!=='autojualan.html')assert.equal(new URL(r.headers.get('location')).pathname,'/');assert.match(r.headers.get('cache-control'),/no-store/);}
+ for(const page of MEMBER_GAME_PAGES){const r=await middleware(new Request(base+'/'+page));assert.equal(r.status,page==='autojualan.html'?410:303);if(page==='bankkonten.html'){const dest=new URL(r.headers.get('location'));assert.equal(dest.pathname,'/member-area');assert.equal(dest.searchParams.get('access'),'1');}else if(page!=='autojualan.html')assert.equal(new URL(r.headers.get('location')).pathname,'/');assert.match(r.headers.get('cache-control'),/no-store/);}
  const r=await middleware(new Request(base+'/district.html',{headers:{cookie:'manasik_registration=fake'}}));assert.equal(r.status,303);
  const head=await middleware(new Request(base+'/district.html',{method:'HEAD'}));assert.equal(head.status,303);
  assert.equal(readMemberCookie(new Request(base,{headers:{cookie:'manasik_registration='+token+'; manasik_registration='+token}})),null);
