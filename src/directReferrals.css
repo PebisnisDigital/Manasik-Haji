@@ -4,5 +4,6 @@
 .drRow .drContactLabel{font-weight:750;color:#5b605c}
 .drRow .drContactEmail{color:#1c2921;text-decoration:underline;text-underline-offset:2px;min-width:0;overflow-wrap:anywhere}
 .drRow .drContactNumber{font-variant-numeric:tabular-nums}
-.drRow .drFollowUp{grid-column:1/-1;display:inline-flex;align-items:center;justify-content:center;justify-self:start;min-height:44px;padding:5px 12px;border-radius:7px;background:#e2f5e6;color:#165832!important;font-size:13px;font-weight:750;text-decoration:none}
+.drRow .drFollowUp{grid-column:1/-1;display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:6px;padding:8px 12px;border-radius:7px;background:#146c43;color:#fff!important;font-size:14px;font-weight:750;text-decoration:none}
+.drRow .drBadge.expired{background:#fff0d6;color:#874700;border:1px solid #e4b86a}
 .drRow .drFollowUp:focus-visible,.drRow .drContactEmail:focus-visible{outline:2px solid #228047;outline-offset:2px}

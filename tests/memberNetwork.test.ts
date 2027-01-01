@@ -17,7 +17,7 @@ describe('Jaringan member',()=>{
  });
 });
 
-import {filterReferrals,validReferrals} from '../src/directReferrals.ts';
+import {filterReferrals,validReferrals,isExpiredCheckout} from '../src/directReferrals.ts';
 describe('Combined direct referrals',()=>{
  const date='2026-12-26';
  const sale={date,state:'approved' as const,amount:100000,commission:30000};
@@ -45,6 +45,22 @@ describe('Combined direct referrals',()=>{
   expect(validReferrals([{...pending,contact:{email:null,phone:'javascript:bad'}}])).toBe(false);
   expect(validReferrals([{...pending,sale}])).toBe(false);
   expect(validReferrals([{...pending,sale,contact:null}])).toBe(true);
+ });
+ it('keeps expired unpaid invoices in the lead list and retains authorised contacts',()=>{
+  const contact={email:'rina@example.invalid',phone:'6281200000000'};
+  const expired={name:'Expired fixture',contest:null,sale:{...sale,state:'pending' as const,commission:0,checkout_expired:true},contact};
+  const pending={...expired,sale:{...expired.sale,checkout_expired:false}};
+  const paid={...expired,sale:{...sale,checkout_expired:false},contact:null};
+  const entries=[expired,pending,paid];
+  expect(validReferrals(entries)).toBe(true);
+  expect(isExpiredCheckout(expired.sale)).toBe(true);
+  expect(filterReferrals(entries,'waiting')).toEqual([expired,pending]);
+  expect(filterReferrals(entries,'expired')).toEqual([expired]);
+  expect(filterReferrals(entries,'paid')).toEqual([paid]);
+  expect(validReferrals([{...expired,sale:{...expired.sale,checkout_expired:'true'}}])).toBe(false);
+  const source=readFileSync('src/directReferrals.ts','utf8');
+  expect(source).toContain("r.sale.state==='pending'");
+  expect(source).toContain("expired:isExpiredCheckout(r.sale)");
  });
  it('derives both referral sources independently from the active session',()=>{
   const sql=readFileSync('server/autojualan-direct-referrals.sql','utf8');

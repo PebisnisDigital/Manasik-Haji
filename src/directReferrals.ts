@@ -1,15 +1,17 @@
+import {buyerFollowUpUrl} from './affiliateFollowUp.ts';
 import {timeoutSignal} from './requestTimeout.ts';
 import './directReferrals.css';
 
 const states={pending:'Belum bayar',reported:'Menunggu verifikasi',approved:'Lunas',suspended:'Nonaktif'};
-type Sale={date:string;state:keyof typeof states;amount:number;commission:number};
+type Sale={date:string;state:keyof typeof states;amount:number;commission:number;checkout_expired?:boolean};
 type Contact={email:string|null;phone:string|null};
 type Entry={name:string;contest:string|null;sale:Sale|null;contact?:Contact|null};
-const filters={all:'Semua',contest:'Kontes 50 Juta',sale:'Autojualan',waiting:'Belum lunas',paid:'Lunas'};
+const filters={all:'Semua',contest:'Kontes 50 Juta',sale:'Autojualan',waiting:'Belum lunas',expired:'Kadaluarsa',paid:'Lunas'};
 const validDate=(s:unknown)=>typeof s==='string'&&/^\d{4}-\d\d-\d\d$/.test(s)&&Number.isFinite(Date.parse(s));
 const validAmount=(n:number)=>Number.isSafeInteger(n)&&n>=0;
 const validEmail=(value:unknown):value is string=>typeof value==='string'&&value.length<=150&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 const validPhone=(value:unknown):value is string=>typeof value==='string'&&/^628[0-9]{7,12}$/.test(value);
+export const isExpiredCheckout=(sale:Sale|null):boolean=>sale?.state==='pending'&&sale.checkout_expired===true;
 const validContact=(value:unknown):value is Contact|null|undefined=>value==null||(typeof value==='object'&&
  ((value as Contact).email===null||validEmail((value as Contact).email))&&
  ((value as Contact).phone===null||validPhone((value as Contact).phone)));
@@ -18,13 +20,14 @@ export function validReferrals(rows:unknown):rows is Entry[]{
  return Array.isArray(rows)&&rows.every((r:Entry)=>r&&typeof r.name==='string'&&r.name.length<=60&&
   (r.contest!==null||r.sale!==null)&&(r.contest===null||validDate(r.contest))&&validContact(r.contact)&&
   (r.contact==null||r.sale===null||r.sale?.state==='pending')&&
-  (r.sale===null||(r.sale&&validDate(r.sale.date)&&Object.hasOwn(states,r.sale.state)&&validAmount(r.sale.amount)&&validAmount(r.sale.commission))));
+  (r.sale===null||(r.sale&&validDate(r.sale.date)&&Object.hasOwn(states,r.sale.state)&&validAmount(r.sale.amount)&&validAmount(r.sale.commission)&&(r.sale.checkout_expired===undefined||typeof r.sale.checkout_expired==='boolean'))));
 }
 export function filterReferrals(rows:Entry[],filter:string,search=''){
  const query=search.trim().toLowerCase();
  return rows.filter(r=>r.name.toLowerCase().includes(query)&&(
   filter==='all'||(filter==='contest'&&r.contest)||(filter==='sale'&&r.sale)||
   (filter==='waiting'&&(r.sale?.state==='pending'||r.sale?.state==='reported'))||
+  (filter==='expired'&&isExpiredCheckout(r.sale))||
   (filter==='paid'&&r.sale?.state==='approved')));
 }
 const el=<K extends keyof HTMLElementTagNameMap>(tag:K,cls:string,text?:string)=>{
@@ -53,10 +56,7 @@ function person(r:Entry){
   }
   if(validPhone(r.contact.phone)){
    const line=el('div','drContactLine');line.append(el('span','drContactLabel','WA'),el('span','drContactNumber','+'+r.contact.phone));contact.append(line);
-   const follow=el('a','drFollowUp','Follow Up WA');
-   follow.href='https://wa.me/'+r.contact.phone;
-   follow.target='_blank';follow.rel='noopener noreferrer';follow.referrerPolicy='no-referrer';follow.setAttribute('aria-label','Follow up WhatsApp '+r.name);
-   contact.append(follow);
+
   }
   row.append(contact);
  }
@@ -64,8 +64,14 @@ function person(r:Entry){
  if(r.contest)row.append(product('Kontes 50 Juta',r.contest,'Terdaftar','contest'));
  if(r.sale){
   const s=r.sale;
-  row.append(product('Autojualan',s.date,states[s.state],s.state));
+  row.append(product('Autojualan',s.date,isExpiredCheckout(s)?'Kadaluarsa':states[s.state],isExpiredCheckout(s)?'expired':s.state));
   row.append(el('small','drDetail','Harga '+money(s.amount)+(s.state==='approved'?' · Komisi '+money(s.commission):'')));
+ }
+ if(r.contact&&validPhone(r.contact.phone)&&(r.sale===null||r.sale.state==='pending')){
+  const follow=el('a','drFollowUp','Follow Up WhatsApp');
+  follow.href=r.sale?buyerFollowUpUrl({name:r.name,phone:r.contact.phone,expired:isExpiredCheckout(r.sale)}):'https://wa.me/'+r.contact.phone;
+  follow.target='_blank';follow.rel='noopener noreferrer';follow.referrerPolicy='no-referrer';follow.setAttribute('aria-label','Follow up WhatsApp '+r.name);
+  row.append(follow);
  }
  return row;
 }

@@ -12,7 +12,7 @@ AS $fn$
    SELECT r.id, left(r.name,60) AS name,
           CASE WHEN i.registration_id IS NOT NULL THEN coalesce(e.registered_at,i.created_at) END AS contest_at,
           CASE WHEN r.referrer_id=p_owner AND r.program IN ('hajj','umrah') THEN r.created END AS sale_at,
-          r.status,r.access_suspended,r.amount,r.referral_commission,
+          r.status,r.access_suspended,r.amount,r.referral_commission,r.checkout_expires_at,
           CASE WHEN c.allowed AND NOT coalesce(r.access_suspended,false) AND (
             (r.referrer_id=p_owner AND r.program IN ('hajj','umrah') AND r.status='pending')
             OR (i.registration_id IS NOT NULL AND r.program='affiliate_only' AND r.status='affiliate_only' AND r.amount=0)
@@ -36,6 +36,7 @@ AS $fn$
    'sale',CASE WHEN sale_at IS NOT NULL THEN jsonb_build_object(
      'date',(sale_at AT TIME ZONE 'Asia/Jakarta')::date,
      'state',CASE WHEN access_suspended THEN 'suspended' ELSE status END,
+     'checkout_expired',coalesce(status='pending' AND NOT coalesce(access_suspended,false) AND checkout_expires_at <= now(),false),
      'amount',amount,'commission',CASE WHEN status='approved' THEN referral_commission ELSE 0 END
    ) END,
    'contact',contact
