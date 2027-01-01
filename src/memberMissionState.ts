@@ -10,6 +10,7 @@ export type MissionSnapshot = {
   published: number;
   total: number;
   message?: string;
+  renewable?: boolean;
 };
 
 type Platform = NonNullable<MissionSnapshot['platform']>;
@@ -92,6 +93,9 @@ export function deriveMemberMission(campaign: unknown, connection: unknown): Mis
       : platform === 'instagram' ? 'Instagram terputus. Sambungkan kembali akun yang sama.' : 'Threads terputus. Periksa koneksi akun di menu Autojualan.');
   }
 
+  if (connected && campaign.renewal_available === true && packages.length && matching.length) {
+    return {...result('complete', 'Paket sudah selesai. Aktifkan ulang untuk 30 hari berikutnya.'), renewable:true};
+  }
   if (base.campaignApproved) {
     // A completed delivery total must not hide an unfinished or cancelled package.
     if (total > 0 && published === total && matching.every(p => p.dispatch === 'approved')) {

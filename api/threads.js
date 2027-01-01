@@ -189,11 +189,17 @@ export default async function handler(req,res){
      if(d.status!=='connected'||!d.account_id)throw new Err(409,'Hubungkan akun terlebih dahulu.');
      if(d.platform==='instagram'&&(memberCookies.length!==1||!igState(secret)||data.ig_publication_consent!==true||data.expected_account!==d.account_id||d.disconnect_requested))throw new Err(409,'Konfirmasi akun dan izin 30 Reels diperlukan.');
      if(data.expected_account!==undefined&&data.expected_account!==d.account_id)throw new Err(409,'Akun berubah. Muat ulang AUTOJUALAN dan konfirmasi kembali.');
+     if(data.renewal===true&&(d.disconnect_requested||data.expected_account!==d.account_id||!Array.isArray(data.renewal_campaign_ids)||!data.renewal_campaign_ids.length||data.renewal_campaign_ids.length>20||data.renewal_campaign_ids.some(id=>typeof id!=='string'||!/^[a-f0-9-]{36}$/.test(id))))throw new Err(409,'Perbarui progres dan konfirmasi paket untuk mengaktifkan ulang.');
      if(!Array.isArray(data.target_ids)||data.target_ids.length!==1||data.target_ids[0]!==(d.platform==='instagram'?'reels':d.platform==='threads'?'feed':'status'))return reply(400,{error:'Tujuan publikasi belum sesuai.'});
      if(data.allow_status===true&&(d.platform!=='whatsapp'||data.expected_account!==d.account_id))return reply(400,{error:'Konfirmasi akun WhatsApp yang sedang terhubung diperlukan.'});
      const a=await repliz('/'+d.account_id);
      if(a.isConnected!==true||a.type!==d.platform||(a.id??a._id)!==d.account_id)throw new Err(409,'Akun belum aktif di Repliz. Periksa koneksi.');
      if(d.platform==='instagram'&&igIdentity(checkedIgAccount(a,d.account_id))!==d.provider_identity)throw new Err(409,'Identitas akun Instagram berbeda.');
+     if(data.renewal===true){
+      // Do not replace a completed package while the provider still has any pending or processing posts.
+      const old=await Promise.all(['pending','process'].map(status=>repliz('?'+new URLSearchParams({page:'1',limit:'1','accountIds[]':d.account_id,status}),'GET',undefined,'/schedule')));
+      if(old.some(r=>!Array.isArray(r.docs)||r.docs.length>0||r.hasNextPage===true||(typeof r.totalDocs==='number'&&r.totalDocs>0)))throw new Err(409,'Masih ada jadwal di Repliz atau status jadwal belum dapat dipastikan. Perbarui progres atau hubungi admin.');
+     }
      // Explicit combined consent: restore Status permission before creating a fresh package.
      // Keep the existing database duplicate/affiliate checks and never resume old schedules.
      if(data.allow_status===true&&!(d.targets??[]).some(t=>t.id==='status'&&t.type==='status')){

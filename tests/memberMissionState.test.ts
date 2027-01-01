@@ -154,3 +154,16 @@ describe('member home guidance',()=>{
   expect(deliveryInfo([{issues:1,uncertain_count:1}]).join(' ')).toContain('belum terkonfirmasi');
  });
 });
+
+describe('renewal after a completed campaign',()=>{
+  const closed=pack('threads',145,'approved',5,150);
+  it('offers renewal for authoritative mixed terminal package and preserves historical counts',()=>{
+    const state=deriveMemberMission({...campaign(true,[closed]),renewal_available:true},connection('connected','threads'));
+    expect(state).toMatchObject({stage:'complete',renewable:true,connected:true,campaignApproved:true,published:145,total:150});
+  });
+  it('never offers renewal on missing server permission, disconnected account or wrong platform',()=>{
+    expect(deriveMemberMission(campaign(true,[closed]),connection('connected','threads')).renewable).toBeUndefined();
+    expect(deriveMemberMission({...campaign(true,[closed]),renewal_available:true},connection('disconnected','threads')).renewable).toBeUndefined();
+    expect(deriveMemberMission({...campaign(true,[closed]),renewal_available:true},connection('connected','instagram')).renewable).toBeUndefined();
+  });
+});

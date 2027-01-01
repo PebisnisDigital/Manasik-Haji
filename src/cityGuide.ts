@@ -31,7 +31,7 @@ function caption(s:MissionSnapshot){
  switch(s.stage){
   case 'checking':case 'recover':case 'unavailable':case 'connect':case 'activate':return guide(s).title;
   case 'active':return s.message?.includes('perlu diperiksa')?'Ada posting yang perlu dicek.':s.published+' dari '+s.total+' posting terbit.';
-  case 'complete':return 'Semua posting sudah terbit.';
+  case 'complete':return s.renewable?'Paket selesai. Aktifkan ulang untuk 30 hari selanjutnya.':'Semua posting sudah terbit.';
   default:return tips[currentStep(s)];
  }
 }
@@ -42,7 +42,7 @@ export function narration(s:MissionSnapshot){
   case 'choose':return 'Pilih satu tempat promosi. WhatsApp, Threads, atau Instagram.';
   case 'activate':return caption(s)+'. Cek jadwal sebelum menyetujui.';
   case 'connect':return s.platform==='whatsapp'&&s.message?.includes('QR')?'Pindai kode QR dengan WhatsApp milikmu.':guide(s).text;
-  case 'complete':return 'Semua posting terbit. Yuk, cek komisi.';
+  case 'complete':return s.renewable?'Paket selesai. Kamu bisa aktifkan ulang jadwal.':'Semua posting terbit. Yuk, cek komisi.';
   case 'recover':return 'Cek akun dan jadwal promosi terlebih dahulu.';
   case 'unavailable':return 'Progres belum tersedia. Coba lagi.';
   default:return caption(s);
@@ -131,7 +131,7 @@ export function mountCityGuide(host:HTMLElement,options:Options){
   prev.disabled=page===0;
   next.disabled=page===steps.length-1||state.stage==='checking'||state.stage==='unavailable';
   text.textContent=preview?tips[page]:caption(state);
-  go.textContent=preview?'Ke langkah '+(current+1):state.stage==='complete'?'Lihat komisi':g.action;
+  go.textContent=preview?'Ke langkah '+(current+1):state.stage==='complete'&&!state.renewable?'Lihat komisi':g.action;
   go.hidden=!g.action;go.disabled=false;listen.disabled=!g.action;
  }
  function changePage(value:number){
@@ -181,7 +181,7 @@ export function mountCityGuide(host:HTMLElement,options:Options){
   if(!state||state.stage==='checking')return;
   if(page!==currentStep(state)){changePage(currentStep(state));return;}
   if(state.stage==='unavailable'){go.disabled=true;options.retry();return;}
-  if(state.stage==='complete'){options.visit('commission','Komisi');return;}
+  if(state.stage==='complete'&&!state.renewable){options.visit('commission','Komisi');return;}
   options.activate(state.stage==='codes');
   if(!started)speak();
  };

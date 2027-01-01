@@ -29,7 +29,7 @@ export function guide(s:MissionSnapshot){
   connect:['Hubungkan '+channel,s.message||'Selesaikan izin koneksi akun.','Lanjutkan koneksi'],
   activate:[channel+' terhubung','Jadwal belum aktif. Cek akun, jumlah konten dan waktu mulai sebelum memberi izin.','Tinjau jadwal'],
   active:['Jadwal aktif · '+channel,s.published+' dari '+s.total+' konten terbit. '+(s.message?.includes('perlu diperiksa')?'Ada kiriman yang perlu dicek.':s.published?'Lihat hasil dan jadwal berikutnya.':'Kamu boleh menutup halaman ini.'),'Cek status posting'],
-  complete:['Paket selesai','Semua '+s.total+' konten sudah terbit. Lihat hasilnya di Jaringan dan Komisi.','Lihat hasil posting'],
+  complete:s.renewable?['Paket selesai',s.published+' dari '+s.total+' konten terbit. Aktifkan ulang tanpa menyambungkan kembali akun.','Aktifkan Ulang']:['Paket selesai','Semua '+s.total+' konten sudah terbit. Lihat hasilnya di Jaringan dan Komisi.','Lihat hasil posting'],
   recover:['Periksa akun dan jadwal',s.message||'Cek koneksi sebelum melanjutkan.','Periksa status'],
   unavailable:['Status belum tersedia',s.message||'Periksa koneksi internet, lalu coba lagi.','Coba lagi']
  }[s.stage];

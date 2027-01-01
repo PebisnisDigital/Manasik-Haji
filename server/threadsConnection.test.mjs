@@ -31,7 +31,7 @@ test('quota outage does not start OAuth',async t=>{const f=fixture(t,{retry:true
 test('OAuth keeps pending legacy sessions on their issuing host',async t=>{const f=fixture(t,{retry:true,host:'hajji.digital'});assert.equal((await f.run()).body.status,'pending');assert.ok(f.events.includes('authorize'));});
 
 import {createHash} from 'node:crypto';
-function igFixture(t,{status=null,ready=true,existing=false,providerStatus=200,accountType='instagram',providerConnected=true,providerIdentity='ig-id-stable',badUrl=false,denyClaim=false,denyStart=false,quotaFull=false,origin='https://autojualan.biz.id',reconnectError=false}={}){
+function igFixture(t,{status=null,ready=true,existing=false,providerStatus=200,accountType='instagram',providerConnected=true,providerIdentity='ig-id-stable',badUrl=false,denyClaim=false,denyStart=false,quotaFull=false,origin='https://autojualan.biz.id',reconnectError=false,renewalPending=false,renewalMalformed=false}={}){
  const old=Object.fromEntries(names.map(k=>[k,process.env[k]])),original=globalThis.fetch,events=[];
  for(const k of names)process.env[k]='test';process.env.VITE_SUPABASE_URL='https://db.invalid';
  const aid='a'.repeat(24),state='c'.repeat(64),identity='instagram:'+createHash('sha256').update('ig-id-stable').digest('hex');
@@ -52,6 +52,7 @@ function igFixture(t,{status=null,ready=true,existing=false,providerStatus=200,a
    if(b.op==='capacity-wait')return Response.json({queued:true});
    return Response.json({ok:true,status:b.op==='disconnect_begin'?'disconnecting':'none'});
   }
+  if(p.pathname==='/public/schedule'){assert.equal(p.searchParams.get('accountIds[]'),aid);const status=p.searchParams.get('status');assert.ok(['pending','process'].includes(status));events.push('schedule-'+status);return Response.json(renewalMalformed?{}:{docs:renewalPending&&status==='pending'?[{id:'test'}]:[],hasNextPage:false});}
   if(p.pathname==='/public/account/count'){events.push('capacity');return Response.json({total:quotaFull?200:18,limit:200});}
   if(p.pathname==='/public/account/instagram/authorize'){
    const redirect=new URL(p.searchParams.get('redirect'));assert.equal(redirect.origin,'https://autojualan.biz.id');assert.equal(redirect.searchParams.get('action'),'ig-callback');assert.match(redirect.searchParams.get('flow'),/^[a-f0-9]{64}$/);
@@ -95,3 +96,8 @@ test('Instagram activation requires exact account, permission and verified provi
 test('Instagram disconnect and cancellation require explicit confirmation',async t=>{const f=igFixture(t);assert.equal((await f.run('disconnect',{platform:'instagram',confirm:true})).status,400);assert.equal((await f.run('disconnect',{platform:'instagram',confirm:true,confirm_remove:true})).status,200);assert.deepEqual(f.events,['disconnect_begin']);});
 test('Instagram callback cleans URL, keeps credentials local, and returns canonical member-area',async t=>{const f=igFixture(t);const r=await f.run('ig-callback',{},'','GET');assert.equal(r.status,200);assert.match(r.headers['Content-Security-Policy'],/frame-ancestors 'none'/);assert.match(r.body,/history\.replaceState/);assert.match(r.body,/\/member-area\?aktivasi=instagram/);assert.deepEqual(f.events,[]);});
 test('Instagram ambiguous duplicate cookies fail before OAuth or reconnect writes',async t=>{const f=igFixture(t);const cookie='manasik_registration='+'b'.repeat(64)+'; manasik_registration='+'c'.repeat(64);assert.equal((await f.run('ig-connect',igCode,cookie)).status,403);assert.equal((await f.run('ig-reconnect-connect',igCode,cookie)).status,403);assert.equal((await f.run('disconnect',{platform:'instagram',confirm:true,confirm_remove:true},cookie)).status,403);assert.deepEqual(f.events,[]);});
+
+const renewPayload=aid=>({consent:true,ig_publication_consent:true,target_ids:['reels'],expected_account:aid,renewal:true,renewal_campaign_ids:['11111111-1111-4111-8111-111111111111']});
+test('renew checks provider pending and processing before owner-bound activation',async t=>{const f=igFixture(t);const r=await f.run('auto-activate',renewPayload(f.aid));assert.equal(r.status,200);assert.deepEqual(f.events,['status','verify','schedule-pending','schedule-process','auto-activate']);});
+test('renew blocks outstanding pending jobs and ambiguous provider responses',async t=>{for(const opts of [{renewalPending:true},{renewalMalformed:true}]){await t.test(JSON.stringify(opts),async tt=>{const f=igFixture(tt,opts);const r=await f.run('auto-activate',renewPayload(f.aid));assert.equal(r.status,409);assert.ok(!f.events.includes('auto-activate'));});}});
+test('renew requires bound current account and campaign IDs',async t=>{const f=igFixture(t);const r=await f.run('auto-activate',{...renewPayload(f.aid),renewal_campaign_ids:[]});assert.equal(r.status,409);assert.deepEqual(f.events,['status']);});

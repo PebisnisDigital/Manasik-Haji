@@ -15,7 +15,7 @@ export function instagramAuthorizationUrl(value: unknown):string {
 }
 type Target={id:string;name:string;type:string};
 type Package=Delivery&{id:string;target_id:string;destination:string;dispatch_state:string;start_date:string;duration:number;total:number;accepted:number;published:number;queued:number;issues:number;cancelled:number};
-type State={lobby_flow?:string;affiliate_ready?:boolean;code_ready?:boolean;coupon_ready?:boolean;parent_ready?:boolean;codes_locked?:boolean;pilot?:boolean;packages?:Package[];created?:number;already?:boolean;platform?:Platform;resumable?:boolean;cancellable?:boolean;disconnectRequested?:boolean;waReconnect?:boolean;igReconnect?:boolean;disconnectNote?:string;expired?:boolean;scanned?:boolean;identityPending?:boolean;qrcode?:string;options?:Target[];targets?:Target[];status?:string;username?:string;accountId?:string;enabled?:boolean;url?:string;error?:string};
+type State={lobby_flow?:string;affiliate_ready?:boolean;code_ready?:boolean;coupon_ready?:boolean;parent_ready?:boolean;codes_locked?:boolean;pilot?:boolean;packages?:Package[];renewal_available?:boolean;renewal_campaign_ids?:string[];created?:number;already?:boolean;platform?:Platform;resumable?:boolean;cancellable?:boolean;disconnectRequested?:boolean;waReconnect?:boolean;igReconnect?:boolean;disconnectNote?:string;expired?:boolean;scanned?:boolean;identityPending?:boolean;qrcode?:string;options?:Target[];targets?:Target[];status?:string;username?:string;accountId?:string;enabled?:boolean;url?:string;error?:string};
 async function request(action:string,data:Record<string,unknown>={}):Promise<State>{
  const res=await fetch('/api/threads?action='+action,{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:timeoutSignal(['wa-poll','wa-reconnect-poll'].includes(action)?55000:25000)});
  const d=await res.json();if(!res.ok)throw Object.assign(Error(d.error||'Layanan AUTOJUALAN belum tersedia.'),{status:res.status});return d;
@@ -75,7 +75,9 @@ export function threadsContent(options:{lobby?:boolean;onActivationChange?:()=>v
    const h=document.createElement('strong');h.textContent=d.pilot?'Uji Autojualan · 30 hari':'Jadwal Autojualan';autoBox.append(h);
    const packages=d.packages??[],ids=platform==='threads'?['feed']:platform==='instagram'?['reels']:['status'];
    const count=platform==='instagram'?30:platform==='threads'?150:120;
-   autoState=packages.length?(packages.every(p=>p.total>0&&p.published===p.total)?'Autojualan selesai':packages.some(p=>p.dispatch_state==='approved'&&(typeof p.cancelled!=='number'||p.cancelled<p.total))?'Autojualan aktif':'Autojualan dihentikan'):'Autojualan belum aktif';
+   const renewalIds=Array.isArray(d.renewal_campaign_ids)?d.renewal_campaign_ids:[];
+   const renewal=packages.length>0&&d.renewal_available===true&&renewalIds.length===packages.length&&renewalIds.every(i=>typeof i==='string'&&packages.some(p=>p.id===i));
+   autoState=renewal?'Autojualan selesai':packages.length?(packages.every(p=>p.total>0&&p.published===p.total)?'Autojualan selesai':packages.some(p=>p.dispatch_state==='approved'&&(typeof p.cancelled!=='number'||p.cancelled<p.total))?'Autojualan aktif':'Autojualan dihentikan'):'Autojualan belum aktif';
    update();
    const add=(message:string)=>{const p=document.createElement('p');p.textContent=message;autoBox.append(p);};
    if(packages.length){
@@ -85,39 +87,44 @@ export function threadsContent(options:{lobby?:boolean;onActivationChange?:()=>v
     const progress=document.createElement('progress');progress.max=Math.max(1,total);progress.value=published;progress.setAttribute('aria-label','Konten terbit');autoBox.append(progress);
     for(const message of deliveryInfo(packages))add(message);
     const complete=packages.every(p=>p.total>0&&p.published===p.total);
-    if(complete){add('Selesai · seluruh konten terbit.');}
+    if(renewal){add('Paket selesai. Akun tetap terhubung.'+(published<total?' '+(total-published)+' konten tidak terbit dan tidak dikirim ulang.':''));}
+    else if(complete){add('Selesai · seluruh konten terbit.');}
     else if(packages.some(p=>p.dispatch_state==='approved'&&(typeof p.cancelled!=='number'||p.cancelled<p.total))){
      const stop=make('Hentikan jadwal','disconnect');stop.onclick=async()=>{if(!confirm('Cabut izin publikasi? Jadwal tertunda akan dibatalkan; posting yang sudah terbit tidak dihapus.'))return;stop.disabled=true;try{await request('auto-stop',{confirm:true});options.onActivationChange?.();await loadAuto();say('Penghentian diminta. Periksa progres pembatalan.');}catch(e){say(e instanceof Error?e.message:'Gagal menghentikan.');stop.disabled=false;}};const manage=document.createElement('details');const summary=document.createElement('summary');summary.textContent='Kelola jadwal';manage.append(summary,stop);autoBox.append(manage);
-     add('Jadwal disetujui. Kode terkunci sampai seluruh konten terbit.');
+     add('Jadwal disetujui. Kode terkunci selama paket berjalan.');
     }else add('Paket dihentikan. Hubungi admin untuk bantuan.');
-    const manageBox=autoBox.querySelector('details');autoBox.append(makeRefresh());if(manageBox)autoBox.append(manageBox);
-    {
+    const manageBox=autoBox.querySelector('details');if(!renewal)autoBox.append(makeRefresh());if(manageBox)autoBox.append(manageBox);
+    if(!renewal){
      if(packages.some(p=>p.queued>0||p.issues>0||p.accepted>p.published))autoTimer=setTimeout(()=>{if(id===gen&&body.isConnected&&!document.hidden)void loadAuto();},15000);
      return;
     }
    }
    if(!affiliateReady){add('Lengkapi kode pribadi dahulu.');return;}
    if(!d.enabled){add('Autojualan belum tersedia.');return;}
+   if(renewal)add(count+' '+(platform==='instagram'?'Reels':'konten')+' baru selama 30 hari mulai besok.');
+   else {
    add('Akun terhubung. Jadwal belum aktif. Jika kamu setuju sekarang, paket dimulai '+new Date(Date.now()+86400000).toLocaleDateString('id-ID',{timeZone:'Asia/Jakarta',day:'numeric',month:'long',year:'numeric'})+' WIB.');
    add(platform==='instagram'?'30 Reels · 1/hari pukul 19.00 WIB mulai besok. Caption dan DM otomatis untuk komentar kata kunci, dengan link affiliate Kontes 50 Juta milik Anda.':count+' konten promosi selama 30 hari mulai besok ('+(platform==='threads'?5:4)+' konten per hari). Link affiliate dan kupon Anda ikut dipasang.');
    add('Aktifkan hanya jika Anda setuju memberi izin publikasi pada akun ini.');
+   }
    if(status==='connected'){
-    const activate=make(platform==='instagram'?'AKTIFKAN AUTOJUALAN INSTAGRAM':'Aktifkan Autojualan','autoCodeCTA');
+    const activate=make(renewal?'Aktifkan Ulang Autojualan':platform==='instagram'?'AKTIFKAN AUTOJUALAN INSTAGRAM':'Aktifkan Autojualan','autoCodeCTA');
     activate.disabled=busy||!accountId;
     activate.onclick=async()=>{
      if(busy||status!=='connected'||id!==gen||!accountId)return;
      const expected=accountId,p=platform,names=p==='instagram'?'Instagram Reels':p==='threads'?'Threads':'Status WhatsApp';
      if(p!=='threads'&&p!=='whatsapp'&&p!=='instagram')return;
-     if(!confirm(p==='instagram'?'Saya mengizinkan Repliz mempublikasikan 30 Reels (1/hari, mulai besok pukul 19.00 WIB) di akun Instagram yang terhubung. Caption mengajak berkomentar kata kunci; hanya komentar kata kunci tepat yang menerima DM otomatis berisi link affiliate Kontes saya, maksimum 1 DM per orang per posting dalam 30 hari. Kode terkunci selama paket; jadwal dapat dihentikan. Lanjutkan?':'Saya mengizinkan '+count+' posting promosi AUTOJUALAN selama 30 hari mulai besok pada '+names+' dari akun yang terhubung saat ini. Konten memakai link affiliate dan kupon saya. Kode affiliate, link dan kupon dikunci hingga seluruh konten terbit. Paket hanya dibuat sekali. Jadwal dikirim ke layanan pihak ketiga dan dapat dihentikan dari AUTOJUALAN. Lanjutkan?'))return;
+     if(!confirm(p==='instagram'?'Saya mengizinkan Repliz mempublikasikan 30 Reels (1/hari, mulai besok pukul 19.00 WIB) di akun Instagram yang terhubung. Caption mengajak berkomentar kata kunci; hanya komentar kata kunci tepat yang menerima DM otomatis berisi link affiliate Kontes saya, maksimum 1 DM per orang per posting dalam 30 hari. Kode terkunci selama paket; jadwal dapat dihentikan. Lanjutkan?':'Saya mengizinkan '+count+' posting promosi AUTOJUALAN selama 30 hari mulai besok pada '+names+' dari akun yang terhubung saat ini. Konten memakai link affiliate dan kupon saya. Kode affiliate, link dan kupon dikunci selama paket aktif. Paket ini hanya dibuat sekali. Jadwal dikirim ke layanan pihak ketiga dan dapat dihentikan dari AUTOJUALAN. Lanjutkan?'))return;
      activate.disabled=true;busy=true;update();stopAutoTimer();
      try{
-      const result=await request('auto-activate',{consent:true,target_ids:ids,expected_account:expected,...(p==='whatsapp'?{allow_status:true}:p==='instagram'?{ig_publication_consent:true}:{})});options.onActivationChange?.();
+      const result=await request('auto-activate',{consent:true,target_ids:ids,expected_account:expected,...(renewal?{renewal:true,renewal_campaign_ids:renewalIds}:{}),...(p==='whatsapp'?{allow_status:true}:p==='instagram'?{ig_publication_consent:true}:{})});options.onActivationChange?.();
       if(id!==gen)return;
       await refresh(false);
-      say(result.already?'Paket sudah ada. Periksa progres.':'Paket dibuat. Jadwal dikirim bertahap; progres diperbarui otomatis. Anda boleh menutup game.');
+      say(result.already?'Paket sudah ada. Periksa progres.':(renewal?'Paket baru dibuat. Jadwal dikirim bertahap':'Paket dibuat. Jadwal dikirim bertahap')+'; progres diperbarui otomatis. Anda boleh menutup game.');
      }catch(e){if(id===gen){const message=e instanceof Error?e.message:'Aktivasi belum berhasil.';await refresh(false);say(message);}}
      finally{if(id===gen){busy=false;update();}}
     };autoBox.append(activate);
+    if(renewal)autoBox.append(makeRefresh());
     if(!accountId){const check=make('Periksa Koneksi');check.onclick=()=>void refresh(false);autoBox.append(check);}
    }
   }catch(e){if(id===gen){autoState='Status Autojualan belum tersedia';if(!readinessKnown){gate.hidden=setupOpen;gateTitle.textContent='Kode belum dapat diperiksa';gateText.textContent='Koneksi belum stabil. Cek kembali untuk memuat kode affiliate.';gateLink.hidden=true;gateCheck.textContent='Coba lagi';}autoBox.hidden=setupOpen||status!=='connected';autoBox.replaceChildren(document.createTextNode('Status paket belum tersedia. '),makeRefresh());update();}}
