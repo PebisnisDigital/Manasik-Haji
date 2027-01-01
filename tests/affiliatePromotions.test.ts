@@ -50,18 +50,18 @@ describe('manual promotional catalog',()=>{
   expect(new Set(promotionVideos.map(v=>v.title)).size).toBe(30);
   expect(promotionVideos.every(v=>v.poster&&v.file.endsWith('.mp4'))).toBe(true);
  });
- it('generates the caption from the selected material and the member-owned sales link and coupon',()=>{
-  for(const v of [...promotionVideos,...promotionImages,...promotionStories]){
-   const copy=mediaPromo(v);
-   const a=caption(copy,'https://autojualan.biz.id/rina-demo','RINACUAN');
-   const b=caption(copy,'https://autojualan.biz.id/sari-demo','SARICUAN');
-   expect(a).toContain(copy.body);
-   expect(a).toContain('https://autojualan.biz.id/rina-demo');
-   expect(a).toContain('Kode kupon: RINACUAN');
+ it('generates all 120 captions using only the member-owned sales link, without coupon text',()=>{
+  const copies=[...promotionTexts,...[...promotionVideos,...promotionImages,...promotionStories].map(mediaPromo)];
+  expect(copies).toHaveLength(120);
+  for(const copy of copies){
+   const a=caption(copy,'https://autojualan.biz.id/rina-demo');
+   const b=caption(copy,'https://autojualan.biz.id/sari-demo');
+   expect(a).toBe(copy.body+'\n\nCek program AUTOJUALAN di sini 👇\nhttps://autojualan.biz.id/rina-demo');
    expect(b).toContain('https://autojualan.biz.id/sari-demo');
    expect(b).not.toContain('rina-demo');
-   expect(caption(copy,'','')).toBe('');
+   expect(a).not.toMatch(/kupon|coupon/i);
+   expect(b).not.toMatch(/kupon|coupon/i);
+   expect(caption(copy,'')).toBe('');
   }
  });
 });
-

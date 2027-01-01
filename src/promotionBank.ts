@@ -26,17 +26,17 @@ export function mountPromotionBank(){
  const grid=el('div',undefined,'pbGrid');content.append(nav,search,results,grid);
  const toast=el('div',undefined,'pbToast');toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');toast.hidden=true;let timer:number|undefined;
  main.append(heading,session,content);document.body.replaceChildren(header,main,toast);
- let sale='',coupon='',seq=0;
+ let sale='',seq=0;
  function say(t:string){toast.textContent=t;toast.hidden=false;if(timer!==undefined)clearTimeout(timer);timer=window.setTimeout(()=>{toast.hidden=true;},3500);}
  async function copy(t:string){if(!t)return;try{await navigator.clipboard.writeText(t);}catch{const p=el('textarea');p.value=t;p.style.cssText='position:fixed;left:-9999px';document.body.append(p);p.select();const copied=document.execCommand('copy');p.remove();if(!copied){say('Salin belum berhasil. Coba lagi.');return;}}say('Berhasil disalin.');}
- function textCard(p:typeof promos[number]){const card=el('article',undefined,'pbCard pbTextCard');const h=el('h2',p.title);const body=el('p',caption(p,sale,coupon),'pbCopy');const b=btn('Salin teks','pbPrimary',()=>void copy(caption(p,sale,coupon)));card.append(h,body,b);return card;}
+ function textCard(p:typeof promos[number]){const card=el('article',undefined,'pbCard pbTextCard');const h=el('h2',p.title);const body=el('p',caption(p,sale),'pbCopy');const b=btn('Salin teks','pbPrimary',()=>void copy(caption(p,sale)));card.append(h,body,b);return card;}
  function mediaCard(p:PromoMedia,kind:'image'|'video'|'story'){
   const card=el('article',undefined,'pbCard pbMediaCard');const preview=el('div',undefined,'pbPreview');const path=mediaHref(p.file);
   if(kind!=='video'){if(kind==='story')card.classList.add('pbStoryCard');const img=el('img');img.src=path;img.alt=p.title;img.loading='lazy';img.decoding='async';preview.append(img);}
   else{const video=el('video');video.preload='none';video.playsInline=true;video.controls=true;video.src=path;if(p.poster)video.poster=mediaHref(p.poster);video.setAttribute('aria-label',p.title);video.onplay=()=>{for(const item of grid.querySelectorAll('video'))if(item!==video)item.pause();};preview.append(video);}
   const info=el('div',undefined,'pbMediaInfo');info.append(el('h2',p.title));
-  const actions=el('div',undefined,'pbMediaActions');const download=a(kind==='video'?'Download video':kind==='story'?'Download story':'Download gambar',path,'pbPrimary');download.download='AUTOJUALAN-'+p.file;actions.append(download,btn(kind==='story'?'Salin teks WA':'Salin caption','pbOutline',()=>void copy(caption(mediaPromo(p),sale,coupon))));
-  const detail=el('details');detail.append(el('summary','Lihat caption'),el('p',caption(mediaPromo(p),sale,coupon),'pbCopy'));
+  const actions=el('div',undefined,'pbMediaActions');const download=a(kind==='video'?'Download video':kind==='story'?'Download story':'Download gambar',path,'pbPrimary');download.download='AUTOJUALAN-'+p.file;actions.append(download,btn(kind==='story'?'Salin teks WA':'Salin caption','pbOutline',()=>void copy(caption(mediaPromo(p),sale))));
+  const detail=el('details');detail.append(el('summary','Lihat caption'),el('p',caption(mediaPromo(p),sale),'pbCopy'));
   info.append(actions,detail);card.append(preview,info);return card;
  }
  function render(){
@@ -49,7 +49,7 @@ export function mountPromotionBank(){
  }
  search.oninput=render;
  async function load(){
-  const id=++seq;sale='';coupon='';content.hidden=true;grid.replaceChildren();retry.hidden=true;session.replaceChildren(state,retry);state.textContent='Memeriksa akses member…';
+  const id=++seq;sale='';content.hidden=true;grid.replaceChildren();retry.hidden=true;session.replaceChildren(state,retry);state.textContent='Memeriksa akses member…';
   try{
    const access=await checkCityAccess();if(id!==seq)return;
    if(access.status==='unavailable')throw Error('Akses belum dapat diperiksa. Coba lagi.');
@@ -58,10 +58,10 @@ export function mountPromotionBank(){
    const data=await response.json();if(id!==seq)return;
    const profile=data?.affiliate as (SalesAccount&{member_id:string;commission_percent:number|null})|undefined;
    if(!response.ok||!profile||profile.member_id!==access.member.id)throw Error('Sesi affiliate belum dapat diverifikasi. Coba lagi.');
-   const result=profile.commission_percent==null?{sale:'',coupon:''}:salesLinks(profile);
-   if(!profile.eligible||!profile.enabled||!result.sale||!result.coupon){state.textContent='Lengkapi kode affiliate dan kupon untuk membuka bahan promosi dengan link milik Anda.';session.append(a('Atur link affiliate','/member-area#link','pbPrimary'));return;}
-   sale=result.sale;coupon=result.coupon;
-   const label=el('div',undefined,'pbLinkLabel');label.append(el('strong','Link jualan Anda'),el('span','Kupon: '+coupon,'pbCoupon'));
+   const result=profile.commission_percent==null?{sale:''}:salesLinks(profile);
+   if(!profile.eligible||!profile.enabled||!result.sale){state.textContent='Atur link affiliate Anda untuk membuka bahan promosi.';session.append(a('Atur link affiliate','/member-area#link','pbPrimary'));return;}
+   sale=result.sale;
+   const label=el('div',undefined,'pbLinkLabel');label.append(el('strong','Link jualan Anda'));
    const url=el('div',sale,'pbSaleLink');const tools=el('div',undefined,'pbLinkTools');tools.append(btn('Salin link','pbOutline',()=>void copy(sale)));
    const identity=el('div',undefined,'pbLinkData');identity.append(label,url,el('small','Semua teks dan caption sudah memakai link pribadi Anda.'));
    session.replaceChildren(identity,tools);
@@ -69,7 +69,7 @@ export function mountPromotionBank(){
   }catch(e){if(id!==seq)return;state.textContent=e instanceof Error?e.message:'Data belum tersedia.';retry.hidden=false;}
  }
  window.addEventListener('pageshow',e=>{if(e.persisted)void load();});
- // Re-resolve ownership and coupon when returning to the PWA from another page.
+ // Re-resolve ownership and sales link when returning to the PWA from another page.
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)void load();});
  void load();
 }
