@@ -39,10 +39,13 @@ describe('city bonus safeguards',()=>{
   expect(calls[0].init).toMatchObject({method:'POST',credentials:'same-origin',cache:'no-store',body:'{"lesson":"ai01"}'});
   expect(await loadLessonVideo('ai02',authorized)).toEqual({example:false,embed:'https://www.youtube-nocookie.com/embed/'+testID+'?rel=0&playsinline=1',watch:'https://www.youtube.com/watch?v='+testID});
   expect(calls[1].init).toMatchObject({method:'POST',credentials:'same-origin',cache:'no-store',body:'{"lesson":"ai02"}'});
-  for(let n=3;n<=8;n++)expect(await loadLessonVideo('ai0'+n,authorized)).toEqual(lessonExampleVideo('ai0'+n));
+  expect(await loadLessonVideo('ai03',authorized)).toEqual({example:false,embed:'https://www.youtube-nocookie.com/embed/'+testID+'?rel=0&playsinline=1',watch:'https://www.youtube.com/watch?v='+testID});
+  expect(calls[2].init).toMatchObject({method:'POST',credentials:'same-origin',cache:'no-store',body:'{"lesson":"ai03"}'});
+  for(let n=4;n<=8;n++)expect(await loadLessonVideo('ai0'+n,authorized)).toEqual(lessonExampleVideo('ai0'+n));
   expect(await loadLessonVideo('invalid',authorized)).toBeNull();
-  expect(calls).toHaveLength(2);
+  expect(calls).toHaveLength(3);
   expect(await loadLessonVideo('ai02',async()=>new Response('{}',{status:403}))).toBeNull();
+  expect(await loadLessonVideo('ai03',async()=>new Response('{}',{status:403}))).toBeNull();
   for(const value of [{example:true,video:testID},{example:false,video:'2s5dapDuZSg'},{example:false,video:'https://not.valid'},{}])
    expect(await loadLessonVideo('ai01',async()=>new Response(JSON.stringify(value),{status:200}))).toBeNull();
   expect(await loadLessonVideo('ai01',async()=>new Response('{}',{status:403}))).toBeNull();

@@ -89,8 +89,8 @@ export function mountCityCinema(host:HTMLElement,engine:CityEngine,interior:City
  ];
  const cameraPosition=new engine.Vector3(),worldCorner=new engine.Vector3(),face=new engine.Vector3();
  let disposed=false;
- // Admin preview retains the existing demo; approved members receive classes 1 and 2 from the gated API.
- if((portal.id==='ai01'||portal.id==='ai02')&&!previewOnly)void loadLessonVideo(portal.id).then(prepareVideo);else prepareVideo(example);
+ // Admin preview retains the existing demo; approved members receive classes 1, 2 and 3 from the gated API.
+ if((portal.id==='ai01'||portal.id==='ai02'||portal.id==='ai03')&&!previewOnly)void loadLessonVideo(portal.id).then(prepareVideo);else prepareVideo(example);
  function setHole(active:boolean){
   screen.material=active?hole:originalMaterial;screen.renderOrder=active?10000:originalOrder;
  }
