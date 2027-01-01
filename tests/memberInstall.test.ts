@@ -1,17 +1,9 @@
 import {describe,it,expect,vi} from 'vitest';
 import {askNativeInstall,installPlatform,shouldOfferInstall} from '../src/area/install.ts';
 describe('Member Area install invitation',()=>{
- const base={installed:false,snoozedUntil:0,now:1000,nativeReady:false,mobile:true,fallbackReady:false};
- it('shows only when native prompt or mobile guidance is ready',()=>{
-  expect(shouldOfferInstall(base)).toBe(false);
-  expect(shouldOfferInstall({...base,nativeReady:true})).toBe(true);
-  expect(shouldOfferInstall({...base,fallbackReady:true})).toBe(true);
-  expect(shouldOfferInstall({...base,mobile:false,fallbackReady:true})).toBe(false);
- });
- it('never interrupts an installed or snoozed browser',()=>{
-  expect(shouldOfferInstall({...base,nativeReady:true,installed:true})).toBe(false);
-  expect(shouldOfferInstall({...base,nativeReady:true,snoozedUntil:2000})).toBe(false);
-  expect(shouldOfferInstall({...base,nativeReady:true,snoozedUntil:1000})).toBe(true);
+ it('always offers installation until installation is confirmed',()=>{
+  expect(shouldOfferInstall({installed:false})).toBe(true);
+  expect(shouldOfferInstall({installed:true})).toBe(false);
  });
  it('detects Android, iPhone, iPad desktop UA, and desktop',()=>{
   expect(installPlatform('Mozilla Android','Linux armv8l',5)).toBe('android');

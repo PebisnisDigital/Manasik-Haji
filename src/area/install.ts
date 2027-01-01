@@ -4,15 +4,13 @@ type InstallPromptEvent = Event & {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 };
-const snoozeKey = 'autojualan-member-install-snooze-v1';
-const day = 86400000;
+const installedKey = 'autojualan-member-installed-v1';
 export const installPlatform = (ua: string, platform: string, touch: number) =>
   /iPad|iPhone|iPod/i.test(ua) || (platform === 'MacIntel' && touch > 1)
     ? 'ios'
     : /Android/i.test(ua) ? 'android' : 'desktop';
-export function shouldOfferInstall(args: { installed: boolean; snoozedUntil: number; now: number; nativeReady: boolean; mobile: boolean; fallbackReady: boolean }) {
-  return !args.installed && args.now >= args.snoozedUntil &&
-    (args.nativeReady || (args.mobile && args.fallbackReady));
+export function shouldOfferInstall(args: { installed: boolean }) {
+  return !args.installed;
 }
 export async function askNativeInstall(event: InstallPromptEvent) {
   // Called directly from the member's click handler, never on load.
@@ -21,56 +19,69 @@ export async function askNativeInstall(event: InstallPromptEvent) {
 }
 
 let pending: InstallPromptEvent | null = null;
-let installedThisPage = false, setup = false, busy = false, fallbackReady = false;
-let snoozedUntil = 0;
+let installedThisPage = false, knownInstalled = false, setup = false, busy = false;
 let banner: HTMLElement | null = null;
 let help: HTMLDialogElement | null = null;
 let displayMode: MediaQueryList;
 function platform() {
   return installPlatform(navigator.userAgent, navigator.platform, navigator.maxTouchPoints);
 }
-function installed() {
-  return installedThisPage || matchMedia('(display-mode: standalone)').matches ||
-    matchMedia('(display-mode: fullscreen)').matches ||
+function runningInstalled() {
+  return matchMedia('(display-mode: standalone)').matches ||
     matchMedia('(display-mode: window-controls-overlay)').matches ||
     (navigator as Navigator & { standalone?: boolean }).standalone === true;
 }
-export function memberInstallAvailable() { return !installed(); }
-function postpone(days: number) {
-  snoozedUntil = Date.now() + days * day;
-  try { localStorage.setItem(snoozeKey, String(snoozedUntil)); } catch {}
-  update();
+function installed() {
+  return installedThisPage || knownInstalled || runningInstalled();
 }
+function rememberInstalled(value: boolean) {
+  knownInstalled = value;
+  try {
+    if (value) localStorage.setItem(installedKey, '1');
+    else localStorage.removeItem(installedKey);
+  } catch {}
+}
+export function memberInstallAvailable() { return !installed(); }
 function update() {
-  if (banner) banner.hidden = !shouldOfferInstall({
-    installed: installed(), snoozedUntil, now: Date.now(), nativeReady: pending !== null,
-    mobile: platform() !== 'desktop', fallbackReady,
-  });
+  if (banner) banner.hidden = !shouldOfferInstall({ installed: installed() });
   for (const b of document.querySelectorAll<HTMLElement>('[data-member-install]')) b.hidden = installed();
 }
 export function initMemberInstall() {
   if (setup) return;
   setup = true;
-  try {
-    const value = Number(localStorage.getItem(snoozeKey) || 0);
-    if (Number.isFinite(value) && value > Date.now()) snoozedUntil = value;
-  } catch {}
+  try { knownInstalled = localStorage.getItem(installedKey) === '1'; } catch {}
+  if (runningInstalled()) rememberInstalled(true);
   // Retain the native installation event even if it arrives before session validation.
   window.addEventListener('beforeinstallprompt', (event) => {
     const candidate = event as InstallPromptEvent;
     if (typeof candidate.prompt !== 'function' || !candidate.userChoice) return;
     event.preventDefault();
-    if (!installed()) pending = candidate;
+    // A fresh native offer means the browser can install again (e.g. after uninstall).
+    if (!runningInstalled()) {
+      installedThisPage = false;
+      rememberInstalled(false);
+      pending = candidate;
+    }
     update();
   });
   window.addEventListener('appinstalled', () => {
     installedThisPage = true;
     pending = null;
-    postpone(30);
+    rememberInstalled(true);
+    update();
     if (help?.open) help.close();
   });
+  window.addEventListener('storage', (event) => {
+    if (event.key === installedKey || event.key === null) {
+      knownInstalled = event.newValue === '1';
+      update();
+    }
+  });
   displayMode = matchMedia('(display-mode: standalone)');
-  displayMode.addEventListener?.('change', update);
+  displayMode.addEventListener?.('change', () => {
+    if (runningInstalled()) rememberInstalled(true);
+    update();
+  });
 }
 function showInstructions() {
   if (help?.open) return;
@@ -109,11 +120,9 @@ export async function openMemberInstall() {
   const event = pending;
   pending = null;
   try {
-    const outcome = await askNativeInstall(event);
-    if (outcome === 'accepted') {
-      installedThisPage = true;
-      postpone(30);
-    } else postpone(7);
+    // Accepting the prompt is not proof the installation finished.
+    // Wait for appinstalled or an actual standalone launch.
+    await askNativeInstall(event);
   } catch { showInstructions(); }
   finally { busy = false; update(); }
 }
@@ -124,12 +133,8 @@ export function mountMemberInstallNotice(host: HTMLElement) {
   section.className = 'memberInstallNotice';
   section.setAttribute('aria-label', 'Instal aplikasi AUTOJUALAN');
   section.hidden = true;
-  section.innerHTML = `<div class="memberInstallIntro"><img src="/pwa-icon-192.png" alt="" width="44" height="44"><div><strong>Pasang aplikasi AUTOJUALAN</strong><p>Buka langsung dari ikon HP, tanpa harus buka Chrome lagi.</p></div></div><div class="memberInstallActions"><button type="button" class="memberInstallGo">Instal aplikasi</button><button type="button" class="memberInstallLater">Nanti</button></div>`;
+  section.innerHTML = `<div class="memberInstallIntro"><img src="/pwa-icon-192.png" alt="" width="44" height="44"><div><strong>Pasang aplikasi AUTOJUALAN</strong><p>Buka langsung dari ikon HP, tanpa harus buka Chrome lagi.</p></div></div><div class="memberInstallActions"><button type="button" class="memberInstallGo">Instal aplikasi</button></div>`;
   section.querySelector<HTMLButtonElement>('.memberInstallGo')!.onclick = () => void openMemberInstall();
-  section.querySelector<HTMLButtonElement>('.memberInstallLater')!.onclick = () => postpone(7);
   host.before(section);
-  fallbackReady = platform() === 'ios';
   update();
-  // Give the native event time to arrive before showing mobile manual instructions.
-  if (!fallbackReady) window.setTimeout(() => { fallbackReady = true; update(); }, 2500);
 }
