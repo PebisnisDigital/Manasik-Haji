@@ -95,3 +95,12 @@
 #landing #member-login [hidden],#landing #member-login:not([open]){display:none!important}
 #landing #close-member-login{position:absolute;right:10px;top:12px;width:42px;height:42px;border:0;background:transparent;color:white;font-size:28px;cursor:pointer}
 #member-login-status[data-state=error]{color:#ffaeae}
+
+/* Private member recovery: one clear action, with an independent payment fallback. */
+#landing #member-login {max-height:90vh;max-height:90dvh}
+#landing #member-login .member-magic-help {margin:18px 0 6px;color:#fff;font-weight:700}
+#landing #member-login .member-magic-admin {display:flex;justify-content:center;align-items:center;min-height:48px;padding:10px 12px;border:1px solid #ffea00;border-radius:12px;color:#ffea00;font-size:16px;font-weight:800;text-align:center;text-decoration:none}
+#landing #member-login #member-payment-recovery {margin-top:14px;border-top:1px solid #444;padding-top:12px;font-size:14px}
+#landing #member-login #member-payment-recovery summary {cursor:pointer;color:#fff;text-decoration:underline;text-underline-offset:3px}
+#landing #member-login #member-magic-input {min-height:48px;box-sizing:border-box}
+#landing #member-login #member-magic-submit {min-height:48px}

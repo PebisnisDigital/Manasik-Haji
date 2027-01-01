@@ -2,6 +2,18 @@
 (function(){
  'use strict';
  var title=document.getElementById('accessTitle'),status=document.getElementById('accessStatus'),retry=document.getElementById('accessRetry'),back=document.getElementById('accessBack'),help=document.getElementById('accessHelp');
+ var magicForm=document.getElementById('accessMagicForm'),magicInput=document.getElementById('accessMagicInput'),magicError=document.getElementById('accessMagicError');
+ magicForm.onsubmit=async function(event){
+  event.preventDefault();magicError.textContent='';
+  try{
+   const {parseMemberMagic}=await import('/lp3-media/member-magic-input.js?v=1');
+   const credential=parseMemberMagic(magicInput.value);
+   if(!credential){magicError.textContent='Magic Link tidak lengkap. Minta link terbaru ke admin.';return;}
+   magicInput.value='';
+   // Existing access shell redeems the fragment with the correct endpoint and scrubs it before fetching.
+   location.replace(credential.path+'#token='+credential.token);
+  }catch{magicError.textContent='Layanan belum siap. Coba lagi.';}
+ };
  var params=new URLSearchParams(location.search),hash=location.hash,token=new URLSearchParams(hash.slice(1)).get('token'),resume=params.get('access')==='resume',busy=false;
  var direct=location.pathname==='/member-area';
  var section=/^#(link|commission|komisi|jaringan|promosi|tugas|kelas|ebook|game|profile|rekening)$/.test(hash)?hash.slice(1):'';
@@ -28,7 +40,9 @@
  var lobby=contestEntry||!resume&&(direct||params.get('tujuan')==='autojualan');var destination=token&&!resume?'/member-area':lobby?'/member-area':'/district.html?board=magic';
  var view=section||params.get('view');
  if((direct||affiliatePage)&&['affiliate','link','commission','komisi','jaringan','promosi','tugas','kelas','ebook','game','profile','rekening'].includes(view))destination='/member-area?view='+view;
+ if(lobby)back.textContent='Masukkan Magic Link';
  if(lobby)back.href='/?member=required&tujuan=autojualan';
+ if(!contestEntry&&!contestRecovery){help.href='https://wa.me/62881022445869?text='+encodeURIComponent('Halo Admin AUTOJUALAN, mohon Magic Link pribadi saya.');help.textContent='Minta Magic Link ke Admin';}
  if(contestEntry||contestRecovery){back.href='/50juta';back.textContent='Kembali ke Kontes';help.href='https://wa.me/62881022445869?text='+encodeURIComponent('Assalamualaikum Admin AUTOJUALAN, mohon bantuan Magic Link pribadi Kontes 50 Juta.');help.textContent='Hubungi admin';}
  if(hash)history.replaceState(null,'',location.pathname+location.search);
  // Move only complete private links, never a cookie-only session or an open invoice.
@@ -37,9 +51,9 @@
   location.replace('https://autojualan.biz.id'+path+'#token='+token);
   return;
  }
- function fail(message){title.textContent=(contestEntry||contestRecovery)?(affiliatePage?'Masuk ke Afiliasi':'Masuk ke Kontes'):'Akses belum bisa dibuka';status.textContent=message;retry.hidden=false;back.hidden=false;if(contestEntry||contestRecovery)help.hidden=false;busy=false;}
+ function fail(message){title.textContent=(contestEntry||contestRecovery)?(affiliatePage?'Masuk ke Afiliasi':'Masuk ke Kontes'):'Akses belum bisa dibuka';status.textContent=message;retry.hidden=false;back.hidden=false;help.hidden=false;magicForm.hidden=false;busy=false;}
  function enter(){
-  if(busy)return;busy=true;retry.hidden=true;back.hidden=true;help.hidden=true;title.textContent=(contestEntry||contestRecovery)?'Memeriksa akses…':lobby?'Membuka MEMBER AREA AUTOJUALAN…':'Membuka Distrik…';status.textContent='Memeriksa akses pribadi.';
+  if(busy)return;busy=true;retry.hidden=true;back.hidden=true;help.hidden=true;magicForm.hidden=true;magicError.textContent='';title.textContent=(contestEntry||contestRecovery)?'Memeriksa akses…':lobby?'Membuka MEMBER AREA AUTOJUALAN…':'Membuka Distrik…';status.textContent='Memeriksa akses pribadi.';
   if(invalidContestLink){fail('Magic Link Kontes tidak valid. Hubungi admin untuk mendapatkan link baru.');retry.hidden=true;return;}
   if(hash&&(!token||!(/^[a-f0-9]{64}$/.test(token))||(direct&&!/^#token=[a-f0-9]{64}$/.test(hash)))){fail('Magic link tidak valid. Gunakan tautan lengkap dari admin.');retry.hidden=true;return;}
   var controller=typeof AbortController==='function'?new AbortController():null;
@@ -71,8 +85,8 @@
    location.replace(contestEntry?(affiliatePage?'https://autojualan.biz.id/affiliasi':'https://autojualan.biz.id/member-area?verify=affiliate'):'https://autojualan.biz.id/akses-member.html'+(lobby?'?tujuan=autojualan':''));return;
   }
   if(direct&&!contestEntry&&!resume&&!token&&!r){
-   title.textContent='Masuk ke Member Area';status.textContent='Gunakan data pendaftaran atau buka Magic Link pribadi dari admin.';
-   back.textContent='Masuk kembali';back.hidden=false;retry.hidden=true;busy=false;return;
+   title.textContent='Masuk ke Member Area';status.textContent='Tempel Magic Link pribadi yang diberikan admin untuk masuk ke akun Anda.';
+   back.textContent='Masukkan Magic Link';back.hidden=true;help.hidden=false;magicForm.hidden=false;retry.hidden=true;busy=false;return;
   }
    throw Error(contestEntry?'Gunakan Magic Link pribadi yang dikirim admin. Jika link belum ada atau hilang, hubungi admin. Kalau belum punya akun, daftar gratis di halaman kontes.':token?'Tiket belum aktif. Gunakan magic link setelah pembayaran terverifikasi atau hubungi admin.':'Gunakan browser saat mendaftar. Member berbayar dapat memakai Magic Link pribadi. Hubungi admin jika akses hilang.');
   }).catch(function(e){fail(e.name==='AbortError'||e instanceof TypeError?'Koneksi terputus. Coba lagi.':e.message);}).then(function(){if(timer!==null)clearTimeout(timer);});

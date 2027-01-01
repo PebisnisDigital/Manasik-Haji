@@ -4,14 +4,25 @@
 <dialog id="member-login" aria-labelledby="member-login-title">
   <button id="close-member-login" type="button" aria-label="Tutup">×</button>
   <h2 id="member-login-title">Masuk sebagai member</h2>
-  <p>Gunakan data yang sama seperti saat mendaftar.</p>
+  <p>Tempel Magic Link pribadi yang diberikan admin untuk masuk ke akun Anda.</p>
+  <form id="member-magic-form">
+    <label for="member-magic-input">Magic Link<input id="member-magic-input" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="500" required placeholder="Tempel Magic Link di sini"></label>
+    <button class="btn" type="submit" id="member-magic-submit">Masuk</button>
+  </form>
+  <p class="member-magic-help">Belum punya Magic Link atau link hilang?</p>
+  <a id="member-magic-admin" class="member-magic-admin" href="https://wa.me/62881022445869?text=Halo%20Admin%20AUTOJUALAN%2C%20mohon%20Magic%20Link%20pribadi%20saya." target="_blank" rel="noopener noreferrer">Minta Magic Link ke Admin</a>
+  <details id="member-payment-recovery">
+    <summary>Belum selesai pembayaran?</summary>
+    <p>Gunakan data pendaftaran untuk melanjutkan pembayaran, bukan untuk masuk akun.</p>
       <form id="member-login-form">
         <label>Nama lengkap<input id="member-name" name="name" autocomplete="name" required minlength="2" maxlength="60" placeholder="Nama saat mendaftar"></label>
         <label>Email<input id="member-email" name="email" type="email" autocomplete="email" required maxlength="150" placeholder="nama@email.com"></label>
         <label>Nomor WhatsApp<input id="member-phone" name="phone" type="tel" autocomplete="tel" required maxlength="24" placeholder="08xxxxxxxxxx"></label>
-        <button class="btn" type="submit" id="member-submit">Masuk</button>
+        <button class="btn" type="submit" id="member-submit">Periksa pembayaran</button>
       </form>
-  <p id="member-login-status" role="status" aria-live="polite"></p>
+
   <button id="member-pay" class="btn" type="button" hidden>Lanjutkan pembayaran</button>
   <button id="member-register" class="btn" type="button" hidden>Daftar sekarang</button>
+  </details>
+  <p id="member-login-status" role="status" aria-live="polite"></p>
 </dialog>

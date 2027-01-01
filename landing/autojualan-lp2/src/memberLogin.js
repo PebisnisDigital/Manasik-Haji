@@ -1,7 +1,9 @@
+import { parseMemberMagic } from '../../../public/lp3-media/member-magic-input.js';
 /* AUTOJUALAN returning member entry. Never grant a session based only on contact details. */
 (function(){
 'use strict';
 const $=id=>document.getElementById(id),dialog=$('member-login'),form=$('member-login-form'),status=$('member-login-status'),pay=$('member-pay'),register=$('member-register'),submit=$('member-submit');
+const magicForm=$('member-magic-form'),magicInput=$('member-magic-input'),magicSubmit=$('member-magic-submit'),paymentRecovery=$('member-payment-recovery');
 const normalizedName=s=>String(s||'').trim().replace(/\s+/g,' ').toLowerCase();
 const normalizedPhone=s=>String(s||'').replace(/\D/g,'').replace(/^0/,'62').replace(/^620/,'62');
 const normalizedEmail=s=>String(s||'').trim().toLowerCase();
@@ -33,7 +35,7 @@ async function enterMember(run){
 }
 let busy=false,generation=0,redirecting=false;
 function notice(message,state=''){status.textContent=message;status.dataset.state=state;}
-function reset(){generation++;redirecting=false;busy=false;form.reset();pay.hidden=register.hidden=true;submit.disabled=false;submit.setAttribute('aria-busy','false');notice('');}
+function reset(){generation++;redirecting=false;busy=false;form.reset();magicForm.reset();paymentRecovery.open=false;magicSubmit.disabled=false;magicSubmit.setAttribute('aria-busy','false');pay.hidden=register.hidden=true;submit.disabled=false;submit.setAttribute('aria-busy','false');notice('');}
 
 async function openLogin(){
  if(dialog.open||busy)return;reset();
@@ -48,14 +50,14 @@ async function openLogin(){
    if(dialog.open&&run===generation&&response.ok&&r?.status==='approved'&&r.access_suspended===false){await enterMember(run);return;}
   }finally{if(timer!==null)clearTimeout(timer);}
  }catch{/* Let a new visitor use the existing identity form. */}
- finally{if(dialog.open&&run===generation&&!redirecting){setBusy(false);notice('');$('member-name').focus();}}
+ finally{if(dialog.open&&run===generation&&!redirecting){setBusy(false);notice('');magicInput.focus();}}
 }
 for(const link of document.querySelectorAll('[data-member-login]')){
  link.addEventListener('click',event=>{event.preventDefault();void openLogin();});
 }
 $('close-member-login').onclick=()=>dialog.close();
 dialog.addEventListener('close',()=>{contestIntent=null;reset();});
-function setBusy(value){busy=value;submit.disabled=value;submit.setAttribute('aria-busy',String(value));}
+function setBusy(value){busy=value;submit.disabled=value;submit.setAttribute('aria-busy',String(value));magicSubmit.disabled=value;magicSubmit.setAttribute('aria-busy',String(value));}
 async function request(action,body){
  const controller=typeof AbortController==='function'?new AbortController():null;
  const timer=controller?setTimeout(()=>controller.abort(),12000):null;
@@ -72,6 +74,30 @@ function goCheckout(){
  $('full-name').value=identity.name;$('email').value=identity.email;$('whatsapp').value=identity.phone;
 }
 pay.onclick=goCheckout;register.onclick=goCheckout;
+magicForm.addEventListener('submit',async event=>{
+ event.preventDefault();if(busy)return;
+ const credential=parseMemberMagic(magicInput.value);
+ if(!credential){notice('Magic Link tidak lengkap atau tidak valid. Minta link pribadi terbaru ke admin.','error');magicInput.focus();return;}
+ magicInput.value='';setBusy(true);notice('Memeriksa Magic Link pribadi…');
+ const run=generation,current=()=>dialog.open&&run===generation;
+ try{
+  // Token goes only to the existing same-origin redemption endpoint, never in a URL or storage.
+  const data=await request('/'+credential.op,{token:credential.token});if(!current())return;
+  const r=data.registration;
+  if(credential.op==='contest-redeem'){
+   if(data.ok===true&&data.memberAreaAccess==='affiliate_only'&&data.next==='/affiliasi'){redirecting=true;location.assign('/member-area');return;}
+   if(data.ok===true&&data.memberAreaAccess==='paid'&&data.next==='/member-area'){await enterMember(run);return;}
+  }else{
+   const free=data.memberAreaAccess==='affiliate_only'&&r?.access_suspended===false&&((r.status==='affiliate_only'&&r.program==='affiliate_only')||(['pending','reported'].includes(r.status)&&['hajj','umrah'].includes(r.program)&&data.contestRegistration?.status==='registered'&&data.contestRegistration?.product==='contest_50juta'));
+   if(free){redirecting=true;location.assign('/member-area');return;}
+   if(r?.status==='approved'&&r.access_suspended===false&&['hajj','umrah'].includes(r.program)){await enterMember(run);return;}
+   if(credential.op==='resume'&&!credential.contest&&r?.access_suspended===false&&['pending','reported'].includes(r.status)){redirecting=true;location.assign('/?resume-payment=1');return;}
+  }
+  notice('Magic Link tidak aktif. Minta Magic Link terbaru ke admin.','error');
+ }catch(error){if(current())notice(error.name==='AbortError'||error instanceof TypeError?'Koneksi terputus. Tempel kembali Magic Link lalu coba lagi.':'Magic Link belum bisa digunakan. Minta link terbaru ke admin.','error');}
+ finally{if(current()&&!redirecting){setBusy(false);magicInput.focus();}}
+});
+
 form.addEventListener('submit',async e=>{
  e.preventDefault();if(busy)return;
  const identity={name:$('member-name').value.trim(),email:normalizedEmail($('member-email').value),phone:$('member-phone').value.replace(/[\s()-]/g,'')};
@@ -90,7 +116,7 @@ form.addEventListener('submit',async e=>{
    if(['pending','reported'].includes(r.status)){notice(r.status==='reported'?'Pembayaran sedang menunggu verifikasi admin.':'Pembayaran belum selesai. Lanjutkan tagihan yang sudah ada.');pay.hidden=false;return;}
   }
   if(data.lookup==='new'){notice('Belum dapat masuk. Periksa data atau hubungi admin.');register.hidden=false;}
-  else notice('Akses belum terverifikasi. Buka tautan akses dari admin.','error');
+  else {paymentRecovery.open=false;notice('Akses belum terverifikasi. Tempel Magic Link pribadi dari admin.','error');magicInput.focus();}
  }catch(err){if(current())notice(err.name==='AbortError'||err instanceof TypeError?'Koneksi terputus. Periksa internet lalu coba lagi.':err.message,'error');}
  finally{if(current()&&!redirecting)setBusy(false);}
 });

@@ -100,11 +100,13 @@ test('AUTOJUALAN checkout does not ask for an avatar; legacy API receives starte
 });
 
 
-test('member login removes pasted token fields but keeps verified session gate',()=>{
+test('member login uses private Magic Link and keeps verified session gate',()=>{
  {
   const html=fs.readFileSync(new URL('../landing/autojualan/src/bagian/99-footer.html',import.meta.url),'utf8');
   assert.ok(html.includes('id="member-login-form"'));
-  assert.ok(!html.includes('id="member-link"'));
+  assert.ok(html.includes('id="member-magic-input" type="password"'));
+  assert.ok(html.includes('Minta Magic Link ke Admin'));
+  assert.ok(html.includes('id="member-payment-recovery"'));
   assert.ok(!html.includes('id="member-link-area"'));
  }
  const js=fs.readFileSync(new URL('../landing/autojualan/src/memberLogin.js',import.meta.url),'utf8');
@@ -112,7 +114,8 @@ test('member login removes pasted token fields but keeps verified session gate',
  assert.ok(js.includes("if(r.access_suspended)"));
  assert.ok(js.includes("if(r.status==='approved')"));
  assert.ok(js.includes("location.assign(memberDestination)")&&js.includes("autoDestination?'/member-area':'/district.html?board=magic'"));
- assert.ok(!js.includes("request('/redeem'"));
+ assert.ok(js.includes("request('/'+credential.op,{token:credential.token})"));
+ assert.ok(js.includes('parseMemberMagic(magicInput.value)'));
 });
 
 
@@ -885,4 +888,14 @@ test('Kontes 50 Juta guide is a standalone public page, never a referral link',a
   }
  }
  assert.ok(fs.readFileSync('public/kontes50juta.html','utf8').includes('Dari link jadi komisi'));
+});
+
+import {parseMemberMagic} from '../public/lp3-media/member-magic-input.js';
+test('private member input accepts only known administrator link modes and trusted origins',()=>{
+ const token='a'.repeat(64),origin='https://autojualan.biz.id';
+ assert.equal(parseMemberMagic(origin+'/member-area?access=1#token='+token).op,'redeem');
+ assert.equal(parseMemberMagic(origin+'/akses-member.html?access=contest#token='+token).op,'contest-redeem');
+ assert.equal(parseMemberMagic('https://hajji.digital/index.html?access=1#token='+token).path,'/member-area?access=1');
+ assert.equal(parseMemberMagic(origin+'/akses-member.html?access=resume&tujuan=affiliasi#token='+token).contest,true);
+ for(const bad of ['https://evil.invalid/member-area?access=1#token='+token,'https://autojualan.biz.id.evil.invalid/member-area?access=1#token='+token,origin+'/member-area?access=1&access=contest#token='+token,origin+'/member-area?access=1&token='+token,origin+'/member-area?access=1#token=abc',origin+'/admin?access=1#token='+token,'javascript:alert(1)',origin+'/member-area?access=contest#token='+token,'https://name@autojualan.biz.id/member-area?access=1#token='+token])assert.equal(parseMemberMagic(bad),null);
 });
