@@ -7,11 +7,9 @@ import {
   esc,
   money,
   icon,
-  links,
   row,
   modal,
   close,
-  copy,
   toast,
   errorText,
   upgrade,
@@ -102,10 +100,9 @@ function home() {
   const { a, session } = data;
   main.innerHTML = `<div class="columns"><section class="left">
  <div class="balance ${money(a.wallet?.available).length > 10 ? 'long' : ''}"><div class="swoop"></div><div class="rings"></div>
- <h1>Saldo komisi</h1><strong>${money(a.wallet?.available)}</strong>
- <div class="cash"><svg aria-hidden="true" viewBox="0 0 58 36"><path d="M9 20Q10 27 17 28Q10 29 9 36Q8 29 1 28Q8 27 9 20M32 1Q33 14 45 15Q33 16 32 29Q31 16 19 15Q31 14 32 1"/></svg><a href="#cairkan">Cairkan</a></div></div>
+ <h1>Saldo komisi</h1><strong>${money(a.wallet?.available)}</strong></div>
  ${a.wallet ? '' : '<button data-action="retry">Saldo belum tersedia · Coba lagi</button>'}
- <div class="quick"><button data-action="copy">${icon('copy')}Salin link</button><a href="#link">${icon('code')}Atur kode</a><a href="#jaringan">${icon('network')}Jaringan</a><a href="#komisi">${icon('coins')}Komisi</a></div>
+ <div class="quick"><a href="#link">${icon('link')}Link Affiliasi</a><a href="#jaringan">${icon('network')}Jaringan</a><a href="#komisi">${icon('coins')}Komisi</a></div>
  </section><section class="services"><h2>AutoJualan</h2><div class="rows">
  ${Object.entries(channels)
    .map(
@@ -184,7 +181,7 @@ async function navigate(focus = true) {
   }
 }
 async function openFeature(id: string) {
-  const { session, a } = data;
+  const { session } = data;
   if (id === 'retry') {
     location.reload();
     return;
@@ -234,25 +231,6 @@ async function openFeature(id: string) {
         void s.refresh();
       };
     }
-    return;
-  }
-  if (id === 'copy') {
-    const { sale, contest } = links(a);
-    if (!sale && !(session.paid && contest)) {
-      location.hash = 'link';
-      return;
-    }
-    if (session.paid && contest) {
-      const el = modal(
-        'Salin link',
-        `${sale ? row('sale', 'Jualan AUTOJUALAN', 'link') : ''}${row('contest', 'Undangan Kontes 50 Juta', 'send')}`,
-      );
-      el.onclick = (e) => {
-        const btn = (e.target as Element).closest('button');
-        if (btn) void copy(btn.dataset.action === 'sale' ? sale : contest);
-      };
-    } else if (sale) await copy(sale);
-    else location.hash = 'link';
     return;
   }
   if (Object.hasOwn(channels, id)) {

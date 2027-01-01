@@ -189,8 +189,6 @@ nav a:focus-visible {
 header,
 .who,
 .sub,
-.cash,
-.quick,
 .row,
 .primary,
 .later,
@@ -266,8 +264,11 @@ main * {
   border-radius: 24px;
   position: relative;
   overflow: hidden;
-  padding: 16px 18px 12px;
-  min-height: 134px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 18px;
+  min-height: 108px;
   isolation: isolate;
 }
 .balance h1 {
@@ -320,12 +321,6 @@ main * {
   left: 12px;
   box-sizing: border-box;
 }
-.cash {
-  justify-content: flex-end;
-  gap: 12%;
-  margin-top: 2px;
-}
-.cash a,
 .primary,
 .pill {
   background: var(--yellow);
@@ -333,20 +328,10 @@ main * {
   font-weight: 800;
   letter-spacing: -0.02em;
 }
-.cash a {
-  border-radius: 60px;
-  min-width: 116px;
-  padding: 6px 19px;
-  font-size: 1.04rem;
-}
-.cash svg {
-  width: 48px;
-  height: 32px;
-  fill: var(--paper);
-}
 .quick {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
   margin: 10px 0;
 }
@@ -898,8 +883,7 @@ body #ajUpgradeFollowup button {
   }
 }
 @media (max-width: 19rem) {
-  .books,
-  .quick {
+  .books {
     grid-template-columns: 1fr 1fr;
   }
   .row {
@@ -912,9 +896,6 @@ body #ajUpgradeFollowup button {
   }
   .pill {
     align-self: center;
-  }
-  .quick {
-    display: grid;
   }
   nav {
     gap: 4px;
@@ -1026,18 +1007,12 @@ body #ajUpgradeFollowup button {
     grid-template-columns: minmax(0, 1fr);
   }
   .balance {
-    min-height: 205px;
+    min-height: 164px;
     padding: 24px;
   }
   .balance h1 {
     font-size: 1.2rem;
     margin-bottom: 8px;
-  }
-  .cash {
-    margin-top: 26px;
-  }
-  .cash a {
-    padding: 10px 26px;
   }
   .rings {
     top: 23px;
@@ -1132,13 +1107,6 @@ body #ajUpgradeFollowup button {
   .notify {
     top: calc(6px + var(--top));
   }
-  .balance {
-    min-height: 128px;
-    padding: 12px 18px 10px;
-  }
-  .cash {
-    margin-top: 0;
-  }
   .quick {
     margin: 8px 0;
   }
@@ -1231,8 +1199,7 @@ nav a[aria-current]:first-child svg path:first-child {
 }
 @container (max-width:17.9rem) {
   .balance .swoop,
-  .balance .rings,
-  .cash svg {
+  .balance .rings {
     display: none;
   }
   .balance h1 {

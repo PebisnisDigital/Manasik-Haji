@@ -49,13 +49,16 @@ function bind(form: HTMLFormElement, run: (fields: Record<string, string>) => Pr
 }
 async function codes(host: HTMLElement, state: State) {
   const { session, a } = state;
-  const { sale, coupon } = links(a);
+  const { sale, coupon, contest } = links(a);
   host.innerHTML =
-    sub('Atur kode') +
+    sub('Link Affiliasi') +
     `<div class="box"><h2>Link jualan</h2><p>${esc(sale) || 'Lengkapi kode dan pilih kupon induk aktif untuk membagikan link.'}</p>
- ${sale ? '<button class="primary" id="share">Salin link</button>' : ''}</div><div id="forms" role="status">Memeriksa aturan kode…</div>`;
+ ${sale ? '<button class="primary" id="share">Salin link</button>' : ''}
+ ${session.paid && contest ? '<button class="later" id="invite">Salin link Kontes 50 Juta</button>' : ''}</div><div id="forms" role="status">Memeriksa aturan kode…</div>`;
   const share = host.querySelector<HTMLButtonElement>('#share');
   if (share) share.onclick = () => void copy(sale);
+  const invite = host.querySelector<HTMLButtonElement>('#invite');
+  if (invite) invite.onclick = () => void copy(contest);
   const forms = host.querySelector<HTMLElement>('#forms')!;
   if (!a.eligible || !a.enabled || a.commission_percent == null) {
     forms.innerHTML = '<p>Program affiliate belum aktif untuk akun ini.</p>' + support;

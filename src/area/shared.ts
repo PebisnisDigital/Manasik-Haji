@@ -5,8 +5,6 @@ import {
   BookOpen,
   Gamepad2,
   UserRound,
-  Copy,
-  QrCode,
   UsersRound,
   Coins,
   ChevronRight,
@@ -27,7 +25,6 @@ import {
   Link,
   MessageCircle,
   TicketPercent,
-  Send,
   RefreshCw,
 } from 'lucide';
 import { timeoutSignal } from '../requestTimeout.ts';
@@ -40,8 +37,6 @@ const icons = {
   ebook: BookOpen,
   game: Gamepad2,
   profile: UserRound,
-  copy: Copy,
-  code: QrCode,
   network: UsersRound,
   coins: Coins,
   next: ChevronRight,
@@ -62,7 +57,6 @@ const icons = {
   link: Link,
   group: MessageCircle,
   coupon: TicketPercent,
-  send: Send,
   reload: RefreshCw,
 };
 export type Icon = keyof typeof icons;

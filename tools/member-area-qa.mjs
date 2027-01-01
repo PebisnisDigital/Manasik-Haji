@@ -128,10 +128,30 @@ try {
       assert(!calls.some((x) => x.includes('threads') && !x.endsWith('status')));
     }
     await page('home');
-    await p.locator('[data-action=copy]').click();
-    if (tier === 'paid') await p.locator('[data-action=sale]').click();
+    assert.deepEqual(await p.locator('.quick a').allTextContents(), ['Link Affiliasi', 'Jaringan', 'Komisi']);
+    assert.equal(await p.locator('.quick > *').count(), 3);
+    assert.doesNotMatch(await p.locator('main').innerText(), /Cairkan|Atur kode|Salin link/i);
+    await p.getByRole('link', { name: 'Link Affiliasi', exact: true }).click();
+    await p.getByRole('heading', { name: 'Link Affiliasi' }).waitFor();
+    await p.getByRole('button', { name: 'Salin link', exact: true }).click();
     await p.locator('#toast').waitFor();
     assert.equal(await p.evaluate(() => navigator.clipboard.readText()), 'https://autojualan.biz.id/rina-demo');
+    const invite = p.getByRole('button', { name: 'Salin link Kontes 50 Juta' });
+    assert.equal(await invite.count(), tier === 'paid' ? 1 : 0);
+    if (tier === 'paid') {
+      await invite.click();
+      await p.waitForFunction(async () => (await navigator.clipboard.readText()) === 'https://autojualan.biz.id/50juta/RINA-DEMO');
+    }
+    await p.getByRole('link', { name: 'Kembali ke HOME' }).click();
+    await p.getByRole('link', { name: 'Komisi', exact: true }).click();
+    await p.getByRole('link', { name: 'Cairkan komisi' }).click();
+    await p.getByRole('heading', { name: 'Pencairan', exact: true }).waitFor();
+    if (tier === 'paid') {
+      await p.getByRole('button', { name: 'Tarik semua saldo' }).click();
+      assert.equal(await p.locator('input[name=amount]').inputValue(), '225000');
+    } else {
+      await p.getByText(/Verifikasi identitas ke admin/).waitFor();
+    }
     await page('jaringan');
     await p.locator('.drRow').first().waitFor();
     await p.locator('.drFilter').selectOption('waiting');
