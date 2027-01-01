@@ -926,3 +926,22 @@ test('PWA Magic Link stays in the same app and verifies exact cookie-bound accou
   let n=0;await assert.rejects(redeemMemberMagic(credential,async()=>({ok:true,json:async()=>++n===1?session:{registration:null,sessionCheck:reason}})),new RegExp(code));
  }
 });
+
+import {isPremiumPromotionMedia} from '../middleware.js';
+test('manual Bank Konten gates video, video poster and WA story bytes and leaves all 30 images accessible',async()=>{
+ const source=fs.readFileSync('src/promotionCatalog.ts','utf8'),section=source.slice(source.indexOf('export const images'),source.indexOf('export const videos'));
+ const names=Array.from(section.matchAll(/(?:file:|"file":)\s*['"]([^'"]+)['"]/g),m=>m[1]);assert.equal(names.length,30);
+ const origin='https://autojualan.biz.id';for(const file of names){const url=new URL('/promo-bank/'+file,origin);assert.equal(isPremiumPromotionMedia(url),false);assert.equal((await middleware(new Request(url))).headers.get('x-middleware-next'),'1');}
+ const paths=['/promo-bank/ibu-sibuk.mp4','/promo-bank/ibu-sibuk.jpg','/promo-bank/story-01.jpg','/promo-bank/story-01.jpg?demo=1&paid=1','/%70romo-bank/story-01.jpg?download=1'];
+ for(const p of paths){const url=new URL(p,origin);assert.equal(isPremiumPromotionMedia(url),true);for(const method of ['GET','HEAD']){const r=await middleware(new Request(url,{method,headers:{Range:'bytes=0-1024'}}));assert.equal(r.status,403);assert.match(r.headers.get('cache-control'),/no-store/);assert.equal(r.headers.get('x-middleware-next'),null);}}
+ const keys=Object.keys(env),prior=Object.fromEntries(keys.map(k=>[k,process.env[k]])),old=globalThis.fetch;Object.assign(process.env,env);
+ try{
+  const cookie='manasik_registration='+token;
+  for(const [payload,status] of [[{registration:{program:'hajj',status:'approved',access_suspended:false},memberAreaAccess:'paid'},200],[{registration:{program:'affiliate_only',status:'affiliate_only',access_suspended:false},memberAreaAccess:'affiliate_only'},403],[{registration:{program:'hajj',status:'approved',access_suspended:true},memberAreaAccess:'paid'},403],[{registration:null,memberAreaAccess:'admin'},403]]){
+   globalThis.fetch=async()=>Response.json(payload);
+   const r=await middleware(new Request(origin+'/promo-bank/ibu-sibuk.mp4?v=paid-20270102',{headers:{cookie,Range:'bytes=0-1024'}}));
+   assert.equal(r.status,status);assert.equal(r.headers.get('x-middleware-next'),status===200?'1':null);assert.match(r.headers.get('cache-control'),/no-store/);
+  }
+  globalThis.fetch=async()=>{throw Error('offline');};assert.equal((await middleware(new Request(origin+'/promo-bank/story-01.jpg',{headers:{cookie}}))).status,503);
+ }finally{globalThis.fetch=old;for(const key of keys){if(prior[key]===undefined)delete process.env[key];else process.env[key]=prior[key];}}
+});

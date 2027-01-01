@@ -11,6 +11,15 @@ const oldChapters = new Map([
  ['aqabah-adventure','aqabah'],['ifadah-adventure','ifadah'],['tasyrik-adventure','mina'],['wada-adventure','wada']
 ]);
 const cacheHeaders={'Cache-Control':'private, no-store, max-age=0','CDN-Cache-Control':'no-store','Vercel-CDN-Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff'};
+// The manual promo bank has 30 public-format images; every other file in
+// this asset directory (video, video poster, story) requires a paid session.
+// Treat unknown filenames under this prefix as premium, never as public.
+const freePromotionImages=new Set(["nggak-capek-jualan.jpg","kesel-kelas-terus.jpg","paket-autojualan.jpg","poster-hp-sudah-ada.jpg","poster-waktu-keluarga.jpg","poster-bingung-ngonten.jpg","poster-mulai-tak-harus-ahli.jpg","poster-tak-perlu-stok.jpg","poster-komisi-lima-puluh.jpg","poster-satu-kanal-dulu.jpg","poster-link-unik.jpg","poster-jadwal-teratur.jpg","poster-tanpa-tampil-kamera.jpg","poster-mulai-dari-status.jpg","poster-threads-ide.jpg","poster-instagram-kreatif.jpg","poster-kelas-ai.jpg","poster-perpustakaan-bisnis.jpg","poster-manasik-digital.jpg","poster-satu-paket.jpg","poster-ingin-belajar-langsung.jpg","poster-jangan-tunggu-sempurna.jpg","poster-waktu-terbatas.jpg","poster-pensiunan-belajar.jpg","poster-affiliate-atau-jual-sendiri.jpg","poster-pemasaran-tanpa-ribet.jpg","poster-konten-siap-pakai.jpg","poster-data-tercatat.jpg","poster-transaksi-valid.jpg","poster-kolam-yang-dipahami.jpg"]);
+export function isPremiumPromotionMedia(url){
+ let pathname;try{pathname=decodeURIComponent(url.pathname).replace(/\\/g,'/').replace(/\/+/g,'/').toLowerCase();}catch{return /^\/promo-bank(?:\/|$)/i.test(url.pathname);}
+ if(!pathname.startsWith('/promo-bank/'))return false;
+ return !freePromotionImages.has(pathname.slice('/promo-bank/'.length));
+}
 function next(privatePage=false){return new Response(null,{headers:{'x-middleware-next':'1',...(privatePage?cacheHeaders:{})}});}
 function redirect(url,path){const target=new URL(path,url.origin);const tenant=url.searchParams.get('mitra');if(tenant&&/^[a-z0-9-]{1,64}$/i.test(tenant))target.searchParams.set('mitra',tenant);return new Response(null,{status:303,headers:{...cacheHeaders,Location:target.href}});}
 export function classify(url){
@@ -132,6 +141,14 @@ export default async function middleware(request,event){
  const url=new URL(request.url),route=classify(url);
  const navigation=request.method==='GET'||request.method==='HEAD';
  const memberArea=route.name==='member-area';
+ // Enforce premium media before public-file routing, including direct links,
+ // Range requests, HEAD, query strings and legacy/custom host aliases.
+ if(isPremiumPromotionMedia(url)){
+  const verdict=await verifyMember(readMemberCookie(request));
+  const headers={...cacheHeaders,'Vary':'Cookie','X-Robots-Tag':'noindex, nofollow'};
+  if(verdict==='approved')return new Response(null,{headers:{...headers,'x-middleware-next':'1'}});
+  return new Response(verdict==='unavailable'?'Akses belum dapat diperiksa.':'Khusus member AUTOJUALAN.',{status:verdict==='unavailable'?503:403,headers:{...headers,'Content-Type':'text/plain; charset=utf-8'}});
+ }
  const send=(path,ref)=>{const target=new URL(url.href);target.pathname=path;target.hash='';if(ref)target.searchParams.set('ref',ref.toUpperCase());return new Response(null,{status:307,headers:{...cacheHeaders,Location:target.href}});};
  // Standalone, network-isolated UI fixture. It never authorizes a real session.
  if(navigation&&['/area/preview','/area/preview/'].includes(url.pathname)&&process.env.VERCEL_ENV==='preview'&&process.env.VERCEL_GIT_COMMIT_REF==='feature/member-area-v3'){
