@@ -28,3 +28,7 @@ html body.promoBank button.pbTab[aria-pressed=false]{background:#fff!important;b
 html body.promoBank .pbPrimary{color:#161616!important;background:#ffea00!important;border-color:#ffea00!important}
 html body.promoBank .pbOutline{color:#161616!important;background:#fff!important;border-color:#b9b9b9!important}
 html body.promoBank .pbSearch::placeholder{color:#666!important}
+
+.pbStoryCard .pbPreview{aspect-ratio:9/16}
+body.promoBank .pbTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}body.promoBank button.pbTab{padding:8px 4px;gap:3px;flex-wrap:wrap;font-size:13px;line-height:1.2}body.promoBank button.pbTab small{display:block;width:100%;font-size:12px;line-height:1}
+

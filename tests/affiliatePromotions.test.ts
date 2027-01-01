@@ -35,18 +35,23 @@ describe('Afiliasi bottom navigation',()=>{
  });
 });
 
-import {promos as promotionTexts,images as promotionImages,videos as promotionVideos,mediaPromo,caption} from '../src/promotionCatalog.ts';
-describe('manual promotional video catalog',()=>{
- it('retains 12 text posts and three graphics and includes exactly 30 distinct videos',()=>{
-  expect(promotionTexts).toHaveLength(12);
-  expect(promotionImages).toHaveLength(3);
+import {promos as promotionTexts,images as promotionImages,videos as promotionVideos,stories as promotionStories,mediaPromo,caption} from '../src/promotionCatalog.ts';
+describe('manual promotional catalog',()=>{
+ it('contains 30 distinct materials in each of four formats',()=>{
+  expect(promotionTexts).toHaveLength(30);
+  expect(promotionImages).toHaveLength(30);
+  expect(promotionStories).toHaveLength(30);
+  expect(new Set(promotionTexts.map(v=>v.title)).size).toBe(30);
+  const media=[...promotionImages,...promotionVideos,...promotionStories];
+  expect(new Set(media.map(v=>v.file)).size).toBe(90);
+  expect(promotionStories.every(v=>v.file.endsWith('.jpg'))).toBe(true);
   expect(promotionVideos).toHaveLength(30);
   expect(new Set(promotionVideos.map(v=>v.file)).size).toBe(30);
   expect(new Set(promotionVideos.map(v=>v.title)).size).toBe(30);
   expect(promotionVideos.every(v=>v.poster&&v.file.endsWith('.mp4'))).toBe(true);
  });
- it('generates the caption from the selected video and the member-owned sales link and coupon',()=>{
-  for(const v of promotionVideos){
+ it('generates the caption from the selected material and the member-owned sales link and coupon',()=>{
+  for(const v of [...promotionVideos,...promotionImages,...promotionStories]){
    const copy=mediaPromo(v);
    const a=caption(copy,'https://autojualan.biz.id/rina-demo','RINACUAN');
    const b=caption(copy,'https://autojualan.biz.id/sari-demo','SARICUAN');
@@ -59,3 +64,4 @@ describe('manual promotional video catalog',()=>{
   }
  });
 });
+

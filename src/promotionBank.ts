@@ -2,8 +2,8 @@ import './promotionBank.css';
 import {checkCityAccess} from './cityMemberAccess.ts';
 import {salesLinks,type SalesAccount} from './memberGuidance.ts';
 import {timeoutSignal} from './requestTimeout.ts';
-import {caption,images,promos,videos,mediaPromo,type PromoMedia} from './promotionCatalog.ts';
-type Tab='text'|'image'|'video';
+import {caption,images,promos,videos,stories,mediaPromo,type PromoMedia} from './promotionCatalog.ts';
+type Tab='text'|'image'|'video'|'story';
 const base='/promo-bank/';
 const el=<K extends keyof HTMLElementTagNameMap>(tag:K,text?:string,cls?:string)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 function colorButton(n:HTMLElement,primary:boolean){n.style.setProperty('background',primary?'#ffea00':'#fff','important');n.style.setProperty('color','#161616','important');n.style.setProperty('border-color',primary?'#ffea00':'#b9b9b9','important');}
@@ -18,7 +18,7 @@ export function mountPromotionBank(){
  const session=el('section',undefined,'pbSession');session.setAttribute('aria-label','Link affiliate Anda');const state=el('p','Memeriksa akses member…','pbStatus');state.setAttribute('role','status');session.append(state);
  const retry=btn('Coba lagi','pbOutline',()=>void load());retry.hidden=true;session.append(retry);
  const content=el('section',undefined,'pbContent');content.hidden=true;const nav=el('nav',undefined,'pbTabs');nav.setAttribute('aria-label','Jenis bahan promosi');
- const tabs:{key:Tab;name:string;count:number}[]=[{key:'text',name:'Teks',count:promos.length},{key:'image',name:'Gambar',count:images.length},{key:'video',name:'Video',count:videos.length}];
+ const tabs:{key:Tab;name:string;count:number}[]=[{key:'text',name:'Teks',count:promos.length},{key:'image',name:'Gambar',count:images.length},{key:'video',name:'Video',count:videos.length},{key:'story',name:'Story WA',count:stories.length}];
  const tabButtons=new Map<Tab,HTMLButtonElement>();let active:Tab='text';
  for(const t of tabs){const b=btn(t.name,'pbTab',()=>{active=t.key;search.value='';render();});b.append(el('small',String(t.count)));b.setAttribute('aria-pressed',String(t.key===active));tabButtons.set(t.key,b);nav.append(b);}
  const search=el('input');search.type='search';search.placeholder='Cari bahan promosi';search.setAttribute('aria-label','Cari bahan promosi');search.className='pbSearch';
@@ -30,12 +30,12 @@ export function mountPromotionBank(){
  function say(t:string){toast.textContent=t;toast.hidden=false;if(timer!==undefined)clearTimeout(timer);timer=window.setTimeout(()=>{toast.hidden=true;},3500);}
  async function copy(t:string){if(!t)return;try{await navigator.clipboard.writeText(t);}catch{const p=el('textarea');p.value=t;p.style.cssText='position:fixed;left:-9999px';document.body.append(p);p.select();const copied=document.execCommand('copy');p.remove();if(!copied){say('Salin belum berhasil. Coba lagi.');return;}}say('Berhasil disalin.');}
  function textCard(p:typeof promos[number]){const card=el('article',undefined,'pbCard pbTextCard');const h=el('h2',p.title);const body=el('p',caption(p,sale,coupon),'pbCopy');const b=btn('Salin teks','pbPrimary',()=>void copy(caption(p,sale,coupon)));card.append(h,body,b);return card;}
- function mediaCard(p:PromoMedia,kind:'image'|'video'){
+ function mediaCard(p:PromoMedia,kind:'image'|'video'|'story'){
   const card=el('article',undefined,'pbCard pbMediaCard');const preview=el('div',undefined,'pbPreview');const path=mediaHref(p.file);
-  if(kind==='image'){const img=el('img');img.src=path;img.alt=p.title;img.loading='eager';img.decoding='async';preview.append(img);}
+  if(kind!=='video'){if(kind==='story')card.classList.add('pbStoryCard');const img=el('img');img.src=path;img.alt=p.title;img.loading='lazy';img.decoding='async';preview.append(img);}
   else{const video=el('video');video.preload='none';video.playsInline=true;video.controls=true;video.src=path;if(p.poster)video.poster=mediaHref(p.poster);video.setAttribute('aria-label',p.title);video.onplay=()=>{for(const item of grid.querySelectorAll('video'))if(item!==video)item.pause();};preview.append(video);}
   const info=el('div',undefined,'pbMediaInfo');info.append(el('h2',p.title));
-  const actions=el('div',undefined,'pbMediaActions');const download=a(kind==='image'?'Download gambar':'Download video',path,'pbPrimary');download.download='AUTOJUALAN-'+p.file;actions.append(download,btn('Salin caption','pbOutline',()=>void copy(caption(mediaPromo(p),sale,coupon))));
+  const actions=el('div',undefined,'pbMediaActions');const download=a(kind==='video'?'Download video':kind==='story'?'Download story':'Download gambar',path,'pbPrimary');download.download='AUTOJUALAN-'+p.file;actions.append(download,btn(kind==='story'?'Salin teks WA':'Salin caption','pbOutline',()=>void copy(caption(mediaPromo(p),sale,coupon))));
   const detail=el('details');detail.append(el('summary','Lihat caption'),el('p',caption(mediaPromo(p),sale,coupon),'pbCopy'));
   info.append(actions,detail);card.append(preview,info);return card;
  }
@@ -44,7 +44,7 @@ export function mountPromotionBank(){
   grid.replaceChildren();grid.classList.toggle('pbMediaGrid',active!=='text');
   const term=search.value.toLowerCase().trim();
   if(active==='text'){const rows=promos.filter(p=>(p.title+' '+p.body).toLowerCase().includes(term));for(const p of rows)grid.append(textCard(p));results.textContent=rows.length+' bahan teks';}
-  else{const rows=(active==='image'?images:videos).filter(p=>(p.title+' '+mediaPromo(p).body).toLowerCase().includes(term));for(const p of rows)grid.append(mediaCard(p,active));results.textContent=rows.length+(active==='image'?' gambar promosi':' video promosi');}
+  else{const rows=(active==='image'?images:active==='story'?stories:videos).filter(p=>(p.title+' '+mediaPromo(p).body).toLowerCase().includes(term));for(const p of rows)grid.append(mediaCard(p,active));results.textContent=rows.length+(active==='image'?' gambar promosi':active==='story'?' Story WA':' video promosi');}
   if(!grid.children.length)grid.append(el('p','Belum ada bahan yang cocok. Coba kata lain.','pbStatus'));
  }
  search.oninput=render;
@@ -73,3 +73,4 @@ export function mountPromotionBank(){
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)void load();});
  void load();
 }
+
