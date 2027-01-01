@@ -42,7 +42,7 @@ const views: Record<string, string> = {
   jaringan: 'jaringan',
   komisi: 'komisi',
   rekening: 'rekening',
-  cairkan: 'cairkan',
+  cairkan: 'komisi',
   notifikasi: 'notifikasi',
 };
 const channels = { bank: 'Bank Konten', whatsapp: 'WhatsApp', threads: 'Threads', instagram: 'Instagram' };

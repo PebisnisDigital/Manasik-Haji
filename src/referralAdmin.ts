@@ -35,7 +35,7 @@ export function mountReferralAdmin(onDashboard?:(snapshot?:AffiliateDashboardSna
  const commission=node('section');commission.className='affiliateSettingsSection';commission.append(node('h3','Komisi Affiliate'),rates,enabledLabel);
  const contestGroup=node('label','Link Grup WhatsApp');const groupInput=node('input');groupInput.type='url';groupInput.name='contest_group_url';groupInput.placeholder='https://chat.whatsapp.com/...';groupInput.autocomplete='off';groupInput.spellcheck=false;contestGroup.append(groupInput);
  const contest=node('section');contest.id='contestSettings';contest.className='affiliateSettingsSection';contest.append(node('h3','Kontes 50 Juta'),contestGroup);
- const settings=node('section');settings.className='affiliateSettingsSection';settings.innerHTML='<h3>Pencairan Komisi</h3><div class="affiliateSettingsGrid"><label class="check"><input type="checkbox" name="payout_enabled"> Buka pengajuan pencairan</label><label>Minimum pencairan (Rp)<input type="number" name="payout_minimum" min="1000" max="100000000" step="1" required value="50000"></label></div>';
+ const settings=node('section');settings.className='affiliateSettingsSection';settings.innerHTML='<h3>Pencairan Komisi</h3><p>Komisi dibayarkan langsung oleh admin melalui Data Affiliate.</p><input type="checkbox" name="payout_enabled" hidden disabled><input type="number" name="payout_minimum" value="50000" hidden>';
  const actions=node('div');actions.className='affiliateSettingsActions';actions.append(saveButton);
  f.classList.remove('bankSettings');f.classList.add('affiliateSettingsForm');const group=(title:string,content:HTMLElement)=>{
   const box=node('details');box.className='affiliateSettingGroup';
@@ -416,9 +416,9 @@ export function mountReferralAdmin(onDashboard?:(snapshot?:AffiliateDashboardSna
  }
  function manualPayout(m:Member){
   const b=node('button','Cairkan komisi');b.type='button';b.className='primary';
-  b.disabled=!m.wallet||m.wallet.available<=0||(m.affiliate_type==='contest'&&!m.contest_payout_verified);
+  b.disabled=!m.wallet||m.wallet.available<=0;
   b.onclick=async()=>{
-   if(!active||!m.wallet||m.wallet.available<=0||(m.affiliate_type==='contest'&&!m.contest_payout_verified))return;
+   if(!active||!m.wallet||m.wallet.available<=0)return;
    const ep=epoch,dialog=node('dialog');dialog.className='panel manualPayoutDialog';dialog.style.cssText='width:min(94vw,480px);max-height:90dvh;overflow:auto;margin:auto;padding:20px;border:1px solid #ffea00;background:#191919;color:#fff;border-radius:12px;';
    const title=node('h3','Cairkan komisi'),intro=node('p',m.name),loading=node('p','Memuat saldo dan rekening…'),dismiss=node('button','Tutup');dismiss.type='button';dismiss.className='secondary';dismiss.onclick=()=>dialog.close();
    dialog.append(title,intro,loading,dismiss);dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);dialog.showModal();
@@ -427,10 +427,10 @@ export function mountReferralAdmin(onDashboard?:(snapshot?:AffiliateDashboardSna
    if(!active||ep!==epoch||!dialog.isConnected){if(dialog.isConnected)dialog.close();return;}
    const max=destination.available,bank=destination.bank_profile;
    intro.textContent=destination.name+' · Saldo tersedia '+(Number.isSafeInteger(max)?money(max):'—');
-   if(!bank){loading.textContent='Member belum mengisi rekening pencairan. Minta member mengisi rekening di menu Komisi & Pencairan.';return;}
+   if(!bank){loading.textContent='Member belum mengisi rekening pencairan. Minta member mengisi rekening di menu Komisi.';return;}
    if(!Number.isSafeInteger(max)||max<=0||destination.shortfall!==0){loading.textContent='Saldo tidak tersedia atau perlu rekonsiliasi. Muat ulang data.';return;}
    if(!bank.updated_at||!bank.bank||!bank.holder||!/^\d{5,30}$/.test(bank.account)){loading.textContent='Rekening belum valid. Minta member memperbarui rekening.';return;}
-   const details=node('section');details.className='payoutDestination';details.style.cssText='display:grid;gap:5px;padding:12px;border:1px solid #555;border-radius:10px;overflow-wrap:anywhere;';details.append(node('strong','Rekening tujuan'),node('p','Bank: '+bank.bank),node('strong',bank.account),node('p','Atas nama: '+bank.holder));if(bank.pending_identity)details.append(node('p','Rekening diisi sebelum verifikasi identitas. Cocokkan nama pemilik sebelum transfer.'));
+   const details=node('section');details.className='payoutDestination';details.style.cssText='display:grid;gap:5px;padding:12px;border:1px solid #555;border-radius:10px;overflow-wrap:anywhere;';details.append(node('strong','Rekening tujuan'),node('p','Bank: '+bank.bank),node('strong',bank.account),node('p','Atas nama: '+bank.holder));details.append(node('p','Cocokkan nama pemilik rekening sebelum transfer.'));
    const copy=node('button','Salin nomor rekening');copy.type='button';copy.className='secondary';copy.onclick=async()=>{try{await navigator.clipboard.writeText(bank.account);copy.textContent='Nomor disalin';}catch{copy.textContent='Salin nomor secara manual';}};details.append(copy);
    const form=node('form');form.style.cssText='display:grid;gap:10px;margin-top:12px;';
    const lab=node('label','Nominal dicairkan (Rp)'),amount=node('input');amount.type='number';amount.required=true;amount.min='1';amount.max=String(max);amount.step='1';amount.value=String(max);lab.append(amount);form.append(lab);
@@ -517,10 +517,6 @@ export function mountReferralAdmin(onDashboard?:(snapshot?:AffiliateDashboardSna
    d.append(identity,balance);
    if(m.wallet?.shortfall>0)d.append(node('p','Perlu rekonsiliasi '+money(m.wallet.shortfall)));
    const actions=node('div'),feedback=node('p');actions.className='contestDialogActions';feedback.setAttribute('role','status');
-   if(m.affiliate_type==='contest'){
-    actions.append(node('p',m.contest_payout_verified?'Identitas terverifikasi':'Identitas belum terverifikasi'));
-    if(!m.contest_payout_verified)actions.append(action('Verifikasi identitas','verify-contest-payout',()=>confirm('Pastikan identitas pemilik akun sudah diperiksa secara sah oleh admin. Ini membuka akses pengajuan pencairan, bukan menyetujui rekening atau transfer. Periksa pemilik rekening tujuan pada setiap pencairan.')?{id:m.id,confirmed:true}:null,feedback));
-   }
    actions.append(manualPayout(m),feedback);d.append(actions);
    const invited=typeof m.contest_invited==='number'&&Number.isSafeInteger(m.contest_invited)&&m.contest_invited>=0?m.contest_invited.toLocaleString('id-ID'):'—';
    const conversion=m.referrals?(100*m.paid_referrals/m.referrals).toFixed(1)+'%':'—';
@@ -565,7 +561,7 @@ export function mountReferralAdmin(onDashboard?:(snapshot?:AffiliateDashboardSna
   affiliateType.onchange=()=>{typeFilter=affiliateType.value;page=0;drawMembers();};query.oninput=()=>{search=query.value;page=0;drawMembers();};select.onchange=()=>{filter=select.value;page=0;drawMembers();};ordering.onchange=()=>{sort=ordering.value;page=0;drawMembers();};drawMembers();}
   const reserved=withdrawals.filter(w=>w.status==='pending'||w.status==='processing').reduce((s,w)=>s+w.amount,0),paid=withdrawals.filter(w=>w.status==='paid').reduce((s,w)=>s+w.amount,0);
   const payoutMetrics=node('div');payoutMetrics.className='affiliateFinanceGrid';payoutMetrics.append(metric('Pengajuan baru',String(withdrawals.filter(w=>w.status==='pending').length)),metric('Sedang diproses',String(withdrawals.filter(w=>w.status==='processing').length)),metric('Dana ditahan',money(reserved)),metric('Sudah dibayar',money(paid)));payout.append(payoutMetrics);
-  const policy=node('p',c.payout_enabled?'Pengajuan dibuka · Minimum '+money(c.payout_minimum??50000):'Pengajuan pencairan masih ditutup.');policy.className='muted';payout.append(policy);const settingsLink=node('button','Atur pencairan');settingsLink.type='button';settingsLink.className='secondary';settingsLink.onclick=()=>{location.hash='#settings?section=payout';};payout.append(settingsLink);
+  const policy=node('p','Pembayaran hanya dilakukan admin. Riwayat pengajuan lama tetap tersimpan.');policy.className='muted';payout.append(policy);const settingsLink=node('button','Atur pencairan');settingsLink.type='button';settingsLink.className='secondary';settingsLink.onclick=()=>{location.hash='#settings?section=payout';};payout.append(settingsLink);
   payout.append(node('p','Tandai dibayar setelah transfer berhasil. Isi referensi dan bukti transfer.'));
   const payoutFilter=node('select');payoutFilter.setAttribute('aria-label','Filter status pencairan');for(const [v,l] of [['all','Semua status'],['pending','Menunggu'],['processing','Diproses'],['paid','Dibayar'],['rejected','Ditolak']])payoutFilter.add(new Option(l,v));payoutFilter.style.margin='12px 0';payout.append(payoutFilter);
   const payoutRows=node('div');payout.append(payoutRows);
@@ -590,9 +586,9 @@ export function mountReferralAdmin(onDashboard?:(snapshot?:AffiliateDashboardSna
   }
   if(!found.length)payoutRows.append(node('p','Tidak ada permintaan pencairan sesuai filter.'));else{labelTableRows(body);payoutRows.append(wrap);}
   }payoutFilter.onchange=drawPayouts;drawPayouts();
-  field('enabled').checked=c.enabled;field('commission_percent').value=String(c.commission_percent);field('free_commission_percent').value=c.free_commission_percent==null?'':String(c.free_commission_percent);field('contest_group_url').value=c.contest_group_url??'';field('payout_enabled').checked=!!c.payout_enabled;field('payout_minimum').value=String(c.payout_minimum??50000);
+  field('enabled').checked=c.enabled;field('commission_percent').value=String(c.commission_percent);field('free_commission_percent').value=c.free_commission_percent==null?'':String(c.free_commission_percent);field('contest_group_url').value=c.contest_group_url??'';field('payout_enabled').checked=false;field('payout_minimum').value=String(c.payout_minimum??50000);
   n.textContent=contestMode||c.enabled?'':'Kupon belum aktif. Periksa pengaturan affiliate.';t.textContent=c.paid_referrals+' referral lunas · '+money(c.earned)+' komisi tercatat.';
  }
- f.onsubmit=async e=>{e.preventDefault();if(!active||!currentConfig||saveButton.disabled)return;const groupUrl=field('contest_group_url').value.trim();if(groupUrl&&!/^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]{16,64}$/.test(groupUrl)){contestGroupBox.open=true;n.textContent='Masukkan link undangan grup WhatsApp yang valid.';return;}const ep=epoch,b=f.querySelector('button')!;b.disabled=true;try{const c=await rpc('save',{enabled:field('enabled').checked,commission_percent:Number(field('commission_percent').value),free_commission_percent:field('free_commission_percent').value===''?null:Number(field('free_commission_percent').value),contest_group_url:groupUrl||null,payout_enabled:field('payout_enabled').checked,payout_minimum:Number(field('payout_minimum').value)});if(active&&ep===epoch){render(c);n.textContent='Pengaturan tersimpan.'+(c.enabled?'':' Kupon belum aktif.');}}catch(e){if(active&&ep===epoch)n.textContent=e instanceof Error?e.message:'Gagal menyimpan.';}finally{b.disabled=false;}};
+ f.onsubmit=async e=>{e.preventDefault();if(!active||!currentConfig||saveButton.disabled)return;const groupUrl=field('contest_group_url').value.trim();if(groupUrl&&!/^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]{16,64}$/.test(groupUrl)){contestGroupBox.open=true;n.textContent='Masukkan link undangan grup WhatsApp yang valid.';return;}const ep=epoch,b=f.querySelector('button')!;b.disabled=true;try{const c=await rpc('save',{enabled:field('enabled').checked,commission_percent:Number(field('commission_percent').value),free_commission_percent:field('free_commission_percent').value===''?null:Number(field('free_commission_percent').value),contest_group_url:groupUrl||null,payout_enabled:false,payout_minimum:Number(field('payout_minimum').value)});if(active&&ep===epoch){render(c);n.textContent='Pengaturan tersimpan.'+(c.enabled?'':' Kupon belum aktif.');}}catch(e){if(active&&ep===epoch)n.textContent=e instanceof Error?e.message:'Gagal menyimpan.';}finally{b.disabled=false;}};
  return {refresh:load,setRouteTab,async start(){active=true;commandLoaded=false;showView(selected);loading();await load();},stop(){active=false;closeContestDialog();memberContest=false;contestMode=false;t.hidden=false;root.classList.remove('contestAdminMode','rosterMode');contestStatus='all';contestSearch='';contestPage=0;onDashboard?.();payoutInbox.render(undefined);tabButtons[2].textContent='Pencairan';command.stop();commandLoaded=false;currentConfig=null;saveButton.disabled=true;epoch++;f.reset();overview.replaceChildren();list.replaceChildren();payout.replaceChildren();selected='members';search='';filter='all';typeFilter='all';page=0;n.textContent=t.textContent='';}};
 }

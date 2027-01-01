@@ -27,6 +27,7 @@ export default async function handler(req,res){
  const op=req.method==='GET'&&!path?'get':req.method==='POST'?(path||'create'):'';
  if(!['member-profile','member-lesson','get','create','report','magic-link','redeem','qris-create','qris-check','coupon','affiliate','affiliate-request','affiliate-save','affiliate-withdraw','affiliate-bank-save','affiliate-proof','affiliate-notification-read','affiliate-follow-up','affiliate-network','lookup','resume','progress-get','progress-save','support-group','affiliate-signup','affiliate-verify','contest-checkout','contest-guest-checkout','contest-guest-get','contest-guest-report','contest-guest-qris-create','contest-guest-qris-check','contest-redeem','contest-transfer','contest-accept','admin-entry','admin-exit','logout'].includes(op))return reply(405,{error:'Metode tidak tersedia.'});
  if(req.method==='POST'&&(req.headers.origin!=='https://'+req.headers.host||!String(req.headers['content-type']).startsWith('application/json')))return reply(403,{error:'Permintaan tidak diizinkan.'});
+ if(op==='affiliate-withdraw')return reply(403,{error:'Pencairan komisi hanya dilakukan admin.'});
  if(op==='admin-entry'||op==='admin-exit')return adminMemberEntry(req,res,op);
  // The member cookie is HttpOnly. End this browser session independently
  // of the registration service, including when its database is offline.

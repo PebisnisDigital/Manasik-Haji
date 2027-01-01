@@ -256,3 +256,10 @@ test('member profile validates edits, returns only saved fields and never change
   assert.equal((await request('member-profile',update,[value],{cookie})).status,code);
  }
 });
+
+test('member cannot submit a payout even with an authenticated session',async()=>{
+ const r=await request('affiliate-withdraw',{amount:10000},[],{cookie:'manasik_registration='+secret});
+ assert.equal(r.status,403);
+ assert.equal(r.calls.length,0);
+ assert.match(r.body.error,/hanya dilakukan admin/);
+});

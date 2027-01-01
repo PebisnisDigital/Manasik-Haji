@@ -220,10 +220,12 @@ test('bank setup uses three compact fields for all active affiliates, without au
  assert.match(page,/profileForm\.innerHTML='<label>Bank<input name="bank"[^>]+><\/label><label>Nomor rekening<input name="account"[^>]+><\/label><label>Atas nama<input name="holder"[^>]+><\/label><button class="primary" type="submit">Simpan/);
  assert.match(page,/a\.can_save_bank===true/);
  assert.match(page,/bank_profile_saved===true/);
- assert.match(page,/walletState=\{available:w\.available,min,allowed:Boolean\(identityVerified/);
+ assert.match(page,/walletState=\{available:w\.available,min,allowed:false/);
  assert.match(page,/api\('affiliate-bank-save',data\)/);
  assert.match(admin,/op:'payout-bank-get'/);
- assert.match(admin,/bank\.pending_identity/);
+ assert.match(admin,/Cocokkan nama pemilik rekening sebelum transfer/);
+ assert.doesNotMatch(page,/api\('affiliate-withdraw'/);
+ assert.doesNotMatch(admin,/action\('Verifikasi identitas'/);
  assert.match(admin,/Saya sudah transfer ke rekening di atas dan memeriksa nama pemilik/);
 });
 

@@ -113,21 +113,19 @@ async function codes(host: HTMLElement, state: State) {
   promotionSamples(host, state);
 }
 function bankForm(host: HTMLElement, state: State) {
-  const { session, a } = state,
-    verified = session.paid || a.contest_identity_verified === true;
-  const bank = verified ? a.bank_profile : null;
-  const can =
-    a.can_save_bank === true || (a.can_save_bank === undefined && verified && a.can_withdraw === true);
+  const { session, a } = state;
+  const bank = a.bank_profile ?? null;
+  const can = a.can_save_bank === true;
   host.innerHTML =
     sub('Atur rekening') +
     `<section class="box"><p>${bank ? esc(bank.bank + ' · ' + bank.masked_account + ' · ' + bank.holder) : a.bank_profile_saved ? 'Rekening tersimpan.' : 'Belum ada rekening tersimpan.'}</p>
  ${can ? `<form>${bankInputs(bank?.bank, bank?.holder)}${submit('Simpan')}</form>` : ''}
- ${!verified || !can ? '<p>Verifikasi identitas diperlukan sebelum pencairan atau perubahan rekening terverifikasi.</p>' + support : ''}</section><a class="later" href="#komisi">Lihat komisi</a>`;
+ ${!can ? '<p>Akun affiliate belum aktif.</p>' + support : '<p>Komisi ditransfer oleh admin ke rekening yang Anda simpan.</p>'}</section><a class="later" href="#komisi">Lihat komisi</a>`;
   if (can)
     bind(host.querySelector('form')!, async (fields) => {
       if (fields.bank.length < 2 || fields.holder.length < 2)
         throw Error('Periksa bank dan nama pemilik rekening.');
-      if (bank && !confirm('Ganti rekening tujuan pencairan yang tersimpan?')) return;
+      if ((bank || a.bank_profile_saved) && !confirm('Ganti rekening tujuan pembayaran komisi yang tersimpan?')) return;
       const next = await affiliate(session.id, 'affiliate-bank-save', fields);
       if (!next.bank_profile_saved && !next.bank_profile)
         throw Error('Penyimpanan belum terkonfirmasi. Coba lagi.');
@@ -138,113 +136,23 @@ function bankForm(host: HTMLElement, state: State) {
       }
     });
 }
-// Keep one idempotency key through retries, including switching tabs in this document.
-let withdrawal: { id: string; payload: string; busy: boolean } | undefined;
-function commission(host: HTMLElement, state: State, cash: boolean) {
-  const { session, a } = state,
-    w = a.wallet,
-    min = a.payout_minimum ?? 50000;
-  const verified = session.paid || a.contest_identity_verified === true;
-  const bank = verified ? a.bank_profile : null;
-  const reason = !verified
-    ? 'Verifikasi identitas ke admin sebelum mengajukan pencairan.'
-    : !w
-      ? 'Saldo belum tersedia.'
-      : !a.can_withdraw || !a.payout_enabled
-        ? 'Pencairan belum aktif.'
-        : w.shortfall !== 0
-          ? 'Hubungi admin untuk memeriksa saldo.'
-          : w.available < min
-            ? 'Minimal pencairan ' + money(min) + '.'
-            : '';
-  host.innerHTML =
-    sub(cash ? 'Pencairan' : 'Komisi') +
+function commission(host: HTMLElement, state: State) {
+  const { a } = state, w = a.wallet;
+  host.innerHTML = sub('Komisi') +
     `<div class="box"><span>Saldo tersedia</span><h2 class="amount">${money(w?.available)}</h2>
  <dl>${[
    ['Total komisi', w?.earned],
-   ['Belum dicairkan', w ? Math.max(0, w.earned - w.paid) : undefined],
+   ['Belum dibayar', w ? Math.max(0, w.earned - w.paid) : undefined],
    ['Dalam proses', w?.reserved],
-   ['Sudah dicairkan', w?.paid],
+   ['Sudah dibayar', w?.paid],
    ['Komisi penjualan', w?.referral_earned],
    ['Pembelian sendiri', w?.self_purchase_earned],
  ]
    .filter(([, v]) => v != null)
    .map(([k, v]) => `<dt>${k}</dt><dd>${money(Number(v))}</dd>`)
    .join('')}</dl>
- ${
-   !cash
-     ? '<a class="primary" href="#cairkan">Cairkan komisi</a>'
-     : reason
-       ? `<p>${reason}</p>${support}`
-       : `<form><label>Nominal (Rp)<input type="number" min="${min}" max="${w!.available}" inputmode="numeric" required></label><button type="button" class="later">Tarik semua saldo</button>
- ${bank ? `<label class="choice"><input type="checkbox" checked name="saved">Gunakan ${esc(bank.bank + ' ' + bank.masked_account + ' · ' + bank.holder)}</label>` : ''}
- <fieldset ${bank ? 'disabled hidden' : ''}>${bankInputs()}</fieldset>
- <small>Minimal ${money(min)}. Admin mentransfer secara manual. Saldo ditahan selama proses dan dikembalikan jika pengajuan ditolak.</small>${submit('Ajukan pencairan')}</form>`
- }
- ${row('rekening', 'Atur rekening', 'account')}</div>
- <button class="later" data-action="retry">${icon('reload')}Muat ulang saldo</button><h2>Riwayat pencairan</h2><div class="box history"></div>`;
-  const form = host.querySelector('form');
-  if (form && w) {
-    const amount = form.querySelector('input')!;
-    amount.name = 'amount';
-    form.querySelector('button')!.onclick = () => {
-      amount.value = String(w.available);
-    };
-    const saved = form.querySelector<HTMLInputElement>('[name=saved]'),
-      fields = form.querySelector('fieldset')!;
-    if (saved)
-      saved.onchange = () => {
-        fields.disabled = fields.hidden = saved.checked;
-      };
-    bind(form, async (f) => {
-      const use = !!saved?.checked,
-        amount = Number(f.amount);
-      if (
-        !Number.isSafeInteger(amount) ||
-        amount < min ||
-        amount > w.available ||
-        (!use && (f.bank.length < 2 || f.holder.length < 2))
-      )
-        throw Error('Periksa nominal dan rekening.');
-      const body = {
-        amount,
-        use_saved_bank: use,
-        bank_version: use ? bank!.updated_at : null,
-        bank: f.bank || '',
-        account: f.account || '',
-        holder: f.holder || '',
-      };
-      const payload = JSON.stringify(body);
-      if (withdrawal && (withdrawal.busy || payload !== withdrawal.payload))
-        throw Error('Periksa pengajuan sebelumnya. Gunakan data yang sama untuk mencoba lagi.');
-      if (
-        !confirm(
-          'Ajukan ' +
-            money(amount) +
-            ' ke ' +
-            (use
-              ? bank!.bank + ' ' + bank!.masked_account + ' · ' + bank!.holder
-              : f.bank + ' ' + f.account + ' · ' + f.holder) +
-            '? Saldo akan ditahan.',
-        )
-      )
-        return;
-      withdrawal ??= { id: crypto.randomUUID(), payload, busy: false };
-      withdrawal.busy = true;
-      try {
-        state.a = await affiliate(session.id, 'affiliate-withdraw', { ...body, request_id: withdrawal.id });
-      } catch (err) {
-        withdrawal.busy = false;
-        throw err;
-      }
-      withdrawal = undefined;
-      if (host.isConnected) {
-        commission(host, state, false);
-        history.replaceState(null, '', '#komisi');
-        toast('Pengajuan tercatat.');
-      }
-    });
-  }
+ <p>Pembayaran komisi dikelola langsung oleh admin.</p>${row('rekening', 'Atur rekening', 'account')}</div>
+ <button class="later" data-action="retry">${icon('reload')}Muat ulang saldo</button><h2>Riwayat pembayaran</h2><div class="box history"></div>`;
   const historyBox = host.querySelector('.history')!;
   const labels: Record<string, string> = {
     pending: 'Menunggu admin',
@@ -252,7 +160,7 @@ function commission(host: HTMLElement, state: State, cash: boolean) {
     paid: 'Sudah ditransfer',
     rejected: 'Ditolak',
   };
-  if (!a.withdrawals?.length) historyBox.textContent = 'Belum ada pencairan.';
+  if (!a.withdrawals?.length) historyBox.textContent = 'Belum ada pembayaran komisi.';
   for (const item of a.withdrawals ?? []) {
     const el = document.createElement('article');
     el.innerHTML = `<strong>${money(item.amount)} · ${esc(labels[item.status] ?? item.status)}</strong><small>${new Date(item.created_at).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' })} WIB</small>${esc([item.reference, item.note].filter(Boolean).join(' · '))}`;
@@ -314,7 +222,7 @@ export async function show(host: HTMLElement, page: string, state: State) {
   host.className = 'narrow';
   if (page === 'link') return codes(host, state);
   if (page === 'rekening') return bankForm(host, state);
-  if (page === 'cairkan' || page === 'komisi') return commission(host, state, page === 'cairkan');
+  if (page === 'cairkan' || page === 'komisi') return commission(host, state);
   if (page === 'jaringan') {
     host.innerHTML =
       sub('Jaringan') +
