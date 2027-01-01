@@ -1,3 +1,4 @@
+import {mountPushAdmin} from './adminPush.ts';
 import {mountAdminSettings} from './adminSettings.ts';
 import {mountFinanceReport} from './financeReport.ts';
 import {timeoutSignal} from './requestTimeout.ts';
@@ -12,6 +13,7 @@ import {useAdminConnection,rest,configured,session,me,signIn,logout,token} from 
 const $=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;const btn=(id:string)=>$<HTMLButtonElement>(id);const say=(s:string)=>{const notice=$('notice');notice.textContent=s;notice.hidden=!s;};const num=(v:number)=>v.toLocaleString('id-ID');
 useAdminConnection();
 const financeReport=mountFinanceReport();
+const pushAdmin=mountPushAdmin();
 const settingsHub=mountAdminSettings(()=>rest('rpc/autojualan_settings_summary_admin',{method:'POST',auth:true,body:{}}));
 let referralStarted=false,qrisStarted=false,ticketsLoaded=false;
 const proofAdmin=mountSocialProofAdmin(),salesDashboard=mountSalesDashboard();
@@ -70,6 +72,7 @@ function showAdminPage(){
  if(allowed&&(bankSettings||page==='overview')&&!ticketsLoaded){ticketsLoaded=true;void ticketAdmin.refresh();}
  if(allowed&&(page==='overview'||page==='referrals')&&!referralStarted){referralStarted=true;void referralAdmin.start();}
  if(allowed&&page==='payments')financeReport.start();else financeReport.stop();
+ if(allowed&&page==='notifications')pushAdmin.start();else pushAdmin.stop();
  if(allowed&&page==='overview'){salesDashboard.start();}
  if(allowed&&page==='tickets'){ticketsLoaded=true;ticketAdmin.setRouteStatus(params.get('status')??'');}
  if(allowed&&page==='settings'){const modal=params.get('modal');if(modal==='support'||modal==='pricing')ticketAdmin.openRouteModal(modal);}
@@ -109,7 +112,7 @@ memberEntry.onclick=async()=>{
   memberEntry.disabled=false;memberEntry.textContent='Area Member';btn('logout').disabled=false;
  }
 };
-async function load(){settingsHub.hide();referralStarted=qrisStarted=ticketsLoaded=false;memberEntry.hidden=true;financeReport.stop();financeReport.reset();salesDashboard.stop();ticketAdmin.stop();qrisAdmin.stop();referralAdmin.stop();autoAdmin.stop();proofAdmin.stop();allowed=false;epoch++;$('console').hidden=true;$('loginPanel').hidden=false;btn('logout').hidden=!session();if(!configured){say('Database belum dikonfigurasi.');return;}if(!session()){say('Masuk dengan akun superadmin.');return;}let u;
+async function load(){pushAdmin.stop();settingsHub.hide();referralStarted=qrisStarted=ticketsLoaded=false;memberEntry.hidden=true;financeReport.stop();financeReport.reset();salesDashboard.stop();ticketAdmin.stop();qrisAdmin.stop();referralAdmin.stop();autoAdmin.stop();proofAdmin.stop();allowed=false;epoch++;$('console').hidden=true;$('loginPanel').hidden=false;btn('logout').hidden=!session();if(!configured){say('Database belum dikonfigurasi.');return;}if(!session()){say('Masuk dengan akun superadmin.');return;}let u;
  try{u=await me();}catch(err){say(err instanceof Error?err.message:'Sesi tidak dapat diverifikasi. Masuk kembali.');return;}
  if(u?.app_metadata?.manasik_superadmin!==true){say('Akses ditolak. Hanya superadmin.');return;}
  allowed=true;memberEntry.hidden=false;$('loginPanel').hidden=true;$('console').hidden=false;btn('logout').hidden=false;
@@ -127,4 +130,4 @@ $<HTMLFormElement>('login').onsubmit=async e=>{
  }catch(err){say(err instanceof Error?err.message:'Login gagal.');}
  finally{loginSubmit.disabled=false;loginSubmit.textContent='Masuk';}
 };
-btn('logout').onclick=async()=>{const wasAdmin=allowed;settingsHub.hide();memberEntry.hidden=true;financeReport.stop();financeReport.reset();salesDashboard.stop();ticketAdmin.stop();qrisAdmin.stop();referralAdmin.stop();autoAdmin.stop();proofAdmin.stop();allowed=false;epoch++;$('console').hidden=true;$('rows').replaceChildren();sessionStorage.removeItem('umroh-admin-cert-draft');if(wasAdmin)await memberAccess('exit').catch(()=>{});await logout();await load();};btn('reload').onclick=()=>void reloadBusiness();btn('bonusReload').onclick=()=>void reload();$<HTMLFormElement>('filter').onsubmit=e=>{e.preventDefault();filter={search:$<HTMLInputElement>('search').value,program:$<HTMLSelectElement>('program').value,status:$<HTMLSelectElement>('filterStatus').value};page=0;void refreshTable();};btn('prev').onclick=()=>{if(page>0){page--;void refreshTable();}};btn('next').onclick=()=>{if(page+1<pages(total)){page++;void refreshTable();}};void load().finally(()=>{loginSubmit.disabled=false;});
+btn('logout').onclick=async()=>{const wasAdmin=allowed;pushAdmin.stop();settingsHub.hide();memberEntry.hidden=true;financeReport.stop();financeReport.reset();salesDashboard.stop();ticketAdmin.stop();qrisAdmin.stop();referralAdmin.stop();autoAdmin.stop();proofAdmin.stop();allowed=false;epoch++;$('console').hidden=true;$('rows').replaceChildren();sessionStorage.removeItem('umroh-admin-cert-draft');if(wasAdmin)await memberAccess('exit').catch(()=>{});await logout();await load();};btn('reload').onclick=()=>void reloadBusiness();btn('bonusReload').onclick=()=>void reload();$<HTMLFormElement>('filter').onsubmit=e=>{e.preventDefault();filter={search:$<HTMLInputElement>('search').value,program:$<HTMLSelectElement>('program').value,status:$<HTMLSelectElement>('filterStatus').value};page=0;void refreshTable();};btn('prev').onclick=()=>{if(page>0){page--;void refreshTable();}};btn('next').onclick=()=>{if(page+1<pages(total)){page++;void refreshTable();}};void load().finally(()=>{loginSubmit.disabled=false;});

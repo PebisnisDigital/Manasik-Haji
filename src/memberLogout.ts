@@ -1,3 +1,4 @@
+import {disableDevicePush} from './memberPush.ts';
 import {timeoutSignal} from './requestTimeout.ts';
 
 const eventKey='autojualan:member-signed-out';
@@ -24,6 +25,7 @@ export function logoutButton(){
   const original=Array.from(button.childNodes);
   signingOut=true;button.disabled=true;button.textContent='Keluar…';
   try{
+   await Promise.race([disableDevicePush().catch(()=>{}),new Promise<void>(resolve=>setTimeout(resolve,4000))]);
    const response=await fetch('/api/registration/logout',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:'{}',signal:timeoutSignal(10000)});
    if(!response.ok||(await response.json()).signedOut!==true)throw Error();
    try{localStorage.setItem(eventKey,String(Date.now()));}catch{/* Cookie expiry still applies across tabs. */}

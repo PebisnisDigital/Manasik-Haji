@@ -14,3 +14,26 @@ self.addEventListener('fetch',event=>{
  if(url.search||(!STATIC.has(relative)&&!SHELL.includes(relative)))return;
  event.respondWith((async()=>{const cache=await caches.open(CACHE),key=urlFor(relative),cached=await cache.match(key);if(cached)return cached;const response=await fetch(req);if(response.ok&&response.type==='basic'&&!response.redirected){try{await cache.put(key,response.clone());}catch{/* quota: still serve network response */}}return response;})());
 });
+
+
+// Device push: no private record or payment amount in the payload; route locally.
+const pushTargets=new Set(['home','jaringan','komisi','kelas','ebook','profile']);
+self.addEventListener('push',event=>{
+ let data={};try{data=event.data?.json()||{};}catch{}
+ const title=typeof data.title==='string'&&data.title.length<=80?data.title:'AUTOJUALAN';
+ const body=typeof data.body==='string'&&data.body.length<=180?data.body:'Ada kabar baru. Buka Member Area.';
+ const destination=pushTargets.has(data.destination)?data.destination:'home';
+ const tag=typeof data.tag==='string'&&/^autojualan-[a-f0-9-]{36}$/.test(data.tag)?data.tag:undefined;
+ event.waitUntil(self.registration.showNotification(title,{body,icon:urlFor('pwa-icon-192.png'),badge:urlFor('pwa-icon-192.png'),tag,data:{destination}}));
+});
+self.addEventListener('notificationclick',event=>{
+ event.notification.close();
+ const dest=pushTargets.has(event.notification.data?.destination)?event.notification.data.destination:'home';
+ const target=new URL('member-area'+(dest==='home'?'':'#'+dest),base).href;
+ event.waitUntil((async()=>{
+  for(const client of await self.clients.matchAll({type:'window',includeUncontrolled:true})){
+   const u=new URL(client.url);if(u.origin===base.origin&&u.pathname==='/member-area'){await client.navigate(target);return client.focus();}
+  }
+  return self.clients.openWindow(target);
+ })());
+});

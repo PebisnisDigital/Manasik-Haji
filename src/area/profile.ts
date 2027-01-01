@@ -39,6 +39,7 @@ export function renderProfile(
       ${row('identity', 'Data pendaftaran', 'accountData')}
       ${row('rekening', 'Atur rekening', 'account')}
       ${row('settings', 'Pengaturan', 'settings')}
+      ${row('push-settings', 'Notifikasi perangkat', 'bell')}
       ${memberInstallAvailable() ? '<button type="button" class="row" data-action="install-app" data-member-install>'+icon('settings')+'<span>Instal aplikasi</span>'+icon('next')+'</button>' : ''}
     </div>${membership}`;
   const logout = logoutButton();

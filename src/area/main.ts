@@ -1,6 +1,7 @@
 import './style.css';
 import {initMemberInstall, mountMemberInstallNotice, openMemberInstall} from './install.ts';
 initMemberInstall();
+import {mountPushNotice,openPushSettings} from './push.ts';
 import { parseCityAccess, checkCityAccess } from '../cityMemberAccess.ts';
 import { requestProfile, renderProfile, showRegistration, type Profile } from './profile.ts';
 import {
@@ -81,6 +82,7 @@ function header(session: Session) {
   greeting(session.name);
   main = root.querySelector('main')!;
   mountMemberInstallNotice(main);
+  mountPushNotice(main);
   const nav = root.querySelector('nav')!;
   new ResizeObserver(() => root.style.setProperty('--nav-height', nav.offsetHeight + 'px')).observe(nav);
   offline();
@@ -196,6 +198,7 @@ async function openFeature(id: string) {
     location.reload();
     return;
   }
+  if (id === 'push-settings') { openPushSettings(); return; }
   if (id === 'install-app') {
     await openMemberInstall();
     return;

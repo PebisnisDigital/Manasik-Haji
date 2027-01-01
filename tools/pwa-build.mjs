@@ -37,5 +37,17 @@ else if(process.argv[2]==='finish'){
  for(const page of PUBLIC_GAME_PAGES)assert.equal(await request(scope+page,{mode:'navigate'}),true);
  for(const page of [...MEMBER_GAME_PAGES,'member-area','member-area.html','member-area?uji-kota=1','uji-kota','uji-kota?refresh=1','member-city.html','autojualan','account.html','admin.html','studio.html','peserta.html','certificate-admin.html','voice-admin.html','verify.html'])assert.equal(await request(scope+page,{mode:'navigate'}),false);
  assert.equal(cacheWrites.length,before);
+ // Push payloads stay local and cannot select an external click destination.
+ let shown,opened;
+ context.self.registration.showNotification=async(title,options)=>{shown={title,options};};
+ context.self.clients.matchAll=async()=>[];
+ context.self.clients.openWindow=async url=>{opened=url;};
+ let eventTask;
+ handlers.push({data:{json:()=>({title:'Komisi',body:'Buka member area',destination:'komisi'})},waitUntil:p=>eventTask=p});await eventTask;
+ assert.equal(shown.title,'Komisi');assert.equal(shown.options.data.destination,'komisi');
+ handlers.notificationclick({notification:{data:{destination:'https://evil.invalid/'},close(){}},waitUntil:p=>eventTask=p});await eventTask;
+ assert.equal(opened,scope+'member-area');
+ handlers.notificationclick({notification:{data:{destination:'komisi'},close(){}},waitUntil:p=>eventTask=p});await eventTask;
+ assert.equal(opened,scope+'member-area#komisi');
  console.log('PWA QA: manifest, 4 icon sizes, worker syntax, '+PUBLIC_GAME_PAGES.length+' public game routes online/offline and private-route/cache isolation passed. '+assets.length+' build assets eligible for lazy cache.');
 }else throw new Error('Use prepare or finish');

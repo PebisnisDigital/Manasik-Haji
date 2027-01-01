@@ -12,7 +12,7 @@ const routes=new Map([
   'hajji_affiliate_traffic_admin','hajji_sales_dashboard_admin','hajji_autojualan_admin',
   'hajji_kulwa_admin','hajji_affiliate_activation_admin','hajji_affiliate_command_admin',
   'hajji_affiliate_recovery_admin','autojualan_contest_magic_admin','autojualan_finance_book_admin',
-  'autojualan_finance_manual_admin','autojualan_settings_summary_admin','umroh_admin_summary','umroh_admin_runs'
+  'autojualan_finance_manual_admin','autojualan_settings_summary_admin','autojualan_push_admin','umroh_admin_summary','umroh_admin_runs'
  ].map(name=>['/rest/v1/rpc/'+name,'POST'])
 ]);
 function methodFor(path){
