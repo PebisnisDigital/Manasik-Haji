@@ -29,7 +29,7 @@ test('the same contest link follows current verified payment, independently of a
   const paid=status==='approved',memberAreaAccess=paid?'paid':'affiliate_only',next=paid?'/member-area':'/affiliasi';
   const data={...role,registration:{...role.registration,program:'umrah',status},memberAreaAccess,ok:true,next,secret};
   const r=await request('contest-redeem',{token},[data],{cookie:'manasik_registration='+'d'.repeat(64)});
-  assert.equal(r.status,200);assert.deepEqual(r.body,{ok:true,next,memberAreaAccess});
+  assert.equal(r.status,200);assert.deepEqual(r.body,{ok:true,next,memberAreaAccess,memberId:role.registration.id});
   assert.ok(r.headers['Set-Cookie'].startsWith('manasik_registration='+secret+'; HttpOnly; Secure;'));
   for(const invalid of [{...data,registration:{...data.registration,access_suspended:true}},{...data,contestRegistration:null},{...data,next:'https://invalid.example'},{...data,registration:role.registration,memberAreaAccess:'paid',next:'/member-area'}]){
    const denied=await request('contest-redeem',{token},[invalid]);assert.equal(denied.status,403);assert.equal(denied.headers['Set-Cookie'],undefined);

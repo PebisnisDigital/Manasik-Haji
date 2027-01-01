@@ -3,16 +3,22 @@
  'use strict';
  var title=document.getElementById('accessTitle'),status=document.getElementById('accessStatus'),retry=document.getElementById('accessRetry'),back=document.getElementById('accessBack'),help=document.getElementById('accessHelp');
  var magicForm=document.getElementById('accessMagicForm'),magicInput=document.getElementById('accessMagicInput'),magicError=document.getElementById('accessMagicError');
+ let submittingMagic=false;
  magicForm.onsubmit=async function(event){
-  event.preventDefault();magicError.textContent='';
+  event.preventDefault();if(submittingMagic||busy)return;
+  magicError.textContent='';submittingMagic=true;
+  var button=magicForm.querySelector('button[type=submit]');
+  if(button){button.disabled=true;button.textContent='Memeriksa…';}
+  retry.hidden=true;
   try{
-   const {parseMemberMagic}=await import('./member-magic-input.js?v=1');
+   const {parseMemberMagic,redeemMemberMagic}=await import('./member-magic-input.js?v=2');
    const credential=parseMemberMagic(magicInput.value);
-   if(!credential){magicError.textContent='Magic Link tidak lengkap. Minta link terbaru ke admin.';return;}
-   magicInput.value='';
-   // Existing access shell redeems the fragment with the correct endpoint and scrubs it before fetching.
-   location.replace(credential.path+'#token='+credential.token);
-  }catch{magicError.textContent='Layanan belum siap. Coba lagi.';}
+   if(!credential){magicError.textContent='Tempel Magic Link lengkap terbaru dari admin.';return;}
+   const result=await redeemMemberMagic(credential,fetch,function(message){magicError.textContent=message;});
+   magicInput.value='';magicError.textContent='Berhasil. Membuka member area…';
+   location.replace(result.path);
+  }catch(error){magicError.textContent=error instanceof Error?error.message:'Layanan belum siap. Coba lagi.';}
+  finally{submittingMagic=false;if(button){button.disabled=false;button.textContent='Masuk';}}
  };
  var params=new URLSearchParams(location.search),hash=location.hash,token=new URLSearchParams(hash.slice(1)).get('token'),resume=params.get('access')==='resume',busy=false;
  var direct=location.pathname==='/member-area';
@@ -53,7 +59,7 @@
  }
  function fail(message){title.textContent=(contestEntry||contestRecovery)?(affiliatePage?'Masuk ke Afiliasi':'Masuk ke Kontes'):'Akses belum bisa dibuka';status.textContent=message;retry.hidden=false;back.hidden=false;help.hidden=false;magicForm.hidden=false;busy=false;}
  function enter(){
-  if(busy)return;busy=true;retry.hidden=true;back.hidden=true;help.hidden=true;magicForm.hidden=true;magicError.textContent='';title.textContent=(contestEntry||contestRecovery)?'Memeriksa akses…':lobby?'Membuka MEMBER AREA AUTOJUALAN…':'Membuka Distrik…';status.textContent='Memeriksa akses pribadi.';
+  if(busy||submittingMagic)return;busy=true;retry.hidden=true;back.hidden=true;help.hidden=true;magicForm.hidden=true;magicError.textContent='';title.textContent=(contestEntry||contestRecovery)?'Memeriksa akses…':lobby?'Membuka MEMBER AREA AUTOJUALAN…':'Membuka Distrik…';status.textContent='Memeriksa akses pribadi.';
   if(invalidContestLink){fail('Magic Link Kontes tidak valid. Hubungi admin untuk mendapatkan link baru.');retry.hidden=true;return;}
   if(hash&&(!token||!(/^[a-f0-9]{64}$/.test(token))||(direct&&!/^#token=[a-f0-9]{64}$/.test(hash)))){fail('Magic link tidak valid. Gunakan tautan lengkap dari admin.');retry.hidden=true;return;}
   var controller=typeof AbortController==='function'?new AbortController():null;

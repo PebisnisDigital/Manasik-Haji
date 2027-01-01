@@ -1,4 +1,4 @@
-import { parseMemberMagic } from '../../../public/lp3-media/member-magic-input.js';
+import { parseMemberMagic, redeemMemberMagic } from '../../../public/lp3-media/member-magic-input.js';
 /* AUTOJUALAN returning member entry. Never grant a session based only on contact details. */
 (function(){
 'use strict';
@@ -78,24 +78,16 @@ magicForm.addEventListener('submit',async event=>{
  event.preventDefault();if(busy)return;
  const credential=parseMemberMagic(magicInput.value);
  if(!credential){notice('Magic Link tidak lengkap atau tidak valid. Minta link pribadi terbaru ke admin.','error');magicInput.focus();return;}
- magicInput.value='';setBusy(true);notice('Memeriksa Magic Link pribadi…');
+ setBusy(true);notice('Memeriksa Magic Link pribadi…');
  const run=generation,current=()=>dialog.open&&run===generation;
  try{
-  // Token goes only to the existing same-origin redemption endpoint, never in a URL or storage.
-  const data=await request('/'+credential.op,{token:credential.token});if(!current())return;
-  const r=data.registration;
-  if(credential.op==='contest-redeem'){
-   if(data.ok===true&&data.memberAreaAccess==='affiliate_only'&&data.next==='/affiliasi'){redirecting=true;location.assign('/member-area');return;}
-   if(data.ok===true&&data.memberAreaAccess==='paid'&&data.next==='/member-area'){await enterMember(run);return;}
-  }else{
-   const free=data.memberAreaAccess==='affiliate_only'&&r?.access_suspended===false&&((r.status==='affiliate_only'&&r.program==='affiliate_only')||(['pending','reported'].includes(r.status)&&['hajj','umrah'].includes(r.program)&&data.contestRegistration?.status==='registered'&&data.contestRegistration?.product==='contest_50juta'));
-   if(free){redirecting=true;location.assign('/member-area');return;}
-   if(r?.status==='approved'&&r.access_suspended===false&&['hajj','umrah'].includes(r.program)){await enterMember(run);return;}
-   if(credential.op==='resume'&&!credential.contest&&r?.access_suspended===false&&['pending','reported'].includes(r.status)){redirecting=true;location.assign('/?resume-payment=1');return;}
-  }
-  notice('Magic Link tidak aktif. Minta Magic Link terbaru ke admin.','error');
- }catch(error){if(current())notice(error.name==='AbortError'||error instanceof TypeError?'Koneksi terputus. Tempel kembali Magic Link lalu coba lagi.':'Magic Link belum bisa digunakan. Minta link terbaru ke admin.','error');}
+  const result=await redeemMemberMagic(credential,fetch,message=>{if(current())notice(message);});if(!current())return;
+  magicInput.value='';
+  if(result.role==='paid'){await enterMember(run);return;}
+  redirecting=true;location.assign(result.path);
+ }catch(error){if(current())notice(error instanceof Error?error.message:'Magic Link belum bisa digunakan. Coba lagi.','error');}
  finally{if(current()&&!redirecting){setBusy(false);magicInput.focus();}}
+
 });
 
 form.addEventListener('submit',async e=>{

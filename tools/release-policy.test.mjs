@@ -114,7 +114,7 @@ test('member login uses private Magic Link and keeps verified session gate',()=>
  assert.ok(js.includes("if(r.access_suspended)"));
  assert.ok(js.includes("if(r.status==='approved')"));
  assert.ok(js.includes("location.assign(memberDestination)")&&js.includes("autoDestination?'/member-area':'/district.html?board=magic'"));
- assert.ok(js.includes("request('/'+credential.op,{token:credential.token})"));
+ assert.ok(js.includes('redeemMemberMagic(credential,fetch'));
  assert.ok(js.includes('parseMemberMagic(magicInput.value)'));
 });
 
@@ -898,4 +898,19 @@ test('private member input accepts only known administrator link modes and trust
  assert.equal(parseMemberMagic('https://hajji.digital/index.html?access=1#token='+token).path,'/member-area?access=1');
  assert.equal(parseMemberMagic(origin+'/akses-member.html?access=resume&tujuan=affiliasi#token='+token).contest,true);
  for(const bad of ['https://evil.invalid/member-area?access=1#token='+token,'https://autojualan.biz.id.evil.invalid/member-area?access=1#token='+token,origin+'/member-area?access=1&access=contest#token='+token,origin+'/member-area?access=1&token='+token,origin+'/member-area?access=1#token=abc',origin+'/admin?access=1#token='+token,'javascript:alert(1)',origin+'/member-area?access=contest#token='+token,'https://name@autojualan.biz.id/member-area?access=1#token='+token])assert.equal(parseMemberMagic(bad),null);
+});
+
+import {redeemMemberMagic} from '../public/lp3-media/member-magic-input.js';
+test('PWA Magic Link stays in the same app and verifies exact cookie-bound account before navigation',async()=>{
+ const id='HJ-ABCDEF123456',token='a'.repeat(64),credential={op:'contest-redeem',token};
+ const expected={ok:true,next:'/affiliasi',memberAreaAccess:'affiliate_only',memberId:id};
+ const session={memberAreaAccess:'affiliate_only',registration:{id,program:'affiliate_only',status:'affiliate_only',access_suspended:false}};
+ function fixture(second){const calls=[];return {calls,fetcher:async(url,opt)=>{calls.push({url,opt});return {ok:true,json:async()=>calls.length===1?expected:second};}};}
+ const valid=fixture(session);assert.deepEqual(await redeemMemberMagic(credential,valid.fetcher),{role:'affiliate_only',path:'/member-area'});
+ assert.equal(valid.calls.length,2);assert.equal(valid.calls[0].url,'/api/registration/contest-redeem');assert.equal(valid.calls[0].opt.method,'POST');
+ assert.equal(valid.calls[0].opt.body,JSON.stringify({token}));assert.equal(valid.calls[1].url,'/api/registration');
+ assert.equal(valid.calls[1].opt.body,undefined);assert.ok(valid.calls.every(c=>c.opt.credentials==='same-origin'&&c.opt.cache==='no-store'));
+ for(const bad of [{registration:null},{...session,registration:{...session.registration,id:'HJ-000000000000'}},{...session,registration:{...session.registration,access_suspended:true}},{...session,memberAreaAccess:'paid'}]){
+  const f=fixture(bad);await assert.rejects(redeemMemberMagic(credential,f.fetcher),/sesi belum tersimpan/);
+ }
 });
