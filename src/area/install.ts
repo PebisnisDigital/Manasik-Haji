@@ -16,11 +16,19 @@ export function shouldShowInstallPopup(args: { installed: boolean; dismissed: bo
 export function shouldOfferInstall(args: { installed: boolean }) {
   return !args.installed;
 }
-export async function askNativeInstall(event: InstallPromptEvent) {
-  // Called directly from the member's click handler, never on load.
-  await event.prompt();
-  return (await event.userChoice).outcome;
+export async function askNativeInstall(event: InstallPromptEvent, timeoutMs = 12000): Promise<'accepted' | 'dismissed' | 'timeout'> {
+  // A browser may consume the offer without delivering a choice (old WebViews, interrupted prompts).
+  // This does not cancel an OS dialog: it just restores our in-page guidance.
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const native = (async () => { await event.prompt(); return (await event.userChoice).outcome; })();
+    return await Promise.race([native, new Promise<'timeout'>(resolve => { timer = setTimeout(() => resolve('timeout'), timeoutMs); })]);
+  } finally { if (timer !== undefined) clearTimeout(timer); }
 }
+export function installButtonLabel(ready: boolean, device: ReturnType<typeof installPlatform>) {
+  return ready ? 'INSTAL SEKARANG' : device === 'desktop' ? 'CARA INSTAL' : 'CARA INSTAL DI HP';
+}
+export const inAppBrowser = (ua: string) => /WhatsApp|FBAN|FBAV|FB_IAB|Instagram|Line\/|Telegram|;\s*wv\)|WebView|GSA\//i.test(ua);
 
 let pending: InstallPromptEvent | null = null;
 let installedThisPage = false, knownInstalled = false, setup = false, busy = false;
@@ -55,8 +63,16 @@ function closeInstallPopup() {
   else banner.removeAttribute('open');
   banner.hidden = true;
 }
+function paintInstallAction() {
+  if (!banner) return;
+  const go = banner.querySelector<HTMLButtonElement>('.memberInstallGo')!;
+  const hint = banner.querySelector<HTMLElement>('.memberInstallHint')!;
+  go.textContent = installButtonLabel(!!pending && !busy, platform());
+  hint.textContent = pending && !busy ? 'Tekan tombol untuk membuka konfirmasi instalasi.' : busy ? 'Belum muncul konfirmasi? Tekan tombol untuk panduan manual.' : platform() === 'ios' ? 'iPhone/iPad: instal melalui menu Bagikan di Safari.' : inAppBrowser(navigator.userAgent) ? 'Buka website di browser utama dahulu, bukan di aplikasi chat.' : 'Jika instal otomatis belum tersedia, ikuti panduan dari tombol ini.';
+}
 function update() {
   if (banner) {
+    paintInstallAction();
     if (installed() || dismissedThisPage || !noticeHost?.isConnected) closeInstallPopup();
     else if (!banner.open && document.visibilityState !== 'hidden') {
       const other = Array.from(document.querySelectorAll<HTMLDialogElement>('dialog[open]')).find(d => d !== banner);
@@ -117,19 +133,25 @@ export function initMemberInstall() {
 }
 function installSteps() {
   return platform() === 'ios'
-    ? ['Buka halaman ini di Safari.', 'Tekan Bagikan, lalu pilih Tambahkan ke Layar Utama.', 'Aktifkan Buka sebagai App Web jika tersedia, lalu tekan Tambah.']
+    ? ['Buka Safari langsung, lalu buka autojualan.biz.id (jika dari chat, pilih Buka di Safari).', 'Tekan Bagikan, lalu Tambahkan ke Layar Utama.', 'Aktifkan Buka sebagai App Web jika tersedia, lalu tekan Tambah.']
     : platform() === 'android'
-      ? ['Jika dari WhatsApp, buka halaman ini di Chrome atau browser utama.', 'Tekan menu titik tiga browser.', 'Pilih Instal aplikasi atau Tambahkan ke layar utama jika tersedia.']
-      : ['Buka menu Chrome atau Edge.', 'Pilih Instal aplikasi atau opsi memasang halaman ini sebagai aplikasi jika tersedia.', 'Buka AUTOJUALAN melalui ikon aplikasi.'];
+      ? ['Buka Chrome langsung. Jika dari WhatsApp, pilih menu titik tiga lalu Buka di Chrome atau Buka di browser.', 'Di Chrome, tekan menu titik tiga di kanan atas.', 'Pilih Instal aplikasi atau Tambahkan ke layar utama, lalu konfirmasi jika tersedia.']
+      : ['Buka website ini di Chrome atau Edge.', 'Buka menu titik tiga, lalu pilih Instal aplikasi atau opsi memasang situs sebagai aplikasi jika tersedia.', 'Buka AUTOJUALAN melalui ikon aplikasi.'];
 }
-function showInstructions() {
+function showInstructions(message?: string) {
   if (banner?.open) {
     const details = banner.querySelector<HTMLElement>('.memberInstallManual')!;
     details.hidden = false;
-    details.querySelector('ol')!.replaceChildren(...installSteps().map(step => {
-      const li = document.createElement('li'); li.textContent = step; return li;
-    }));
-    details.focus({preventScroll:true});
+    const list = details.querySelector('ol')!;
+    list.textContent = '';
+    for (const step of installSteps()) { const li = document.createElement('li'); li.textContent = step; list.append(li); }
+    banner.querySelector<HTMLElement>('.memberInstallStatus')!.textContent = message ?? 'Ikuti langkah berikut. Jika pilihan instal tidak tersedia, Anda tetap bisa memakai website.';
+    // The dialog can be taller than a small phone screen; don't leave the instructions out of sight.
+    try { details.focus({preventScroll:true}); } catch { details.focus(); }
+    requestAnimationFrame(() => {
+      if (!details.isConnected || details.hidden || !banner?.open) return;
+      try { details.scrollIntoView({block:'nearest',inline:'nearest'}); } catch { try { details.scrollIntoView(); } catch {} }
+    });
     return;
   }
   if (help?.open) return;
@@ -157,20 +179,24 @@ function showInstructions() {
   try { dialog.showModal(); } catch { dialog.setAttribute('open', ''); }
 }
 export async function openMemberInstall() {
-  if (installed() || busy) return;
+  if (installed()) { update(); return; }
+  if (busy) { showInstructions('Jika konfirmasi belum muncul, gunakan langkah instal manual di bawah.'); return; }
   if (!pending) { showInstructions(); return; }
   busy = true;
   const event = pending;
   pending = null;
+  if (banner?.open) banner.querySelector<HTMLElement>('.memberInstallStatus')!.textContent = 'Membuka konfirmasi instalasi…';
+  paintInstallAction();
   try {
     // Accepting the prompt is not proof the installation finished.
     // Wait for appinstalled or an actual standalone launch.
     const outcome = await askNativeInstall(event);
-    if (outcome === 'dismissed' && banner?.open) {
-      const status = banner.querySelector<HTMLElement>('.memberInstallStatus')!;
-      status.textContent = 'Instalasi belum selesai. Tekan tombol lagi untuk melihat panduan.';
+    if (!installed()) {
+      if (outcome === 'dismissed') showInstructions('Instalasi belum selesai. Bila ingin, coba cara manual.');
+      else if (outcome === 'timeout') showInstructions('Konfirmasi instalasi belum muncul. Gunakan cara manual di bawah.');
+      else if (banner?.open) banner.querySelector<HTMLElement>('.memberInstallStatus')!.textContent = 'Selesaikan konfirmasi dari browser. Jika sudah terpasang, buka ikon AUTOJUALAN.';
     }
-  } catch { showInstructions(); }
+  } catch { if (!installed()) showInstructions('Browser tidak dapat membuka instalasi otomatis. Gunakan cara manual.'); }
   finally { busy = false; update(); }
 }
 export function mountMemberInstallNotice(host: HTMLElement, surface: 'member' | 'public' = 'member') {
@@ -183,12 +209,13 @@ export function mountMemberInstallNotice(host: HTMLElement, surface: 'member' | 
   dialog.setAttribute('aria-labelledby', 'memberInstallTitle');
   dialog.setAttribute('aria-describedby', 'memberInstallDescription');
   dialog.hidden = true;
-  dialog.innerHTML = `<div class="memberInstallHero"><img src="/pwa-icon-192.png" alt="" width="88" height="88"><h2 id="memberInstallTitle">Instal Aplikasi<br>AUTOJUALAN</h2><p id="memberInstallDescription">Buka langsung dari ikon di layar HP atau komputer. Nggak perlu buka browser setiap kali.</p></div><div class="memberInstallActions"><button type="button" class="memberInstallGo" autofocus>INSTAL SEKARANG</button><p class="memberInstallStatus" role="status"></p><div class="memberInstallManual" tabindex="-1" hidden><strong>Cara instal di perangkat Anda</strong><ol></ol><p>Setelah terpasang, buka lewat ikon AUTOJUALAN.</p></div><button type="button" class="memberInstallLater">Lanjut lewat browser</button></div><small class="memberInstallPrivacy">Saat aplikasi dibuka, perangkat tercatat. Notifikasi hanya aktif dengan izin Anda.</small>`;
+  dialog.innerHTML = `<div class="memberInstallHero"><img src="/pwa-icon-192.png" alt="" width="88" height="88"><h2 id="memberInstallTitle">Instal Aplikasi<br>AUTOJUALAN</h2><p id="memberInstallDescription">Buka langsung dari ikon di layar HP atau komputer. Nggak perlu buka browser setiap kali.</p></div><div class="memberInstallActions"><button type="button" class="memberInstallGo" autofocus>INSTAL SEKARANG</button><p class="memberInstallHint"></p><p class="memberInstallStatus" role="status"></p><div class="memberInstallManual" tabindex="-1" hidden><strong>Cara instal di perangkat Anda</strong><ol></ol><p>Setelah terpasang, buka lewat ikon AUTOJUALAN. Jika pindah browser, Anda mungkin perlu masuk kembali.</p></div><button type="button" class="memberInstallLater">Lanjut lewat browser</button></div><small class="memberInstallPrivacy">Saat aplikasi dibuka, perangkat tercatat. Notifikasi hanya aktif dengan izin Anda.</small>`;
   const later = () => { dismissedThisPage = true; closeInstallPopup(); };
   dialog.querySelector<HTMLButtonElement>('.memberInstallGo')!.onclick = () => void openMemberInstall();
   dialog.querySelector<HTMLButtonElement>('.memberInstallLater')!.onclick = later;
   dialog.addEventListener('cancel', event => { event.preventDefault(); later(); });
   document.body.append(dialog);
+  paintInstallAction();
   // Allow existing login, registration, and purchase flows to finish before showing.
   requestAnimationFrame(() => { if (banner === dialog && host.isConnected) update(); });
   return dialog;

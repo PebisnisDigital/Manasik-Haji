@@ -39,7 +39,7 @@
 
 /* A single, prominent install invitation shared by public pages and member accounts.
    Browser permission is always requested by tapping the native install button. */
-html body dialog.memberInstallModal{--ink:#111;--paper:#fff;--yellow:#ffea00;--muted:#555;--line:#ddd;position:fixed!important;inset:0!important;width:min(94vw,470px)!important;max-width:470px!important;height:fit-content!important;max-height:calc(100dvh - 24px)!important;box-sizing:border-box!important;overflow:auto!important;overscroll-behavior:contain;margin:auto!important;padding:26px 24px 20px!important;border:1px solid #dedede!important;border-radius:22px!important;background:#fff!important;color:#111!important;box-shadow:0 22px 90px #0005!important;display:none;grid-template-columns:1fr!important;gap:18px!important;text-align:center!important;font:400 16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif!important;z-index:10000}
+html body dialog.memberInstallModal{--ink:#111;--paper:#fff;--yellow:#ffea00;--muted:#555;--line:#ddd;position:fixed!important;top:0!important;right:0!important;bottom:0!important;left:0!important;inset:0!important;width:94vw!important;width:min(94vw,470px)!important;max-width:470px!important;height:fit-content!important;max-height:calc(100vh - 24px)!important;max-height:calc(100dvh - 24px)!important;box-sizing:border-box!important;overflow:auto!important;overscroll-behavior:contain;margin:auto!important;padding:26px 24px 20px!important;border:1px solid #dedede!important;border-radius:22px!important;background:#fff!important;color:#111!important;box-shadow:0 22px 90px #0005!important;display:none;grid-template-columns:1fr!important;gap:18px!important;text-align:center!important;font:400 16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif!important;z-index:10000}
 html body dialog.memberInstallModal[open]:not([hidden]){display:grid!important}
 html body dialog.memberInstallModal[hidden]{display:none!important}
 html body dialog.memberInstallModal::backdrop{background:rgba(0,0,0,.78)!important}
@@ -61,3 +61,10 @@ html body dialog.memberInstallModal .memberInstallManual ol{padding-left:20px;ma
 html body dialog.memberInstallModal .memberInstallManual p{color:#555;margin:0;font-size:13px}
 html body dialog.memberInstallModal :is(button,.memberInstallManual):focus-visible{outline:3px solid #111!important;outline-offset:3px!important}
 @media(max-width:350px),(max-height:530px){html body dialog.memberInstallModal{padding:16px!important;gap:10px!important}html body dialog.memberInstallModal .memberInstallHero{gap:8px}html body dialog.memberInstallModal .memberInstallHero img{width:64px!important;height:64px!important}}
+
+/* The manual guide is visible as an immediate fallback, particularly in small-phone dialogs. */
+html body dialog.memberInstallModal .memberInstallHint{font:500 14px/1.45 system-ui,sans-serif!important;color:#454545!important;margin:0!important}
+html body dialog.memberInstallModal .memberInstallHint:empty{display:none!important}
+html body dialog.memberInstallModal .memberInstallManual{scroll-margin:12px}
+html body dialog.memberInstallModal .memberInstallManual li+li{margin-top:6px}
+@media(max-height:530px){html body dialog.memberInstallModal{max-height:calc(100vh - 16px)!important;max-height:calc(100dvh - 16px)!important;overflow-y:auto!important}}
