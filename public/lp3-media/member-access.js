@@ -6,7 +6,7 @@
  magicForm.onsubmit=async function(event){
   event.preventDefault();magicError.textContent='';
   try{
-   const {parseMemberMagic}=await import('/lp3-media/member-magic-input.js?v=1');
+   const {parseMemberMagic}=await import('./member-magic-input.js?v=1');
    const credential=parseMemberMagic(magicInput.value);
    if(!credential){magicError.textContent='Magic Link tidak lengkap. Minta link terbaru ke admin.';return;}
    magicInput.value='';
