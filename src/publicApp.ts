@@ -1,4 +1,4 @@
-import { initMemberInstall, memberInstallAvailable, mountMemberInstallNotice, runningInstalled } from './area/install.ts';
+import { initMemberInstall, memberInstallAvailable, runningInstalled } from './area/install.ts';
 import { checkCityAccess } from './cityMemberAccess.ts';
 import { decodeKey, equalKeys, pushSupported, requestPush, worker } from './memberPush.ts';
 import { chooseLaunchTarget, hasMemberHint, hasStandaloneLaunch, isDefaultLaunch, publicEntry, pushReferralTarget, readPublicEntry, rememberPublicEntry, rememberStandaloneLaunch, rememberVerifiedMember, type PublicStage } from './appLaunch.ts';
@@ -176,7 +176,8 @@ export function mountPublicApplication(host: HTMLElement, stage: PublicStage) {
     const url = new URL(location.href);
     if (mayRemember(url)) rememberPublicEntry(publicEntry(stage,url));
   });
-  if (mayRemember(first)) mountMemberInstallNotice(host,'public');
+  // Installation invitations are exclusive to the verified Member Area.
+  // Keep the worker, suppressed native prompt, and routing for existing installations.
   async function route() {
     if (checking || !runningInstalled()) return;
     checking = true;

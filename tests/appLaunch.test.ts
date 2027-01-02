@@ -4,6 +4,13 @@ import {
   readPublicEntry,rememberPublicEntry,rememberVerifiedMember,hasMemberHint,clearMemberHint,
   rememberStandaloneLaunch,hasStandaloneLaunch,clearStandaloneLaunch,type PublicStage,type LaunchAuth,
 } from '../src/appLaunch.ts';
+
+const install = vi.hoisted(() => ({initMemberInstall:vi.fn(), memberInstallAvailable:vi.fn(()=>true), mountMemberInstallNotice:vi.fn(), runningInstalled:vi.fn(()=>false)}));
+vi.mock('../src/area/install.ts',()=>install);
+vi.mock('../src/cityMemberAccess.ts',()=>({checkCityAccess:vi.fn()}));
+vi.mock('../src/memberPush.ts',()=>({decodeKey:vi.fn(),equalKeys:vi.fn(),pushSupported:vi.fn(),requestPush:vi.fn(),worker:vi.fn()}));
+import {mountPublicApplication} from '../src/publicApp.ts';
+
 const url=(path:string)=>new URL(path,'https://autojualan.biz.id');
 const launch=(overrides:Partial<Parameters<typeof chooseLaunchTarget>[0]>={})=>chooseLaunchTarget({
   standalone:true,stage:'lp',url:url('/'),saved:null,memberHint:false,access:'denied',...overrides,
@@ -62,4 +69,23 @@ describe('AUTOJUALAN unified installed app launch',()=>{
    rememberVerifiedMember();expect(hasMemberHint()).toBe(true);clearMemberHint();expect(hasMemberHint()).toBe(false);
    rememberStandaloneLaunch();expect(hasStandaloneLaunch()).toBe(true);clearStandaloneLaunch();expect(hasStandaloneLaunch()).toBe(false);
  });
+});
+
+describe('Installation invitation is exclusive to Member Area',()=>{
+  it.each([['lp','/'],['lp','/rinabelajar'],['contest','/50juta'],['contest','/50juta/rinabelajar']] as const)('does not mount the installation popup on %s %s',(stage,path)=>{
+    vi.clearAllMocks();
+    const win={top:{},self:{},addEventListener:vi.fn()};win.top=win.self;
+    const register=vi.fn(async()=>({}));
+    const storage=new Map<string,string>();
+    vi.stubGlobal('window',win);
+    vi.stubGlobal('document',{addEventListener:vi.fn()});
+    vi.stubGlobal('navigator',{serviceWorker:{register}});
+    vi.stubGlobal('location',url(path));
+    vi.stubGlobal('localStorage',{getItem:(k:string)=>storage.get(k)??null,setItem:(k:string,v:string)=>storage.set(k,v),removeItem:(k:string)=>storage.delete(k)});
+    mountPublicApplication({} as HTMLElement, stage);
+    expect(install.mountMemberInstallNotice).not.toHaveBeenCalled();
+    expect(install.initMemberInstall).toHaveBeenCalledOnce();
+    expect(register).toHaveBeenCalledWith('/sw.js',{scope:'/',updateViaCache:'none'});
+    expect(readPublicEntry()?.stage).toBe(stage);
+  });
 });
