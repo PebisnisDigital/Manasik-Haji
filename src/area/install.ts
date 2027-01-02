@@ -10,11 +10,19 @@ export const installPlatform = (ua: string, platform: string, touch: number) =>
   /iPad|iPhone|iPod/i.test(ua) || (platform === 'MacIntel' && touch > 1)
     ? 'ios'
     : /Android/i.test(ua) ? 'android' : 'desktop';
-export function shouldShowInstallPopup(args: { installed: boolean; dismissed: boolean; anotherDialogOpen: boolean }) {
+// Firefox desktop web-app installation is Windows-only starting in v143.
+// Do not treat an absent beforeinstallprompt alone as unsupported (e.g. iOS/manual install).
+export function installInvitationSupported(ua: string, devicePlatform: string, touch: number, hasNativePrompt = false) {
+  if (hasNativePrompt || installPlatform(ua, devicePlatform, touch) !== 'desktop') return true;
+  const ff = ua.match(/Firefox\/(\d+)/i);
+  if (!ff) return true;
+  return /Windows/i.test(ua+' '+devicePlatform) && Number(ff[1]) >= 143;
+}
+export function shouldShowInstallPopup(args: { installed: boolean; dismissed: boolean; anotherDialogOpen: boolean; browserSupported?: boolean }) {
   return shouldOfferInstall(args) && !args.dismissed && !args.anotherDialogOpen;
 }
-export function shouldOfferInstall(args: { installed: boolean }) {
-  return !args.installed;
+export function shouldOfferInstall(args: { installed: boolean; browserSupported?: boolean }) {
+  return !args.installed && args.browserSupported !== false;
 }
 export async function askNativeInstall(event: InstallPromptEvent, timeoutMs = 12000): Promise<'accepted' | 'dismissed' | 'timeout'> {
   // A browser may consume the offer without delivering a choice (old WebViews, interrupted prompts).
@@ -40,6 +48,9 @@ let help: HTMLDialogElement | null = null;
 let displayMode: MediaQueryList;
 function platform() {
   return installPlatform(navigator.userAgent, navigator.platform, navigator.maxTouchPoints);
+}
+function supportsInvitation() {
+  return installInvitationSupported(navigator.userAgent, navigator.platform, navigator.maxTouchPoints, !!pending);
 }
 export function runningInstalled() {
   return matchMedia('(display-mode: standalone)').matches ||
@@ -71,9 +82,10 @@ function paintInstallAction() {
   hint.textContent = pending && !busy ? 'Tekan tombol untuk membuka konfirmasi instalasi.' : busy ? 'Belum muncul konfirmasi? Tekan tombol untuk panduan manual.' : platform() === 'ios' ? 'iPhone/iPad: instal melalui menu Bagikan di Safari.' : inAppBrowser(navigator.userAgent) ? 'Buka website di browser utama dahulu, bukan di aplikasi chat.' : 'Jika instal otomatis belum tersedia, ikuti panduan dari tombol ini.';
 }
 function update() {
+  const browserSupported=supportsInvitation();
   if (banner) {
     paintInstallAction();
-    if (installed() || dismissedThisPage || !noticeHost?.isConnected) closeInstallPopup();
+    if (installed() || !browserSupported || dismissedThisPage || !noticeHost?.isConnected) closeInstallPopup();
     else if (!banner.open && document.visibilityState !== 'hidden') {
       const other = Array.from(document.querySelectorAll<HTMLDialogElement>('dialog[open]')).find(d => d !== banner);
       if (other) {
@@ -81,13 +93,13 @@ function update() {
           waitingFor = other;
           other.addEventListener('close', () => { waitingFor = null; queueMicrotask(update); }, { once: true });
         }
-      } else if (shouldShowInstallPopup({ installed: installed(), dismissed: dismissedThisPage, anotherDialogOpen: false })) {
+      } else if (shouldShowInstallPopup({ installed: installed(), dismissed: dismissedThisPage, anotherDialogOpen: false, browserSupported })) {
         banner.hidden = false;
         try { banner.showModal(); } catch { banner.setAttribute('open', ''); }
       }
     }
   }
-  for (const b of document.querySelectorAll<HTMLElement>('[data-member-install]')) b.hidden = installed();
+  for (const b of document.querySelectorAll<HTMLElement>('[data-member-install]')) b.hidden = installed() || !browserSupported;
 }
 export function initMemberInstall() {
   if (setup) return;
@@ -132,6 +144,7 @@ export function initMemberInstall() {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshInstalled(); });
 }
 function installSteps() {
+  if (!supportsInvitation()) return ['Firefox pada perangkat ini belum mendukung pemasangan web app secara langsung. Anda tetap dapat menggunakan seluruh fitur AUTOJUALAN melalui browser.', 'Simpan halaman Member Area sebagai bookmark agar mudah dibuka lagi.', 'Jika ingin ikon aplikasi, gunakan Chrome atau Chromium, kemudian masuk dengan akses member Anda.'];
   return platform() === 'ios'
     ? ['Buka Safari langsung, lalu buka autojualan.biz.id (jika dari chat, pilih Buka di Safari).', 'Tekan Bagikan, lalu Tambahkan ke Layar Utama.', 'Aktifkan Buka sebagai App Web jika tersedia, lalu tekan Tambah.']
     : platform() === 'android'
@@ -160,7 +173,7 @@ function showInstructions(message?: string) {
   dialog.className = 'memberInstallHelp' + (banner?.dataset.surface === 'public' ? ' ajPublicInstallHelp' : '');
   dialog.setAttribute('aria-label', 'Cara instal AUTOJUALAN');
   const title = document.createElement('h2');
-  title.textContent = 'Pasang AUTOJUALAN';
+  title.textContent = supportsInvitation() ? 'Pasang AUTOJUALAN' : 'Tetap gunakan browser';
   const instructions = document.createElement('ol');
   const steps = installSteps();
   for (const step of steps) {
@@ -169,7 +182,7 @@ function showInstructions(message?: string) {
     instructions.append(li);
   }
   const note = document.createElement('p');
-  note.textContent = 'Setelah terpasang, buka lewat ikon AUTOJUALAN. Koneksi internet tetap diperlukan.';
+  note.textContent = supportsInvitation() ? 'Setelah terpasang, buka lewat ikon AUTOJUALAN. Koneksi internet tetap diperlukan.' : 'Instalasi tidak wajib untuk menggunakan Member Area.';
   const done = document.createElement('button');
   done.type = 'button'; done.textContent = 'Mengerti';
   done.onclick = () => dialog.close();

@@ -1,5 +1,5 @@
 import {describe,it,expect,vi} from 'vitest';
-import {askNativeInstall,installPlatform,installButtonLabel,inAppBrowser,shouldOfferInstall,shouldShowInstallPopup} from '../src/area/install.ts';
+import {askNativeInstall,installPlatform,installInvitationSupported,installButtonLabel,inAppBrowser,shouldOfferInstall,shouldShowInstallPopup} from '../src/area/install.ts';
 describe('Member Area install invitation',()=>{
  it('always offers installation until installation is confirmed',()=>{
   expect(shouldOfferInstall({installed:false})).toBe(true);
@@ -10,6 +10,22 @@ describe('Member Area install invitation',()=>{
   expect(shouldShowInstallPopup({installed:true,dismissed:false,anotherDialogOpen:false})).toBe(false);
   expect(shouldShowInstallPopup({installed:false,dismissed:true,anotherDialogOpen:false})).toBe(false);
   expect(shouldShowInstallPopup({installed:false,dismissed:false,anotherDialogOpen:true})).toBe(false);
+ });
+ it('skips the installation popup on unsupported Firefox desktop but preserves supported paths',()=>{
+  const linux='Mozilla/5.0 (X11; Linux x86_64; rv:150.0) Gecko/20100101 Firefox/150.0';
+  const mac='Mozilla/5.0 (Macintosh; Intel Mac OS X 14.0; rv:150.0) Gecko/20100101 Firefox/150.0';
+  const windows=(v:number)=>'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:'+v+'.0) Gecko/20100101 Firefox/'+v+'.0';
+  expect(installInvitationSupported(linux,'Linux x86_64',0)).toBe(false);
+  expect(installInvitationSupported(mac,'MacIntel',0)).toBe(false);
+  expect(installInvitationSupported(windows(142),'Win32',0)).toBe(false);
+  expect(installInvitationSupported(windows(143),'Win32',0)).toBe(true);
+  expect(installInvitationSupported('Mozilla Android Firefox/150.0','Linux armv8l',5)).toBe(true);
+  expect(installInvitationSupported('Mozilla iPhone Safari','iPhone',5)).toBe(true);
+  expect(installInvitationSupported('Mozilla Linux Chrome/150.0','Linux x86_64',0)).toBe(true);
+  expect(installInvitationSupported(linux,'Linux x86_64',0,true)).toBe(true);
+  expect(shouldOfferInstall({installed:false,browserSupported:false})).toBe(false);
+  expect(shouldShowInstallPopup({installed:false,dismissed:false,anotherDialogOpen:false,browserSupported:false})).toBe(false);
+  expect(shouldShowInstallPopup({installed:false,dismissed:false,anotherDialogOpen:false,browserSupported:true})).toBe(true);
  });
  it('detects Android, iPhone, iPad desktop UA, and desktop',()=>{
   expect(installPlatform('Mozilla Android','Linux armv8l',5)).toBe('android');
