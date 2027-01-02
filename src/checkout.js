@@ -820,8 +820,18 @@ async function resumeInvoice() {
 }
 if (entry.searchParams.get('open-checkout') === '1') {
   // Keep the explicit checkout marker across reloads and app link capture.
-  // Removing it turns the URL into a default PWA launch again.
-  el('beli').scrollIntoView({block:'start'});
+  // Removing it turns the URL into a default PWA launch again. The LP has
+  // smooth scrolling and lazy media above the form; align immediately, then
+  // once after layout is ready unless the buyer has already interacted.
+  history.scrollRestoration = 'manual';
+  let interacted = false;
+  for (const event of ['pointerdown','keydown','wheel','touchstart'])
+    document.addEventListener(event, () => { interacted = true; }, {once:true,passive:true});
+  const align = () => { if (!interacted) el('beli').scrollIntoView({block:'start',behavior:'instant'}); };
+  align();
+  requestAnimationFrame(() => requestAnimationFrame(align));
+  if (document.readyState !== 'complete') window.addEventListener('load',align,{once:true});
+  window.addEventListener('pageshow',align,{once:true});
 }
 if (resuming) {
   form.hidden = true;
