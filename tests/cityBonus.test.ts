@@ -29,33 +29,22 @@ describe('city bonus safeguards',()=>{
   }
   for(const room of ['library','manasik','office','unknown','__proto__','https://evil.test'])expect(lessonExampleVideo(room)).toBeNull();
  });
- it('loads class 1 and 2 actual IDs only from the private lesson API, with other classes unchanged',async()=>{
+ it('loads all eight class IDs only from the private lesson API and fails closed',async()=>{
   const calls:{input:RequestInfo|URL;init?:RequestInit}[]=[];
-  const testID='Test123Ab_c';
-  const authorized:typeof fetch=async(input,init)=>{calls.push({input,init});return new Response(JSON.stringify({example:false,video:testID}),{status:200});};
-  expect(await loadLessonVideo('ai01',authorized)).toEqual({example:false,embed:'https://www.youtube-nocookie.com/embed/'+testID+'?rel=0&playsinline=1',watch:'https://www.youtube.com/watch?v='+testID});
-  expect(calls).toHaveLength(1);
-  expect(calls[0].input).toBe('/api/registration/member-lesson');
-  expect(calls[0].init).toMatchObject({method:'POST',credentials:'same-origin',cache:'no-store',body:'{"lesson":"ai01"}'});
-  expect(await loadLessonVideo('ai02',authorized)).toEqual({example:false,embed:'https://www.youtube-nocookie.com/embed/'+testID+'?rel=0&playsinline=1',watch:'https://www.youtube.com/watch?v='+testID});
-  expect(calls[1].init).toMatchObject({method:'POST',credentials:'same-origin',cache:'no-store',body:'{"lesson":"ai02"}'});
-  expect(await loadLessonVideo('ai03',authorized)).toEqual({example:false,embed:'https://www.youtube-nocookie.com/embed/'+testID+'?rel=0&playsinline=1',watch:'https://www.youtube.com/watch?v='+testID});
-  expect(calls[2].init).toMatchObject({method:'POST',credentials:'same-origin',cache:'no-store',body:'{"lesson":"ai03"}'});
-  expect(await loadLessonVideo('ai04',authorized)).toEqual({example:false,embed:'https://www.youtube-nocookie.com/embed/'+testID+'?rel=0&playsinline=1',watch:'https://www.youtube.com/watch?v='+testID});
-  expect(calls[3].init).toMatchObject({method:'POST',credentials:'same-origin',cache:'no-store',body:'{"lesson":"ai04"}'});
-  expect(await loadLessonVideo('ai05',authorized)).toEqual({example:false,embed:'https://www.youtube-nocookie.com/embed/'+testID+'?rel=0&playsinline=1',watch:'https://www.youtube.com/watch?v='+testID});
-  expect(calls[4].init).toMatchObject({method:'POST',credentials:'same-origin',cache:'no-store',body:'{"lesson":"ai05"}'});
-  for(let n=6;n<=8;n++)expect(await loadLessonVideo('ai0'+n,authorized)).toEqual(lessonExampleVideo('ai0'+n));
-  expect(await loadLessonVideo('invalid',authorized)).toBeNull();
-  expect(calls).toHaveLength(5);
-  expect(await loadLessonVideo('ai02',async()=>new Response('{}',{status:403}))).toBeNull();
-  expect(await loadLessonVideo('ai03',async()=>new Response('{}',{status:403}))).toBeNull();
-  expect(await loadLessonVideo('ai04',async()=>new Response('{}',{status:403}))).toBeNull();
-  expect(await loadLessonVideo('ai05',async()=>new Response('{}',{status:403}))).toBeNull();
-  for(const value of [{example:true,video:testID},{example:false,video:'2s5dapDuZSg'},{example:false,video:'https://not.valid'},{}])
-   expect(await loadLessonVideo('ai01',async()=>new Response(JSON.stringify(value),{status:200}))).toBeNull();
-  expect(await loadLessonVideo('ai01',async()=>new Response('{}',{status:403}))).toBeNull();
-  expect(await loadLessonVideo('ai01',async()=>{throw Error('offline')})).toBeNull();
+  const ids=['Test123Ab_c','Test456Ab_c','Test789Ab_c','Test987Ab_c','TestABCDe_f','Test606Ab_c','Test707Ab_c','Test808Ab_c'];
+  const authorized:typeof fetch=async(input,init)=>{calls.push({input,init});const index=Number(JSON.parse(String(init?.body)).lesson.slice(2))-1;return new Response(JSON.stringify({example:false,video:ids[index]}),{status:200});};
+  for(let i=0;i<ids.length;i++){
+   const room='ai0'+(i+1),testID=ids[i];
+   expect(await loadLessonVideo(room,authorized)).toEqual({example:false,embed:'https://www.youtube-nocookie.com/embed/'+testID+'?rel=0&playsinline=1',watch:'https://www.youtube.com/watch?v='+testID});
+   expect(calls[i].input).toBe('/api/registration/member-lesson');
+   expect(calls[i].init).toMatchObject({method:'POST',credentials:'same-origin',cache:'no-store',body:JSON.stringify({lesson:room})});
+   for(const value of [{example:true,video:testID},{example:false,video:'2s5dapDuZSg'},{example:false,video:'https://not.valid'},{}])
+    expect(await loadLessonVideo(room,async()=>new Response(JSON.stringify(value),{status:200}))).toBeNull();
+   expect(await loadLessonVideo(room,async()=>new Response('{}',{status:403}))).toBeNull();
+   expect(await loadLessonVideo(room,async()=>{throw Error('offline')})).toBeNull();
+  }
+  for(const room of ['invalid','__proto__','constructor','ai09'])expect(await loadLessonVideo(room,authorized)).toBeNull();
+  expect(calls).toHaveLength(8);
  });
  it('uses verified provider connection and approved matching campaign, not local clicks',async()=>{
   expect(await getCityGameAccess(fake(approved,connected))).toBe('active');

@@ -61,13 +61,10 @@ export default async function handler(req,res){
   if(typeof data.lesson!=='string'||!/^ai0[1-8]$/.test(data.lesson))return reply(404,{error:'Kelas tidak ditemukan.'});
   const access=await verifyMember(secret);
   if(access!=='approved')return reply(access==='unavailable'?503:403,{error:'Akses kelas belum tersedia.'});
-  // Real course IDs are server-only; keep the paid gate and the other examples intact.
-  if(data.lesson==='ai01'||data.lesson==='ai02'||data.lesson==='ai03'||data.lesson==='ai04'||data.lesson==='ai05'){
-   const video=String(({ai01:process.env.CLASS_AI_01_VIDEO,ai02:process.env.CLASS_AI_02_VIDEO,ai03:process.env.CLASS_AI_03_VIDEO,ai04:process.env.CLASS_AI_04_VIDEO,ai05:process.env.CLASS_AI_05_VIDEO}[data.lesson])??'').trim();
-   if(!/^[A-Za-z0-9_-]{11}$/.test(video)||video==='2s5dapDuZSg')return reply(503,{error:'Materi kelas belum tersedia.'});
-   return reply(200,{example:false,video});
-  }
-  return reply(200,{example:true,video:'2s5dapDuZSg'});
+  // All eight real course IDs are server-only and gated by verified paid access.
+  const video=String(({ai01:process.env.CLASS_AI_01_VIDEO,ai02:process.env.CLASS_AI_02_VIDEO,ai03:process.env.CLASS_AI_03_VIDEO,ai04:process.env.CLASS_AI_04_VIDEO,ai05:process.env.CLASS_AI_05_VIDEO,ai06:process.env.CLASS_AI_06_VIDEO,ai07:process.env.CLASS_AI_07_VIDEO,ai08:process.env.CLASS_AI_08_VIDEO}[data.lesson])??'').trim();
+  if(!/^[A-Za-z0-9_-]{11}$/.test(video)||video==='2s5dapDuZSg')return reply(503,{error:'Materi kelas belum tersedia.'});
+  return reply(200,{example:false,video});
  }
  if(op.startsWith('contest-guest-'))return contestGuestCheckout(req,res,{op,data,ip,key,url,cap});
  if(op==='affiliate'&&data.view==='checkout-profile'&&

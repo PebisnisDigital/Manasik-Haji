@@ -198,60 +198,36 @@ test('guest checkout has its own invoice-only cookie, no member access or accoun
  const bad=await request('contest-guest-checkout',synthetic,[{failure:'review'}]);assert.equal(bad.status,409);assert.equal(bad.headers['Set-Cookie'],undefined);
 });
 
-test('member lessons require a single verified paid session, including after an in-place upgrade',async()=>{
+test('all eight member lessons require a single verified paid session, including after an in-place upgrade',async()=>{
  const cookie='manasik_registration='+secret;
- const prior=process.env.CLASS_AI_01_VIDEO,prior2=process.env.CLASS_AI_02_VIDEO,prior3=process.env.CLASS_AI_03_VIDEO,prior4=process.env.CLASS_AI_04_VIDEO,prior5=process.env.CLASS_AI_05_VIDEO;
- const testID='Test123Ab_c',testID2='Test456Ab_c',testID3='Test789Ab_c',testID4='Test987Ab_c',testID5='TestABCDe_f';process.env.CLASS_AI_01_VIDEO=testID;process.env.CLASS_AI_02_VIDEO=testID2;process.env.CLASS_AI_03_VIDEO=testID3;process.env.CLASS_AI_04_VIDEO=testID4;process.env.CLASS_AI_05_VIDEO=testID5;
+ const ids=['Test123Ab_c','Test456Ab_c','Test789Ab_c','Test987Ab_c','TestABCDe_f','Test606Ab_c','Test707Ab_c','Test808Ab_c'];
+ const keys=ids.map((_,i)=>'CLASS_AI_0'+(i+1)+'_VIDEO');
+ const prior=keys.map(key=>process.env[key]);
+ keys.forEach((key,i)=>process.env[key]=ids[i]);
  try{
- const pending={...role,registration:{...role.registration,program:'hajj',status:'pending'}};
- const paid={...pending,memberAreaAccess:'paid',registration:{...pending.registration,status:'approved'}};
- for(const current of [role,pending,{...pending,memberAreaAccess:'paid'},{...paid,memberAreaAccess:'affiliate_only'},{...paid,registration:{...paid.registration,access_suspended:true}},paid]){
-  const r=await request('member-lesson',{lesson:'ai01',paid:true},[current],{cookie});
-  assert.equal(r.calls[0].body.op,'get');assert.equal(r.calls[0].body.secret,secret);
-  assert.equal(r.status,current===paid?200:403);
-  assert.equal(!!r.body.video,current===paid);assert.match(r.headers['Cache-Control'],/no-store/);
-  if(current===paid)assert.deepEqual(r.body,{example:false,video:testID});
- }
- for(const current of [role,pending,{...paid,memberAreaAccess:'affiliate_only'},{...paid,registration:{...paid.registration,access_suspended:true}},paid]){
-   const r=await request('member-lesson',{lesson:'ai02',paid:true},[current],{cookie});
-   assert.equal(r.status,current===paid?200:403);assert.equal(!!r.body.video,current===paid);
-   if(current===paid)assert.deepEqual(r.body,{example:false,video:testID2});
+  const pending={...role,registration:{...role.registration,program:'hajj',status:'pending'}};
+  const paid={...pending,memberAreaAccess:'paid',registration:{...pending.registration,status:'approved'}};
+  for(let i=0;i<ids.length;i++){
+   const lesson='ai0'+(i+1), key=keys[i];
+   for(const current of [role,pending,{...pending,memberAreaAccess:'paid'},{...paid,memberAreaAccess:'affiliate_only'},{...paid,registration:{...paid.registration,access_suspended:true}},paid]){
+    const r=await request('member-lesson',{lesson,paid:true},[current],{cookie});
+    assert.equal(r.calls[0].body.op,'get');assert.equal(r.calls[0].body.secret,secret);
+    assert.equal(r.status,current===paid?200:403);assert.equal(!!r.body.video,current===paid);
+    assert.match(r.headers['Cache-Control'],/no-store/);
+    if(current===paid)assert.deepEqual(r.body,{example:false,video:ids[i]});
+   }
+   for(const bad of [undefined,'https://bad.invalid','2s5dapDuZSg']){
+    if(bad===undefined)delete process.env[key];else process.env[key]=bad;
+    const unavailable=await request('member-lesson',{lesson},[paid],{cookie});
+    assert.equal(unavailable.status,503);assert.equal(unavailable.body.video,undefined);
+   }
+   process.env[key]=ids[i];
+   const unauthenticated=await request('member-lesson',{lesson},[]);
+   assert.equal(unauthenticated.status,403);assert.equal(unauthenticated.body.video,undefined);
+   assert.equal(unauthenticated.calls.length,0);assert.match(unauthenticated.headers['Cache-Control'],/no-store/);
   }
- for(const current of [role,pending,{...pending,memberAreaAccess:'paid'},{...paid,memberAreaAccess:'affiliate_only'},{...paid,registration:{...paid.registration,access_suspended:true}},paid]){
-   const r=await request('member-lesson',{lesson:'ai03',paid:true},[current],{cookie});
-   assert.equal(r.status,current===paid?200:403);assert.equal(!!r.body.video,current===paid);assert.match(r.headers['Cache-Control'],/no-store/);
-   if(current===paid)assert.deepEqual(r.body,{example:false,video:testID3});
-  }
- for(const current of [role,pending,{...pending,memberAreaAccess:'paid'},{...paid,memberAreaAccess:'affiliate_only'},{...paid,registration:{...paid.registration,access_suspended:true}},paid]){
-   const r=await request('member-lesson',{lesson:'ai04',paid:true},[current],{cookie});
-   assert.equal(r.status,current===paid?200:403);assert.equal(!!r.body.video,current===paid);assert.match(r.headers['Cache-Control'],/no-store/);
-   if(current===paid)assert.deepEqual(r.body,{example:false,video:testID4});
-  }
- for(const current of [role,pending,{...pending,memberAreaAccess:'paid'},{...paid,memberAreaAccess:'affiliate_only'},{...paid,registration:{...paid.registration,access_suspended:true}},paid]){
-   const r=await request('member-lesson',{lesson:'ai05',paid:true},[current],{cookie});
-   assert.equal(r.status,current===paid?200:403);assert.equal(!!r.body.video,current===paid);assert.match(r.headers['Cache-Control'],/no-store/);
-   if(current===paid)assert.deepEqual(r.body,{example:false,video:testID5});
-  }
- for(let n=6;n<=8;n++)assert.deepEqual((await request('member-lesson',{lesson:'ai0'+n},[paid],{cookie})).body,{example:true,video:'2s5dapDuZSg'});
- for(const bad of [undefined,'https://bad.invalid','2s5dapDuZSg']){
-  if(bad===undefined)delete process.env.CLASS_AI_01_VIDEO;else process.env.CLASS_AI_01_VIDEO=bad;
-  const unavailable=await request('member-lesson',{lesson:'ai01'},[paid],{cookie});
-  assert.equal(unavailable.status,503);assert.equal(unavailable.body.video,undefined);
-  if(bad===undefined)delete process.env.CLASS_AI_02_VIDEO;else process.env.CLASS_AI_02_VIDEO=bad;
-  const unavailable2=await request('member-lesson',{lesson:'ai02'},[paid],{cookie});
-  assert.equal(unavailable2.status,503);assert.equal(unavailable2.body.video,undefined);
-  if(bad===undefined)delete process.env.CLASS_AI_03_VIDEO;else process.env.CLASS_AI_03_VIDEO=bad;
-  const unavailable3=await request('member-lesson',{lesson:'ai03'},[paid],{cookie});
-  assert.equal(unavailable3.status,503);assert.equal(unavailable3.body.video,undefined);
-  if(bad===undefined)delete process.env.CLASS_AI_04_VIDEO;else process.env.CLASS_AI_04_VIDEO=bad;
-  const unavailable4=await request('member-lesson',{lesson:'ai04'},[paid],{cookie});
-  assert.equal(unavailable4.status,503);assert.equal(unavailable4.body.video,undefined);
-  if(bad===undefined)delete process.env.CLASS_AI_05_VIDEO;else process.env.CLASS_AI_05_VIDEO=bad;
-  const unavailable5=await request('member-lesson',{lesson:'ai05'},[paid],{cookie});
-  assert.equal(unavailable5.status,503);assert.equal(unavailable5.body.video,undefined);
- }
- assert.equal((await request('member-lesson',{lesson:'ai09'},[],{cookie})).status,404);
- }finally{if(prior===undefined)delete process.env.CLASS_AI_01_VIDEO;else process.env.CLASS_AI_01_VIDEO=prior;if(prior2===undefined)delete process.env.CLASS_AI_02_VIDEO;else process.env.CLASS_AI_02_VIDEO=prior2;if(prior3===undefined)delete process.env.CLASS_AI_03_VIDEO;else process.env.CLASS_AI_03_VIDEO=prior3;if(prior4===undefined)delete process.env.CLASS_AI_04_VIDEO;else process.env.CLASS_AI_04_VIDEO=prior4;if(prior5===undefined)delete process.env.CLASS_AI_05_VIDEO;else process.env.CLASS_AI_05_VIDEO=prior5;}
+  assert.equal((await request('member-lesson',{lesson:'ai09'},[],{cookie})).status,404);
+ }finally{keys.forEach((key,i)=>{if(prior[i]===undefined)delete process.env[key];else process.env[key]=prior[i];});}
 });
 test('member operations reject another owner selector and duplicate or absent cookies before RPC',async()=>{
  const cookie='manasik_registration='+secret;
