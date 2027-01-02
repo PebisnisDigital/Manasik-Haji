@@ -242,7 +242,7 @@ export default async function handler(req,res){
    let session;
    try{session=await repliz('/whatsapp/session?'+new URLSearchParams({token:pending.token}));}
    catch(e){if(e.status===404){clearWaReconnect(res);return reply(200,{status:'none',expired:true});}throw e;}
-   if(session.isConnected!==true)return reply(200,{status:'pending',platform:'whatsapp',qrcode:normalizeWaQr(session.qrcode)});
+   if(session.isConnected!==true){const qr=normalizeWaQr(session.qrcode);return reply(200,{status:'pending',platform:'whatsapp',qrcode:qr,...(!qr?{qrPendingReason:session.qrcode?'unsupported_format':'not_ready'}:{})});}
    const scan=normalizeWaIdentity(session.generatedId);
    if(!scan&&['missing','empty'].includes(identityShape(session.generatedId)))return reply(200,{status:'pending',platform:'whatsapp',scanned:true,identityPending:true});
    if(scan!==a.identity){clearWaReconnect(res);throw new Err(409,'Nomor yang dipindai berbeda dari akun lama. Lepaskan perangkat yang baru dipindai, lalu gunakan nomor yang sama.','wa-reconnect-scan');}
@@ -271,7 +271,7 @@ export default async function handler(req,res){
    const pending=await rpc(secret,'wa_get',{platform:'whatsapp'});if(pending.status==='none')return reply(200,{status:'none',expired:true});const token=pending.token;
    let session;try{session=await repliz('/whatsapp/session?'+new URLSearchParams({token}));}catch(e){if(e.status===404){await rpc(secret,'wa_expire',{platform:'whatsapp',token});return reply(200,{status:'none',expired:true});}throw e;}
    if(pending.expired){if(session.isConnected===false){await rpc(secret,'wa_expire',{platform:'whatsapp',token});return reply(200,{status:'none',expired:true});}if(!pending.scan_grace)return reply(200,{status:'pending',expired:true,platform:'whatsapp',scanned:true});}
-   if(session.isConnected!==true){const qr=normalizeWaQr(session.qrcode);if(session.qrcode&&!qr)console.warn('AUTOJUALAN WA QR invalid format');return reply(200,{status:'pending',platform:'whatsapp',qrcode:qr});}
+   if(session.isConnected!==true){const qr=normalizeWaQr(session.qrcode);if(session.qrcode&&!qr)console.warn('AUTOJUALAN WA QR invalid format');return reply(200,{status:'pending',platform:'whatsapp',qrcode:qr,...(!qr?{qrPendingReason:session.qrcode?'unsupported_format':'not_ready'}:{})});}
    const identity=normalizeWaIdentity(session.generatedId);
    if(!identity){const shape=identityShape(session.generatedId);console.warn('AUTOJUALAN WA identity not ready',shape);if(shape==='empty'||shape==='missing')return reply(200,{status:'pending',platform:'whatsapp',scanned:true,identityPending:true});throw new Err(502,'QR sudah dipindai, tetapi format identitas dari Repliz belum dikenali. Hubungi support.','wa-identity');}
    console.info('AUTOJUALAN WA scan verified',identityShape(session.generatedId));
