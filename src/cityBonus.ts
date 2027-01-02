@@ -6,7 +6,7 @@ import './cityBonusVideo.css';
 import {lessonPreviews,libraryPreviews,type Preview,type CityBonusRoom} from './area/catalog.ts';
 export * from './area/catalog.ts';
 import {libraryFrontCover} from './cityLibraryCovers.ts';
-import {resolveLibraryDownload,openLibraryDownload} from './cityLibraryDownload.ts';
+import {resolveLibraryDownload,openLibraryDownload,setLibraryDownloads} from './cityLibraryDownload.ts';
 
 const EXAMPLE_VIDEO_ID = '2s5dapDuZSg';
 export type LessonVideo={embed:string;watch:string;example:boolean};
@@ -68,7 +68,7 @@ function ebookDetail(preview:typeof libraryPreviews[number],back:()=>void){
  const card=el('article');card.className='city-ebook-detail';card.dataset.ebook=preview.id;
  const backButton=el('button','Lihat koleksi');backButton.type='button';backButton.className='city-ebook-back';backButton.onclick=back;
  const available=!!resolveLibraryDownload(preview.id);
- const download=el('button',available?'Download':preview.reference?'Unduhan belum tersedia':'Unduh e-book');download.type='button';download.className='primary';download.disabled=!available;if(available)download.onclick=()=>{openLibraryDownload(preview.id);};
+ const download=el('button',available?'Download':preview.reference?'Unduhan belum tersedia':'Unduh e-book');download.type='button';download.className='primary';download.disabled=!available;if(available)download.onclick=()=>{if(!openLibraryDownload(preview.id)){download.disabled=true;download.textContent='Link belum tersedia. Coba buka kembali.';}};
  card.append(backButton,ebookImage(preview),el('h3',preview.title));
  if(preview.reference){if(preview.credit)card.append(el('p','Sumber: '+preview.credit));card.append(el('p',available?'Unduhan PDF khusus member. Pertahankan atribusi penulis.':'Referensi bacaan, bukan bonus unduhan. Izin distribusi belum tersedia.'));}
  else if(!available)card.append(el('p','Link unduhan menyusul.'));
@@ -128,11 +128,12 @@ export function openCityBonus(host:HTMLElement,roomId:CityBonusRoom,ebookId?:str
   try{
    const response=await fetch('/api/registration',{credentials:'same-origin',cache:'no-store',signal:timeoutSignal(10000)});
    if(!response.ok)throw Error('Session unavailable');
-   member=verifiedBonusMember(await response.json());
+   const data=await response.json();member=verifiedBonusMember(data);
+   if(roomId==='library')setLibraryDownloads(member&&data.memberAreaAccess==='paid'?data.libraryDownloads:null);
   }catch{if(current()){status.textContent='Akses belum dapat diperiksa. Coba lagi.';retry.hidden=false;}return;}
   if(!current())return;
   if(!member){status.textContent='Akses member aktif diperlukan. Masuk dengan Magic Link pribadi.';retry.hidden=false;return;}
-  if(roomId==='library'){status.textContent='27 e-book siap diunduh khusus member AUTOJUALAN lunas.';renderEbooks(content,ebookId);return;}
+  if(roomId==='library'){if(!resolveLibraryDownload('whatsapp')){status.textContent='Link e-book belum tersedia. Coba lagi.';retry.hidden=false;return;}status.textContent='27 e-book siap diunduh langsung dari Google Drive.';renderEbooks(content,ebookId);return;}
   if(roomId!=='manasik'){
    if(!Object.hasOwn(lessonPreviews,roomId)){status.textContent='Ruang bonus tidak tersedia.';return;}
    const video=await loadLessonVideo(roomId);

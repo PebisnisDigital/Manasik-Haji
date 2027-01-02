@@ -2,6 +2,7 @@ import {memberProfile} from '../../server/member-profile.mjs';
 import {verifyMember} from '../../server/member-session.js';
 import {adminConnection} from '../../server/admin-connection.mjs';
 import {libraryDownload} from '../../server/library-download.mjs';
+import {paidLibraryDownloads} from '../../server/library-drive-links.mjs';
 import {adminMemberEntry} from '../../server/admin-member-entry.mjs';
 import {appOrigin,memberAccessUrl} from '../../server/autojualanDomain.js';
 import {handleQr,QrisError} from '../../server/buatqris.mjs';
@@ -173,6 +174,10 @@ export default async function handler(req,res){
  else if(op==='lookup'&&result.lookup==='new'){res.setHeader('Set-Cookie','manasik_registration=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0');}
  if(qrisOp)result.qris=qris;else if((op==='get'||op==='lookup'&&result.lookup==='verified')&&result.registration?.status==='pending' ){try{result.qris=await handleQr('get',activeSecret);}catch{}}
  if(sessionCheck)result.sessionCheck=result.registration?'recognized':'unrecognized';
+ // Member area already checked the cookie and role; downloads then go straight to Drive.
+ delete result.libraryDownloads;
+ if(op==='get'&&!sessionCheck){const links=paidLibraryDownloads(result,sessionCookies);if(links)result.libraryDownloads=links;}
+
  return reply(200,result);
  }catch(err){if(err instanceof QrisError)return reply(err.code==='rate_limited'?429:503,{error:err.message,code:err.code});console.warn('Registration request failed',{operation:op});return reply(503,{error:'Layanan pendaftaran belum tersambung.'});}
 }

@@ -10,3 +10,33 @@ test('Vercel route metadata does not interfere with a valid download selector',a
 
 test('private storage redirects only to the exact signed object after gateway authorization',async()=>{const res=rec();const signed='https://test.invalid/storage/v1/object/sign/autojualan-library-private/ref-21.pdf?token=private-token&download=Book.pdf';await libraryDownload(req('ref-21'),res,{env,ip:'test',fetcher:async(url,options)=>{assert.equal(url,'https://test.invalid/functions/v1/autojualan-library-private');assert.equal(JSON.parse(options.body).book,'ref-21');return Response.json({url:signed});}});assert.equal(res.code,302);assert.equal(res.headers.Location,signed);assert.match(res.headers['Cache-Control'],/no-store/);});
 test('storage refuses unpaid access and untrusted download redirects',async()=>{for(const fixture of [{status:403,url:null},{status:200,url:'https://evil.invalid/storage/v1/object/sign/autojualan-library-private/ref-21.pdf?token=x&download=x'},{status:200,url:'https://test.invalid/storage/v1/object/sign/autojualan-library-private/ref-20.pdf?token=x&download=x'}]){const res=rec();await libraryDownload(req('ref-21'),res,{env,ip:'test',fetcher:async()=>Response.json({url:fixture.url},{status:fixture.status})});assert.ok([403,503].includes(res.code));assert.equal(res.headers.Location,undefined);}});
+
+import {paidLibraryDownloads} from './library-drive-links.mjs';
+import handler from '../api/registration/index.js';
+const bookKeys=['whatsapp','passive-income',...Array.from({length:25},(_,i)=>'ref-'+String(i+1).padStart(2,'0'))];
+const syntheticLinks=Object.fromEntries(bookKeys.map((id,i)=>[id,'https://drive.google.com/uc?export=download&id=SYNTHETIC_BOOK_'+i]));
+const paid={memberAreaAccess:'paid',registration:{status:'approved',access_suspended:false,program:'hajj'}};
+const session=['manasik_registration='+'a'.repeat(64)];
+test('paid session gets each unique direct Drive download, nonpaid or ambiguous sessions never do',()=>{
+ const e={LIBRARY_DRIVE_DOWNLOADS:JSON.stringify(syntheticLinks)};
+ assert.deepEqual(paidLibraryDownloads(paid,session,e),syntheticLinks);
+ assert.deepEqual(paidLibraryDownloads({...paid,registration:{...paid.registration,program:'umrah'}},session,e),syntheticLinks);
+ for(const result of [{registration:null},{memberAreaAccess:'admin',registration:null},{...paid,memberAreaAccess:'affiliate_only'},{...paid,registration:{...paid.registration,status:'pending'}},{...paid,registration:{...paid.registration,status:'reported'}},{...paid,registration:{...paid.registration,program:'affiliate_only'}},{...paid,registration:{...paid.registration,access_suspended:true}}])
+   assert.equal(paidLibraryDownloads(result,session,e),null);
+ for(const cookies of [[],['manasik_registration=invalid'],[...session,...session]])assert.equal(paidLibraryDownloads(paid,cookies,e),null);
+ for(const invalid of [{...syntheticLinks,whatsapp:syntheticLinks['ref-01']},{...syntheticLinks,whatsapp:'https://evil.test/uc?export=download&id=SYNTHETIC_BOOK'},{...syntheticLinks,extra:syntheticLinks.whatsapp},{...syntheticLinks,whatsapp:undefined}])
+   assert.equal(paidLibraryDownloads(paid,session,{LIBRARY_DRIVE_DOWNLOADS:JSON.stringify(invalid)}),null);
+});
+test('actual GET registration response exposes links only with verified paid session and no-cache',async()=>{
+ const prev=globalThis.fetch,prior={...process.env};
+ Object.assign(process.env,env,{LIBRARY_DRIVE_DOWNLOADS:JSON.stringify(syntheticLinks)});
+ try{
+  for(const [fixture,cookie,expectLinks] of [[paid,session[0],true],[{...paid,memberAreaAccess:'affiliate_only'},session[0],false],[{...paid,registration:{...paid.registration,access_suspended:true}},session[0],false],[paid,'',false],[paid,session[0]+'; '+session[0],false]]){
+   globalThis.fetch=async()=>Response.json({...fixture,libraryDownloads:{bad:'do not leak'}});
+   const res=rec();await handler({method:'GET',url:'/api/registration',headers:{cookie,host:'autojualan.biz.id'}},res);
+   assert.equal(res.code,200);
+   assert.equal(res.headers['Cache-Control'],'no-store');
+   assert.deepEqual(res.body.libraryDownloads,expectLinks?syntheticLinks:undefined);
+  }
+ }finally{globalThis.fetch=prev;for(const k of Object.keys(process.env))if(!(k in prior))delete process.env[k];Object.assign(process.env,prior);}
+});

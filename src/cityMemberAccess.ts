@@ -1,4 +1,5 @@
 import {timeoutSignal} from './requestTimeout.ts';
+import {setLibraryDownloads} from './cityLibraryDownload.ts';
 import type {CityWorld} from './cityEngine.ts';
 export type CityPaidMember={program:'hajj'|'umrah';avatar:'male'|'female';id:string};
 export type CityAffiliateMember={id:string;avatar:'male'|'female';program:'affiliate_only'};
@@ -37,8 +38,10 @@ export function parseCityAccess(value:unknown):CityAccess{
 export async function checkCityAccess(fetcher:typeof fetch=fetch):Promise<CityAccess>{
  try{
   const response=await fetcher('/api/registration',{credentials:'same-origin',cache:'no-store',signal:timeoutSignal(10000)});
-  if(response.status===401||response.status===403)return {status:'denied'};
+  if(response.status===401||response.status===403){setLibraryDownloads(null);return {status:'denied'};}
   if(!response.ok)return {status:'unavailable'};
-  return parseCityAccess(await response.json());
+  const data=await response.json(),access=parseCityAccess(data);
+  if(access.status!=='unavailable')setLibraryDownloads(access.status==='approved'?data.libraryDownloads:null);
+  return access;
  }catch{return {status:'unavailable'};}
 }

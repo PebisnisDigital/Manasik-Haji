@@ -4,6 +4,7 @@ initMemberInstall();
 import {mountPushNotice,openPushSettings} from './push.ts';
 import {registerInstalledMember} from '../publicApp.ts';
 import { parseCityAccess, checkCityAccess } from '../cityMemberAccess.ts';
+import { setLibraryDownloads } from '../cityLibraryDownload.ts';
 import { requestProfile, renderProfile, showRegistration, type Profile } from './profile.ts';
 import {
   affiliate,
@@ -289,6 +290,7 @@ async function boot() {
   try {
     const d = await request('/api/registration');
     const access = parseCityAccess(d);
+    setLibraryDownloads(access.status === 'approved' ? d.libraryDownloads : null);
     if (access.status === 'unavailable') throw Error('Sesi belum bisa diperiksa.');
     if (access.status !== 'approved' && access.status !== 'affiliate_only') {
       location.replace('/member-area?access=1');

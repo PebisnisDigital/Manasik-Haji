@@ -1,5 +1,6 @@
 import { lessonPreviews, libraryPreviews } from './catalog.ts';
 import { libraryFrontCover } from '../cityLibraryCovers.ts';
+import { openLibraryDownload } from '../cityLibraryDownload.ts';
 import { esc, icon, locked, modal, request, errorText, type State } from './shared.ts';
 
 export function show(host: HTMLElement, page: string, { session }: State) {
@@ -41,8 +42,7 @@ export function show(host: HTMLElement, page: string, { session }: State) {
       btn.setAttribute('aria-busy', 'true');
       try {
         if (books) {
-          const { openLibraryDownload } = await import('../cityLibraryDownload.ts');
-          if (!openLibraryDownload(item.id)) throw Error('Unduhan belum tersedia.');
+          if (!openLibraryDownload(item.id)) throw Error('Link e-book belum tersedia. Muat ulang halaman lalu coba lagi.');
         } else {
           const lesson = await request('/api/registration/member-lesson', { lesson: item.id });
           if (!host.isConnected) return;
