@@ -322,16 +322,22 @@ async function boot() {
       reminder = true;
     }
     window.addEventListener('hashchange', () => void navigate());
-    document.addEventListener('visibilitychange', async () => {
-      if (document.hidden) return;
-      const current = await checkCityAccess();
-      if (current.status === 'unavailable') {
-        toast('Sesi belum bisa diperiksa. Cek koneksi.');
-        return;
-      }
-      if (current.status !== access.status || !('member' in current) || session.id !== current.member.id)
-        location.reload();
-    });
+    let checkingAccess=false;
+    async function refreshMemberAccess(quiet=false){
+      if(document.hidden||checkingAccess)return;
+      checkingAccess=true;
+      try{
+        const current=await checkCityAccess();
+        if(current.status==='unavailable'){
+          if(!quiet)toast('Sesi belum bisa diperiksa. Cek koneksi.');
+          return;
+        }
+        if(current.status!==access.status||!('member' in current)||session.id!==current.member.id)location.reload();
+      }finally{checkingAccess=false;}
+    }
+    document.addEventListener('visibilitychange',()=>void refreshMemberAccess());
+    window.addEventListener('pageshow',event=>{if(event.persisted)void refreshMemberAccess();});
+    if(!session.paid)window.setInterval(()=>void refreshMemberAccess(true),60000);
     await navigate(false);
     if (activation && ['1', 'threads', 'whatsapp', 'instagram'].includes(activation) && session.paid)
       await openFeature(['whatsapp', 'threads', 'instagram'].includes(activation) ? activation : 'threads');

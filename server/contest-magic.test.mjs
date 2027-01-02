@@ -7,9 +7,9 @@ const synthetic={name:'Uji Internal',phone:'081234567890',email:'uji@example.inv
 const role={registration:{id:'HJ-ABCDEF123456',name:'Uji Internal',program:'affiliate_only',status:'affiliate_only',access_suspended:false},memberAreaAccess:'affiliate_only',contestRegistration:{status:'registered',product:'contest_50juta'}};
 async function request(path,body,responses,opts={}){
  const previous=globalThis.fetch,env={...process.env};Object.assign(process.env,{AUTOJUALAN_CONTEST_DIRECT_SIGNUP_ENABLED:'1',VITE_SUPABASE_URL:'https://db.invalid',VITE_SUPABASE_PUBLISHABLE_KEY:'synthetic',HAJJI_TICKET_GATEWAY:'c'.repeat(64)});
- const calls=[];globalThis.fetch=async(url,req)=>{calls.push({url,body:JSON.parse(req.body)});const value=responses.shift();assert.ok(value,'Unexpected network');return {ok:true,status:200,json:async()=>value};};
+ const calls=[];globalThis.fetch=async(url,req)=>{calls.push({url,body:JSON.parse(req.body)});const value=responses.shift();assert.notEqual(value,undefined,'Unexpected network');return {ok:true,status:200,json:async()=>value};};
  let result={headers:{}};const res={setHeader:(k,v)=>result.headers[k]=v,status:n=>{result.status=n;return res;},json:d=>{result.body=d;return res;}};
- try{await handler({url:'/api/registration/'+path,method:'POST',headers:{host:'autojualan.biz.id',origin,'content-type':'application/json',...opts},body},res);assert.equal(responses.length,0);return {...result,calls};}
+ try{const {method='POST',...headers}=opts;await handler({url:'/api/registration/'+path,method,headers:{host:'autojualan.biz.id',origin,'content-type':'application/json',...headers},body},res);assert.equal(responses.length,0);return {...result,calls};}
  finally{globalThis.fetch=previous;for(const k of Object.keys(process.env))if(!(k in env))delete process.env[k];Object.assign(process.env,env);}
 }
 test('new free signup sets a scoped HttpOnly cookie but never exposes magic token in JSON',async()=>{
@@ -281,4 +281,21 @@ test('member cannot submit a payout even with an authenticated session',async()=
    await handler({url:'/api/registration?session-check=1',method:'GET',headers:{host:'autojualan.biz.id',cookie}},res);assert.equal(status,200);assert.deepEqual(body,{registration:null,sessionCheck:reason});
   }
  }finally{globalThis.fetch=old;for(const k of Object.keys(process.env))if(!(k in env))delete process.env[k];Object.assign(process.env,env);}
+});
+
+test('existing browser receives a new HttpOnly session only after its actual admin-approved upgrade',async()=>{
+ const fresh='f'.repeat(64),paid={registration:{...role.registration,program:'hajj',status:'approved'},memberAreaAccess:'paid',secret:fresh};
+ const r=await request('',undefined,[{registration:null},paid],{method:'GET',cookie:'manasik_registration='+secret});
+ assert.equal(r.status,200);assert.equal(r.body.memberAreaAccess,'paid');assert.equal(r.body.registration.id,role.registration.id);
+ assert.equal(r.body.secret,undefined);assert.ok(r.headers['Set-Cookie'].startsWith('manasik_registration='+fresh+'; HttpOnly; Secure;'));
+ assert.match(r.calls[1].url,/autojualan_contest_admin_upgrade_resume$/);assert.deepEqual(Object.keys(r.calls[1].body).sort(),['k','secret']);assert.equal(r.calls[1].body.secret,secret);
+});
+test('no member credential is created for anonymous, duplicate, denied or nonpaid upgrade response',async()=>{
+ for(const headers of [{},{cookie:'manasik_registration='+secret+'; manasik_registration='+token}]){
+  const r=await request('',undefined,[{registration:null}],{method:'GET',...headers});assert.equal(r.headers['Set-Cookie'],undefined);assert.equal(r.calls.length,1);
+ }
+ const denied=await request('',undefined,[{registration:null},null],{method:'GET',cookie:'manasik_registration='+secret});
+ assert.equal(denied.headers['Set-Cookie'],undefined);assert.equal(denied.body.registration,null);
+ const invalid=await request('',undefined,[{registration:null},{...role,secret:token}],{method:'GET',cookie:'manasik_registration='+secret});
+ assert.equal(invalid.status,503);assert.equal(invalid.headers['Set-Cookie'],undefined);
 });

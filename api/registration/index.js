@@ -137,7 +137,19 @@ export default async function handler(req,res){
  try{
  const qrisOp=op==='qris-create'||op==='qris-check';const qris=qrisOp?await handleQr(op,secret):null;
  const response=await fetch(url+'/rest/v1/rpc/hajji_ticket_gateway',{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify({k:cap,op:qrisOp?'get':op,secret,ip,data}),signal:AbortSignal.timeout(7000)});
- const result=await response.json();
+ let result=await response.json();
+ if(response.ok&&op==='get'&&!result?.registration&&!result?.memberAreaAccess&&sessionCookies.length===1&&/^[a-f0-9]{64}$/.test(secret)){
+  // A valid, still-active free browser session can be exchanged only for an
+  // explicitly paid admin upgrade of that exact account. No contact lookup.
+  const upgraded=await fetch(url+'/rest/v1/rpc/autojualan_contest_admin_upgrade_resume',{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify({k:cap,secret}),signal:AbortSignal.timeout(7000)});
+  if(!upgraded.ok)return reply(503,{error:'Sesi upgrade belum dapat diperiksa. Coba lagi.'});
+  const next=await upgraded.json();
+  if(next!==null){
+   const r=next?.registration;
+   if(next?.memberAreaAccess!=='paid'||r?.status!=='approved'||r.access_suspended!==false||!['hajj','umrah'].includes(r.program)||!/^HJ-[A-F0-9]{12}$/.test(r.id??'')||!/^([a-f0-9]{64})$/.test(next.secret??'')||next.secret===secret)return reply(503,{error:'Sesi upgrade belum dapat diperiksa.'});
+   result=next;
+  }
+ }
  if(!response.ok){
   if(response.status===403&&['Menu ini khusus member berbayar.','Akses affiliate tidak aktif.'].includes(result.message))return reply(403,{error:result.message});
   return reply(response.status===403?503:400,{error:response.status>=500||response.status===403?'Layanan belum tersedia.':String(result.message??'Permintaan gagal.').slice(0,180)});

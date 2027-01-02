@@ -224,6 +224,7 @@ export function mountReferralAdmin(onDashboard?:(snapshot?:AffiliateDashboardSna
  #referrals .contestAdminCell small{color:var(--admin-muted);font-size:12px;line-height:1.35}
  #referrals .contestStatusChip{padding:4px 8px;border-radius:20px;width:fit-content;font-size:10px;font-weight:800;line-height:1.2;background:#323232;color:#e2e2e2}
  #referrals .contestStatusChip[data-state=active]{background:#1a3b2b;color:#9ae3b5}
+ #referrals .contestUpgradeButton{width:100%;min-height:40px;font-size:12px;font-weight:800;padding:8px 4px;border-color:#ffea00;color:#ffea00;border-radius:9px}
  #referrals .contestManageButton{background:#ffea00!important;border-color:#ffea00!important;color:#111!important;font-size:12px;font-weight:800;min-height:40px;padding:9px 12px;border-radius:9px;width:100%}
  .hajjiAdmin dialog.contestManageDialog{max-height:calc(100dvh - 26px);width:min(520px,94vw);padding:19px;background:var(--admin-surface,#171717);color:#fff;border:1px solid #555;overflow:auto}
  .contestManageDialog .contestDialogHead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
@@ -342,6 +343,58 @@ export function mountReferralAdmin(onDashboard?:(snapshot?:AffiliateDashboardSna
    finally{busy=false;submit.disabled=false;}
   };
  }
+
+ function openContestUpgrade(m:Member){
+  if(!active||!contestMode||m.affiliate_type!=='contest'||!m.active)return;
+  const d=openContestDialog('Upgrade AUTOJUALAN'),identity=node('section');identity.className='contestManageIdentity';
+  identity.append(node('strong',m.name),node('span',m.email??'—'),node('span',m.phone??'—'),node('small','ID '+m.id));d.append(identity);
+  d.append(node('p','Catat pembayaran yang sudah diterima. Akun yang sama menjadi premium; kode, jaringan dan saldo affiliate tetap tersimpan.'));
+  const form=node('form');form.className='contestManageForm';d.append(form);
+  const couponLabel=node('label','Kode kupon / affiliate'),coupon=node('input');coupon.maxLength=30;coupon.autocomplete='off';coupon.value=m.coupon_code||'MAUCUAN';couponLabel.append(coupon);
+  const apply=contestButton('Hitung ulang',()=>void quote());
+  const summary=node('section');summary.className='contestManageDetails';summary.setAttribute('aria-live','polite');
+  const bankLabel=node('label','Rekening penerima transfer'),bank=node('select');bank.required=true;bankLabel.append(bank);
+  const referenceLabel=node('label','Referensi transaksi bank'),reference=node('input');reference.required=true;reference.minLength=4;reference.maxLength=120;reference.autocomplete='off';reference.placeholder='Nomor referensi dari mutasi';referenceLabel.append(reference);
+  const confirmLabel=node('label'),confirmed=node('input');confirmed.type='checkbox';confirmed.required=true;confirmLabel.className='check';confirmLabel.append(confirmed,node('span','Saya sudah mencocokkan pembayaran masuk dan nominalnya.'));
+  const msg=node('p');msg.className='muted';msg.setAttribute('role','status');
+  const submit=node('button','ACC & UPGRADE');submit.type='submit';submit.className='primary';submit.disabled=true;
+  const controls=node('div');controls.className='contestDialogActions';controls.append(submit,contestButton('Batal',closeContestDialog));
+  form.append(couponLabel,apply,summary,bankLabel,referenceLabel,confirmLabel,msg,controls);
+  type Quote={ok:boolean;id:string;updated_at:string;existing_invoice:boolean;code:string;amount:number;discount:number;commission:number;self_commission:number;referrer_name?:string;bank_label?:string;bank_options:{id:string;bank:string;account:string;holder:string}[]};
+  let current:Quote|null=null,busy=false,seq=0;
+  const normalized=()=>coupon.value.trim().toUpperCase();
+  const ready=()=>{submit.disabled=busy||!current||(!current.existing_invoice&&current.code!==normalized())||(!current.existing_invoice&&!bank.value)||!confirmed.checked||reference.value.trim().length<4;};
+  const detail=(label:string,value:string)=>{const row=node('div');row.append(node('dt',label),node('dd',value));return row;};
+  async function quote(){
+   if(busy||!active||contestDialog!==d)return;const key=++seq;current=null;confirmed.checked=false;ready();apply.disabled=true;msg.textContent='Memeriksa nominal dan komisi…';
+   try{
+    const q=await rest<Quote>('rpc/autojualan_contest_upgrade_admin',{auth:true,method:'POST',body:{op:'quote',data:{id:m.id,coupon:normalized()}}});
+    if(contestDialog!==d||!active||key!==seq)return;
+    if(q.ok!==true||q.id!==m.id||typeof q.updated_at!=='string'||![q.amount,q.discount,q.commission,q.self_commission].every(v=>Number.isSafeInteger(v)&&v>=0)||q.amount<1000)throw Error('Nominal belum terkonfirmasi.');
+    current=q;coupon.value=q.code;coupon.readOnly=q.existing_invoice;apply.hidden=q.existing_invoice;
+    bankLabel.hidden=q.existing_invoice;bank.required=!q.existing_invoice;bank.replaceChildren();
+    if(!q.existing_invoice){for(const option of q.bank_options??[])bank.add(new Option(option.bank+' · '+option.account+' · '+option.holder,option.id));if(bank.options.length>1){bank.add(new Option('Pilih rekening',''),0);bank.value='';}}
+    summary.replaceChildren(detail('Total dibayar',money(q.amount)),detail('Potongan',money(q.discount)),detail('Komisi affiliate'+(q.referrer_name?' · '+q.referrer_name:''),money(q.commission)),detail('Komisi pembelian sendiri',money(q.self_commission)));
+    msg.textContent=q.existing_invoice?'Tagihan sebelumnya digunakan. Nominal, kupon dan komisi tidak diubah.':'Pastikan nominal sesuai mutasi bank.';
+   }catch(err){if(contestDialog===d&&key===seq)msg.textContent=err instanceof Error?err.message:'Nominal belum tersedia.';}
+   finally{if(contestDialog===d&&key===seq){apply.disabled=false;ready();}}
+  }
+  coupon.oninput=()=>{if(current&&!current.existing_invoice&&normalized()!==current.code){current=null;confirmed.checked=false;msg.textContent='Klik Hitung ulang setelah mengubah kupon.';}ready();};
+  bank.onchange=()=>{confirmed.checked=false;ready();};reference.oninput=()=>{confirmed.checked=false;ready();};confirmed.onchange=ready;
+  form.onsubmit=async event=>{
+   event.preventDefault();if(!active||contestDialog!==d||busy||!current||submit.disabled)return;
+   const q=current;if(!confirmed.checked||!confirm('ACC pembayaran '+money(q.amount)+' untuk '+m.name+' dan upgrade ke AUTOJUALAN?'))return;
+   busy=true;ready();apply.disabled=true;msg.textContent='Mencatat pembayaran dan mengaktifkan akses…';
+   try{
+    const r=await rest<{ok:boolean;id:string;status:string;affiliate_type:string;amount:number}>('rpc/autojualan_contest_upgrade_admin',{auth:true,method:'POST',body:{op:'confirm',data:{id:m.id,coupon:q.code,amount:q.amount,discount:q.discount,commission:q.commission,self_commission:q.self_commission,updated_at:q.updated_at,bank_id:bank.value,bank_reference:reference.value.trim(),confirmed:true}}});
+    if(r.ok!==true||r.id!==m.id||r.status!=='approved'||r.affiliate_type!=='paid'||r.amount!==q.amount)throw Error('Status belum terkonfirmasi. Muat ulang data sebelum mencoba lagi.');
+    if(contestDialog!==d||!active)return;
+    form.replaceWith(node('h3','Upgrade berhasil'),node('p',m.name+' · LUNAS '+money(r.amount)),node('p','Aplikasi menampilkan akses premium saat dibuka kembali. Tidak perlu instal ulang.'),contestButton('Tutup',closeContestDialog,true));
+    await load();
+   }catch(err){if(contestDialog===d){current=null;confirmed.checked=false;msg.textContent=(err instanceof Error?err.message:'Upgrade belum terkonfirmasi.')+' Muat ulang nominal atau data peserta sebelum mencoba lagi.';apply.hidden=false;}}
+   finally{busy=false;apply.disabled=false;ready();}
+  };void quote();
+ }
  function openContestManage(m:Member){
   if(!active||!contestMode)return;const d=openContestDialog('Kelola Peserta'),identity=node('section');identity.className='contestManageIdentity';identity.append(node('strong',m.name),node('span',m.email??'Email belum tersedia'),node('span',m.phone??'WhatsApp belum tersedia'),node('small','ID '+m.id));d.append(identity);
   const details=node('dl');details.className='contestManageDetails';
@@ -350,6 +403,7 @@ export function mountReferralAdmin(onDashboard?:(snapshot?:AffiliateDashboardSna
   const phone=normalizeContestPhone(m.phone??'');if(/^628\d{7,12}$/.test(phone)){const wa=node('a','Hubungi WhatsApp peserta');wa.href='https://wa.me/'+phone;wa.target='_blank';wa.rel='noopener noreferrer';wa.className='secondary';actions.append(wa);}
   const statusLine=node('p');statusLine.className='muted';statusLine.setAttribute('role','status');
   if(m.affiliate_type==='contest'){
+   if(m.active)actions.append(contestButton('UPGRADE AUTOJUALAN',()=>openContestUpgrade(m),true));
    const magicStatus=node('p','Memeriksa Magic Link…');magicStatus.className='muted';magicStatus.setAttribute('role','status');d.append(magicStatus);
    const getStatus=async()=>{try{const result=await rest<{ok?:boolean;magic_link_status?:'not_issued'|'active'|'revoked';access_suspended?:boolean}>('rpc/autojualan_contest_magic_admin',{auth:true,method:'POST',body:{op:'status',data:{id:m.id}}});if(contestDialog!==d||!active)return;const label=result.magic_link_status==='active'?'Aktif':result.magic_link_status==='revoked'?'Dicabut':result.magic_link_status==='not_issued'?'Belum dibuat':'Belum dapat diperiksa';magicStatus.textContent='Magic Link: '+label+(result.access_suspended?' · Akses akun diblokir':'');}catch{if(contestDialog===d)magicStatus.textContent='Status Magic Link belum dapat diperiksa.';}};
    d.append(contestMagicControls(m,()=>void getStatus()));void getStatus();
@@ -385,10 +439,10 @@ export function mountReferralAdmin(onDashboard?:(snapshot?:AffiliateDashboardSna
      const registered=cell('Waktu daftar',node('strong',stamp.date),node('small',stamp.time));
      registered.classList.add('registrationTime');
      registered.setAttribute('aria-label','Waktu daftar '+stamp.date+' '+stamp.time);
-     const packageCell=cell('Paket',node('strong','Kontes 50 Juta'),node('small',m.affiliate_type==='paid'?'Gratis · Member AUTOJUALAN':'Gratis'));
+     const packageCell=cell('Paket',node('strong',m.affiliate_type==='paid'?'AUTOJUALAN':'Kontes 50 Juta'),node('small',m.affiliate_type==='paid'?'Premium · Lunas':'Gratis'));
      const affiliation=cell('Afiliasi',node('strong',m.code??'Belum ada kode'),node('small','Undangan: '+(Number.isSafeInteger(m.contest_invited)?Number(m.contest_invited).toLocaleString('id-ID'):'—')));
      const chipLabel=node('span',m.active?'AKTIF':'NONAKTIF');chipLabel.className='contestStatusChip';chipLabel.dataset.state=m.active?'active':'inactive';const state=cell('Status',chipLabel,node('small','Terdaftar'));
-     const manage=contestButton('KELOLA',()=>openContestManage(m),true);manage.classList.add('contestManageButton');const actionCell=cell('Aksi',manage);
+     const manage=contestButton('KELOLA',()=>openContestManage(m),true);manage.classList.add('contestManageButton');const actionCell=cell('Aksi',manage);if(m.affiliate_type==='contest'&&m.active){const upgrade=contestButton('UPGRADE',()=>openContestUpgrade(m));upgrade.classList.add('contestUpgradeButton');actionCell.append(upgrade);}
      row.append(cell('No',node('strong',String(contestPage*pageSize+index+1))),identity,registered,packageCell,affiliation,state,actionCell);rows.append(row);
     }
    }
