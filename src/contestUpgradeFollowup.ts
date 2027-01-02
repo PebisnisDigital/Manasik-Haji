@@ -1,6 +1,8 @@
 import {checkCityAccess} from './cityMemberAccess.ts';
 import {parseUpgradeReminder,reminderIndex,wibDay,type UpgradeReminder} from './contestUpgradePolicy.ts';
 import './contestUpgradeFollowup.css';
+import { upgradeDestination } from './appLaunch.ts';
+import { runningInstalled } from './area/install.ts';
 
 const offers=[
  {
@@ -60,7 +62,8 @@ export function mountContestUpgradeFollowup(memberId:string){
   const image=document.createElement('img');image.src='/affiliate-upgrade/promo-'+(index+1)+'.svg';image.alt='';image.width=720;image.height=360;
   const details=document.createElement('div');details.className='ajUpgradeFollowupDetails';
   const desc=document.createElement('p');desc.textContent=offer.description;
-  const upgrade=document.createElement('a');upgrade.href='https://autojualan.biz.id/';upgrade.target='_top';upgrade.className='ajUpgradeFollowupCta';upgrade.textContent='UPGRADE KE AUTOJUALAN';
+  const dest=upgradeDestination({pending:false,standalone:runningInstalled(),userAgent:navigator.userAgent,origin:location.origin});
+  const upgrade=document.createElement('a');upgrade.href=dest.href;upgrade.target=dest.target;upgrade.rel='noopener noreferrer';upgrade.className='ajUpgradeFollowupCta';upgrade.textContent='UPGRADE KE AUTOJUALAN';
   const later=document.createElement('button');later.type='button';later.className='ajUpgradeFollowupLater';later.textContent='Nanti Saja';
   const optOut=document.createElement('button');optOut.type='button';optOut.className='ajUpgradeFollowupOptOut';optOut.textContent='Jangan tampilkan lagi';
   later.onclick=()=>dialog.close();

@@ -1,3 +1,5 @@
+import { upgradeDestination } from './appLaunch.ts';
+import { runningInstalled } from './area/install.ts';
 import './promotionBank.css';
 import {checkCityAccess} from './cityMemberAccess.ts';
 import {salesLinks,type SalesAccount} from './memberGuidance.ts';
@@ -49,7 +51,7 @@ export function mountPromotionBank(){
    const icon=el('div','🔒','pbUpgradeIcon');icon.setAttribute('aria-hidden','true');
    const title=el('h2',isVideo?'30 Video Promosi Eksklusif':'30 Story WA Eksklusif');
    const note=el('p','Khusus member AUTOJUALAN. Upgrade untuk membuka, mengunduh, dan menyalin bahan promosi ini.');
-   const upgrade=a('UPGRADE AUTOJUALAN','/','pbPrimary');panel.append(icon,title,note,upgrade);grid.append(panel);
+   const dest=upgradeDestination({pending:false,standalone:runningInstalled(),userAgent:navigator.userAgent,origin:location.origin});const upgrade=a('UPGRADE AUTOJUALAN',dest.href,'pbPrimary');upgrade.target=dest.target;upgrade.rel='noopener noreferrer';panel.append(icon,title,note,upgrade);grid.append(panel);
    results.textContent='Khusus member berbayar';return;
   }
   const term=search.value.toLowerCase().trim();

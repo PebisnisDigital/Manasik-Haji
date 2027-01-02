@@ -90,3 +90,21 @@ export function pushReferralTarget(url: URL, stage: PublicStage, saved: PublicEn
   if (!ref) return null;
   return stage==='lp' ? '/?aj-push=1&ref='+encodeURIComponent(ref) : '/50juta/'+ref.toLowerCase()+'?aj-push=1';
 }
+
+/** An explicit upgrade must not be mistaken for an installed app's icon launch.
+ * Android can request Chrome through a user-clicked intent; if unavailable,
+ * the fallback is still the checkout, never the member dashboard.
+ * Pending invoices keep their current session for payment verification.
+ */
+export function upgradeDestination(args: {pending: boolean; standalone: boolean; userAgent: string; origin: string}): {href: string; target: '_self' | '_blank'} {
+  if (args.pending) return {href: '/?resume-payment=1', target: '_self'};
+  const path = '/?open-checkout=1';
+  const web = new URL(path, args.origin);
+  if (args.standalone && /Android/i.test(args.userAgent) && web.origin === 'https://autojualan.biz.id') {
+    return {
+      href: 'intent://'+web.host+web.pathname+web.search+'#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(web.href)+';end',
+      target: '_self',
+    };
+  }
+  return {href: path, target: args.standalone ? '_blank' : '_self'};
+}

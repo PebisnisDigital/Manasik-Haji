@@ -31,6 +31,8 @@ import {
 import { timeoutSignal } from '../requestTimeout.ts';
 import type { PayoutInbox } from '../payoutInbox.ts';
 import { salesLinks } from '../memberGuidance.ts';
+import { upgradeDestination } from '../appLaunch.ts';
+import { runningInstalled } from './install.ts';
 
 const icons = {
   home: House,
@@ -199,7 +201,8 @@ export async function copy(value: string) {
 export const errorText = (err: unknown) =>
   err instanceof Error && err.name === 'Error' ? err.message : 'Periksa koneksi internet dan coba lagi.';
 export function upgrade(session: Session) {
-  return `<a class="primary ajUpgradeCta" href="${session.pending ? '/?resume-payment=1' : '/'}">${icon('crown')}${session.pending ? 'Cek pembayaran' : 'Upgrade AUTOJUALAN'}${icon('next')}</a>`;
+  const dest = upgradeDestination({pending:session.pending,standalone:runningInstalled(),userAgent:navigator.userAgent,origin:location.origin});
+  return `<a class="primary ajUpgradeCta" href="${esc(dest.href)}" target="${dest.target}" rel="noopener noreferrer">${icon('crown')}${session.pending ? 'Cek pembayaran' : 'Upgrade AUTOJUALAN'}${icon('next')}</a>`;
 }
 export function locked(session: Session, title: string) {
   modal(

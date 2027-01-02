@@ -819,8 +819,8 @@ async function resumeInvoice() {
   history.replaceState(null, '', entry.href);
 }
 if (entry.searchParams.get('open-checkout') === '1') {
-  entry.searchParams.delete('open-checkout');
-  history.replaceState(null, '', entry.href);
+  // Keep the explicit checkout marker across reloads and app link capture.
+  // Removing it turns the URL into a default PWA launch again.
   el('beli').scrollIntoView({block:'start'});
 }
 if (resuming) {

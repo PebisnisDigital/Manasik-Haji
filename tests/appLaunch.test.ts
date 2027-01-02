@@ -1,6 +1,6 @@
 import {describe,it,expect,vi,afterEach} from 'vitest';
 import {
-  safeReferral,publicEntry,parsePublicEntry,nextPublicEntry,entryHref,chooseLaunchTarget,pushReferralTarget,
+  safeReferral,publicEntry,parsePublicEntry,nextPublicEntry,entryHref,chooseLaunchTarget,pushReferralTarget,upgradeDestination,
   readPublicEntry,rememberPublicEntry,rememberVerifiedMember,hasMemberHint,clearMemberHint,
   rememberStandaloneLaunch,hasStandaloneLaunch,clearStandaloneLaunch,type PublicStage,type LaunchAuth,
 } from '../src/appLaunch.ts';
@@ -99,5 +99,28 @@ describe('Installation invitation is exclusive to Member Area',()=>{
     expect(install.initMemberInstall).toHaveBeenCalledOnce();
     expect(register).toHaveBeenCalledWith('/sw.js',{scope:'/',updateViaCache:'none'});
     expect(readPublicEntry()?.stage).toBe(stage);
+  });
+});
+
+describe('Explicit member upgrade checkout',()=>{
+  const origin='https://autojualan.biz.id';
+  const android='Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/132.0.0.0 Mobile Safari/537.36';
+  const args={pending:false,standalone:true,userAgent:android,origin};
+  it('requests Chrome on installed Android with a safe exact checkout fallback',()=>{
+    const dest=upgradeDestination(args);
+    expect(dest.target).toBe('_self');
+    expect(dest.href).toContain('intent://autojualan.biz.id/?open-checkout=1#Intent;');
+    expect(dest.href).toContain('package=com.android.chrome;');
+    const fallback=decodeURIComponent(dest.href.match(/S\.browser_fallback_url=([^;]+)/)![1]);
+    expect(fallback).toBe(origin+'/?open-checkout=1');
+    expect(launch({url:new URL(fallback),access:'affiliate_only'})).toBeNull();
+    expect(launch({url:new URL(fallback),access:'approved'})).toBeNull();
+  });
+  it('uses the exact LP form in iOS, desktop and normal browsers; keeps pending invoice in session',()=>{
+    expect(upgradeDestination({...args,userAgent:'iPhone'})).toEqual({href:'/?open-checkout=1',target:'_blank'});
+    expect(upgradeDestination({...args,userAgent:'Windows NT'})).toEqual({href:'/?open-checkout=1',target:'_blank'});
+    expect(upgradeDestination({...args,standalone:false})).toEqual({href:'/?open-checkout=1',target:'_self'});
+    expect(upgradeDestination({...args,pending:true})).toEqual({href:'/?resume-payment=1',target:'_self'});
+    expect(upgradeDestination({...args,origin:'https://preview.vercel.app'})).toEqual({href:'/?open-checkout=1',target:'_blank'});
   });
 });
