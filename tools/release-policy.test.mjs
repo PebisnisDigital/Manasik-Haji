@@ -945,3 +945,24 @@ test('manual Bank Konten gates video, video poster and WA story bytes and leaves
   globalThis.fetch=async()=>{throw Error('offline');};assert.equal((await middleware(new Request(origin+'/promo-bank/story-01.jpg',{headers:{cookie}}))).status,503);
  }finally{globalThis.fetch=old;for(const key of keys){if(prior[key]===undefined)delete process.env[key];else process.env[key]=prior[key];}}
 });
+
+test('requested 3D game survives Strict-cookie navigation; free accounts remain locked',async()=>{
+ const target='https://autojualan.biz.id/member-area?mode=3d';
+ const first=await middleware(new Request(target));
+ assert.equal(first.status,303);
+ assert.equal(first.headers.get('location'),'https://autojualan.biz.id/member-area?access=1&mode=3d');
+ const gate=await middleware(new Request(first.headers.get('location')));
+ assert.equal(new URL(gate.headers.get('x-middleware-rewrite')).pathname,'/akses-member.html');
+ const env=['VITE_SUPABASE_URL','VITE_SUPABASE_PUBLISHABLE_KEY','HAJJI_TICKET_GATEWAY'],old=env.map(k=>process.env[k]),original=globalThis.fetch;
+ try{
+  process.env[env[0]]='https://fixture.supabase.test';process.env[env[1]]='test-key';process.env[env[2]]='test-gate';
+  let role={memberAreaAccess:'paid',registration:{id:'HJ-FEDCBA987654',program:'hajj',status:'approved',access_suspended:false}};
+  globalThis.fetch=async()=>Response.json(role);
+  const request=()=>new Request(target,{headers:{cookie:'manasik_registration='+'a'.repeat(64)}});
+  assert.equal(new URL((await middleware(request())).headers.get('x-middleware-rewrite')).pathname,'/member-city.html');
+  role={memberAreaAccess:'affiliate_only',registration:{id:'HJ-000000000001',program:'affiliate_only',status:'affiliate_only',access_suspended:false}};
+  assert.equal(new URL((await middleware(request())).headers.get('x-middleware-rewrite')).pathname,'/member-area.html');
+  role={memberAreaAccess:'admin',registration:null};
+  assert.equal(new URL((await middleware(request())).headers.get('x-middleware-rewrite')).pathname,'/member-city.html');
+ }finally{globalThis.fetch=original;env.forEach((k,i)=>{if(old[i]===undefined)delete process.env[k];else process.env[k]=old[i]})}
+});

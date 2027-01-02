@@ -134,6 +134,8 @@ function memberPath(url,access=false){
  const view=url.searchParams.get('view');
  const dest=new URL('/member-area',url.origin);
  if(access)dest.searchParams.set('access','1');
+ // Preserve only the explicit game request through the safe login shell.
+ if(url.pathname==='/member-area'&&url.searchParams.getAll('mode').length===1&&url.searchParams.get('mode')==='3d')dest.searchParams.set('mode','3d');
  if(['affiliate','link','commission','komisi','jaringan','promosi','tugas','kelas','ebook','game','profile','rekening'].includes(view))dest.searchParams.set('view',view);
  return dest.pathname+dest.search;
 }

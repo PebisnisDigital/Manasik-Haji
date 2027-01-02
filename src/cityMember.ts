@@ -539,7 +539,7 @@ async function verify(){
  }
  if(!boundMemberId)character=savedCharacter??result.member.avatar;
  boundMemberId=result.member.id;boundAccess=result.status;member=result.member;
- if(!mode){if(result.status==='approved'&&new URLSearchParams(location.search).get('mode')==='3d')void selectMode('game');else chooseMode();return;}
+ if(!mode){if((result.status==='approved'||result.status==='admin')&&new URLSearchParams(location.search).get('mode')==='3d')void selectMode('game');else chooseMode();return;}
  if(!paidFeatures||working)return;
  if(mode==='game'&&started){showApp();syncCinema();void refreshState();}
 }

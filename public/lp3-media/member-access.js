@@ -16,12 +16,13 @@
    if(!credential){magicError.textContent='Tempel Magic Link lengkap terbaru dari admin.';return;}
    const result=await redeemMemberMagic(credential,fetch,function(message){magicError.textContent=message;});
    magicInput.value='';magicError.textContent='Berhasil. Membuka member area…';
-   location.replace(result.path);
+   location.replace(gameRequested&&result.role==='paid'?'/member-area?mode=3d':result.path);
   }catch(error){magicError.textContent=error instanceof Error?error.message:'Layanan belum siap. Coba lagi.';}
   finally{submittingMagic=false;if(button){button.disabled=false;button.textContent='Masuk';}}
  };
  var params=new URLSearchParams(location.search),hash=location.hash,token=new URLSearchParams(hash.slice(1)).get('token'),resume=params.get('access')==='resume',busy=false;
  var direct=location.pathname==='/member-area';
+ var gameRequested=direct&&!resume&&params.getAll('mode').length===1&&params.get('mode')==='3d'&&!params.has('kontes')&&!params.has('affiliate')&&!params.has('verify');
  var section=/^#(link|commission|komisi|jaringan|promosi|tugas|kelas|ebook|game|profile|rekening)$/.test(hash)?hash.slice(1):'';
  if(section&&(direct||location.pathname==='/affiliasi')){history.replaceState(null,'',location.pathname+location.search);hash='';}
  var obsoleteContest=direct&&(params.get('verify')==='affiliate'||params.get('affiliate')==='1');
@@ -45,7 +46,8 @@
  }
  var lobby=contestEntry||!resume&&(direct||params.get('tujuan')==='autojualan');var destination=token&&!resume?'/member-area':lobby?'/member-area':'/district.html?board=magic';
  var view=section||params.get('view');
- if((direct||affiliatePage)&&['affiliate','link','commission','komisi','jaringan','promosi','tugas','kelas','ebook','game','profile','rekening'].includes(view))destination='/member-area?view='+view;
+ if(gameRequested)destination='/member-area?mode=3d';
+ else if((direct||affiliatePage)&&['affiliate','link','commission','komisi','jaringan','promosi','tugas','kelas','ebook','game','profile','rekening'].includes(view))destination='/member-area?view='+view;
  if(lobby)back.textContent='Masukkan Magic Link';
  if(lobby)back.href='/?member=required&tujuan=autojualan';
  if(!contestEntry&&!contestRecovery){help.href='https://wa.me/62881022445869?text='+encodeURIComponent('Halo Admin AUTOJUALAN, mohon Magic Link pribadi saya.');help.textContent='Minta Magic Link ke Admin';}
@@ -53,7 +55,7 @@
  if(hash)history.replaceState(null,'',location.pathname+location.search);
  // Move only complete private links, never a cookie-only session or an open invoice.
  if(!contestEntry&&location.origin==='https://hajji.digital'&&token&&/^[a-f0-9]{64}$/.test(token)&&(resume||params.get('access')==='1')){
-  var path=resume?'/akses-member.html?access=resume'+(contestRecovery?'&tujuan=affiliasi':''):lobby?'/member-area?access=1':'/akses-member.html?access=1';
+  var path=resume?'/akses-member.html?access=resume'+(contestRecovery?'&tujuan=affiliasi':''):lobby?'/member-area?access=1'+(gameRequested?'&mode=3d':''):'/akses-member.html?access=1';
   location.replace('https://autojualan.biz.id'+path+'#token='+token);
   return;
  }
@@ -84,11 +86,12 @@
    }
    if(!contestEntry&&resume&&r&&['pending','reported'].indexOf(r.status)!==-1&&r.access_suspended===false){location.replace('/?resume-payment=1');return;}
    if(isContest){location.replace(destination.includes('?view=')?destination:'/affiliasi');return;}
+   if(gameRequested&&d.memberAreaAccess==='admin'&&r===null){location.replace(destination);return;}
    if(r&&r.status==='approved'&&r.access_suspended===false&&['hajj','umrah'].indexOf(r.program)!==-1){location.replace(destination);return;}
    // A top-level visit from another site can omit a Strict cookie. Check the
   // original session first, then let the new domain check its own session.
   if(!r&&!token&&!resume&&!params.has('mitra')&&location.origin==='https://hajji.digital'){
-   location.replace(contestEntry?(affiliatePage?'https://autojualan.biz.id/affiliasi':'https://autojualan.biz.id/member-area?verify=affiliate'):'https://autojualan.biz.id/akses-member.html'+(lobby?'?tujuan=autojualan':''));return;
+   location.replace(gameRequested?'https://autojualan.biz.id/member-area?access=1&mode=3d':contestEntry?(affiliatePage?'https://autojualan.biz.id/affiliasi':'https://autojualan.biz.id/member-area?verify=affiliate'):'https://autojualan.biz.id/akses-member.html'+(lobby?'?tujuan=autojualan':''));return;
   }
   if(direct&&!contestEntry&&!resume&&!token&&!r){
    title.textContent='Masuk ke Member Area';status.textContent='Tempel Magic Link pribadi yang diberikan admin untuk masuk ke akun Anda.';

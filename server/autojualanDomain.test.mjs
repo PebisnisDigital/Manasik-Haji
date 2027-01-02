@@ -91,7 +91,7 @@ async function openLink(href,status){
  vm.runInNewContext(entry,{
   location:Object.assign(new URL(href),{replace:u=>moves.push(u)}),history:{replaceState:(_,__,u)=>history.push(u)},
   URLSearchParams,document:{getElementById:()=>({})},
-  fetch:async (url,request)=>{calls.push([url,request.method,request.body]);return Response.json({registration:status===null?null:{status,program:'hajj',access_suspended:false}});}
+  fetch:async (url,request)=>{calls.push([url,request.method,request.body]);return Response.json(status&&typeof status==='object'?status:{registration:status===null?null:{status,program:'hajj',access_suspended:false}});}
  });
  await new Promise(resolve=>setImmediate(resolve));
  return {moves,calls,history};
@@ -163,4 +163,21 @@ test('official member-area Magic Link redeems once via body and only approved se
  const noToken=await openLink(memberCanonical+'?access=1',null);
  assert.deepEqual(noToken.calls,[['/api/registration','GET',undefined]]);
  assert.deepEqual(noToken.moves,[]);
+});
+
+test('explicit 3D intent survives cross-site cookie recovery and Magic Link redemption',async()=>{
+ const game=memberCanonical+'?access=1&mode=3d';
+ const active=await openLink(game,'approved');
+ assert.deepEqual(active.calls,[['/api/registration','GET',undefined]]);
+ assert.deepEqual(active.moves,['/member-area?mode=3d']);
+ const redeemed=await openLink(game+fragment,'approved');
+ assert.deepEqual(redeemed.calls,[['/api/registration/redeem','POST',JSON.stringify({token})]]);
+ assert.deepEqual(redeemed.moves,['/member-area?mode=3d']);
+ for(const status of [null,'pending','reported'])assert.deepEqual((await openLink(game,status)).moves,[]);
+ const admin=await openLink(game,{memberAreaAccess:'admin',registration:null});
+ assert.deepEqual(admin.moves,['/member-area?mode=3d']);
+ const free=await openLink(game,{memberAreaAccess:'affiliate_only',registration:{status:'affiliate_only',program:'affiliate_only',access_suspended:false}});
+ assert.deepEqual(free.moves,['/affiliasi']);
+ const invalid=await openLink(game+'&mode=3d','approved');
+ assert.deepEqual(invalid.moves,['/member-area']);
 });
