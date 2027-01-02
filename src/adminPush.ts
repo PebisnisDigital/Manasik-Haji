@@ -11,15 +11,15 @@ export function mountPushAdmin(){
  const host=document.getElementById('pushAdmin')!;
  host.innerHTML=`<h2>Perangkat terdeteksi</h2>
  <p class="pushAdminHint">Jumlah perangkat, bukan orang unik. Pengunjung yang belum daftar tetap anonim, tanpa data nama, email atau WhatsApp.</p>
- <div class="pushAppStats" aria-label="Perangkat terdeteksi berdasarkan status">${pushSegmentKeys.map(key=>`<div class="pushAppStat" data-segment="${key}"><strong>${pushAudienceLabels[key]}</strong><div class="pushAppNumbers"><div><b data-metric="installed">—</b><small>Terdeteksi</small></div><div><b data-metric="opted_in">—</b><small>Izin aktif</small></div></div></div>`).join('')}</div>
- <p class="pushAdminHint">Perangkat terdeteksi dalam 180 hari terakhir. Izin aktif berarti perangkat telah memberi izin notifikasi; instalasi saja tidak berarti izin promosi.</p>
+ <div class="pushAppStats" aria-label="Perangkat terdeteksi berdasarkan status">${pushSegmentKeys.map(key=>`<div class="pushAppStat" data-segment="${key}"><strong>${pushAudienceLabels[key]}</strong><div class="pushAppNumbers"><div><b data-metric="installed">—</b><small>Terinstal</small></div><div><b data-metric="opted_in">—</b><small>Izin aktif</small></div></div></div>`).join('')}</div>
+ <p class="pushAdminHint">Data perangkat 180 hari terakhir. Terinstal adalah perangkat yang membuka aplikasi. Izin aktif juga mencakup pengunjung browser yang memilih notifikasi; instalasi bukan persetujuan promosi.</p>
  <h2>Notifikasi member</h2>
  <div class="pushAdminStats" aria-label="Perangkat dan akun member dengan izin notifikasi"><div>Perangkat member berizin<strong id="pushDevices">—</strong></div><div>Member berizin<strong id="pushMembers">—</strong></div><div>Affiliate gratis berizin<strong id="pushFree">—</strong></div><div>Member berbayar berizin<strong id="pushPaid">—</strong></div></div>
  <div class="pushAdminAuto"><div><strong>Notifikasi otomatis</strong><small>Khusus member: pendaftar baru dan komisi yang sudah terverifikasi.</small></div><button class="secondary" type="button" id="pushAuto" disabled>Memeriksa…</button></div>
  <h2>Kirim notifikasi</h2><form class="pushAdminForm">
  <label>Penerima<select name="audience">
  <optgroup label="Member"><option value="all">Semua member (bukan pengunjung)</option><option value="free">Affiliate 30%</option><option value="paid">Affiliate 50%</option><option value="member">Member tertentu</option></optgroup>
- <optgroup label="Pengunjung aplikasi belum daftar"><option value="visitor_lp" disabled>Pengunjung landing page</option><option value="visitor_contest" disabled>Pengunjung Kontes (belum daftar)</option></optgroup></select></label>
+ <optgroup label="Pengunjung website belum daftar"><option value="visitor_lp" disabled>Pengunjung landing page</option><option value="visitor_contest" disabled>Pengunjung Kontes (belum daftar)</option></optgroup></select></label>
  <small id="pushAudienceStatus" role="status">Pilih penerima.</small>
  <div class="pushMemberSelect" hidden><label>Cari member yang mengizinkan notifikasi<input name="search" maxlength="60" placeholder="Nama atau ID member"></label><button type="button" class="secondary pushSearch">Cari</button><label>Member<select name="target_id"><option value="">Pilih member</option></select></label></div>
  <label>Judul<input name="title" maxlength="80" required placeholder="Judul notifikasi"></label><label>Isi pesan<textarea name="body" maxlength="180" rows="3" required placeholder="Isi notifikasi"></textarea></label>

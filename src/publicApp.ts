@@ -6,25 +6,27 @@ import { chooseLaunchTarget, hasMemberHint, hasStandaloneLaunch, isDefaultLaunch
 const site = () => location.protocol === 'https:' && location.hostname === 'autojualan.biz.id';
 const validVisitorStage = (value: unknown): value is PublicStage => value === 'lp' || value === 'contest';
 type DeviceRegistration = { ok?: boolean; stage?: 'lp' | 'contest' | 'free' | 'paid'; active?: boolean; retired?: boolean; visitorEligible?: boolean };
-const publicNotice = 'Perangkat yang membuka aplikasi tercatat tanpa nama atau nomor WA sampai Anda masuk akun. Notifikasi promosi hanya dikirim jika Anda mengaktifkannya.';
+const publicNotice = 'Aktifkan untuk menerima info dan pengingat promosi AUTOJUALAN. Perangkat dicatat tanpa nama atau nomor WA; izin dapat dinonaktifkan kapan saja.';
 const memberNotice = 'Perangkat yang membuka aplikasi tercatat untuk akun Anda; notifikasi hanya aktif dengan izin Anda.';
 const mayRemember = (url: URL) => !['access','resume-payment','guest-invoice','open-checkout','mitra','member','token','aktivasi','verify','transfer'].some(k => url.searchParams.has(k)) && !url.hash;
 
-async function registerVisitorDevice(stage: PublicStage): Promise<DeviceRegistration> {
+async function registerVisitorDevice(stage: PublicStage, installed: boolean, consent = false): Promise<DeviceRegistration> {
   // Device cookies are issued by the server. No client-generated member IDs, contact details or fingerprint.
   if (!site()) throw Error('Notifikasi tersedia di situs resmi AUTOJUALAN.');
-  const result = await requestPush('visitor-register', {stage, installed:true, notice:true});
+  const result = await requestPush('visitor-register', {stage, installed, notice:true, ...(consent ? {consent:true} : {})});
   if (result.ok !== true || (!validVisitorStage(result.stage) && !['free','paid'].includes(result.stage))) throw Error('Perangkat belum bisa dikenali. Coba lagi.');
   return result;
 }
 
 // Account association retires anonymous delivery on the server. The browser may retain an endpoint,
 // but only the separate, explicit member opt-in may register it for member delivery.
-async function enableVisitorPush() {
+async function enableVisitorPush(stage: PublicStage): Promise<DeviceRegistration> {
   if (!pushSupported()) throw Error('Browser ini belum mendukung notifikasi aplikasi.');
   // This function is entered directly from the opt-in button, before asynchronous network operations.
   const permission = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
   if (permission !== 'granted') throw Error('Izin notifikasi belum diberikan. Anda dapat mengubahnya di pengaturan perangkat.');
+  const device = await registerVisitorDevice(stage, runningInstalled(), true);
+  if (device.visitorEligible !== true || !validVisitorStage(device.stage)) return device;
   const config = await requestPush('visitor-config');
   if (typeof config.publicKey !== 'string' || !/^[A-Za-z0-9_-]{87}$/.test(config.publicKey)) throw Error('Notifikasi belum tersedia.');
   const key = decodeKey(config.publicKey);
@@ -44,6 +46,7 @@ async function enableVisitorPush() {
     if (created) await sub.unsubscribe().catch(()=>false);
     throw e;
   }
+  return device;
 }
 async function disableVisitorPush(): Promise<{eligible:boolean;browserCleared:boolean}> {
   // A stale public tab may share a PushSubscription with a newly signed-in member.
@@ -77,7 +80,7 @@ function mountVisitorNotice(host: HTMLElement, stage: PublicStage) {
   card.setAttribute('aria-label','Notifikasi aplikasi AUTOJUALAN');
   card.innerHTML = '<strong>Notifikasi AUTOJUALAN</strong><p class="ajDeviceNotice"></p><button type="button" disabled>Memeriksa…</button><small role="status"></small>';
   card.querySelector('.ajDeviceNotice')!.textContent = publicNotice;
-  if (stage === 'lp') {
+  if (stage === 'lp' && runningInstalled()) {
     const nav = document.createElement('nav');
     nav.setAttribute('aria-label','Akses aplikasi');
     nav.innerHTML = '<a href="/50juta">Daftar Kontes 50 Juta</a><a href="/member-area?access=1">Masuk Member Area</a>';
@@ -111,7 +114,14 @@ function mountVisitorNotice(host: HTMLElement, stage: PublicStage) {
     busy = true; serverFailed = false; known = false; status.textContent = '';
     paint();
     try {
-      const result = await registerVisitorDevice(stage);
+      // Ordinary browser visitors are never registered merely because they loaded the page.
+      // Reuse an already opted-in browser only; a new device is created after explicit permission.
+      const installed = runningInstalled();
+      if (!installed) {
+        const existing = await requestPush('visitor-status', {});
+        if (existing.active !== true) { known=true; active=false; return; }
+      }
+      const result = await registerVisitorDevice(stage, installed, !installed);
       if (!validVisitorStage(result.stage) || result.visitorEligible===false) {
         markMember(validVisitorStage(result.stage));
       } else {
@@ -144,11 +154,15 @@ function mountVisitorNotice(host: HTMLElement, stage: PublicStage) {
         if (!disabled.eligible) markMember(true);
         else { active=false; status.textContent=disabled.browserCleared?'Notifikasi promosi dinonaktifkan.':'Pengiriman dihentikan. Izin browser dapat dihapus melalui pengaturan perangkat.'; }
       }
-      else { await enableVisitorPush(); active = true; status.textContent = 'Notifikasi promosi aktif. Nonaktifkan kapan saja di sini.'; }
+      else {
+        const device = await enableVisitorPush(stage);
+        if (!validVisitorStage(device.stage) || device.visitorEligible !== true) markMember(validVisitorStage(device.stage));
+        else { active=true; status.textContent='Notifikasi promosi aktif. Nonaktifkan kapan saja di sini.'; }
+      }
     } catch (e) { status.textContent = e instanceof Error ? e.message : 'Belum berhasil. Coba lagi.'; }
     finally { busy = false; paint(); }
   };
-  // The disclosure is rendered before requesting a server-side installed-device record.
+  // Only an installed launch or explicit browser opt-in creates a device record.
   requestAnimationFrame(() => requestAnimationFrame(() => { if (card.isConnected) void load(); }));
   return card;
 }
@@ -176,8 +190,9 @@ export function mountPublicApplication(host: HTMLElement, stage: PublicStage) {
     const url = new URL(location.href);
     if (mayRemember(url)) rememberPublicEntry(publicEntry(stage,url));
   });
-  // Installation invitations are exclusive to the verified Member Area.
-  // Keep the worker, suppressed native prompt, and routing for existing installations.
+  // Landing pages expose only a notification opt-in, never the install invitation.
+  // Keep the existing installed routing and avoid interfering with checkout or magic handoffs.
+  if (!runningInstalled() && mayRemember(first)) visitorCard = mountVisitorNotice(host,stage);
   async function route() {
     if (checking || !runningInstalled()) return;
     checking = true;
@@ -210,7 +225,14 @@ export function mountPublicApplication(host: HTMLElement, stage: PublicStage) {
 /** Call only after the existing member shell has verified account access. */
 export async function registerInstalledMember(host: HTMLElement): Promise<void> {
   rememberVerifiedMember();
-  if (!site() || (!runningInstalled() && !hasStandaloneLaunch())) return;
+  if (!site()) return;
+  const seenInstalled=runningInstalled() || hasStandaloneLaunch();
+  if (!seenInstalled) {
+    // An existing browser subscriber is retired from anonymous delivery upon member login.
+    // This action never creates a device or automatically enables member push.
+    try { await requestPush('visitor-register', {stage:readPublicEntry()?.stage ?? 'lp', installed:false, notice:true, associate:true}); } catch {}
+    return;
+  }
   if (runningInstalled()) rememberStandaloneLaunch();
   const note = document.createElement('p');
   note.className = 'memberDevicePrivacy';
@@ -219,7 +241,7 @@ export async function registerInstalledMember(host: HTMLElement): Promise<void> 
   try {
     await new Promise<void>(resolve => requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())));
     if (!note.isConnected) return;
-    await registerVisitorDevice(readPublicEntry()?.stage ?? 'lp');
+    await registerVisitorDevice(readPublicEntry()?.stage ?? 'lp', true);
   } catch { /* Member features are independent of optional device registration. */ }
 }
 

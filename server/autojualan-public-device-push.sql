@@ -20,6 +20,9 @@ create table if not exists hajji_ticket_private.push_installations(
  first_seen timestamptz not null default now(),
  last_seen timestamptz not null default now()
 );
+alter table hajji_ticket_private.push_installations add column if not exists standalone_seen boolean not null default true;
+-- Every existing row was registered only by the old installed flow. Future browser-only rows are false.
+alter table hajji_ticket_private.push_installations alter column standalone_seen set default false;
 create index if not exists push_installations_seen on hajji_ticket_private.push_installations(last_seen);
 create index if not exists push_installations_owner on hajji_ticket_private.push_installations(registration_id);
 create table if not exists hajji_ticket_private.push_visitor_devices(
@@ -91,11 +94,21 @@ begin
   if hits>40 then return '{"status":"limit"}';end if;
  end if;
  if op='register' then
-  if data->'installed' is distinct from 'true'::jsonb or data->'notice' is distinct from 'true'::jsonb or coalesce(stage,'') not in ('lp','contest') then return '{"status":"invalid"}';end if;
+  if jsonb_typeof(data->'installed') is distinct from 'boolean' or data->'notice' is distinct from 'true'::jsonb or coalesce(stage,'') not in ('lp','contest') then return '{"status":"invalid"}';end if;
   rid:=hajji_ticket_private.push_verified_owner(k,secret,ip);
-  insert into hajji_ticket_private.push_installations(token_hash,public_stage)
-  values(token_digest,stage) on conflict(token_hash) do nothing;
+  if data->'associate'='true'::jsonb then
+   -- A browser member lookup can bind a preexisting guest, but must never create a new device.
+   if data->'installed' is distinct from 'false'::jsonb or rid is null then return '{"status":"denied"}';end if;
+  else
+   if data->'installed'='false'::jsonb and data->'consent' is distinct from 'true'::jsonb then return '{"status":"invalid"}';end if;
+   insert into hajji_ticket_private.push_installations(token_hash,public_stage,standalone_seen)
+   values(token_digest,stage,(data->>'installed')::boolean) on conflict(token_hash) do nothing;
+  end if;
   select * into v_install from hajji_ticket_private.push_installations where token_hash=token_digest for update;
+  if v_install.id is null then return '{"status":"denied"}';end if;
+  if data->'installed'='true'::jsonb and not v_install.standalone_seen then
+   update hajji_ticket_private.push_installations set standalone_seen=true where id=v_install.id;
+  end if;
   -- A previous member's device is not turned into an anonymous lead on logout/session expiry.
   if rid is not null then
    update hajji_ticket_private.push_visitor_devices set active=false,updated_at=now() where installation_id=v_install.id and active;
@@ -214,10 +227,10 @@ begin
    'free',(select count(distinct registration_id) from hajji_ticket_private.push_devices d where d.active and hajji_ticket_private.push_tier(d.registration_id)='free'),
    'paid',(select count(distinct registration_id) from hajji_ticket_private.push_devices d where d.active and hajji_ticket_private.push_tier(d.registration_id)='paid'),
    'segments',(select jsonb_object_agg(seg,jsonb_build_object('installed',installed,'opted_in',opted_in)) from (
-     select segment.seg,count(z.id) installed,count(z.id) filter(where z.opted_in) opted_in
+     select segment.seg,count(z.id) filter(where z.standalone_seen) installed,count(z.id) filter(where z.opted_in) opted_in
      from (values('visitor_lp'),('visitor_contest'),('free'),('paid')) segment(seg)
      left join (
-      select i.id,case when i.registration_id is null then 'visitor_'||i.public_stage else hajji_ticket_private.push_tier(i.registration_id) end seg,
+      select i.id,i.standalone_seen,case when i.registration_id is null then 'visitor_'||i.public_stage else hajji_ticket_private.push_tier(i.registration_id) end seg,
        case when i.registration_id is null then v.active is true and not exists(select 1 from hajji_ticket_private.push_devices m where m.endpoint=v.endpoint)
         else d.active is true and d.registration_id=i.registration_id end opted_in
       from hajji_ticket_private.push_installations i

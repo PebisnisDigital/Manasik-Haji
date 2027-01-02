@@ -8,7 +8,8 @@ import {
 const install = vi.hoisted(() => ({initMemberInstall:vi.fn(), memberInstallAvailable:vi.fn(()=>true), mountMemberInstallNotice:vi.fn(), runningInstalled:vi.fn(()=>false)}));
 vi.mock('../src/area/install.ts',()=>install);
 vi.mock('../src/cityMemberAccess.ts',()=>({checkCityAccess:vi.fn()}));
-vi.mock('../src/memberPush.ts',()=>({decodeKey:vi.fn(),equalKeys:vi.fn(),pushSupported:vi.fn(),requestPush:vi.fn(),worker:vi.fn()}));
+const push=vi.hoisted(()=>({decodeKey:vi.fn(),equalKeys:vi.fn(),pushSupported:vi.fn(()=>true),requestPush:vi.fn(async()=>({active:false,visitorEligible:false})),worker:vi.fn()}));
+vi.mock('../src/memberPush.ts',()=>push);
 import {mountPublicApplication} from '../src/publicApp.ts';
 
 const url=(path:string)=>new URL(path,'https://autojualan.biz.id');
@@ -72,17 +73,28 @@ describe('AUTOJUALAN unified installed app launch',()=>{
 });
 
 describe('Installation invitation is exclusive to Member Area',()=>{
-  it.each([['lp','/'],['lp','/rinabelajar'],['contest','/50juta'],['contest','/50juta/rinabelajar']] as const)('does not mount the installation popup on %s %s',(stage,path)=>{
+  it.each([['lp','/'],['lp','/rinabelajar'],['contest','/50juta'],['contest','/50juta/rinabelajar']] as const)('shows notification opt-in without an installation popup or implicit registration on %s %s',async(stage,path)=>{
     vi.clearAllMocks();
     const win={top:{},self:{},addEventListener:vi.fn()};win.top=win.self;
     const register=vi.fn(async()=>({}));
     const storage=new Map<string,string>();
     vi.stubGlobal('window',win);
-    vi.stubGlobal('document',{addEventListener:vi.fn()});
+    const note={textContent:''},button={hidden:false,disabled:false,textContent:'',classList:{toggle:vi.fn()},onclick:undefined},status={textContent:''};
+    const card={className:'',isConnected:true,innerHTML:'',setAttribute:vi.fn(),querySelector:(sel:string)=>sel==='.ajDeviceNotice'?note:sel==='button'?button:status};
+    const host={before:vi.fn()};
+    vi.stubGlobal('document',{addEventListener:vi.fn(),createElement:vi.fn(()=>card)});
+    vi.stubGlobal('requestAnimationFrame',(fn:FrameRequestCallback)=>{fn(0);return 1;});
+    vi.stubGlobal('Notification',{permission:'default',requestPermission:vi.fn(async()=> 'denied')});
     vi.stubGlobal('navigator',{serviceWorker:{register}});
     vi.stubGlobal('location',url(path));
     vi.stubGlobal('localStorage',{getItem:(k:string)=>storage.get(k)??null,setItem:(k:string,v:string)=>storage.set(k,v),removeItem:(k:string)=>storage.delete(k)});
-    mountPublicApplication({} as HTMLElement, stage);
+    mountPublicApplication(host as unknown as HTMLElement, stage);
+    await Promise.resolve();await Promise.resolve();
+    expect(host.before).toHaveBeenCalledWith(card);
+    expect(card.className).toContain('ajVisitorPush');
+    expect(push.requestPush).toHaveBeenCalledWith('visitor-status',{});
+    expect(push.requestPush).not.toHaveBeenCalledWith('visitor-register',expect.anything());
+    expect(button.textContent).toBe('Aktifkan notifikasi promosi');
     expect(install.mountMemberInstallNotice).not.toHaveBeenCalled();
     expect(install.initMemberInstall).toHaveBeenCalledOnce();
     expect(register).toHaveBeenCalledWith('/sw.js',{scope:'/',updateViaCache:'none'});

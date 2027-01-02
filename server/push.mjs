@@ -92,11 +92,18 @@ export async function handlePush(req,res,env=process.env,transport=fetch,sender=
   let token=installSecret;
   let data={};
   if(action==='register'){
-   if(body.installed!==true||body.notice!==true||!['lp','contest'].includes(body.stage))return reply(400,{error:'Instalasi belum terdeteksi.'});
-   token=token||randomBytes(32).toString('hex');data={stage:body.stage,installed:true,notice:true};
+   if(typeof body.installed!=='boolean'||body.notice!==true||!['lp','contest'].includes(body.stage))return reply(400,{error:'Data perangkat tidak valid.'});
+   if(body.associate===true){
+    if(body.installed||!secret)return reply(403,{error:'Masuk ke Member Area terlebih dahulu.'});
+    if(!token)return reply(200,{ok:true,associated:false});
+    data={stage:body.stage,installed:false,notice:true,associate:true};
+   }else{
+    if(!body.installed&&body.consent!==true)return reply(400,{error:'Izin notifikasi diperlukan.'});
+    token=token||randomBytes(32).toString('hex');data={stage:body.stage,installed:body.installed,notice:true,...(!body.installed?{consent:true}:{})};
+   }
   }else{
    if(!token){
-    return action==='disable'?reply(200,{active:false,visitorEligible:false}):action==='status'?reply(200,{active:false,visitorEligible:false}):reply(403,{error:'Buka aplikasi yang sudah dipasang.'});
+    return action==='disable'?reply(200,{active:false,visitorEligible:false}):action==='status'?reply(200,{active:false,visitorEligible:false}):reply(403,{error:'Aktifkan notifikasi melalui halaman AUTOJUALAN.'});
    }
    if(body.endpoint!==undefined&&!validEndpoint(body.endpoint))return reply(400,{error:'Data perangkat tidak valid.'});
    if(action==='enable'){

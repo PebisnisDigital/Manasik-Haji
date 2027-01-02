@@ -45,7 +45,7 @@ test('admin RPC denied in anonymous API, config returns public key only',async()
  assert.equal((await call('admin',{})).code,400);
  assert.deepEqual((await call('config',{})).body,{publicKey:'public'});
 });
-test('visitor registration is install-only and cookie-scoped; no user-provided identity is forwarded',async()=>{
+test('visitor registration requires installed or explicit browser consent and is cookie-scoped',async()=>{
  const noMember={headers:{cookie:''}};
  assert.equal((await call('visitor-register',{stage:'paid',installed:true,notice:true},noMember)).code,400);
  assert.equal((await call('visitor-register',{stage:'lp',installed:false,notice:true},noMember)).code,400);
@@ -114,4 +114,20 @@ test('worker rejects stale member claims on account switch, opt-out, and invalid
  },{sendNotification:async()=>{throw Error('unexpected stale delivery');}});
  assert.deepEqual(r.body,{ok:true,accepted:0,failed:0,skipped:3});assert.equal(checks.length,2);assert(finishes.every(x=>x.state==='skipped'));
  assert.deepEqual(checks.map(x=>x.device_version).sort(),['1'.repeat(64),'2'.repeat(64)]);
+});
+
+test('browser visitor opt-in needs affirmative consent and member association never creates a device',async()=>{
+ const guest={headers:{cookie:''}};
+ assert.equal((await call('visitor-register',{stage:'lp',installed:false,notice:true,consent:false},guest)).code,400);
+ assert.equal((await call('visitor-register',{stage:'lp',installed:false,notice:true,associate:true},guest)).code,403);
+ const join=await call('visitor-register',{stage:'lp',installed:false,notice:true,consent:true,registration_id:'other'},guest,async(url,opts)=>{
+  const d=JSON.parse(opts.body);assert.equal(d.secret,null);assert.match(d.token,/^[a-f0-9]{64}$/);assert.deepEqual(d.data,{stage:'lp',installed:false,notice:true,consent:true});
+  return Response.json({status:'ok',stage:'lp',active:false,visitorEligible:true});
+ });assert.equal(join.code,200);
+ const token=installationCookie(join.headers['Set-Cookie']);
+ const noDevice=await call('visitor-register',{stage:'lp',installed:false,notice:true,associate:true});
+ assert.equal(noDevice.code,200);assert.equal(noDevice.body.associated,false);assert.equal(noDevice.headers['Set-Cookie'],undefined);
+ const linked=await call('visitor-register',{stage:'lp',installed:false,notice:true,associate:true},{headers:{cookie:'manasik_registration='+'a'.repeat(64)+'; __Host-aj_installation='+token}},async(url,opts)=>{
+  const d=JSON.parse(opts.body);assert.equal(d.token,token);assert.equal(d.secret,'a'.repeat(64));assert.deepEqual(d.data,{stage:'lp',installed:false,notice:true,associate:true});return Response.json({status:'ok',stage:'paid',active:false,retired:true,visitorEligible:false});
+ });assert.equal(linked.code,200);assert.equal(linked.body.retired,true);assert.equal(linked.body.visitorEligible,false);
 });

@@ -59,6 +59,22 @@ await Q("select set_config('request.jwt.claim.sub',$1,false),set_config('request
 let s=await admin('list');
 assert.deepEqual(s.segments,{visitor_lp:{installed:1,opted_in:1},visitor_contest:{installed:2,opted_in:1},free:{installed:0,opted_in:0},paid:{installed:1,opted_in:1}});
 assert.equal(s.members,1);assert.equal(s.devices,1);
+// Browser-only consent is eligible for manual visitor push, but must not inflate installation counts.
+const browserToken='5'.repeat(64);
+const browserEntry={stage:'lp',notice:true,installed:false,consent:true};
+assert.equal((await guest(browserToken,'register',{...browserEntry,consent:false})).status,'invalid');
+assert.equal((await guest(browserToken,'register',browserEntry)).stage,'lp');
+assert.equal((await guest(browserToken,'enable',sub(5))).active,true);
+let browserSummary=await admin('list');assert.deepEqual(browserSummary.segments.visitor_lp,{installed:1,opted_in:2});
+assert.equal((await guest(browserToken,'register',{stage:'contest',installed:false,notice:true,associate:true},PAID)).stage,'paid');
+assert.equal((await guest(browserToken,'status',{})).active,false);
+browserSummary=await admin('list');assert.equal(browserSummary.segments.paid.installed,1);
+assert.equal((await guest(browserToken,'register',install('lp'),PAID)).stage,'paid');
+browserSummary=await admin('list');assert.equal(browserSummary.segments.paid.installed,2);
+// Remove only this synthetic fixture before pre-existing exact counts and dispatch tests.
+await Q('delete from hajji_ticket_private.push_installations where token_hash=hajji_ticket_private.hash($1)',[browserToken]);
+assert.equal((await guest(browserToken,'register',{stage:'lp',installed:false,notice:true,associate:true},PAID)).status,'denied');
+console.log('Browser opt-in, member association, and accurate installed counters PASS');
 await assert.rejects(()=>admin('create',{id:'33333333-3333-4333-8333-333333333333',title:'bad',body:'bad',confirmed:true,audience:'visitor_lp',destination:'komisi'}),/Periksa/);
 await assert.rejects(()=>admin('create',{id:'33333333-3333-4333-8333-333333333333',title:'bad',body:'bad',confirmed:true,audience:'all',destination:'contest'}),/Periksa/);
 await assert.rejects(()=>admin('create',{id:'33333333-3333-4333-8333-333333333333',title:'bad',body:'bad',confirmed:false,audience:'visitor_lp',destination:'lp'}),/Tindakan/);
